@@ -2,7 +2,7 @@
  "variants": [
   {
    "name": "Filtered",
-   "summary": "Errors from the Security and Access Control sources: the Filter button counts three applied fields and each shows as a chip that reopens the menu on that field or removes it.",
+   "summary": "Errors from the Security and Access Control sources: each applied value shows as a `Field = value` token of the filter, removable on its own.",
    "file": "blocks/view/view-events-explorer/variants/filtered.vue"
   },
   {
@@ -12,7 +12,7 @@
   },
   {
    "name": "NoMatch",
-   "summary": "A search that matches no event in the period: the numbers, the chart and the table's header stay, and the table says No events match this search.",
+   "summary": "A free-text filter that matches no event in the period: the numbers, the chart and the table's header stay, and the table says No events match these filters with Clear filters.",
    "file": "blocks/view/view-events-explorer/variants/no-match.vue"
   },
   {
@@ -37,11 +37,11 @@
   },
   {
    "name": "EventDocument",
-   "summary": "An error event selected with its document open beside the log. The document lists every field of the event with a Search in this event field that narrows and highlights the fields, a Filter by and an Exclude button per value that apply to the log (an exclusion shows as an is not chip), and Copy that copies the fields shown as JSON; the full JSON document follows.",
+   "summary": "An error event selected with its document open beside the log. The document lists every field of the event with a Search in this event field that narrows and highlights the fields, a Filter by and an Exclude button per value that apply to the log (an exclusion shows as a `Field != value` token of the filter), and Copy that copies the fields shown as JSON; the full JSON document follows.",
    "file": "blocks/view/view-events-explorer/variants/event-document.vue"
   }
  ],
  "sfcFile": "blocks/view/view-events-explorer/view-events-explorer.vue",
  "guidelinesFile": "blocks/view/view-events-explorer/guidelines.md",
- "fileSources": ["sample.ts","composables/use-event-query-range.ts","composables/use-event-query.ts","composables/use-events-explorer-columns.ts","composables/use-events-explorer-document.ts","composables/use-events-explorer-format.ts","composables/use-events-explorer-layout.ts","composables/use-events-explorer-log.ts","composables/use-events-explorer-selection.ts","composables/use-events-explorer-volume.ts","composables/use-fields-fold.ts","composables/use-investigation-sessions.ts","composables/use-saved-queries.ts","lib/event-log.ts","lib/event-query.ts","lib/events-explorer-copy.ts","parts/document-field-search.vue","parts/event-document.vue","parts/events-table.vue","parts/events-toolbar.vue","parts/field-row.vue","parts/fields-panel.vue","parts/filter-chips.vue","parts/investigation-tabs.vue","parts/query-toolbar.vue","parts/log-summary.vue","parts/recent-queries.vue","parts/saved-queries.vue"]
+ "fileSources": ["sample.ts","composables/use-event-query-range.ts","composables/use-event-query.ts","composables/use-events-explorer-columns.ts","composables/use-events-explorer-document.ts","composables/use-events-explorer-filter.ts","composables/use-events-explorer-format.ts","composables/use-events-explorer-layout.ts","composables/use-events-explorer-log.ts","composables/use-events-explorer-selection.ts","composables/use-events-explorer-volume.ts","composables/use-fields-fold.ts","composables/use-investigation-sessions.ts","composables/use-saved-queries.ts","lib/event-filter-query.ts","lib/event-log.ts","lib/event-query.ts","lib/events-explorer-copy.ts","lib/time-zones.ts","parts/document-panel.vue","parts/document-field-search.vue","parts/event-document.vue","parts/events-table.vue","parts/events-toolbar.vue","parts/field-row.vue","parts/fields-panel.vue","parts/investigation-tabs.vue","parts/query-toolbar.vue","parts/log-summary.vue","parts/recent-queries.vue","parts/saved-queries.vue","parts/events-error.vue"]
 }

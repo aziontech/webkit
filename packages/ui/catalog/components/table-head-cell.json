@@ -50,6 +50,20 @@
    "doc": "Pins the column to the start or end edge of the scroll container."
   },
   {
+   "name": "movable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Renders the grip that asks to move this column; the grip reports the gesture and the table moves the column."
+  },
+  {
+   "name": "divided",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Draws a line on the header's end edge, for a table that rules its columns; the last header of the row never draws one."
+  },
+  {
    "name": "resizable",
    "type": "boolean",
    "default": "false",

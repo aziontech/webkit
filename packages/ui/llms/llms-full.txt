@@ -1659,9 +1659,12 @@ an icon-only control, which `azion-ui/require-accessible-name` requires on every
   composable (e.g. VueUse), not a hand-written trap.
 - Pair every motion-bearing class with **`motion-reduce:`**
   (`motion-reduce:transition-none` / `motion-reduce:animate-none`).
-- Keep hit targets at **24px or more**, and at **40px or more** on touch layouts (the Azion UI
-  floor: its controls draw at least 40px where they are tapped, and a button's invisible touch
-  area reaches 44px on a coarse pointer), even when the visible glyph is smaller.
+- Keep every control's **hit area** at **24 × 24 px or more** with a mouse (WCAG 2.5.8), and at
+  **44 × 44 px** on a coarse pointer (`pointer-coarse:`), even when the visible glyph is smaller.
+  The hit area is what counts, not the drawn size: a compact 28 px button stays 28 px and carries
+  an invisible `data-slot="touch-target"` span that reaches 44 px on touch, or its row grows with
+  `pointer-coarse:min-h-11` when a span would be clipped or overlap a neighbour. A link inside a
+  sentence, a native browser control and anything that is not a control need no minimum.
 - Announce async results politely: inline validation and status updates go to an
   `aria-live="polite"` region (the Azion UI `Toast` and `Alert` already do this). Only an error
   interrupts: a `danger` toast is announced assertively by the `Toaster`, every other kind politely.
@@ -2049,7 +2052,7 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | `Tabs` / `PageTabs` | the views switch inside a page region | the tabs are the second-level strip of a resource page, under its header, with the resource's actions |
 | `Tree` / `SidebarMenu` | the person browses or picks from nested data (files, folders) | the rows are the app's navigation |
 | `Dialog` / `Drawer` | a short question or confirmation interrupts the task | a form or a detail opens over the screen that owns it |
-| `ConfirmDialog` / `Dialog` | the person confirms one action, most often a destructive one | the dialog holds anything else |
+| `ConfirmDialog` / `Dialog` | the person confirms one action (most often a delete), or reads a secret shown once | the dialog holds a form: an edit or a rename goes to the page or a drawer |
 | `Tooltip` / `Popover` | a short hint shows on hover or focus and holds no control | the panel holds controls or longer content and opens on click |
 | `Tooltip` / `Hint` | an existing control needs a hint | a label needs an info glyph that explains it |
 | `Alert` / `Toast` | the message belongs to the page or a section and stays | the message confirms something that just happened and leaves |
@@ -10805,19 +10808,19 @@ On the block page: [blocks/top-bar/top-bar-creation.md](blocks/top-bar/top-bar-c
 
 # ViewCard (`view/view-card`)
 
-> The card form of a first-level list page, for resources people recognise by a few fields rather than compare column by column: a medium page heading with the resource name and its one-line description and the outlined…
+> A first-level list page that shows its resources as a list or as cards, the person's choice: a medium page heading with the resource name and its one-line description and the outlined medium Documentation action besid…
 
 - Surface: app
 - Source: `blocks/view/view-card/view-card.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-card")`
-- Components: Alert, Button, Card, CardList, CollectionPreferences, ConfirmDialog, EmptyState, Link, PageHeader, Pagination, PropertyFilter, Tag, `use-collection`, `use-locale`
+- Components: Alert, Button, Card, CardList, ConfirmDialog, DataTable, `DataTablePagination`, DropdownMenu, EmptyState, IconButton, Link, PageHeader, Pagination, Popover, PropertyFilter, Select, StatusIndicator, Switch, `TableCellStatus`, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `use-media-query`
 - Skills: `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
 
 card view; cards view; card list; cards list; resource cards; grid of cards; card grid page; gallery of resources
 
-The first-level index of one resource type, in cards. The user lands here from the sidebar to find a resource they recognise by its name and a few fields (its status, domain, region, traffic), narrow the list by those fields, open one, or select several and act on them together. One `useCollection` call holds the filter, the sort, the page, the selection across pages and the saved preferences, so the page is one heading over one band: the controls row, the cards and the pagination.
+The first-level index of one resource type, as a list or as cards: the list by default, the cards one choice away in the preferences. The user lands here from the sidebar to find a resource they recognise by its name and a few fields (its status, domain, region, traffic), narrow the list by those fields, open one, or select several and act on them together. One `useCollection` call holds the filter, the sort, the page, the selection across pages and the saved preferences, so the page is one heading over one band: the controls row, the list or the cards, and the pagination.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
@@ -10843,11 +10846,12 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - B. Property filter — `PropertyFilter` (required)
 - C. Bulk action — `Button` (required)
 - D. Delete confirmation — `ConfirmDialog`, `Alert` (required)
-- E. Card preferences — `CollectionPreferences` (required)
-- F. CardList — `CardList`, `Link`, `Tag` (required)
-- G. Pagination — `Pagination` (required)
-- H. No matching applications — `EmptyState`, `Button` (required)
-- I. Empty listing and load failure — `Card`, `EmptyState`, `Alert`, `Button` (required)
+- E. Columns and View settings — `DropdownMenu`, `Popover`, `ToggleGroup`, `Select`, `Switch` (required)
+- F. List — `DataTable`, `TableCellStatus` (default view)
+- G. Cards — `CardList`, `StatusIndicator` (the Cards view)
+- H. Pagination — `Pagination` (the Cards view)
+- I. No matching applications — `EmptyState`, `Button` (required)
+- J. Empty listing and load failure — `Card`, `EmptyState`, `Alert`, `Button` (required)
 
 What each part takes: [blocks/view/view-card.md](blocks/view/view-card.md).
 
@@ -10855,7 +10859,9 @@ What each part takes: [blocks/view/view-card.md](blocks/view/view-card.md).
 
 The block takes its records through props and emits every action; it fetches nothing. `CardViewApplication` and `CardViewProps` are exported from `view-card.vue`, and `sample.ts` holds the sample cards the block renders when `applications` is left out (and never while `loading` or `error` is set).
 
-Prop: `applications`, `loading`, `error`, `defaultText`.
+Prop: `applications`, `loading`, `error`, `defaultText`, `applicationHref`.
+
+Each `CardViewApplication` may carry `framework`, the preset it builds with (`next`, `vue`, `astro`): the row and the card show that framework's logo, and an application without one shows the application glyph.
 
 Event: `create`, `retry`, `delete`.
 
@@ -10865,7 +10871,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-card.md](
 
 - Run the whole list on one `useCollection` call with `selection: { mode: 'multiple' }` and bind `cardListProps`, `paginationProps`, `propertyFilterProps` and `preferencesProps` with `v-bind`.
 - Keep the controls row, the cards and the pagination in one band at the group gap; the heading sits one section step above.
-- Name every card with a link to the resource in the `header` slot, and keep its fields to the few that tell one item from another.
+- Name every card with the resource's glyph and its name in the `header` slot, underlined on card hover, and pass `applicationHref` so the name opens the resource's page; keep its fields to the few that tell one item from another.
 - Render the fields from `preferences.columns`, so the order and visibility set in the dialog reach every card.
 - Count the selection in the bulk action's label and disable it at zero.
 - Put every Delete behind the confirmation dialog, with the count in its title and the names in its body.
@@ -10876,7 +10882,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-card.md](
 ## Don't
 
 - Don't add a search `Input`, a filter popover or a row of `Select`s beside the `PropertyFilter`.
-- Don't make the whole card a link or a click target when it is also selectable; the name link opens it and the checkbox selects it.
+- Don't make the whole card a link or a click target when it is also selectable; the checkbox selects it and the name is the link.
 - Don't put row-style action menus on every card for actions the bulk action already covers.
 - Don't vary a card's height or field order from one card to the next; every card shows the same fields in the same order, with a dash for a missing value.
 - Don't truncate the name in the header to fit a badge; the status lives in the fields.
@@ -10892,13 +10898,13 @@ On the block page: [blocks/view/view-card.md](blocks/view/view-card.md).
 - The layout owns the one `main` landmark; the `PageHeader` title is the page's only `h1`.
 - `CardList` is a list named by its `aria-label`; each card is labelled by its header, and its checkbox is named by the same text.
 - Select all items is a visible, labelled checkbox, not an icon; its state is mixed when part of the page is selected.
-- Field labels and values are a `dl`, so each value is read with its label; status is a `Tag` with text, never color alone.
+- Field labels and values are a `dl`, so each value is read with its label; status is a `StatusIndicator` with text, never color alone.
 - The `PropertyFilter` has an `aria-label` that matches its placeholder, and the match count is announced after each change.
-- Focus order follows reading order: heading actions, filter, Delete, Preferences, Select all items, each card's checkbox and link, pagination.
+- Focus order follows reading order: heading actions, filter, Delete, Preferences, Select all items, each card's checkbox, pagination.
 - The delete dialog traps focus, names itself by its title, labels its input by the prompt and returns focus to Delete (n) when it closes.
 - The preferences dialog traps focus, is named by its title and returns focus to its trigger when it closes.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
-- Cards are reached with Tab (each card's checkbox and link); Space toggles the focused checkbox.
+- Cards are reached with Tab (each card's checkbox); Space toggles the focused checkbox.
 
 ## States
 
@@ -10928,7 +10934,7 @@ On the block page: [blocks/view/view-card.md](blocks/view/view-card.md).
 - Source: `blocks/view/view-connectors/view-connectors.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-connectors")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, Input, Item, Kbd, NumberInput, PageHeader, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
+- Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, Input, Item, Kbd, NumberInput, PageHeader, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -11044,7 +11050,7 @@ On the block page: [blocks/view/view-connectors.md](blocks/view/view-connectors.
 - Source: `blocks/view/view-custom-pages/view-custom-pages.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-custom-pages")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, Input, Item, Kbd, NumberInput, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, Tag, `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
+- Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, Input, Item, Kbd, NumberInput, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -11152,12 +11158,12 @@ On the block page: [blocks/view/view-custom-pages.md](blocks/view/view-custom-pa
 
 # ViewEventsExplorer (`view/view-events-explorer`)
 
-> The events explorer (the app marks its Events navigation entry active): the controls row (`FilterMenu`, event search, the time zone, Refresh and Download CSV) over the applied `FilterMenu.ChipGroup`, and the explorer.
+> The events explorer (the app marks its Events navigation entry active): the controls row (a `PropertyFilter` whose tokens are the applied fields, the exclusions and the free-text search, then a bordered Period `Select…
 
 - Surface: app
 - Source: `blocks/view/view-events-explorer/view-events-explorer.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-events-explorer")`
-- Components: Accordion, Alert, Button, Chart, Checkbox, Chip, CodeBlock, CopyButton, DataTable, `DataTableLoadMore`, `DataTablePagination`, DateRangePicker, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, FilterMenu, FilterMenu, IconButton, Input, Item, `PanelHeader`, Popover, PropertyFilter, Resizable, Select, Sidebar, Skeleton, Tabs, Tag, Toast, Tooltip, Trace, `use-announcer`, `use-collection`, `use-locale`, `use-shortcuts`
+- Components: Accordion, Alert, Button, Chart, Checkbox, CodeBlock, CopyButton, DataTable, `DataTableLoadMore`, `DataTablePagination`, DateRangePicker, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Item, `PanelHeader`, Popover, PropertyFilter, Resizable, ScrollArea, Select, Skeleton, Tabs, Tag, Toast, Tooltip, Trace, `use-announcer`, `use-collection`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -11184,29 +11190,37 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-- A. Filter — `FilterMenu` (required)
-- B. Search and toolbar — `Input`, `Tooltip`, `IconButton` (required)
-- C. Applied filters — `FilterMenu.ChipGroup` (optional)
-- D. Fields panel — `Sidebar`, `Input`, `Field`, `Checkbox`, `Popover`, `Item`, `Accordion`, `Tag` (optional)
+- A. Filter — `PropertyFilter` (required)
+- B. Actions — `Select`, `Tooltip`, `IconButton` (required)
+- C. Applied filters — `PropertyFilter` tokens (required)
+- D. Fields panel — `Resizable.Pane`, `IconButton`, `Input`, `ScrollArea`, `Field`, `Checkbox`, `Popover`, `Item`, `Accordion`, `Tag` (optional)
 - E. Log — `Chart`, `Skeleton`, `DataTable`, `Tag`, `EmptyState`, `Alert` (required)
 - F. Event document — `Resizable`, `Tooltip`, `IconButton`, `Tag`, `Trace`, `CodeBlock` (required)
 - G. Narrow document — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `Tag`, `Trace`, `CodeBlock` (required)
 - H. Query bar — `Tooltip`, `IconButton` (optional)
 - I. Saved and recent queries — `Popover`, `IconButton`, `Input`, `Item`, `Tooltip` (optional)
 - J. Investigation tabs — `IconButton`, `Input`, `Tooltip` (optional)
-- K. Document tools — `Chip`, `Input`, `IconButton`, `Tooltip` (optional)
+- K. Document tools — `Input`, `IconButton`, `Tooltip` (optional)
 
 What each part takes: [blocks/view/view-events-explorer.md](blocks/view/view-events-explorer.md).
 
 ## Data
 
-The block takes its events through props and emits every action; it fetches nothing. `EventsExplorerEvent`, `EventsExplorerField`, `EventsExplorerBucket`, `EventsExplorerProps` and the other types are exported from `view-events-explorer.vue`, and `sample.ts` holds the sample events, fields and clock the block renders when `events` is left out (and never while `loading` or `error` is set). The filters (the period included), the search and the page are models the page can own, so it can run them on the server.
+The block takes its events through props and emits every action; it fetches nothing. `EventsExplorerEvent`, `EventsExplorerField`, `EventsExplorerBucket`, `EventsExplorerProps` and the other types are exported from `view-events-explorer.vue`, and `sample.ts` holds the sample events, fields and clock. The block never imports it statically: only when `events` or `fields` is left out does it load the file with `import('../sample')` (holding its loading state until the sample events arrive, and never rendering them while `loading` or `error` is set), so a page that passes both ships no sample. The variants import the sample and pass it as props. The filters (the period included), the search and the page are models the page can own, so it can run them on the server.
 
-Prop / model: `events`, `fields`, `categories`, `buckets`, `summary`, `total`, `now`, `moreRows`, `loadingMore`, `loading`, `error`, `v-model:filters`, `v-model:search`, `v-model:page`, `v-model:page-size`, `timeZone`, `match`, `v-model:exclusions`, `v-model:selected-key`.
+Prop / model: `events`, `fields`, `categories`, `buckets`, `summary`, `total`, `now`, `paging`, `moreRows`, `loadingMore`, `loading`, `error`, `v-model:filters`, `v-model:search`, `v-model:page`, `v-model:page-size`, `timeZone`, `match`, `v-model:exclusions`, `v-model:selected-key`, `labels`.
 
 Slot: `toolbar`, `document-fields`.
 
 Event: `refresh`, `retry`, `select`, `load-more`.
+
+Pass `events` and `fields` (its own list) and the sample never loads; then delete `sample.ts`. A log that streams instead of paging passes `paging="more"` with `moreRows`, and appends the next events on `load-more`; it never shows page numbers too.
+
+**The four core columns.** Every `fields` list starts with these four, marked `core: true`, so the log always says when, how bad, from where and what:
+
+Field id: `time`, `level`, `sourceLabel`, `message`.
+
+The time zones the Query variant's Time zone `Select` offers come from `lib/time-zones.ts` (`defaultTimeZones`, `zoneLabel`), not from `sample.ts`; pass the console's own list through the `timeZones` prop of `parts/query-toolbar.vue`.
 
 What each prop and event does, and the go-live code: [blocks/view/view-events-explorer.md](blocks/view/view-events-explorer.md).
 
@@ -11215,7 +11229,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-events-ex
 - Drive the summary, the chart and the table from one filtered set, so every number agrees.
 - Let a click or drag on the chart set the period, and show the period as a filter the user can clear.
 - Keep the row selected while its document is open, and switch between pane and drawer by the explorer's width, not the viewport's.
-- Let `FilterMenu` count the applied fields on its trigger and `FilterMenu.ChipGroup` show each one in field order.
+- Let the `PropertyFilter` show every applied field, exclusion and search as a token; keep the period in its own bordered `Select`.
 - Pick the empty message that matches why the log is empty.
 - In query mode, keep the applied query text as the user typed it, and save and list that text.
 - Keep each investigation tab self-contained: its own filters, search and period.
@@ -11240,11 +11254,11 @@ On the block page: [blocks/view/view-events-explorer.md](blocks/view/view-events
 
 ## Accessibility
 
-- The explorer sits in the layout's one `main` landmark; each `Sidebar` is named (Fields, Event document) with its own collapse, expand and resize labels.
+- The explorer sits in the layout's one `main` landmark; each `Resizable.Pane` is named (Fields, Events, Event document), and each handle and toggle has its own label.
 - The chart is `Chart`'s one tab stop with an `aria-label` that carries the summary (busiest bucket) and the instruction; arrow keys move between buckets, Shift extends a span, Enter commits it, and the tooltip follows…
 - The Errors value carries an `aria-label` with its share of all events.
 - Every icon-only button has an `aria-label`; decorative glyphs are `aria-hidden="true"`.
-- Value options in the fields-panel popovers are buttons with `aria-pressed`, so applied values are announced; the Filter menu's own rows come from `FilterMenu`.
+- Value options in the fields-panel popovers are buttons with `aria-pressed`, so applied values are announced; the filter's suggestions come from `PropertyFilter`.
 - The log rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, and Enter opens the focused event's document, as a click on the row does.
 - The document drawer traps focus while open and closes on Escape; motion is turned off under `prefers-reduced-motion`.
 - Query: `/` focuses the query bar from anywhere on the page, except while typing in a field; the bar is a `combobox` whose invalid state sets `aria-invalid` and points `aria-describedby` at the reason; the mixed AND /…
@@ -11255,13 +11269,13 @@ On the block page: [blocks/view/view-events-explorer.md](blocks/view/view-events
 
 - Default: live traffic with the summary, the chart and the log filled, and no filters applied; while the page refreshes (`loading` with `events`) the summary values and the chart show `Skeleton`s and the table its load…
 - Loading: the first load (`loading` with no `events`); `Skeleton`s hold the summary values and the chart band and the table shows its loading rows.
-- Filtered: errors from the Security and Access Control sources (`v-model:filters` seeded with them); the Filter button counts three fields and each shows as a `FilterMenu.ChipGroup` chip.
+- Filtered: errors from the Security and Access Control sources (`v-model:filters` seeded with them); each applied value shows as a `Field = value` token of the filter.
 - Empty: a workspace with no traffic yet (`events` is `[]`); the summary reads zero, the chart is flat and the log shows No events yet.
-- Error: the event request failed (`error` is set); the fields panel stays and the log pane shows a danger `Alert` with the message and Retry, which emits `retry`.
+- Error: the event request failed (`error` is set); the fields panel stays and the log pane shows the permission or not-found `EmptyState` for a 401/403 or 404/410, else a danger `Alert` with the message and Retry, whic…
 - Query: `level = Error AND host = api.example.com` over the last 24 hours, with two saved and two recent queries.
 - Sessions: three investigation tabs, API errors active; the tabs sit above the block, which each tab feeds through `v-model:filters` and `v-model:search`.
 - EventDocument: an error event's document open, with Host is not legacy.example.com applied.
-- NoMatch: `v-model:search` seeded with "kubernetes", a search that matches no event in the period; the table says No events match this search.
+- NoMatch: `v-model:search` seeded with "kubernetes", a free-text token that matches no event in the period; the table says No events match these filters with Clear filters.
 
 ## Related
 
@@ -11277,19 +11291,19 @@ On the block page: [blocks/view/view-events-explorer.md](blocks/view/view-events
 
 # ViewFileBrowser (`view/view-file-browser`)
 
-> The file browser a storage resource opens on: one flush `Card` holding a borderless `DataTable` whose toolbar is the whole page header.
+> The file browser a storage resource opens on.
 
 - Surface: app
 - Source: `blocks/view/view-file-browser/view-file-browser.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-file-browser")`
-- Components: Alert, Breadcrumb, Button, Card, CollectionControls, CollectionPreferences, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileSize, FileTokenGroup, IconButton, Input, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, SplitButton, `TableCellActions`, `TableCellLink`, `TableCellTime`, `TableSearch`, Toast, Tooltip, UploadProgress, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
+- Components: Alert, Breadcrumb, Button, Card, CollectionControls, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileSize, FileTokenGroup, IconButton, Input, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, Popover, PropertyFilter, Select, SelectionBar, SplitButton, Switch, `TableCellActions`, `TableCellLink`, `TableCellTime`, Toast, Tooltip, UploadProgress, `use-collection`, `use-file-picker`, `use-locale`, `use-media-query`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
 
 file browser; file manager; storage browser; bucket browser; object storage; folders and files; upload files; navegador de arquivos
 
-The contents of one storage resource. The user opens a bucket to find a file, walk into a folder and back out, upload something or add a folder, and download or delete what is there. The table's toolbar is the whole page header, so the storage name, search, the folder path and Add to files all sit on the one surface the files live on.
+The contents of one storage resource. The user opens a bucket to find a file, walk into a folder and back out, upload something or add a folder, and download or delete what is there. The page opens on the folder path with Add to files beside it, then the controls row every list uses, then the files. The bucket opens from the list of storages, a `view/view-table` page.
 
 Object Storage opens on its bucket list first, the Buckets part (`parts/bucket-list.vue`): a table of buckets with name, size, region and created date. Opening a bucket opens this file browser on it, and its storage name and breadcrumb lead back to the list.
 
@@ -11314,30 +11328,30 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## Building blocks
 
 - A. Surface — `Card`, `DataTable`, `DataTablePagination` (required)
-- B. Storage title and search — `TableSearch` (required)
+- B. Filter — `PropertyFilter` (required)
 - C. Toolbar actions — `Tooltip`, `IconButton` (optional)
-- D. Columns — `CollectionPreferences` (optional)
-- E. Path and create — `Breadcrumb`, `SplitButton` (required)
+- D. Columns and view settings — `DropdownMenu`, `Popover`, `Select`, `Switch` (optional)
+- E. Path header — `Breadcrumb`, `SplitButton` (required)
 - F. Cell recipes — `TableCellTime`, `FileSize` (optional)
 - G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 - H. Delete confirmation — `ConfirmDialog`, `Alert` (required)
 - I. Empty folder — `EmptyState`, `SplitButton` (required)
 - J. Upload — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `FileDropzone`, `FileTokenGroup` (required)
 - K. Transfer card — `UploadProgress`, `Button` (optional)
-- L. Selection and Move — `DataTable`, `DropdownMenuItem`, `Field`, `Combobox` (optional)
+- L. Selection and Move — `DataTable`, `SelectionBar`, `DropdownMenuItem`, `Field`, `Combobox` (optional)
 - M. Bucket list — `PageHeader`, `CollectionControls`, `Card`, `DataTable`, `TableCellLink`, `FileSize`, `TableCellTime`, `ConfirmDialog` (optional)
 
 What each part takes: [blocks/view/view-file-browser.md](blocks/view/view-file-browser.md).
 
 ## Data
 
-The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, `use-view-file-browser.ts` holds the listing and the dialog state, and `use-transfer-space.ts` measures the transfer card so the page keeps clear of it; the regions are private parts in `parts/`: the storage title, the toolbar, the page drop zone, the search row, the selection bar, the name cell, the row menu, the empty folder, the error card, the upload, move and delete dialogs and the transfer card.
+The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, `use-view-file-browser.ts` holds the listing and the dialog state, `composables/use-file-table-view.ts` holds the table preferences, `composables/use-file-filter.ts` the filter and `composables/use-add-to-files.ts` the Add to files dialogs, and `use-transfer-space.ts` measures the transfer card so the page keeps clear of it; the regions are private parts in `parts/`: the path header, the page drop zone, the search row with its columns menu and view settings, the selection bar, the name cell, the row menu, the empty folder, the error card, the upload, move and delete dialogs, the new folder drawer and the transfer card.
 
 The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`, `bytes`, `region`, `createdAt`), `loading`, `error`, `deleting`, `deleteError`, `bucketsHref` (default `/object-storage`) and `labels` (`lib/bucket-list-copy.ts`), and emits `create`, `refresh`, `retry`, `open (event, bucket)` and `delete (event, bucket)`. Left out, `buckets` renders `sampleBuckets` and a confirmed delete removes the row; passed, the parent removes it and closes the dialog by ending `deleting` with no `deleteError`.
 
-Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`.
+Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`, `creatingFolder`, `folderError`, `labels`.
 
-Event: `open`, `download`, `delete`, `upload`, `add-folder`, `move`, `refresh`, `retry`, `cancel-transfer`, `retry-transfer`, `close-transfer`.
+Event: `open`, `download`, `delete`, `upload`, `create-folder`, `move`, `refresh`, `retry`, `cancel-transfer`, `retry-transfer`, `close-transfer`.
 
 `api.listObjects` stands for the app's own authenticated client (it returns the response body, `AzionStorageObjectsResponse`). Then delete `sample.ts` and its import.
 
@@ -11362,9 +11376,9 @@ On the block page: [blocks/view/view-file-browser.md](blocks/view/view-file-brow
 
 ## Don't
 
-- Don't add a `PageHeader` above the file card; the toolbar is the header. Only the Buckets list page has one.
+- Don't add a `PageHeader` above the card; the toolbar is the header. Only the Buckets list page has one.
 - Don't list buckets as folders of one file browser; a bucket has a region and a size the folder row cannot show.
-- Don't split Upload file and Add folder into two primary buttons.
+- Don't split Upload file and New folder into two primary buttons.
 - Don't give the `..` row a row menu, a size or an author.
 - Don't let the table scroll the page sideways; on a phone the grid scrolls sideways inside its card, never the page.
 - Don't replace the toolbar with a full-page empty state when a folder is empty; only the table area changes.
@@ -11398,11 +11412,12 @@ On the block page: [blocks/view/view-file-browser.md](blocks/view/view-file-brow
 - InsideAFolder: `path` is a build folder; the crumb gains the folder, a `..` row leads back up and files show glyph, size, editor and age.
 - Uploading: `transfers` holds a running upload in the floating card; Add to files opens the upload dialog and the page drop overlay adds more.
 - Empty: `entries` is `[]` inside `assets/` of a build; the `..` row stays and the empty state offers Add to files.
-- Error: `error` is set; the storage name, the search row (search, Download CSV and the column settings disabled, Refresh live) and the path stay, Add to files is disabled and a danger `Alert` with the message and Retry…
+- Error: `error` is set; the path and the controls row (filter, Download CSV and the column settings disabled, Refresh live) stay, Add to files is disabled and a danger `Alert` with the message and Retry takes the table…
 - MoveObject: `movable` with two files in `selectedKeys` and `defaultMoveOpen`; the Move dialog is open and Move emits `move`.
-- Loading: `loading` with no `entries`; the storage name, the search row and the path stay, Refresh spins and the table shows its loading rows.
+- Loading: `loading` with no `entries`; the path and the controls row stay, Refresh spins and the table shows its loading rows.
+- New folder (any variant): New folder in Add to files opens the drawer; `creatingFolder` spins Create folder, `folderError` keeps it open with the reason under the name, and a clean end closes it.
 - Buckets: the bucket list part with the sample buckets; a name opens the bucket's files at `bucketsHref` plus the name.
-- NoMatch: `defaultSearch="kubernetes"`, a search that matches nothing in the folder; the table says No matching files with Clear search.
+- NoMatch: `defaultSearch="kubernetes"`, a filter that matches nothing in the folder; the table says No matching files with Clear filters.
 
 ## Related
 
@@ -11423,14 +11438,14 @@ On the block page: [blocks/view/view-file-browser.md](blocks/view/view-file-brow
 - Surface: app
 - Source: `blocks/view/view-marketplace/view-marketplace.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-marketplace")`
-- Components: Alert, Button, Card, DataTable, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, Field, Input, IntegrationCard, Kbd, KeyValueList, Link, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SaveBar, Select, SettingsGroup, Skeleton, Switch, `TableCellStatus`, Tabs, Tag, Toast, `use-collection`, `use-shortcuts`
+- Components: Alert, Button, Card, DataTable, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, Input, IntegrationCard, Item, Kbd, KeyValueList, Link, PageHeader, `PanelBody`, `PanelHeader`, PropertyFilter, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellLink`, `TableCellStatus`, Tabs, Tag, Toast, `use-collection`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-states`
 
 ## Asked as
 
 marketplace; integration catalog; integrations marketplace; install an integration; browse integrations; extensions catalog; plugin catalog; app store page
 
-The page where people find something made by Azion or a partner and add it to what they run. It lists integrations, installed into an existing application; templates, which start a new project, live in `view/view-template-browser`. People browse by need ("block bots", "split traffic"), compare by publisher and context, read what an integration does and what it may touch, then install it on one application and keep working while it installs. One `useCollection` call holds the search and the filters; one drawer holds the detail and the install; the install reports by toast wherever the person is.
+The page where people find something made by Azion or a partner and add it to what they run. It lists integrations, installed into an existing application; templates, which start a new project, live in `view/view-template-browser`. People browse by need ("block bots", "split traffic"), compare by publisher and context, read what an integration does and what it may touch, then install it on one application and keep working while it installs. One `useCollection` call holds the search and the filters; the integration opens in a drawer over the catalog, with its state and the install in the drawer's header; the install reports inline in the drawer and by toast once it closes.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
@@ -11454,10 +11469,10 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - C. Search and filter — `PropertyFilter` (required)
 - D. Integration tiles — `IntegrationCard`, `Button` (required)
 - E. No matching integrations — `EmptyState`, `Button` (required)
-- F. Integration drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter` (required)
-- G. Install outcome — `Alert` (required)
-- H. Integration facts — `KeyValueList` (required)
-- I. Install form — `Field`, `Select` (required)
+- F. Integration drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody` (required)
+- G. Drawer header — `StatusIndicator`, `Button`, `DropdownMenu` (required)
+- H. Content — `Alert` (required)
+- I. Integration facts — `KeyValueList`, `StatusIndicator`, `Link` (required)
 - J. Solution page — `Card`, `Select`, `Field`, `KeyValueList` (optional)
 - K. Configure screen — `Field`, `Select`, `Alert`, `Button` (optional)
 - L. Loading catalog — `Card`, `Skeleton` (required)
@@ -11470,9 +11485,9 @@ What each part takes: [blocks/view/view-marketplace.md](blocks/view/view-marketp
 
 The block takes its records through props and emits every action; it fetches nothing and runs no install itself. `MarketplaceIntegration`, `MarketplaceInstall` and `MarketplaceProps` are exported from `view-marketplace.vue`, and `sample.ts` holds the sample catalog and applications the block renders when `integrations` and `applications` are left out (the catalog never while `loading` is set).
 
-Prop: `integrations`, `applications`, `loading`, `loadError`, `installing`, `error`, `installedApplication`, `defaultText`, `defaultIntegration`, `defaultApplication`.
+Prop: `integrations`, `applications`, `loading`, `loadError`, `installing`, `error`, `installedApplication`, `defaultText`, `activeKey`, `defaultApplication`.
 
-Event: `select`, `install`, `open-application`, `retry`.
+Event: `select`, `update:activeKey`, `install`, `open-application`, `retry`.
 
 What each prop and event does, and the go-live code: [blocks/view/view-marketplace.md](blocks/view/view-marketplace.md).
 
@@ -11482,17 +11497,18 @@ What each prop and event does, and the go-live code: [blocks/view/view-marketpla
 - Use `IntegrationCard` for every integration tile, with the installed state as the `installed` prop and one action in the `actions` slot.
 - Hide the Featured row while any filter is set.
 - Keep templates out of this page: a template starts a project, so it lives in `view/view-template-browser`.
-- Open the detail in a drawer so the catalog, the filter and the scroll stay put.
-- Show the permissions before the install form, and the target as a required field.
+- Open the integration in a drawer so the catalog, the filter and the scroll stay put; give its header the state and the install, and its body the content beside the sticky details.
+- Show the permissions in the drawer before Install, and the target as a menu of applications with the installed ones disabled.
 - Treat install as an async run: `loading` on Install, a progress toast, then the outcome as a toast and an inline `Alert`, with actions that fit an integration (Configure, Open application; Edit, Reinstall).
 - Keep the failure toast until the person closes it.
 
 ## Don't
 
-- Don't install from the tile in one click; the person must pick the application and see the permissions.
+- Don't install from the tile in one click; the person opens the drawer, sees the permissions and picks the application.
+- Don't put the install in a form at the bottom of the drawer; it is the header's Install menu.
 - Don't point the outcome at a list of runs ("View installs", "View deployments"); the toast carries Configure or Edit and Reinstall.
 - Don't use "Retry" or "Try again" for a failed install; the action is Reinstall.
-- Don't show Install for an application that already runs the integration; filter it out of the `Select`.
+- Don't offer Install for an application that already runs the integration; it shows disabled in the menu, and Install leaves the header once every application runs it.
 - Don't badge every tile with more than one tag beside Installed; the publisher and the category are enough to compare.
 - Don't add a Templates tab or template tiles; link to `view/view-template-browser` instead.
 - Don't use `featured` for every integration tile; it marks the short Featured row only.
@@ -11504,22 +11520,22 @@ On the block page: [blocks/view/view-marketplace.md](blocks/view/view-marketplac
 ## Accessibility
 
 - The layout owns the one `main` landmark; the `PageHeader` title is the only `h1`, each section heading an `h2`, each tile name an `h3`.
+- The drawer traps focus, is named by `DrawerTitle`, closes on Escape and returns focus to what opened it.
 - Each tile's target is a real button named by the integration; the action button sits above it and is named with the integration, so "Install" is never ambiguous in a list.
 - The Installed state is text in a `Tag`, never colour alone.
 - `/` focuses the integrations search from anywhere on the page, except while typing in a field.
-- The drawer traps focus, is named by `DrawerTitle`, closes on Escape and returns focus to what opened it; its form has an accessible name. It opens with focus on its title block (the name and publisher, marked `data-autofocus` with `tabindex="-1"`), not on the Application field near the bottom, so the body stays scrolled to its top and Version and Updated stay in view; Tab reaches Application.
-- The Application field is required and labelled; its error is tied to the `Select` through the `Field`, and focus stays on Install so the person can correct and resubmit.
+- The Install menu is a `DropdownMenu`: arrows move, `Enter` installs on the application, `Esc` closes and returns focus to Install; a disabled application keeps its reason readable.
 - Toasts never take focus and are announced politely, the failure toast assertively; the failure toast stays until closed and its actions are reachable by keyboard.
 - In Configure, `⌘ S` (`Ctrl S` off Apple) saves the settings while the `SaveBar` shows unsaved changes, the same as Save; with no changes it does nothing.
-- `⌘ Enter` (`Ctrl Enter` off Apple) submits the install drawer, the same as Install (Reinstall after a failed run), and does nothing while the install runs or when no application is left; Install carries `aria-keyshort…
 
 ## States
 
-- Default: `integrations`, or the sample; Featured, More integrations, the filter and the tiles; a tile opens the drawer and Install emits `install`; `installing`, `error` and `installedApplication` show its outcome.
-- Detail: `defaultIntegration="request-signer"`; the drawer is open on Request Signer with its details, overview, permissions and the install form.
-- Installing: `installing`, with `defaultApplication="storefront"`; Install is running on storefront; the button is `loading`, the field disabled and the progress toast says it keeps running.
-- Installed: `installedApplication="storefront"`; Request Signer is installed on storefront; the success Alert, the Installed tag, Configure in the footer and the success toast with Configure and Open application.
-- InstallError: `error`, with `defaultApplication="checkout"`; the install on checkout failed; the danger Alert with the reason and Choose another application, the footer submit reading Reinstall, and the permanent toas…
+- Default: `integrations`, or the sample; Featured, More integrations, the filter and the tiles; a tile opens the drawer and an application in its Install menu emits `install`; `installing`, `error` and `installedApplic…
+- Detail: `activeKey="request-signer"`; the drawer on Request Signer, Available, with the primary Install menu, the content and the sticky details.
+- Installing: `installing`, with `defaultApplication="storefront"`; the header reads Installing on storefront, Install is `loading` and the details say Installing.
+- Installed: `installedApplication="storefront"`; Request Signer is installed on storefront; the success Alert, the Installed tag, Configure and Install on another, storefront under Installed on; once the drawer closes,…
+- AlreadyInstalled: `activeKey="waiting-room"`; Waiting Room runs on storefront: the Installed tag, Configure and Install on another with storefront disabled.
+- InstallError: `error`, with `defaultApplication="checkout"`; the install on checkout failed; the danger Alert with the reason and Reinstall; once the drawer closes, the permanent toast with Edit and Reinstall.
 - NoMatch: `defaultText="kubernetes"`; the integration search "kubernetes" matches nothing; the Featured row hides and the empty state offers Clear filters.
 - Error: `loadError`; the catalog failed to load; the danger Alert with Retry replaces the catalog.
 - Empty: `integrations` is `[]`; the EmptyState with Documentation replaces the catalog.
@@ -11533,7 +11549,7 @@ On the block page: [blocks/view/view-marketplace.md](blocks/view/view-marketplac
 
 ## Variants
 
-`Default` (primary) · `Detail` · `Installing` · `Installed` · `InstallError` · `NoMatch` · `Loading` · `Error` · `Empty` · `SolutionPage` · `Configure`. Code: [blocks/view/view-marketplace.md](blocks/view/view-marketplace.md), `get_block("view/view-marketplace", { variant })`.
+`Default` (primary) · `Detail` · `Installing` · `Installed` · `AlreadyInstalled` · `InstallError` · `NoMatch` · `Loading` · `Error` · `Empty` · `SolutionPage` · `Configure`. Code: [blocks/view/view-marketplace.md](blocks/view/view-marketplace.md), `get_block("view/view-marketplace", { variant })`.
 
 ---
 
@@ -11643,7 +11659,7 @@ On the block page: [blocks/view/view-network-lists.md](blocks/view/view-network-
 - Surface: app
 - Source: `blocks/view/view-query-editor/view-query-editor.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-query-editor")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Item, Item, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, Select, SettingsGroup, SettingsRow, Sidebar, Skeleton, Switch, `TableCellCategory`, Tabs, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-file-picker`, `use-shortcuts`, `utils/csv`
+- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Item, Item, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, Select, SelectionBar, SettingsGroup, SettingsRow, Sidebar, Skeleton, Switch, `TableCellCategory`, Tabs, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-enter-from`, `use-file-picker`, `use-leave-guard`, `use-shortcuts`, `utils/csv`
 - Skills: `azion-ui-layout`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -11679,7 +11695,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - G. Editor — `Button`, `CodeEditor` (required)
 - H. Results — `Input`, `ToggleGroup`, `Tooltip`, `IconButton`, `DataTable`, `CodeBlock`, `Skeleton`, `Alert`, `EmptyState` (required)
 - I. Templates drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `Input`, `Item` (optional)
-- J. Bulk row delete — `Button`, `ConfirmDialog` (optional)
+- J. Bulk row delete — `SelectionBar`, `Button`, `ConfirmDialog` (optional)
 - K. Create database page — `Input`, `Button` (optional)
 - L. Import data from CSV — `Drawer`, `Alert`, `DataTable`, `Button` (optional)
 - M. Shortcut keycap — `Kbd` (optional)
@@ -11774,7 +11790,7 @@ On the block page: [blocks/view/view-query-editor.md](blocks/view/view-query-edi
 - Source: `blocks/view/view-revocation-lists/view-revocation-lists.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-revocation-lists")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, ConfirmDialog, CopyText, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, IconButton, Input, Item, Kbd, KeyValueList, Link, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SettingsGroup, SettingsRow, StatusIndicator, Subheader, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Textarea, Tooltip, `use-announcer`, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/pem`
+- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, ConfirmDialog, CopyText, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, IconButton, Input, Item, Kbd, KeyValueList, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SettingsGroup, SettingsRow, StatusIndicator, Subheader, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Textarea, Tooltip, `use-announcer`, `use-collection`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`, `utils/pem`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -11809,7 +11825,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 - H. Create and Replace drawer — `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `Textarea`, `Kbd` (required)
 - I. Delete confirmation — `ConfirmDialog` (required)
-- J. Detail facts — `KeyValueList`, `StatusIndicator`, `Link` (required)
+- J. Detail facts — `KeyValueList`, `StatusIndicator`, `TableCellLink` (required)
 - K. Revoked certificates — `Subheader`, `CopyText` (required)
 - L. Danger zone — `SettingsGroup`, `SettingsRow`, `Item` (required)
 
@@ -11897,7 +11913,7 @@ On the block page: [blocks/view/view-revocation-lists.md](blocks/view/view-revoc
 - Surface: app
 - Source: `blocks/view/view-rule-list/view-rule-list.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-rule-list")`
-- Components: Accordion, Alert, AttributeEditor, Button, Card, Combobox, DataTable, `DataTableSkeleton`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-media-query`, `use-shortcuts`
+- Components: Accordion, Alert, AttributeEditor, Button, Card, Combobox, ConfirmDialog, DataTable, `DataTableSkeleton`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, RadioGroup, SaveBar, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellLink`, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-collection`, `use-leave-guard`, `use-media-query`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -11923,13 +11939,14 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## Building blocks
 
 - A. Header — `PageHeader`, `Button` (required)
-- B. Search — `Input`, `Alert` (required)
+- B. Filter — `PropertyFilter`, `Alert` (required)
 - C. Phases — `Card`, `Accordion`, `Skeleton` (required)
-- D. Rules table — `DataTable`, `Tag`, `Field`, `Switch`, `TableCellTime` (required)
+- D. Rules table — `DataTable`, `Tag`, `StatusIndicator`, `Field`, `Switch`, `TableCellTime` (required)
 - E. Order controls — `Input`, `IconButton`, `Tooltip`, `DropdownMenu` (required)
-- F. Save bar and review — `SaveBar`, `Button`, `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert` (required)
+- F. Save bar, review and leaving — `SaveBar`, `Button`, `ConfirmDialog`, `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert` (required)
 - G. States — `EmptyState`, `Alert` (required)
 - H. Shortcut keycap — `Kbd` (optional)
+- I. Scroll container — `ScrollArea` (optional)
 
 What each part takes: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md).
 
@@ -11937,9 +11954,25 @@ What each part takes: [blocks/view/view-rule-list.md](blocks/view/view-rule-list
 
 The block takes its rules through props and emits every action; it fetches nothing. `RuleListRule`, `RuleListEdit` and `RuleListProps` are exported from `view-rule-list.vue`, and `sample.ts` holds the sample application and firewall rules the block renders when `rules` is left out (and never while `loading` or `error` is set). Moves and switches stay a local draft until Save. A new `rules` list (a rule edited or added elsewhere) updates the rows and keeps the unsaved moves and switches on top of it; a rule that was not there before lands where the list puts it and opens its phase.
 
-Prop: `subject`, `rules`, `loading`, `error`, `saving`, `saveError`, `readonly`, `readonlyReason`, `showStatus`, `defaultEdits`, `defaultSearch`, `defaultReviewOpen`.
+Prop: `subject`, `rules`, `loading`, `error`, `saving`, `saveError`, `readonly`, `readonlyReason`, `showStatus`, `scrollable`, `defaultEdits`, `defaultSearch`, `defaultReviewOpen`.
 
 Event: `edit`, `create`, `retry`, `save`.
+
+### Read-only
+
+Set `readonly` when the user may see the order but not change it (no permission, or a version that is not a draft). Add rule, the Position controls, the grip, the switches and the save bar are gone; the Position column shows the number, a rule's name is plain text (no `edit`), its status is an Active or Inactive `StatusIndicator`, an empty phase has no Add rule, and the header description ends with "This list is read-only: you can see the order, not change it." Never fake read-only with `saving`: that reads "Wait for the save to finish.".
+
+### Inside a tab
+
+The block is a page body by default and scrolls with the page. In a tab or a panel of fixed height (a detail page's Rules tab), set `scrollable`: the block becomes a `ScrollArea` (named Rules, with fading edges) that fills its parent, so give the parent a height and `min-h-0`, as InTab does.
+
+### Rule builder
+
+`parts/rule-builder-drawer.vue` is the drawer EditRule opens (`v-model:open`). It never saves: Save validates, then emits `submit` with the event and a copy of the form; the app saves it, drives `saving`, sets `error` on failure (a danger `Alert` at the top of the form, the drawer stays open) and closes the drawer through `v-model:open` on success. The form registers with the app's leave guard (`useLeaveGuard`, enabled while the drawer is open and not saving, its baseline taken on every open and after a save): once edited, Cancel, Escape, the overlay or a route change asks Keep editing or Discard changes in `parts/rule-list-leave-dialog.vue`. What the builder offers comes from `sources` (`RuleBuilderSources` in `lib/rule-builder.ts`): `behaviors` (each with its phases and argument), `operators`, `variables`, `phaseVariables`, `policies`, `cacheSettings` and `services`. Each one left out falls back to `sampleRuleSources` from `sample.ts`; pass all of them from the API before going live.
+
+Drawer prop: `open`, `seed`, `newPhase`, `saving`, `error`, `sources`.
+
+Drawer event: `submit`.
 
 The rule builder drawer (`parts/rule-builder-drawer.vue`) follows the same contract. It takes `catalog` (`RuleBuilderCatalog`: the behaviors with their phases and arguments, the variables, the policies, cache settings and services the selects pick from; left out, `sampleRuleCatalog` renders), `saving` and `saveError`, and `showStatus` (default `true`; `false` drops the Status group with its switch, to pass with the list's own `show-status`), and emits `apply` with the event and the form once it is valid; it closes when `saving` ends with no `saveError`, or at once when the `apply` handler sets no `saving`. The phase names and descriptions and the operator labels come from the copy catalog. The EditRule variant plays the app: it holds the rule for a moment, then updates the row and says so in a toast. `composables/use-rule-editing.ts` keeps the rules and the rule open in the builder for a page that composes the two; it sends no request and runs no timer: the app saves, then calls `commitOrder` with the saved order and `applyRule` with the saved rule, and passes its own `saving` to the list and the drawer.
 
@@ -11963,7 +11996,7 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 ## Don't
 
 - Don't save on every drop; one wrong drag would reorder live traffic.
-- Don't allow reordering while a search hides rows; positions would be ambiguous.
+- Don't allow reordering while a filter hides rows; positions would be ambiguous.
 - Don't let anything move above a locked default rule, or turn it off.
 - Don't put the review in a toast or a popover; it is a decision with a list to read.
 - Don't offer drag as the only way to reorder.
@@ -11990,14 +12023,15 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 - Firewall: `subject="firewall"`; one Request phase, every rule movable.
 - ReviewChanges: `defaultEdits` (two moves and one status change) and `defaultReviewOpen`: the save bar and the review dialog open.
 - SaveError: the same with `saveError` set: the failure `Alert` and Save again.
-- Searching: `defaultSearch` "cache": reordering off with its `Alert`, phases reading "n of total".
+- Searching: `defaultSearch` "cache": a free-text token: reordering off with its `Alert`, phases reading "n of total".
 - Empty: `subject="firewall"` and `rules` `[]`: the Request phase shows its `EmptyState`.
-- Loading: `loading`: skeleton rows in each phase, the search and Add rule disabled.
+- Loading: `loading`: skeleton rows in each phase, the filter and Add rule disabled.
 - LoadError: `error` set: a danger `Alert` with Retry replaces the phases.
 - EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite.
 - Readonly: `readonly` and `readonlyReason`, the rules of a version that cannot change; the Read-only tag and the info notice, no order controls, names as text and statuses as status dots.
 - NoStatus: an API with no `active` field and no locked rule: `show-status` `false` and the application rules with none locked. No Status column or switch, a description without the sentence about turning a rule off, no Default tag, and every rule movable, the first one included.
-- NoMatch: `defaultSearch` "kubernetes", a search that matches no rule; each phase keeps its header and says no rule in it matches, with Clear search.
+- InTab: `scrollable` inside a fixed-height parent: the list scrolls in its own `ScrollArea`.
+- NoMatch: `defaultSearch` "kubernetes", a free-text filter that matches no rule; each phase keeps its header and says no rule in it matches these filters, with Clear filters.
 
 ## Related
 
@@ -12005,7 +12039,7 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 
 ## Variants
 
-`Application` (primary) · `Firewall` · `ReviewChanges` · `SaveError` · `Searching` · `NoMatch` · `Empty` · `Loading` · `LoadError` · `EditRule` · `Readonly` · `NoStatus`. Code: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md), `get_block("view/view-rule-list", { variant })`.
+`Application` (primary) · `Firewall` · `ReviewChanges` · `SaveError` · `Searching` · `NoMatch` · `Empty` · `Loading` · `LoadError` · `InTab` · `EditRule` · `Readonly` · `NoStatus`. Code: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md), `get_block("view/view-rule-list", { variant })`.
 
 ---
 
@@ -12013,12 +12047,12 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 
 # ViewTable (`view/view-table`)
 
-> The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action and a primary medium Create resource at the same height (on a ph…
+> The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action (when `docsHref` is set) and a primary medium Create resource at…
 
 - Surface: app
 - Source: `blocks/view/view-table/view-table.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-table")`
-- Components: Alert, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, PageHeader, StatusIndicator, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, `use-collection`
+- Components: Alert, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, PageHeader, StatusIndicator, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, `use-collection`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -12063,9 +12097,9 @@ What each part takes: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 ## Data
 
-The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`. `DeploymentsPage` takes the same contract: `deployments`, `loading`, `error` (the danger `Alert` with Retry), `promoting` and `promoteError` (the Promote dialog spins, shows the refusal, and closes when `promoting` ends with no error), and emits `refresh`, `retry`, `open`, `redeploy` and `promote` with the DOM event first and the run second; it queues, promotes and navigates nothing itself. Its status labels and the reasons Promote to production is unavailable (`disabledReason`) come from the copy catalog. The Deployments variant plays the app: it answers Refresh, Redeploy and Promote from the sample runs in memory and says so in a toast.
+The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`. `DeploymentsPage` takes the same contract: `deployments`, `loading`, `error` (the danger `Alert` with Retry), `promoting` and `promoteError` (the Promote dialog spins, shows the refusal, and closes when `promoting` ends with no error), and emits `refresh`, `retry`, `open`, `redeploy` and `promote` with the DOM event first and the run second; it queues, promotes and navigates nothing itself. Its status labels and the reasons Promote to production is unavailable (`disabledReason`) come from the copy catalog. The Deployments variant plays the app: it answers Refresh, Redeploy and Promote from the sample runs in memory and says so in a toast.
 
-Prop: `resources`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `exportAll`, `filterableKeys`.
+Prop: `resources`, `title`, `description`, `noun`, `basePath`, `hrefFor`, `firstUse`, `docsHref`, `columns`, `properties`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `exportAll`, `filterableKeys`, `labels`.
 
 Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
@@ -12257,7 +12291,7 @@ On the block page: [blocks/view/view-template-browser.md](blocks/view/view-templ
 - Source: `blocks/view/view-ticket-inbox/view-ticket-inbox.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-ticket-inbox")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, Avatar, Button, Card, CollectionControls, ConfigProvider, ConfirmDialog, Countdown, DataTable, `DataTablePagination`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, EmptyState, PageHeader, PriorityTag, RadioGroup, Select, `TableCellLink`, `TableCellStatus`, `TableCellTime`, `use-collection`
+- Components: Alert, `janeDoeAvatar`, `johnSmithAvatar`, `alexMorganAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `chrisTaylorAvatar`, Avatar, Button, Card, CollectionControls, ConfigProvider, ConfirmDialog, Countdown, DataTable, `DataTablePagination`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, EmptyState, PageHeader, PriorityTag, RadioGroup, Select, SelectionBar, `TableCellLink`, `TableCellStatus`, `TableCellTime`, `use-collection`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -12281,7 +12315,7 @@ The support agent's inbox. An agent opens a saved view (their own open tickets, 
 
 - A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 - B. Views and filter — `Select`, `CollectionControls` (required)
-- C. Bulk actions — `Button`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuItem`, `Avatar`, `ConfirmDialog`, `RadioGroup` (conditional)
+- C. Bulk actions — `SelectionBar`, `Button`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuItem`, `Avatar`, `ConfirmDialog`, `RadioGroup` (conditional)
 - D. Ticket table — `Card`, `DataTable`, `DataTablePagination`, `TableCellLink`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `useCollection` (required)
 - E. Empty view and no match — `EmptyState` (required)
 - F. Load failure — `Alert` (conditional)
@@ -12318,9 +12352,9 @@ On the block page: [blocks/view/view-ticket-inbox.md](blocks/view/view-ticket-in
 ## Accessibility
 
 - No `main` of its own and no second navigation: the `PageHeader` title is the only `h1`; the table is named after the active view.
-- Focus order: Create ticket, View, the filter, Refresh, preferences, the bulk controls while a selection exists, the table (select all, then the rows, one tab stop with the arrow keys), then pagination.
+- Focus order: Create ticket, View, the filter, Refresh, preferences, the table (select all, then the rows, one tab stop with the arrow keys), pagination, then the bulk controls of the docked selection bar while a selec…
 - Rows: Arrow Up and Down move, Enter opens the ticket, Space toggles its selection; the subject link is reachable with Tab too.
-- Announcements: the selection count is a polite status; the filter announces its match count; Refresh shows its busy state; the result of a bulk action comes from the app's toast.
+- Announcements: the selection bar speaks the count through the shared announcer; the filter announces its match count; Refresh shows its busy state; the result of a bulk action comes from the app's toast.
 - Presence is part of the assignee avatar's name (`Jane Doe, online`), so the printed name beside it is hidden from screen readers; priority and status are text, never colour alone.
 - Names and numbers keep their own direction (`dir="auto"`, `dir="ltr"`) inside a right-to-left page.
 
@@ -12352,7 +12386,7 @@ On the block page: [blocks/view/view-ticket-inbox.md](blocks/view/view-ticket-in
 - Surface: app
 - Source: `blocks/view/view-waf-tuning/view-waf-tuning.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-waf-tuning")`
-- Components: Alert, Button, Card, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, EmptyState, Field, IconButton, Input, Kbd, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, `TableCellTags`, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
+- Components: Alert, Button, Card, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, EmptyState, Field, IconButton, Kbd, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, Select, `TableCellTags`, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -12378,7 +12412,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## Building blocks
 
 - A. Header — `PageHeader`, `Button` (required)
-- B. Threshold settings — `Field`, `Select`, `NumberInput`, `Input`, `IconButton`, `Tooltip` (required)
+- B. Threshold settings and filter — `Field`, `Select`, `NumberInput`, `PropertyFilter`, `IconButton`, `Tooltip` (required)
 - C. Matches table — `Card`, `DataTable`, `TableCellTags`, `EmptyState`, `Alert` (required)
 - D. Allow dialog — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert`, `Field`, `Textarea`, `Button` (required)
 - E. Outcome — `Alert` (required)
@@ -12416,7 +12450,7 @@ On the block page: [blocks/view/view-waf-tuning.md](blocks/view/view-waf-tuning.
 
 ## Accessibility
 
-- Time range and Minimum hits have visible labels; the search and Refresh have accessible names.
+- Time range and Minimum hits have visible labels; the filter and Refresh have accessible names.
 - The selection checkboxes and sort buttons come from `DataTable` and are named per row and column.
 - The dialog is a labelled `form`: its title names it, the reason is a required `Field` whose error is tied by `aria-describedby`, and Enter in a text field does not submit by accident because the reason is a `Textarea`.
 - The failure `Alert` is read when it appears; focus stays in the dialog and returns to the allow action on close.
@@ -12430,8 +12464,8 @@ On the block page: [blocks/view/view-waf-tuning.md](blocks/view/view-waf-tuning.
 - AllowError: the same dialog with `allowError` set and the submitted reason kept (`defaultReason`): the failure `Alert` and Try again.
 - Empty: `matches` is `[]`: no match in the range; the settings row stays, the empty state names the range and offers Show the last 7 days.
 - Loading: `loading`: settings disabled, skeleton rows.
-- LoadError: `error` set: a danger `Alert` with Retry takes the table's place and Export to CSV is disabled.
-- NoMatch: `defaultSearch="kubernetes"`, a search that matches no rule, IP address, country or path; the settings row stays and the table says No matching rules with Clear search.
+- LoadError: `error` set: a danger `Alert` with Retry takes the table's place and Download CSV is disabled.
+- NoMatch: `defaultSearch="kubernetes"`, a free-text filter that matches no rule, IP address, country or path; the settings and filter rows stay and the table says No matching rules with Clear filters.
 
 ## Related
 
@@ -24183,9 +24217,9 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ## When to use
 
-- Use DataTable for records that share columns — any console list of resources people scan, sort and act on.
+- Use DataTable for records that share columns: any console list of resources people scan, sort and act on.
 - Records with the same fields shown in rows and columns, where the reader compares, sorts, selects or acts on rows (resource lists, logs, usage breakdowns): use DataTable for read-and-act lists of repeated records.
-- A list needs a toolbar for search, structured filters, column visibility, CSV export or refresh — the `Table.*` toolbar parts drive the DataTable through context.
+- A list needs a toolbar for search, structured filters, column visibility, CSV export or refresh: the `Table.*` toolbar parts drive the DataTable through context.
 - Server-backed data that pages, sorts or filters on the API: `manual-sorting`, `manual-filtering` and a `manual` `DataTablePagination` emit the state instead of slicing locally.
 - Thousands of rows (`virtual`), tree rows (`get-sub-rows`), reorderable rows, infinite loading or a live tail.
 
@@ -24194,23 +24228,23 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - For repeated data, pass `data` + `columns` and customize cells with the `cell-<columnId>` / `header-<columnId>` slots instead of composing N rows by hand. Compose `Table` by hand only for small, static tables.
 - Give rows a stable id under `row-key` (default `'id'`); selection and `v-model:selected-keys` are keyed by it.
 - When the principal cell repeats another column's value in a phone summary line (a status under the name), set `narrow: false` on that column so a narrow table shows the principal and the actions columns only, never a clipped sliver of the repeated one. When every column after the principal is `narrow: false` or an actions column, the narrow principal drops its half-width cap and runs to the actions column or the row edge, so no empty band sits where the hidden columns were.
-- Mark the row-actions column `type: 'action'` so it pins to the trailing edge; give chip or short-token columns a `minWidth` rather than a fixed `width`.
+- Mark the row-actions column `type: 'action'` so it pins to the trailing edge; give chip or short-token columns a `minWidth` rather than a fixed `width`, and number columns `align: 'end'` with no `grow`: both keep their content width and leave the spare width to the text columns.
 - Give `TableCellTime` dates from your data. Where the text must not depend on when it renders (an example, a test, a server render the browser hydrates), set `now` on the app's `ConfigProvider` and count sample dates back from that constant; never build them from `Date.now()` / `new Date()` in setup.
 - Drive loading through the `loading` prop (skeleton rows, `aria-busy`) and keep the `empty` slot for no-data copy — do not swap the table for a spinner.
 - A list that expects a few rows sets its first-load count with `<DataTableSkeleton :rows="3" />` in the `loading` slot and keeps `data` empty while it loads — do not pass placeholder records to size the skeleton.
 - On a phone a console list keeps its grid and scrolls sideways (the default). Set `stackable` only for a short list read one record at a time on a narrow, phone-first surface (a marketing listing, a summary in a side panel), where a card per row reads better than a scroll; never on a resource index, a log or a list compared across columns.
-- Type the rows, not the slot: pass a typed `data` (`ref<Domain[]>([])`, or a literal array) and destructure `#cell-name="{ row, value }"` — `row` is a `Domain` and `value` is `Domain['name']`. Keep a column's `id` equal to its `accessorKey` (or leave `id` out) so the typed `value` is the field the cell shows. Do not annotate the slot scope by hand or cast `row as Domain`; a wrong field (`row.nmae`) should be a type error.
-- Place `TableSearch`, `TableFilter`, `CollectionPreferences`, `TableExportButton` and `TableRefreshButton` in the `toolbar` slot with no `v-model` wiring — they read the table from context. Import each from its own entry (`@aziontech/ui/table-search`); they are not attached to the `table` compound.
+- Type the rows, not the slot: pass a typed `data` (`ref<Domain[]>([])`, or a literal array) and destructure `#cell-name="{ row, value }"`, `row` is a `Domain` and `value` is `Domain['name']`. Keep a column's `id` equal to its `accessorKey` (or leave `id` out) so the typed `value` is the field the cell shows. Do not annotate the slot scope by hand or cast `row as Domain`; a wrong field (`row.nmae`) should be a type error.
+- Place `TableSearch`, `TableFilter`, `CollectionPreferences`, `TableExportButton` and `TableRefreshButton` in the `toolbar` slot with no `v-model` wiring: they read the table from context. Import each from its own entry (`@aziontech/ui/table-search`); they are not attached to the `table` compound.
 
 ## Don’t
 
-- A small, static table or one whose cells need a layout the column model cannot express → compose it by hand with `table` (no engine in the bundle).
-- People edit many cells of many records in place, spreadsheet-style → use `data-grid`.
-- A short list of same-field rows added and removed inside a form (environment variables, headers) → use `attribute-editor`.
-- A short titled preview of a longer listing on a marketing page → use `listing-table-section`.
-- A feature-by-feature comparison of Azion with a competitor → use `competitor-comparison-section`.
-- Rows of mixed content (media, title, description, actions) that do not share columns → use `item`.
-- The same records as a grid of cards → use `card-list` (same collection, card layout).
+- A small, static table or one whose cells need a layout the column model cannot express: compose it by hand with `table` (no engine in the bundle).
+- People edit many cells of many records in place, spreadsheet-style: use `data-grid`.
+- A short list of same-field rows added and removed inside a form (environment variables, headers): use `attribute-editor`.
+- A short titled preview of a longer listing on a marketing page: use `listing-table-section`.
+- A feature-by-feature comparison of Azion with a competitor: use `competitor-comparison-section`.
+- Rows of mixed content (media, title, description, actions) that do not share columns: use `item`.
+- The same records as a grid of cards: use `card-list` (same collection, card layout).
 - In a docs Markdown page or the site's page JSON. DataTable is app-only (decision RV-C2-1, rule `azion-ui-content-channels`): it drives app state (sorting, selection, paging, filters) through its engine, so it has no `DocMarkdown` tag and no page JSON entry. A docs page writes a Markdown pipe table; the site uses `listing-table-section`.
 
 ## Related
@@ -24223,7 +24257,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | --- | --- | --- | --- | --- |
 | `maxHeight` | `string` | `''` | false | Max height (CSS length). The viewport scrolls dynamically: horizontal scroll appears automatically when columns overflow the width; vertical scroll appears only when `maxHeight` is set smaller than the content (under the sticky header). |
 | `bordered` | `boolean` | `false` | false | Draw the outer card border around the table. Off by default (the table is typically framed by a surrounding surface); set `bordered` / `:bordered="…"` to draw the `var(--border-default)` outline. The internal row dividers are unaffected. |
-| `columns` | `TableColumn[]` | `[]` | false | column definitions (`{ id?, accessorKey?, header?, label?, sortable?, grow?, principal?, frozen?, width?, minWidth?, align?, type?, resizable?, hideable?, narrow?, orderable? }`; `width` (px) sets a fixed pixel column (also needed when a frozen column precedes another frozen column on the same edge, so sticky offsets can be summed); **`minWidth`** (px) sets a **floor** instead: the table measures the column's own content — its header, including the sort affordance, and every rendered body cell — and pins the column to the larger of the two, as **one** width applied to the header and every body cell (a per-cell `min-width` would let each row size to its own content and drift the header away from the body). It is for a column whose content is a chip or a short token: a fixed `width` there is a bet in both directions — too generous and it reserves space the rest of the row needs, too tight and the chip inside it truncates. The measured width tracks the **rendered page**, so a column can change width when paging or sorting brings longer content into view; Until the first measurement the column holds its floor; while loading placeholders draw it holds the larger of its floor and its header (label and sort affordance, the placeholders are not measured), so a loading header never truncates to `T…` and a loading table on a phone shows the same columns it shows once loaded. `width` wins when both are set, and a user resize wins over both. a `grow` column without `width` keeps a shared fixed basis so the header and body stay aligned and the cell never wraps. A column with no `grow` defaults to weight `2` for the **principal** column and `1` for the rest, so the columns fill the available space proportionally. The principal column is the one flagged `principal: true`, or — when none is flagged — the first non-action column. A `type: 'action'` column is automatically pinned to the trailing (right) edge — staying reachable while the rest scrolls horizontally — and is never resizable. **Every column is resizable by default**: its header carries a live mouse/touch drag-to-resize handle (native pointer events; the `@tanstack/vue-table` exception covers sorting/pagination/selection/visibility, not sizing); **`resizable: false`** opts a column out. On the first drag of any divider every flexible column freezes at its current rendered width; from then on dragging changes **only that column** and the table grows (horizontal scroll) — the others are untouched. The drag floor is the column's own content width (header label + visible body cells), so a column never shrinks past its content. Frozen and action columns never resize. When a drag that moved ends, the table emits `column-resize` with that column's id and new width; a click on the handle that does not move emits nothing. To keep the width, the app saves it and passes it back as the column's `width`; only the dragged columns get one, so the others stay flexible and the table still fills a wider screen. `useCollection` does this by default (its stored preferences). **`label`** names the column in `CollectionPreferences` when `header` is not a string; **`hideable: false`** lists the column locked in `CollectionPreferences`; **`orderable: true`** opts the column into `columnOrder`. **`narrow: false`** drops the column (its header, its cells and its loading placeholders) while the table's own box is narrower than `var(--container-sm)`, for a column whose value the principal cell already repeats there in a phone summary line; the column comes back in a wider box. It applies to a stacked card too: below `var(--container-sm)` the column's label and value line is dropped from each stacked row (A7-247). While `loading`, the principal column's placeholder adds one summary line per `narrow: false` column (two at most, `__loading-summary`) below `var(--container-sm)`, so the loading rows are as tall as the loaded phone rows whose principal cell carries that summary (A7-181). |
+| `columns` | `TableColumn[]` | `[]` | false | column definitions (`{ id?, accessorKey?, header?, label?, sortable?, grow?, principal?, frozen?, width?, minWidth?, align?, type?, resizable?, movable?, divided?, hideable?, narrow?, orderable? }`; **`movable`** (default `false`) draws a grip in the column's header that drags the column, or moves it with the arrow keys, to a new place among its neighbours (see `column-move`; frozen and `action` columns never move, and nothing moves in the stacked layout); **`divided`** (default `false`) draws a line on the column's end edge, in its header and every row (`Table.HeadCell divided`, `Table.Cell divided`): while any column sets it the selection and row-grip cells draw the line too, the last cell of a row never does, and the stacked layout draws none; `width` (px) sets the column's **preferred** pixel width, not a rigid one: like every width in the table it gives way, down to the column's floor, when the box is narrower than the row (a column that must never narrow sets `minWidth` to the same value); a frozen column keeps its `width` exactly, because the sticky offsets are summed from it (a frozen column that precedes another frozen column on the same edge needs one); **`minWidth`** (px) sets a **floor** instead: the table measures the column's own content — its header, including the sort affordance, and every rendered body cell — and uses that width as the column's **preferred** width, as **one** width applied to the header and every body cell (a per-cell `min-width` would let each row size to its own content and drift the header away from the body). When the table's box is narrower than the preferred widths, the column shrinks toward its floor (the larger of `minWidth` and its header label, never more than its content) and its text truncates; content never widens the table. The table is exactly as wide as its box while the floors fit, and scrolls sideways at the sum of the floors, never at the width of the content or of a chosen width, when they do not (TBL-RS-2: **no scroll without need**). When the box is narrower than the preferred widths, the measured columns and the columns that share a drag give way first; a width the person dragged or saved gives way after them, down to its own floor. The measured width tracks the **rendered page**, so a column can change width when paging or sorting brings longer content into view; Until the first measurement (and while loading placeholders draw) the column holds its floor, so a loading table on a phone shows the same columns it shows once loaded. `width` wins when both are set, and a user resize wins over both. When no column can grow (every column has a `width` or a `minWidth`, and none was resized), the measured columns grow from their preferred width by their `grow` weight, so the last column always ends at the table's edge and the row never leaves space after it. **A short value never takes the spare width (TBL-SV-1).** A column that is not principal, declares a `minWidth` (or `align: 'end'`, which makes a number column a short value whose floor is its header label) and declares no `grow` or `width` stays at its measured content width: beside a flexible column, when every column is measured, when the columns after a drag share the row, and when every column has a chosen width, the spare width goes to the principal, long-text and `grow` columns (their weight is multiplied by 1000 against the short values' 1, so a short value gains well under a pixel while they can grow). A short value grows only when no other column in that layout can: the others are hidden, or the principal column reached its cap of half the table, so the row still fills. a `grow` column without `width` keeps a shared fixed basis so the header and body stay aligned and the cell never wraps. A column with no `grow` defaults to weight `1`, and the **principal** column to one step more than the largest `grow` of the other columns (`2`, or `3` when another column sets `grow: 2` or more), so the principal column always takes the largest share of the spare width and the columns fill the available space in proportion to their weights; a `grow` the principal column declares is kept. The principal column is the one flagged `principal: true`, or — when none is flagged — the first non-action column. A `type: 'action'` column is automatically pinned to the trailing (right) edge — staying reachable while the rest scrolls horizontally — and is never resizable. **Every column is resizable by default**: its header carries a live mouse/touch drag-to-resize handle (native pointer events; the `@tanstack/vue-table` exception covers sorting/pagination/selection/visibility, not sizing); **`resizable: false`** opts a column out. **A drag never pushes a column out of the table's box (TBL-RS-2).** When a drag starts, the dragged column and every column before it keep their current rendered width (rounded down), so the divider stays under the pointer; the columns after it that no drag has sized **share the rest of the row** from their current width. Widening the dragged column narrows them, each down to its floor (the larger of `minWidth` and its header label); once they all sit at their floors the divider **stops**: in a table that fits its box, a drag never adds horizontal scroll, and the columns at the end of the row never move out of view. Narrowing the dragged column lets them grow, so the row never leaves space after the last column. A column sized by an earlier drag keeps its width during the drag and gives up none; while a drag is in progress no chosen width shrinks, and when it ends the columns that shared the row keep the width they were drawn at, so nothing moves on release. A table that already scrolls sideways (its floors are wider than its box, as on a phone) is the one case where a drag widens the row. The room a drag has is the sum of the following columns' spare width, so a table whose `minWidth`s nearly fill its box can barely be widened: a block or a screen keeps the sum of its floors well under the box the table usually sits in (see the `azion-ui-tables` skill). The drag floor is the column's own content width (header label + visible body cells), so a column never shrinks past its content. Frozen and action columns never resize. When a drag that moved ends, the table emits `column-resize` with that column's id and new width; a click on the handle that does not move emits nothing. To keep the width, the app saves it and passes it back as the column's `width`; only the dragged columns get one, so the others stay flexible and the table still fills a wider screen. **The row always fills the table (TBL-RS-2).** When every unfrozen column has a chosen width (declared, saved or dragged) and none is being resized, the columns share the space left in the row in proportion to their widths, so a table with few columns never leaves an empty strip after the last column, on any screen width. When the dragged column has no column after it that can give or take width (the last column, or every following column was sized by a drag), the table's end edge cannot follow the pointer without leaving a gap, so while the table fits its box the head cell of the last column (the last one that is not frozen or an action column, marked `data-row-end`) draws no resize handle, and that column is resized from its start divider, the handle of the column before it, which follows the pointer. In a table that scrolls the handle is back and widens or narrows the row. When every column after the dragged one has a chosen width (a drag or a declared `width`), those widths give way for this drag, so a divider is never stuck. A `width` narrower than the column's header label (sort affordance included) draws at the label's width, so a stale or mistaken width never clips the header or collapses the column; a frozen column keeps its width, because the sticky offsets are summed from it. `useCollection` also drops a saved width narrower than the column's `minWidth`, or one that is not a positive number, so the column falls back to its measured width. `useCollection` does this by default (its stored preferences). **`label`** names the column in `CollectionPreferences` when `header` is not a string; **`hideable: false`** lists the column locked in `CollectionPreferences`; **`orderable: true`** opts the column into `columnOrder`. **`narrow: false`** drops the column (its header, its cells and its loading placeholders) while the table's own box is narrower than `var(--container-sm)`, for a column whose value the principal cell already repeats there in a phone summary line; the column comes back in a wider box. It applies to a stacked card too: below `var(--container-sm)` the column's label and value line is dropped from each stacked row (A7-247). While `loading`, the principal column's placeholder adds one summary line per `narrow: false` column (two at most, `__loading-summary`) below `var(--container-sm)`, so the loading rows are as tall as the loaded phone rows whose principal cell carries that summary (A7-181). |
 | `rowKey` | `string` | `'id'` | false | Field used as the stable row id (for selection). |
 | `sortable` | `boolean` | `false` | false | Sorts every column on header click; a column's own `sortable` overrides. |
 | `selectable` | `boolean` | `false` | false | Adds a leading selection-checkbox column. |
@@ -24235,8 +24269,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `error` | `string` | `''` | false | message of a failed load, shown in place of the rows as a danger `EmptyState` (`severity="danger"`, announced as an alert, `table.errorTitle` with the message as its description, and a Try again button that emits `refresh` when the app listens to it); the `error` slot replaces it. `loading` wins over it. Empty shows the rows. |
 | `stackable` | `boolean` | `false` | false | opt in to stacked rows. When the table's own box is narrower than `--container-lg`, each row renders as label and value lines instead of the horizontally scrolling grid. Off by default: a console list scrolls sideways on a phone. |
 | `wrapLines` | `boolean` | `false` | false | cell text wraps onto several lines instead of truncating. |
-| `striped` | `boolean` | `false` | false | every other body row takes the raised surface. |
-| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | false | Density of the header and the body rows: `compact` shrinks their height and padding (the header through `Table.Header`'s `density`). A saved `CollectionPreferences` density therefore covers the whole table. |
+| `striped` | `boolean` | `false` | false | every other body row is shaded: the overlay surface in light, the raised surface in dark. |
+| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | false | Density of the table: `compact` shrinks the header row (through `Table.Header`'s `density`) and the body rows to 36px, the cells with 4px of block padding; `comfortable` is 48px. A saved `CollectionPreferences` density sets both. |
 | `virtual` | `boolean` | `false` | false | render only the rows in view, for thousands of rows. The viewport scrolls vertically within `maxHeight` (40rem when empty). Ignored in the stacked layout. |
 | `reorderable` | `boolean` | `false` | false | a leading grip column lets people drag rows, or move the focused grip's row with Arrow Up, Arrow Down, Home and End, into a new order. Emits `update:data` (bind `v-model:data`) and `reorder`; locked while a sort is applied. |
 | `rowReorderable` | `(row: TRow) => boolean` | `undefined` | false | With `reorderable`: decides per row whether it can move (`(row) => !row.locked`). A rejected row keeps its place: its grip is disabled, and no row is dropped onto it or moved past it with the keys. |
@@ -24260,6 +24294,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `export` | `(event: Event, rows: TRow[])` | Export requested with the resolved rows; `event` is the click of `TableExportButton`, or `new Event('export')` when `exportCsv()` is called; a consumer may handle it server-side (otherwise the built-in CSV util downloads). |
 | `reorder` | `(event: KeyboardEvent \| PointerEvent, payload: { from: number; to: number; row: TRow })` | `reorderable`: a row moved from index `from` to index `to` of `data`. |
 | `column-resize` | `(event: MouseEvent \| TouchEvent, column: { id: string; width: number })` | A drag of a column's resize handle ended after moving; `column` is the column id and its new width in px. The table keeps the width for the session; to keep it across reloads save it and pass it back as the column's `width` (`useCollection` does, under `preferences.storageKey`). |
+| `column-move` | `(event: KeyboardEvent \| PointerEvent, column: { id: string; from: number; to: number; order: string[] })` | A `movable` column was dropped in a new place, or moved with the keyboard. `id` is the column, `from` and `to` its positions among the visible columns before and after, and `order` every column id in the new order. The table keeps the order for the session, until `columns` arrives with another set or order of ids; to keep it across reloads save `order` and pass `columns` back in it (`useCollection` does, through its preferences). |
 
 ## Slots
 
@@ -24305,7 +24340,9 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `selected`
 - Data states: `loading` (skeleton rows, `aria-busy`; as many rows as are already shown, or with no rows yet the `rows` of a `DataTableSkeleton` in the `loading` slot, else the page size capped at 10, so a first load is…
 - Load states (decision R1-L7-3, roadmap 1.11): the states render inside the scroll viewport under the header row, so the toolbar band and the header keep their place. `loading` draws skeleton rows of the columns. Empty (no data) draws the neutral `EmptyState` (`table.emptyTitle`). A failed load (`error`) is never shown as empty: a danger `EmptyState` (`severity="danger"`, `role="alert"`) with `table.errorTitle`, the `error` message and a Try again button that emits `retry` (or `refresh` when the app listens only to that) and shows only when the app listens to one of them. No match: a search or filter that hides every row shows `table.noMatch` (No matching rows) with a Clear filters button, distinct from empty. Both blocks are `DataTableEmpty`, whose `emptyTitle`, `emptyDescription` and `noMatch` change their text. Each change of state (loading starts, rows arrive, a failed load, empty, no match, a new row count under a search or filter, the next rows loaded) is spoken through the page's one live region by the shared `useListState` (`CODE_QUALITY.md` § 3.8). A `DataTableEmpty` in the `empty` slot hands its `emptyTitle` and `noMatch` to that announcement, so a screen reader hears the words on screen; the catalog sentences are spoken only when it sets none. Not enough data: one row is still data, so there is no separate not-enough-data state.
-- Column widths across data states: a flexible column (no `width` or `minWidth`) and a `minWidth` column are never narrower than their header, sort affordance included, so no header label truncates in the empty or loadi…
+- Fill the box (`data-empty`): while a state replaces the rows (error, empty or no match, never loading), the root and its `__scroll` frame set `data-empty` and grow (`flex-1`) to the height their flex column parent giv…
+- Bounded width: a flexible or `minWidth` column's content never sets the width of the table (its cells are size-contained); the table fills its box and truncates cell text when the box is narrower than the content, and…
+- Column widths across data states: a flexible column (no `width` or `minWidth`) is never narrower than its header, sort affordance included, so no header label truncates in the empty or loading table; once rows have re…
 - The viewport is always a scroll container (`overflow: auto`): horizontal scroll is automatic when columns overflow; vertical scroll engages only when `maxHeight` constrains the content.
 - `data-frozen` on TableHeader (`true`), TableHeadCell / TableCell (`start` | `end`), and TableRow (`true`).
 - Scroll cue: the scroll viewport sits in a `__scroll` frame that sets `data-overflow-start` / `data-overflow-end` from the scroll position (re-measured on scroll and on resize).
@@ -24327,6 +24364,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - Responsive toolbar: the root is the `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge.
 - Hover-free devices: a sortable header shows its sort affordance where the pointer cannot hover (`@media (hover: none)`).
 - Reorderable rows (`reorderable`): a 40 px leading column holds a grip `IconButton` per row (`data-reorder-handle`), frozen at the start edge when other columns are; the row being dragged sets `data-dragging` (dashed a…
+- Movable columns (`TableColumn.movable`): the head cell draws its grip (`Table.HeadCell movable`, `data-movable`).
 - Tree rows (`getSubRows`): the grid element is `role="treegrid"` and sets `data-tree`.
 
 ## Accessibility
@@ -24336,10 +24374,12 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - ARIA and markup (`CODE_QUALITY.md` § 3.10, decision R1-TABLE-1): DataTable renders through the native `Table` parts.
 - Virtual rows keep their position for assistive technology: `aria-rowcount` on the `table` element (rows + header) and `aria-rowindex` on each rendered row.
 - Reorderable rows: each grip is a button named `Reorder <row name>, position <n> of <total>` and described by a visually hidden hint (`Drag, or press Arrow Up or Arrow Down to move.`, or the lock reason).
+- Movable columns: each grip is a button named `Move <column>` and described by a visually hidden hint (`Drag, or press Arrow Left or Arrow Right to move.`). `Arrow Left` / `Arrow Right` move the column one place toward the inline start / inline end, `Home` / `End` to the first / last place of its run, and focus stays on the grip; `Esc` cancels a drag. The page's polite live region (`useAnnouncer`) announces `Moved <column> to position <n> of <total>.` after a keyboard move or a drop, and `Move cancelled.` after a cancelled drag. Dragging is never the only way to move a column (WCAG 2.5.7), and the app's own column controls can reorder `columns` as well.
 - Tree rows follow the APG treegrid row-focus pattern: `Tab` enters the grid on one row (the last one focused, else the first); `Arrow Down` / `Arrow Up` move between visible rows; `Home` / `End` go to the first / last…
 - Stacked layout: the select-all is a visible checkbox with a `<label>`, not a screen-reader-only header cell (WCAG 2.5.3, label in name).
 - Row checkboxes are named after the row: `table.selectRow` (`Select row {row}`) filled with the principal column's value, else the row key.
 - Announcements (`CODE_QUALITY.md` § 3.8): a new sort direction is spoken through `useAnnouncer` (`tableSortButton.ascending` / `descending`, Sorted ascending / Sorted descending), and a cleared sort as `tableSortButton…
+- Cut-off text: hovering a `truncate` (or `line-clamp-2`) element inside a body or header cell opens a tooltip (`role="tooltip"`, testid `<testid>__truncated__panel`, wired to the text with `aria-describedby`) with its full text after 200 ms, only when the text is cut off; a value that fits shows nothing, and an element inside a preset's own enabled tooltip (`TableCellLink`'s "Open …") is left to it. One shared tooltip per table, loaded on the first hover of cut-off text. Touch reads the full value on the record's page or with `wrap-lines`. The consumer adds no `title` or `Tooltip` for the same text (WCAG 1.4.13: dismissible with `Esc`, hoverable, persistent).
 
 ## Examples
 
@@ -24356,7 +24396,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
   import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
   import IconButton from '@aziontech/ui/icon-button'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import Tag from '@aziontech/ui/tag'
+  import TableCellStatus from '@aziontech/ui/table-cell-status'
   import { ref } from 'vue'
 
   const rows = ref([
@@ -24397,8 +24437,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
   const columns = [
     { accessorKey: 'name', header: 'Name' },
-    { accessorKey: 'status', header: 'Status' },
-    { accessorKey: 'id', header: 'ID', sortable: false },
+    { accessorKey: 'status', header: 'Status', minWidth: 112 },
+    { accessorKey: 'id', header: 'ID', minWidth: 96, sortable: false },
     { accessorKey: 'editor', header: 'Last Editor', sortable: false, grow: 2 },
     { accessorKey: 'modified', header: 'Last Modified', grow: 2 },
     { id: 'actions', header: '', type: 'action', sortable: false }
@@ -24460,7 +24500,10 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
         />
       </template>
       <template #cell-status="{ value }">
-        <Tag :severity="statusSeverity(value)">{{ value }}</Tag>
+        <TableCellStatus
+          :label="value"
+          :severity="statusSeverity(value)"
+        />
       </template>
       <template #header-actions>
         <span class="sr-only">Actions</span>
@@ -24469,9 +24512,9 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
         <DropdownMenuRoot @select="(event, value) => onRowAction({ row, value })">
           <DropdownMenuTrigger>
             <IconButton
-              icon="az az-ellipsis-vertical"
+              icon="az az-ellipsis"
               :aria-label="`Actions for ${row.name}`"
-              variant="ghost"
+              variant="outline"
               size="small"
             />
           </DropdownMenuTrigger>
@@ -25520,14 +25563,14 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## Don’t
 
-- Repeated records with sorting, selection, paging, filtering, virtual rows or tree rows → use `data-table` (`data` + `columns`).
-- People edit many cells of many records in place, spreadsheet-style → use `data-grid`.
-- A short list of same-field rows added and removed inside a form (environment variables, headers) → use `attribute-editor`.
-- A short titled preview of a longer listing on a marketing page → use `listing-table-section`.
-- A feature-by-feature comparison of Azion with a competitor → use `competitor-comparison-section`.
-- Rows of mixed content (media, title, description, actions) that do not share columns → use `item`.
-- A grid of selectable cards or options → use `radio-group` with `type="card"`.
-- The same records as a grid of cards → use `card-list` (same collection, card layout).
+- Repeated records with sorting, selection, paging, filtering, virtual rows or tree rows: use `data-table` (`data` + `columns`).
+- People edit many cells of many records in place, spreadsheet-style: use `data-grid`.
+- A short list of same-field rows added and removed inside a form (environment variables, headers): use `attribute-editor`.
+- A short titled preview of a longer listing on a marketing page: use `listing-table-section`.
+- A feature-by-feature comparison of Azion with a competitor: use `competitor-comparison-section`.
+- Rows of mixed content (media, title, description, actions) that do not share columns: use `item`.
+- A grid of selectable cards or options: use `radio-group` with `type="card"`.
+- The same records as a grid of cards: use `card-list` (same collection, card layout).
 
 ## Related
 
@@ -25539,7 +25582,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | --- | --- | --- | --- | --- |
 | `maxHeight` | `string` | `''` | false | Max height (CSS length). The viewport scrolls dynamically: horizontal scroll appears automatically when columns overflow the width; vertical scroll appears only when `maxHeight` is set smaller than the content (under a frozen header). |
 | `bordered` | `boolean` | `false` | false | Draw the outer card border around the table. Off by default (the table is typically framed by a surrounding surface); the internal row dividers are unaffected. |
-| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | false | Density of the body cells: `compact` shrinks their height and padding. Set `density` on `Table.Header` too for a compact header. |
+| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | false | Density of the body cells: `compact` shrinks them to a 36px minimum height with 4px of block padding (48px and 8px when `comfortable`). Set `density` on `Table.Header` for a compact header. |
 | `wrapLines` | `boolean` | `false` | false | Cell text wraps onto several lines instead of truncating. Identifiers stay on one line and truncate: `code`, `kbd`, `samp`, a `dir="ltr"` span (the `TableCellId` value) and code-typography text (`text-label-code-*`). |
 | `loading` | `boolean` | `false` | false | The rows are loading: a loading row shows under the body and the table sets aria-busy. |
 | `error` | `string` | `''` | false | Message of a failed load, shown under the header with a Try again button that emits `retry`. Empty shows the rows. |
@@ -25597,7 +25640,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - `table-footer/table-footer.vue` — footer band below the viewport, outside the `table` element (hosts the Pagination); muted text.
 - `table-caption/table-caption.vue` — caption / title line that names the table (`aria-labelledby`); `text-label-sm` muted.
 - `table-row/table-row.vue` — `tr`, flex container.
-- `table-head-cell/table-head-cell.vue` — `th`, height 44px.
+- `table-head-cell/table-head-cell.vue` — `th`, height 48px, the height of a body row, so the header and the rows read as one grid.
 - `table-cell/table-cell.vue` — `td`, min height 48px.
 - `table-sort-button/table-sort-button.vue` — sort control used inside `table-head-cell`, rendered as the Azion UI `IconButton` (`variant="ghost"`, `size="small"` → 28×28) so size, padding, and alignment match the desig…
 - `table-toolbar/table-toolbar.vue` — flex container (end-aligned) for toolbar actions placed in the `toolbar` slot; injects the table context for its testId.
@@ -25624,23 +25667,26 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 - The viewport is always a scroll container (`overflow: auto`): horizontal scroll is automatic when columns overflow; vertical scroll engages only when `maxHeight` constrains the content.
 - `data-frozen` on TableHeader (`true`), TableHeadCell / TableCell (`start` | `end`), and TableRow (`true`).
 - Scroll cue: the scroll viewport sits in a `__scroll` frame that sets `data-overflow-start` / `data-overflow-end` from the scroll position (re-measured on scroll and on resize).
+- `data-movable` on a TableHeadCell that draws the grip.
 - `data-state` on TableRow: `selected` | `unselected`; `data-selected` mirrors the `selected` prop; `aria-selected` set when selected.
 - `data-type` on TableHeadCell (`default` | `checkbox` | `action` | `slot`) and TableCell (`default` | `checkbox` | `action`).
+- `data-row-end` on a head cell (set by DataTable on its last resizable column): while the scroll frame has neither `data-overflow-start` nor `data-overflow-end`, the cell hides its resize handle, because that edge is t…
 - `data-align` on head/body cells: `start` | `center` | `end`.
 - `data-grow` on head/body cells: `1` | `2` | `3` (flex weight).
 - `data-sortable` and `data-sort` (`none` | `ascending` | `descending`) on TableHeadCell; `aria-sort` mirrors `data-sort`.
 - `data-sort` (`none` | `ascending` | `descending`) on TableSortButton.
 - `data-clickable` on TableCell mirrors the `clickable` prop.
-- Density and wrapping: `data-density="compact"` on the root shrinks the body cells (`min-h-9`, `--spacing-2xs` block padding); `data-wrap` lets cell text (and any `.truncate` inside a cell) wrap, except identifiers: `c…
+- Density and wrapping: `data-density="compact"` on the root shrinks the body cells to a 36px minimum height with 4px of block padding (the header shrinks to the same 36px through `Table.Header density="compact"`); `dat…
 - Responsive toolbar: the root is the `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge.
 - List states (`CODE_QUALITY.md` § 3.7, decision R1-TABLE-3): while the app sets any of `loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch` or `filtered`, `Table.Body` renders one more row (`data-slot="table-body-state"`, one cell, sticky to the start edge) in a second `tbody` right after its rows, so the rows' own `tbody` keeps a plain last-child rule that a virtual scroll does not restyle (A7-032) holding the shared `ListState` (`size="medium"`, testid `table-body__state`). It shows the loading row, the failed state with Try again (`retry`), the no-data state (`emptyTitle`, `emptyDescription`) or the no-match state (`noMatch`, when `filtered`) while the body has no rows, and Load more (`load-more`) or the loading-more row after the rows; otherwise the row is `hidden`. The body counts its rendered rows through the shared `countRenderedNodes`, and `ListState` announces each change through the page's one live region. With none of these props set, the body renders no state row, as before. `loading` and `loadingMore` set `aria-busy` on the `table` and the toolbar controls read `loading`.
-- Hover-free devices: on a coarse pointer the sort button shows on every sortable column (`pointer-coarse:opacity-100`), so a touch screen has a visible control to tap; tapping it sorts.
+- Sortable header: the sort glyph is always visible, on every device (`az-chevrons-up-down` muted while unsorted, the direction glyph once sorted); under the pointer a sortable head cell takes `var(--bg-hover)` over its…
 
 ## Accessibility
 
 - Keyboard map: `Tab` focuses the sort button of each sortable column (one tab stop per column, as in the APG sortable table: the header cell itself is not focusable and carries `aria-sort`) and interactive cell content…
 - ARIA and markup (`CODE_QUALITY.md` § 3.10, decision R1-TABLE-1): the parts are native table elements. The grid element inside the scroll viewport (testid `<testid>__table`) is a `table`, not the root: the root also holds the toolbar band, the focusable scroll viewport and the footer, none of which may sit inside a `table`. Every `aria-*` attribute passed to `Table` (`aria-label`, `aria-labelledby`, `aria-describedby`…) is forwarded to that element; every other attribute stays on the root. `table-caption` is a `caption` that names the table, and the `table` also takes `aria-labelledby` to it unless the consumer names it with `aria-label`/`aria-labelledby`. The default slot is the table's content, so it holds `TableCaption`, `TableHeader` and `TableBody` only; anything else goes in `footer` or around the `Table`. `table-header` is a `thead`, `table-body` a `tbody`, `table-row` a `tr`, `table-head-cell` a `th` with `aria-sort` when sortable, `table-cell` a `td`; `table-footer` stays a `div` (it hosts pagination or an action, not rows); selected rows set `aria-selected`. Every part keeps its flex layout (`display: flex` on the native element), so column sizing, sticky header, frozen columns and stacked rows render as before.
 - Pause, Stop, Hide (WCAG 2.2.2): the `TableLiveButton` dot pulses for as long as the live tail runs.
+- Cut-off text: hovering a `truncate` (or `line-clamp-2`) element inside a body or header cell opens a tooltip (`role="tooltip"`, testid `<testid>__truncated__panel`, wired to the text with `aria-describedby`) with its full text after 200 ms, only when the text is cut off; a value that fits shows nothing, and an element inside a preset's own enabled tooltip (`TableCellLink`'s "Open …") is left to it. One shared tooltip per table, loaded on the first hover of cut-off text. Touch reads the full value on the record's page or with `wrap-lines`. The consumer adds no `title` or `Tooltip` for the same text (WCAG 1.4.13: dismissible with `Esc`, hoverable, persistent).
 - Filter names: `TableFilter` hosts `FilterMenu` (its trigger counts the applied fields in its name) or `PropertyFilter` (a combobox named by `title`); see their specs.
 
 ## Examples
@@ -36564,7 +36610,7 @@ packages/ui/src/components/overlay/command/
 - Use ConfirmDialog whenever the person must confirm an action they started (delete, discard, publish), including typed-name confirmation; an agent asking to run a tool uses ToolApproval, and a modal with your own body uses Dialog.
 - Before a removal (Remove domain, Delete resource) or a re-run (Clear again).
 - When someone leaves a form with unsaved changes.
-- A deletion that needs typed confirmation: set `confirmation-phrase` to the resource name; the dialog renders the field and keeps the confirm button disabled until the text matches.
+- A deletion that needs typed confirmation: set `confirmation-phrase` to the resource name; the dialog shows the name in a `CopyText`, renders the field and keeps the confirm button disabled until the text matches.
 
 ## Do
 
@@ -36572,6 +36618,7 @@ packages/ui/src/components/overlay/command/
 - `variant="danger"` only when the outcome removes or discards something; a commit is `primary`.
 - Close the dialog from `@confirm` once the action has run; keep it open with `loading` while it runs.
 - Confirmations are `small` (the default, `--container-sm`), the unsaved-changes guard included: its three actions (Keep editing, Discard changes, Save changes) fit the small width, and `useUnsavedChanges` always sets `small` in `dialogProps`. Pass `size="medium"` for a delete whose body holds a warning alert, a paragraph and the typed name (the danger zone of a settings page), or a body that holds a form or code. Do not widen a confirmation to fit its text.
+- The name to type is a `CopyText`, so the reader copies it in one click instead of retyping it; the dialog draws it from `confirmation-phrase`. Do not write the name again in the body.
 - Typed confirmation has one rule everywhere: the reader types the resource name (`confirmation-phrase`), the match is case-sensitive after trimming the ends, the confirm button stays disabled until it matches, `Enter` in the field confirms once it matches, and the field empties every time the dialog opens. Do not hand-write the field.
 - Below `md` the buttons stack full width in DOM and focus order, Cancel above and the confirm button last at the bottom nearest the thumb, the same order as `save-bar`, `Dialog` and `Drawer` footers.
 
@@ -36628,7 +36675,7 @@ packages/ui/src/components/overlay/command/
 ## Accessibility
 
 - Keyboard map: with `confirmationPhrase`, focus lands on the phrase field (the confirm button is disabled until it matches), and `Enter` in the field confirms once the text matches.
-- The phrase field is labelled by its sentence (`aria-labelledby`, "Type `name` to confirm." from the locale catalog, `confirmDialog.typeToConfirm`).
+- The phrase field is named by its sentence (`aria-label`, "Type `name` to confirm." from the locale catalog, `confirmDialog.typeToConfirm`); the visible sentence holds the name as a `CopyText`, whose copy button is nam…
 - ARIA: the panel is `role="alertdialog"` (it interrupts with a decision), named by its title and described by its description (`DialogTitle`, `DialogDescription`; `aria-describedby` only when a description renders).
 - Nested: opened from a `Drawer` or a `Dialog`, it is the top overlay layer, so `Esc` closes the confirm only, and while `loading` it closes nothing.
 - WAI-ARIA patterns: `alertdialog`.
@@ -37951,7 +37998,7 @@ Composable `@aziontech/ui/use-collection`. The signatures and option tables belo
 
 ```ts
 import { useCollection, matchesQuery, matchesText, parseFilterText, tokenText, historyAdapter, routerAdapter } from '@aziontech/ui/use-collection'
-import type { UseCollectionOptions, UseCollectionReturn, CollectionColumnPreference, CollectionDensity, CollectionPreferencesValue, PreferencesStorage, FilteringProperty, PropertyFilterOperation, PropertyFilterOperator, PropertyFilterOption, PropertyFilterQuery, PropertyFilterToken, PropertyFilterTokenGroup, CollectionCardListProps, CollectionColumn, CollectionExportParams, CollectionExportScope, CollectionFetchParams, CollectionFetchResult, CollectionPaginationProps, CollectionPreferenceColumn, CollectionPreferencesProps, CollectionPropertyFilterProps, CollectionSelectionMode, CollectionSort, CollectionStatus, CollectionTableProps, CollectionTextFilterProps, CollectionUrlAdapter, RouterLike } from '@aziontech/ui/use-collection'
+import type { UseCollectionOptions, UseCollectionReturn, CollectionColumnPreference, CollectionDensity, CollectionPreferencesValue, CollectionView, PreferencesStorage, FilteringProperty, PropertyFilterOperation, PropertyFilterOperator, PropertyFilterOption, PropertyFilterQuery, PropertyFilterToken, PropertyFilterTokenGroup, CollectionCardListProps, CollectionColumn, CollectionExportParams, CollectionExportScope, CollectionFetchParams, CollectionFetchResult, CollectionPaginationProps, CollectionPreferenceColumn, CollectionPreferencesProps, CollectionPropertyFilterProps, CollectionSelectionMode, CollectionSort, CollectionStatus, CollectionTableProps, CollectionTextFilterProps, CollectionUrlAdapter, RouterLike } from '@aziontech/ui/use-collection'
 ```
 
 ## `useCollection`
@@ -38023,7 +38070,7 @@ function useCollection<T extends object, C extends CollectionColumn = Collection
 
 ## Other exports
 
-`matchesQuery` · `matchesText` · `parseFilterText` · `tokenText` · `historyAdapter` · `routerAdapter` · `CollectionColumnPreference` · `CollectionDensity` · `CollectionPreferencesValue` · `PreferencesStorage` · `FilteringProperty` · `PropertyFilterOperation` · `PropertyFilterOperator` · `PropertyFilterOption` · `PropertyFilterQuery` · `PropertyFilterToken` · `PropertyFilterTokenGroup` · `CollectionCardListProps` · `CollectionColumn` · `CollectionExportParams` · `CollectionExportScope` · `CollectionFetchParams` · `CollectionFetchResult` · `CollectionPaginationProps` · `CollectionPreferenceColumn` · `CollectionPreferencesProps` · `CollectionPropertyFilterProps` · `CollectionSelectionMode` · `CollectionSort` · `CollectionStatus` · `CollectionTableProps` · `CollectionTextFilterProps` · `CollectionUrlAdapter` · `RouterLike`. Signatures and fields: [composables/use-collection.md](composables/use-collection.md).
+`matchesQuery` · `matchesText` · `parseFilterText` · `tokenText` · `historyAdapter` · `routerAdapter` · `CollectionColumnPreference` · `CollectionDensity` · `CollectionPreferencesValue` · `CollectionView` · `PreferencesStorage` · `FilteringProperty` · `PropertyFilterOperation` · `PropertyFilterOperator` · `PropertyFilterOption` · `PropertyFilterQuery` · `PropertyFilterToken` · `PropertyFilterTokenGroup` · `CollectionCardListProps` · `CollectionColumn` · `CollectionExportParams` · `CollectionExportScope` · `CollectionFetchParams` · `CollectionFetchResult` · `CollectionPaginationProps` · `CollectionPreferenceColumn` · `CollectionPreferencesProps` · `CollectionPropertyFilterProps` · `CollectionSelectionMode` · `CollectionSort` · `CollectionStatus` · `CollectionTableProps` · `CollectionTextFilterProps` · `CollectionUrlAdapter` · `RouterLike`. Signatures and fields: [composables/use-collection.md](composables/use-collection.md).
 
 ---
 

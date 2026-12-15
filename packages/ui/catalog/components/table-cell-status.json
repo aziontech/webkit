@@ -5,7 +5,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "The status text. Empty renders a muted dash."
+   "doc": "The state text. Empty renders a muted dash."
   },
   {
    "name": "severity",

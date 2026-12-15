@@ -18,12 +18,12 @@
   },
   {
    "name": "Searching",
-   "summary": "A search for cache narrows both phases to their matches, the counts read n of total, an info Alert says reordering is off while searching, and every Order control is disabled with the reason in its name and tooltip.",
+   "summary": "A free-text filter for cache narrows both phases to their matches, the counts read n of total, an info Alert says reordering is off while filtering, and every Order control is disabled with the reason in its name and tooltip.",
    "file": "blocks/view/view-rule-list/variants/searching.vue"
   },
   {
    "name": "NoMatch",
-   "summary": "A search that matches no rule: both phases keep their header, each table says no rule in that phase matches with Clear search, and the info Alert still says reordering is off.",
+   "summary": "A filter that matches no rule: both phases keep their header, each table says no rule in that phase matches these filters with Clear filters, and the info Alert still says reordering is off.",
    "file": "blocks/view/view-rule-list/variants/no-match.vue"
   },
   {
@@ -33,17 +33,22 @@
   },
   {
    "name": "Loading",
-   "summary": "While the rules load: both phases read Loading, the search is disabled, and each table shows three skeleton rows shaped like the columns.",
+   "summary": "While the rules load: both phases read Loading, the filter is disabled, and each table shows three skeleton rows shaped like the columns.",
    "file": "blocks/view/view-rule-list/variants/loading.vue"
   },
   {
    "name": "LoadError",
-   "summary": "The rules could not load: the heading and the disabled search stay, Add rule is disabled, and a danger Alert with Retry takes the phases' place.",
+   "summary": "The rules could not load: the heading and the disabled filter stay, Add rule is disabled, and a danger Alert with Retry takes the phases' place.",
    "file": "blocks/view/view-rule-list/variants/load-error.vue"
   },
   {
+   "name": "InTab",
+   "summary": "`scrollable` inside a fixed-height parent, as in a detail page's Rules tab: the block is a `ScrollArea` named Rules that fills the parent and scrolls on its own.",
+   "file": "blocks/view/view-rule-list/variants/in-tab.vue"
+  },
+  {
    "name": "EditRule",
-   "summary": "The list composed with `edit/edit-rule-builder`: a rule's name opens the large edit-rule-builder `Drawer` as Edit rule, seeded with that rule's criteria and behaviors and its phase locked; Add rule in the header (or in an empty phase) opens it as Add rule in that phase. Saving an edit updates the row in place and confirms it in a toast; a new rule lands last in its phase, the phase opens, and the toast offers Edit. Neither changes the run order, so the SaveBar only counts moves and status switches.",
+   "summary": "The list composed with `edit/edit-rule-builder`: a rule's name opens the large edit-rule-builder `Drawer` as Edit rule, seeded with that rule's criteria and behaviors and its phase locked; Add rule in the header (or in an empty phase) opens it as Add rule in that phase. Save emits `submit` with the form; the variant saves it after a short delay (`saving` spins Save), closes the drawer through `v-model:open`, then an edit updates the row in place and confirms it in a toast; a new rule lands last in its phase, the phase opens, and the toast offers Edit. Neither changes the run order, so the SaveBar only counts moves and status switches.",
    "file": "blocks/view/view-rule-list/variants/edit-rule.vue"
   },
   {
@@ -59,5 +64,5 @@
  ],
  "sfcFile": "blocks/view/view-rule-list/view-rule-list.vue",
  "guidelinesFile": "blocks/view/view-rule-list/guidelines.md",
- "fileSources": ["sample.ts","azion-rules.ts","composables/use-behavior-drag.ts","composables/use-rule-behaviors.ts","composables/use-rule-builder-form.ts","composables/use-rule-editing.ts","composables/use-rule-list-announcement.ts","composables/use-rule-list-draft.ts","composables/use-rule-list-position.ts","composables/use-rule-list-reorder.ts","lib/rule-builder.ts","lib/rule-list.ts","lib/rule-list-copy.ts","parts/rule-behaviors-card.vue","parts/rule-builder-drawer.vue","parts/rule-criteria-editor.vue","parts/rule-move-cell.vue","parts/rule-phase-table.vue","parts/rule-review-dialog.vue","parts/rule-phases-card.vue"]
+ "fileSources": ["sample.ts","azion-rules.ts","composables/use-behavior-drag.ts","composables/use-rule-behaviors.ts","composables/use-rule-builder-form.ts","composables/use-rule-editing.ts","composables/use-rule-list-announcement.ts","composables/use-rule-list-draft.ts","composables/use-rule-list-filter.ts","composables/use-rule-list-position.ts","composables/use-rule-list-reorder.ts","lib/rule-builder.ts","lib/rule-list.ts","lib/rule-list-copy.ts","parts/rule-behaviors-card.vue","parts/rule-builder-drawer.vue","parts/rule-criteria-editor.vue","parts/rule-list-leave-dialog.vue","parts/rule-list-save-bar.vue","parts/rule-move-cell.vue","parts/rule-phase-table.vue","parts/rule-review-dialog.vue","parts/rule-phases-card.vue"]
 }
