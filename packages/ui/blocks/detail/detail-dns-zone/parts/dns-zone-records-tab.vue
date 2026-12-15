@@ -76,11 +76,15 @@
     emit('row-action', event, { value, record })
 
   const tableEl = ref<TableExposed<DnsZoneDetailRecord> | null>(null)
+
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
 </script>
 
 <template>
-  <section class="min-h-0 flex-1">
-    <div class="layout-column layout-boundary flex min-w-0 flex-col">
+  <section class="flex min-h-0 flex-1 flex-col">
+    <div class="layout-column layout-boundary flex min-w-0 flex-1 flex-col">
       <PageHeader
         :title="copy.recordsTitle"
         :description="copy.recordsDescription"
@@ -116,8 +120,8 @@
           />
         </template>
       </PageHeader>
-      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
+        <section class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
           <CollectionControls
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
@@ -135,137 +139,143 @@
             :action-label="copy.retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
-          <Card
+          <section
             v-else
-            :padded="false"
+            :data-empty="empty || undefined"
+            class="flex min-h-0 flex-col data-[empty]:flex-1"
           >
-            <template #default>
-              <DataTable
-                ref="tableEl"
-                v-bind="tableProps"
-                :loading="loading || fetching"
-                sortable
-                :bordered="false"
-              >
-                <template #cell-name="{ value }">
-                  <span class="min-w-0 truncate">{{ value }}</span>
-                </template>
-                <template #cell-id="{ value }">
-                  <TableCellId
-                    :value="value"
-                    resource="record"
-                  />
-                </template>
-                <template #cell-type="{ value }">
-                  <TableCellCategory :label="value" />
-                </template>
-                <template #cell-value="{ value }">
-                  <TableCellLink
-                    :label="value"
-                    copyable
-                    @click.stop
-                  />
-                </template>
-                <template #cell-policy="{ value }">
-                  <span class="min-w-0 truncate">{{ policyLabel(value) }}</span>
-                </template>
-                <template #cell-weight="{ value }">
-                  <span class="min-w-0 truncate">{{ value ?? '' }}</span>
-                </template>
-                <template #cell-description="{ value }">
-                  <span class="min-w-0 truncate">{{ value }}</span>
-                </template>
-                <template #cell-actions="{ row }">
-                  <TableCellActions
-                    :name="row.name"
-                    @select="(event, value) => onRowAction(event, value, row)"
-                  >
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem
-                        value="edit"
-                        :label="copy.edit"
-                        :disabled="Boolean(editDisabledReason)"
-                        :disabled-reason="editDisabledReason"
-                      >
-                        <template #leading
-                          ><i
-                            class="az az-pencil"
-                            aria-hidden="true"
-                        /></template>
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem
-                        value="delete"
-                        :label="copy.delete"
-                        severity="danger"
-                      >
-                        <template #leading
-                          ><i
-                            class="az az-trash"
-                            aria-hidden="true"
-                        /></template>
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                  </TableCellActions>
-                </template>
-                <template #empty>
-                  <EmptyState
-                    key="empty-state-1"
-                    v-if="status === 'no-match'"
-                    size="medium"
-                    icon="az az-filter-off"
-                    :title="copy.noMatchTitle"
-                    :description="copy.noMatchDescription"
-                  >
-                    <template #actions>
-                      <Button
-                        :label="copy.clearFilters"
-                        variant="outline"
-                        size="small"
-                        @click="clearFilters"
-                      />
-                    </template>
-                  </EmptyState>
-                  <EmptyState
-                    key="empty-state-2"
-                    v-else
-                    size="medium"
-                    icon="az az-list"
-                    :title="copy.emptyTitle"
-                    :description="copy.emptyDescription(zone.domain)"
-                  >
-                    <template #actions>
-                      <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
+            <Card
+              :padded="false"
+              class="flex-1"
+            >
+              <template #default>
+                <DataTable
+                  ref="tableEl"
+                  v-bind="tableProps"
+                  :loading="loading || fetching"
+                  sortable
+                  :bordered="false"
+                >
+                  <template #cell-name="{ value }">
+                    <span class="min-w-0 truncate">{{ value }}</span>
+                  </template>
+                  <template #cell-id="{ value }">
+                    <TableCellId
+                      :value="value"
+                      resource="record"
+                    />
+                  </template>
+                  <template #cell-type="{ value }">
+                    <TableCellCategory :label="value" />
+                  </template>
+                  <template #cell-value="{ value }">
+                    <TableCellLink
+                      :label="value"
+                      copyable
+                      @click.stop
+                    />
+                  </template>
+                  <template #cell-policy="{ value }">
+                    <span class="min-w-0 truncate">{{ policyLabel(value) }}</span>
+                  </template>
+                  <template #cell-weight="{ value }">
+                    <span class="min-w-0 truncate">{{ value ?? '' }}</span>
+                  </template>
+                  <template #cell-description="{ value }">
+                    <span class="min-w-0 truncate">{{ value }}</span>
+                  </template>
+                  <template #cell-actions="{ row }">
+                    <TableCellActions
+                      :name="row.name"
+                      @select="(event, value) => onRowAction(event, value, row)"
+                    >
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem
+                          value="edit"
+                          :label="copy.edit"
+                          :disabled="Boolean(editDisabledReason)"
+                          :disabled-reason="editDisabledReason"
+                        >
+                          <template #leading
+                            ><i
+                              class="az az-pencil"
+                              aria-hidden="true"
+                          /></template>
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem
+                          value="delete"
+                          :label="copy.delete"
+                          severity="danger"
+                        >
+                          <template #leading
+                            ><i
+                              class="az az-trash"
+                              aria-hidden="true"
+                          /></template>
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+                    </TableCellActions>
+                  </template>
+                  <template #empty>
+                    <EmptyState
+                      key="empty-state-1"
+                      v-if="status === 'no-match'"
+                      size="medium"
+                      icon="az az-filter-off"
+                      :title="copy.noMatchTitle"
+                      :description="copy.noMatchDescription"
+                    >
+                      <template #actions>
                         <Button
-                          :label="copy.addRecord"
-                          icon="az az-plus"
-                          variant="secondary"
-                          size="small"
-                          :disabled="Boolean(createDisabledReason)"
-                          :disabled-reason="createDisabledReason"
-                          @click="(event: MouseEvent) => emit('create', event)"
-                        />
-                        <Button
-                          :label="copy.importZoneFile"
-                          icon="az az-upload"
+                          :label="copy.clearFilters"
                           variant="outline"
                           size="small"
-                          @click="(event: MouseEvent) => emit('import', event)"
+                          @click="clearFilters"
                         />
-                      </div>
-                    </template>
-                  </EmptyState>
-                </template>
-                <template #pagination>
-                  <DataTablePagination
-                    v-bind="paginationProps"
-                    manual
-                  />
-                </template>
-              </DataTable>
-            </template>
-          </Card>
+                      </template>
+                    </EmptyState>
+                    <EmptyState
+                      key="empty-state-2"
+                      v-else
+                      size="medium"
+                      icon="az az-list"
+                      :title="copy.emptyTitle"
+                      :description="copy.emptyDescription(zone.domain)"
+                    >
+                      <template #actions>
+                        <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
+                          <Button
+                            :label="copy.addRecord"
+                            icon="az az-plus"
+                            variant="secondary"
+                            size="small"
+                            :disabled="Boolean(createDisabledReason)"
+                            :disabled-reason="createDisabledReason"
+                            @click="(event: MouseEvent) => emit('create', event)"
+                          />
+                          <Button
+                            :label="copy.importZoneFile"
+                            icon="az az-upload"
+                            variant="outline"
+                            size="small"
+                            @click="(event: MouseEvent) => emit('import', event)"
+                          />
+                        </div>
+                      </template>
+                    </EmptyState>
+                  </template>
+                  <template #pagination>
+                    <DataTablePagination
+                      v-bind="paginationProps"
+                      manual
+                    />
+                  </template>
+                </DataTable>
+              </template>
+            </Card>
+          </section>
         </section>
       </section>
     </div>

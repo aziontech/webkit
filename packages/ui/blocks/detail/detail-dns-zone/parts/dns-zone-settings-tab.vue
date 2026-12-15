@@ -167,7 +167,7 @@
                             variant="ghost"
                             :value="ns"
                             :aria-label="copy.copyNameserver(index + 1)"
-                            size="small"
+                            size="large"
                           />
                         </InputGroupRoot>
                       </div>
@@ -206,7 +206,7 @@
                         :key="key.label"
                         :title="key.label"
                         :description="key.description"
-                        variant="stacked"
+                        stackable
                       >
                         <InputGroupRoot
                           size="large"
@@ -224,7 +224,7 @@
                             variant="ghost"
                             :value="key.value"
                             :aria-label="copy.copyKey(key.label)"
-                            size="small"
+                            size="large"
                           />
                         </InputGroupRoot>
                       </SettingsRow>
@@ -268,7 +268,6 @@
       >
         <SaveBar
           v-if="dirty || saving"
-          variant="docked"
           shortcut="meta+s"
           @save="(event: KeyboardEvent) => emit('shortcut', event)"
         >

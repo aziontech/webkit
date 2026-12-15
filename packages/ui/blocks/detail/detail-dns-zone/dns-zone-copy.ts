@@ -21,8 +21,7 @@ export const DNS_ZONE_COPY = {
   dnssecLabel: 'DNSSEC',
   dnssecHint: 'Signs the zone so resolvers can detect spoofed answers.',
   dnssecTitle: 'Enable DNSSEC',
-  dnssecDescription:
-    'Enable DNSSEC to secure your DNS zone against cache poisoning and spoofing attacks. Configure the key tag and digest values in your domain provider to complete the setup.',
+  dnssecDescription: 'After you enable it, add the key tag and digest to your domain provider.',
   keyTag: 'Key tag',
   keyTagDescription:
     'Unique identifier for the DNSSEC key used to sign your zone. Use this value with your domain provider.',
