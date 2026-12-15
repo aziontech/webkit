@@ -10,6 +10,23 @@ export function findTemplate(slug: unknown): CreateHubTemplate | undefined {
     .find((item) => item.slug === String(slug))
 }
 
+const HUB_TEMPLATES: Record<string, string> = {
+  'next-starter': 'next-boilerplate',
+  'astro-blog': 'blog',
+  'nuxt-store': 'nuxt-ecommerce',
+  'angular-dashboard': 'angular-boilerplate',
+  'hugo-docs': 'hugo-starter',
+  'rest-api': 'api-service',
+  'hello-function': 'javascript-starter',
+  'ab-test': 'typescript-starter',
+  'geo-redirect': 'javascript-starter'
+}
+
+export function hubTemplate(id: string): string {
+  const slug = HUB_TEMPLATES[id] ?? id
+  return findTemplate(slug) ? slug : 'nuxt-ecommerce'
+}
+
 export function findRepository(name: unknown): CreateHubRepository | undefined {
   return sampleRepositories.find((repository) => repository.name === String(name))
 }

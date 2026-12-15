@@ -2,7 +2,9 @@
   import Command from '@aziontech/ui/command'
   import type { BreadcrumbItemData } from '@aziontech/ui/console-layout-root'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import { computed, defineAsyncComponent } from 'vue'
+  import { toast } from '@aziontech/ui/toast'
+  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import { computed, defineAsyncComponent, reactive, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
   import ShellConsole, {
@@ -15,9 +17,34 @@
   import { ACCOUNT_ROUTES, navigation } from '../lib/navigation'
   import { settings } from '../lib/settings'
   import { account, resources } from '../lib/store'
+  import {
+    coloredHierarchy,
+    currentOrganization,
+    currentWorkspaceId,
+    findAccount,
+    groupCreateOpen,
+    openOrganizationCreate,
+    openWorkspaceCreate,
+    organizationCreateOpen,
+    switchWorkspace,
+    workspaceCreateOpen,
+    workspaceSwitchOpen
+  } from '../lib/workspaces'
 
   const AgentHistory = defineAsyncComponent(
     () => import('../blocks/shell-console-parts-agent-history.vue')
+  )
+  const WorkspaceSwitchDialog = defineAsyncComponent(
+    () => import('../components/workspace-switch-dialog.vue')
+  )
+  const OrganizationCreateDrawer = defineAsyncComponent(
+    () => import('../components/organization-create-drawer.vue')
+  )
+  const GroupCreateDrawer = defineAsyncComponent(
+    () => import('../components/group-create-drawer.vue')
+  )
+  const WorkspaceCreateDrawer = defineAsyncComponent(
+    () => import('../components/workspace-create-drawer.vue')
   )
 
   const CONSOLE_PAGES = [
@@ -28,6 +55,8 @@
 
   const CREATE_ITEMS: ShellConsoleCreateItem[] = [
     { value: 'resource', label: 'Resource', href: '/app/resources/new' },
+    { value: 'project', label: 'Project', href: '/app/create' },
+    { value: 'workload', label: 'Workload', href: '/app/workloads/new' },
     { value: 'ticket', label: 'Ticket', href: '/app/support/tickets/new' }
   ]
 
@@ -36,7 +65,10 @@
   useInAppLinks()
 
   const copilot = computed(() => route.meta.shell === 'copilot')
-  const breadcrumbs = computed(() => (route.meta.breadcrumbs ?? []) as BreadcrumbItemData[])
+  const breadcrumbs = computed<BreadcrumbItemData[]>(() => {
+    const trail = route.meta.breadcrumbs
+    return typeof trail === 'function' ? trail(route) : (trail ?? [])
+  })
   const shellAccount = computed(() => ({ name: account.name, email: account.email }))
 
   const accountItems = computed<ShellConsoleAccountItem[]>(() => [
@@ -77,9 +109,56 @@
     }
   })
 
+  const switchAccounts = computed(() =>
+    coloredHierarchy.value.map(({ id, name, type, parentId, colors }) => ({
+      id,
+      clientId: id,
+      name,
+      type,
+      parentId,
+      colors
+    }))
+  )
+
+  const workspaceKey = computed<string>({
+    get: () => currentWorkspaceId.value,
+    set: (id) => {
+      onSwitch(id)
+    }
+  })
+
+  const onSwitch = (id: string) => {
+    const target = findAccount(id)
+    const workspace = switchWorkspace(id)
+    if (!target || !workspace) return
+    toast.success(`Switched to ${target.name}.`)
+    router.push('/app')
+  }
+
+  const mounted = reactive({ switch: false, organization: false, group: false, workspace: false })
+  watch(workspaceSwitchOpen, (open) => open && (mounted.switch = true))
+  watch(organizationCreateOpen, (open) => open && (mounted.organization = true))
+  watch(groupCreateOpen, (open) => open && (mounted.group = true))
+  watch(workspaceCreateOpen, (open) => open && (mounted.workspace = true))
+
+  useShortcuts({
+    keys: 'meta+o',
+    label: 'Switch account',
+    handler: (event) => {
+      event.preventDefault()
+      workspaceSwitchOpen.value = !workspaceSwitchOpen.value
+    }
+  })
+
   const onAccountSelect = (_event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
-    if (value === 'shortcuts') settings.shortcuts = !settings.shortcuts
-    if (value === 'upgrade') router.push(ACCOUNT_ROUTES.upgrade)
+    const key = String(value)
+    if (key === 'shortcuts') settings.shortcuts = !settings.shortcuts
+    if (key === 'upgrade') router.push(ACCOUNT_ROUTES.upgrade)
+    if (key === 'switch-account') workspaceSwitchOpen.value = true
+    if (key === 'manage-resources') router.push('/app/settings/organization')
+    if (key === 'create-organization') openOrganizationCreate()
+    if (key === 'create-workspace') openWorkspaceCreate(currentOrganization.value?.id ?? '')
+    if (key.startsWith('organization:')) onSwitch(key.slice('organization:'.length))
   }
 
   const onSearchSelect = (_event: MouseEvent | KeyboardEvent, value: string | number) => {
@@ -105,6 +184,8 @@
     agent-href="/app/assistant"
     :account-items="accountItems"
     docs-href="https://example.com/docs"
+    :hierarchy="switchAccounts"
+    v-model:workspace-key="workspaceKey"
     @account-select="onAccountSelect"
     @sign-out="router.push(ACCOUNT_ROUTES.logout)"
     @search-select="onSearchSelect"
@@ -159,5 +240,9 @@
 
     <RouterView />
     <RouterView name="dialog" />
+    <WorkspaceSwitchDialog v-if="workspaceSwitchOpen || mounted.switch" />
+    <OrganizationCreateDrawer v-if="organizationCreateOpen || mounted.organization" />
+    <GroupCreateDrawer v-if="groupCreateOpen || mounted.group" />
+    <WorkspaceCreateDrawer v-if="workspaceCreateOpen || mounted.workspace" />
   </ShellConsole>
 </template>

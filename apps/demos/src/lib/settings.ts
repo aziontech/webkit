@@ -24,7 +24,8 @@ export const settings = reactive({
   },
   locale: 'en',
   dir: 'ltr' as Direction,
-  shortcuts: true
+  shortcuts: true,
+  reduceMotion: Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
 })
 
 export const catalogs = shallowRef<Record<string, Catalog>>({})
@@ -55,6 +56,8 @@ function apply() {
   const root = globalThis.document?.documentElement
   if (!root) return
   root.lang = settings.locale
+  if (settings.reduceMotion) root.dataset.motion = 'reduce'
+  else delete root.dataset.motion
 }
 
 export function restoreSettings() {
@@ -63,17 +66,25 @@ export function restoreSettings() {
   const locale = params.get('lang') ?? read('locale')
   const dir = params.get('dir') ?? read('dir')
   const shortcuts = params.get('shortcuts') ?? read('shortcuts')
+  const motion = params.get('motion') ?? read('motion')
   if (theme === 'dark' || theme === 'light' || theme === 'system') colorMode.setMode(theme)
   if (locale && LOCALES.some((option) => option.value === locale)) settings.locale = locale
   if (dir === 'ltr' || dir === 'rtl') settings.dir = dir
   if (shortcuts === 'on' || shortcuts === 'off') settings.shortcuts = shortcuts === 'on'
+  if (motion === 'reduce' || motion === 'full') settings.reduceMotion = motion === 'reduce'
   apply()
   watch(
-    () => ({ locale: settings.locale, dir: settings.dir, shortcuts: settings.shortcuts }),
+    () => ({
+      locale: settings.locale,
+      dir: settings.dir,
+      shortcuts: settings.shortcuts,
+      reduceMotion: settings.reduceMotion
+    }),
     (value) => {
       write('locale', value.locale)
       write('dir', value.dir)
       write('shortcuts', value.shortcuts ? 'on' : 'off')
+      write('motion', value.reduceMotion ? 'reduce' : 'full')
       loadCatalog(value.locale)
       apply()
     }

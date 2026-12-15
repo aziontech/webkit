@@ -507,6 +507,148 @@
         }
       ]
     },
+    "account/account-hierarchy": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/account-hierarchy-hierarchy-details.vue",
+          "source": "blocks/account/account-hierarchy/parts/hierarchy-details.vue",
+          "variant": "Data",
+          "imports": {
+            "../account-hierarchy.vue": "./account-hierarchy.vue",
+            "../hierarchy-copy": "./account-hierarchy.hierarchy-copy",
+            "../hierarchy-model": "./account-hierarchy.hierarchy-model",
+            "./hierarchy-resource-mark.vue": "./account-hierarchy-hierarchy-resource-mark.vue"
+          },
+          "checksum": "sha256:44a47f609ec6e94846e4439021c16548d09f8a22def2df71aea1628dcfe5c75e"
+        },
+        {
+          "path": "src/blocks/account-hierarchy-hierarchy-labels-drawer.vue",
+          "source": "blocks/account/account-hierarchy/parts/hierarchy-labels-drawer.vue",
+          "variant": "Data",
+          "imports": {
+            "../account-hierarchy.vue": "./account-hierarchy.vue",
+            "../hierarchy-copy": "./account-hierarchy.hierarchy-copy"
+          },
+          "checksum": "sha256:c68090ba6ec88afdd9dde2ae64b0aad985f09fab81f7446abb96ac2b71c331c3"
+        },
+        {
+          "path": "src/blocks/account-hierarchy-hierarchy-move-drawer.vue",
+          "source": "blocks/account/account-hierarchy/parts/hierarchy-move-drawer.vue",
+          "variant": "Data",
+          "imports": {
+            "../account-hierarchy.vue": "./account-hierarchy.vue",
+            "../hierarchy-copy": "./account-hierarchy.hierarchy-copy",
+            "../hierarchy-model": "./account-hierarchy.hierarchy-model"
+          },
+          "checksum": "sha256:11b99e958f9bef94015acee7d446da611032235ec1fdc44bbe45cbb7280e8f79"
+        },
+        {
+          "path": "src/blocks/account-hierarchy-hierarchy-resource-mark.vue",
+          "source": "blocks/account/account-hierarchy/parts/hierarchy-resource-mark.vue",
+          "variant": "Data",
+          "imports": {
+            "../account-hierarchy.vue": "./account-hierarchy.vue",
+            "../hierarchy-model": "./account-hierarchy.hierarchy-model"
+          },
+          "checksum": "sha256:896e2b611fddb8ea9eebe26a02d958fe3048b95abb2f5957fb6f4ee04c0b08cf"
+        },
+        {
+          "path": "src/blocks/account-hierarchy-hierarchy-resources-table.vue",
+          "source": "blocks/account/account-hierarchy/parts/hierarchy-resources-table.vue",
+          "variant": "Data",
+          "imports": {
+            "../account-hierarchy.vue": "./account-hierarchy.vue",
+            "../hierarchy-copy": "./account-hierarchy.hierarchy-copy",
+            "../hierarchy-model": "./account-hierarchy.hierarchy-model",
+            "./hierarchy-resource-mark.vue": "./account-hierarchy-hierarchy-resource-mark.vue"
+          },
+          "checksum": "sha256:d846ffce16af16d175d823fd4995f11fd6e31b0161a947ebf6690cf63543d2da"
+        },
+        {
+          "path": "src/blocks/account-hierarchy-hierarchy-resources.vue",
+          "source": "blocks/account/account-hierarchy/parts/hierarchy-resources.vue",
+          "variant": "Data",
+          "imports": {
+            "../account-hierarchy.vue": "./account-hierarchy.vue",
+            "../hierarchy-copy": "./account-hierarchy.hierarchy-copy",
+            "../hierarchy-model": "./account-hierarchy.hierarchy-model",
+            "./hierarchy-resources-table.vue": "./account-hierarchy-hierarchy-resources-table.vue"
+          },
+          "checksum": "sha256:d307e1eb01152e185505d9deae6434a4ae4aeffdcdcf508cc540186066de3881"
+        },
+        {
+          "path": "src/blocks/account-hierarchy-hierarchy-toolbar.vue",
+          "source": "blocks/account/account-hierarchy/parts/hierarchy-toolbar.vue",
+          "variant": "Data",
+          "imports": {
+            "../hierarchy-copy": "./account-hierarchy.hierarchy-copy"
+          },
+          "checksum": "sha256:2be453a2616702fc09f39de430b9d47b9dc58f6cd01eab38c7955d63c393351a"
+        },
+        {
+          "path": "src/blocks/account-hierarchy.hierarchy-copy.ts",
+          "source": "blocks/account/account-hierarchy/hierarchy-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:027d517858456165f4c2edfa9c6730b091e7bb03171cafcd9b36256a82783670"
+        },
+        {
+          "path": "src/blocks/account-hierarchy.hierarchy-model.ts",
+          "source": "blocks/account/account-hierarchy/hierarchy-model.ts",
+          "variant": "Data",
+          "imports": {
+            "./hierarchy-copy": "./account-hierarchy.hierarchy-copy"
+          },
+          "checksum": "sha256:1ea6817b843aa1992af5a2e3725f19446622782cf7e13b2d0e38916f728591f6"
+        },
+        {
+          "path": "src/blocks/account-hierarchy.sample.ts",
+          "source": "blocks/account/account-hierarchy/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:54240d90cd3ff1887a72fe512b1c19bbf55810f4a379f291d3a7e21e6722dad1"
+        },
+        {
+          "path": "src/blocks/account-hierarchy.use-hierarchy-filter.ts",
+          "source": "blocks/account/account-hierarchy/composables/use-hierarchy-filter.ts",
+          "variant": "Data",
+          "imports": {
+            "../account-hierarchy.vue": "./account-hierarchy.vue",
+            "../hierarchy-copy": "./account-hierarchy.hierarchy-copy",
+            "../hierarchy-model": "./account-hierarchy.hierarchy-model"
+          },
+          "checksum": "sha256:4ad375e5af55b7eedcf768f9f84912722c8ce3232f28778cd72e6601f636151a"
+        },
+        {
+          "path": "src/blocks/account-hierarchy.use-hierarchy-inspector.ts",
+          "source": "blocks/account/account-hierarchy/composables/use-hierarchy-inspector.ts",
+          "variant": "Data",
+          "imports": {
+            "../account-hierarchy.vue": "./account-hierarchy.vue",
+            "../hierarchy-model": "./account-hierarchy.hierarchy-model",
+            "../parts/hierarchy-details.vue": "./account-hierarchy-hierarchy-details.vue"
+          },
+          "checksum": "sha256:fca7217750bf5727706e8b7d5630e61d94f430518872b9de87082dbbebf6e1a8"
+        },
+        {
+          "path": "src/blocks/account-hierarchy.vue",
+          "source": "blocks/account/account-hierarchy/account-hierarchy.vue",
+          "variant": "Default",
+          "imports": {
+            "./composables/use-hierarchy-filter": "./account-hierarchy.use-hierarchy-filter",
+            "./composables/use-hierarchy-inspector": "./account-hierarchy.use-hierarchy-inspector",
+            "./hierarchy-copy": "./account-hierarchy.hierarchy-copy",
+            "./hierarchy-model": "./account-hierarchy.hierarchy-model",
+            "./parts/hierarchy-details.vue": "./account-hierarchy-hierarchy-details.vue",
+            "./parts/hierarchy-labels-drawer.vue": "./account-hierarchy-hierarchy-labels-drawer.vue",
+            "./parts/hierarchy-move-drawer.vue": "./account-hierarchy-hierarchy-move-drawer.vue",
+            "./parts/hierarchy-resources.vue": "./account-hierarchy-hierarchy-resources.vue",
+            "./parts/hierarchy-toolbar.vue": "./account-hierarchy-hierarchy-toolbar.vue",
+            "./sample": "./account-hierarchy.sample"
+          },
+          "checksum": "sha256:8cbdba412168b55655e8b2fd5fccc79d5d1407c77a960e01292ca997f85cc4cb"
+        }
+      ]
+    },
     "account/account-mfa-settings": {
       "version": "5.13.0",
       "files": [
@@ -1222,6 +1364,43 @@
             "./users-copy": "./account-users.users-copy"
           },
           "checksum": "sha256:060542eb4ca032de5c66d0ad87113bb71dcbdba5179468d5a6c071782e0eda4d"
+        }
+      ]
+    },
+    "ai/ai-action-approval": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/ai-action-approval-composer.vue",
+          "source": "blocks/ai/ai-action-approval/parts/ai-action-approval-composer.vue",
+          "variant": "Data",
+          "imports": {
+            "../action-approval-copy": "./ai-action-approval.action-approval-copy"
+          },
+          "checksum": "sha256:56f0828e4cc5e55555b988f522c2b1d1faefbd4b449d1eba71e6c83fa5f80064"
+        },
+        {
+          "path": "src/blocks/ai-action-approval.action-approval-copy.ts",
+          "source": "blocks/ai/ai-action-approval/action-approval-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:e5a6c4b89e59a358719ca8f46c9f115d4f9ffa4374c92c9a1df859b2c2874bf4"
+        },
+        {
+          "path": "src/blocks/ai-action-approval.sample.ts",
+          "source": "blocks/ai/ai-action-approval/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:c77188d112ea6131fadac00fbf1339b6d7f595e9751f3dd9b7826151ecfe45f0"
+        },
+        {
+          "path": "src/blocks/ai-action-approval.vue",
+          "source": "blocks/ai/ai-action-approval/ai-action-approval.vue",
+          "variant": "Pending",
+          "imports": {
+            "./action-approval-copy": "./ai-action-approval.action-approval-copy",
+            "./parts/ai-action-approval-composer.vue": "./ai-action-approval-composer.vue",
+            "./sample": "./ai-action-approval.sample"
+          },
+          "checksum": "sha256:a25c59abbbd5d9bde02989dba03b3967931da361ca1f35ae9ed9ccbbda6ba897"
         }
       ]
     },
@@ -1966,6 +2145,267 @@
         }
       ]
     },
+    "create/create-deploy-drawer": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/create-deploy-drawer-build-item.vue",
+          "source": "blocks/create/create-deploy-drawer/parts/build-item.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/deploy-drawer-copy": "./create-deploy-drawer.deploy-drawer-copy",
+            "../types": "./create-deploy-drawer.types"
+          },
+          "checksum": "sha256:7ff3bccb8d0b89e8a158298280e88d2eed9a490053dcc3777c44a92533f3ab7d"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer-deploy-drawer-frame.vue",
+          "source": "blocks/create/create-deploy-drawer/parts/deploy-drawer-frame.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/deploy-drawer-copy": "./create-deploy-drawer.deploy-drawer-copy"
+          },
+          "checksum": "sha256:ca1247b49c09ae81b3a227ee37cfbff35fe9d11b55b84c1b15573c1e5140538e"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer-deploy-leave-dialog.vue",
+          "source": "blocks/create/create-deploy-drawer/parts/deploy-leave-dialog.vue",
+          "variant": "Data",
+          "checksum": "sha256:f819019c04101cec789be29eed77cf6e2ecaeaeda21d9dac7e2738a4199c839a"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer-deploy-loading.vue",
+          "source": "blocks/create/create-deploy-drawer/parts/deploy-loading.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/deploy-drawer-copy": "./create-deploy-drawer.deploy-drawer-copy"
+          },
+          "checksum": "sha256:20e9cb91323f4123e4baac802782ef6f4851c79a794cb6fb25b76dff4f9503f3"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer-deploy-resources-card.vue",
+          "source": "blocks/create/create-deploy-drawer/parts/deploy-resources-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/deploy-drawer-copy": "./create-deploy-drawer.deploy-drawer-copy",
+            "../types": "./create-deploy-drawer.types",
+            "./version-picker.vue": "./create-deploy-drawer-version-picker.vue"
+          },
+          "checksum": "sha256:694400ee7775bc70234bba79c600570344e94b400e1464bf5b07a7ca6f121211"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer-domain-group-item.vue",
+          "source": "blocks/create/create-deploy-drawer/parts/domain-group-item.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/deploy-drawer-copy": "./create-deploy-drawer.deploy-drawer-copy",
+            "../types": "./create-deploy-drawer.types"
+          },
+          "checksum": "sha256:859f2f1fffa0388c44f4e7e7040e579c21f46bf66e0e7e8aa3edbf5d0518caff"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer-environment-choices.vue",
+          "source": "blocks/create/create-deploy-drawer/parts/environment-choices.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/deploy-drawer-copy": "./create-deploy-drawer.deploy-drawer-copy",
+            "../types": "./create-deploy-drawer.types"
+          },
+          "checksum": "sha256:6f3239ce877c49c3766adbb11db8e5ed5f05b9138ba49e52e876779197cbe986"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer-impacted-projects.vue",
+          "source": "blocks/create/create-deploy-drawer/parts/impacted-projects.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/deploy-drawer-copy": "./create-deploy-drawer.deploy-drawer-copy",
+            "../types": "./create-deploy-drawer.types",
+            "./domain-group-item.vue": "./create-deploy-drawer-domain-group-item.vue",
+            "./project-media.vue": "./create-deploy-drawer-project-media.vue"
+          },
+          "checksum": "sha256:e334904fdedfc6f2fb5d8bb463da791c6b608d5ca686361871eabc5d48c5ff0f"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer-project-card.vue",
+          "source": "blocks/create/create-deploy-drawer/parts/project-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../composables/use-project-card-copy": "./create-deploy-drawer.use-project-card-copy",
+            "../lib/deploy-drawer-copy": "./create-deploy-drawer.deploy-drawer-copy",
+            "../types": "./create-deploy-drawer.types",
+            "./domain-group-item.vue": "./create-deploy-drawer-domain-group-item.vue",
+            "./project-media.vue": "./create-deploy-drawer-project-media.vue"
+          },
+          "checksum": "sha256:8173a9e1eec904ca70655b3727e7575d0c394755dbfc151074c068efc955104e"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer-project-media.vue",
+          "source": "blocks/create/create-deploy-drawer/parts/project-media.vue",
+          "variant": "Data",
+          "checksum": "sha256:98e8a389d14cdf81cb8ae24ac41a49de909d22846a6577ea1091c6bdfcf1b02b"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer-version-picker.vue",
+          "source": "blocks/create/create-deploy-drawer/parts/version-picker.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/deploy-drawer-copy": "./create-deploy-drawer.deploy-drawer-copy",
+            "../types": "./create-deploy-drawer.types"
+          },
+          "checksum": "sha256:462d7e065a368f341070e91bd74a9b444fa262780ef6d2469ba634cf883cec80"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer.deploy-drawer-copy.ts",
+          "source": "blocks/create/create-deploy-drawer/lib/deploy-drawer-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:cf4cf29981375f347206ab24107717b15066373906afc5d7e512f2ef4989a525"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer.sample.ts",
+          "source": "blocks/create/create-deploy-drawer/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:2a3bec80850375de86435864b524e9e6544cbda6eb34731cb97117ef0f2bf1cc"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer.types.ts",
+          "source": "blocks/create/create-deploy-drawer/types.ts",
+          "variant": "Data",
+          "checksum": "sha256:37dcb2994a65be001bb6815f7fc18c9c34add31ed6cf444942092be3367ea847"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer.use-project-card-copy.ts",
+          "source": "blocks/create/create-deploy-drawer/composables/use-project-card-copy.ts",
+          "variant": "Data",
+          "imports": {
+            "../lib/deploy-drawer-copy": "./create-deploy-drawer.deploy-drawer-copy",
+            "../types": "./create-deploy-drawer.types"
+          },
+          "checksum": "sha256:54f9f4cdd83e3c256abe9c81edaab771e2be2226c5810b9e8a60759cd2a392de"
+        },
+        {
+          "path": "src/blocks/create-deploy-drawer.vue",
+          "source": "blocks/create/create-deploy-drawer/create-deploy-drawer.vue",
+          "variant": "Service",
+          "imports": {
+            "./lib/deploy-drawer-copy": "./create-deploy-drawer.deploy-drawer-copy",
+            "./parts/build-item.vue": "./create-deploy-drawer-build-item.vue",
+            "./parts/deploy-drawer-frame.vue": "./create-deploy-drawer-deploy-drawer-frame.vue",
+            "./parts/deploy-leave-dialog.vue": "./create-deploy-drawer-deploy-leave-dialog.vue",
+            "./parts/deploy-loading.vue": "./create-deploy-drawer-deploy-loading.vue",
+            "./parts/deploy-resources-card.vue": "./create-deploy-drawer-deploy-resources-card.vue",
+            "./parts/environment-choices.vue": "./create-deploy-drawer-environment-choices.vue",
+            "./parts/impacted-projects.vue": "./create-deploy-drawer-impacted-projects.vue",
+            "./parts/project-card.vue": "./create-deploy-drawer-project-card.vue",
+            "./sample": "./create-deploy-drawer.sample",
+            "./types": "./create-deploy-drawer.types"
+          },
+          "checksum": "sha256:81eacb2f0da7160c7ec51d20041c6c191f2279a588a697cbcbdd3729897affda"
+        }
+      ]
+    },
+    "create/create-deploy-progress-dialog": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/create-deploy-progress-dialog.deploy-progress-dialog-copy.ts",
+          "source": "blocks/create/create-deploy-progress-dialog/deploy-progress-dialog-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:8bfbd2b45b694c8f67ec20eda635212ad8699f16bdf0b615d8ac4834f6921fa9"
+        },
+        {
+          "path": "src/blocks/create-deploy-progress-dialog.sample.ts",
+          "source": "blocks/create/create-deploy-progress-dialog/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:158288c90dfb2c72d1cd44d164716fe9b0a60712a2cf39a597245882ba281b7d"
+        },
+        {
+          "path": "src/blocks/create-deploy-progress-dialog.status-meta.ts",
+          "source": "blocks/create/create-deploy-progress-dialog/lib/status-meta.ts",
+          "variant": "Data",
+          "imports": {
+            "../create-deploy-progress-dialog.vue": "./create-deploy-progress-dialog.vue",
+            "../deploy-progress-dialog-copy": "./create-deploy-progress-dialog.deploy-progress-dialog-copy"
+          },
+          "checksum": "sha256:f7f10eecfca0ccecf4dd204bfb2b48da6f85eb6759e0a0116a6f9ccb2333e369"
+        },
+        {
+          "path": "src/blocks/create-deploy-progress-dialog.vue",
+          "source": "blocks/create/create-deploy-progress-dialog/create-deploy-progress-dialog.vue",
+          "variant": "Running",
+          "imports": {
+            "./deploy-progress-dialog-copy": "./create-deploy-progress-dialog.deploy-progress-dialog-copy",
+            "./lib/status-meta": "./create-deploy-progress-dialog.status-meta",
+            "./sample": "./create-deploy-progress-dialog.sample"
+          },
+          "checksum": "sha256:76c6665152ff6cfdc1dfd5dee40b497cfd15bdd70b658ca950cf847c91f9eb5c"
+        }
+      ]
+    },
+    "create/create-deploy-success": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/create-deploy-success-connect-paths.vue",
+          "source": "blocks/create/create-deploy-success/parts/connect-paths.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/connect-paths": "./create-deploy-success.connect-paths",
+            "../lib/deploy-success-copy": "./create-deploy-success.deploy-success-copy"
+          },
+          "checksum": "sha256:24a7198e4e87c824b3a70fd4f35a4ac2ac36a1a298f0bde2d08fdb73aca29cc0"
+        },
+        {
+          "path": "src/blocks/create-deploy-success-deployment-card.vue",
+          "source": "blocks/create/create-deploy-success/parts/deployment-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/deploy-success-copy": "./create-deploy-success.deploy-success-copy",
+            "../types": "./create-deploy-success.types"
+          },
+          "checksum": "sha256:4d13aa44195c1f4d33c5caffa875c28af474ae920b7db444f392fbcbf658d6db"
+        },
+        {
+          "path": "src/blocks/create-deploy-success.connect-paths.ts",
+          "source": "blocks/create/create-deploy-success/lib/connect-paths.ts",
+          "variant": "Data",
+          "imports": {
+            "./deploy-success-copy": "./create-deploy-success.deploy-success-copy"
+          },
+          "checksum": "sha256:d9e0bb3001af572c8f78148f85351b46a2a7fe69c88a53ec6816b15e05bfe75b"
+        },
+        {
+          "path": "src/blocks/create-deploy-success.deploy-success-copy.ts",
+          "source": "blocks/create/create-deploy-success/lib/deploy-success-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:6bb9a6480158ea3aa1461ed8ba3561c46eeafc49d93f78791ea674a1d045e804"
+        },
+        {
+          "path": "src/blocks/create-deploy-success.sample.ts",
+          "source": "blocks/create/create-deploy-success/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:d611ddff4c141dd11d69e1c2af632b8a2e79a11042cbefe0d409b1a50f816788"
+        },
+        {
+          "path": "src/blocks/create-deploy-success.types.ts",
+          "source": "blocks/create/create-deploy-success/types.ts",
+          "variant": "Data",
+          "checksum": "sha256:776c3bc7a5fc883e61dd000e535701241a6a78f77ef40bca95288e0524bb39da"
+        },
+        {
+          "path": "src/blocks/create-deploy-success.vue",
+          "source": "blocks/create/create-deploy-success/create-deploy-success.vue",
+          "variant": "Default",
+          "imports": {
+            "./lib/deploy-success-copy": "./create-deploy-success.deploy-success-copy",
+            "./parts/connect-paths.vue": "./create-deploy-success-connect-paths.vue",
+            "./parts/deployment-card.vue": "./create-deploy-success-deployment-card.vue",
+            "./sample": "./create-deploy-success.sample",
+            "./types": "./create-deploy-success.types"
+          },
+          "checksum": "sha256:df90aebfe779f3bcd8446e937cf9837b1da748a4aa3ba73239bf2efba0eeb279"
+        }
+      ]
+    },
     "create/create-deploy-template": {
       "version": "5.13.0",
       "files": [
@@ -2074,6 +2514,106 @@
             "./sample": "./create-deploy-template.sample"
           },
           "checksum": "sha256:b6ebede4626290f15f8d05bbaade13169a41fd9f2b2648ce62d0c547b29885c0"
+        }
+      ]
+    },
+    "create/create-drawer": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/create-drawer-custom-pages-page.vue",
+          "source": "blocks/create/create-drawer/parts/custom-pages-page.vue",
+          "variant": "Data",
+          "imports": {
+            "../composables/use-drawer-guard": "./create-drawer.use-drawer-guard",
+            "../lib/drawer-copy": "./create-drawer.drawer-copy",
+            "../sample": "./create-drawer.sample",
+            "./form-drawer.vue": "./create-drawer-form-drawer.vue",
+            "./nested-form-drawer.vue": "./create-drawer-nested-form-drawer.vue",
+            "./unsaved-changes-dialog.vue": "./create-drawer-unsaved-changes-dialog.vue"
+          },
+          "checksum": "sha256:480c55c4f2c8cedaf6571ecd1e0c0dbc218d73390d41e878bb28d82d73e17979"
+        },
+        {
+          "path": "src/blocks/create-drawer-form-drawer.vue",
+          "source": "blocks/create/create-drawer/parts/form-drawer.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/drawer-copy": "./create-drawer.drawer-copy",
+            "./submit-button.vue": "./create-drawer-submit-button.vue"
+          },
+          "checksum": "sha256:7b6c3f10947da8a890262dd39c2a5696e07b9b7cd7373fdd7ec9a85569f9aa74"
+        },
+        {
+          "path": "src/blocks/create-drawer-nested-form-drawer.vue",
+          "source": "blocks/create/create-drawer/parts/nested-form-drawer.vue",
+          "variant": "Data",
+          "imports": {
+            "../composables/use-drawer-guard": "./create-drawer.use-drawer-guard",
+            "../lib/drawer-copy": "./create-drawer.drawer-copy",
+            "./form-drawer.vue": "./create-drawer-form-drawer.vue",
+            "./unsaved-changes-dialog.vue": "./create-drawer-unsaved-changes-dialog.vue"
+          },
+          "checksum": "sha256:0a3426daa08a57a75c773228f45423c9a1c7ce2421b0e78fa5fe37ddc8beb3d8"
+        },
+        {
+          "path": "src/blocks/create-drawer-submit-button.vue",
+          "source": "blocks/create/create-drawer/parts/submit-button.vue",
+          "variant": "Data",
+          "checksum": "sha256:5bbbbf7464e860656a1e1d5f400dd02cc9dd97518905f47722f8bbbaac70056e"
+        },
+        {
+          "path": "src/blocks/create-drawer-unsaved-changes-dialog.vue",
+          "source": "blocks/create/create-drawer/parts/unsaved-changes-dialog.vue",
+          "variant": "Data",
+          "checksum": "sha256:9b11ab905c899c81b97c958fb97c2981dbabd39dd8f0395033e19c0f7517fc86"
+        },
+        {
+          "path": "src/blocks/create-drawer.certificate-match.ts",
+          "source": "blocks/create/create-drawer/lib/certificate-match.ts",
+          "variant": "Data",
+          "checksum": "sha256:976bbdfffee045eb6442a16de892cc4b51a29a0947fe24ccc94bb5625c25f191"
+        },
+        {
+          "path": "src/blocks/create-drawer.drawer-copy.ts",
+          "source": "blocks/create/create-drawer/lib/drawer-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:b87e314c89111a48a0f9ad41e0cf6ce13df114af177f776c6cd635a00bc27e5a"
+        },
+        {
+          "path": "src/blocks/create-drawer.function-instance.ts",
+          "source": "blocks/create/create-drawer/lib/function-instance.ts",
+          "variant": "Data",
+          "checksum": "sha256:4fcececc000ef5c04b0ffb263372f92aa19add31971f7eb0a6b8b424a6f4ed2c"
+        },
+        {
+          "path": "src/blocks/create-drawer.sample.ts",
+          "source": "blocks/create/create-drawer/sample.ts",
+          "variant": "Data",
+          "imports": {
+            "./lib/function-instance": "./create-drawer.function-instance"
+          },
+          "checksum": "sha256:0e5751d76dd7046529981a02ba3acfbf6a6a28036abb46550656b754cdb061d5"
+        },
+        {
+          "path": "src/blocks/create-drawer.use-drawer-guard.ts",
+          "source": "blocks/create/create-drawer/composables/use-drawer-guard.ts",
+          "variant": "Data",
+          "checksum": "sha256:03c9990a298d0df276ef7ec3e74cb7cdfdf020df839c76909c6d45d8be6a2472"
+        },
+        {
+          "path": "src/blocks/create-drawer.vue",
+          "source": "blocks/create/create-drawer/create-drawer.vue",
+          "variant": "Default",
+          "imports": {
+            "./composables/use-drawer-guard": "./create-drawer.use-drawer-guard",
+            "./lib/certificate-match": "./create-drawer.certificate-match",
+            "./lib/drawer-copy": "./create-drawer.drawer-copy",
+            "./parts/form-drawer.vue": "./create-drawer-form-drawer.vue",
+            "./parts/unsaved-changes-dialog.vue": "./create-drawer-unsaved-changes-dialog.vue",
+            "./sample": "./create-drawer.sample"
+          },
+          "checksum": "sha256:258babb79fcbc9b47411ca2a9ffab5bd0898f00d05725c98a6d6b7052e4e4885"
         }
       ]
     },
@@ -2230,6 +2770,43 @@
         }
       ]
     },
+    "create/create-resource-picker": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/create-resource-picker.resource-picker-copy.ts",
+          "source": "blocks/create/create-resource-picker/resource-picker-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:c86b3444f69298bfc95e2f5e47dddde4efb8451cc29c59549a859d096ac27ce1"
+        },
+        {
+          "path": "src/blocks/create-resource-picker.sample.ts",
+          "source": "blocks/create/create-resource-picker/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:0a49b431253eb845b397a290fb899a4a1fbb88b472082bf289f7e1e905438da0"
+        },
+        {
+          "path": "src/blocks/create-resource-picker.use-paged-list.ts",
+          "source": "blocks/create/create-resource-picker/composables/use-paged-list.ts",
+          "variant": "Data",
+          "imports": {
+            "../create-resource-picker.vue": "./create-resource-picker.vue"
+          },
+          "checksum": "sha256:b43077cdd23d6e9e81af661f2d96efd9713fd9ca204c7c97e3b85dc6aa1a4309"
+        },
+        {
+          "path": "src/blocks/create-resource-picker.vue",
+          "source": "blocks/create/create-resource-picker/create-resource-picker.vue",
+          "variant": "Existing",
+          "imports": {
+            "./composables/use-paged-list": "./create-resource-picker.use-paged-list",
+            "./resource-picker-copy": "./create-resource-picker.resource-picker-copy",
+            "./sample": "./create-resource-picker.sample"
+          },
+          "checksum": "sha256:a0f390a7ff8276dd45389f1cb44908b2412ff5352a61a521a9895a90c06ba3d7"
+        }
+      ]
+    },
     "create/create-ticket": {
       "version": "5.13.0",
       "files": [
@@ -2368,6 +2945,187 @@
         }
       ]
     },
+    "create/create-wizard": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/create-wizard-discard-dialog.vue",
+          "source": "blocks/create/create-wizard/parts/discard-dialog.vue",
+          "variant": "Data",
+          "checksum": "sha256:864003c20bb6e93ea70c91621ec178fa9f2b0e2261203e260db37c2dd0bd7708"
+        },
+        {
+          "path": "src/blocks/create-wizard-module-step.vue",
+          "source": "blocks/create/create-wizard/parts/module-step.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/wizard-copy": "./create-wizard.wizard-copy"
+          },
+          "checksum": "sha256:7e1deebd073b7ffddbaba4aaecc63aec38fabffca14cdad9ddd5ab3567f24590"
+        },
+        {
+          "path": "src/blocks/create-wizard-pipeline-step.vue",
+          "source": "blocks/create/create-wizard/parts/pipeline-step.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/wizard-copy": "./create-wizard.wizard-copy",
+            "../types": "./create-wizard.types"
+          },
+          "checksum": "sha256:6d74749b662634afc033922e9fab0fe5ff2121d5ac8e6e4d3de8bc37616b9edb"
+        },
+        {
+          "path": "src/blocks/create-wizard-policy-picker-step.vue",
+          "source": "blocks/create/create-wizard/parts/policy-picker-step.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/wizard-copy": "./create-wizard.wizard-copy",
+            "../types": "./create-wizard.types"
+          },
+          "checksum": "sha256:830c8adb646b8e5316cf0079152951cccdef4821b3977f1238ebdd9148b4071e"
+        },
+        {
+          "path": "src/blocks/create-wizard-review-step.vue",
+          "source": "blocks/create/create-wizard/parts/review-step.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/access-list": "./create-wizard.access-list",
+            "../lib/wizard-copy": "./create-wizard.wizard-copy"
+          },
+          "checksum": "sha256:1266911a4fef2004f079fbc41fadb2141dff3185d026703fc8b503153ebe7ec4"
+        },
+        {
+          "path": "src/blocks/create-wizard-wizard-frame.vue",
+          "source": "blocks/create/create-wizard/parts/wizard-frame.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/wizard-copy": "./create-wizard.wizard-copy",
+            "./discard-dialog.vue": "./create-wizard-discard-dialog.vue"
+          },
+          "checksum": "sha256:3e6963a50c473c17680224d6a1456ab9f88c91d70e4edc56909d12b38471945a"
+        },
+        {
+          "path": "src/blocks/create-wizard.access-list.ts",
+          "source": "blocks/create/create-wizard/lib/access-list.ts",
+          "variant": "Data",
+          "imports": {
+            "../types": "./create-wizard.types",
+            "./wizard-copy": "./create-wizard.wizard-copy"
+          },
+          "checksum": "sha256:3b898c63f1a8e1e2edcada7318513d9d954bf9bd96c3b14c68187f35693ba3f3"
+        },
+        {
+          "path": "src/blocks/create-wizard.sample.ts",
+          "source": "blocks/create/create-wizard/sample.ts",
+          "variant": "Data",
+          "imports": {
+            "./lib/service-wizard": "./create-wizard.service-wizard"
+          },
+          "checksum": "sha256:147647decf66b5ed9a2839a497b9a5047fbdc6e7f8622d1803dfb902c6753f99"
+        },
+        {
+          "path": "src/blocks/create-wizard.service-wizard.ts",
+          "source": "blocks/create/create-wizard/lib/service-wizard.ts",
+          "variant": "Data",
+          "checksum": "sha256:76afafe0a21227a7d04feb721cd50a66576f644094497389497f84b6e22beb68"
+        },
+        {
+          "path": "src/blocks/create-wizard.types.ts",
+          "source": "blocks/create/create-wizard/types.ts",
+          "variant": "Data",
+          "checksum": "sha256:9997e3dbe977c1ef8fd829aea21e209abfbb19aa4dcba0f33383758c7d7ae6bd"
+        },
+        {
+          "path": "src/blocks/create-wizard.vue",
+          "source": "blocks/create/create-wizard/create-wizard.vue",
+          "variant": "WhereItRuns",
+          "imports": {
+            "./lib/access-list": "./create-wizard.access-list",
+            "./lib/wizard-copy": "./create-wizard.wizard-copy",
+            "./parts/module-step.vue": "./create-wizard-module-step.vue",
+            "./parts/pipeline-step.vue": "./create-wizard-pipeline-step.vue",
+            "./parts/policy-picker-step.vue": "./create-wizard-policy-picker-step.vue",
+            "./parts/review-step.vue": "./create-wizard-review-step.vue",
+            "./parts/wizard-frame.vue": "./create-wizard-wizard-frame.vue",
+            "./sample": "./create-wizard.sample",
+            "./types": "./create-wizard.types"
+          },
+          "checksum": "sha256:327f07db9176b4e1e06a5be565e2cbfafafea89245154577733aee29fc596fbb"
+        },
+        {
+          "path": "src/blocks/create-wizard.wizard-copy.ts",
+          "source": "blocks/create/create-wizard/lib/wizard-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:299a8ec3a79e86cc77e03a82ce58514a694c9d261285a0c9a5c8684768b92d09"
+        }
+      ]
+    },
+    "dashboard/dashboard-alerts": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/dashboard-alerts-alerts-card.vue",
+          "source": "blocks/dashboard/dashboard-alerts/parts/alerts-card.vue",
+          "variant": "Data",
+          "checksum": "sha256:8ede5e122282c2e021f08e890ed826eb86cbb99452c20ed435d0ab1a0b3c2baf"
+        },
+        {
+          "path": "src/blocks/dashboard-alerts-entity-table.vue",
+          "source": "blocks/dashboard/dashboard-alerts/parts/entity-table.vue",
+          "variant": "Data",
+          "imports": {
+            "../alerts-copy": "./dashboard-alerts.alerts-copy",
+            "../dashboard-alerts.vue": "./dashboard-alerts.vue"
+          },
+          "checksum": "sha256:9f3e1940dd7f08723648e7f10e226ba6403c1b5a3c4b7a082b3f0273eb499e3a"
+        },
+        {
+          "path": "src/blocks/dashboard-alerts-open-alert-table.vue",
+          "source": "blocks/dashboard/dashboard-alerts/parts/open-alert-table.vue",
+          "variant": "Data",
+          "imports": {
+            "../alerts-copy": "./dashboard-alerts.alerts-copy",
+            "../dashboard-alerts.vue": "./dashboard-alerts.vue"
+          },
+          "checksum": "sha256:8b9ec364c04f0ed6b7a963e5177ec537961e90402ca5d43082419a9aa3213d92"
+        },
+        {
+          "path": "src/blocks/dashboard-alerts-open-by-severity.vue",
+          "source": "blocks/dashboard/dashboard-alerts/parts/open-by-severity.vue",
+          "variant": "Data",
+          "imports": {
+            "../alerts-copy": "./dashboard-alerts.alerts-copy",
+            "../dashboard-alerts.vue": "./dashboard-alerts.vue"
+          },
+          "checksum": "sha256:043205b0aaac66f72a1098ee12599b733160e6f8081ae3646698f8781c98acb1"
+        },
+        {
+          "path": "src/blocks/dashboard-alerts.alerts-copy.ts",
+          "source": "blocks/dashboard/dashboard-alerts/alerts-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:9ba4875a72c8b025983c9b091da5160342eb590cf2ebc60d484707b14c40b19e"
+        },
+        {
+          "path": "src/blocks/dashboard-alerts.sample.ts",
+          "source": "blocks/dashboard/dashboard-alerts/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:4a30b8d0c3593abd1d30978d9a803936334c8da49792e5e554a5cb58ebdded8e"
+        },
+        {
+          "path": "src/blocks/dashboard-alerts.vue",
+          "source": "blocks/dashboard/dashboard-alerts/dashboard-alerts.vue",
+          "variant": "Default",
+          "imports": {
+            "./alerts-copy": "./dashboard-alerts.alerts-copy",
+            "./parts/alerts-card.vue": "./dashboard-alerts-alerts-card.vue",
+            "./parts/entity-table.vue": "./dashboard-alerts-entity-table.vue",
+            "./parts/open-alert-table.vue": "./dashboard-alerts-open-alert-table.vue",
+            "./parts/open-by-severity.vue": "./dashboard-alerts-open-by-severity.vue",
+            "./sample": "./dashboard-alerts.sample"
+          },
+          "checksum": "sha256:9ce596206dc618665fb99c460a7562129b687974aa58b0637c625fafd4c44764"
+        }
+      ]
+    },
     "dashboard/dashboard-analytics": {
       "version": "5.13.0",
       "files": [
@@ -2468,6 +3226,171 @@
             "./sample": "./dashboard-analytics.sample"
           },
           "checksum": "sha256:12338632451b156a273f1ca22c1d0094f556822b52fb67fb3417750047f5d78d"
+        }
+      ]
+    },
+    "dashboard/dashboard-breakdown": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/dashboard-breakdown-contributors-table.vue",
+          "source": "blocks/dashboard/dashboard-breakdown/parts/contributors-table.vue",
+          "variant": "Data",
+          "imports": {
+            "../breakdown-copy": "./dashboard-breakdown.breakdown-copy",
+            "../dashboard-breakdown.vue": "./dashboard-breakdown.vue"
+          },
+          "checksum": "sha256:7fea35fa6d4e191d054d8b0f9d209f9aacb89f7458e8677fd9e9e0dfc934c6d0"
+        },
+        {
+          "path": "src/blocks/dashboard-breakdown-spend-card.vue",
+          "source": "blocks/dashboard/dashboard-breakdown/parts/spend-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../breakdown-copy": "./dashboard-breakdown.breakdown-copy"
+          },
+          "checksum": "sha256:422c237389078bd8910cc407261c128a8f490dd4d09324278e043d2d9061939d"
+        },
+        {
+          "path": "src/blocks/dashboard-breakdown.breakdown-copy.ts",
+          "source": "blocks/dashboard/dashboard-breakdown/breakdown-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:5e2d9462ccd33efc8ef4ec2c0f7f3b5b9b8490d604c8bb07077e275c29b8856f"
+        },
+        {
+          "path": "src/blocks/dashboard-breakdown.sample.ts",
+          "source": "blocks/dashboard/dashboard-breakdown/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:f4dd91a436e06da710377714f72479c679b98e9a3f4eb8317bda3d9f62f45255"
+        },
+        {
+          "path": "src/blocks/dashboard-breakdown.vue",
+          "source": "blocks/dashboard/dashboard-breakdown/dashboard-breakdown.vue",
+          "variant": "Default",
+          "imports": {
+            "./breakdown-copy": "./dashboard-breakdown.breakdown-copy",
+            "./parts/contributors-table.vue": "./dashboard-breakdown-contributors-table.vue",
+            "./parts/spend-card.vue": "./dashboard-breakdown-spend-card.vue",
+            "./sample": "./dashboard-breakdown.sample"
+          },
+          "checksum": "sha256:ea2ee052c3bdc1d4504224dda9e6a22ea24a80b70573ccdbb9486587f1158ac9"
+        }
+      ]
+    },
+    "dashboard/dashboard-configurable": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/dashboard-configurable-dashboard-card.vue",
+          "source": "blocks/dashboard/dashboard-configurable/parts/dashboard-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../configurable-copy": "./dashboard-configurable.configurable-copy",
+            "../use-dashboard-configurable": "./dashboard-configurable.use-dashboard-configurable"
+          },
+          "checksum": "sha256:de3554507a92a07a8b29a3447fef852c1af63cf29546ed6f6aa6d352504fef8b"
+        },
+        {
+          "path": "src/blocks/dashboard-configurable-layout-controls.vue",
+          "source": "blocks/dashboard/dashboard-configurable/parts/layout-controls.vue",
+          "variant": "Data",
+          "imports": {
+            "../configurable-copy": "./dashboard-configurable.configurable-copy"
+          },
+          "checksum": "sha256:3d80e50b2757cef53f4da21603c7b12ee6f690cce0ea3cd279eb2b8fee556014"
+        },
+        {
+          "path": "src/blocks/dashboard-configurable.configurable-copy.ts",
+          "source": "blocks/dashboard/dashboard-configurable/configurable-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:41e06aeb1db17a93258af940dd65e5a7b2d8daac1fccfd5cc385e0356aa28a12"
+        },
+        {
+          "path": "src/blocks/dashboard-configurable.sample.ts",
+          "source": "blocks/dashboard/dashboard-configurable/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:78f0f1b59ef978925d246754fb7298aba22c6deab2352d257444b4a46c91083c"
+        },
+        {
+          "path": "src/blocks/dashboard-configurable.use-dashboard-configurable.ts",
+          "source": "blocks/dashboard/dashboard-configurable/use-dashboard-configurable.ts",
+          "variant": "Data",
+          "imports": {
+            "./configurable-copy": "./dashboard-configurable.configurable-copy",
+            "./sample": "./dashboard-configurable.sample"
+          },
+          "checksum": "sha256:44bd26732466d6ca5ec6cd885ae1b72f24bfab3c6490482da7156bbba35875fd"
+        },
+        {
+          "path": "src/blocks/dashboard-configurable.vue",
+          "source": "blocks/dashboard/dashboard-configurable/dashboard-configurable.vue",
+          "variant": "Default",
+          "imports": {
+            "./configurable-copy": "./dashboard-configurable.configurable-copy",
+            "./parts/dashboard-card.vue": "./dashboard-configurable-dashboard-card.vue",
+            "./parts/layout-controls.vue": "./dashboard-configurable-layout-controls.vue",
+            "./use-dashboard-configurable": "./dashboard-configurable.use-dashboard-configurable"
+          },
+          "checksum": "sha256:b94142fcbb3d200be73e7c78d0fa6cd5038ea93eb8410ec6a2d274facbc070bb"
+        }
+      ]
+    },
+    "dashboard/dashboard-executive-summary": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/dashboard-executive-summary-commentary-card.vue",
+          "source": "blocks/dashboard/dashboard-executive-summary/parts/commentary-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../dashboard-executive-summary.vue": "./dashboard-executive-summary.vue",
+            "../executive-summary-copy": "./dashboard-executive-summary.executive-summary-copy"
+          },
+          "checksum": "sha256:fa22e91ca01badb288ea8f548feb56af3923cdee9eabc442dedb7558be3a6d59"
+        },
+        {
+          "path": "src/blocks/dashboard-executive-summary-goals-card.vue",
+          "source": "blocks/dashboard/dashboard-executive-summary/parts/goals-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../dashboard-executive-summary.vue": "./dashboard-executive-summary.vue",
+            "../executive-summary-copy": "./dashboard-executive-summary.executive-summary-copy"
+          },
+          "checksum": "sha256:a13884ff409f26255dc54531b2816b3cd7792cb46a36ec12f9bc81107bc3cd57"
+        },
+        {
+          "path": "src/blocks/dashboard-executive-summary.executive-summary-copy.ts",
+          "source": "blocks/dashboard/dashboard-executive-summary/executive-summary-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:6f4e028290cde03e146a8ed7de971b3862867f0ab8e62533664d60584e535ad6"
+        },
+        {
+          "path": "src/blocks/dashboard-executive-summary.executive-summary-metrics.ts",
+          "source": "blocks/dashboard/dashboard-executive-summary/executive-summary-metrics.ts",
+          "variant": "Data",
+          "imports": {
+            "./executive-summary-copy": "./dashboard-executive-summary.executive-summary-copy"
+          },
+          "checksum": "sha256:35dbbe52b9f0ebfbedea1de4789fd0f347fd0640246a38904304ff66a1a3e746"
+        },
+        {
+          "path": "src/blocks/dashboard-executive-summary.sample.ts",
+          "source": "blocks/dashboard/dashboard-executive-summary/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:7d282d373c7ddfe03037a4cfa2f73f10e9448a87915ed29007055179a1664f79"
+        },
+        {
+          "path": "src/blocks/dashboard-executive-summary.vue",
+          "source": "blocks/dashboard/dashboard-executive-summary/dashboard-executive-summary.vue",
+          "variant": "Default",
+          "imports": {
+            "./executive-summary-copy": "./dashboard-executive-summary.executive-summary-copy",
+            "./executive-summary-metrics": "./dashboard-executive-summary.executive-summary-metrics",
+            "./parts/commentary-card.vue": "./dashboard-executive-summary-commentary-card.vue",
+            "./parts/goals-card.vue": "./dashboard-executive-summary-goals-card.vue",
+            "./sample": "./dashboard-executive-summary.sample"
+          },
+          "checksum": "sha256:19ddbe31d7de957df56c68f966f74aafa469ffb92cf58d33347d82a8fe45a08b"
         }
       ]
     },
@@ -2617,6 +3540,301 @@
             "./sample": "./dashboard-home.sample"
           },
           "checksum": "sha256:c8892c6798f1d893341b0d739e5a5dfbf65f76135a4fba9db16f1ba2dbadaa8c"
+        }
+      ]
+    },
+    "dashboard/dashboard-scan-results": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/dashboard-scan-results-held-flagged-card.vue",
+          "source": "blocks/dashboard/dashboard-scan-results/parts/held-flagged-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../dashboard-scan-results.vue": "./dashboard-scan-results.vue",
+            "../scan-results-copy": "./dashboard-scan-results.scan-results-copy"
+          },
+          "checksum": "sha256:16b3c6950a2b72afbab3bf30bc854cc6fa03b802c16a3bf5e3109af67cb98f39"
+        },
+        {
+          "path": "src/blocks/dashboard-scan-results-submissions-table.vue",
+          "source": "blocks/dashboard/dashboard-scan-results/parts/submissions-table.vue",
+          "variant": "Data",
+          "imports": {
+            "../dashboard-scan-results.vue": "./dashboard-scan-results.vue",
+            "../scan-results-config": "./dashboard-scan-results.scan-results-config",
+            "../scan-results-copy": "./dashboard-scan-results.scan-results-copy"
+          },
+          "checksum": "sha256:804cad7bce6740259b1908513e9b2574954f80f38021f98686059d69343ab8bd"
+        },
+        {
+          "path": "src/blocks/dashboard-scan-results.sample.ts",
+          "source": "blocks/dashboard/dashboard-scan-results/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:62168773d046cc4ff2fb3fdc9f283b3acdf0071a3d4e7f10726d44963ee93eac"
+        },
+        {
+          "path": "src/blocks/dashboard-scan-results.scan-results-config.ts",
+          "source": "blocks/dashboard/dashboard-scan-results/scan-results-config.ts",
+          "variant": "Data",
+          "imports": {
+            "./scan-results-copy": "./dashboard-scan-results.scan-results-copy"
+          },
+          "checksum": "sha256:e0efec5e8c346648674c716c35cc78d94073f2053c6568521a66b3139bf5bb48"
+        },
+        {
+          "path": "src/blocks/dashboard-scan-results.scan-results-copy.ts",
+          "source": "blocks/dashboard/dashboard-scan-results/scan-results-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:3cf9c2c00556816ec6f9f8241ee7400454800d59b8deee54048c7647df2f24b5"
+        },
+        {
+          "path": "src/blocks/dashboard-scan-results.vue",
+          "source": "blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue",
+          "variant": "Default",
+          "imports": {
+            "./parts/held-flagged-card.vue": "./dashboard-scan-results-held-flagged-card.vue",
+            "./parts/submissions-table.vue": "./dashboard-scan-results-submissions-table.vue",
+            "./sample": "./dashboard-scan-results.sample",
+            "./scan-results-config": "./dashboard-scan-results.scan-results-config",
+            "./scan-results-copy": "./dashboard-scan-results.scan-results-copy"
+          },
+          "checksum": "sha256:7ce5d6a555b939d6e0e9803140ed616cb2060919cd6d9b1fd7abb65137c3a1f8"
+        }
+      ]
+    },
+    "dashboard/dashboard-security": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/dashboard-security-attention-card.vue",
+          "source": "blocks/dashboard/dashboard-security/parts/attention-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../dashboard-security.vue": "./dashboard-security.vue",
+            "../security-copy": "./dashboard-security.security-copy"
+          },
+          "checksum": "sha256:d68024e0670c0e0e156e868736166e446c0f6740f1516429a09a08423a27b4af"
+        },
+        {
+          "path": "src/blocks/dashboard-security-matched-chart.vue",
+          "source": "blocks/dashboard/dashboard-security/parts/matched-chart.vue",
+          "variant": "Data",
+          "imports": {
+            "../dashboard-security.vue": "./dashboard-security.vue",
+            "../security-copy": "./dashboard-security.security-copy"
+          },
+          "checksum": "sha256:657b0df46848a58fb757017ccc720747f35edce4bf6d5937648beaf7a785143f"
+        },
+        {
+          "path": "src/blocks/dashboard-security-security-card.vue",
+          "source": "blocks/dashboard/dashboard-security/parts/security-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../security-copy": "./dashboard-security.security-copy"
+          },
+          "checksum": "sha256:85fa4428cfde9b5f916692ec69224b3c195461fbdf2fa363251bddaee9ec9ac6"
+        },
+        {
+          "path": "src/blocks/dashboard-security-security-dialog.vue",
+          "source": "blocks/dashboard/dashboard-security/parts/security-dialog.vue",
+          "variant": "Data",
+          "imports": {
+            "../dashboard-security.vue": "./dashboard-security.vue",
+            "../security-cards": "./dashboard-security.security-cards",
+            "../security-copy": "./dashboard-security.security-copy",
+            "./matched-chart.vue": "./dashboard-security-matched-chart.vue"
+          },
+          "checksum": "sha256:706019cd859c6c9e1842ce9c903af6e9c8fca959a26d1c7ea280f2a17fe18d59"
+        },
+        {
+          "path": "src/blocks/dashboard-security-source-ip-search.vue",
+          "source": "blocks/dashboard/dashboard-security/parts/source-ip-search.vue",
+          "variant": "Data",
+          "imports": {
+            "../dashboard-security.vue": "./dashboard-security.vue",
+            "../security-cards": "./dashboard-security.security-cards",
+            "../security-copy": "./dashboard-security.security-copy"
+          },
+          "checksum": "sha256:f42a76b7acb7d3c510445b7918f69cfb7c42cbffb86a33c5eec8d362a5a416c7"
+        },
+        {
+          "path": "src/blocks/dashboard-security.sample.ts",
+          "source": "blocks/dashboard/dashboard-security/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:f2e565c8966fa15866651a0326334f9c7366edb67832cb74c0a16c2d11ad0882"
+        },
+        {
+          "path": "src/blocks/dashboard-security.security-cards.ts",
+          "source": "blocks/dashboard/dashboard-security/security-cards.ts",
+          "variant": "Data",
+          "imports": {
+            "./security-copy": "./dashboard-security.security-copy"
+          },
+          "checksum": "sha256:8dc34f0972d7bb909201eec406856df118b994e728085dd6e5ec88e4e69a4f24"
+        },
+        {
+          "path": "src/blocks/dashboard-security.security-copy.ts",
+          "source": "blocks/dashboard/dashboard-security/security-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:e446211c303a69e8b6bd164ebc15529d3a2001842c5d35f86cfc6ac8bf150928"
+        },
+        {
+          "path": "src/blocks/dashboard-security.vue",
+          "source": "blocks/dashboard/dashboard-security/dashboard-security.vue",
+          "variant": "Default",
+          "imports": {
+            "./parts/attention-card.vue": "./dashboard-security-attention-card.vue",
+            "./parts/matched-chart.vue": "./dashboard-security-matched-chart.vue",
+            "./parts/security-card.vue": "./dashboard-security-security-card.vue",
+            "./parts/security-dialog.vue": "./dashboard-security-security-dialog.vue",
+            "./parts/source-ip-search.vue": "./dashboard-security-source-ip-search.vue",
+            "./sample": "./dashboard-security.sample",
+            "./security-cards": "./dashboard-security.security-cards",
+            "./security-copy": "./dashboard-security.security-copy"
+          },
+          "checksum": "sha256:fc7a02dcf19c88de36037927cb00f8ab45b54216c33e2b06576e37e552ef1780"
+        }
+      ]
+    },
+    "dashboard/dashboard-service-monitoring": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/dashboard-service-monitoring-metric-chart-card.vue",
+          "source": "blocks/dashboard/dashboard-service-monitoring/parts/metric-chart-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../dashboard-service-monitoring.vue": "./dashboard-service-monitoring.vue",
+            "../service-monitoring-copy": "./dashboard-service-monitoring.service-monitoring-copy"
+          },
+          "checksum": "sha256:597c0a044f0ce99ea904dc09ab9078ce181de1300c1ee43d9cc884608718945e"
+        },
+        {
+          "path": "src/blocks/dashboard-service-monitoring-open-alerts.vue",
+          "source": "blocks/dashboard/dashboard-service-monitoring/parts/open-alerts.vue",
+          "variant": "Data",
+          "imports": {
+            "../dashboard-service-monitoring.vue": "./dashboard-service-monitoring.vue",
+            "../service-monitoring-copy": "./dashboard-service-monitoring.service-monitoring-copy"
+          },
+          "checksum": "sha256:c4d0cf23d8d1c4a3c75d07f9c5e6dd4a1bb56b16c4c58fd401e5c6e1b5e22c2d"
+        },
+        {
+          "path": "src/blocks/dashboard-service-monitoring-service-tiles.vue",
+          "source": "blocks/dashboard/dashboard-service-monitoring/parts/service-tiles.vue",
+          "variant": "Data",
+          "imports": {
+            "../dashboard-service-monitoring.vue": "./dashboard-service-monitoring.vue"
+          },
+          "checksum": "sha256:97c412af7ac19ab51c43a99cb326c0e60c11b0822e9f0eabdcf972596c337bcb"
+        },
+        {
+          "path": "src/blocks/dashboard-service-monitoring.sample.ts",
+          "source": "blocks/dashboard/dashboard-service-monitoring/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:bb80230026fffa67b1bb89309cdd8940384c1df4b8a3b0793fb21a3dc8724243"
+        },
+        {
+          "path": "src/blocks/dashboard-service-monitoring.service-monitoring-copy.ts",
+          "source": "blocks/dashboard/dashboard-service-monitoring/service-monitoring-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:0ba81e6087a17e61bb1fb645b53de35c7984bf27c24acecbe63ad36a7f7749a6"
+        },
+        {
+          "path": "src/blocks/dashboard-service-monitoring.use-dashboard-service-monitoring.ts",
+          "source": "blocks/dashboard/dashboard-service-monitoring/use-dashboard-service-monitoring.ts",
+          "variant": "Data",
+          "imports": {
+            "./sample": "./dashboard-service-monitoring.sample",
+            "./service-monitoring-copy": "./dashboard-service-monitoring.service-monitoring-copy"
+          },
+          "checksum": "sha256:a50621263ec9323de9799bb473cd6b21b8b7ccc1788506ec9b32025ab5569897"
+        },
+        {
+          "path": "src/blocks/dashboard-service-monitoring.vue",
+          "source": "blocks/dashboard/dashboard-service-monitoring/dashboard-service-monitoring.vue",
+          "variant": "Default",
+          "imports": {
+            "./parts/metric-chart-card.vue": "./dashboard-service-monitoring-metric-chart-card.vue",
+            "./parts/open-alerts.vue": "./dashboard-service-monitoring-open-alerts.vue",
+            "./parts/service-tiles.vue": "./dashboard-service-monitoring-service-tiles.vue",
+            "./service-monitoring-copy": "./dashboard-service-monitoring.service-monitoring-copy",
+            "./use-dashboard-service-monitoring": "./dashboard-service-monitoring.use-dashboard-service-monitoring"
+          },
+          "checksum": "sha256:a75204ddd5acae46e1bb7b38d9daf89c98d99292db0041c277ce32978546e3f8"
+        }
+      ]
+    },
+    "dashboard/dashboard-switcher": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/dashboard-switcher-switcher-charts.vue",
+          "source": "blocks/dashboard/dashboard-switcher/parts/switcher-charts.vue",
+          "variant": "Data",
+          "imports": {
+            "../dashboard-switcher.vue": "./dashboard-switcher.vue",
+            "../switcher-copy": "./dashboard-switcher.switcher-copy",
+            "../use-dashboard-switcher": "./dashboard-switcher.use-dashboard-switcher"
+          },
+          "checksum": "sha256:7a903a18ed005620df5cd1460ffc132953fae960c76dab71f6c91ebebc5f7dbf"
+        },
+        {
+          "path": "src/blocks/dashboard-switcher-switcher-controls.vue",
+          "source": "blocks/dashboard/dashboard-switcher/parts/switcher-controls.vue",
+          "variant": "Data",
+          "imports": {
+            "../dashboard-switcher.vue": "./dashboard-switcher.vue",
+            "../switcher-copy": "./dashboard-switcher.switcher-copy"
+          },
+          "checksum": "sha256:e711386d6f49bd1c6e996d8585fe026e50156f15d298e5ec17dda22f0016cb52"
+        },
+        {
+          "path": "src/blocks/dashboard-switcher-switcher-figures.vue",
+          "source": "blocks/dashboard/dashboard-switcher/parts/switcher-figures.vue",
+          "variant": "Data",
+          "imports": {
+            "../dashboard-switcher.vue": "./dashboard-switcher.vue",
+            "../switcher-copy": "./dashboard-switcher.switcher-copy",
+            "../use-dashboard-switcher": "./dashboard-switcher.use-dashboard-switcher"
+          },
+          "checksum": "sha256:5560a69cf46df5d2dca7995b7b3d7ac97f69b8b964ff866350f871e28afcfc96"
+        },
+        {
+          "path": "src/blocks/dashboard-switcher.sample.ts",
+          "source": "blocks/dashboard/dashboard-switcher/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:0aea649588cafdda51f5c5b900a1e034f731dd37047bc84fb8ff1e6baede6cb2"
+        },
+        {
+          "path": "src/blocks/dashboard-switcher.switcher-copy.ts",
+          "source": "blocks/dashboard/dashboard-switcher/switcher-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:cb4ebfeb1aafeb3a8a3e9aed20124c52034401829fed846c7616a9aa298ca9d7"
+        },
+        {
+          "path": "src/blocks/dashboard-switcher.use-dashboard-switcher.ts",
+          "source": "blocks/dashboard/dashboard-switcher/use-dashboard-switcher.ts",
+          "variant": "Data",
+          "imports": {
+            "./switcher-copy": "./dashboard-switcher.switcher-copy"
+          },
+          "checksum": "sha256:be0eb702f3da568ce914fa7dda1698d202e3cdbe80c6d9e6df3e967308891d34"
+        },
+        {
+          "path": "src/blocks/dashboard-switcher.vue",
+          "source": "blocks/dashboard/dashboard-switcher/dashboard-switcher.vue",
+          "variant": "Default",
+          "imports": {
+            "./parts/switcher-charts.vue": "./dashboard-switcher-switcher-charts.vue",
+            "./parts/switcher-controls.vue": "./dashboard-switcher-switcher-controls.vue",
+            "./parts/switcher-figures.vue": "./dashboard-switcher-switcher-figures.vue",
+            "./sample": "./dashboard-switcher.sample",
+            "./switcher-copy": "./dashboard-switcher.switcher-copy",
+            "./use-dashboard-switcher": "./dashboard-switcher.use-dashboard-switcher"
+          },
+          "checksum": "sha256:2aa77fb18be60abe9b005634ebd4ec2a112409d6234d8145f29fe33fee58372e"
         }
       ]
     },
@@ -3018,6 +4236,116 @@
             "./sample": "./detail-environment.sample"
           },
           "checksum": "sha256:7615f8cb4c9fe18d20000f96782e1269ffb193029ff944c2f00b99aa855b3b5b"
+        }
+      ]
+    },
+    "detail/detail-get-started": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/detail-get-started.get-started-copy.ts",
+          "source": "blocks/detail/detail-get-started/get-started-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:921d964f29b5edbd248299bd58af455f5173ee181828426e2ff80786fb6e2270"
+        },
+        {
+          "path": "src/blocks/detail-get-started.sample.ts",
+          "source": "blocks/detail/detail-get-started/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:8b02da3bca63a15903ac82bacac18aba26bd3aa1755806c51a04522e2509e543"
+        },
+        {
+          "path": "src/blocks/detail-get-started.vue",
+          "source": "blocks/detail/detail-get-started/detail-get-started.vue",
+          "variant": "Cli",
+          "imports": {
+            "./get-started-copy": "./detail-get-started.get-started-copy",
+            "./sample": "./detail-get-started.sample"
+          },
+          "checksum": "sha256:543f4e4d3f9ee9f93a136ab551d045481a98dbe20e794faa98f04c7d7dafa2d2"
+        }
+      ]
+    },
+    "detail/detail-invocations": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/detail-invocations-invocation-request-path.vue",
+          "source": "blocks/detail/detail-invocations/parts/invocation-request-path.vue",
+          "variant": "Data",
+          "imports": {
+            "../invocations-copy": "./detail-invocations.invocations-copy"
+          },
+          "checksum": "sha256:763d408ee26bf2826cca6a15841072f63e113094a5574b1c2cc1595a5fe204a8"
+        },
+        {
+          "path": "src/blocks/detail-invocations-invocation-summary-card.vue",
+          "source": "blocks/detail/detail-invocations/parts/invocation-summary-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../detail-invocations.vue": "./detail-invocations.vue",
+            "../invocations-copy": "./detail-invocations.invocations-copy",
+            "../invocations-format": "./detail-invocations.invocations-format"
+          },
+          "checksum": "sha256:a15b48fd014917b167be3a147b8c11cd73943475057892f5a0ec5d5061eae2d8"
+        },
+        {
+          "path": "src/blocks/detail-invocations.invocations-copy.ts",
+          "source": "blocks/detail/detail-invocations/invocations-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:586de03e2252fb838cffe3d94eb258376dae783cd5a5614ad2649b1157279a6c"
+        },
+        {
+          "path": "src/blocks/detail-invocations.invocations-format.ts",
+          "source": "blocks/detail/detail-invocations/invocations-format.ts",
+          "variant": "Data",
+          "checksum": "sha256:7e99a2951508853033f036fe1db7d8d508d4d26f370ab84eb925b42bf3567f47"
+        },
+        {
+          "path": "src/blocks/detail-invocations.sample.ts",
+          "source": "blocks/detail/detail-invocations/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:a7eba14b7ccd5f7ccefd979bd3d74c51ebfbf4cdcf45576bbb4a8fbcefb116ba"
+        },
+        {
+          "path": "src/blocks/detail-invocations.vue",
+          "source": "blocks/detail/detail-invocations/detail-invocations.vue",
+          "variant": "Completed",
+          "imports": {
+            "./invocations-copy": "./detail-invocations.invocations-copy",
+            "./invocations-format": "./detail-invocations.invocations-format",
+            "./parts/invocation-request-path.vue": "./detail-invocations-invocation-request-path.vue",
+            "./parts/invocation-summary-card.vue": "./detail-invocations-invocation-summary-card.vue",
+            "./sample": "./detail-invocations.sample"
+          },
+          "checksum": "sha256:299a650365e9f05e61de341694853593b529b19232e80232f54e419b94504c2b"
+        }
+      ]
+    },
+    "detail/detail-production-checklist": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/detail-production-checklist.production-checklist-copy.ts",
+          "source": "blocks/detail/detail-production-checklist/production-checklist-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:db1d597d25cba02fa8f426846f3ed2a435d343e0a8e277557b65b473417a460a"
+        },
+        {
+          "path": "src/blocks/detail-production-checklist.sample.ts",
+          "source": "blocks/detail/detail-production-checklist/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:be642c53f5ca389ef0ba5ae197a068b1ca34f24451be96695ae77393ada74b10"
+        },
+        {
+          "path": "src/blocks/detail-production-checklist.vue",
+          "source": "blocks/detail/detail-production-checklist/detail-production-checklist.vue",
+          "variant": "Card",
+          "imports": {
+            "./production-checklist-copy": "./detail-production-checklist.production-checklist-copy",
+            "./sample": "./detail-production-checklist.sample"
+          },
+          "checksum": "sha256:2693d84e384db74f2ad55c1113df3dab922ad7cf7ccbac2c89bf7e3d333c749d"
         }
       ]
     },
@@ -4217,6 +5545,201 @@
         }
       ]
     },
+    "edit/edit-schema": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/edit-schema-add-column-drawer.vue",
+          "source": "blocks/edit/edit-schema/parts/add-column-drawer.vue",
+          "variant": "Data",
+          "imports": {
+            "../edit-schema.vue": "./edit-schema.vue",
+            "../lib/schema-copy": "./edit-schema.schema-copy",
+            "./column-type-select.vue": "./edit-schema-column-type-select.vue",
+            "./drawer-form-footer.vue": "./edit-schema-drawer-form-footer.vue"
+          },
+          "checksum": "sha256:66e19329986c4c443cbb3a518218c05df42550743bef5fe73eb9012ae98b17a7"
+        },
+        {
+          "path": "src/blocks/edit-schema-change-type-drawer.vue",
+          "source": "blocks/edit/edit-schema/parts/change-type-drawer.vue",
+          "variant": "Data",
+          "imports": {
+            "../edit-schema.vue": "./edit-schema.vue",
+            "../lib/schema-copy": "./edit-schema.schema-copy",
+            "./column-type-select.vue": "./edit-schema-column-type-select.vue",
+            "./drawer-form-footer.vue": "./edit-schema-drawer-form-footer.vue"
+          },
+          "checksum": "sha256:02aee7ac11f42563538867fa1723a8e91a08fbdb6c8d3a8b22f4fa1cbc6eb532"
+        },
+        {
+          "path": "src/blocks/edit-schema-column-type-select.vue",
+          "source": "blocks/edit/edit-schema/parts/column-type-select.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/column-types": "./edit-schema.column-types",
+            "../lib/schema-copy": "./edit-schema.schema-copy"
+          },
+          "checksum": "sha256:d67de474f5f2d8452948fba918958a5df2dfb6f380221b26054a2e63746eb5f7"
+        },
+        {
+          "path": "src/blocks/edit-schema-create-table-columns.vue",
+          "source": "blocks/edit/edit-schema/parts/create-table-columns.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/draft-table": "./edit-schema.draft-table",
+            "../lib/schema-copy": "./edit-schema.schema-copy",
+            "./column-type-select.vue": "./edit-schema-column-type-select.vue"
+          },
+          "checksum": "sha256:301091fa4712d3b22abfb4dcc27180c05187c63633c8cb47bf44558e7878238a"
+        },
+        {
+          "path": "src/blocks/edit-schema-create-table-drawer.vue",
+          "source": "blocks/edit/edit-schema/parts/create-table-drawer.vue",
+          "variant": "Data",
+          "imports": {
+            "../composables/use-csv-import": "./edit-schema.use-csv-import",
+            "../edit-schema.vue": "./edit-schema.vue",
+            "../lib/csv": "./edit-schema.csv",
+            "../lib/draft-table": "./edit-schema.draft-table",
+            "../lib/schema-copy": "./edit-schema.schema-copy",
+            "./create-table-columns.vue": "./edit-schema-create-table-columns.vue",
+            "./create-table-relations.vue": "./edit-schema-create-table-relations.vue",
+            "./csv-import.vue": "./edit-schema-csv-import.vue",
+            "./drawer-form-footer.vue": "./edit-schema-drawer-form-footer.vue"
+          },
+          "checksum": "sha256:79897cc866c5c0a96cf656bc16e6575b8cb50707fb608e5cfb28651906a9fa2a"
+        },
+        {
+          "path": "src/blocks/edit-schema-create-table-relations.vue",
+          "source": "blocks/edit/edit-schema/parts/create-table-relations.vue",
+          "variant": "Data",
+          "imports": {
+            "../edit-schema.vue": "./edit-schema.vue",
+            "../lib/column-types": "./edit-schema.column-types",
+            "../lib/draft-table": "./edit-schema.draft-table",
+            "../lib/schema-copy": "./edit-schema.schema-copy"
+          },
+          "checksum": "sha256:22a8188e68393e50eae3a1e286d01c70a58e4bfd5a9de9faa967f717b7cc3c1f"
+        },
+        {
+          "path": "src/blocks/edit-schema-csv-import.vue",
+          "source": "blocks/edit/edit-schema/parts/csv-import.vue",
+          "variant": "Data",
+          "imports": {
+            "../edit-schema.vue": "./edit-schema.vue",
+            "../lib/schema-copy": "./edit-schema.schema-copy"
+          },
+          "checksum": "sha256:e82450e9d74963ad1e6c889341493adf53fc4d504ba79b1fcf4aeacbe72f5f5a"
+        },
+        {
+          "path": "src/blocks/edit-schema-drawer-form-footer.vue",
+          "source": "blocks/edit/edit-schema/parts/drawer-form-footer.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/schema-copy": "./edit-schema.schema-copy"
+          },
+          "checksum": "sha256:44faadf4ee4d883d08a3d22c3d23fa9b4bc20051564bc47842d9b1ff22ad8354"
+        },
+        {
+          "path": "src/blocks/edit-schema-insert-row-drawer.vue",
+          "source": "blocks/edit/edit-schema/parts/insert-row-drawer.vue",
+          "variant": "Data",
+          "imports": {
+            "../edit-schema.vue": "./edit-schema.vue",
+            "../lib/column-types": "./edit-schema.column-types",
+            "../lib/schema-copy": "./edit-schema.schema-copy",
+            "./drawer-form-footer.vue": "./edit-schema-drawer-form-footer.vue"
+          },
+          "checksum": "sha256:f4974a0acbeb20de3d60f58ff9987046529fcfdb65da523be6597ce74b908eb3"
+        },
+        {
+          "path": "src/blocks/edit-schema-schema-columns-table.vue",
+          "source": "blocks/edit/edit-schema/parts/schema-columns-table.vue",
+          "variant": "Data",
+          "imports": {
+            "../edit-schema.vue": "./edit-schema.vue",
+            "../lib/schema-copy": "./edit-schema.schema-copy"
+          },
+          "checksum": "sha256:6745209e8b8b3aa7c76af617bb36df525dc760384eb5bc344f997773e0b6eaa4"
+        },
+        {
+          "path": "src/blocks/edit-schema-truncate-table-dialog.vue",
+          "source": "blocks/edit/edit-schema/parts/truncate-table-dialog.vue",
+          "variant": "Data",
+          "imports": {
+            "../edit-schema.vue": "./edit-schema.vue",
+            "../lib/schema-copy": "./edit-schema.schema-copy"
+          },
+          "checksum": "sha256:fae5e50519d6b61d6d7f0b02f04762369ed266d26ff21ba98c6f77451572104e"
+        },
+        {
+          "path": "src/blocks/edit-schema.column-types.ts",
+          "source": "blocks/edit/edit-schema/lib/column-types.ts",
+          "variant": "Data",
+          "imports": {
+            "./schema-copy": "./edit-schema.schema-copy"
+          },
+          "checksum": "sha256:2bdbe6bf7f1eecf8dbc46a9300bb0b1b563a4aba2a0de0d31ca50dea2704e612"
+        },
+        {
+          "path": "src/blocks/edit-schema.csv.ts",
+          "source": "blocks/edit/edit-schema/lib/csv.ts",
+          "variant": "Data",
+          "checksum": "sha256:dff6440d607fa7e54ea4c99f0530126017ec08d634333e915c74a4f99dba0378"
+        },
+        {
+          "path": "src/blocks/edit-schema.draft-table.ts",
+          "source": "blocks/edit/edit-schema/lib/draft-table.ts",
+          "variant": "Data",
+          "imports": {
+            "../edit-schema.vue": "./edit-schema.vue",
+            "./schema-copy": "./edit-schema.schema-copy"
+          },
+          "checksum": "sha256:17b3fbd06d95dbb5c67159f7024bb9149b294d57818b4dfe25ea8773a4e599d6"
+        },
+        {
+          "path": "src/blocks/edit-schema.sample.ts",
+          "source": "blocks/edit/edit-schema/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:30f964e3eac7eed4f2b7ac5bb74633c653332d0eede571d368aa5e16accec563"
+        },
+        {
+          "path": "src/blocks/edit-schema.schema-copy.ts",
+          "source": "blocks/edit/edit-schema/lib/schema-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:a335abc3486aaec44943bd9ea239887969d21f0d85ecc660c1334b302dfabc70"
+        },
+        {
+          "path": "src/blocks/edit-schema.use-csv-import.ts",
+          "source": "blocks/edit/edit-schema/composables/use-csv-import.ts",
+          "variant": "Data",
+          "imports": {
+            "../edit-schema.vue": "./edit-schema.vue",
+            "../lib/csv": "./edit-schema.csv",
+            "../lib/schema-copy": "./edit-schema.schema-copy"
+          },
+          "checksum": "sha256:885a1eac5577cce9fa68e9fc90d984910930b2ac9efcc59e95cf4ffd3a11c697"
+        },
+        {
+          "path": "src/blocks/edit-schema.vue",
+          "source": "blocks/edit/edit-schema/edit-schema.vue",
+          "variant": "CreateTable",
+          "imports": {
+            "./lib/draft-table": "./edit-schema.draft-table",
+            "./lib/schema-copy": "./edit-schema.schema-copy",
+            "./parts/add-column-drawer.vue": "./edit-schema-add-column-drawer.vue",
+            "./parts/change-type-drawer.vue": "./edit-schema-change-type-drawer.vue",
+            "./parts/create-table-drawer.vue": "./edit-schema-create-table-drawer.vue",
+            "./parts/insert-row-drawer.vue": "./edit-schema-insert-row-drawer.vue",
+            "./parts/schema-columns-table.vue": "./edit-schema-schema-columns-table.vue",
+            "./parts/truncate-table-dialog.vue": "./edit-schema-truncate-table-dialog.vue",
+            "./sample": "./edit-schema.sample"
+          },
+          "checksum": "sha256:017aa9a70cc5b754931d3c1885107908569686b2dafe95f6a5b1ab6f57282745"
+        }
+      ]
+    },
     "edit/edit-variables": {
       "version": "5.13.0",
       "files": [
@@ -4701,6 +6224,44 @@
         }
       ]
     },
+    "shell/shell-ai-chat": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/shell-ai-chat-welcome.vue",
+          "source": "blocks/shell/shell-ai-chat/parts/shell-ai-chat-welcome.vue",
+          "variant": "Data",
+          "imports": {
+            "../sample": "./shell-ai-chat.sample",
+            "../shell-ai-chat-copy": "./shell-ai-chat.shell-ai-chat-copy"
+          },
+          "checksum": "sha256:44b915754040088dc7752cebe04372b1ce2435a0373b682b35c50fb02de9e324"
+        },
+        {
+          "path": "src/blocks/shell-ai-chat.sample.ts",
+          "source": "blocks/shell/shell-ai-chat/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:e2aff3bafa8059751dfb720377c5d2afde2efe5fe5814507049fd5caa715063b"
+        },
+        {
+          "path": "src/blocks/shell-ai-chat.shell-ai-chat-copy.ts",
+          "source": "blocks/shell/shell-ai-chat/shell-ai-chat-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:3c8dee499561b4428ec966f20fe756d85429f9be29e51881bbe23ca831572cb3"
+        },
+        {
+          "path": "src/blocks/shell-ai-chat.vue",
+          "source": "blocks/shell/shell-ai-chat/shell-ai-chat.vue",
+          "variant": "Welcome",
+          "imports": {
+            "./parts/shell-ai-chat-welcome.vue": "./shell-ai-chat-welcome.vue",
+            "./sample": "./shell-ai-chat.sample",
+            "./shell-ai-chat-copy": "./shell-ai-chat.shell-ai-chat-copy"
+          },
+          "checksum": "sha256:2fdcbb9a4f3e7e586a8410516ddd45e0aacbe2dfd83efb9e8c2d9a36a0c3a593"
+        }
+      ]
+    },
     "shell/shell-console": {
       "version": "5.13.0",
       "files": [
@@ -5103,6 +6664,26 @@
         }
       ]
     },
+    "state/state-edge-error-page": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/state-edge-error-page.edge-error-page-copy.ts",
+          "source": "blocks/state/state-edge-error-page/edge-error-page-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:15d0e6fa6081cc05f60b1318381f9c453e8500c248e71e597f1270adf41b8305"
+        },
+        {
+          "path": "src/blocks/state-edge-error-page.vue",
+          "source": "blocks/state/state-edge-error-page/state-edge-error-page.vue",
+          "variant": "Default",
+          "imports": {
+            "./edge-error-page-copy": "./state-edge-error-page.edge-error-page-copy"
+          },
+          "checksum": "sha256:52ee1f19d5511fc8c0b8579ca1db148c4bc29e845f3f06395f4553ce767c0af7"
+        }
+      ]
+    },
     "state/state-error-page": {
       "version": "5.13.0",
       "files": [
@@ -5126,6 +6707,204 @@
             "./error-page-copy": "./state-error-page.error-page-copy"
           },
           "checksum": "sha256:12625c5884d243f078c6954354fb6302739fc45cb243f08d898f5583ac20627d"
+        }
+      ]
+    },
+    "state/state-first-use": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/state-first-use-first-use-loading.vue",
+          "source": "blocks/state/state-first-use/parts/first-use-loading.vue",
+          "variant": "Data",
+          "imports": {
+            "../first-use-copy": "./state-first-use.first-use-copy",
+            "../state-first-use.vue": "./state-first-use.vue"
+          },
+          "checksum": "sha256:eef57082194d7433b25e0eac8b93faeb9521da515e141282ad8fba6cc8b964b1"
+        },
+        {
+          "path": "src/blocks/state-first-use-first-use-methods.vue",
+          "source": "blocks/state/state-first-use/parts/first-use-methods.vue",
+          "variant": "Data",
+          "imports": {
+            "../first-use-copy": "./state-first-use.first-use-copy",
+            "../state-first-use.vue": "./state-first-use.vue"
+          },
+          "checksum": "sha256:a08eded730551e649f89054b743cfebb61c8a93130cac24554a5235ac4394edf"
+        },
+        {
+          "path": "src/blocks/state-first-use-first-use-promos.vue",
+          "source": "blocks/state/state-first-use/parts/first-use-promos.vue",
+          "variant": "Data",
+          "imports": {
+            "../first-use-copy": "./state-first-use.first-use-copy",
+            "../state-first-use.vue": "./state-first-use.vue"
+          },
+          "checksum": "sha256:67065dc6ca287787c321029534ecbfc430451591dae6a315782d3e7af7a4b05e"
+        },
+        {
+          "path": "src/blocks/state-first-use.first-use-copy.ts",
+          "source": "blocks/state/state-first-use/first-use-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:8fae7c52eab86734ca6087f3839205aa57aca40763b5ac502905bd8b81643a6d"
+        },
+        {
+          "path": "src/blocks/state-first-use.sample.ts",
+          "source": "blocks/state/state-first-use/sample.ts",
+          "variant": "Data",
+          "imports": {
+            "./first-use-copy": "./state-first-use.first-use-copy"
+          },
+          "checksum": "sha256:eaa541da448122c5967ec84c8f37453af88923a272d94ba701333f96b9b1246a"
+        },
+        {
+          "path": "src/blocks/state-first-use.vue",
+          "source": "blocks/state/state-first-use/state-first-use.vue",
+          "variant": "Default",
+          "imports": {
+            "./first-use-copy": "./state-first-use.first-use-copy",
+            "./parts/first-use-loading.vue": "./state-first-use-first-use-loading.vue",
+            "./parts/first-use-methods.vue": "./state-first-use-first-use-methods.vue",
+            "./parts/first-use-promos.vue": "./state-first-use-first-use-promos.vue"
+          },
+          "checksum": "sha256:2187728113f59c0bdcb022378c35ae86ac08881972d197c5b95631643d91f1b1"
+        }
+      ]
+    },
+    "state/state-form-validation": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/state-form-validation.form-validation-copy.ts",
+          "source": "blocks/state/state-form-validation/form-validation-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:e68282569555a85f821b87d0ad2e3c78a9032ea3b1f93a8677e5426278941ef0"
+        },
+        {
+          "path": "src/blocks/state-form-validation.vue",
+          "source": "blocks/state/state-form-validation/state-form-validation.vue",
+          "variant": "Default",
+          "imports": {
+            "./form-validation-copy": "./state-form-validation.form-validation-copy"
+          },
+          "checksum": "sha256:067f08e077266fc58af4e8c10118cec94ee9fc2f0c37084599602584bbf6afef"
+        }
+      ]
+    },
+    "state/state-page-skeleton": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/state-page-skeleton-session-fields.vue",
+          "source": "blocks/state/state-page-skeleton/parts/session-fields.vue",
+          "variant": "Data",
+          "checksum": "sha256:6a8ba2e5ec6c99a05e8ccce25c736c79ce1be969928811f3783f1c43d46fdbb6"
+        },
+        {
+          "path": "src/blocks/state-page-skeleton-session-header.vue",
+          "source": "blocks/state/state-page-skeleton/parts/session-header.vue",
+          "variant": "Data",
+          "checksum": "sha256:4f6dc96f9090c04efffebf8a7f7ee2ab1bed39d2c18d7bcf514b4f1817bd36df"
+        },
+        {
+          "path": "src/blocks/state-page-skeleton-session-wire.vue",
+          "source": "blocks/state/state-page-skeleton/parts/session-wire.vue",
+          "variant": "Data",
+          "imports": {
+            "../page-skeleton-copy": "./state-page-skeleton.page-skeleton-copy",
+            "../state-page-skeleton.vue": "./state-page-skeleton.vue",
+            "./session-fields.vue": "./state-page-skeleton-session-fields.vue"
+          },
+          "checksum": "sha256:cdcb5758666563e46273f9855de2c4f7835f178b7d7ea4e19d369af94dcd9e80"
+        },
+        {
+          "path": "src/blocks/state-page-skeleton.page-skeleton-copy.ts",
+          "source": "blocks/state/state-page-skeleton/page-skeleton-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:6834f8ba1cc0213f9d5ed01cf4d14e47fed7705935f661dbe4ef601f6d6ca795"
+        },
+        {
+          "path": "src/blocks/state-page-skeleton.vue",
+          "source": "blocks/state/state-page-skeleton/state-page-skeleton.vue",
+          "variant": "Overview",
+          "imports": {
+            "./page-skeleton-copy": "./state-page-skeleton.page-skeleton-copy"
+          },
+          "checksum": "sha256:c6c511488d99e81aef0948b492e356e9e66168d5e38e6ddfb0a5952747f97441"
+        }
+      ]
+    },
+    "state/state-project-intake": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/state-project-intake.project-intake-copy.ts",
+          "source": "blocks/state/state-project-intake/project-intake-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:69060b36e1a37685bc8f4335daf2c2ce6da51484f841c2244f60ac0f5779db7e"
+        },
+        {
+          "path": "src/blocks/state-project-intake.sample.ts",
+          "source": "blocks/state/state-project-intake/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:615efbf2dc6b73e9bd279f8d3c452e971d2cedd03ef7c7264c5e667c09a766d0"
+        },
+        {
+          "path": "src/blocks/state-project-intake.vue",
+          "source": "blocks/state/state-project-intake/state-project-intake.vue",
+          "variant": "DropZone",
+          "imports": {
+            "./project-intake-copy": "./state-project-intake.project-intake-copy"
+          },
+          "checksum": "sha256:93ef0de9ea3c4338e8b414fa9df22c1d1d0399fbf599e35792ce58acd7e728b0"
+        }
+      ]
+    },
+    "top-bar/top-bar-auth": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/top-bar-auth.auth-copy.ts",
+          "source": "blocks/top-bar/top-bar-auth/auth-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:eb84bc1ea814d3859e2d6c7f9e7b17fd936a7d2d3370ccce0d8c0fd8e5fd2058"
+        },
+        {
+          "path": "src/blocks/top-bar-auth.vue",
+          "source": "blocks/top-bar/top-bar-auth/top-bar-auth.vue",
+          "variant": "Default",
+          "imports": {
+            "./auth-copy": "./top-bar-auth.auth-copy"
+          },
+          "checksum": "sha256:d1db1972fec9b60c846205e2f54a43842fe86c72abf58854f0ad5cfb7eede866"
+        }
+      ]
+    },
+    "top-bar/top-bar-creation": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/top-bar-creation.creation-copy.ts",
+          "source": "blocks/top-bar/top-bar-creation/creation-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:f09db66103ca450cdd825e74eba2218f962c584768851f907007955ff79955db"
+        },
+        {
+          "path": "src/blocks/top-bar-creation.sample.ts",
+          "source": "blocks/top-bar/top-bar-creation/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:eb97ffb5591229634f85945fe838ab539e0fa6ea92983e0c769ab61b2f0fe164"
+        },
+        {
+          "path": "src/blocks/top-bar-creation.vue",
+          "source": "blocks/top-bar/top-bar-creation/top-bar-creation.vue",
+          "variant": "Default",
+          "imports": {
+            "./creation-copy": "./top-bar-creation.creation-copy",
+            "./sample": "./top-bar-creation.sample"
+          },
+          "checksum": "sha256:6394bc7d4dc030f3a0a8713915b439baaa3a961be386b870c9b90f953cffa3bd"
         }
       ]
     },
@@ -7045,6 +8824,74 @@
             "./sample": "./view-table.sample"
           },
           "checksum": "sha256:b54206aa3099303210fe01dcf103fb6a1a0963fa4a8521bf222632d7e347b00b"
+        }
+      ]
+    },
+    "view/view-template-browser": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/view-template-browser-template-loading-section.vue",
+          "source": "blocks/view/view-template-browser/parts/template-loading-section.vue",
+          "variant": "Data",
+          "checksum": "sha256:2cf1063886cfa11ed20bdf09bdff82bb9951886114023a5fafae390abe0b27d7"
+        },
+        {
+          "path": "src/blocks/view-template-browser-template-preview-drawer.vue",
+          "source": "blocks/view/view-template-browser/parts/template-preview-drawer.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/template-browser-copy": "./view-template-browser.template-browser-copy",
+            "../lib/template-catalog": "./view-template-browser.template-catalog",
+            "../view-template-browser.vue": "./view-template-browser.vue"
+          },
+          "checksum": "sha256:fd112198603420193d2aaeb9b1d8ac3650d620d80957ea3bfd37c0bd1a7b78a7"
+        },
+        {
+          "path": "src/blocks/view-template-browser-template-section.vue",
+          "source": "blocks/view/view-template-browser/parts/template-section.vue",
+          "variant": "Data",
+          "imports": {
+            "../lib/template-catalog": "./view-template-browser.template-catalog",
+            "../view-template-browser.vue": "./view-template-browser.vue"
+          },
+          "checksum": "sha256:f6a30151875c65f48f63ae5bb4791eaa94188d175aa59f08e7ef5f37aed25f4e"
+        },
+        {
+          "path": "src/blocks/view-template-browser.sample.ts",
+          "source": "blocks/view/view-template-browser/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:0676f71c720da1aa82995146735625f61932cb5b6d32d2720e24a207e4aab24a"
+        },
+        {
+          "path": "src/blocks/view-template-browser.template-browser-copy.ts",
+          "source": "blocks/view/view-template-browser/lib/template-browser-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:ebb82b1570348f031663c9084a6a0700eaacf22ebc6cd8299d7234ec9184219e"
+        },
+        {
+          "path": "src/blocks/view-template-browser.template-catalog.ts",
+          "source": "blocks/view/view-template-browser/lib/template-catalog.ts",
+          "variant": "Data",
+          "imports": {
+            "../view-template-browser.vue": "./view-template-browser.vue",
+            "./template-browser-copy": "./view-template-browser.template-browser-copy"
+          },
+          "checksum": "sha256:cabc5afaa67697cd0321a57981b54f293b4c89be60beee097e0f94b299950b93"
+        },
+        {
+          "path": "src/blocks/view-template-browser.vue",
+          "source": "blocks/view/view-template-browser/view-template-browser.vue",
+          "variant": "Default",
+          "imports": {
+            "./lib/template-browser-copy": "./view-template-browser.template-browser-copy",
+            "./lib/template-catalog": "./view-template-browser.template-catalog",
+            "./parts/template-loading-section.vue": "./view-template-browser-template-loading-section.vue",
+            "./parts/template-preview-drawer.vue": "./view-template-browser-template-preview-drawer.vue",
+            "./parts/template-section.vue": "./view-template-browser-template-section.vue",
+            "./sample": "./view-template-browser.sample"
+          },
+          "checksum": "sha256:f56446ab365504b40866f5a2b33d0b2bfe9ca372802ba990a6f8fe9ee7cf8de0"
         }
       ]
     },

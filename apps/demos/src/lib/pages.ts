@@ -4,6 +4,10 @@ import type { RouteLocationNormalized, Router, RouteRecordRaw } from 'vue-router
 
 type PageTitle = string | ((route: RouteLocationNormalized) => string | Promise<string>)
 
+type PageCrumb = { label: string; href?: string }
+
+type PageBreadcrumbs = PageCrumb[] | ((route: RouteLocationNormalized) => PageCrumb[])
+
 declare module 'vue-router' {
   interface RouteMeta {
     title?: PageTitle
@@ -12,6 +16,7 @@ declare module 'vue-router' {
     home?: boolean
     example?: string
     activeKey?: string
+    breadcrumbs?: PageBreadcrumbs
   }
 }
 

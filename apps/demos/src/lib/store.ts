@@ -96,7 +96,8 @@ const services: Service[] = [
     id: serviceTopology.service.fields.find((field) => field.label === 'ID')?.value ?? '',
     name: serviceTopology.service.title
   },
-  { id: '1784675753', name: 'web-app' }
+  { id: '1784675753', name: 'web-app' },
+  { id: '1482736015', name: 'web-app' }
 ]
 
 export function findService(key: unknown): Service | undefined {

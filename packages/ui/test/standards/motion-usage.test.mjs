@@ -170,6 +170,7 @@ const CONTENT_ENTER_ON_MOUNT = [
   'packages/ui/src/assets/scenes/',
   'packages/ui/src/components/section/hero-section/',
   'packages/ui/blocks/create/create-deploy-success/',
+  'apps/demos/src/blocks/create-deploy-success.vue',
   'packages/ui/src/components/data/selection-bar/'
 ]
 
