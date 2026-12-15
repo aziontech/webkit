@@ -2,8 +2,8 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Link from '@aziontech/ui/link'
-  import Tag from '@aziontech/ui/tag'
-  import Tooltip from '@aziontech/ui/tooltip'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import { computed } from 'vue'
 
   import { DEPLOY_SUCCESS_COPY, type DeploySuccessCopy } from '../lib/deploy-success-copy'
@@ -33,10 +33,9 @@
               <h2 class="min-w-0 truncate text-title-sm text-(--text-default)">
                 {{ deployment.name }}
               </h2>
-              <Tag
+              <StatusIndicator
                 :label="copy.live"
                 severity="success"
-                size="small"
               />
             </div>
             <span class="text-body-sm text-(--text-muted)">{{ deployment.created }}</span>
@@ -61,20 +60,10 @@
                 class="az az-globe shrink-0 text-(--text-muted)"
                 aria-hidden="true"
               />
-              <div class="min-w-0">
-                <Tooltip
-                  :content="copy.openInNewTab(deployment.domain)"
-                  class="w-full"
-                >
-                  <span class="text-body-sm">
-                    <Link
-                      :label="deployment.domain"
-                      :href="deployment.url"
-                      target="_blank"
-                    />
-                  </span>
-                </Tooltip>
-              </div>
+              <TableCellLink
+                :label="deployment.domain"
+                :href="deployment.url"
+              />
             </span>
             <Link
               :label="copy.addCustomDomain"
@@ -93,20 +82,10 @@
                 class="shrink-0 text-(--text-muted)"
                 aria-hidden="true"
               />
-              <div class="min-w-0">
-                <Tooltip
-                  :content="copy.openInNewTab(source.repository)"
-                  class="w-full"
-                >
-                  <span class="text-body-sm">
-                    <Link
-                      :label="source.repository"
-                      :href="source.href"
-                      target="_blank"
-                    />
-                  </span>
-                </Tooltip>
-              </div>
+              <TableCellLink
+                :label="source.repository"
+                :href="source.href"
+              />
             </span>
             <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
               <i
