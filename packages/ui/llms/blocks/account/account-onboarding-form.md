@@ -1,11 +1,11 @@
 # AccountOnboardingForm (`account/account-onboarding-form`)
 
-> The /signup/onboarding screen, frame included: the signed-out `AppHeader` over a two-column grid whose left column is a flush `Card` with a `Progress` bar across its top, the `Step 1 of 3` line, the step heading and description, the step's fields and the Back / Continue footer (Continue gated on the required answers), and whose right column, from `lg` up, is a wireframe of the app the new organization will open into. The three steps live in one component; each story here opens on one of them. Built from `Progress`, `Field` with `Input`, `ColorSwatchPicker` for the organization mark's color, `RadioGroup` with `variant="card"` in a `fieldset` under a `Field.Legend` with a `FieldError`, a `Field.Label` choice card around a `Switch`, `Tag`, `Avatar` and `Button`; picking a paid plan opens the upgrade `Drawer` with `ToggleGroup`, `PaymentCardForm` for a new card, `Field` with `Input`, `Select` and `Checkbox` for the address, `Link` and `Alert`. A full page routed outside ConsoleLayout.
+> The /signup/onboarding screen, frame included: the signed-out `AppHeader`, whose Cancel setup at the start clears the answers and emits `cancel`, over a two-column grid whose left column is a flush `Card` with a `Progress` bar across its top, the `Step 1 of 3` line, the step heading and description, the step's fields and the Back / Continue footer (Continue gated on the required answers), and whose right column, from `lg` up, is a wireframe of the app the new organization will open into. The three steps live in one component; each story here opens on one of them. Built from `Progress`, `Field` with `Input`, `ColorSwatchPicker` for the organization mark's color, `RadioGroup` with `variant="card"` in a `fieldset` under a `Field.Legend` with a `FieldError`, a `Field.Label` choice card around a `Switch`, `Tag`, `Avatar` and `Button`; picking a paid plan opens the upgrade `Drawer` with `ToggleGroup`, `PaymentCardForm` for a new card, `Field` with `Input`, `Select` and `Checkbox` for the address, `Link` and `Alert`. A full page routed outside ConsoleLayout.
 
 - Surface: app
 - Source: `blocks/account/account-onboarding-form/account-onboarding-form.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-onboarding-form")`
-- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `janeDoeAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ColorSwatchPicker](../../components/color-swatch-picker.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), `FieldDescription`, `FieldError`, [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PaymentCardForm](../../components/payment-card-form.md), [PlanFeatureList](../../components/plan-feature-list.md), [Progress](../../components/progress.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-content-height`, `use-enter-from`, `use-shortcuts`, `utils/focus-invalid`
+- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `janeDoeAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ColorSwatchPicker](../../components/color-swatch-picker.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PaymentCardForm](../../components/payment-card-form.md), [PlanFeatureList](../../components/plan-feature-list.md), [Progress](../../components/progress.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-content-height`, `use-enter-from`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -29,7 +29,7 @@ The `/signup/onboarding` screen, frame included. A new user has an account but n
 
 ### A. Bar — `AppHeader` (required)
 
-The signed-out bar (`top-bar/top-bar-auth`): brand at the start, Documentation at the end.
+The signed-out bar (`top-bar/top-bar-auth`): at the start an `outline` `small` `IconButton` with `az-chevron-left`, named `Cancel setup`, then the brand; Documentation at the end. Cancel setup clears the answers, returns to step 1 and emits `cancel`, so the app routes away (locked while the create request is in flight).
 
 ### B. Brand — `Brand` (required)
 
@@ -96,6 +96,7 @@ The block takes the signed-in account, the plans and the create request's state 
 | ------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
 | `submit`      | `(event, values)` | Create organization (or Retry in the alert) with both answers given; `values` is every answer. |
 | `update:step` | `(step)`          | The open step changed.                                                                         |
+| `cancel`      | `(event)`         | Cancel setup in the bar; the answers are cleared and the form is back on step 1.               |
 
 To go live, render the block from a route that owns the request and pass what it returns:
 
@@ -203,6 +204,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/account/account-onboarding-form/sample.ts`
 - `blocks/account/account-onboarding-form/onboarding-form-copy.ts`
 - `blocks/account/account-onboarding-form/onboarding-form-data.ts`
+- `blocks/account/account-onboarding-form/parts/onboarding-header.vue`
 - `blocks/account/account-onboarding-form/parts/organization-preview.vue`
 - `blocks/account/account-onboarding-form/parts/organization-step.vue`
 - `blocks/account/account-onboarding-form/parts/plan-step.vue`

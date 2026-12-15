@@ -3101,12 +3101,12 @@ On the block page: [blocks/account/account-mfa-settings.md](blocks/account/accou
 
 # AccountOnboardingForm (`account/account-onboarding-form`)
 
-> The /signup/onboarding screen, frame included: the signed-out `AppHeader` over a two-column grid whose left column is a flush `Card` with a `Progress` bar across its top, the `Step 1 of 3` line, the step heading and d…
+> The /signup/onboarding screen, frame included: the signed-out `AppHeader`, whose Cancel setup at the start clears the answers and emits `cancel`, over a two-column grid whose left column is a flush `Card` with a `Prog…
 
 - Surface: app
 - Source: `blocks/account/account-onboarding-form/account-onboarding-form.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-onboarding-form")`
-- Components: Alert, AppHeader, `janeDoeAvatar`, Avatar, Brand, Button, Card, Checkbox, ColorSwatchPicker, `DrawerContent`, Drawer, `DrawerTitle`, Field, `FieldDescription`, `FieldError`, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, PlanFeatureList, Progress, RadioGroup, Select, Separator, Switch, Tag, ToggleGroup, `use-content-height`, `use-enter-from`, `use-shortcuts`, `utils/focus-invalid`
+- Components: Alert, AppHeader, `janeDoeAvatar`, Avatar, Brand, Button, Card, Checkbox, ColorSwatchPicker, `DrawerContent`, Drawer, `DrawerTitle`, Field, `FieldDescription`, `FieldError`, IconButton, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, PlanFeatureList, Progress, RadioGroup, Select, Separator, Switch, Tag, ToggleGroup, `use-content-height`, `use-enter-from`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3150,7 +3150,7 @@ The block takes the signed-in account, the plans and the create request's state 
 
 Prop: `account`, `plans`, `defaultValues`, `step`, `loading`, `error`.
 
-Event: `submit`, `update:step`.
+Event: `submit`, `update:step`, `cancel`.
 
 What each prop and event does, and the go-live code: [blocks/account/account-onboarding-form.md](blocks/account/account-onboarding-form.md).
 
