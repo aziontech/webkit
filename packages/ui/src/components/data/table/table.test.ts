@@ -7,6 +7,8 @@ import Empty from '../../../../examples/table/empty.vue'
 import ErrorExample from '../../../../examples/table/error.vue'
 import LoadingExample from '../../../../examples/table/loading.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { hostable } from '../../../test/hostable'
+import DataTableRoot from '../data-table/data-table.vue'
 import Table from './index'
 import tableSource from './table.vue?raw'
 import TableBody from './table-body/table-body.vue'
@@ -552,6 +554,28 @@ describe('Table', () => {
       hover(view.getByTestId('short'))
       await new Promise((resolve) => setTimeout(resolve, 400))
       expect(document.body.querySelector('[role="tooltip"]')).toBeNull()
+    })
+  })
+
+  describe('states DataTable sets on the parts', () => {
+    it('marks only the last resizable head cell data-row-end, and lifts no column at rest', async () => {
+      const DataTable = hostable(DataTableRoot)
+      const view = render(DataTable, {
+        props: {
+          data: rows,
+          columns: [
+            { accessorKey: 'name', header: 'Name' },
+            { accessorKey: 'status', header: 'Status' },
+            { id: 'actions', header: '', type: 'action' as const }
+          ]
+        }
+      })
+      const heads = await view.findAllByRole('columnheader')
+      const headOf = (label: string) => heads.find((cell) => cell.textContent?.includes(label))
+      expect(headOf('Status')?.hasAttribute('data-row-end')).toBe(true)
+      expect(headOf('Name')?.hasAttribute('data-row-end')).toBe(false)
+      expect(view.container.querySelectorAll('[data-row-end]')).toHaveLength(1)
+      expect(view.container.querySelector('[data-column-dragging], [data-column-shift]')).toBeNull()
     })
   })
 })

@@ -217,7 +217,6 @@
   "data-table::state:data-align",
   "data-table::state:data-clickable",
   "data-table::state:data-frozen",
-  "data-table::state:data-grow",
   "data-table::state:data-overflow-end",
   "data-table::state:data-overflow-start",
   "data-table::state:data-selected",
