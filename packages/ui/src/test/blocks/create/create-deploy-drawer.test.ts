@@ -4,11 +4,18 @@ import { effectScope, ref } from 'vue'
 
 import { useDeployRun } from '../../../../blocks/create/create-deploy-drawer/composables/use-deploy-run'
 import CreateDeployDrawer from '../../../../blocks/create/create-deploy-drawer/create-deploy-drawer.vue'
+import {
+  sampleResourceDeployments,
+  sampleResources,
+  sampleTargetsByEnvironment
+} from '../../../../blocks/create/create-deploy-drawer/sample'
 import Dependencies from '../../../../blocks/create/create-deploy-drawer/variants/dependencies.vue'
 import Environment from '../../../../blocks/create/create-deploy-drawer/variants/environment.vue'
 import LoadError from '../../../../blocks/create/create-deploy-drawer/variants/load-error.vue'
 import Loading from '../../../../blocks/create/create-deploy-drawer/variants/loading.vue'
 import NoEnvironment from '../../../../blocks/create/create-deploy-drawer/variants/no-environment.vue'
+import ProgressHandoff from '../../../../blocks/create/create-deploy-drawer/variants/progress-handoff.vue'
+import ResourceDeployments from '../../../../blocks/create/create-deploy-drawer/variants/resource-deployments.vue'
 import { announced } from '../../announcer'
 import { useToastRegion } from '../../toast-region'
 
@@ -244,5 +251,130 @@ describe('create-deploy-drawer useDeployRun', () => {
       expect(toast?.textContent).not.toContain('Deploying web-app')
     })
     scope.stop()
+  })
+})
+
+describe('create-deploy-drawer leave guard', () => {
+  it('asks before Cancel drops a changed choice, and Discard closes with the choices reset', async () => {
+    const view = render(CreateDeployDrawer, {
+      props: { open: true, 'onUpdate:open': () => undefined }
+    })
+    const dialog = await screen.findByRole('dialog', { name: 'Deploy' })
+    await fireEvent.click(within(dialog).getByRole('radio', { name: /^Preview/ }))
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    expect(await screen.findByRole('alertdialog', { name: 'Unsaved changes' })).toBeTruthy()
+    expect(view.emitted('update:open')).toBeUndefined()
+    await fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }))
+    await waitFor(() => expect(view.emitted<unknown[]>('update:open')?.at(-1)).toEqual([false]))
+    expect(view.emitted<unknown[]>('update:environment')?.at(-1)).toEqual(['Production'])
+    expect(view.emitted('submit')).toBeUndefined()
+  })
+
+  it('keeps the drawer open on Keep editing', async () => {
+    const view = render(CreateDeployDrawer, {
+      props: { open: true, 'onUpdate:open': () => undefined }
+    })
+    const dialog = await screen.findByRole('dialog', { name: 'Deploy' })
+    await fireEvent.click(within(dialog).getByRole('radio', { name: /^Preview/ }))
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await fireEvent.click(await screen.findByRole('button', { name: 'Keep editing' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    expect(view.emitted('update:open')).toBeUndefined()
+    expect(
+      (within(dialog).getByRole('radio', { name: /^Preview/ }) as HTMLInputElement).checked
+    ).toBe(true)
+  })
+})
+
+describe('create-deploy-drawer targets', () => {
+  it('renders no trigger when trigger is false and opens through v-model:open', async () => {
+    const view = render(CreateDeployDrawer, { props: { trigger: false } })
+    expect(screen.queryByRole('button', { name: 'Deploy' })).toBeNull()
+    await view.rerender({ open: true })
+    expect(await screen.findByRole('dialog', { name: 'Deploy' })).toBeTruthy()
+  })
+
+  it('hides Project and Projects impacted when passed empty, and names the targets', async () => {
+    render(ResourceDeployments)
+    await fireEvent.click(screen.getByRole('button', { name: 'Deploy' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByRole('heading', { name: 'Project' })).toBeNull()
+    expect(within(dialog).queryByRole('heading', { name: 'Projects impacted' })).toBeNull()
+    expect(within(dialog).getByRole('heading', { name: 'Deployment' })).toBeTruthy()
+    expect(within(dialog).getByRole('radiogroup', { name: 'Deployment' })).toBeTruthy()
+  })
+
+  it('emits no project when the drawer has none', async () => {
+    const view = render(CreateDeployDrawer, {
+      props: {
+        open: true,
+        resources: sampleResources,
+        environments: sampleResourceDeployments,
+        projectGroups: [],
+        impacted: [],
+        defaultValues: {},
+        targetLabel: 'Deployment'
+      }
+    })
+    const dialog = await screen.findByRole('dialog')
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Deploy' }))
+    const [, values] = view.emitted<unknown[]>('submit')?.[0] ?? []
+    expect(values).toMatchObject({
+      projectMode: 'existing',
+      projectId: '',
+      environment: sampleResourceDeployments[0]!.name
+    })
+  })
+})
+
+describe('create-deploy-drawer multi-target handoff', () => {
+  it('emits handoff with the targets after submit and closes on a multi-target deploy', async () => {
+    const targets = sampleTargetsByEnvironment.Production!
+    const view = render(CreateDeployDrawer, {
+      props: { targets, open: true, 'onUpdate:open': () => undefined }
+    })
+    const dialog = await screen.findByRole('dialog')
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Deploy' }))
+    await waitFor(() => expect(view.emitted('handoff')).toHaveLength(1))
+    const [event, handed] = view.emitted<[Event, unknown]>('handoff')![0]!
+    expect(event).toBeInstanceOf(Event)
+    expect(handed).toEqual(targets)
+    expect(view.emitted('submit')).toHaveLength(1)
+    expect(view.emitted<unknown[]>('update:open')?.at(-1)).toEqual([false])
+  })
+
+  it('emits no handoff for a single target', async () => {
+    const view = render(CreateDeployDrawer, {
+      props: {
+        targets: sampleTargetsByEnvironment.Preview,
+        open: true,
+        'onUpdate:open': () => undefined
+      }
+    })
+    const dialog = await screen.findByRole('dialog')
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Deploy' }))
+    await waitFor(() => expect(view.emitted('submit')).toHaveLength(1))
+    expect(view.emitted('handoff')).toBeUndefined()
+  })
+
+  it('reports a single-target deploy through the run toast in ProgressHandoff', async () => {
+    render(ProgressHandoff)
+    await fireEvent.click(screen.getByRole('button', { name: 'Deploy' }))
+    const drawer = await screen.findByRole('dialog')
+    await fireEvent.click(within(drawer).getByRole('radio', { name: /^Preview/ }))
+    await fireEvent.click(within(drawer).getByRole('button', { name: 'Deploy' }))
+    await waitFor(() => {
+      const toast = document.querySelector('[data-toast-id="deploy-drawer-handoff-run"]')
+      expect(toast?.textContent).toContain('Deploying web-app')
+    })
+  })
+
+  it('starts no run toast for the multi-target Production deploy in ProgressHandoff', async () => {
+    render(ProgressHandoff)
+    await fireEvent.click(screen.getByRole('button', { name: 'Deploy' }))
+    const drawer = await screen.findByRole('dialog')
+    await fireEvent.click(within(drawer).getByRole('button', { name: 'Deploy' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Deploy' })).toBeNull())
+    expect(document.querySelector('[data-toast-id="deploy-drawer-handoff-run"]')).toBeNull()
   })
 })

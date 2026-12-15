@@ -1,5 +1,5 @@
-import { toast } from '@aziontech/ui/toast'
-import { onScopeDispose, type Ref, ref, watch } from 'vue'
+import { useAsyncRun } from '@aziontech/ui/use-async-run'
+import { type Ref, ref, watch } from 'vue'
 
 import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
 import type { DeployDrawerValues } from '../types'
@@ -16,7 +16,7 @@ export interface DeployRunOutcome {
 
 /** Options of `useDeployRun`. */
 export interface UseDeployRunOptions {
-  /** The id of the run toast. */
+  /** The id of the run and of its toast in the package run store. */
   toastId: string
   /** Whether the drawer is open; Edit reopens it. */
   open: Ref<boolean>
@@ -41,60 +41,51 @@ export interface UseDeployRunReturn {
 export function useDeployRun(options: UseDeployRunOptions): UseDeployRunReturn {
   const { toastId, open, defaults, initialValues } = options
   const copy: DeployDrawerCopy = { ...DEPLOY_DRAWER_COPY, ...options.labels }
+  const { startRun } = useAsyncRun()
   const deployed = ref<DeployDrawerValues | null>(null)
   let attempts = 0
-  let disposed = false
+  let outcome: DeployRunOutcome | null = null
 
   watch(open, (isOpen) => {
     if (!isOpen) defaults.value = initialValues
   })
 
   const edit = () => {
-    toast.dismiss(toastId)
     if (deployed.value) defaults.value = deployed.value
     open.value = true
   }
 
-  const startRun = async () => {
-    const values = deployed.value
-    if (!values) return
+  const request = (values: DeployDrawerValues) => async () => {
     attempts += 1
-    const attempt = attempts
-    const actions = [
-      { label: copy.toastEdit, onClick: edit },
-      { label: copy.toastRedeploy, onClick: () => void startRun() }
-    ]
-    const loading = options.start(values)
-    toast.loading(loading.title, { id: toastId, description: loading.description })
-    let outcome: DeployRunOutcome
-    try {
-      outcome = await options.request(values, attempt)
-    } catch (error) {
-      outcome = {
-        status: 'error',
-        title: copy.toastFailed,
-        description: error instanceof Error ? error.message : ''
-      }
-    }
-    if (disposed || attempt !== attempts) return
-    toast[outcome.status](outcome.title, {
-      id: toastId,
-      description: outcome.description,
-      duration: 0,
-      closable: true,
-      actions
-    })
+    outcome = null
+    outcome = await options.request(values, attempts)
+    if (outcome.status === 'error') throw new Error(outcome.description)
   }
+
+  const failure = (error: unknown) =>
+    outcome?.status === 'error'
+      ? outcome
+      : {
+          title: copy.toastFailed,
+          description: error instanceof Error ? error.message : ''
+        }
 
   const onSubmit = (_event: Event, values: DeployDrawerValues) => {
     deployed.value = values
-    void startRun()
+    const running = options.start(values)
+    startRun(
+      {
+        id: toastId,
+        kind: 'deploy',
+        label: running.title,
+        running,
+        success: () => outcome ?? running,
+        failure,
+        onEdit: edit
+      },
+      request(values)
+    )
   }
-
-  onScopeDispose(() => {
-    disposed = true
-    toast.dismiss(toastId)
-  })
 
   return { onSubmit }
 }

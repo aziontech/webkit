@@ -8,6 +8,8 @@ export interface DeployDrawerVersion {
   name: string
   /** Who built it. */
   author: string
+  /** The author's photo URL; empty shows the initials. */
+  authorAvatar?: string
   /** When it was built, as an ISO 8601 string. */
   createdAt: string
   /** Whether it is the version live now. */
@@ -143,4 +145,14 @@ export interface DeployDrawerValues {
   projectId: string
   /** The environment it goes live in. */
   environment: string
+}
+
+/** One Deployment Setting a deploy goes live through; two or more hand the run to the progress dialog. */
+export interface DeployDrawerTarget {
+  /** Stable key. */
+  id: string
+  /** The Deployment Setting name. */
+  name: string
+  /** The environments and projects it reaches, already phrased. */
+  environments: string
 }

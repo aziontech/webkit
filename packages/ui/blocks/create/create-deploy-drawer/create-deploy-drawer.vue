@@ -3,11 +3,13 @@
   import Button from '@aziontech/ui/button'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, onMounted, ref, useId, watch } from 'vue'
 
   import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from './lib/deploy-drawer-copy'
   import BuildItem from './parts/build-item.vue'
   import DeployDrawerFrame from './parts/deploy-drawer-frame.vue'
+  import DeployLeaveDialog from './parts/deploy-leave-dialog.vue'
   import DeployLoading from './parts/deploy-loading.vue'
   import DeployResourcesCard from './parts/deploy-resources-card.vue'
   import EnvironmentChoices from './parts/environment-choices.vue'
@@ -30,6 +32,7 @@
     DeployDrawerProjectGroup,
     DeployDrawerProjectMode,
     DeployDrawerResource,
+    DeployDrawerTarget,
     DeployDrawerValues,
     DeployDrawerVersion
   } from './types'
@@ -46,6 +49,7 @@
     DeployDrawerProjectGroup,
     DeployDrawerProjectMode,
     DeployDrawerResource,
+    DeployDrawerTarget,
     DeployDrawerValues,
     DeployDrawerVersion
   } from './types'
@@ -56,14 +60,20 @@
   export interface DeployDrawerProps {
     /** The resources and their dependencies. Left out, the sample renders. */
     resources?: DeployDrawerResource[]
-    /** The projects to pick from, in groups. Left out, the sample renders. */
+    /** The projects to pick from, in groups. Empty hides the Project section; left out, the sample renders. */
     projectGroups?: DeployDrawerProjectGroup[]
-    /** The project Create new makes. Left out, the sample renders. */
+    /** The project Create new makes. Left out with projectGroups passed, Project offers no Create new. */
     newProject?: DeployDrawerProject
-    /** The environments to go live in. Left out, the sample renders. */
+    /** The targets to go live in: environments, or the deployments that use this resource. Left out, the sample renders. */
     environments?: DeployDrawerEnvironment[]
-    /** The projects reached through shared Deployment Settings. Left out, the sample renders. */
+    /** The projects reached through shared Deployment Settings. Empty hides Projects impacted; left out, the sample renders. */
     impacted?: DeployDrawerImpact[]
+    /** What a target is called: the label of its section and its radio group, e.g. Deployment. Empty reads Environment. */
+    targetLabel?: string
+    /** The hint under the target section; empty uses the environment hint. */
+    targetHint?: string
+    /** Renders the Deploy trigger button; false leaves opening to the app through `v-model:open`. */
+    trigger?: boolean
     /** The values the form opens with; every open resets to them. */
     defaultValues?: Partial<DeployDrawerValues>
     /** A build in progress: it replaces the resources and the rest waits, inert. */
@@ -80,6 +90,8 @@
     impactedLoading?: boolean
     /** Why Deploy cannot run, said in the footer; empty leaves Deploy to the other states. */
     blocker?: string
+    /** The Deployment Settings the chosen environment goes live through; two or more make Deploy hand them off in `handoff`. */
+    targets?: DeployDrawerTarget[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: DeployDrawerLabels
   }
@@ -90,6 +102,9 @@
     newProject: undefined,
     environments: undefined,
     impacted: undefined,
+    targetLabel: '',
+    targetHint: '',
+    trigger: true,
     defaultValues: undefined,
     build: undefined,
     loading: false,
@@ -98,12 +113,14 @@
     dependenciesLoadingKeys: () => [],
     impactedLoading: false,
     blocker: '',
+    targets: () => [],
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     submit: [event: Event, values: DeployDrawerValues]
     retry: [event: MouseEvent]
+    handoff: [event: Event, targets: DeployDrawerTarget[]]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
@@ -125,11 +142,14 @@
   const resources = computed<DeployDrawerResource[]>(
     () => props.resources ?? (pending.value ? [] : sampleResources)
   )
-  const projectGroups = computed<DeployDrawerProjectGroup[]>(
-    () => props.projectGroups ?? (pending.value ? [] : sampleProjectGroups)
+  const projectGroups = computed<DeployDrawerProjectGroup[]>(() =>
+    (props.projectGroups ?? (pending.value ? [] : sampleProjectGroups)).filter(
+      (group) => group.projects.length
+    )
   )
   const newProject = computed<DeployDrawerProject>(
-    () => props.newProject ?? (pending.value ? { name: '' } : sampleNewProject)
+    () =>
+      props.newProject ?? (pending.value || props.projectGroups ? { name: '' } : sampleNewProject)
   )
   const environmentChoices = computed<DeployDrawerEnvironment[]>(
     () => props.environments ?? (pending.value ? [] : sampleEnvironments)
@@ -137,6 +157,9 @@
   const impacted = computed<DeployDrawerImpact[]>(
     () => props.impacted ?? (pending.value ? [] : sampleImpacted)
   )
+  const hasProjects = computed(() => projectGroups.value.length > 0)
+  const targetLabel = computed(() => props.targetLabel || copy.value.environment)
+  const targetHint = computed(() => props.targetHint || copy.value.environmentHint)
   const initial = computed<DeployDrawerValues>(() => ({
     versions: {},
     projectMode: 'existing',
@@ -154,7 +177,7 @@
   const projectId = ref(initial.value.projectId)
 
   const project = computed<ProjectView>(() =>
-    projectMode.value === 'new'
+    projectMode.value === 'new' && newProject.value.name
       ? newProject.value
       : (projectGroups.value
           .flatMap((group) => group.projects)
@@ -181,16 +204,27 @@
 
   const blockerId = useId()
 
-  const reset = () => {
-    const values = initial.value
+  const apply = (values: DeployDrawerValues) => {
     picks.value = { ...values.versions }
     projectMode.value = values.projectMode
     projectId.value = values.projectId
     environment.value = values.environment
   }
 
+  const leaveGuard = useLeaveGuard<DeployDrawerValues>(
+    () => ({
+      versions: { ...picks.value },
+      projectMode: projectMode.value,
+      projectId: projectId.value,
+      environment: environment.value
+    }),
+    { enabled: open, onDiscard: apply }
+  )
+
   watch(open, (isOpen) => {
-    if (isOpen) reset()
+    if (!isOpen) return
+    apply(initial.value)
+    leaveGuard.commit()
   })
 
   const { announce, prepare } = useAnnouncer()
@@ -222,10 +256,11 @@
           .filter((row) => row.versions.length)
           .map((row) => [row.key, versionOf(row)?.id ?? ''])
       ),
-      projectMode: projectMode.value,
-      projectId: project.value.id ?? '',
+      projectMode: hasProjects.value ? projectMode.value : 'existing',
+      projectId: hasProjects.value ? (project.value.id ?? '') : '',
       environment: environment.value
     })
+    if (props.targets.length > 1) emit('handoff', event, props.targets)
     open.value = false
   }
 </script>
@@ -237,6 +272,8 @@
     :title="title"
     :blocked="blocked"
     :reason-id="blocker ? blockerId : ''"
+    :confirm-close="leaveGuard.confirmLeave"
+    :trigger="trigger"
     :labels="labels"
     @submit="submit"
   >
@@ -246,6 +283,8 @@
     >
       <DeployLoading
         v-if="loading"
+        :target-label="targetLabel"
+        :target-hint="targetHint"
         :labels="labels"
       />
 
@@ -298,6 +337,8 @@
           class="mt-(--layout-section-gap) flex min-w-0 flex-col data-[pending]:opacity-50"
         >
           <SettingsGroup
+            v-if="hasProjects"
+            key="project"
             :label="copy.project"
             :hint="copy.projectHint"
           >
@@ -306,16 +347,19 @@
               v-model:project-id="projectId"
               :project="project"
               :project-groups="projectGroups"
+              :creatable="!!newProject.name"
               :labels="labels"
             />
           </SettingsGroup>
 
           <SettingsGroup
-            :label="copy.environment"
-            :hint="copy.environmentHint"
+            key="target"
+            :label="targetLabel"
+            :hint="targetHint"
           >
             <EnvironmentChoices
               v-model="environment"
+              :label="targetLabel"
               :environments="environmentChoices"
               name="service-deploy-environment"
               :labels="labels"
@@ -330,6 +374,7 @@
 
           <SettingsGroup
             v-if="impacted.length"
+            key="impacted"
             :label="copy.projectsImpacted"
             :hint="copy.projectsImpactedHint"
           >
@@ -367,4 +412,8 @@
       <span v-else />
     </template>
   </DeployDrawerFrame>
+  <DeployLeaveDialog
+    data-block="create/create-deploy-drawer"
+    :guard="leaveGuard"
+  />
 </template>
