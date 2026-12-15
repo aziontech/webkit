@@ -75,7 +75,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 - [AiActionApproval (ai/ai-action-approval)](blocks/ai/ai-action-approval.md): Preview. The moment an assistant needs permission.
 - [AiChat (ai/ai-chat)](blocks/ai/ai-chat.md): Preview. A full page where a person talks with the generative AI assistant about their account: they ask in their own words, watch the response arrive, check where it came from, and keep going with a follow-up or a new question.
-- [AiChatDrawer (ai/ai-chat-drawer)](blocks/ai/ai-chat-drawer.md): Preview. The generative AI assistant beside the work: the reader is on a resource page — here a workload whose error rate is up — and opens the assistant in a drawer to ask about what they see, without losing the page.
+- [AiChatDrawer (ai/ai-chat-drawer)](blocks/ai/ai-chat-drawer.md): Preview. The generative AI assistant beside the work: the reader is on a resource page (here a workload whose error rate is up) and opens the assistant in a drawer to ask about what they see, without losing the page.
 
 ## Blocks: Auth
 
@@ -150,6 +150,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 ## Blocks: Shell
 
+- [ShellAiChat (shell/shell-ai-chat)](blocks/shell/shell-ai-chat.md): Preview. The frame of a product whose main surface is a conversation with an assistant.
 - [ShellConsole (shell/shell-console)](blocks/shell/shell-console.md): The application shell every signed-in page renders inside.
 - [ShellDocs (shell/shell-docs)](blocks/shell/shell-docs.md): The documentation shell.
 - [ShellSite (shell/shell-site)](blocks/shell/shell-site.md): The marketing shell: one continuous frame — the site bar, a hero band that states the offer and the two next steps, every section stacked inside one framed container separated by hatched gaps, and the site footer clos…
@@ -172,7 +173,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 ## Blocks: View
 
-- [ViewCard (view/view-card)](blocks/view/view-card.md): The first-level index of one resource type, in cards.
+- [ViewCard (view/view-card)](blocks/view/view-card.md): The first-level index of one resource type, as a list or as cards: the list by default, the cards one choice away in the preferences.
 - [ViewConnectors (view/view-connectors)](blocks/view/view-connectors.md): Preview. The Connectors screens of the console: the list of connectors and the page that creates or edits one.
 - [ViewCustomPages (view/view-custom-pages)](blocks/view/view-custom-pages.md): Preview. The Custom Pages screens of the console: the list of custom pages and the page that creates or edits one.
 - [ViewEventsExplorer (view/view-events-explorer)](blocks/view/view-events-explorer.md): The events explorer.

@@ -3826,7 +3826,7 @@ On the block page: [blocks/account/account-users.md](blocks/account/account-user
 
 ai action approval; approve ai action; user authorized action; agent asks permission; human in the loop; tool call approval; confirm agent command; allow tool
 
-The moment an assistant needs permission. The reader asked for something that changes their account — a deployment, a purge, a deletion — and the assistant stops before doing it: it says what it found, shows exactly what will run, and waits for Approve or Deny. The decision stays in the thread as text, and the assistant reports what happened next, so the conversation is also the record of what ran and who allowed it. It is a page body for `ConsoleLayout`: it fills the layout's content region (`grow basis-0 min-h-0`, never `h-dvh`), so only the log scrolls, and the layout owns the rail, the header and the `main`.
+The moment an assistant needs permission. The reader asked for something that changes their account (a deployment, a purge, a deletion) and the assistant stops before doing it: it says what it found, shows exactly what will run, and waits for Approve or Deny. The decision stays in the thread as text, and the assistant reports what happened next, so the conversation is also the record of what ran and who allowed it. It is a page body for `ConsoleLayout`: it fills the layout's content region (`grow basis-0 min-h-0`, never `h-dvh`), so only the log scrolls, and the layout owns the rail, the header and the `main`.
 
 ## When to use
 
@@ -3929,7 +3929,7 @@ On the block page: [blocks/ai/ai-action-approval.md](blocks/ai/ai-action-approva
 - Source: `blocks/ai/ai-chat/ai-chat.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: AgentActivity, AgentQuestion, Alert, ArtifactCanvas, ArtifactPreview, `branches`, `placeholderAudio`, `usageChart`, AudioPlayer, Button, ChatMessage, ChatMessage, CodeBlock, ConfirmDialog, Conversation, ConversationHistory, `DrawerBody`, `DrawerContent`, `DrawerHeader`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, DropdownMenu, `DropdownMenuTrigger`, FeedbackReasonDialog, FilePreview, GenerativeView, `HoverCardContent`, HoverCard, `HoverCardTrigger`, IconButton, ImageGallery, Input, KeyValueList, McpAppFrame, `PopoverContent`, Popover, `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, `ResizableHandle`, `ResizablePane`, Resizable, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Toast, ToggleGroup, ToolApproval, ToolCall, Tooltip, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
+- Components: AgentActivity, AgentQuestion, Alert, ArtifactCanvas, ArtifactPreview, `branches`, `placeholderAudio`, `usageChart`, AudioPlayer, Button, ChatMessage, ChatMessage, CodeBlock, ConfirmDialog, Conversation, ConversationHistory, `DrawerBody`, `DrawerContent`, `DrawerHeader`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, DropdownMenu, `DropdownMenuTrigger`, FeedbackReasonDialog, FilePreview, GenerativeView, `HoverCardContent`, HoverCard, `HoverCardTrigger`, IconButton, ImageGallery, Input, KeyValueList, McpAppFrame, `PopoverContent`, Popover, `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, `ResizableHandle`, `ResizablePane`, Resizable, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Toast, ToolApproval, ToolCall, Tooltip, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3941,7 +3941,7 @@ A full page where a person talks with the generative AI assistant about their ac
 ## When to use
 
 - Use ai-chat when the conversation is the page (an assistant page).
-- A dedicated assistant page (Console → AI assistant) where the conversation is the main task.
+- A dedicated assistant page (Console > AI assistant) where the conversation is the main task.
 - Open-ended questions across the whole account: how-to, troubleshooting, explaining settings or metrics.
 - A conversation the reader expects to scroll back through and continue.
 
@@ -3987,9 +3987,9 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 
 Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
 
-Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `voice`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `models`, `toolOptions`, `history`, `threads`, `projects`, `now`, `modes`, `contexts`, `speeds`, `accessModes`.
+Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `voice`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `models`, `toolOptions`, `history`, `threads`, `projects`, `now`, `modes`, `contexts`, `toggles`, `accessModes`.
 
-The open conversation of the history is `v-model:activeKey` (`string | null`): picking a row sets it, New chat clears it; load that conversation's messages when it changes. The model of the composer is `v-model:modelKey` and the tools turned on in the "+" menu are `v-model:toolKeys`: pass both with each message, `sendMessage(content, { body: { model: modelKey, tools: toolKeys } })`, and read them from `forwardedProps` on the server. The rest of the composer's settings are models too, so the app owns them: `v-model:modeKey` (effort), `v-model:contextKey` (the project the question is about), `v-model:speedKey`, `v-model:ultracode`, `v-model:accessKey`, `v-model:favoriteKeys` (the starred models) and `v-model:voiceActive` (true from Start voice conversation until the app ends its audio session).
+The open conversation of the history is `v-model:activeKey` (`string | null`): picking a row sets it, New chat clears it; load that conversation's messages when it changes. The model of the composer is `v-model:modelKey` and the tools turned on in the "+" menu are `v-model:toolKeys`: pass both with each message, `sendMessage(content, { body: { model: modelKey, tools: toolKeys } })`, and read them from `forwardedProps` on the server. The rest of the composer's settings are models too, so the app owns them: `v-model:modeKey` (effort), `v-model:contextKey` (the project the question is about), `v-model:toggleKeys` (the Ultracode and Fast mode switches turned on), `v-model:accessKey`, `v-model:favoriteKeys` (the starred models) and `v-model:voiceActive` (true from Start voice conversation until the app ends its audio session).
 
 Two slots let a state add to the shell without a second copy of it: `turn-end` (`{ turn }`) puts content after an assistant response, such as the `ArtifactPreview` of a file it wrote, and `canvas` puts a `Resizable.Handle` and `Resizable.Pane` beside the conversation (variant Artifact).
 
@@ -4003,7 +4003,7 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat.md](bloc
 
 - Show the loading text only after a second; a response that arrives faster streams directly.
 - Keep actions visible on every complete response, not on hover.
-- Cite sources inline with site-name chips and open the list from the Sources pill.
+- Cite sources inline with site-name chips and open the list from the Sources toggle under the answer.
 - Let the reader stop a response and keep what streamed, marked as stopped.
 - Keep the composer usable while a response streams so the reader can draft the next prompt.
 - Return focus to the composer when a response finishes.
@@ -4036,7 +4036,7 @@ On the block page: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
 - Feedback is a menu button (`aria-haspopup="menu"`) whose chosen item is `aria-checked`, and the rating is confirmed by a visually hidden status message and the toast; the row shows no text.
 - A prompt's Copy and Edit are transparent until hover or focus, never removed from the tab order; the editor's field is named Edit your message, `Escape` cancels and `Ctrl`/`Cmd` + `Enter` sends.
 - Keyboard order: history panel, header, log (focusable to scroll), each message's links and actions, follow-ups, composer.
-- The More and "+" menus are `DropdownMenu`s: arrows, typeahead, Escape and focus return come from it; the composer's model picker is a `Popover` whose trigger's name is its visible text.
+- The More and "+" menus are `DropdownMenu`s: arrows, typeahead, Escape and focus return come from it; the composer's model picker is a `DropdownMenu` whose trigger's name is its visible text.
 - The phone history is a `Drawer` named Conversation history that returns focus to the menu button; the desktop toggle names what it does and carries `aria-expanded`.
 - Alignment never carries meaning alone: every message's accessible name says who wrote it.
 - Reconnecting is a polite status and Connection lost an alert; the queued messages are a list named Queued messages, each with Remove from queue; a question card is a group named by its question; the placeholders while…
@@ -4048,7 +4048,7 @@ On the block page: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
 - Error: `error` set: the last response keeps its partial text, with the error line and Try again; with no response yet, a pending response shows the error.
 - Tools: a `tool-call` part draws as a `ToolCall` titled from `tools`, its input and output in code; one with `approval` draws the `ToolApproval` card first (see `ai/ai-action-approval`).
 - Artifact: two turns that wrote top-orders.sql in two versions, the canvas open beside them on version 2, in the same chat shell as the other states.
-- LongThread: six earlier turns as `messages` that overflow the log, opened on the newest response with its Sources pill, with `followUps`.
+- LongThread: six earlier turns as `messages` that overflow the log, opened on the newest response with its Sources list, with `followUps`.
 - Media: an answer with two charts in an `ImageGallery`, a CSV report in a `FilePreview` and an audio summary.
 - Agent: activity steps, a finished `SubagentCard` and a pending `AgentQuestion`; answering it resolves the interrupt and the card keeps the answer.
 - ToolViews: the `tool` slot shows a metrics tool's result with `AiChatMetricsView` (four `StatTile`s with trends) under its row while another tool keeps only its row, and the `structured` slot draws a diagnosis with `A…
@@ -4078,14 +4078,14 @@ On the block page: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
 - Source: `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat-drawer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: AgentActivity, AgentQuestion, Alert, AudioPlayer, Button, Card, ChatMessage, ChatMessage, CodeBlock, Conversation, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, FeedbackReasonDialog, FilePreview, GenerativeView, IconButton, ImageGallery, KeyValueList, McpAppFrame, PageHeader, `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Tag, Toast, ToggleGroup, ToolApproval, ToolCall, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
+- Components: AgentActivity, AgentQuestion, Alert, AudioPlayer, Button, Card, ChatMessage, ChatMessage, CodeBlock, Conversation, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, FeedbackReasonDialog, FilePreview, GenerativeView, IconButton, ImageGallery, KeyValueList, McpAppFrame, PageHeader, `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Tag, Toast, ToolApproval, ToolCall, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
 ai assistant drawer; ask ai about this page; contextual ai help; copilot panel; ai side panel; chat drawer; assistant over console page; ai help drawer
 
-The generative AI assistant beside the work: the reader is on a resource page — here a workload whose error rate is up — and opens the assistant in a drawer to ask about what they see, without losing the page. The drawer carries the same conversation as the full assistant page, laid out for a narrow column: every message at the inline start, a shorter composer, and support prompts written about this resource. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
+The generative AI assistant beside the work: the reader is on a resource page (here a workload whose error rate is up) and opens the assistant in a drawer to ask about what they see, without losing the page. The drawer carries the same conversation as the full assistant page, laid out for a narrow column: every message at the inline start, a shorter composer, and support prompts written about this resource. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
 ## When to use
 
@@ -4181,7 +4181,7 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 
 Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
 
-Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `voice`, `models`, `modes`, `contexts`, `speeds`, `accessModes`, `workload`, `v-model:open`.
+Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `voice`, `models`, `modes`, `contexts`, `toggles`, `accessModes`, `workload`, `v-model:open`.
 
 Event: `send`, `stop`, `retry`, `edit`, `version-change`, `share`, `branch`, `new-chat`, `feedback`, `approve`, `remove-queued`, `app-message`, `load-more`, `deny`, `answer-tool`, `answer-interrupt`, `retry-interrupts`, `voice-start`.
 
@@ -5840,7 +5840,7 @@ On the block page: [blocks/dashboard/dashboard-alerts.md](blocks/dashboard/dashb
 - Surface: app
 - Source: `blocks/dashboard/dashboard-analytics/dashboard-analytics.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-analytics")`
-- Components: Alert, Button, Chart, ChartCard, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Hint, IconButton, Input, Link, PageHeader, PageTabs, `PanelBody`, `PanelHeader`, Select, Spinner, StatTile, StatTileGroup, Tabs, Tag, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`, `utils/format-bytes`
+- Components: Alert, Button, Chart, ChartCard, DataTable, `DataTablePagination`, DateRangePicker, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Hint, IconButton, InputGroup, Link, PageHeader, PageTabs, `PanelBody`, `PanelHeader`, PropertyFilter, Select, Spinner, StatTile, StatTileGroup, Tabs, Tag, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`, `utils/format-bytes`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -5883,13 +5883,13 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - H. Expand — `IconButton`, `Dialog`, `DialogContent`, `PanelHeader`, `DialogTitle`, `DialogDescription`, `PanelBody` (optional)
 - I. More options — `DropdownMenu`, `toast` (optional)
 - J. Charts — `Chart` (required)
-- K. Table search — `Input` (optional)
+- K. Table filter — `PropertyFilter` (optional)
 - L. Top hosts — `DataTable` (required)
 - M. Empty regions — `EmptyState` (required)
 - N. Product and period — `PageHeader` (optional)
-- O. Sub-dashboards and breakdowns — `ToggleGroup`, `Input`, `DataTable`, `EmptyState` (optional)
+- O. Sub-dashboards and breakdowns — `ToggleGroup`, `PropertyFilter`, `DataTable`, `EmptyState` (optional)
 - P. Overview landing — `StatTile`, `ChartCard`, `IconButton`, `Tooltip` (optional)
-- Q. Usage — `StatTile`, `ChartCard`, `Chart`, `DataTable`, `Hint`, `Input`, `EmptyState` (optional)
+- Q. Usage — `StatTile`, `ChartCard`, `Chart`, `DataTable`, `Hint`, `PropertyFilter`, `EmptyState` (optional)
 - R. Failure — `Alert` (required)
 
 What each part takes: [blocks/dashboard/dashboard-analytics.md](blocks/dashboard/dashboard-analytics.md).
@@ -5901,6 +5901,12 @@ The block takes its figures through props and emits its actions; it fetches noth
 Prop: `v-model:period`, `kpis`, `intervals`, `requestSeries`, `statusSeries`, `countries`, `hosts`, `changes`, `range`, `defaultExpanded`, `loading`, `error`, `refetching`, `defaultSearch`.
 
 Event: `update:period`, `retry`.
+
+**Metrics (`parts/metrics-page.vue`).** The Metrics page takes its data the same way; `MetricsPageData`, `MetricsEventsFilters` and `useMetricsFigures` are exported from `metrics-figures.ts`, and the `Product` and `Period` shapes from `metrics-data.ts`. Left out, `products`, `periods` and `filterProperties` fall back to the sample and `data` to seeded sample figures (never while `loading` or `error` is set).
+
+Prop / model: `products`, `periods`, `data`, `filterProperties`, `customRange`, `loading`, `error`, `v-model:product`, `v-model:view`, `v-model:period`, `v-model:range`, `v-model:filters`.
+
+Event: `view-events`, `retry`.
 
 The queries the card menus copy run as-is against the Azion Real-Time Metrics API
 (`POST /v4/metrics/graphql`). What the API expects, so a live page asks for the right shapes:
@@ -5922,13 +5928,13 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Let one period drive every region.
 - Keep the period when the product tab changes, so the reader compares products over the same window.
 - Give each product the same grammar: four tiles, then cards of two per row.
-- Distinguish "nothing recorded" from "nothing matches the search" in the empty copy.
+- Distinguish "nothing recorded" from "nothing matches the filter" in the empty copy.
 
 ## Don't
 
 - Don't give a card its own period selector.
 - Don't offer Line or Bar on a ranked breakdown; bars are the only form there.
-- Don't put more than one search on the page header; table search belongs to its table.
+- Don't put more than one filter on the page header; a table filter belongs to its table.
 - Don't use status colors for categorical series such as countries or hosts.
 - Don't sum a rate or a percentile in a legend total; Metrics turns totals off for those cards.
 - Don't nest product tabs inside a card; the product is a page-level choice.
@@ -5943,7 +5949,7 @@ On the block page: [blocks/dashboard/dashboard-analytics.md](blocks/dashboard/da
 - Every icon-only control has an `aria-label` that names its card, plus a `Tooltip`.
 - The expanded `Dialog` traps focus, closes on Escape and returns focus to the Expand button; its title and description name the card.
 - The `ToggleGroup` is labelled with the card it controls.
-- The search `Input` has an `aria-label` equal to its placeholder, since there is no visible label.
+- Each table `PropertyFilter` has an `aria-label` equal to its placeholder, since there is no visible label.
 - Figures use `tabular-nums`; deltas carry a sign and a word, not color alone.
 - The product strip is a tab list (`PageTabs`); the region under it is named after the product and the period (`Functions metrics, Last 24 hours`).
 - Charts expose their table twin and keyboard model through `Chart`; do not replace them with a bare SVG.
@@ -5954,12 +5960,12 @@ On the block page: [blocks/dashboard/dashboard-analytics.md](blocks/dashboard/da
 - Loading: `loading`; every tile, chart and the table hold their place with a `Skeleton`; the grid does not reflow.
 - Refetching: `refetching`; the period reloads (a new period, a Refresh) over figures already shown: the tiles, charts and table keep their data and every chart holds its previous render at reduced opacity until the new…
 - Empty: `kpis` is `{}` and the series and rows are `[]`; no traffic in the period, tiles show a dash with no delta or trend, and each card keeps its box with an `EmptyState`.
-- Metrics: real-time metrics per product, a `PageTabs` strip of products and a `Period` `Select` in the header; each product shows four tiles and four area, line or stacked bar cards, and products with sub-dashboards sw…
+- Metrics: real-time metrics per product, a `PageTabs` strip of products and a `Period` `Select` with Custom range in the header, a filter bar with View in Events; each product shows four tiles and four area, line or st…
 - Expanded: `defaultExpanded="requests"`; the Requests over time card open in the large `Dialog`, with the Line or Bar choice and a 420px plot.
 - MetricsOverview: six cross-product tiles and six highlight cards, each with a footer link to its product dashboard.
 - Usage: the Data usage page, consumption per meter and per project against the previous period.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- HostsNoMatch: `defaultSearch="kubernetes"`, a Top hosts search that matches no host or service; the other cards keep their figures and the table says No matching rows.
+- HostsNoMatch: `defaultSearch="kubernetes"`, a Top hosts free-text token that matches no host or service; the other cards keep their figures and the table says No matching rows.
 
 ## Related
 
@@ -6090,7 +6096,7 @@ On the block page: [blocks/dashboard/dashboard-breakdown.md](blocks/dashboard/da
 - Surface: app
 - Source: `blocks/dashboard/dashboard-configurable/dashboard-configurable.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-configurable")`
-- Components: Alert, BarList, Button, Chart, ChartCard, DashboardGrid, DonutChart, EmptyState, Hint, IconButton, PageHeader, Tag, `use-announcer`, `use-locale`, `utils/format-bytes`
+- Components: Alert, BarList, Button, Chart, ChartCard, DashboardGrid, DonutChart, EmptyState, Hint, IconButton, InputGroup, PageHeader, Subheader, Tag, `use-announcer`, `use-locale`, `utils/format-bytes`
 - Skills: `azion-ui-data-viz`, `azion-ui-layout`, `azion-ui-states`
 
 ## Asked as
@@ -6123,7 +6129,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-- A. Page heading — `PageHeader` (required)
+- A. Page heading — `PageHeader`, `Subheader` (required)
 - B. Edit layout, Done and Reset layout — `Button` (required)
 - C. Grid — `DashboardGrid` (required)
 - D. Cards — `ChartCard` (required)
@@ -6142,7 +6148,7 @@ What each part takes: [blocks/dashboard/dashboard-configurable.md](blocks/dashbo
 
 The block takes its series through props and emits every change; it fetches nothing. `ConfigurableDashboardProps` and `ConfigurableDashboardSeries` are exported from `dashboard-configurable.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set). The layout is a model, so the page can save it per user.
 
-Prop: `periods`, `series`, `sources`, `loading`, `error`, `v-model:layout`, `labels`, `v-model:editing`.
+Prop: `periods`, `series`, `sources`, `loading`, `error`, `headingLevel`, `v-model:layout`, `labels`, `v-model:editing`.
 
 Event: `retry`, `update:layout`, `update:editing`.
 
@@ -6188,7 +6194,7 @@ On the block page: [blocks/dashboard/dashboard-configurable.md](blocks/dashboard
 
 ## Related
 
-`dashboard/dashboard-analytics`, `dashboard/dashboard-analytics`, `DashboardGrid`, `ChartCard`.
+`dashboard/dashboard-analytics`, `dashboard/dashboard-home`, `dashboard/dashboard-analytics`, `DashboardGrid`, `ChartCard`.
 
 ## Variants
 
@@ -6205,7 +6211,7 @@ On the block page: [blocks/dashboard/dashboard-configurable.md](blocks/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-executive-summary/dashboard-executive-summary.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-executive-summary")`
-- Components: Alert, Avatar, Button, Card, Chart, ChartCard, EmptyState, Hint, Item, Meter, PageHeader, Select, Skeleton, StatTile, Tag, Toast, `use-locale`, `utils/csv`
+- Components: Alert, `danielMooreAvatar`, `priyaNairAvatar`, `emmaWilsonAvatar`, `davidKimAvatar`, Avatar, Button, Card, Chart, ChartCard, EmptyState, Hint, Item, Meter, PageHeader, Select, Skeleton, StatTile, StatusIndicator, Tag, Toast, `use-locale`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -6242,7 +6248,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - F. Trend cards — `ChartCard` (required)
 - G. Twelve-month change — `Tag` (required)
 - H. Compact trends — `Chart` (required)
-- I. Goals and commentary — `Card` (required)
+- I. Goals and commentary — `Card`, `StatusIndicator` (required)
 - J. Loading rows — `Skeleton` (required)
 - K. Goal progress — `Meter` (required)
 - L. Empty regions — `EmptyState` (required)
@@ -6284,7 +6290,7 @@ On the block page: [blocks/dashboard/dashboard-executive-summary.md](blocks/dash
 
 - The quarter `Select` trigger has `aria-label="Quarter"`; tiles and trends are regions labelled `Scorecard` and `Trends`.
 - Each goal `Meter` has an `aria-label` with the goal name and reads current, target and status; current and target are visible text.
-- Goal status is a word in a `Tag`, never color alone.
+- Goal status is a word in a `StatusIndicator`, never color alone.
 - Figures use `tabular-nums`.
 
 ## States
@@ -6426,7 +6432,7 @@ On the block page: [blocks/dashboard/dashboard-health-score.md](blocks/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-home/dashboard-home.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-home")`
-- Components: AgentSetupCard, Alert, Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Hint, IconButton, Illustration, Input, Item, Link, Popover, SearchTrigger, Skeleton, Spinner, StatTile, StatTileGroup, `TableCellActions`, `TableCellLink`, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-console-layout`
+- Components: AgentSetupCard, Alert, Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Hint, IconButton, Illustration, Input, Item, Link, Popover, SearchTrigger, Skeleton, Spinner, StatTile, StatTileGroup, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-console-layout`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -6435,7 +6441,7 @@ home; home page; home dashboard; console home; usage overview; página inicial; 
 
 The Console's Home page: the first screen a signed-in user lands on. Its job
 is to get them back to work fast. For an account that owns resources it shows a short usage band and
-the resources they touch most (projects, resources, domains, recents), every row a link. For a
+the resources they touch most (workloads, applications, domains, recents), every row a link. For a
 brand-new account it becomes the first-access screen: a greeting, the command prompt and two doors
 to a first project and a first domain, with the coding agent setup card under them. It is not an analytics page; detail lives on
 each resource's own dashboard.
@@ -6471,11 +6477,13 @@ What each part takes: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dash
 
 ## Data
 
-The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The tile labels, units and hints and the panel headings stay in the SFC.
+The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The default tile labels and hints and the panel headings come from the copy catalog (`home-copy.ts`, replaced key by key through `labels`), the units from `home-metrics.ts`; pass `tiles` to change the tiles.
 
-Prop: `userName`, `greeting`, `metrics`, `projects`, `resources`, `domains`, `recents`, `domainAvailability`, `v-model:agent-setup`, `agentConnection`, `loading`, `error`.
+Prop: `userName`, `greeting`, `tiles`, `metrics`, `workloads`, `applications`, `domains`, `recents`, `domainAvailability`, `checkingDomain`, `v-model:agent-setup`, `agentConnection`, `labels`, `loading`, `error`.
 
 Pass `[]` for all four lists on an account that owns nothing: the page becomes the first-access screen.
+
+Slot: `default`.
 
 Event: `retry`, `update:agentSetup`, `create-project`, `check-domain`, `register-domain`, `copy-command`, `copy-prompt`.
 
@@ -6489,7 +6497,6 @@ On the block page: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboa
 
 - Greet by first name in a muted heading; it is the only personal line on the page.
 - Make every resource row a single link (`Item` with `href`) and keep row actions on the resource's page.
-- Let the user dismiss the agent card for good.
 - Show the first-access screen, not a grid of empty panels, when the account owns nothing.
 - Open the layout's palette from the first-access prompt with `useConsoleLayout({ optional: true })` and `layout?.openSearch()` (the body also renders alone, in its preview and test, where the call returns `null`); never wrap `useConsoleLayout()` in `try` / `catch`, and never mount a second `Command`.
 - Mark the populated page root with `data-layout-fill` and let it scroll, so the panels scroll their rows at `xl` and the page scrolls as one below it.
@@ -6501,7 +6508,6 @@ On the block page: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboa
 - Don't hand-build the band's card, grid or dividers around the tiles; `StatTileGroup` draws them.
 - Don't pass figures as strings or flags as `'true'` / `'false'`: a tile's `value` and `delta` are
   numbers, and the string `'false'` is truthy.
-- Don't nest the dismiss button inside the card's link.
 - Don't show a second highlighted button next to `Agent`.
 - Don't link the agent setup to a separate page; the card is the setup.
 
@@ -6515,19 +6521,19 @@ On the block page: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboa
 - Every icon-only control has an `aria-label` and a `Tooltip`.
 - Every resource row is one link in the tab order; its focus ring is the row's.
 - On a new account the prompt opens the layout's command palette, which also opens with ⌘K / Ctrl K.
-- Entrance animations and the card's dismiss transition honour `prefers-reduced-motion`.
+- Entrance animations honour `prefers-reduced-motion`.
 
 ## States
 
-- Default: populated Home for an account that owns resources (`metrics`, `projects`, `resources`, `domains`, `recents`): agent setup card, usage band, resource panels.
+- Default: populated Home for an account that owns resources (`metrics`, `workloads`, `applications`, `domains`, `recents`): agent setup card, usage band, resource panels.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- Empty: `projects`, `resources`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, the two doors (create a project, add…
+- Empty: `workloads`, `applications`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, the two doors (create a project,…
 - Summary: the classic overview; metric tiles with the window caption, the resources and recent activity tables, and the aside with monthly usage and a featured marketplace template.
 - Loading: `loading`; the usage tiles and the panels hold a skeleton of their content at their loaded size.
 
 ## Related
 
-`shell/shell-console`, `state/state-page-skeleton`, `state/state-first-use`, `AgentSetupCard`, `dashboard/dashboard-analytics`.
+`shell/shell-console`, `state/state-page-skeleton`, `state/state-first-use`, `dashboard/dashboard-analytics`, `dashboard/dashboard-configurable`, `AgentSetupCard`.
 
 ## Variants
 
@@ -6544,7 +6550,7 @@ On the block page: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboa
 - Surface: app
 - Source: `blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-scan-results")`
-- Components: Alert, BarList, Button, Card, ChartCard, DataTable, `DataTablePagination`, DonutChart, EmptyState, FileSize, Hint, IconButton, Input, Link, PageHeader, Select, Skeleton, StatTile, `TableCellStatus`, `TableCellTime`, `use-collection`, `use-locale`
+- Components: Alert, BarList, Button, Card, ChartCard, DataTable, `DataTablePagination`, DonutChart, EmptyState, FileSize, Hint, IconButton, PageHeader, PropertyFilter, Skeleton, StatTile, `TableCellTime`, Tag, `use-collection`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -6582,12 +6588,12 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - G. Sources — `BarList` (required)
 - H. Held and flagged — `Card` (required)
 - I. Loading lines — `Skeleton` (required)
-- J. Exception links — `Link` (required)
-- K. Search — `Input` (required)
-- L. Filters — `Select` (required)
+- J. Exception links — `Button` (required)
+- K. Filter — `PropertyFilter` (required)
+- L. Filter properties — `PropertyFilter` (required)
 - M. Submissions — `DataTable` (required)
 - N. Empty regions — `EmptyState` (required)
-- O. Verdict — `TableCellStatus` (required)
+- O. Verdict — `Tag` (required)
 - P. Load failure — `Alert` (required)
 
 What each part takes: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard/dashboard-scan-results.md).
@@ -6598,7 +6604,7 @@ The block takes its records through props and emits every action; it fetches not
 
 Prop: `summary`, `verdictSplit`, `sources`, `submissions`, `loading`, `error`, `defaultSearch`.
 
-Event: `refresh`, `retry`.
+Event: `refresh`, `retry`, `view-held`, `view-alerts`.
 
 What each prop and event does, and the go-live code: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard/dashboard-scan-results.md).
 
@@ -6606,7 +6612,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 - Keep verdict colors identical in the donut and the table.
 - Put the exceptions (held, delivered then flagged) in sentences with links, so each leads to an action.
-- Offer an "Any" option on every filter so the default is the whole set.
+- Use one `PropertyFilter` for the search and every filter, as the Applications list does.
 - When nothing was ever submitted, replace the filters and the table with one empty state.
 
 ## Don't
@@ -6621,9 +6627,9 @@ On the block page: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard
 
 ## Accessibility
 
-- Refresh, search and every filter have an `aria-label`.
+- Refresh and the filter have an `aria-label`.
 - The donut and the bar list have `aria-label`s (`Verdicts`, `Sources`).
-- Verdicts are words beside a status dot (`TableCellStatus`), never color alone.
+- Verdicts are words in a `Tag`, never color alone.
 - Loading regions set `aria-busy="true"`; figures use `tabular-nums`.
 
 ## States
@@ -6632,7 +6638,7 @@ On the block page: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard
 - Loading: `loading`; tiles, donut and bar list render their own `Skeleton`, the summary card holds Skeleton lines and the table shows Skeleton rows.
 - Empty: nothing submitted yet (a zero `summary`, `[]` splits and `submissions`); tiles read zero, verdicts and sources keep their box with an `EmptyState`, and the Submissions card drops the filters and the table for o…
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions search that matches no item; the figures and charts stay and the table says No matching items.
+- SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions filter token that matches no item; the figures and charts stay and the table says No matching items.
 
 ## Related
 
@@ -6653,7 +6659,7 @@ On the block page: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-security/dashboard-security.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-security")`
-- Components: Alert, BarList, Button, Chart, ChartCard, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, FilterMenu, Hint, IconButton, Input, Item, Link, PageHeader, `PanelBody`, `PanelHeader`, Select, SeverityTag, Skeleton, StatTile, StatTileGroup, `TableCellStatus`, Tag, Toast, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
+- Components: Alert, BarList, Button, Chart, ChartCard, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Hint, IconButton, Input, InputGroup, Item, Link, PageHeader, `PanelBody`, `PanelHeader`, PropertyFilter, Select, SeverityTag, Skeleton, StatTile, StatTileGroup, Tag, Toast, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -6698,7 +6704,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - N. Search — `Input` (optional)
 - O. Top source IPs — `DataTable` (required)
 - P. Empty regions — `EmptyState` (required)
-- Q. Request activity by actor — `PageHeader`, `Select`, `IconButton`, `Input`, `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `DataTable`, `Tag`, `EmptyState` (optional)
+- Q. Request activity by actor — `PageHeader`, `Select`, `IconButton`, `PropertyFilter`, `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `DataTable`, `Tag`, `EmptyState` (optional)
 - R. Load failure — `Alert` (required)
 - S. Loading placeholders — `Skeleton` (required)
 - T. Add rule set — `Button` (required)
@@ -6880,12 +6886,12 @@ On the block page: [blocks/dashboard/dashboard-service-monitoring.md](blocks/das
 - Surface: app
 - Source: `blocks/dashboard/dashboard-switcher/dashboard-switcher.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-switcher")`
-- Components: Alert, BarList, Chart, ChartCard, FilterMenu, Hint, IconButton, PageHeader, Select, StatTile, ToggleGroup, Tooltip, `use-locale`, `utils/format-bytes`
+- Components: Alert, BarList, Chart, ChartCard, Hint, IconButton, PageHeader, Select, StatTile, ToggleGroup, Tooltip, `use-locale`, `utils/format-bytes`
 - Skills: `azion-ui-data-viz`, `azion-ui-states`, `azion-ui-navigation`
 
 ## Asked as
 
-dashboards; dashboard switcher; dashboards hub; dashboard picker; choose a dashboard; observability dashboards; switch dashboard; shared period filter
+dashboards; dashboard switcher; dashboards hub; dashboard picker; choose a dashboard; observability dashboards; switch dashboard; shared period select
 
 The dashboards hub. The reader comes here to look at one of several prepared views of the account (traffic, usage, edge health, threats, business figures, or a layout of their own) without hunting for each page in the navigation. One control picks the dashboard, one shared period scopes it, and the body under them is the chosen dashboard. Switching keeps the period, so comparing traffic and threats over the same 7 days is two clicks.
 
@@ -6926,11 +6932,10 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 - A. Page heading — `PageHeader` (required)
 - B. Dashboard picker — `Select` (required)
-- C. Shared period — `FilterMenu` (required)
+- C. Shared period — `Select` (required)
 - D. Own period — `ToggleGroup` (optional)
 - E. Refresh — `IconButton`, `Tooltip` (required)
-- F. Applied period — `FilterMenu.ChipGroup` (required)
-- G. Dashboard body — `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `Alert` (required)
+- F. Dashboard body — `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `Alert` (required)
 
 What each part takes: [blocks/dashboard/dashboard-switcher.md](blocks/dashboard/dashboard-switcher.md).
 
@@ -6953,7 +6958,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 ## Don't
 
 - Don't list the dashboards as tabs; twelve views in four groups need the grouped picker.
-- Don't keep a Period chip that the body ignores.
+- Don't offer a period that the body ignores.
 - Don't put a second period control inside a card.
 
 ## Copy
@@ -6963,13 +6968,13 @@ On the block page: [blocks/dashboard/dashboard-switcher.md](blocks/dashboard/das
 ## Accessibility
 
 - The picker trigger is named `Dashboard`; the controls sit in a section labelled `Dashboard controls`, the body in a section named after the dashboard, with `aria-busy` while it loads or refetches.
-- The period lives in `FilterMenu`, which names its applied count on the Filter button and gives every row and chip its own name.
+- The period trigger is named `Period` and reads the applied period.
 - Refresh is an icon-only button with `aria-label="Refresh"`.
 
 ## States
 
 - Default: Traffic over the last 24 hours.
-- OwnPeriod: `v-model:view` set to Executive summary; the shared filter and chip are hidden and the quarter `ToggleGroup` shows.
+- OwnPeriod: `v-model:view` set to Executive summary; the shared Period `Select` is hidden and the quarter `ToggleGroup` shows.
 - Loading: `loading` with no `data`; tiles, chart and list render their Skeletons.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a `Couldn't load` band (each `StatTile` takes the `error`) and every re…
 - Empty: `data` with no series and no bars; the tiles show dashes, the chart and the ranked list show their empty state (`No data in this period`).
@@ -9881,6 +9886,93 @@ On the block page: [blocks/settings/settings-general.md](blocks/settings/setting
 
 ---
 
+<!-- blocks/shell/shell-ai-chat.md -->
+
+# ShellAiChat (`shell/shell-ai-chat`)
+
+> The app shell of a standalone AI chat product, as the Claude and ChatGPT apps draw it: `AppLayout` with no header bar, a resizable and collapsible `Sidebar` at the inline start (the Azion AI mark and a New chat icon b…
+
+- Surface: app
+- Source: `blocks/shell/shell-ai-chat/shell-ai-chat.vue` in `@aziontech/ui`
+- MCP: `get_block("shell/shell-ai-chat")`
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Components: AppLayout, `janeDoeAvatar`, Avatar, ConversationHistory, DropdownMenu, IconButton, PromptInput, `SidebarFooter`, `SidebarHeader`, Sidebar, Tooltip
+- Skills: `azion-ui-navigation`, `azion-ui-layout`
+
+## Asked as
+
+ai chat shell; chat app shell; chat app layout; assistant app layout; chatgpt layout; claude layout; chat with sidebar; chat history sidebar
+
+The frame of a product whose main surface is a conversation with an assistant. The reader comes to ask, read the answer and come back to an earlier chat, so the shell gives the chat the whole screen and keeps the chats one click away. It is `AppLayout`, composed once in the app around the chat page: the layout owns the rail, the drawer on a phone and the single `main`; the chat page owns the thread and the composer.
+
+## When to use
+
+- A standalone assistant app, or an assistant opened full screen from another product.
+
+## When not to use
+
+- The assistant inside the console: `ai/ai-chat` in `shell/shell-console`. A side panel beside a console page: `ai/ai-chat-drawer`.
+
+## Building blocks
+
+- A. Layout — `AppLayout` (required)
+- B. Rail — `Sidebar`, `SidebarHeader` and `SidebarFooter` (required)
+- C. New chat — `IconButton` with a `Tooltip` (required)
+- D. Account — `DropdownMenu` over an `Avatar` (required)
+- E. Chats — `ConversationHistory` (required)
+- F. Chat — `PromptInput` in the page body (required)
+
+What each part takes: [blocks/shell/shell-ai-chat.md](blocks/shell/shell-ai-chat.md).
+
+## Data
+
+The block fetches nothing. The chats, projects and account are props; a prop left out renders `sample.ts` (the chats and projects never while `loading` or `error` is set). Every visible string reads from `shell-ai-chat-copy.ts`; `labels` (`ShellAiChatLabels`) replaces it key by key, and the welcome part takes the same `labels`.
+
+Prop: `chats`, `projects`, `account`, `now`, `loading`, `error`, `v-model:active-key`, `labels`.
+
+Event: `new-chat`, `search-open`, `account-select`.
+
+Slot: `default`.
+
+What each prop and event does, and the go-live code: [blocks/shell/shell-ai-chat.md](blocks/shell/shell-ai-chat.md).
+
+## Do
+
+- Keep one list of chats: the rail. Do not show the chat page's own history panel inside this shell.
+- Route New chat, a chosen chat and the account items in the app.
+
+## Don't
+
+- Add a header bar with a title on desktop: the chat's own floating controls carry the title.
+- Put console navigation in this rail: the console uses `shell/shell-console`.
+
+## Copy
+
+On the block page: [blocks/shell/shell-ai-chat.md](blocks/shell/shell-ai-chat.md).
+
+## Accessibility
+
+- One `main`, owned by the shell; the chat page renders none of its own.
+- The rail is a `nav` named `Azion AI`; on a phone it is a dialog named `Chats` opened from Open chats, and choosing a chat or New chat closes it and returns focus.
+- Every icon-only control has a name and a tooltip; the account menu button is named `Account menu`.
+- Ctrl+B or ⌘B collapses and restores the rail, under the keyboard-shortcuts switch.
+
+## States
+
+- Welcome: the primary state, the rail with the sample chats and the stand-in welcome in the `main`.
+- With a chat open: `v-model:activeKey` marks the chat in the rail; the app renders the thread in the default slot.
+- Rail collapsed or phone: the top row with Open chats and New chat; the rail is out of the layout or a drawer.
+
+## Related
+
+`ai/ai-chat`, `shell/shell-console`, `ai/ai-chat-drawer`.
+
+## Variants
+
+`Welcome` (primary). Code: [blocks/shell/shell-ai-chat.md](blocks/shell/shell-ai-chat.md), `get_block("shell/shell-ai-chat", { variant })`.
+
+---
+
 <!-- blocks/shell/shell-console.md -->
 
 # ShellConsole (`shell/shell-console`)
@@ -9890,22 +9982,22 @@ On the block page: [blocks/settings/settings-general.md](blocks/settings/setting
 - Surface: app
 - Source: `blocks/shell/shell-console/shell-console.vue` in `@aziontech/ui`
 - MCP: `get_block("shell/shell-console")`
-- Components: Alert, Avatar, Badge, Button, Card, Command, ConsoleLayout, `ConsoleLayoutRoot`, ConversationHistory, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, HelpPanel, HighlightButton, IconButton, Input, Item, Item, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, Tabs, Tag, Toast, Tooltip, `use-color-mode`, `use-console-layout`, `use-shortcuts`
+- Components: Alert, `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, `danielParkAvatar`, Avatar, Badge, Button, Card, Command, ConsoleLayout, `ConsoleLayoutRoot`, ConversationHistory, CopyButton, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, HelpPanel, HighlightButton, HoverCard, IconButton, Input, Item, Item, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, `TableCellLink`, Tabs, Tag, ThemeSwitcher, ThirdPartyLogo, Toast, Tooltip, `use-announcer`, `use-color-mode`, `use-console-layout`, `use-locale`, `use-shortcuts`, `utils/clipboard`
 - Skills: `azion-ui-navigation`, `azion-ui-layout`
 
 ## Asked as
 
 platform shell; console shell; app shell; sidebar layout; navigation rail; dashboard layout; admin layout; app layout with sidebar
 
-The application shell every signed-in page renders inside. The user browses and moves laterally between modules, so the shell keeps the whole product one step away: the navigation rail (wordmark, grouped navigation with drill-in levels, the account at its foot), one global header (breadcrumbs, search, the app's actions, the avatar) and the ⌘K palette. All of that is one component, `ConsoleLayout`: this block is the app's `App.vue` — compose it once around `RouterView` and every console page is only the body rendered through its default slot. The body here is a stand-in for `view/view-table`.
+The application shell every signed-in page renders inside. The user browses and moves laterally between modules, so the shell keeps the whole product one step away: the navigation (an icon bar with the symbol, one button per group and the account at its foot, beside the sidebar with the open group's rows under the header), one global header (breadcrumbs, search, the app's actions; never the account) and the ⌘K palette. All of that is one component, `ConsoleLayout`: this block is the app's `App.vue`, compose it once around `RouterView` and every console page is only the body rendered through its default slot. The body here is a stand-in for `view/view-table`.
 
 ## When to use
 
-- The root of a console app: every browse page (first-level lists, Home and dashboards, resource details with their tabs, settings) renders inside it.
+- The root of a console app: every browse page (first-level lists, Home and dashboards, resource details with their tabs, settings) renders inside it, and so does every edit: a resource's Settings tab, its version editor (`detail/detail-version`) and the drawers opened from them.
 
 ## When not to use
 
-- Create, edit and deploy flows: use the focused shell headed by `top-bar/top-bar-creation`, with no rail.
+- Create, import and deploy-a-template flows (`/<product>/new`, `create/create-hub`, `create/create-deploy-template`): use the focused shell headed by `top-bar/top-bar-creation`, with no rail. Editing an existing resource stays in this shell.
 - Signed-out screens: `auth/auth-sign-in` with `top-bar/top-bar-auth`.
 - Documentation and marketing: `shell/shell-docs`, `shell/shell-site`.
 - A page needing the resizable split panel: compose `AppLayout` directly for that page.
@@ -9919,23 +10011,32 @@ The application shell every signed-in page renders inside. The user browses and 
 - E. Icon actions — `IconButton` (required)
 - F. Palette groups — `Command` (required)
 - G. Account menu — `DropdownMenu` (required)
-- H. Theme — `DropdownMenu.Item` radios (required)
+- G2. Organization row — `DropdownMenu.Sub`
+- H. Theme — a `ThemeSwitcher` row (required)
 - I. System status — `StatusIndicator` (required)
 - J. Page title — `PageHeader` (stand-in body)
 - K. Table frame — `Card` (stand-in body)
 - L. Agent history — `ConversationHistory` (AgentHistory)
+- M. Plan usage — `Tag`
+- N. Agent setup — `Button`, `ThirdPartyLogo`
+- O. Activity bar — `ConversationHistory` (required)
+- P. Account placement — `ConsoleLayoutRoot` (required)
 
 What each part takes: [blocks/shell/shell-console.md](blocks/shell/shell-console.md).
 
 ## Data
 
-`navigation`, `account` and `recents` are props (`ShellConsoleProps`, `ShellConsoleRecent` are exported from `shell-console.vue`); left out, the console tree, the account and the recents in `sample.ts` render. The app passes its navigation file and signed-in user, then deletes `sample.ts` and its import. The states render the shell and fill its slots instead of copying it:
+`navigation`, `account`, `recents`, `activeKey` and `breadcrumbs` are props (`ShellConsoleProps`, `ShellConsoleRecent` are exported from `shell-console.vue`); left out, the console tree, the account and the recents in `sample.ts` render. The app passes its navigation file and signed-in user, then deletes `sample.ts` and its import. The states render the shell and fill its slots instead of copying it:
 
-Slot: default, `actions`, `sidebar-header`, `header-leading`, `search`, `notifications`, `tools`.
+Slot: default, `actions`, `sidebar-header`, `activity-panel`, `sidebar-secondary`, `header-leading`, `search`, `notifications`, `tools`.
 
-`breadcrumbs`, `active-key`, `create-href`, `agent-href`, `create-items`, `account-items` and `docs-href` connect it to the app's routes (`ShellConsoleCreateItem` and `ShellConsoleAccountItem` are exported); `system-status` takes the status page's summary (`ShellConsoleSystemStatus`, or `null` for none). `v-model:tools-open` opens and closes the tools region, and `tools-label` names it. It emits:
+`v-model:activity-key` is the group open in the panel (`'ai'` for the chats) and `v-model:active-chat-key` the chat open in the AI panel; `chats` lists the AI panel's conversations (left out, the sample chats render). `v-model:tools-open` opens and closes the tools region, and `tools-label` names it. `v-model:navigation-open` is whether the rail is expanded; `false` collapses it to its icon rail (persist it in the app, it is the person's choice). `v-model:agent-setup` is whether Set up your coding agent shows; Dismiss sets it to `false`, so persist it to remove the button for good. `hierarchy` is the account tree behind the account menu's Organization row (left out, the sample tree; an empty list hides the row) and `v-model:workspace-key` the id of the account in it the console works in (left out, the sample workspace).
 
-Event: `sign-out`, `account-select`, `create-select`, `search-select`.
+Prop: `activeKey`, `breadcrumbs`.
+
+`create-href`, `agent-href`, `create-items`, `account-items` and `docs-href` connect it to the app's routes (`ShellConsoleCreateItem` and `ShellConsoleAccountItem` are exported); `system-status` takes the status page's summary (`ShellConsoleSystemStatus`, or `null` for none); `limits` (`ShellConsoleLimit[]`) and `usage-href` feed Plan usage, and `agent-prompt` the agent setup button.
+
+Event: `sign-out`, `create`, `create-select`, `search-select`, `account-select`, `chat-create`, `upgrade`, `agent-prompt-copy`.
 
 Handle it where the session lives: clear the token (`sessionStorage.removeItem`, the in-memory ref) and route to sign-in (`router.push('/login')`). When this block is the app's `App.vue`, there is no parent to listen, so either mount it with the handler (`createApp(App, { onSignOut })`) or render it from a thin `App.vue` (`<ConsoleShell @sign-out="signOut" />`). Never leave Log out as a menu item that does nothing.
 
@@ -9950,7 +10051,7 @@ What each prop and event does, and the go-live code: [blocks/shell/shell-console
 - Open a page's help from `ConsoleLayout.ToolsTrigger` in its `PageHeader` `meta` slot, with the `HelpPanel` in `tools`.
 - Frame a list or form body with `layout-boundary` + `layout-column`; open a detail body flush on `PageTabs`.
 - Route `create-select`, `account-select` and `search-select` in the app, and leave `create-href` and `agent-href` plain links its router follows.
-- Put an agent page's chats in `sidebar-header` with the `AgentHistory` part and `:navigation="[]"`.
+- Put an agent page's chats in the `activity-panel` slot with the `AgentHistory` part, for the AI group.
 - Install `ToastPlugin` once in the app entry (`createApp(App).use(ToastPlugin)`, `bottom-end` by default); it mounts the app's one toast region, and the shell and its pages only call `toast`.
 
 ## Don't
@@ -9959,11 +10060,15 @@ What each prop and event does, and the go-live code: [blocks/shell/shell-console
 - Don't render a `Toaster` in the shell or a page next to `ToastPlugin`; the app has one toast region.
 - Don't focus the page `h1` from a page's `onMounted`; the layout focuses it on every route change.
 - Don't put a page's control crumb in `App.vue`, or size a body with `calc(100dvh - …)`.
-- Don't render the rail on create, edit or deploy pages.
+- Don't render the rail on a create, import or deploy-a-template flow; do keep it on edit and settings pages, which live inside this shell.
 - Don't pass `active-key` to fake the active row when the app has a router; leave it empty and the route decides.
 - Don't fork the account menu or the Create action to add an entry; pass `account-items` or `create-items`.
 - Don't add page actions to the global header; they belong to the page's header, controls row or tab row.
-- Don't hide the avatar when the rail is collapsed or in the drawer.
+- Don't hide the account when the sidebar is collapsed or the navigation is the drawer: it stays at the foot of the icon bar.
+- Don't put the signed-in user's avatar, profile button or account menu in the header, through `actions`, `header-leading` or anything else; it lives at the foot of the navigation (P). The organization switcher of AccountSwitch is a different control: it picks the workspace, not the person, and may sit in `header-leading` while compact.
+- Don't build usage or any other card into the rail's navigation or into `Sidebar`; pass it through `sidebar-secondary`, and give it a one-button form for the icon bar.
+- Don't leave a group without an `icon` or a row without one: the icon bar draws the group's button from it, and the sidebar lists the rows with theirs.
+- Don't show the plan limits in a plain tooltip on the icon bar; the `HoverCard` lists them where the pointer already is.
 - Don't render the account switcher in both `sidebar-header` and `header-leading` at once; pick by the slots' `compact`.
 - Don't leave an empty account table when the list fails to load; show the danger `Alert` with Retry in its place.
 - Don't open the notifications region as a popover over the page; it is the layout's tools region beside the content.
@@ -9987,10 +10092,11 @@ On the block page: [blocks/shell/shell-console.md](blocks/shell/shell-console.md
 - DetailPage: a resource detail page rendered through `ConsoleLayout`. The page body sets its own trail with `ConsoleLayout.Breadcrumb`: Applications and the application as `items`, then the environment in its slot, a `Select` with `variant="ghost"` and `size="small"` labelled `Switch environment` (a search `Input`, each environment tagged with its deployment policy, a muted line when nothing matches, Add environment at its foot). While compact the header hides the crumbs but keeps the environment `Select` in place of the brand, so Deploy always has its target in view; the body repeats the rest of the trail under `md` in its own `nav` row named Application (a ghost back `IconButton` to Applications and the application name). The default slot is flush and opens on a full-bleed `PageTabs` (Overview, Deployments, Settings, the outlined Deploy in `#actions`), sticky at the top of the layout's scrolling region so it stays in view while the tab content scrolls under it; no `main` of its own, the layout owns it.
 - Notifications: the ListPage through `ConsoleLayout` with the bell after Create and Agent in the `actions` slot; it toggles the layout's tools region (`v-model:tools-open`, `tools-label="Notifications"`), a region besi…
 - PageHelp: the ListPage through `ConsoleLayout` with page help.
-- AccountSwitch: the ListPage through `ConsoleLayout` with the current account in the `sidebar-header` slot, full width in the rail under the wordmark (square `Avatar` with its initials, the name, a sort glyph), `Switch account (Ctrl+O)` on its tooltip (to the right) and `aria-keyshortcuts`; the rail slot renders nothing while `compact` is true, and the same switcher moves to the `header-leading` slot, before the breadcrumbs, with the avatar and the chevron only (the name stays in its `aria-label`). It and the shortcut open a large `Dialog`, rendered beside the layout, with a search `Input` (name, ID or client ID) over a `Table` of the account tree: organizations, groups and workspaces indented by depth, expand and collapse buttons with `aria-expanded`, each name a button that switches, `Current` on the active one, type as a `Tag` (a category, not a status), ID and client ID as `TableCellId`. Each name is a `Button` with `variant="link"`. The tree is the `accounts` prop; the app loads it when `v-model:open` turns true and sets `loading`, which shows the `Table` loading rows, or `error`. The table pages ten rows at a time (`paginated`). Choosing an account closes the dialog and emits `choose` `(event, account)`; the app switches, then sets `v-model:activeKey` and toasts `Switched to <name>.` itself, so the screen never claims a switch that did not happen (choosing the current account only says so). The footer shows the current account and Account settings. A search with no match shows Clear search. The search `Input` takes its `id` from `useId()` so the dialog can focus it on open.
-- AgentHistory: the ListPage through `ConsoleLayout` on an agent page: `navigation` is `[]`, so the rail holds the `AgentHistory` part in `sidebar-header` (named `Agent chats`): chats grouped by status (running first),…
+- AccountSwitch: the ListPage through `ConsoleLayout` with the current account in the `sidebar-header` slot, full width at the top of the sidebar (square `Avatar` with its initials, the name, a sort glyph), `Switch account (Ctrl+O)` on its tooltip (to the right) and `aria-keyshortcuts`; the rail slot renders nothing while `compact` is true, and the same switcher moves to the `header-leading` slot, before the breadcrumbs, with the avatar and the chevron only (the name stays in its `aria-label`). It and the shortcut open a large `Dialog`, rendered beside the layout, with a search `Input` (name, ID or client ID) over a `Table` of the account tree: organizations, groups and workspaces indented by depth, expand and collapse buttons with `aria-expanded`, each name a button that switches, `Current` on the active one, type (Organization, Group, Workspace) as a medium `Tag`, ID and client ID as `TableCellId`. Each name is a `TableCellLink` with the account's icon. The tree is the `accounts` prop; the app loads it when `v-model:open` turns true and sets `loading`, which shows the `Table` loading rows, or `error`. The table pages ten rows at a time (`paginated`). Choosing an account closes the dialog and emits `choose` `(event, account)`; the app switches, then sets `v-model:activeKey` and toasts `Switched to <name>.` itself, so the screen never claims a switch that did not happen (choosing the current account only says so). Choosing an organization in the account menu's Organization row does the same, and its Switch account opens the dialog. The footer shows the current account and Account settings. A search with no match shows Clear search. The search `Input` takes its `id` from `useId()` so the dialog can focus it on open.
+- AgentHistory: the ListPage through `ConsoleLayout` on an agent page: the AI group is open (`activity-key="ai"`) and the `activity-panel` slot holds the `AgentHistory` part (named `Agent chats`) in place of the plain c…
 - NoAgent: the ListPage of a console with no assistant and no status source.
 - AccountSwitchError: the AccountSwitch dialog when the account list fails to load.
+- PlanUsageRail: the ListPage with `v-model:navigation-open` false.
 
 ## Related
 
@@ -9998,7 +10104,7 @@ On the block page: [blocks/shell/shell-console.md](blocks/shell/shell-console.md
 
 ## Variants
 
-`ListPage` (primary) · `DetailPage` · `Notifications` · `PageHelp` · `AccountSwitch` · `AccountSwitchError` · `AgentHistory` · `NoAgent`. Code: [blocks/shell/shell-console.md](blocks/shell/shell-console.md), `get_block("shell/shell-console", { variant })`.
+`ListPage` (primary) · `DetailPage` · `Notifications` · `PageHelp` · `AccountSwitch` · `AccountSwitchError` · `AgentHistory` · `NoAgent` · `PlanUsageRail`. Code: [blocks/shell/shell-console.md](blocks/shell/shell-console.md), `get_block("shell/shell-console", { variant })`.
 
 ---
 
@@ -11254,19 +11360,19 @@ On the block page: [blocks/top-bar/top-bar-creation.md](blocks/top-bar/top-bar-c
 
 # ViewCard (`view/view-card`)
 
-> The card form of a first-level list page, for resources people recognise by a few fields rather than compare column by column: a medium page heading with the resource name and its one-line description and the outlined…
+> A first-level list page that shows its resources as a list or as cards, the person's choice: a medium page heading with the resource name and its one-line description and the outlined medium Documentation action besid…
 
 - Surface: app
 - Source: `blocks/view/view-card/view-card.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-card")`
-- Components: Alert, Button, Card, CardList, CollectionPreferences, ConfirmDialog, EmptyState, Link, PageHeader, Pagination, PropertyFilter, Tag, `use-collection`, `use-locale`
+- Components: Alert, Button, Card, CardList, ConfirmDialog, DataTable, `DataTablePagination`, DropdownMenu, EmptyState, IconButton, Link, PageHeader, Pagination, Popover, PropertyFilter, Select, StatusIndicator, Switch, `TableCellStatus`, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `use-media-query`
 - Skills: `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
 
 card view; cards view; card list; cards list; resource cards; grid of cards; card grid page; gallery of resources
 
-The first-level index of one resource type, in cards. The user lands here from the sidebar to find a resource they recognise by its name and a few fields (its status, domain, region, traffic), narrow the list by those fields, open one, or select several and act on them together. One `useCollection` call holds the filter, the sort, the page, the selection across pages and the saved preferences, so the page is one heading over one band: the controls row, the cards and the pagination.
+The first-level index of one resource type, as a list or as cards: the list by default, the cards one choice away in the preferences. The user lands here from the sidebar to find a resource they recognise by its name and a few fields (its status, domain, region, traffic), narrow the list by those fields, open one, or select several and act on them together. One `useCollection` call holds the filter, the sort, the page, the selection across pages and the saved preferences, so the page is one heading over one band: the controls row, the list or the cards, and the pagination.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
@@ -11292,11 +11398,12 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - B. Property filter — `PropertyFilter` (required)
 - C. Bulk action — `Button` (required)
 - D. Delete confirmation — `ConfirmDialog`, `Alert` (required)
-- E. Card preferences — `CollectionPreferences` (required)
-- F. CardList — `CardList`, `Link`, `Tag` (required)
-- G. Pagination — `Pagination` (required)
-- H. No matching applications — `EmptyState`, `Button` (required)
-- I. Empty listing and load failure — `Card`, `EmptyState`, `Alert`, `Button` (required)
+- E. Columns and View settings — `DropdownMenu`, `Popover`, `ToggleGroup`, `Select`, `Switch` (required)
+- F. List — `DataTable`, `TableCellStatus` (default view)
+- G. Cards — `CardList`, `StatusIndicator` (the Cards view)
+- H. Pagination — `Pagination` (the Cards view)
+- I. No matching applications — `EmptyState`, `Button` (required)
+- J. Empty listing and load failure — `Card`, `EmptyState`, `Alert`, `Button` (required)
 
 What each part takes: [blocks/view/view-card.md](blocks/view/view-card.md).
 
@@ -11304,7 +11411,9 @@ What each part takes: [blocks/view/view-card.md](blocks/view/view-card.md).
 
 The block takes its records through props and emits every action; it fetches nothing. `CardViewApplication` and `CardViewProps` are exported from `view-card.vue`, and `sample.ts` holds the sample cards the block renders when `applications` is left out (and never while `loading` or `error` is set).
 
-Prop: `applications`, `loading`, `error`, `defaultText`.
+Prop: `applications`, `loading`, `error`, `defaultText`, `applicationHref`.
+
+Each `CardViewApplication` may carry `framework`, the preset it builds with (`next`, `vue`, `astro`): the row and the card show that framework's logo, and an application without one shows the application glyph.
 
 Event: `create`, `retry`, `delete`.
 
@@ -11314,7 +11423,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-card.md](
 
 - Run the whole list on one `useCollection` call with `selection: { mode: 'multiple' }` and bind `cardListProps`, `paginationProps`, `propertyFilterProps` and `preferencesProps` with `v-bind`.
 - Keep the controls row, the cards and the pagination in one band at the group gap; the heading sits one section step above.
-- Name every card with a link to the resource in the `header` slot, and keep its fields to the few that tell one item from another.
+- Name every card with the resource's glyph and its name in the `header` slot, underlined on card hover, and pass `applicationHref` so the name opens the resource's page; keep its fields to the few that tell one item from another.
 - Render the fields from `preferences.columns`, so the order and visibility set in the dialog reach every card.
 - Count the selection in the bulk action's label and disable it at zero.
 - Put every Delete behind the confirmation dialog, with the count in its title and the names in its body.
@@ -11325,7 +11434,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-card.md](
 ## Don't
 
 - Don't add a search `Input`, a filter popover or a row of `Select`s beside the `PropertyFilter`.
-- Don't make the whole card a link or a click target when it is also selectable; the name link opens it and the checkbox selects it.
+- Don't make the whole card a link or a click target when it is also selectable; the checkbox selects it and the name is the link.
 - Don't put row-style action menus on every card for actions the bulk action already covers.
 - Don't vary a card's height or field order from one card to the next; every card shows the same fields in the same order, with a dash for a missing value.
 - Don't truncate the name in the header to fit a badge; the status lives in the fields.
@@ -11341,13 +11450,13 @@ On the block page: [blocks/view/view-card.md](blocks/view/view-card.md).
 - The layout owns the one `main` landmark; the `PageHeader` title is the page's only `h1`.
 - `CardList` is a list named by its `aria-label`; each card is labelled by its header, and its checkbox is named by the same text.
 - Select all items is a visible, labelled checkbox, not an icon; its state is mixed when part of the page is selected.
-- Field labels and values are a `dl`, so each value is read with its label; status is a `Tag` with text, never color alone.
+- Field labels and values are a `dl`, so each value is read with its label; status is a `StatusIndicator` with text, never color alone.
 - The `PropertyFilter` has an `aria-label` that matches its placeholder, and the match count is announced after each change.
-- Focus order follows reading order: heading actions, filter, Delete, Preferences, Select all items, each card's checkbox and link, pagination.
+- Focus order follows reading order: heading actions, filter, Delete, Preferences, Select all items, each card's checkbox, pagination.
 - The delete dialog traps focus, names itself by its title, labels its input by the prompt and returns focus to Delete (n) when it closes.
 - The preferences dialog traps focus, is named by its title and returns focus to its trigger when it closes.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
-- Cards are reached with Tab (each card's checkbox and link); Space toggles the focused checkbox.
+- Cards are reached with Tab (each card's checkbox); Space toggles the focused checkbox.
 
 ## States
 
@@ -11377,7 +11486,7 @@ On the block page: [blocks/view/view-card.md](blocks/view/view-card.md).
 - Source: `blocks/view/view-connectors/view-connectors.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-connectors")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, Input, Item, Kbd, NumberInput, PageHeader, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
+- Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, Input, Item, Kbd, NumberInput, PageHeader, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -11493,7 +11602,7 @@ On the block page: [blocks/view/view-connectors.md](blocks/view/view-connectors.
 - Source: `blocks/view/view-custom-pages/view-custom-pages.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-custom-pages")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, Input, Item, Kbd, NumberInput, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, Tag, `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
+- Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, Input, Item, Kbd, NumberInput, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -11601,12 +11710,12 @@ On the block page: [blocks/view/view-custom-pages.md](blocks/view/view-custom-pa
 
 # ViewEventsExplorer (`view/view-events-explorer`)
 
-> The events explorer (the app marks its Events navigation entry active): the controls row (`FilterMenu`, event search, the time zone, Refresh and Download CSV) over the applied `FilterMenu.ChipGroup`, and the explorer.
+> The events explorer (the app marks its Events navigation entry active): the controls row (a `PropertyFilter` whose tokens are the applied fields, the exclusions and the free-text search, then a bordered Period `Select…
 
 - Surface: app
 - Source: `blocks/view/view-events-explorer/view-events-explorer.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-events-explorer")`
-- Components: Accordion, Alert, Button, Chart, Checkbox, Chip, CodeBlock, CopyButton, DataTable, `DataTableLoadMore`, `DataTablePagination`, DateRangePicker, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, FilterMenu, FilterMenu, IconButton, Input, Item, `PanelHeader`, Popover, PropertyFilter, Resizable, Select, Sidebar, Skeleton, Tabs, Tag, Toast, Tooltip, Trace, `use-announcer`, `use-collection`, `use-locale`, `use-shortcuts`
+- Components: Accordion, Alert, Button, Chart, Checkbox, CodeBlock, CopyButton, DataTable, `DataTableLoadMore`, `DataTablePagination`, DateRangePicker, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Item, `PanelHeader`, Popover, PropertyFilter, Resizable, ScrollArea, Select, Skeleton, Tabs, Tag, Toast, Tooltip, Trace, `use-announcer`, `use-collection`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -11633,29 +11742,37 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-- A. Filter — `FilterMenu` (required)
-- B. Search and toolbar — `Input`, `Tooltip`, `IconButton` (required)
-- C. Applied filters — `FilterMenu.ChipGroup` (optional)
-- D. Fields panel — `Sidebar`, `Input`, `Field`, `Checkbox`, `Popover`, `Item`, `Accordion`, `Tag` (optional)
+- A. Filter — `PropertyFilter` (required)
+- B. Actions — `Select`, `Tooltip`, `IconButton` (required)
+- C. Applied filters — `PropertyFilter` tokens (required)
+- D. Fields panel — `Resizable.Pane`, `IconButton`, `Input`, `ScrollArea`, `Field`, `Checkbox`, `Popover`, `Item`, `Accordion`, `Tag` (optional)
 - E. Log — `Chart`, `Skeleton`, `DataTable`, `Tag`, `EmptyState`, `Alert` (required)
 - F. Event document — `Resizable`, `Tooltip`, `IconButton`, `Tag`, `Trace`, `CodeBlock` (required)
 - G. Narrow document — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `Tag`, `Trace`, `CodeBlock` (required)
 - H. Query bar — `Tooltip`, `IconButton` (optional)
 - I. Saved and recent queries — `Popover`, `IconButton`, `Input`, `Item`, `Tooltip` (optional)
 - J. Investigation tabs — `IconButton`, `Input`, `Tooltip` (optional)
-- K. Document tools — `Chip`, `Input`, `IconButton`, `Tooltip` (optional)
+- K. Document tools — `Input`, `IconButton`, `Tooltip` (optional)
 
 What each part takes: [blocks/view/view-events-explorer.md](blocks/view/view-events-explorer.md).
 
 ## Data
 
-The block takes its events through props and emits every action; it fetches nothing. `EventsExplorerEvent`, `EventsExplorerField`, `EventsExplorerBucket`, `EventsExplorerProps` and the other types are exported from `view-events-explorer.vue`, and `sample.ts` holds the sample events, fields and clock the block renders when `events` is left out (and never while `loading` or `error` is set). The filters (the period included), the search and the page are models the page can own, so it can run them on the server.
+The block takes its events through props and emits every action; it fetches nothing. `EventsExplorerEvent`, `EventsExplorerField`, `EventsExplorerBucket`, `EventsExplorerProps` and the other types are exported from `view-events-explorer.vue`, and `sample.ts` holds the sample events, fields and clock. The block never imports it statically: only when `events` or `fields` is left out does it load the file with `import('../sample')` (holding its loading state until the sample events arrive, and never rendering them while `loading` or `error` is set), so a page that passes both ships no sample. The variants import the sample and pass it as props. The filters (the period included), the search and the page are models the page can own, so it can run them on the server.
 
-Prop / model: `events`, `fields`, `categories`, `buckets`, `summary`, `total`, `now`, `moreRows`, `loadingMore`, `loading`, `error`, `v-model:filters`, `v-model:search`, `v-model:page`, `v-model:page-size`, `timeZone`, `match`, `v-model:exclusions`, `v-model:selected-key`.
+Prop / model: `events`, `fields`, `categories`, `buckets`, `summary`, `total`, `now`, `paging`, `moreRows`, `loadingMore`, `loading`, `error`, `v-model:filters`, `v-model:search`, `v-model:page`, `v-model:page-size`, `timeZone`, `match`, `v-model:exclusions`, `v-model:selected-key`, `labels`.
 
 Slot: `toolbar`, `document-fields`.
 
 Event: `refresh`, `retry`, `select`, `load-more`.
+
+Pass `events` and `fields` (its own list) and the sample never loads; then delete `sample.ts`. A log that streams instead of paging passes `paging="more"` with `moreRows`, and appends the next events on `load-more`; it never shows page numbers too.
+
+**The four core columns.** Every `fields` list starts with these four, marked `core: true`, so the log always says when, how bad, from where and what:
+
+Field id: `time`, `level`, `sourceLabel`, `message`.
+
+The time zones the Query variant's Time zone `Select` offers come from `lib/time-zones.ts` (`defaultTimeZones`, `zoneLabel`), not from `sample.ts`; pass the console's own list through the `timeZones` prop of `parts/query-toolbar.vue`.
 
 What each prop and event does, and the go-live code: [blocks/view/view-events-explorer.md](blocks/view/view-events-explorer.md).
 
@@ -11664,7 +11781,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-events-ex
 - Drive the summary, the chart and the table from one filtered set, so every number agrees.
 - Let a click or drag on the chart set the period, and show the period as a filter the user can clear.
 - Keep the row selected while its document is open, and switch between pane and drawer by the explorer's width, not the viewport's.
-- Let `FilterMenu` count the applied fields on its trigger and `FilterMenu.ChipGroup` show each one in field order.
+- Let the `PropertyFilter` show every applied field, exclusion and search as a token; keep the period in its own bordered `Select`.
 - Pick the empty message that matches why the log is empty.
 - In query mode, keep the applied query text as the user typed it, and save and list that text.
 - Keep each investigation tab self-contained: its own filters, search and period.
@@ -11689,11 +11806,11 @@ On the block page: [blocks/view/view-events-explorer.md](blocks/view/view-events
 
 ## Accessibility
 
-- The explorer sits in the layout's one `main` landmark; each `Sidebar` is named (Fields, Event document) with its own collapse, expand and resize labels.
+- The explorer sits in the layout's one `main` landmark; each `Resizable.Pane` is named (Fields, Events, Event document), and each handle and toggle has its own label.
 - The chart is `Chart`'s one tab stop with an `aria-label` that carries the summary (busiest bucket) and the instruction; arrow keys move between buckets, Shift extends a span, Enter commits it, and the tooltip follows…
 - The Errors value carries an `aria-label` with its share of all events.
 - Every icon-only button has an `aria-label`; decorative glyphs are `aria-hidden="true"`.
-- Value options in the fields-panel popovers are buttons with `aria-pressed`, so applied values are announced; the Filter menu's own rows come from `FilterMenu`.
+- Value options in the fields-panel popovers are buttons with `aria-pressed`, so applied values are announced; the filter's suggestions come from `PropertyFilter`.
 - The log rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, and Enter opens the focused event's document, as a click on the row does.
 - The document drawer traps focus while open and closes on Escape; motion is turned off under `prefers-reduced-motion`.
 - Query: `/` focuses the query bar from anywhere on the page, except while typing in a field; the bar is a `combobox` whose invalid state sets `aria-invalid` and points `aria-describedby` at the reason; the mixed AND /…
@@ -11704,13 +11821,13 @@ On the block page: [blocks/view/view-events-explorer.md](blocks/view/view-events
 
 - Default: live traffic with the summary, the chart and the log filled, and no filters applied; while the page refreshes (`loading` with `events`) the summary values and the chart show `Skeleton`s and the table its load…
 - Loading: the first load (`loading` with no `events`); `Skeleton`s hold the summary values and the chart band and the table shows its loading rows.
-- Filtered: errors from the Security and Access Control sources (`v-model:filters` seeded with them); the Filter button counts three fields and each shows as a `FilterMenu.ChipGroup` chip.
+- Filtered: errors from the Security and Access Control sources (`v-model:filters` seeded with them); each applied value shows as a `Field = value` token of the filter.
 - Empty: a workspace with no traffic yet (`events` is `[]`); the summary reads zero, the chart is flat and the log shows No events yet.
-- Error: the event request failed (`error` is set); the fields panel stays and the log pane shows a danger `Alert` with the message and Retry, which emits `retry`.
+- Error: the event request failed (`error` is set); the fields panel stays and the log pane shows the permission or not-found `EmptyState` for a 401/403 or 404/410, else a danger `Alert` with the message and Retry, whic…
 - Query: `level = Error AND host = api.example.com` over the last 24 hours, with two saved and two recent queries.
 - Sessions: three investigation tabs, API errors active; the tabs sit above the block, which each tab feeds through `v-model:filters` and `v-model:search`.
 - EventDocument: an error event's document open, with Host is not legacy.example.com applied.
-- NoMatch: `v-model:search` seeded with "kubernetes", a search that matches no event in the period; the table says No events match this search.
+- NoMatch: `v-model:search` seeded with "kubernetes", a free-text token that matches no event in the period; the table says No events match these filters with Clear filters.
 
 ## Related
 
@@ -11726,19 +11843,19 @@ On the block page: [blocks/view/view-events-explorer.md](blocks/view/view-events
 
 # ViewFileBrowser (`view/view-file-browser`)
 
-> The file browser a storage resource opens on: one flush `Card` holding a borderless `DataTable` whose toolbar is the whole page header.
+> The file browser a storage resource opens on.
 
 - Surface: app
 - Source: `blocks/view/view-file-browser/view-file-browser.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-file-browser")`
-- Components: Alert, Breadcrumb, Button, Card, CollectionControls, CollectionPreferences, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileSize, FileTokenGroup, IconButton, Input, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, SplitButton, `TableCellActions`, `TableCellLink`, `TableCellTime`, `TableSearch`, Toast, Tooltip, UploadProgress, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
+- Components: Alert, Breadcrumb, Button, Card, CollectionControls, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileSize, FileTokenGroup, IconButton, Input, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, Popover, PropertyFilter, Select, SelectionBar, SplitButton, Switch, `TableCellActions`, `TableCellLink`, `TableCellTime`, Toast, Tooltip, UploadProgress, `use-collection`, `use-file-picker`, `use-locale`, `use-media-query`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
 
 file browser; file manager; storage browser; bucket browser; object storage; folders and files; upload files; navegador de arquivos
 
-The contents of one storage resource. The user opens a bucket to find a file, walk into a folder and back out, upload something or add a folder, and download or delete what is there. The table's toolbar is the whole page header, so the storage name, search, the folder path and Add to files all sit on the one surface the files live on.
+The contents of one storage resource. The user opens a bucket to find a file, walk into a folder and back out, upload something or add a folder, and download or delete what is there. The page opens on the folder path with Add to files beside it, then the controls row every list uses, then the files. The bucket opens from the list of storages, a `view/view-table` page.
 
 Object Storage opens on its bucket list first, the Buckets part (`parts/bucket-list.vue`): a table of buckets with name, size, region and created date. Opening a bucket opens this file browser on it, and its storage name and breadcrumb lead back to the list.
 
@@ -11763,30 +11880,30 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## Building blocks
 
 - A. Surface — `Card`, `DataTable`, `DataTablePagination` (required)
-- B. Storage title and search — `TableSearch` (required)
+- B. Filter — `PropertyFilter` (required)
 - C. Toolbar actions — `Tooltip`, `IconButton` (optional)
-- D. Columns — `CollectionPreferences` (optional)
-- E. Path and create — `Breadcrumb`, `SplitButton` (required)
+- D. Columns and view settings — `DropdownMenu`, `Popover`, `Select`, `Switch` (optional)
+- E. Path header — `Breadcrumb`, `SplitButton` (required)
 - F. Cell recipes — `TableCellTime`, `FileSize` (optional)
 - G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 - H. Delete confirmation — `ConfirmDialog`, `Alert` (required)
 - I. Empty folder — `EmptyState`, `SplitButton` (required)
 - J. Upload — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `FileDropzone`, `FileTokenGroup` (required)
 - K. Transfer card — `UploadProgress`, `Button` (optional)
-- L. Selection and Move — `DataTable`, `DropdownMenuItem`, `Field`, `Combobox` (optional)
+- L. Selection and Move — `DataTable`, `SelectionBar`, `DropdownMenuItem`, `Field`, `Combobox` (optional)
 - M. Bucket list — `PageHeader`, `CollectionControls`, `Card`, `DataTable`, `TableCellLink`, `FileSize`, `TableCellTime`, `ConfirmDialog` (optional)
 
 What each part takes: [blocks/view/view-file-browser.md](blocks/view/view-file-browser.md).
 
 ## Data
 
-The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, `use-view-file-browser.ts` holds the listing and the dialog state, and `use-transfer-space.ts` measures the transfer card so the page keeps clear of it; the regions are private parts in `parts/`: the storage title, the toolbar, the page drop zone, the search row, the selection bar, the name cell, the row menu, the empty folder, the error card, the upload, move and delete dialogs and the transfer card.
+The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, `use-view-file-browser.ts` holds the listing and the dialog state, `composables/use-file-table-view.ts` holds the table preferences, `composables/use-file-filter.ts` the filter and `composables/use-add-to-files.ts` the Add to files dialogs, and `use-transfer-space.ts` measures the transfer card so the page keeps clear of it; the regions are private parts in `parts/`: the path header, the page drop zone, the search row with its columns menu and view settings, the selection bar, the name cell, the row menu, the empty folder, the error card, the upload, move and delete dialogs, the new folder drawer and the transfer card.
 
 The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`, `bytes`, `region`, `createdAt`), `loading`, `error`, `deleting`, `deleteError`, `bucketsHref` (default `/object-storage`) and `labels` (`lib/bucket-list-copy.ts`), and emits `create`, `refresh`, `retry`, `open (event, bucket)` and `delete (event, bucket)`. Left out, `buckets` renders `sampleBuckets` and a confirmed delete removes the row; passed, the parent removes it and closes the dialog by ending `deleting` with no `deleteError`.
 
-Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`.
+Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`, `creatingFolder`, `folderError`, `labels`.
 
-Event: `open`, `download`, `delete`, `upload`, `add-folder`, `move`, `refresh`, `retry`, `cancel-transfer`, `retry-transfer`, `close-transfer`.
+Event: `open`, `download`, `delete`, `upload`, `create-folder`, `move`, `refresh`, `retry`, `cancel-transfer`, `retry-transfer`, `close-transfer`.
 
 `api.listObjects` stands for the app's own authenticated client (it returns the response body, `AzionStorageObjectsResponse`). Then delete `sample.ts` and its import.
 
@@ -11811,9 +11928,9 @@ On the block page: [blocks/view/view-file-browser.md](blocks/view/view-file-brow
 
 ## Don't
 
-- Don't add a `PageHeader` above the file card; the toolbar is the header. Only the Buckets list page has one.
+- Don't add a `PageHeader` above the card; the toolbar is the header. Only the Buckets list page has one.
 - Don't list buckets as folders of one file browser; a bucket has a region and a size the folder row cannot show.
-- Don't split Upload file and Add folder into two primary buttons.
+- Don't split Upload file and New folder into two primary buttons.
 - Don't give the `..` row a row menu, a size or an author.
 - Don't let the table scroll the page sideways; on a phone the grid scrolls sideways inside its card, never the page.
 - Don't replace the toolbar with a full-page empty state when a folder is empty; only the table area changes.
@@ -11847,11 +11964,12 @@ On the block page: [blocks/view/view-file-browser.md](blocks/view/view-file-brow
 - InsideAFolder: `path` is a build folder; the crumb gains the folder, a `..` row leads back up and files show glyph, size, editor and age.
 - Uploading: `transfers` holds a running upload in the floating card; Add to files opens the upload dialog and the page drop overlay adds more.
 - Empty: `entries` is `[]` inside `assets/` of a build; the `..` row stays and the empty state offers Add to files.
-- Error: `error` is set; the storage name, the search row (search, Download CSV and the column settings disabled, Refresh live) and the path stay, Add to files is disabled and a danger `Alert` with the message and Retry…
+- Error: `error` is set; the path and the controls row (filter, Download CSV and the column settings disabled, Refresh live) stay, Add to files is disabled and a danger `Alert` with the message and Retry takes the table…
 - MoveObject: `movable` with two files in `selectedKeys` and `defaultMoveOpen`; the Move dialog is open and Move emits `move`.
-- Loading: `loading` with no `entries`; the storage name, the search row and the path stay, Refresh spins and the table shows its loading rows.
+- Loading: `loading` with no `entries`; the path and the controls row stay, Refresh spins and the table shows its loading rows.
+- New folder (any variant): New folder in Add to files opens the drawer; `creatingFolder` spins Create folder, `folderError` keeps it open with the reason under the name, and a clean end closes it.
 - Buckets: the bucket list part with the sample buckets; a name opens the bucket's files at `bucketsHref` plus the name.
-- NoMatch: `defaultSearch="kubernetes"`, a search that matches nothing in the folder; the table says No matching files with Clear search.
+- NoMatch: `defaultSearch="kubernetes"`, a filter that matches nothing in the folder; the table says No matching files with Clear filters.
 
 ## Related
 
@@ -11872,14 +11990,14 @@ On the block page: [blocks/view/view-file-browser.md](blocks/view/view-file-brow
 - Surface: app
 - Source: `blocks/view/view-marketplace/view-marketplace.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-marketplace")`
-- Components: Alert, Button, Card, DataTable, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, Field, Input, IntegrationCard, Kbd, KeyValueList, Link, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SaveBar, Select, SettingsGroup, Skeleton, Switch, `TableCellStatus`, Tabs, Tag, Toast, `use-collection`, `use-shortcuts`
+- Components: Alert, Button, Card, DataTable, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, Input, IntegrationCard, Item, Kbd, KeyValueList, Link, PageHeader, `PanelBody`, `PanelHeader`, PropertyFilter, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellLink`, `TableCellStatus`, Tabs, Tag, Toast, `use-collection`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-states`
 
 ## Asked as
 
 marketplace; integration catalog; integrations marketplace; install an integration; browse integrations; extensions catalog; plugin catalog; app store page
 
-The page where people find something made by Azion or a partner and add it to what they run. It lists integrations, installed into an existing application; templates, which start a new project, live in `view/view-template-browser`. People browse by need ("block bots", "split traffic"), compare by publisher and context, read what an integration does and what it may touch, then install it on one application and keep working while it installs. One `useCollection` call holds the search and the filters; one drawer holds the detail and the install; the install reports by toast wherever the person is.
+The page where people find something made by Azion or a partner and add it to what they run. It lists integrations, installed into an existing application; templates, which start a new project, live in `view/view-template-browser`. People browse by need ("block bots", "split traffic"), compare by publisher and context, read what an integration does and what it may touch, then install it on one application and keep working while it installs. One `useCollection` call holds the search and the filters; the integration opens in a drawer over the catalog, with its state and the install in the drawer's header; the install reports inline in the drawer and by toast once it closes.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
@@ -11903,10 +12021,10 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - C. Search and filter — `PropertyFilter` (required)
 - D. Integration tiles — `IntegrationCard`, `Button` (required)
 - E. No matching integrations — `EmptyState`, `Button` (required)
-- F. Integration drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter` (required)
-- G. Install outcome — `Alert` (required)
-- H. Integration facts — `KeyValueList` (required)
-- I. Install form — `Field`, `Select` (required)
+- F. Integration drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody` (required)
+- G. Drawer header — `StatusIndicator`, `Button`, `DropdownMenu` (required)
+- H. Content — `Alert` (required)
+- I. Integration facts — `KeyValueList`, `StatusIndicator`, `Link` (required)
 - J. Solution page — `Card`, `Select`, `Field`, `KeyValueList` (optional)
 - K. Configure screen — `Field`, `Select`, `Alert`, `Button` (optional)
 - L. Loading catalog — `Card`, `Skeleton` (required)
@@ -11919,9 +12037,9 @@ What each part takes: [blocks/view/view-marketplace.md](blocks/view/view-marketp
 
 The block takes its records through props and emits every action; it fetches nothing and runs no install itself. `MarketplaceIntegration`, `MarketplaceInstall` and `MarketplaceProps` are exported from `view-marketplace.vue`, and `sample.ts` holds the sample catalog and applications the block renders when `integrations` and `applications` are left out (the catalog never while `loading` is set).
 
-Prop: `integrations`, `applications`, `loading`, `loadError`, `installing`, `error`, `installedApplication`, `defaultText`, `defaultIntegration`, `defaultApplication`.
+Prop: `integrations`, `applications`, `loading`, `loadError`, `installing`, `error`, `installedApplication`, `defaultText`, `activeKey`, `defaultApplication`.
 
-Event: `select`, `install`, `open-application`, `retry`.
+Event: `select`, `update:activeKey`, `install`, `open-application`, `retry`.
 
 What each prop and event does, and the go-live code: [blocks/view/view-marketplace.md](blocks/view/view-marketplace.md).
 
@@ -11931,17 +12049,18 @@ What each prop and event does, and the go-live code: [blocks/view/view-marketpla
 - Use `IntegrationCard` for every integration tile, with the installed state as the `installed` prop and one action in the `actions` slot.
 - Hide the Featured row while any filter is set.
 - Keep templates out of this page: a template starts a project, so it lives in `view/view-template-browser`.
-- Open the detail in a drawer so the catalog, the filter and the scroll stay put.
-- Show the permissions before the install form, and the target as a required field.
+- Open the integration in a drawer so the catalog, the filter and the scroll stay put; give its header the state and the install, and its body the content beside the sticky details.
+- Show the permissions in the drawer before Install, and the target as a menu of applications with the installed ones disabled.
 - Treat install as an async run: `loading` on Install, a progress toast, then the outcome as a toast and an inline `Alert`, with actions that fit an integration (Configure, Open application; Edit, Reinstall).
 - Keep the failure toast until the person closes it.
 
 ## Don't
 
-- Don't install from the tile in one click; the person must pick the application and see the permissions.
+- Don't install from the tile in one click; the person opens the drawer, sees the permissions and picks the application.
+- Don't put the install in a form at the bottom of the drawer; it is the header's Install menu.
 - Don't point the outcome at a list of runs ("View installs", "View deployments"); the toast carries Configure or Edit and Reinstall.
 - Don't use "Retry" or "Try again" for a failed install; the action is Reinstall.
-- Don't show Install for an application that already runs the integration; filter it out of the `Select`.
+- Don't offer Install for an application that already runs the integration; it shows disabled in the menu, and Install leaves the header once every application runs it.
 - Don't badge every tile with more than one tag beside Installed; the publisher and the category are enough to compare.
 - Don't add a Templates tab or template tiles; link to `view/view-template-browser` instead.
 - Don't use `featured` for every integration tile; it marks the short Featured row only.
@@ -11953,22 +12072,22 @@ On the block page: [blocks/view/view-marketplace.md](blocks/view/view-marketplac
 ## Accessibility
 
 - The layout owns the one `main` landmark; the `PageHeader` title is the only `h1`, each section heading an `h2`, each tile name an `h3`.
+- The drawer traps focus, is named by `DrawerTitle`, closes on Escape and returns focus to what opened it.
 - Each tile's target is a real button named by the integration; the action button sits above it and is named with the integration, so "Install" is never ambiguous in a list.
 - The Installed state is text in a `Tag`, never colour alone.
 - `/` focuses the integrations search from anywhere on the page, except while typing in a field.
-- The drawer traps focus, is named by `DrawerTitle`, closes on Escape and returns focus to what opened it; its form has an accessible name. It opens with focus on its title block (the name and publisher, marked `data-autofocus` with `tabindex="-1"`), not on the Application field near the bottom, so the body stays scrolled to its top and Version and Updated stay in view; Tab reaches Application.
-- The Application field is required and labelled; its error is tied to the `Select` through the `Field`, and focus stays on Install so the person can correct and resubmit.
+- The Install menu is a `DropdownMenu`: arrows move, `Enter` installs on the application, `Esc` closes and returns focus to Install; a disabled application keeps its reason readable.
 - Toasts never take focus and are announced politely, the failure toast assertively; the failure toast stays until closed and its actions are reachable by keyboard.
 - In Configure, `⌘ S` (`Ctrl S` off Apple) saves the settings while the `SaveBar` shows unsaved changes, the same as Save; with no changes it does nothing.
-- `⌘ Enter` (`Ctrl Enter` off Apple) submits the install drawer, the same as Install (Reinstall after a failed run), and does nothing while the install runs or when no application is left; Install carries `aria-keyshort…
 
 ## States
 
-- Default: `integrations`, or the sample; Featured, More integrations, the filter and the tiles; a tile opens the drawer and Install emits `install`; `installing`, `error` and `installedApplication` show its outcome.
-- Detail: `defaultIntegration="request-signer"`; the drawer is open on Request Signer with its details, overview, permissions and the install form.
-- Installing: `installing`, with `defaultApplication="storefront"`; Install is running on storefront; the button is `loading`, the field disabled and the progress toast says it keeps running.
-- Installed: `installedApplication="storefront"`; Request Signer is installed on storefront; the success Alert, the Installed tag, Configure in the footer and the success toast with Configure and Open application.
-- InstallError: `error`, with `defaultApplication="checkout"`; the install on checkout failed; the danger Alert with the reason and Choose another application, the footer submit reading Reinstall, and the permanent toas…
+- Default: `integrations`, or the sample; Featured, More integrations, the filter and the tiles; a tile opens the drawer and an application in its Install menu emits `install`; `installing`, `error` and `installedApplic…
+- Detail: `activeKey="request-signer"`; the drawer on Request Signer, Available, with the primary Install menu, the content and the sticky details.
+- Installing: `installing`, with `defaultApplication="storefront"`; the header reads Installing on storefront, Install is `loading` and the details say Installing.
+- Installed: `installedApplication="storefront"`; Request Signer is installed on storefront; the success Alert, the Installed tag, Configure and Install on another, storefront under Installed on; once the drawer closes,…
+- AlreadyInstalled: `activeKey="waiting-room"`; Waiting Room runs on storefront: the Installed tag, Configure and Install on another with storefront disabled.
+- InstallError: `error`, with `defaultApplication="checkout"`; the install on checkout failed; the danger Alert with the reason and Reinstall; once the drawer closes, the permanent toast with Edit and Reinstall.
 - NoMatch: `defaultText="kubernetes"`; the integration search "kubernetes" matches nothing; the Featured row hides and the empty state offers Clear filters.
 - Error: `loadError`; the catalog failed to load; the danger Alert with Retry replaces the catalog.
 - Empty: `integrations` is `[]`; the EmptyState with Documentation replaces the catalog.
@@ -11982,7 +12101,7 @@ On the block page: [blocks/view/view-marketplace.md](blocks/view/view-marketplac
 
 ## Variants
 
-`Default` (primary) · `Detail` · `Installing` · `Installed` · `InstallError` · `NoMatch` · `Loading` · `Error` · `Empty` · `SolutionPage` · `Configure`. Code: [blocks/view/view-marketplace.md](blocks/view/view-marketplace.md), `get_block("view/view-marketplace", { variant })`.
+`Default` (primary) · `Detail` · `Installing` · `Installed` · `AlreadyInstalled` · `InstallError` · `NoMatch` · `Loading` · `Error` · `Empty` · `SolutionPage` · `Configure`. Code: [blocks/view/view-marketplace.md](blocks/view/view-marketplace.md), `get_block("view/view-marketplace", { variant })`.
 
 ---
 
@@ -12092,7 +12211,7 @@ On the block page: [blocks/view/view-network-lists.md](blocks/view/view-network-
 - Surface: app
 - Source: `blocks/view/view-query-editor/view-query-editor.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-query-editor")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Item, Item, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, Select, SettingsGroup, SettingsRow, Sidebar, Skeleton, Switch, `TableCellCategory`, Tabs, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-file-picker`, `use-shortcuts`, `utils/csv`
+- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Item, Item, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, Select, SelectionBar, SettingsGroup, SettingsRow, Sidebar, Skeleton, Switch, `TableCellCategory`, Tabs, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-enter-from`, `use-file-picker`, `use-leave-guard`, `use-shortcuts`, `utils/csv`
 - Skills: `azion-ui-layout`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -12128,7 +12247,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - G. Editor — `Button`, `CodeEditor` (required)
 - H. Results — `Input`, `ToggleGroup`, `Tooltip`, `IconButton`, `DataTable`, `CodeBlock`, `Skeleton`, `Alert`, `EmptyState` (required)
 - I. Templates drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `Input`, `Item` (optional)
-- J. Bulk row delete — `Button`, `ConfirmDialog` (optional)
+- J. Bulk row delete — `SelectionBar`, `Button`, `ConfirmDialog` (optional)
 - K. Create database page — `Input`, `Button` (optional)
 - L. Import data from CSV — `Drawer`, `Alert`, `DataTable`, `Button` (optional)
 - M. Shortcut keycap — `Kbd` (optional)
@@ -12223,7 +12342,7 @@ On the block page: [blocks/view/view-query-editor.md](blocks/view/view-query-edi
 - Source: `blocks/view/view-revocation-lists/view-revocation-lists.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-revocation-lists")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, ConfirmDialog, CopyText, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, IconButton, Input, Item, Kbd, KeyValueList, Link, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SettingsGroup, SettingsRow, StatusIndicator, Subheader, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Textarea, Tooltip, `use-announcer`, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/pem`
+- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, ConfirmDialog, CopyText, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, IconButton, Input, Item, Kbd, KeyValueList, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SettingsGroup, SettingsRow, StatusIndicator, Subheader, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Textarea, Tooltip, `use-announcer`, `use-collection`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`, `utils/pem`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -12258,7 +12377,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 - H. Create and Replace drawer — `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `Textarea`, `Kbd` (required)
 - I. Delete confirmation — `ConfirmDialog` (required)
-- J. Detail facts — `KeyValueList`, `StatusIndicator`, `Link` (required)
+- J. Detail facts — `KeyValueList`, `StatusIndicator`, `TableCellLink` (required)
 - K. Revoked certificates — `Subheader`, `CopyText` (required)
 - L. Danger zone — `SettingsGroup`, `SettingsRow`, `Item` (required)
 
@@ -12346,7 +12465,7 @@ On the block page: [blocks/view/view-revocation-lists.md](blocks/view/view-revoc
 - Surface: app
 - Source: `blocks/view/view-rule-list/view-rule-list.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-rule-list")`
-- Components: Accordion, Alert, AttributeEditor, Button, Card, Combobox, DataTable, `DataTableSkeleton`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-media-query`, `use-shortcuts`
+- Components: Accordion, Alert, AttributeEditor, Button, Card, Combobox, ConfirmDialog, DataTable, `DataTableSkeleton`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, RadioGroup, SaveBar, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellLink`, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-collection`, `use-leave-guard`, `use-media-query`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -12372,13 +12491,14 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## Building blocks
 
 - A. Header — `PageHeader`, `Button` (required)
-- B. Search — `Input`, `Alert` (required)
+- B. Filter — `PropertyFilter`, `Alert` (required)
 - C. Phases — `Card`, `Accordion`, `Skeleton` (required)
-- D. Rules table — `DataTable`, `Tag`, `Field`, `Switch`, `TableCellTime` (required)
+- D. Rules table — `DataTable`, `Tag`, `StatusIndicator`, `Field`, `Switch`, `TableCellTime` (required)
 - E. Order controls — `Input`, `IconButton`, `Tooltip`, `DropdownMenu` (required)
-- F. Save bar and review — `SaveBar`, `Button`, `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert` (required)
+- F. Save bar, review and leaving — `SaveBar`, `Button`, `ConfirmDialog`, `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert` (required)
 - G. States — `EmptyState`, `Alert` (required)
 - H. Shortcut keycap — `Kbd` (optional)
+- I. Scroll container — `ScrollArea` (optional)
 
 What each part takes: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md).
 
@@ -12386,9 +12506,25 @@ What each part takes: [blocks/view/view-rule-list.md](blocks/view/view-rule-list
 
 The block takes its rules through props and emits every action; it fetches nothing. `RuleListRule`, `RuleListEdit` and `RuleListProps` are exported from `view-rule-list.vue`, and `sample.ts` holds the sample application and firewall rules the block renders when `rules` is left out (and never while `loading` or `error` is set). Moves and switches stay a local draft until Save. A new `rules` list (a rule edited or added elsewhere) updates the rows and keeps the unsaved moves and switches on top of it; a rule that was not there before lands where the list puts it and opens its phase.
 
-Prop: `subject`, `rules`, `loading`, `error`, `saving`, `saveError`, `readonly`, `readonlyReason`, `showStatus`, `defaultEdits`, `defaultSearch`, `defaultReviewOpen`.
+Prop: `subject`, `rules`, `loading`, `error`, `saving`, `saveError`, `readonly`, `readonlyReason`, `showStatus`, `scrollable`, `defaultEdits`, `defaultSearch`, `defaultReviewOpen`.
 
 Event: `edit`, `create`, `retry`, `save`.
+
+### Read-only
+
+Set `readonly` when the user may see the order but not change it (no permission, or a version that is not a draft). Add rule, the Position controls, the grip, the switches and the save bar are gone; the Position column shows the number, a rule's name is plain text (no `edit`), its status is an Active or Inactive `StatusIndicator`, an empty phase has no Add rule, and the header description ends with "This list is read-only: you can see the order, not change it." Never fake read-only with `saving`: that reads "Wait for the save to finish.".
+
+### Inside a tab
+
+The block is a page body by default and scrolls with the page. In a tab or a panel of fixed height (a detail page's Rules tab), set `scrollable`: the block becomes a `ScrollArea` (named Rules, with fading edges) that fills its parent, so give the parent a height and `min-h-0`, as InTab does.
+
+### Rule builder
+
+`parts/rule-builder-drawer.vue` is the drawer EditRule opens (`v-model:open`). It never saves: Save validates, then emits `submit` with the event and a copy of the form; the app saves it, drives `saving`, sets `error` on failure (a danger `Alert` at the top of the form, the drawer stays open) and closes the drawer through `v-model:open` on success. The form registers with the app's leave guard (`useLeaveGuard`, enabled while the drawer is open and not saving, its baseline taken on every open and after a save): once edited, Cancel, Escape, the overlay or a route change asks Keep editing or Discard changes in `parts/rule-list-leave-dialog.vue`. What the builder offers comes from `sources` (`RuleBuilderSources` in `lib/rule-builder.ts`): `behaviors` (each with its phases and argument), `operators`, `variables`, `phaseVariables`, `policies`, `cacheSettings` and `services`. Each one left out falls back to `sampleRuleSources` from `sample.ts`; pass all of them from the API before going live.
+
+Drawer prop: `open`, `seed`, `newPhase`, `saving`, `error`, `sources`.
+
+Drawer event: `submit`.
 
 The rule builder drawer (`parts/rule-builder-drawer.vue`) follows the same contract. It takes `catalog` (`RuleBuilderCatalog`: the behaviors with their phases and arguments, the variables, the policies, cache settings and services the selects pick from; left out, `sampleRuleCatalog` renders), `saving` and `saveError`, and `showStatus` (default `true`; `false` drops the Status group with its switch, to pass with the list's own `show-status`), and emits `apply` with the event and the form once it is valid; it closes when `saving` ends with no `saveError`, or at once when the `apply` handler sets no `saving`. The phase names and descriptions and the operator labels come from the copy catalog. The EditRule variant plays the app: it holds the rule for a moment, then updates the row and says so in a toast. `composables/use-rule-editing.ts` keeps the rules and the rule open in the builder for a page that composes the two; it sends no request and runs no timer: the app saves, then calls `commitOrder` with the saved order and `applyRule` with the saved rule, and passes its own `saving` to the list and the drawer.
 
@@ -12412,7 +12548,7 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 ## Don't
 
 - Don't save on every drop; one wrong drag would reorder live traffic.
-- Don't allow reordering while a search hides rows; positions would be ambiguous.
+- Don't allow reordering while a filter hides rows; positions would be ambiguous.
 - Don't let anything move above a locked default rule, or turn it off.
 - Don't put the review in a toast or a popover; it is a decision with a list to read.
 - Don't offer drag as the only way to reorder.
@@ -12439,14 +12575,15 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 - Firewall: `subject="firewall"`; one Request phase, every rule movable.
 - ReviewChanges: `defaultEdits` (two moves and one status change) and `defaultReviewOpen`: the save bar and the review dialog open.
 - SaveError: the same with `saveError` set: the failure `Alert` and Save again.
-- Searching: `defaultSearch` "cache": reordering off with its `Alert`, phases reading "n of total".
+- Searching: `defaultSearch` "cache": a free-text token: reordering off with its `Alert`, phases reading "n of total".
 - Empty: `subject="firewall"` and `rules` `[]`: the Request phase shows its `EmptyState`.
-- Loading: `loading`: skeleton rows in each phase, the search and Add rule disabled.
+- Loading: `loading`: skeleton rows in each phase, the filter and Add rule disabled.
 - LoadError: `error` set: a danger `Alert` with Retry replaces the phases.
 - EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite.
 - Readonly: `readonly` and `readonlyReason`, the rules of a version that cannot change; the Read-only tag and the info notice, no order controls, names as text and statuses as status dots.
 - NoStatus: an API with no `active` field and no locked rule: `show-status` `false` and the application rules with none locked. No Status column or switch, a description without the sentence about turning a rule off, no Default tag, and every rule movable, the first one included.
-- NoMatch: `defaultSearch` "kubernetes", a search that matches no rule; each phase keeps its header and says no rule in it matches, with Clear search.
+- InTab: `scrollable` inside a fixed-height parent: the list scrolls in its own `ScrollArea`.
+- NoMatch: `defaultSearch` "kubernetes", a free-text filter that matches no rule; each phase keeps its header and says no rule in it matches these filters, with Clear filters.
 
 ## Related
 
@@ -12454,7 +12591,7 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 
 ## Variants
 
-`Application` (primary) · `Firewall` · `ReviewChanges` · `SaveError` · `Searching` · `NoMatch` · `Empty` · `Loading` · `LoadError` · `EditRule` · `Readonly` · `NoStatus`. Code: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md), `get_block("view/view-rule-list", { variant })`.
+`Application` (primary) · `Firewall` · `ReviewChanges` · `SaveError` · `Searching` · `NoMatch` · `Empty` · `Loading` · `LoadError` · `InTab` · `EditRule` · `Readonly` · `NoStatus`. Code: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md), `get_block("view/view-rule-list", { variant })`.
 
 ---
 
@@ -12462,12 +12599,12 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 
 # ViewTable (`view/view-table`)
 
-> The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action and a primary medium Create resource at the same height (on a ph…
+> The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action (when `docsHref` is set) and a primary medium Create resource at…
 
 - Surface: app
 - Source: `blocks/view/view-table/view-table.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-table")`
-- Components: Alert, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, PageHeader, StatusIndicator, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, `use-collection`
+- Components: Alert, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, PageHeader, StatusIndicator, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, `use-collection`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -12512,9 +12649,9 @@ What each part takes: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 ## Data
 
-The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`. `DeploymentsPage` takes the same contract: `deployments`, `loading`, `error` (the danger `Alert` with Retry), `promoting` and `promoteError` (the Promote dialog spins, shows the refusal, and closes when `promoting` ends with no error), and emits `refresh`, `retry`, `open`, `redeploy` and `promote` with the DOM event first and the run second; it queues, promotes and navigates nothing itself. Its status labels and the reasons Promote to production is unavailable (`disabledReason`) come from the copy catalog. The Deployments variant plays the app: it answers Refresh, Redeploy and Promote from the sample runs in memory and says so in a toast.
+The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`. `DeploymentsPage` takes the same contract: `deployments`, `loading`, `error` (the danger `Alert` with Retry), `promoting` and `promoteError` (the Promote dialog spins, shows the refusal, and closes when `promoting` ends with no error), and emits `refresh`, `retry`, `open`, `redeploy` and `promote` with the DOM event first and the run second; it queues, promotes and navigates nothing itself. Its status labels and the reasons Promote to production is unavailable (`disabledReason`) come from the copy catalog. The Deployments variant plays the app: it answers Refresh, Redeploy and Promote from the sample runs in memory and says so in a toast.
 
-Prop: `resources`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `exportAll`, `filterableKeys`.
+Prop: `resources`, `title`, `description`, `noun`, `basePath`, `hrefFor`, `firstUse`, `docsHref`, `columns`, `properties`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `exportAll`, `filterableKeys`, `labels`.
 
 Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
@@ -12706,7 +12843,7 @@ On the block page: [blocks/view/view-template-browser.md](blocks/view/view-templ
 - Source: `blocks/view/view-ticket-inbox/view-ticket-inbox.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-ticket-inbox")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, Avatar, Button, Card, CollectionControls, ConfigProvider, ConfirmDialog, Countdown, DataTable, `DataTablePagination`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, EmptyState, PageHeader, PriorityTag, RadioGroup, Select, `TableCellLink`, `TableCellStatus`, `TableCellTime`, `use-collection`
+- Components: Alert, `janeDoeAvatar`, `johnSmithAvatar`, `alexMorganAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `chrisTaylorAvatar`, Avatar, Button, Card, CollectionControls, ConfigProvider, ConfirmDialog, Countdown, DataTable, `DataTablePagination`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, EmptyState, PageHeader, PriorityTag, RadioGroup, Select, SelectionBar, `TableCellLink`, `TableCellStatus`, `TableCellTime`, `use-collection`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -12730,7 +12867,7 @@ The support agent's inbox. An agent opens a saved view (their own open tickets, 
 
 - A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 - B. Views and filter — `Select`, `CollectionControls` (required)
-- C. Bulk actions — `Button`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuItem`, `Avatar`, `ConfirmDialog`, `RadioGroup` (conditional)
+- C. Bulk actions — `SelectionBar`, `Button`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuItem`, `Avatar`, `ConfirmDialog`, `RadioGroup` (conditional)
 - D. Ticket table — `Card`, `DataTable`, `DataTablePagination`, `TableCellLink`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `useCollection` (required)
 - E. Empty view and no match — `EmptyState` (required)
 - F. Load failure — `Alert` (conditional)
@@ -12767,9 +12904,9 @@ On the block page: [blocks/view/view-ticket-inbox.md](blocks/view/view-ticket-in
 ## Accessibility
 
 - No `main` of its own and no second navigation: the `PageHeader` title is the only `h1`; the table is named after the active view.
-- Focus order: Create ticket, View, the filter, Refresh, preferences, the bulk controls while a selection exists, the table (select all, then the rows, one tab stop with the arrow keys), then pagination.
+- Focus order: Create ticket, View, the filter, Refresh, preferences, the table (select all, then the rows, one tab stop with the arrow keys), pagination, then the bulk controls of the docked selection bar while a selec…
 - Rows: Arrow Up and Down move, Enter opens the ticket, Space toggles its selection; the subject link is reachable with Tab too.
-- Announcements: the selection count is a polite status; the filter announces its match count; Refresh shows its busy state; the result of a bulk action comes from the app's toast.
+- Announcements: the selection bar speaks the count through the shared announcer; the filter announces its match count; Refresh shows its busy state; the result of a bulk action comes from the app's toast.
 - Presence is part of the assignee avatar's name (`Jane Doe, online`), so the printed name beside it is hidden from screen readers; priority and status are text, never colour alone.
 - Names and numbers keep their own direction (`dir="auto"`, `dir="ltr"`) inside a right-to-left page.
 
@@ -12801,7 +12938,7 @@ On the block page: [blocks/view/view-ticket-inbox.md](blocks/view/view-ticket-in
 - Surface: app
 - Source: `blocks/view/view-waf-tuning/view-waf-tuning.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-waf-tuning")`
-- Components: Alert, Button, Card, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, EmptyState, Field, IconButton, Input, Kbd, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, `TableCellTags`, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
+- Components: Alert, Button, Card, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, EmptyState, Field, IconButton, Kbd, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, Select, `TableCellTags`, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -12827,7 +12964,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## Building blocks
 
 - A. Header — `PageHeader`, `Button` (required)
-- B. Threshold settings — `Field`, `Select`, `NumberInput`, `Input`, `IconButton`, `Tooltip` (required)
+- B. Threshold settings and filter — `Field`, `Select`, `NumberInput`, `PropertyFilter`, `IconButton`, `Tooltip` (required)
 - C. Matches table — `Card`, `DataTable`, `TableCellTags`, `EmptyState`, `Alert` (required)
 - D. Allow dialog — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert`, `Field`, `Textarea`, `Button` (required)
 - E. Outcome — `Alert` (required)
@@ -12865,7 +13002,7 @@ On the block page: [blocks/view/view-waf-tuning.md](blocks/view/view-waf-tuning.
 
 ## Accessibility
 
-- Time range and Minimum hits have visible labels; the search and Refresh have accessible names.
+- Time range and Minimum hits have visible labels; the filter and Refresh have accessible names.
 - The selection checkboxes and sort buttons come from `DataTable` and are named per row and column.
 - The dialog is a labelled `form`: its title names it, the reason is a required `Field` whose error is tied by `aria-describedby`, and Enter in a text field does not submit by accident because the reason is a `Textarea`.
 - The failure `Alert` is read when it appears; focus stays in the dialog and returns to the allow action on close.
@@ -12879,8 +13016,8 @@ On the block page: [blocks/view/view-waf-tuning.md](blocks/view/view-waf-tuning.
 - AllowError: the same dialog with `allowError` set and the submitted reason kept (`defaultReason`): the failure `Alert` and Try again.
 - Empty: `matches` is `[]`: no match in the range; the settings row stays, the empty state names the range and offers Show the last 7 days.
 - Loading: `loading`: settings disabled, skeleton rows.
-- LoadError: `error` set: a danger `Alert` with Retry takes the table's place and Export to CSV is disabled.
-- NoMatch: `defaultSearch="kubernetes"`, a search that matches no rule, IP address, country or path; the settings row stays and the table says No matching rules with Clear search.
+- LoadError: `error` set: a danger `Alert` with Retry takes the table's place and Download CSV is disabled.
+- NoMatch: `defaultSearch="kubernetes"`, a free-text filter that matches no rule, IP address, country or path; the settings and filter rows stay and the table says No matching rules with Clear filters.
 
 ## Related
 
