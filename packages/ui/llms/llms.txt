@@ -119,6 +119,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [DetailInvocations (detail/detail-invocations)](blocks/detail/detail-invocations.md): The page a user opens to understand one run of a function: did it work, how long did it take, where did the time go, and what did the code print.
 - [DetailProductionChecklist (detail/detail-production-checklist)](blocks/detail/detail-production-checklist.md): A service that is live on its generated hostname is not yet ready for real traffic.
 - [DetailResource (detail/detail-resource)](blocks/detail/detail-resource.md): The second-level page of one resource.
+- [DetailSource (detail/detail-source)](blocks/detail/detail-source.md): Preview. The source files of a version or a deployment, laid out like a code host.
 - [DetailTicket (detail/detail-ticket)](blocks/detail/detail-ticket.md): Preview. The support agent's view of one ticket.
 - [DetailVersion (detail/detail-version)](blocks/detail/detail-version.md): One version of a resource, opened from its Versions tab.
 
@@ -154,7 +155,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 ## Blocks: State
 
 - [StateAsyncSubmit (state/state-async-submit)](blocks/state/state-async-submit.md): The async-action pattern, and the standard for every build and deploy screen.
-- [StateCreateUnavailable (state/state-create-unavailable)](blocks/state/state-create-unavailable.md): What a create route shows when the resource cannot be created there: the app has no form for the kind yet, or the API has no create endpoint.
+- [StateCreateUnavailable (state/state-create-unavailable)](blocks/state/state-create-unavailable.md): Preview. What a create route shows when the resource cannot be created there: the app has no form for the kind yet, or the API has no create endpoint.
 - [StateEdgeErrorPage (state/state-edge-error-page)](blocks/state/state-edge-error-page.md): The page Azion serves to a visitor of a customer's site when the request fails: the site's application is down or slow, it answered with an error, the site's firewall blocked the request, or the visitor sent too many…
 - [StateErrorPage (state/state-error-page)](blocks/state/state-error-page.md): The page Azion's own surfaces (Console, the site, the docs) render when they cannot show what the user asked for: the address leads nowhere (404), the session ended (401), the user's role does not include the page (40…
 - [StateFirstUse (state/state-first-use)](blocks/state/state-first-use.md): What a first-level list shows before the account owns any resource of that kind.

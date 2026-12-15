@@ -6831,7 +6831,7 @@ On the block page: [blocks/dashboard/dashboard-switcher.md](blocks/dashboard/das
 - Source: `blocks/detail/detail-customer/detail-customer.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-customer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, Avatar, Button, Card, ConfigProvider, CopyButton, Countdown, DataTable, DropdownMenu, EmptyState, Field, IconButton, Kbd, KeyValueList, Link, MessageThread, PageHeader, PriorityTag, Rating, Skeleton, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tabs, Tag, Textarea, Timeline, Tooltip, `use-locale`, `use-shortcuts`
+- Components: Alert, `janeDoeAvatar`, `alexMorganAvatar`, Avatar, Button, Card, ConfigProvider, CopyButton, Countdown, DataTable, DropdownMenu, EmptyState, Field, IconButton, Kbd, KeyValueList, MessageThread, PageHeader, PriorityTag, Rating, Skeleton, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tabs, Tag, Textarea, Timeline, Tooltip, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-lists`, `azion-ui-microcopy`
 
 ## Asked as
@@ -6858,10 +6858,10 @@ The page a support agent opens to learn who is asking: how to reach the customer
 - A. Page heading — `PageHeader`, `Avatar`, `Button`, `DropdownMenu`, `IconButton`, `Tooltip`
 - B. Sample clock — `ConfigProvider`
 - C. States — `Skeleton`, `Alert`
-- D. Details — `Card`, `KeyValueList`, `CopyButton`, `Link`, `Tag`
+- D. Details — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Tag`
 - E. Satisfaction — `Card`, `Rating`
 - F. Sections — `Tabs`
-- G. Tickets — `DataTable`, `Link`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `EmptyState`, `Button`
+- G. Tickets — `DataTable`, `TableCellLink`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `EmptyState`, `Button`
 - H. Activity — `Timeline`
 - I. Notes — `MessageThread`, `Field`, `Textarea`, `Button`
 
@@ -6934,7 +6934,7 @@ On the block page: [blocks/detail/detail-customer.md](blocks/detail/detail-custo
 - Surface: app
 - Source: `blocks/detail/detail-deployment-logs/detail-deployment-logs.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-deployment-logs")`
-- Components: Accordion, Alert, Avatar, Button, Card, CopyButton, DropdownMenu, EmptyState, IconButton, LogViewer, Skeleton, StatusIndicator, `TableCellLink`, Tag, ToggleGroup, Tooltip, `use-announcer`, `use-locale`
+- Components: Accordion, Alert, `johnSmithAvatar`, `taylorReedAvatar`, Avatar, Button, Card, DropdownMenu, IconButton, KeyValueList, LogViewer, OutcomeIcon, Skeleton, StatusIndicator, `TableCellLink`, Tag, Timestamp, ToggleGroup, Tooltip, `use-announcer`, `use-locale`
 - Skills: `azion-ui-states`, `azion-ui-errors`, `azion-ui-layout`
 
 ## Asked as
@@ -6962,7 +6962,7 @@ The user started a deployment and wants to know where it is, whether it went liv
 ## Building blocks
 
 - A. Steps — `LogViewer.Steps` (required)
-- B. Toolbar row — `LogViewer.Steps` header slot, `Tag` (required)
+- B. Toolbar row — `LogViewer.Steps` header slot, `StatusIndicator` (required)
 - C. Load states — `Skeleton`, `Alert` (required)
 
 What each part takes: [blocks/detail/detail-deployment-logs.md](blocks/detail/detail-deployment-logs.md).
@@ -6971,15 +6971,36 @@ What each part takes: [blocks/detail/detail-deployment-logs.md](blocks/detail/de
 
 `Card :padded="false"` at the full width of the flow's column, titled Deployment (Provisioning when the flow provisions rather than deploys). Its header carries the run status opposite the title: a loading `StatusIndicator` with `severity="info"`, Cloning during the splash, then Building (or Creating). The content opens on the cloning splash, which fades in: a small source tile (the Git provider glyph), a dashed connector whose dashes march toward the destination (`animate-flow-dash`, still under `motion-reduce`) and a large destination tile, with one polite live line naming the repository and the scope. Once the first step starts, the content becomes the steps with their controls moved up to the card header: after a failure the header swaps the indicator for the Phased or Complete `ToggleGroup` bound to `v-model:view` (`:view-switch="false"` on the steps) and the footer holds Edit (outlined, back to the form with the values kept) and Redeploy (secondary, never primary on a failure, with its loading state and a Redeploying indicator). Every deploy surface ends a failure with the same two actions (`create/create-deploy-drawer`, `create/create-deploy-progress-dialog`, `state/state-async-submit`, `create/create-release-impact`).
 
+Both create-flow variants compose `parts/create-flow-card.vue`, which reads the phase from the steps and makes each piece optional:
+
+| Prop / model / slot | Type | What it does |
+| --- | --- | --- |
+| `steps` | `LogViewerStep[]` | The run's steps. Until one leaves `pending`, the card shows the clone splash, or the pending steps when `cloneStep` is false. |
+| `cloneStep` | `boolean` | The flow clones a repository first. Defaults to true; false skips the splash and the Cloning status for flows with no clone. |
+| `repository` | `string` | The repository on the splash line, as owner and name. |
+| `destination` | `string` | The account the repository is cloned into. |
+| `title` | `string` | Deployment by default; Provisioning when the flow provisions. |
+| `runningLabel` | `string` | The header status while steps run. Building by default, or Creating. |
+| `footerActions` | `boolean` | A failed run ends with Edit and Redeploy. Defaults to true; false leaves the footer out when the page owns those actions. |
+| `editHref` | `string` | Where Edit goes. Empty makes Edit a button that emits `edit`. |
+| `redeploying` | `boolean` | Redeploy loads and the header reads Redeploying. |
+| `v-model:view` | `LogViewerStepsView` | Phased or Complete, switched from the header once the run settles. |
+| `v-model:open-step` | `string` | Key of the open step; unbound, the running step, else the failed one. |
+| `#footer` | `{ failed }` | Replaces the Edit and Redeploy footer. |
+| `@edit` | `(event)` | Edit was pressed with no `editHref`. |
+| `@redeploy` | `(event)` | Redeploy was pressed. |
+
 ## Deployment page (DeploymentDetail, DeploymentError, DeploymentQueued)
 
-A page body for `ConsoleLayout`, with no tabs: a status banner (success; danger with Redeploy; info while queued), the Deployment details card with every fact and its Deployment Settings band, then the Deployment logs card. The logs card header carries the duration or the status and the Phased or Complete switch; the steps drop their own toolbar row and progress. Visit stays disabled until the deployment is live. A queued run shows a not-started `EmptyState` in place of the steps, with no switch.
+A page body for `ConsoleLayout`, with no tabs: a status banner (success; danger with Redeploy; info while queued), the Deployment details card with every fact and its Deployment Settings band, then the Deployment logs card. The logs card header carries the duration or the status and the Phased or Complete switch; the steps drop their own toolbar row and keep the progress bar while a step runs. Visit stays disabled until the deployment is live. The facts of the details card are one `KeyValueList` (three columns), never a hand-made label and value grid. The Created fact is a relative `Timestamp` (`createdOn`, ISO) that opens the exact local and UTC time. Every value that opens a record is a `TableCellLink` led by its resource glyph (Service `az-server`, Resource `az-box`, Storage `az-inbox`, Domains `az-globe` with `copyable`): `--text-default` with no underline at rest, underlined on hover only, never the link colour (LNK-2). The storage version (`storageVersion`, a label and the route to the bucket at that version) follows the bucket as a neutral `Tag` with `az-tag` and `href`, so the version itself opens the bucket at that version. With no steps the card shows a borderless `LogViewer` in its own states, never a hand-made `EmptyState`: `queued` shows its loading state (Waiting for a runner…), otherwise its empty state (No log lines yet.); there is no switch.
 
-The details card links the service and the resource the deployment belongs to, and its Deployment Settings band links the build and deployment settings page: the page part takes them as `service` and `resource` (`{ label, href }`) and `settingsHref`, and left out they read `sampleDeploymentLinks` from `sample.ts`, console paths (`/workloads/storefront`, `/resources/1020655`, `/settings/build-deployment`) so a copied page never links to nothing.
+The page composes `parts/deployment-page.vue`. Its `target` prop (`DeploymentTarget`, exported from `parts/deployment-details-card.vue`) holds where the run went and what it was built from: the domain Visit opens, the service, resource and bucket links (`to`, an in-app route), the preset and the deployment settings with their fields (a value, or `enabled` for an on or off capability) and the other workloads that share them. The Deployment Settings band is `parts/deployment-settings-band.vue`: the setting name after the deploy glyph (`az az-deploy-pillar`), a Shared Tag and a warning Alert naming the other workloads when it is shared, and every field in a `KeyValueList`, a capability as a small `OutcomeIcon` (success for Enabled, neutral for Disabled) beside the word; reuse it wherever a deployment setting is summarised, so the band reads the same on every screen. It emits `redeploy` `(event)` from the banner's Redeploy and `select` `(event, value)` from the Deployment actions menu (`logs`, `requests`, `redeploy`); the app routes or toasts from there.
+
+The details card links every record it names: the page part takes them as `target` (the domain, the service, the resource, the preset, the bucket and the deployment setting with its fields, each link as `{ label, to }`) and `storageVersion`, and left out they read `sampleDeploymentTarget` and `sampleStorageVersion` from `sample.ts`, console routes (`/services/1784675753`, `/resources/1784552864`, `/object-storage/web-app-assets`, `/settings/build-deployment`) so a copied page never links to nothing. The actions menu (Logs, Requests, Redeploy) goes out as `select (event, value)`.
 
 ## Data
 
-The block takes the run through props; it fetches nothing, and its one action is `retry (event)` from the load error alert. The deployment page part emits `redeploy (event)` from the Redeploy button of its failed banner. `DeploymentLogsStep` and `DeploymentLogsProps` are exported from `detail-deployment-logs.vue`, and `sample.ts` holds the sample runs (running, succeeded, failed) the block renders when `steps` is left out (and never while `loading` or `error` is set). Running or settled, the outcome, the counts, the open step and the step tags all follow from the step statuses.
+The block takes the run through props; it fetches nothing; the deployment page reports Redeploy and its menu through events. `DeploymentLogsStep` and `DeploymentLogsProps` are exported from `detail-deployment-logs.vue`, and `sample.ts` holds the sample runs (running, succeeded, failed) the block renders when `steps` is left out. Running or settled, the outcome, the counts, the open step and each step's `StatusIndicator` all follow from the step statuses.
 
 Prop / model: `steps`, `duration`, `v-model:view`, `v-model:open-step`, `loading`, `error`.
 
@@ -7009,7 +7030,7 @@ On the block page: [blocks/detail/detail-deployment-logs.md](blocks/detail/detai
 ## Accessibility
 
 - Each step is an accordion trigger, a button that announces expanded or collapsed and is reachable by keyboard in run order; opening a step does not move focus.
-- Status glyphs are `aria-hidden`; `LogViewer.Steps` gives each step trigger its status as screen-reader text, and the outcome tag carries the run's, so it never depends on color.
+- Status glyphs are `aria-hidden`; `LogViewer.Steps` gives each step trigger its status as screen-reader text, and the run's `StatusIndicator` gives it in words, so it never depends on color.
 - While the run goes, the step count and step in flight sit in one `role="status"` region, so a screen reader hears each step as it starts; new log lines do not announce one by one.
 - When the run settles, the same region announces Completed or Failed: <step> (with the run time) as it replaces the count; the region stays in place, only its content changes.
 - The progress bar and the view switch carry the accessible names `LogViewer.Steps` gives them; copy buttons announce what they copy.
@@ -7021,15 +7042,15 @@ On the block page: [blocks/detail/detail-deployment-logs.md](blocks/detail/detai
 - Loading: `loading`; the heading over skeleton lines, no sample.
 - LoadError: `error`; the heading over a danger `Alert` with Retry, which emits `retry`.
 - Running: the run is in flight (a step is `running` or `pending`); the toolbar shows 3/8 steps and Build, Build is open with the spinner and the progress bar runs along the bottom.
-- Success: every step checked (every `steps` status is `success`, `duration` set), the last one open, a Completed tag with Deployed in 42s and the view switch, copy on every step log.
-- Error: a step has status `error`; the Routing rules step is open on its error output with a Failed tag, the steps after it read Skipped and the toolbar names the failed step.
+- Success: every step checked (every `steps` status is `success`, `duration` set), the last one open, a Completed `StatusIndicator` with Deployed in 42s and the view switch, copy on every step log.
+- Error: a step has status `error`; the Routing rules step is open on its error output with a Failed `StatusIndicator`, the steps after it read Skipped and the toolbar names the failed step.
 - ContinuousLog: a finished run in the Complete view (`view` is `complete`), every line as one `LogViewer` with its copy button.
 - ContinuousLogError: the failed run in the Complete view (`view` is `complete`), the lines up to the error and nothing from the skipped steps.
 - InCreateFlow: Deploy was just pressed in a create flow; the Deployment card with a Cloning indicator on the cloning splash.
 - InCreateFlowError: the create-flow card after a failure, the switch in the header, the failed step open and Edit and Redeploy in the footer.
 - DeploymentDetail: a deployment that went live, the success banner, the Deployment details card and the Deployment logs card.
 - DeploymentError: a deployment the rules rejected, the danger banner with Redeploy, Visit disabled and the logs open on the failed step.
-- DeploymentQueued: a deployment waiting for a runner, the info banner, Visit disabled, Queued in the details and the logs header, and a not-started `EmptyState` in the logs card.
+- DeploymentQueued: a deployment waiting for a runner, the info banner, Visit disabled, Queued in the details and the logs header, and the log's own loading state (Waiting for a runner…) in the logs card.
 
 ## Related
 
@@ -7050,7 +7071,7 @@ On the block page: [blocks/detail/detail-deployment-logs.md](blocks/detail/detai
 - Surface: app
 - Source: `blocks/detail/detail-dns-zone/detail-dns-zone.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-dns-zone")`
-- Components: Alert, Button, Card, CollectionControls, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, `FieldDescription`, `FieldError`, FileDropzone, Input, `InputGroupRoot`, `ItemList`, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, SettingsGroup, SettingsRow, Switch, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, Tabs, Tag, Textarea, Toast, `use-collection`, `use-file-picker`, `use-shortcuts`
+- Components: Alert, Button, Card, CollectionControls, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, `FieldDescription`, `FieldError`, FileDropzone, Input, `InputGroupRoot`, `ItemList`, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, SettingsGroup, SettingsRow, StatusIndicator, Switch, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, Tabs, Textarea, Toast, `use-collection`, `use-enter-from`, `use-file-picker`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-form`, `azion-ui-navigation`
 
 ## Asked as
@@ -7081,7 +7102,7 @@ The detail page of a resource that owns a long list of records, here a DNS zone.
 - E. Save bar — `SaveBar`, `Button` (required)
 - F. Records heading — `PageHeader`, `Button` (required)
 - G. Controls row — `CollectionControls` (required)
-- H. Records table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `TableCellActions`, `Tag` (required)
+- H. Records table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `TableCellActions` (required)
 - I. Empty and no-match — `EmptyState`, `Button` (required)
 - J. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 - K. Load failure — `Alert` (optional)
@@ -7168,7 +7189,7 @@ On the block page: [blocks/detail/detail-dns-zone.md](blocks/detail/detail-dns-z
 - Surface: app
 - Source: `blocks/detail/detail-domains-card/detail-domains-card.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-domains-card")`
-- Components: Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `TableCellActions`, `TableCellCategory`
+- Components: Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, OutcomeIcon, `TableCellActions`, `TableCellCategory`
 - Skills: `azion-ui-tables`
 
 ## Asked as
@@ -7196,10 +7217,11 @@ A short list of the things one resource is attached to, shown in place inside it
 - A. Container — `Card` (required)
 - B. Attached table — `DataTable` (required)
 - C. Environment chip — `TableCellCategory` (optional)
-- D. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
-- E. Footer — `Button` (required)
-- F. Load failure — `DataTable` failed state (optional)
-- G. No domains — `EmptyState` (optional)
+- D. Certificate — `OutcomeIcon` (required)
+- E. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+- F. Footer — `Button` (required)
+- G. Load failure — `DataTable` failed state (optional)
+- H. No domains — `EmptyState` (optional)
 
 What each part takes: [blocks/detail/detail-domains-card.md](blocks/detail/detail-domains-card.md).
 
@@ -7242,6 +7264,7 @@ On the block page: [blocks/detail/detail-domains-card.md](blocks/detail/detail-d
 - The menu is reachable by keyboard, opens on Enter or Space and returns focus to its trigger on close.
 - The count is plain text, read after the table, before the Add button.
 - Hostnames and certificate names render `dir="ltr"`, so `*.example.com` keeps its order in right-to-left.
+- The certificate check is named "Verified"; the dash beside "No certificate" is `aria-hidden`, since the words already say it.
 
 ## States
 
@@ -7270,7 +7293,7 @@ On the block page: [blocks/detail/detail-domains-card.md](blocks/detail/detail-d
 - Source: `blocks/detail/detail-environment/detail-environment.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-environment")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, Button, Card, ConfirmDialog, CopyText, DataTable, `DataTableSkeleton`, EmptyState, `FieldError`, Input, Item, Kbd, KeyValueList, Link, PageTabs, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Subheader, Switch, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tabs, Tag, Textarea, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
+- Components: Alert, Button, Card, ConfirmDialog, CopyText, DataTable, `DataTableSkeleton`, EmptyState, `FieldError`, Input, Item, Kbd, KeyValueList, PageTabs, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Subheader, Switch, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tabs, Tag, Textarea, Toast, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-navigation`, `azion-ui-form`, `azion-ui-states`, `azion-ui-tables`
 
 ## Asked as
@@ -7298,7 +7321,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 - A. Page heading and tabs — `PageTabs`, `Tabs` (required)
 - B. Failed load — `Alert` (required)
-- C. Summary card — `Card`, `KeyValueList`, `StatusIndicator`, `Link`, `CopyText`, `Skeleton` (required)
+- C. Summary card — `Card`, `KeyValueList`, `StatusIndicator`, `TableCellLink`, `CopyText`, `Skeleton` (required)
 - D. Deployments — `Subheader`, `DataTable`, `TableCellLink`, `Tag`, `TableCellTime`, `EmptyState`, `Button` (required)
 - E. Domains — `TableCellStatus` (required)
 - F. Settings form — `SettingsGroup`, `SettingsRow`, `Item`, `Input`, `Textarea`, `Select`, `Switch`, `FieldError` (required)
@@ -7312,13 +7335,13 @@ What each part takes: [blocks/detail/detail-environment.md](blocks/detail/detail
 
 The block takes its records through props and emits every action; it calls no API. Every type is exported from `detail-environment.vue`; `sample.ts` holds the sample environment (staging of acme-store), its runs, its domains and the service's environment names. A left-out `environment` renders the sample; a given `environment` with no `deployments` or `domains` shows their empty cards.
 
-Prop: `environment`, `deployments`, `domains`, `environmentNames`, `loading`, `error`, `notFound`, `draft`, `saving`, `saveError`, `deleteDisabledReason`, `deleting`, `deleteError`.
+Prop: `environment`, `deployments`, `domains`, `environmentNames`, `loading`, `error`, `notFound`, `draft`, `saving`, `saveError`, `deleteDisabledReason`, `deleting`, `deleteError`, `notify`.
 
 Model: `v-model:tab`, `v-model:deleteOpen`.
 
 Event: `save`, `delete`, `retry`, `deploy`, `add-domain`, `deployment-click`.
 
-The page exposes `confirmLeave()`, which asks with the unsaved-changes dialog while the settings hold edits and resolves `true` when the page may be left. Call it from the router: `onBeforeRouteLeave(() => pageEl.value?.confirmLeave())`.
+The settings draft registers with the shared leave guard: install it once with `installLeaveGuard(router)` and every route change asks while the settings hold edits. The page also exposes `confirmLeave()`, which asks with the same dialog and resolves `true` when the page may be left, for an app that runs its own guard: `onBeforeRouteLeave(() => pageEl.value?.confirmLeave())`.
 
 What each prop and event does, and the go-live code: [blocks/detail/detail-environment.md](blocks/detail/detail-environment.md).
 
@@ -7477,7 +7500,7 @@ On the block page: [blocks/detail/detail-get-started.md](blocks/detail/detail-ge
 - Surface: app
 - Source: `blocks/detail/detail-invocations/detail-invocations.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-invocations")`
-- Components: Alert, Button, Card, CopyButton, DropdownMenu, EmptyState, FlowDiagram, IconButton, Link, `LogViewerContent`, LogViewer, PageHeader, Skeleton, StatusIndicator, Subheader, Tag, Tooltip, Trace, `use-locale`
+- Components: Alert, Button, Card, CopyButton, DropdownMenu, EmptyState, FlowDiagram, IconButton, `LogViewerContent`, LogViewer, PageHeader, Skeleton, StatusIndicator, Subheader, `TableCellLink`, Tooltip, Trace, `use-locale`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-data-viz`
 
 ## Asked as
@@ -7503,8 +7526,8 @@ The page a user opens to understand one run of a function: did it work, how long
 ## Building blocks
 
 - A. Page heading — `PageHeader` (required)
-- B. Invocation summary — `Card`, `Link`, `Tooltip`, `CopyButton`, `StatusIndicator`, `Button`, `DropdownMenu`, `IconButton` (required)
-- C. Request path — `Subheader`, `FlowDiagram`, `Tag` (required)
+- B. Invocation summary — `Card`, `TableCellLink`, `Tooltip`, `CopyButton`, `StatusIndicator`, `Button`, `DropdownMenu`, `IconButton` (required)
+- C. Request path — `Subheader`, `FlowDiagram`, `StatusIndicator` (required)
 - D. Trace — `Trace` (required)
 - E. Logs — `Subheader`, `StatusIndicator`, `LogViewer`, `LogViewerContent` (required)
 - F. Load states — `Skeleton`, `Alert`, `EmptyState` (required)
@@ -7544,7 +7567,7 @@ On the block page: [blocks/detail/detail-invocations.md](blocks/detail/detail-in
 
 - The body renders no landmark of its own; the Request path, Trace and Logs are sections named by their headings.
 - The invocation ID and the request each have a `CopyButton` with an `aria-label` that names what is copied.
-- Status uses `StatusIndicator` and `Tag` with words, never color alone; decorative glyphs are `aria-hidden`.
+- Status uses `StatusIndicator` with words, never color alone; decorative glyphs are `aria-hidden`.
 - The request path node facts are a description list; each jump `IconButton` has an `aria-label` and a matching `Tooltip`.
 - The trace is the `Trace` grid, named "Trace of <id>", operable with the keyboard; selecting from the path moves its selection, and the scroll respects `prefers-reduced-motion`.
 
@@ -7673,7 +7696,7 @@ On the block page: [blocks/detail/detail-production-checklist.md](blocks/detail/
 - Surface: app
 - Source: `blocks/detail/detail-resource/detail-resource.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-resource")`
-- Components: Accordion, Alert, Avatar, Button, Card, CodeBlock, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FlowDiagramBind`, FlowDiagram, IconButton, Input, Item, Item, Kbd, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Popover, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Subheader, `TableCellLink`, `TableCellTime`, Tabs, Tag, Toast, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `use-media-query`, `use-shortcuts`, `use-unsaved-changes`
+- Components: Accordion, Alert, `janeDoeAvatar`, `johnSmithAvatar`, `ethanBrooksAvatar`, `jordanKimAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `womanAvatar`, `manAvatar`, Avatar, Button, Card, CodeBlock, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FlowDiagramBind`, FlowDiagram, IconButton, Input, InputGroup, Item, Item, Kbd, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Popover, PropertyFilter, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusCode, StatusIndicator, Subheader, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Timestamp, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-async-run`, `use-collection`, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-media-query`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -7684,10 +7707,10 @@ The second-level page of one resource. The user arrives from a list row or a dep
 
 ## When to use
 
-- Use detail-resource for the tabbed overview of one resource, service, policy or application.
-- A user opens one resource, service, policy or application from its list or from a deploy flow.
-- The resource has more than one concern (overview, versions, build, deployments, settings) that each deserve a tab.
-- The user needs the live address, the status and the latest deployment of a resource at a glance, with Visit and the resource actions one click away.
+- Use detail-resource for the detail page of every resource the console lists: an application, a function, a domain, a workload, a policy, a certificate, a bucket. The page a list row opens is this page, whatever the resource is.
+- A user opens one resource from its list or from a deploy flow.
+- The resource has concerns beyond its summary (versions, build, code, settings, deployments): each one is a tab. A resource with only its summary keeps the summary card and drops the tab bar.
+- The user needs the live address, the status and the latest change of a resource at a glance, with Visit and the resource actions one click away.
 
 ## When not to use
 
@@ -7696,17 +7719,28 @@ The second-level page of one resource. The user arrives from a list row or a dep
 - Changing a resource's settings in a form: use `edit/edit-resource` or `settings/settings-form`.
 - One deployment, as it streams in a create flow or on its own page (live, failed, queued): use `detail/detail-deployment-logs`.
 - One function run end to end (summary, trace, logs): use `detail/detail-invocations`.
-- A key and value list that belongs to the resource: use `detail/detail-dns-zone`.
+- Records the resource holds and edits as a list (the records of a DNS zone): use `detail/detail-dns-zone`.
+- A drawer, a dialog or a settings card that shows a few facts beside a form: use `KeyValueList` there. On the resource's own page the facts are the summary card's.
 
 ## Building blocks
 
 - A. Tab bar — `PageTabs`, `Tabs`, `EmptyState` (required)
 - B. Summary subject band — `Card`, `TableCellLink`, `Button`, `DropdownMenu`, `IconButton` (required)
-- C. Summary facts band — `Link`, `Tag`, `StatusIndicator`, `Avatar`, `Tooltip` (required)
+- C. Summary facts band — `TableCellLink`, `Tag`, `StatusIndicator`, `Avatar` (required)
+- Any other resource — compose the summary from the bands
 - D. Summary state band — `Button` (optional)
 - E. Get started — `Subheader`, `ToggleGroup`, `Card`, `CodeBlock` (optional)
 
 What each part takes: [blocks/detail/detail-resource.md](blocks/detail/detail-resource.md).
+
+## Build tab
+
+- **The connected repository is a provider row**, `parts/build-repository-row.vue`, the same shape as the Source control rows of `settings/settings-form`: an `Item` with the provider glyph in a bordered tile, the repository name as its plain title, `Connected with <account>` under it (the repository's owner) and an outline medium Disconnect. Disconnect is not a danger fill: the confirmation dialog it opens carries the danger.
+- **A branch is a rule, not a name.** Production branch and Preview branch are `parts/build-branch-row.vue`: one `InputGroup` holding the `az az-git-branch` glyph in an `InputGroup.Addon`, a `Select` with Branch is, Branch starts with and Branch matches (`v-model:match`, `is` by default), and the branch in a monospace `Input`. Pushes to every branch the rule matches deploy.
+- **A command keeps its default until it is overridden.** Build command and Deploy command are `parts/build-command-row.vue`: the field is disabled and empty, the default the CLI runs shows as its placeholder, and an Override `Switch` after it enables the field (`v-model:override`). An empty overridden field still runs the default. The field takes the sans face: the command is something to type, not a value to copy.
+- Both rows are `SettingsRow variant="stacked"`, with what the setting does in `hint` (the help glyph beside the title) instead of a description line, so the field takes the full measure of the card.
+- The defaults come from `buildCommandDefaults` in `sample.ts`; feed the ones the project's preset resolves to.
+- **The save bar is the settings save bar.** The Build tab saves like every resource Settings tab (`edit/edit-resource`): the floating `SaveBar` is the sibling of the `layout-column-form` column, never inside it, so it spans the scroll region; it says `You have unsaved changes.` and `Saving changes…` while the save runs; and the Build `Tabs.Trigger` carries the `dirty` mark off the same flag. `test/standards/save-bar-placement.test.mjs` fails a floating bar nested in a page column.
 
 ## Breadcrumb and environment
 
@@ -7721,16 +7755,19 @@ What each part takes: [blocks/detail/detail-resource.md](blocks/detail/detail-re
 - Count the service's hostnames from one list: the `+N` popover, its heading and the Domains node read the same `serviceDomains`. The aliases are generated hostnames, so Custom domains stays None until the user adds one.
 - Bind, create and remove act on staged state only. Nothing reaches Production until Deploy, and the deploy drawer lists every staged change before it runs.
 - Show the staged count on the tab row next to Deploy, so it stays visible from every tab.
-- Report the deploy through the state-async-submit toast (Edit and Redeploy) and clear the staged marks once it succeeds. `useTopologyStaging` takes a `request` function that sends the staged changes to the API: the bindings apply and the live toast shows only once it resolves; a rejection keeps every change staged and swaps the toast for a failed one with the error and Retry.
+- Report the deploy through the package run store (`@aziontech/ui/use-async-run`): one state-async-submit toast with Edit and Redeploy that keeps reporting after the page unmounts, and clear the staged marks once it succeeds. `useTopologyStaging` takes a `request` function that sends the staged changes to the API: the bindings apply and the live toast shows only once it resolves; a rejection keeps every change staged and swaps the toast for a failed one with the error and Redeploy.
+- The tab row's Deploy is `parts/deploy-action.vue`; its `label` prop (default `Deploy`) reads `Build and deploy` when the resource follows the `latest` version policy, so one action builds the draft and deploys it.
+- The Versions table (`parts/resource-versions-table.vue`) takes its rows through `versions` (`ResourceVersionRow[]`, newest first) and falls back to the sample only when they are left out and nothing loads. `states` maps a state key to its `StatusIndicator` (Deployed, Ready and Archived by default), `latestId` marks Latest (the first row by default), `deployableStates` decides where Deploy is enabled, `loading` shows the table's loading rows and `versionHref` builds each name's `TableCellLink`; left out, the name is a link-style button that emits `open` when `openable` is set, and plain text otherwise. A `PropertyFilter` filters by free text and by Version, Description, Status (the states) and Created, Columns is a checkbox menu that hides Description, Status or Created, and Download CSV exports the rows shown. It emits `refresh` `(event)`, `open` `(event, version)` from a name or Open configuration, and `deploy` `(event, version)`; it fetches nothing and fakes no reload.
+- `azion-ui add detail/detail-resource` brings every part of this page (the Versions table `parts/resource-versions-table.vue` included) but not the version switcher: it lives in `detail/detail-version`, so run `azion-ui add detail/detail-version` for a version's own page and its switcher.
 - A node that collects many resources adds to itself through the diagram's `actions` slot: the Domains node of ServiceOverview carries an outlined small `IconButton` (`az az-plus`) named Add domain inside a `Tooltip`, picked by `node.key === 'domains'`. Never hand-draw a node card to get the `+`.
 
 ## Data
 
 The primary (ResourceOverview) takes the resource through a prop, owns the open tab as a model and emits its actions; it fetches nothing. `ResourceDetailResource`, `ResourceDetailTab` and `ResourceDetailProps` are exported from `detail-resource.vue`, and `sample.ts` holds the sample resource the block renders when `resource` is left out. The other variants are whole screens of their own (a service, a policy, an application with working tabs); their records are in `sample.ts` too.
 
-The parts of those screens report their controls instead of acting on their own: the service summary card takes `service` (ID, domains, custom domains, environments, author, creation date) and emits `select` from its actions menu, `add-domain` and `add-environment`; the application Versions tab reads its states (`active`, `ready`, `draft`) from the catalog and emits `add-version`; the resource versions table takes `versions`, `latestId` and `loading` and emits `filter`, `refresh`, `columns` and `row-action (event, { value, version })`; the resource Build page emits `save (event, settings)`, `deploy` and `connect`, and takes `saving` from the parent, counting the settings as saved when it turns false. The state band sentence is one catalog entry (`deployHint`, `buildHint`) with `{drop}`, `{command}` and `{branch}` placeholders, so a translation can move the command anywhere in the sentence.
+The parts of those screens report their controls instead of acting on their own: the service summary card takes `service` (ID, domains, custom domains, environments, author with photo, creation date) and emits `select` from its actions menu, `add-domain` and `add-environment`; the application Versions tab reads its states (`active`, `ready`, `draft`) from the catalog and emits `add-version`; the resource versions table emits `refresh`, `open` and `deploy`; the resource Build page emits `save (event, settings)`, `deploy` and `connect`, and takes `saving` from the parent, counting the settings as saved when it turns false. The state band sentence is one catalog entry (`deployHint`, `buildHint`) with `{drop}`, `{command}` and `{branch}` placeholders, so a translation can move the command anywhere in the sentence.
 
-Prop / model: `resource`, `v-model:tab`, `loading`, `error`.
+Prop / model: `resource`, `v-model:tab`, `loading`, `error`, `resourcesHref`.
 
 Event: `resource-action`, `connect-repository`, `retry`.
 
@@ -7759,6 +7796,8 @@ On the block page: [blocks/detail/detail-resource.md](blocks/detail/detail-resou
 
 - Don't put the tab name in the breadcrumb, or repeat the resource name as a large heading.
 - Don't add a second primary button to the tab row or the summary card.
+- Don't build a resource's page as a `PageHeader` over a `Card` of `KeyValueList`. That is the shape of a settings card or a drawer; the resource page is the shell and the summary card, for every resource.
+- Don't hand-roll the facts grid or swap in a `KeyValueList` for one resource type: use `SummaryFacts` and `SummaryFact`, with Created and Last modified as relative time.
 - Don't spread the facts across several cards; one summary card holds them in bands.
 - Don't hide the live address behind the actions menu; it is the card's primary link.
 - Don't render empty facts as blank space; show the action that fills them, e.g. Connect Git repository under Source, or a muted word (None, Not deployed) when nothing can fill them yet.
@@ -7786,16 +7825,16 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 - ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its `?tab=` address.
 - Resource: the summary card alone, in its resource shape.
+- Loading: `loading` with no `resource` yet.
+- Error: `error` set.
 - NoDeployment: the same page for a resource never deployed (`deploymentId: ''`): the summary reads Not deployed yet in place of the address, with None, None and Not deployed as muted values and no Visit.
 - FirstDeploy: the summary cards before and during the first deploy.
-- ResourceVersions: the Versions tab, a small Versions heading with Add version over the controls row and the versions table.
+- ResourceVersions: the Versions tab, a small Versions heading with New version over the controls row (a `PropertyFilter`, Refresh, Download CSV, Columns) and the versions table.
 - ResourceBuild: the Build tab, the Git repository, Build configuration and Deployment bands, with a save bar once a command changes.
-- ResourceBuildConnected: the Build tab of a resource with a connected repository, its link and a danger Disconnect, the Production branch and Preview branch rows, the Build configuration and Deployment bands, and the s…
-- Loading: `loading` with no `resource` yet.
-- Error: `error` set to the message.
+- ResourceBuildConnected: the Build tab of a resource with a connected repository, its provider row with Disconnect, the Production branch and Preview branch rows, the Build configuration and Deployment bands, and the s…
 - NotFound: a resource link that points nowhere.
 
-  The NotFound screen is the part `ResourceNotFound`, which `azion-ui add` copies with the block, so any page whose route names a record that does not exist (a detail, an edit form, a deploy run) can draw it in place of its body. Pass `name` (the id or name from the link), `resources-href` with the address of your list (default `/resources`, used by the trail and by View resources), and `:show-breadcrumb="false"` when the page already sets its own trail through `ConsoleLayout.Breadcrumb`, so the header does not get two.
+  The NotFound screen is the part `ResourceNotFound`, built on the error state `ResourceErrorState`, which `azion-ui add` copies with the block, so any page whose route names a record that does not exist (a detail, an edit form, a deploy run) can draw it in place of its body. Pass `name` (the id or name from the link), `resources-href` with the address of your list (default `/resources`, used by the trail and by View resources), and `:show-breadcrumb="false"` when the page already sets its own trail through `ConsoleLayout.Breadcrumb`, so the header does not get two.
 
 ### Service
 
@@ -7822,6 +7861,103 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 ---
 
+<!-- blocks/detail/detail-source.md -->
+
+# DetailSource (`detail/detail-source`)
+
+> The source files of a version or deployment, laid out like a code host: full width, a collapsible `ResizablePane` on the left holds the file `Tree` (medium rows, scrolling with faded edges) with a Go to file search, a…
+
+- Surface: app
+- Source: `blocks/detail/detail-source/detail-source.vue` in `@aziontech/ui`
+- MCP: `get_block("detail/detail-source")`
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Components: Breadcrumb, Button, CodeBlock, CodeEditor, CopyButton, EmptyState, IconButton, Input, `ResizableHandle`, `ResizablePane`, `ResizableRoot`, ScrollArea, Skeleton, Table, `TableCellLink`, ToggleGroup, Tree
+- Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
+
+## Asked as
+
+source files; source code viewer; file browser; file tree with code; code explorer; repository files; version source; deployment source
+
+The source files of a version or a deployment, laid out like a code host. The user is here to read a file, change one and save it, or see what this version changes against the one before it. The page is full width: the file tree on the left, in a pane they can resize or close, and the open file on the right, under a bar that names its path and holds its actions. It is a page body for `ConsoleLayout`: the root carries `data-layout-fill`, so the layout's `main` stops scrolling, the root fills it (`h-dvh` only sizes a standalone preview) and the tree and the file scroll on their own.
+
+## When to use
+
+- A version, a deployment or a function whose code the console keeps and shows as files.
+- The Source tab of `detail/detail-version` grows past a list of files and needs to show their contents.
+- Reviewing what a new version changes before it is deployed.
+
+## When not to use
+
+- Files in a storage bucket, with uploads, folders and metadata: use `view/view-file-browser`.
+- One function's code with its arguments and a test run: use the function's own edit page.
+- One snippet of code on a settings page: use `CodeBlock` or `CodeEditor` on their own.
+
+## Building blocks
+
+- A. Workspace — `ResizableRoot`, `ResizablePane`, `ResizableHandle` (required)
+- B. Files pane — `Tree`, `Input`, `ScrollArea` (required)
+- C. File bar — `IconButton`, `Breadcrumb`, `CopyButton`, `Button`, `ToggleGroup` (required)
+- D. File body — `CodeBlock`, `CodeEditor`, `Table`, `TableCellLink`, `Skeleton`, `EmptyState` (required)
+
+What each part takes: [blocks/detail/detail-source.md](blocks/detail/detail-source.md).
+
+## Data
+
+The block takes its files through props and emits Save changes; it fetches nothing. `DetailSourceFile`, `DetailSourceChange`, `DetailSourceProps`, `DetailSourceLabels` and the view types are exported from `detail-source.vue`, and `sample.ts` holds the sample files and changes the block renders when `files` is left out. A file's `original` decides its place in Diff: left out (or equal to `code`) it is unchanged and hidden, empty it is added, any other text it is modified.
+
+Prop / model: `files`, `name`, `loading`, `error`, `saving`, `readonly`, `labels`, `v-model:view`, `v-model:diff-view`, `v-model:selected-key`.
+
+Event: `save`, `retry`.
+
+What each prop and event does, and the go-live code: [blocks/detail/detail-source.md](blocks/detail/detail-source.md).
+
+## Do
+
+- Keep the path in the bar: the user always sees which file is open, starting from the source name.
+- Keep every draft until Save or Cancel, so switching files never loses a change.
+- In Diff, list only the files the version changes, with their line counts.
+- Hand the app's Monaco to `CodeEditor` through `loader`, so the editor loads only when Edit opens.
+
+## Don't
+
+- Don't put the tree and the file in tabs or stack them on a wide screen; they sit side by side.
+- Don't open the editor by default on a version that is deployed; read first, Edit on purpose. Pass `readonly` for a version that cannot change at all.
+- Don't draw your own diff; `CodeBlock` takes the earlier version as `original`.
+- Don't wrap the panes in a card or a border; the page is full width and the pane edges are the frame.
+
+## Copy
+
+On the block page: [blocks/detail/detail-source.md](blocks/detail/detail-source.md).
+
+## Accessibility
+
+- The body renders no `main`; a visually hidden `h1` names the page, and the files pane heading is an `h2`.
+- The resize handle has an `aria-label` and works with arrow keys; the files toggle names what it does (Show files, Hide files) and carries `aria-pressed`.
+- The tree is named after its heading and keeps the tree keyboard model (arrows, Home, End, typeahead).
+- The Go to file field is named "Go to file"; the editor is named "Edit <path>"; the copy button "Copy file contents"; the toggle group "Diff layout".
+- The loading body is a `status` named "Loading the file".
+- The folder list is a native table named after the folder's path; its names are buttons that read as links (`TableCellLink` `clickable`), and the crumbs are links with the current one marked `aria-current`.
+
+## States
+
+- Read: the default render, the first file open in the `CodeBlock`, Copy and Edit in the bar.
+- Edit: `view="edit"`, the file in the `CodeEditor`, Cancel and Save changes; `saving` locks the editor and loads the button.
+- Diff: `view="diff"` with files that carry `original`, the changed files with their counts and the open file as a diff, Unified or Split.
+- Readonly: `readonly` with files that carry `original`, Read with Copy and View changes and no Edit.
+- Folder: a crumb or a folder clicked, the folder's entries in the list and its counts in the bar.
+- Loading: `loading`, the tree and the body draw their loading wires.
+- Error: `error` set, the tree shows the message with Retry and the body has no file.
+
+## Related
+
+`detail/detail-version`, `view/view-file-browser`, `state/state-async-submit`.
+
+## Variants
+
+`Read` (primary) · `Edit` · `Diff` · `Readonly`. Code: [blocks/detail/detail-source.md](blocks/detail/detail-source.md), `get_block("detail/detail-source", { variant })`.
+
+---
+
 <!-- blocks/detail/detail-ticket.md -->
 
 # DetailTicket (`detail/detail-ticket`)
@@ -7832,7 +7968,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 - Source: `blocks/detail/detail-ticket/detail-ticket.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-ticket")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, Avatar, Button, Card, ConfigProvider, Countdown, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, Field, FileDropzone, FileTokenGroup, IconButton, Kbd, MarkdownEditor, MessageThread, `MessageThreadItem`, MultiSelect, PageHeader, PriorityTag, Select, Skeleton, SplitButton, Subheader, Tag, Timeline, ToggleGroup, Tooltip, `use-file-picker`, `use-shortcuts`
+- Components: Alert, `janeDoeAvatar`, `johnSmithAvatar`, `alexMorganAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, Avatar, Button, Card, ConfigProvider, Countdown, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, Field, FileDropzone, FileTokenGroup, IconButton, Kbd, Link, MarkdownEditor, MessageThread, `MessageThreadItem`, MultiSelect, PageHeader, PriorityTag, Select, Skeleton, SplitButton, StatusIndicator, Subheader, Timeline, ToggleGroup, Tooltip, `use-file-picker`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`, `azion-ui-errors`
 
 ## Asked as
@@ -7855,7 +7991,7 @@ The support agent's view of one ticket. An agent reads the conversation with the
 
 ## Building blocks
 
-- A. Page heading — `ConfigProvider`, `PageHeader`, `Tag`, `PriorityTag`, `Countdown`, `Skeleton` (required)
+- A. Page heading — `ConfigProvider`, `PageHeader`, `StatusIndicator`, `PriorityTag`, `Countdown`, `Skeleton` (required)
 - B. Header actions — `Avatar`, `Button`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `IconButton` (required)
 - C. Conversation — `Subheader`, `MessageThread`, `MessageThreadItem`, `FileTokenGroup` (required)
 - D. Composer — `ToggleGroup`, `Field`, `MultiSelect`, `Alert`, `MarkdownEditor`, `FileDropzone`, `Button` (required)
@@ -7932,12 +8068,12 @@ On the block page: [blocks/detail/detail-ticket.md](blocks/detail/detail-ticket.
 
 # DetailVersion (`detail/detail-version`)
 
-> One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's last crumb is a transparent select that switches between the resource versions, each with its state Tag, or creat…
+> One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's trail is the `breadcrumbs` prop (Resources and the resource by default) ending on a transparent select that switc…
 
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: Alert, Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, FileSize, IconButton, Input, Item, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, StatusIndicator, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-media-query`, `use-reference-labels`, `use-shortcuts`
+- Components: Alert, `janeDoeAvatar`, `johnSmithAvatar`, `ethanBrooksAvatar`, `placeholderAvatar4`, `priyaPatelAvatar`, `samLeeAvatar`, `rileyCarterAvatar`, `chrisTaylorAvatar`, Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, FileSize, IconButton, Input, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, StatusCode, StatusIndicator, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Timeline, Toast, Tooltip, `use-announcer`, `use-bottom-bar-inset`, `use-collection`, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-media-query`, `use-reference-labels`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -7961,34 +8097,48 @@ One version of a resource, opened from its Versions tab. The user is here to cha
 
 ## Building blocks
 
-- A. Version switcher — `ConsoleLayout`, `Select`, `Input`, `Tag`, `IconButton`, `Tooltip` (required)
+- A. Version switcher — `ConsoleLayout`, `Select`, `Input`, `StatusIndicator`, `Tag`, `IconButton`, `Tooltip` (required)
 - B. Workspace — `Resizable` (required)
-- C. Version tab bar — `PageTabs`, `Tabs`, `Tag`, `DropdownMenu`, `IconButton`, `EmptyState` (required)
-- D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `StatusIndicator`, `Alert`, `Tooltip`, `Skeleton`, `Link` (required)
-- E. Version bar — `Tag`, `SplitButton`, `Button`, `Spinner` (required)
-- F. Version history — `IconButton`, `Tag`, `Field`, `Textarea`, `Button`, `Avatar` (optional)
-- G. Revert — `ConfirmDialog`, `Button`, `Tag` (optional, on an earlier Ready version)
+- C. Version tab bar — `PageTabs`, `Tabs`, `StatusIndicator`, `DropdownMenu`, `IconButton`, `EmptyState` (required)
+- D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `StatusIndicator`, `Alert`, `Tooltip`, `Skeleton`, `Tag` (required)
+- E. Version bar — `Tag`, `SplitButton`, `Button`, `Spinner`, `ConfirmDialog` (required)
+- F. Version history — `Timeline`, `IconButton`, `StatusIndicator`, `Tag`, `Link`, `Field`, `Textarea`, `Button`, `Avatar` (optional)
+- G. Revert — `ConfirmDialog`, `Button`, `Tag` (optional, on an earlier Ready version; `revertable`)
 - H. Clock — `ConfigProvider` (required)
 
 What each part takes: [blocks/detail/detail-version.md](blocks/detail/detail-version.md).
 
 ## List tabs
 
-Source, Device Groups, Cache Settings and Functions Instances are lists inside the version: a small `PageHeader` with an outlined add action, the controls row of `view/view-table` (search, Refresh, Download CSV, Columns) and a flush `DataTable` in a `Card`, paginated at 10. Its `#empty` slot tells a search that matches nothing (No matching, with Clear search) apart from a list with nothing yet (the add action). The name cell is a button that opens the edit `Drawer`, the same drawer the add action opens, built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings, reusing the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect`). Functions Instances renders the arguments as a `SchemaForm` when the function declares a schema and as a JSON `CodeEditor` when it does not, and its function `Select` ends on Create function. Its Function column resolves the instance's function id through `useReferenceLabels` with the loaded function options: a function that no longer exists reads `Unknown function (ID n)` as a warning `StatusIndicator`, never a link to nothing. Source embeds the file browser: Upload files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload files and Open bucket. Saving a drawer changes the draft only; the version bar still deploys it.
+Source, Device Groups, Cache Settings and Functions Instances are lists inside the version: a small `PageHeader` with an outlined add action, the controls row of `view/view-table` (a `PropertyFilter` with free text and one property per column, Refresh, Download CSV, Columns) and a flush `DataTable` in a `Card`, paginated at 10. A state column (Cache Settings' tiered cache Enabled or Disabled, a Functions Instance Active or Inactive) is a `StatusIndicator`. Its `#empty` slot tells a filter that matches nothing (No matching, with Clear filters) apart from a list with nothing yet (the add action). The name cell is a button that opens the edit `Drawer`, the same drawer the add action opens, built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings, reusing the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect`). Functions Instances renders the arguments as a `SchemaForm` when the function declares a schema and as a JSON `CodeEditor` when it does not, and its function `Select` ends on Create function. Its Function column resolves the instance's function id through `useReferenceLabels` with the loaded function options: a function that no longer exists reads `Unknown function (ID n)` as a warning `StatusIndicator`, never a link to nothing. Source embeds the file browser: Upload files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload files and Open bucket. Saving a drawer changes the draft only; the version bar still deploys it.
+
+The list tabs are controlled: each reads its records and request state from `lists` (`deviceGroups`, `cacheSettings`, `functionInstances`, each `{ records, loading, saving, error }`, plus `functions` for the instances drawer) and changes nothing itself. A valid drawer submit emits `item-submit` with `(event, { list, record })` (`id` is empty on a new record) and Remove in an edit drawer emits `item-remove`; the page saves, raises its own toast and passes the new records back. Refresh and Columns in a controls row emit `refresh` and `columns` with `(event, list)`. While `saving` is set the drawer buttons load; when it clears with no `error` the drawer closes, and while `error` is set the drawer stays open and shows it in an `Alert` above the fields. `records` left out renders the sample (never while `loading`). On a built or building version the add actions are gone and a row opens its drawer read-only.
 
 ## Creating and not found
 
-While Add version copies a built version into a new draft (`creating`), the workspace is drawn as `Skeleton` wires in a busy status region named "Creating a new version from <id>." and the version bar shows a `Spinner`, "Creating new version…", the copy line, Add version loading and Redeploy disabled. A version link that points nowhere keeps the trail and renders a bordered `EmptyState` with View versions.
+While New version copies a built version into a new draft (`creating`), the workspace is drawn as `Skeleton` wires in a busy status region named "Creating a new version from <id>." and the version bar shows a `Spinner`, "Creating new version…", the copy line and its action loading. A version link that points nowhere keeps the trail and renders a bordered `EmptyState` with View versions.
+
+While the version loads (`loading`) the resource page wire stands in for the trail and the workspace. A failed request (`error`, a `ResourceErrorInput`) renders in the state-error-page look: 401 or 403 says You don't have access to the version and shows the request ID to quote, 404 says the version can't be found, anything else names the failure with Retry, emitted as `retry`. Loading wins over the error, the error over the content.
 
 ## Data
 
-The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert (Deploy when none is known to serve), and `unknown` (a state the app's mapping does not know) is read-only with a neutral tag and no action.
+The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, the list records (`DeviceGroup`, `FunctionInstance`, `FunctionOption`) and `VersionDetailLists` from `detail-version-lists.ts`, `CacheSetting` from `detail-version-cache.ts`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` (`VersionState`: `draft`, `building`, `failed`, `ready`, `deploying`, `deployed`, `archived`, `unknown`) decides the page through the state machine in the Version bar section: `draft` and `failed` are editable, every other state is read-only, and `unknown` (a state the app's mapping does not know) reads Unknown state with no action. Leave `environments` out and the page has no environment pieces; set `revertable` to false and a ready version offers Deploy in place of Revert and its diff dialog.
 
-Prop / model: `resource`, `versions`, `settings`, `revertDiff`, `environments`, `creating`, `reverting`, `now`, `loading`, `error`, `liveUnknownReason`, `v-model:version-id`, `v-model:tab`, `v-model:history-open`, `v-model:environment`.
+Prop / model: `resource`, `versions`, `savedSettings`, `revertDiff`, `environments`, `revertable`, `creating`, `reverting`, `building`, `deploysOnBuild`, `actions`, `tabs`, `breadcrumbs`, `lists`, `now`, `loading`, `error`, `labels`, `readonlyReason`, `liveUnknownReason`, `v-model:settings`, `v-model:version-id`, `v-model:tab`, `v-model:history-open`, `v-model:environment`.
 
-Event: `save`, `save-description`, `add-version`, `add-environment`, `redeploy`, `revert`, `retry`.
+Event: `save`, `cancel-build`, `item-submit`, `item-remove`, `open-version`, `action`, `refresh`, `columns`, `version-change`, `save-description`, `retry`, `add-version`, `add-environment`, `redeploy`, `revert`.
+
+`saveVersion` passes the saved settings back through `savedSettings`, which clears the draft's dirty state; until then the leave guard still asks. `saveItem` sets `lists.<list>.saving` while it runs, then the new `records`, or `error` to keep the drawer open with the reason. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page; the page sets `building` while the build runs.
 
 What each prop and event does, and the go-live code: [blocks/detail/detail-version.md](blocks/detail/detail-version.md).
+
+## Leaving a dirty draft
+
+The draft's settings register with the app-wide leave guard, against a baseline of `savedSettings` (the last saved values; without it, the settings at load and at each save) (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`, installed once with `installLeaveGuard(router)`): leaving by any link, Back or another version asks Keep editing or Discard changes in a `ConfirmDialog`, and a reload asks the browser to confirm. A built version is read-only and never asks.
+
+The list drawers (Device Groups, Cache Settings, Functions Instances) guard their own fields the same way while they are open: `parts/record-drawer.vue` takes the edited fields as `draft`, takes the values it opened with as the baseline, and while they differ, Cancel, the close button, Escape and any route change ask Keep editing or Discard changes first. A successful submit closes it without asking; a read-only drawer never asks.
+
+Then delete `sample.ts` and its import.
 
 ## Live on API v6
 
@@ -7997,10 +8147,10 @@ On the block page: [blocks/detail/detail-version.md](blocks/detail/detail-versio
 ## Do
 
 - Keep one primary action on the page, in the version bar; the tabs share it.
-- Lock the settings fieldset, not each control one by one, when the version is built.
-- Let the user switch versions from the breadcrumb without going back to the list.
+- Show a read-only version's settings as text and `StatusIndicator`s under one notice that says why, never as disabled controls.
+- Let the user switch versions from the breadcrumb without going back to the list; route on `version-change`, so the URL always names the version.
 - Set the trail from the page with `ConsoleLayout.Breadcrumb`, and mark the root with `data-layout-fill`.
-- Show the state in three places that agree: the breadcrumb option, the tab row tag and the version bar.
+- Show the state in three places that agree: the breadcrumb option, the tab row status and the version bar.
 - Keep the history pane collapsible and resizable so the settings keep their width when it is closed.
 - Show what a revert changes before it runs: the settings with old and new values, and the rules added and removed.
 - Report a revert like any deploy: on `revert`, one toast that turns into the outcome, with Edit and Redeploy.
@@ -8037,21 +8187,24 @@ On the block page: [blocks/detail/detail-version.md](blocks/detail/detail-versio
 
 ## States
 
-- Draft: the default render, a version with `state: 'draft'` on its Settings tab, with the Editable tag and the Save and deploy split button in the version bar.
-- Deployed: `version-id` on the version with `state: 'deployed'`, the read-only Settings tab and the version bar offering Add version and Redeploy.
-- UnknownState: a version whose state the app could not map (`state: 'unknown'`) with a `readonly-reason`: the read-only Settings tab with that reason, a neutral Unknown state tag and no deploy action.
+- Draft: the default render, a version with `state: 'draft'` on its Settings tab, with the Editable tag and the Save and build split button in the version bar.
+- Deployed: `version-id` on the version with `state: 'deployed'`, the read-only Settings tab and the version bar offering Redeploy with New version in its menu.
+- UnknownState: a version whose state the app could not map (`state: 'unknown'`) with a `readonly-reason`: the read-only Settings tab with that reason, a neutral Unknown state StatusIndicator and no action.
 - Revert: `version-id` on an earlier version with `state: 'ready'` and `history-open`, read-only, Revert to <id> in the bar and a confirmation with the `revertDiff`; `reverting` shows the run.
 - VersionHistory: `history-open` on the draft, the current version, the empty changes entry and the five newest earlier versions.
 - EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments.
+- Building: `building` on the draft: the settings read-only, a `Spinner`, Building ADA8FMMR… and Cancel build in the version bar.
+- Loading: `loading`, the resource page wire in one busy status region.
+- Error: `error`; 401 or 403 the permission state with the request ID, 404 not found, anything else the error with Retry.
 - Creating: `creating` on the deployed AEO25I38, the workspace as `Skeleton` wires and the version bar busy.
 - LiveUnknown: `live-unknown-reason` set and no deployed version; Deploy <id> behind a confirmation in place of Revert.
 - NotFound: a version that does not exist, a bordered `EmptyState` with View versions.
 - Loading: `loading` with no `versions` yet.
-- Error: `error` set to the message.
-- Source: `tab="source"` with its panel in the `#source` slot, the file list of the version bucket with its folder path and Open in Object Storage.
-- DeviceGroups: `tab="device-groups"` with its panel in the `#device-groups` slot, the groups table and the add or edit drawer with the User-Agent expression.
-- CacheSettings: `tab="cache-settings"` with its panel in the `#cache-settings` slot, the cache settings table and the add or edit drawer with Adaptive delivery and Device groups.
-- FunctionsInstances: `tab="functions-instances"` with its panel in the `#functions-instances` slot, the instances table and the add or edit drawer with the function `Select` and its arguments.
+- Error: `error` set to the failed request.
+- Source: `tab="source"` with the built-in panel (or yours in the `#source` slot), the file list of the version bucket with its folder path and Open in Object Storage.
+- DeviceGroups: `tab="device-groups"` with the built-in panel (or yours in the `#device-groups` slot), the groups table and the add or edit drawer with the User-Agent expression.
+- CacheSettings: `tab="cache-settings"` with the built-in panel (or yours in the `#cache-settings` slot), the cache settings table and the add or edit drawer with Adaptive delivery and Device groups.
+- FunctionsInstances: `tab="functions-instances"` with the built-in panel (or yours in the `#functions-instances` slot), the instances table and the add or edit drawer with the function `Select` and its arguments.
 
 ## Related
 
@@ -8059,7 +8212,7 @@ On the block page: [blocks/detail/detail-version.md](blocks/detail/detail-versio
 
 ## Variants
 
-`Draft` (primary) · `Deployed` · `UnknownState` · `VersionHistory` · `Revert` · `EnvironmentCrumb` · `Creating` · `NotFound` · `Loading` · `Error` · `Source` · `DeviceGroups` · `CacheSettings` · `FunctionsInstances` · `LiveUnknown`. Code: [blocks/detail/detail-version.md](blocks/detail/detail-version.md), `get_block("detail/detail-version", { variant })`.
+`Draft` (primary) · `Deployed` · `UnknownState` · `VersionHistory` · `Revert` · `EnvironmentCrumb` · `Creating` · `Building` · `NotFound` · `Loading` · `Error` · `Source` · `DeviceGroups` · `CacheSettings` · `FunctionsInstances` · `LiveUnknown`. Code: [blocks/detail/detail-version.md](blocks/detail/detail-version.md), `get_block("detail/detail-version", { variant })`.
 
 ---
 
@@ -9785,7 +9938,7 @@ On the block page: [blocks/shell/shell-site.md](blocks/shell/shell-site.md).
 - Surface: app
 - Source: `blocks/state/state-async-submit/state-async-submit.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-async-submit")`
-- Components: Alert, Button, Card, EmptyState, LogViewer, PageHeader, StatusIndicator, Tag, Toast, ToggleGroup
+- Components: Alert, Button, Card, EmptyState, LogViewer, PageHeader, StatusIndicator, Toast, ToggleGroup, `use-async-run`
 - Skills: `azion-ui-errors`, `azion-ui-states`, `azion-ui-form`
 
 ## Asked as
@@ -9796,9 +9949,9 @@ The async-action pattern, and the standard for every build and deploy screen. A 
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
-The run toast rides the app's one toast region, never the page's: the app installs `ToastPlugin` (`app.use(ToastPlugin, { position: 'bottom-end' })`) or mounts one `Toaster` near its root, beside `ConsoleLayout`, and this page body only imports `toast` from `@aziontech/ui/toast`. A `Toaster` inside a page body is a second region for the whole app: only the first `Toaster` to mount is active, and it gives that up when it unmounts, so a page's copy is either inert or, when it mounted first, stops every toast once the user leaves the page, the opposite of a run toast that follows the user. The docs preview mounts one region around the block the way an app root does, so its frames show the toasts; a copy of the page shows them wherever the app has mounted the region.
+The run toast rides the app's one toast region, never the page's: the app installs `ToastPlugin` (`app.use(ToastPlugin, { position: 'bottom-end' })`) or mounts one `Toaster` near its root, beside `ConsoleLayout`, and this page body only reports through the run store. A `Toaster` inside a page body is a second region for the whole app: only the first `Toaster` to mount is active, and it gives that up when it unmounts, so a page's copy is either inert or, when it mounted first, stops every toast once the user leaves the page, the opposite of a run toast that follows the user. The docs preview mounts one region around the block the way an app root does, so its frames show the toasts; a copy of the page shows them wherever the app has mounted the region.
 
-The toasts are raised through `toast` with one id per run so each state replaces the last. Every outcome toast passes `actions: [{ label: 'Edit', onClick }, { label: 'Redeploy', onClick }]` and `closable: true`, so the app's `Toaster` renders both as `Toast.Action`s beside `Toast.Close`; the progress toast carries no action. The Running frame raises the progress toast. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the progress toast is dismissed: a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`), Error raises the permanent failure toast and Success the success toast; in an app, the run store raises them the same way when the user has moved to another page. Leaving the page dismisses the toast so the next story starts clean; a page bound to `createAsyncSubmitRun` passes `:show-toasts="false"` and leaves the toast to the run, which outlives the page.
+The run and its toasts live in the package run store, `@aziontech/ui/use-async-run`: module-scope runs, one toast per run id, so each state replaces the last and a Redeploy turns the outcome back into progress. `startRun` raises the progress toast (no action); the outcome is the success toast (`closable`, the default duration) or the failure toast (permanent, `closable`), each with exactly **Edit** and **Redeploy** (Retry for a run that is not a deploy). The block reports the state it is given under its run id: the Running frame starts the run, Error and Success settle it. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the store dismisses the progress toast (`reportsInline`): a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`) or the user has left it, the store raises the outcome toast. Leaving the page never dismisses the run's toast: the run keeps reporting after the page unmounts. A page bound to `createAsyncSubmitRun` passes `:show-toasts="false"` and leaves the toasts to that run.
 
 ## When to use
 
@@ -9818,7 +9971,7 @@ The toasts are raised through `toast` with one id per run so each state replaces
 
 - A. Actions — `Button` (required)
 - B. Page heading — `PageHeader` (required)
-- C. Run status — `Tag` (required)
+- C. Run status — `StatusIndicator` (required)
 - D. Nothing running — `EmptyState` (idle only)
 - E. Outcome — `Alert` (error and success only)
 - F. Deployment logs — `Card`, `StatusIndicator`, `LogViewer`, `ToggleGroup` (running and error only)
@@ -9835,6 +9988,10 @@ With none of them set the block is Idle. `loading` wins over `error`, and `error
 
 Event: `deploy`, `redeploy`, `edit`, `open-service`.
 
+The app installs `installAsyncRuns(router)` once at its root, so the toast's Edit opens the run's `href` even after this page is gone.
+
+Then delete `sample.ts`; the variants are the only files that import it.
+
 ### The run outside the page — `createAsyncSubmitRun`
 
 Option: `outcome`, `onEdit`, `onLive`, `errorSummary`, `labels`, `toastId`.
@@ -9848,7 +10005,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-async-s
 
 ## Do
 
-- Keep the run and its outcome outside the page component (a small module-scope store) and pass its state in, so leaving the page never cancels it or loses the result.
+- Keep the run and its outcome outside the page component, in the package run store (`@aziontech/ui/use-async-run`), and pass its state in, so leaving the page never cancels it or loses the result.
 - Show progress as a `loading` toast (no duration, not closable) that follows the user through the app while the run lasts.
 - Report the end wherever the user is, on success and on failure: inline when they are on the page that started the run, as a toast when they are not. A failure toast is permanent (`duration: 0`) and `closable`; a success toast is `closable` with the default 6 second duration.
 - Raise the toasts through `toast` only; the app mounts the region once (`ToastPlugin` or one `Toaster` at its root), so the page body never renders a `Toaster`.
@@ -9856,7 +10013,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-async-s
 - On the page that started the run, show the outcome inline instead of a toast, with the same two actions the toast would carry: a danger `Alert` with the reason, **Edit** and **Redeploy** over the stopped logs, or a success `Alert` naming the new address with **Edit**, **Redeploy** and **Open service**.
 - Disable Deploy and the controls that would change the run while it is in progress, with Deploy in `loading`.
 - Use one toast id per run, so the progress toast turns into the outcome toast in place, and a Redeploy turns it back into progress.
-- Apply this to every build and deploy screen (deploy drawers, deployment flows, redeploys from a list, imports): the run lives outside the page, the page shows the status `Tag` and the outcome `Alert`, and the toast reports wherever the user is.
+- Apply this to every build and deploy screen (deploy drawers, deployment flows, redeploys from a list, imports): the run lives outside the page, the page shows the status `StatusIndicator` and the outcome `Alert`, and the toast reports wherever the user is.
 
 ## Don't
 
@@ -9872,7 +10029,7 @@ On the block page: [blocks/state/state-async-submit.md](blocks/state/state-async
 
 ## Accessibility
 
-- The run status is text in the heading's `Tag`, not color alone.
+- The run status is text in the heading's `StatusIndicator`, not color alone.
 - Toasts are announced by the app's `Toaster`, politely except the failure toast (`danger`), which interrupts; the progress toast must not steal focus.
 - The failure toast's actions and close button are reachable by keyboard, and it stays until closed.
 - The logs card (Running and Error) streams into a `LogViewer`; do not announce every log line.
@@ -9904,6 +10061,7 @@ On the block page: [blocks/state/state-async-submit.md](blocks/state/state-async
 - Surface: app
 - Source: `blocks/state/state-create-unavailable/state-create-unavailable.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-create-unavailable")`
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - Components: Button, Card, CopyButton, EmptyState, Input, `InputGroupRoot`, Item, PageHeader
 - Skills: `azion-ui-states`, `azion-ui-create-surface`, `azion-ui-microcopy`
 
@@ -10242,7 +10400,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - B. Agent marks — `ThirdPartyLogo` (optional)
 - C. Explanation — `EmptyState` (required)
 - D. Documentation — `Link` (required)
-- E. Methods — `Item` (required)
+- E. Methods — `Item` (optional)
 - F. Method action — `Button` (required)
 - G. Command row — `InputGroupRoot` (CLI method)
 - H. Command — `Input` (CLI method)
@@ -10251,13 +10409,32 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 What each part takes: [blocks/state/state-first-use.md](blocks/state/state-first-use.md).
 
+## First use or no match: one rule
+
+The list page decides which empty moment it is in from what the API says, never from the rows on screen:
+
+| The collection | Renders |
+| --- | --- |
+| has never had an item (the unfiltered total is 0) | this block, in place of the whole table and its bar |
+| has items, but the filter or search matches none | the table's own empty state, with Clear filters |
+| is still loading, or failed to load | the table's skeleton, or its error state with Retry |
+
+So the page renders this block only when the unfiltered request returns 0 and nothing is filtered; `view/view-table` keeps its filter bar and draws its no-match row in every other empty case. The two never show together.
+
+```vue
+<StateFirstUse v-if="!loading && !error && total === 0 && !filtered" />
+<TableView v-else :resources="rows" :loading="loading" :error="error" />
+```
+
 ## Data
 
-The block shows no records and fetches nothing: a real app sets the copy and the links for its resource and listens for the two create methods. `FirstUseProps` is exported from `state-first-use.vue`; every prop defaults to the copy above.
+The block shows no records and fetches nothing: a real app sets the copy, the methods and the promos for its resource and listens for `select`. `FirstUseProps`, `FirstUseMethod` and `FirstUsePromo` are exported from `state-first-use.vue`; `sample.ts` holds the sample methods and promos the variants pass.
 
-Prop: `loading`, `title`, `description`, `docsHref`, `command`, `agentSetupHref`, `methods`, `promos`.
+Prop: `loading`, `title`, `description`, `docsHref`, `methods`, `promos`, `labels`.
 
-Event: `import`, `create`.
+A `FirstUseMethod` is `{ id, icon, title, description, action?, primary?, command? }`: with `action` the row shows a button (`primary` marks the one recommended method), with only `command` it shows the read-only command and its copy button. A `FirstUsePromo` is `{ id, title, description, href, external?, marks? }`: `external` opens a new tab with the external-link glyph, `marks` stacks the `frameworks` or `agents` marks.
+
+Event: `select`.
 
 What each prop and event does, and the go-live code: [blocks/state/state-first-use.md](blocks/state/state-first-use.md).
 
@@ -10292,9 +10469,10 @@ On the block page: [blocks/state/state-first-use.md](blocks/state/state-first-us
 
 ## States
 
-- Default: `title` and `description`, three create methods and the two promos.
+- Default: `title`, `description` and the Documentation link; with no `methods` or `promos`, neither section renders.
+- WithMethods: the sample's three create methods and two promos.
 - Loading: `loading`; while the account reloads, `Skeleton`s draw the block's footprint (empty-state band, one row per method, one card per promo) in a busy status region.
-- SingleMethod: `methods` `['scratch']` and `promos` `[]`; one method row, Create as the primary, no promo row.
+- SingleMethod: `methods` holds only From scratch (`primary`) and no `promos`; one method row, Create as the primary, no promo row.
 
 ## Related
 
@@ -10302,7 +10480,7 @@ On the block page: [blocks/state/state-first-use.md](blocks/state/state-first-us
 
 ## Variants
 
-`Default` (primary) · `Loading` · `SingleMethod`. Code: [blocks/state/state-first-use.md](blocks/state/state-first-use.md), `get_block("state/state-first-use", { variant })`.
+`Default` (primary) · `WithMethods` · `Loading` · `SingleMethod`. Code: [blocks/state/state-first-use.md](blocks/state/state-first-use.md), `get_block("state/state-first-use", { variant })`.
 
 ---
 
@@ -10465,6 +10643,7 @@ Overview and Onboarding are page bodies for the default slot of `ConsoleLayout` 
 - The first paint of a page whose data is still loading, when the layout is known.
 - Home, before its metrics and recent activity arrive (Overview), or before the first project (Onboarding).
 - Over the whole app while an expired session signs out (the Session wires), so the user sees the page dissolve into its frame instead of a blank screen.
+- A resource or version page whose record is still loading (ResourcePage): tab bands, a heading and a card of rows. `detail/detail-resource` and `detail/detail-version` draw the same wire (`parts/resource-page-skeleton.vue`) for their `loading` prop.
 
 ## When not to use
 
@@ -10526,6 +10705,7 @@ On the block page: [blocks/state/state-page-skeleton.md](blocks/state/state-page
 - SessionForm: the same over a create page: a heading and two cards of field rows in the create column, with the save bar held at the foot.
 - SessionHome: the same over Home: the Overview wire centred in the data column when it fits, and starting right under the header when it is taller (a phone or a tablet), so its title band is never cut off.
 - VersionDetail: the version page loading; form-column heading bands and two sectioned flush cards whose rows end in a switch band, one `aria-busy` region whose wait is announced through the page announcer, no tabs.
+- ResourcePage: any resource or version page loading; a strip of tab bands, then a heading, a description band and a flush card of five label and value rows in the data column, one `aria-busy` region whose wait is annou…
 
 ## Related
 
@@ -10533,7 +10713,7 @@ On the block page: [blocks/state/state-page-skeleton.md](blocks/state/state-page
 
 ## Variants
 
-`Overview` (primary) · `Onboarding` · `Session` · `SessionDetail` · `SessionForm` · `SessionHome` · `VersionDetail`. Code: [blocks/state/state-page-skeleton.md](blocks/state/state-page-skeleton.md), `get_block("state/state-page-skeleton", { variant })`.
+`Overview` (primary) · `Onboarding` · `Session` · `SessionDetail` · `SessionForm` · `SessionHome` · `VersionDetail` · `ResourcePage`. Code: [blocks/state/state-page-skeleton.md](blocks/state/state-page-skeleton.md), `get_block("state/state-page-skeleton", { variant })`.
 
 ---
 
