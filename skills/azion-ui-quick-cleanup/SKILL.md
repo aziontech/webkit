@@ -12,7 +12,7 @@ enforced_by: [azion-ui-tokens, azion-ui-prefer-over-custom, azion-ui-styling]
 ## Purpose
 
 Remove AI-generated UI slop from product code built on `@aziontech/ui`. This is the opinionated
-baseline: real components, real tokens, real typography hierarchy, real spacing rhythm — nothing
+baseline: real components, real tokens, real typography hierarchy, real spacing rhythm, nothing
 hand-rolled, nothing hardcoded.
 
 ## How to use
@@ -183,18 +183,18 @@ End with a one-line verdict: `clean` or `N violations across <sections>`.
 - Token catalog: the `@aziontech/theme` tokens (typography, spacing, color, shape, shadow); the Azion UI
   MCP lists the `text-*` typography tokens.
 - Component discovery: ask the Azion UI MCP `suggest_component`, or read
-  `node_modules/@aziontech/ui/catalog.json` (`imports`) — every key is a real subpath.
+  `node_modules/@aziontech/ui/catalog.json` (`imports`): every key is a real subpath.
 - Variant / styling discipline: drive variants from `data-*` attributes, and compose classes with
-  `@aziontech/ui/utils/cn` — never a JS class-preset object.
-- For deeper UX (states, heuristics) → `/azion-ui-ux-heuristics`; for motion → `/azion-ui-motion-polish`;
-  for final sign-off → `/azion-ui-final-polish`.
+  `@aziontech/ui/utils/cn`: never a JS class-preset object.
+- For deeper UX (states, heuristics): `/azion-ui-ux-heuristics`; for motion: `/azion-ui-motion-polish`;
+  for final sign-off: `/azion-ui-final-polish`.
 
 ## Definition of Done
 
 - [ ] Every interactive primitive is a `@aziontech/ui` component.
 - [ ] No HEX / rgb / Tailwind palette / arbitrary spacing / `rounded-md|lg` / raw `text-*` size remains.
 - [ ] Typography uses `text-*` tokens with correct hierarchy; spacing uses only `--spacing-*`.
-- [ ] Section titles use `text-heading-2xs text-(--text-default)` with a `px-(--spacing-xs)` optical inset (and `--spacing-sm` above the card) — not `text-overline-*`, which is reserved for menu/popover group labels.
+- [ ] Section titles use `text-heading-2xs text-(--text-default)` with a `px-(--spacing-xs)` optical inset (and `--spacing-sm` above the card), not `text-overline-*`, which is reserved for menu/popover group labels.
 - [ ] `h-dvh` not `h-screen`; one accent per view; empty states have an action.
 - [ ] The app layout (`ConsoleLayout`'s rail, header and content region) is fluid; the page carries a column class from `/azion-ui-layout` rather than a hand-rolled cap; field and reading widths are capped via `max-w-(--container-*)`.
 - [ ] Buttons and fields on the same horizontal line share one `size` token and a common baseline.

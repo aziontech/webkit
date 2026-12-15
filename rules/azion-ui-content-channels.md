@@ -37,7 +37,7 @@ marks the components a model may draw itself at run time: they form the generati
   />
   ```
 
-  ```json
+  ```json product-page.json
   {
     "_id": "console-showcase-section",
     "props": { "variant": "diagram", "title": "Every request takes the shortest path" },
@@ -65,7 +65,7 @@ marks the components a model may draw itself at run time: they form the generati
   </Chart>
   ```
 
-  ```json
+  ```json product-page.json
   {
     "component": "Chart",
     "props": { "labels": ["14:00", "14:05"], "series": [{ "id": "requests", "name": "Requests", "values": [1460, 1610] }] },

@@ -29,8 +29,8 @@ src/components/<name>/
   `<Component>[<Part>]InjectionKey`; private helpers live in `lib/`.
 - **Co-locate** what only this component uses (its composables, its `injection-key.ts`, its
   sub-components). Promote to a shared `src/composables/` only when a second component needs it.
-- Start every `<script setup lang="ts">` with `defineOptions({ name, inheritAttrs: false })` —
-  `name` in PascalCase — then keep the fixed section order shown below. Omit a section that
+- Start every `<script setup lang="ts">` with `defineOptions({ name, inheritAttrs: false })`:
+  `name` in PascalCase, then keep the fixed section order shown below. Omit a section that
   does not apply; never reorder.
 - Declare props, emits, models, and slots with the **type-based macros**: `defineProps<Props>()`,
   `defineEmits<{ ... }>()`, `defineModel<T>()`, `defineSlots<{ ... }>()`.
@@ -40,9 +40,9 @@ src/components/<name>/
 
 - Never put more than one component in a `.vue` file.
 - Never reorder the `<script setup>` sections or omit `defineOptions({ name, inheritAttrs: false })`.
-- Never use runtime `defineProps({...})` / `defineEmits([...])` — blocked by lint.
-- Never hand-wire a `modelValue` prop + `update:modelValue` emit; use `defineModel` — blocked by lint.
-- Never render a `<slot>` without a matching `defineSlots` declaration — blocked by lint.
+- Never use runtime `defineProps({...})` / `defineEmits([...])`: blocked by lint.
+- Never hand-wire a `modelValue` prop + `update:modelValue` emit; use `defineModel`: blocked by lint.
+- Never render a `<slot>` without a matching `defineSlots` declaration: blocked by lint.
 - Never hoist a component-specific composable or `injection-key.ts` out of the component
   folder before a second consumer exists.
 - Never add a per-component `package.json`.
@@ -51,7 +51,7 @@ src/components/<name>/
 
 ### Do
 
-```vue
+```vue tag-chip.vue
 <script setup lang="ts">
   // 1. imports
   import { computed, useAttrs } from 'vue'
@@ -85,7 +85,7 @@ src/components/<name>/
 
 ### Don't
 
-```vue
+```vue tag-chip.vue
 <script setup>
   // runtime macros, manual v-model wiring, no defineOptions, imports out of order
   const props = defineProps({ modelValue: String, variant: { type: String, default: 'primary' } })

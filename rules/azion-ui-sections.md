@@ -57,10 +57,10 @@ Guide, rule `azion-ui-site-pages` (SD-01 to SD-25); a page task runs through `/a
   a diagram is a `ConsoleShowcaseSection` with `variant="diagram"`, code a `FeatureScrollSection`
   step with `code`. Do not drop to `MediaSplit` and its `media` slot to get around it.
 - Give a grid section (contact channels, features, use cases, articles) as many items as the content
-  has. Its card grid balances the rows itself — the fewest rows the column cap allows on the
+  has. Its card grid balances the rows itself: the fewest rows the column cap allows on the
   narrowest track count that keeps them, so an even count fills every row (under three columns
-  2 → halves, 4 → 2 × 2), and a short last row keeps the column width with its trailing cells left
-  empty, as azion.com does (5 → 3 + 2, 7 → 3 + 3 + 1). Never stretch the last row yourself.
+  2 > halves, 4 > 2 × 2), and a short last row keeps the column width with its trailing cells left
+  empty, as azion.com does (5 > 3 + 2, 7 > 3 + 3 + 1). Never stretch the last row yourself.
 - Import the logos, badges and illustrations a section shows from
   `@aziontech/ui/assets/<file>` (`import zoop from '@aziontech/ui/assets/zoop-extended-color.svg'`)
   and pass the import as the item's `logo` / `src`; `catalog.json` lists the files under `imports`
@@ -80,7 +80,7 @@ Guide, rule `azion-ui-site-pages` (SD-01 to SD-25); a page task runs through `/a
 - Do not wrap `SiteFooterSection` or `SiteHeaderSection` in a `div` with `border-t`, `border-b` or padding: the
   rules double and the frame drifts off the page column.
 - Do not pad an item list with placeholders, drop an item, or pick `columns` from the item count to
-  make a grid "fit"; and do not compose a fixed `grid-cols-3` of cards yourself — `CardGrid` with its
+  make a grid "fit"; and do not compose a fixed `grid-cols-3` of cards yourself: `CardGrid` with its
   default `layout="balanced"` is the grid.
 - Do not let the form section fetch, and do not fake a success state in the component.
 - Do not copy a root-relative `/marketing-components/…` or `/media/…` URL from azion.com or the
@@ -93,7 +93,7 @@ Guide, rule `azion-ui-site-pages` (SD-01 to SD-25); a page task runs through `/a
 
 ## Example
 
-```vue
+```vue pricing-page.vue
 <script setup lang="ts">
   import Container from '@aziontech/ui/container'
   import Spacer from '@aziontech/ui/spacer'

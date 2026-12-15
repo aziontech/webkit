@@ -1,7 +1,7 @@
 # Rule: styles live on the root element's class — never as JS presets or local CSS
 
 When authoring your own components alongside @aziontech/ui, styles go on the
-**template root element's `class` attribute** — not in JavaScript variables, not in
+**template root element's `class` attribute**, not in JavaScript variables, not in
 `<style>` blocks, not in component-local CSS files. Variants are driven by `data-*`
 attributes on the same root, consumed by Tailwind's `data-[attr=value]:` variants.
 Hardcoded colors are blocked mechanically by the `azion-ui/no-hardcoded-color` ESLint rule
@@ -16,14 +16,14 @@ enforced in code review.
   `data-[variant=primary]:bg-(--primary)` is one utility, not a JS branch.
 - Use `v-bind="$attrs"` so a caller-passed `class` merges onto the root (Vue merges
   class strings automatically). When caller classes must **win** over internal ones, use
-  `cn` from `@aziontech/ui/utils/cn` (clsx + tailwind-merge) — the only acceptable
+  `cn` from `@aziontech/ui/utils/cn` (clsx + tailwind-merge): the only acceptable
   class-composition helper, and even then pass it a flat literal string.
 - Use design tokens for every value: `var(--primary)`, `var(--bg-surface)`,
-  `var(--spacing-xs|sm|md|lg)`, `var(--shape-button)` — never raw hex or pixel guesses.
+  `var(--spacing-xs|sm|md|lg)`, `var(--shape-button)`: never raw hex or pixel guesses.
 - For conditional styling, set a `data-*` attribute and style it with a variant
   (`:data-loading="loading || null"` + `data-[loading]:opacity-80`). The decision lives
   in HTML, not in JS.
-- Reserve `computed` for derived state (`isAnchor`, `testId`) — never for classes.
+- Reserve `computed` for derived state (`isAnchor`, `testId`): never for classes.
 
 ## Don't
 
@@ -34,11 +34,11 @@ enforced in code review.
   no CSS-in-JS, no `styled()` helpers, no tagged css template literals.
 - No `:class="loading ? 'opacity-80' : ''"` ternaries and no `:class="[a, b, c]"`
   arrays when a flat string + `data-*` variant would do.
-- No backtick multiline template literals inside `:class` in the template — the Vue SFC
+- No backtick multiline template literals inside `:class` in the template: the Vue SFC
   parser runs before JavaScript and fails with a misleading "Element is missing end tag"
   error. Use a plain multiline `class` attribute, or a single-quoted constant in
   `<script setup>` passed to `cn`.
-- No hardcoded colors (`#0a0a0a`, `bg-blue-600`) — lint blocks them; use tokens.
+- No hardcoded colors (`#0a0a0a`, `bg-blue-600`): lint blocks them; use tokens.
 
 ## Never double a line
 
@@ -83,7 +83,7 @@ run through the axis labels, the legend and the lines, and nobody can read them.
 
 In a list of rows (a select or combobox option, a menu item, a command item, a sidebar or tree row), the hover, highlighted, active and selected fills of two neighbouring rows are separated by a **2px gap**. The row keeps its full height, so the hit area and the touch target do not shrink; only the painted fill is inset, 1px from the top and 1px from the bottom edge. This is the market pattern (Radix and shadcn menus, Linear, Vercel Geist, Raycast): each highlighted row is its own rounded surface, and a selected row next to a highlighted one reads as two surfaces, never as one merged block.
 
-```html
+```html option-list.vue
 <!-- ❌ the selected row and the highlighted row below it fuse into one block -->
 <div role="option" class="h-8 rounded-(--shape-control) hover:bg-(--bg-hover) data-[selected]:bg-(--bg-selected)">…</div>
 
@@ -121,22 +121,22 @@ which already draws the chip this way. When you style your own:
 
 ## Token value syntax — the canonical `prop-(--token)` form
 
-Write a token value with Tailwind v4's **paren shorthand**, not the bracket form. This is the single canonical spelling the toolkit standardizes on — it matches what upstream v4 canonicalizes to, so your editor stops flagging every styled line.
+Write a token value with Tailwind v4's **paren shorthand**, not the bracket form. This is the single canonical spelling the toolkit standardizes on: it matches what upstream v4 canonicalizes to, so your editor stops flagging every styled line.
 
-- **Whole-value var:** `bg-(--primary)`, `text-(--text-default)`, `rounded-(--shape-card)` — **not** `bg-[var(--primary)]`. Variants compose: `data-[disabled]:bg-(--bg-disabled)`.
+- **Whole-value var:** `bg-(--primary)`, `text-(--text-default)`, `rounded-(--shape-card)`: **not** `bg-[var(--primary)]`. Variants compose: `data-[disabled]:bg-(--bg-disabled)`.
 - **Typed value:** `text-(length:--text-body-md)`, `border-(color:--border-default)`, `font-(family-name:--font-sans)`.
 - **Numeric arbitrary:** `z-1`, not `z-[1]`.
 
-Two cases **stay in brackets** — the paren form silently emits no CSS for them:
+Two cases **stay in brackets**: the paren form silently emits no CSS for them:
 
 - **Custom-property declarations:** `[--row-bg:var(--bg-surface)]` (there is no paren shorthand for declaring a property). On an Azion UI tag the only custom properties you may declare are the chart palette variables (`azion-ui-style-override.md`).
-- **Expression values:** anything more than a lone var — `w-[calc(var(--a)*2)]`, gradients, box-shadows, or a **var with a fallback** (`bg-[var(--x,var(--y))]`). Leave these bracketed; converting them drops the style with no error.
+- **Expression values:** anything more than a lone var: `w-[calc(var(--a)*2)]`, gradients, box-shadows, or a **var with a fallback** (`bg-[var(--x,var(--y))]`). Leave these bracketed; converting them drops the style with no error.
 
 ## Example
 
 ### Do
 
-```vue
+```vue plan-card.vue
 <template>
   <section
     v-bind="$attrs"
@@ -160,7 +160,7 @@ Two cases **stay in brackets** — the paren form silently emits no CSS for them
 
 ### Don't
 
-```vue
+```vue plan-card.vue
 <script setup>
   const variantClasses = {
     primary: 'bg-(--primary) text-(--primary-foreground)',

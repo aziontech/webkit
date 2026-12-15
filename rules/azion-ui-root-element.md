@@ -19,24 +19,24 @@ inside class strings is enforced separately by the stylelint config and the
   root, so attributes (including `class`) land on the element the consumer means.
 - Merge the consumer's `class` with `cn` from `@aziontech/ui/utils/cn` (the only
   class-composition helper). Keep the base classes a flat literal.
-- Expose **functions only** via `defineExpose` (`focus()`, `open()`) — and only when a prop,
+- Expose **functions only** via `defineExpose` (`focus()`, `open()`), and only when a prop,
   event, or `v-model` cannot express the interaction. Default to exposing nothing.
 
 ## Don't
 
-- Never switch the root with an `as`/`is` **string prop** — use a data prop like `href`.
+- Never switch the root with an `as`/`is` **string prop**: use a data prop like `href`.
   Blocked by lint.
-- Never import or invent an `asChild`/`Slot` polymorphism helper — Azion UI does not ship one.
+- Never import or invent an `asChild`/`Slot` polymorphism helper: Azion UI does not ship one.
 - Never wrap the root in a `<div>` that eats `$attrs`.
-- Never declare `class` in `defineProps` — it flows through `useAttrs()` + `cn`.
-- Never `defineExpose` internal reactive state (`internalValue`, raw element refs) — the
+- Never declare `class` in `defineProps`: it flows through `useAttrs()` + `cn`.
+- Never `defineExpose` internal reactive state (`internalValue`, raw element refs): the
   imperative surface is a small set of named functions.
 
 ## Example
 
 ### Do
 
-```vue
+```vue deploy-action.vue
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
 
@@ -61,7 +61,7 @@ inside class strings is enforced separately by the stylelint config and the
 </template>
 ```
 
-```vue
+```vue summary-panel.vue
 <script setup lang="ts">
   import { useAttrs } from 'vue'
   import { cn } from '@aziontech/ui/utils/cn'
@@ -86,7 +86,7 @@ inside class strings is enforced separately by the stylelint config and the
 </template>
 ```
 
-```vue
+```vue search-field.vue
 <script setup lang="ts">
   import { ref } from 'vue'
   const inputEl = ref<HTMLInputElement | null>(null)
@@ -99,7 +99,7 @@ inside class strings is enforced separately by the stylelint config and the
 
 ### Don't
 
-```vue
+```vue deploy-action.vue
 <script setup lang="ts">
   import { ref } from 'vue'
   // ❌ `as` string prop; `class` declared as a prop; internal state exposed
