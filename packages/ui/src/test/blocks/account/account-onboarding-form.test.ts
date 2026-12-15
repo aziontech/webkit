@@ -265,6 +265,28 @@ describe('account/account-onboarding-form', () => {
     expect(await view.findByText('Organization created.')).toBeTruthy()
   })
 
+  it('cancels from the header with the DOM event first and starts the form over', async () => {
+    const view = render(AccountOnboardingForm, {
+      props: { step: 1, defaultValues: { fullName: 'Jane Doe', organizationName: 'Acme Inc.' } }
+    })
+    await userEvent.click(view.getByRole('button', { name: ONBOARDING_FORM_COPY.cancelSetup }))
+    const [event] = view.emitted('cancel')![0] as [MouseEvent]
+    expect(event).toBeInstanceOf(MouseEvent)
+    expect(view.emitted('update:step')!.at(-1)).toEqual([0])
+    expect((view.getByRole('textbox', { name: /Your full name/ }) as HTMLInputElement).value).toBe(
+      ''
+    )
+  })
+
+  it('keeps Cancel setup locked while the organization is being created', async () => {
+    const view = render(AccountOnboardingForm, {
+      props: { step: 2, loading: true, labels: { cancelSetup: 'Cancelar configuração' } }
+    })
+    const cancel = view.getByRole('button', { name: 'Cancelar configuração' })
+    await fireEvent.click(cancel)
+    expect(view.emitted('cancel')).toBeUndefined()
+  })
+
   it('shows the error it is given with Retry', async () => {
     const view = render(AccountOnboardingForm, {
       props: {

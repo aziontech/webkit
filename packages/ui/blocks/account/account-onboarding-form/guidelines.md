@@ -17,7 +17,7 @@ The `/signup/onboarding` screen, frame included. A new user has an account but n
 
 ### A. Bar — `AppHeader` (required)
 
-The signed-out bar (`top-bar/top-bar-auth`): brand at the start, Documentation at the end.
+The signed-out bar (`top-bar/top-bar-auth`): at the start an `outline` `small` `IconButton` with `az-chevron-left`, named `Cancel setup`, then the brand; Documentation at the end. Cancel setup clears the answers, returns to step 1 and emits `cancel`, so the app routes away (locked while the create request is in flight).
 
 ### B. Brand — `Brand` (required)
 
@@ -84,6 +84,7 @@ The block takes the signed-in account, the plans and the create request's state 
 | ------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
 | `submit`      | `(event, values)` | Create organization (or Retry in the alert) with both answers given; `values` is every answer. |
 | `update:step` | `(step)`          | The open step changed.                                                                         |
+| `cancel`      | `(event)`         | Cancel setup in the bar; the answers are cleared and the form is back on step 1.               |
 
 To go live, render the block from a route that owns the request and pass what it returns:
 

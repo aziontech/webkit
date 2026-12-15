@@ -1,7 +1,5 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
-  import AppHeader from '@aziontech/ui/app-header'
-  import Brand from '@aziontech/ui/brand'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import { type PlanFeatureListItem } from '@aziontech/ui/plan-feature-list'
@@ -20,6 +18,7 @@
     blankCard,
     onboardingStepsOf
   } from './onboarding-form-data'
+  import OnboardingHeader from './parts/onboarding-header.vue'
   import OrganizationPreview from './parts/organization-preview.vue'
   import OrganizationStep from './parts/organization-step.vue'
   import PlanStep from './parts/plan-step.vue'
@@ -153,6 +152,7 @@
 
   const emit = defineEmits<{
     submit: [event: Event, values: OnboardingFormValues]
+    cancel: [event: MouseEvent]
   }>()
 
   const step = defineModel<number>('step', { default: 0 })
@@ -285,6 +285,23 @@
     void goTo(step.value - 1)
   }
 
+  const cancel = (event: MouseEvent) => {
+    if (creating.value) return
+    fullName.value = ''
+    organizationName.value = ''
+    accent.value = 'orange'
+    organizationSubmitted.value = false
+    plan.value = undefined
+    planSubmitted.value = false
+    usage.value = undefined
+    role.value = undefined
+    session.value = false
+    profileSubmitted.value = false
+    outcome.value = ''
+    step.value = 0
+    emit('cancel', event)
+  }
+
   useCreateOutcome({
     outcome,
     error: () => props.error,
@@ -299,30 +316,11 @@
     data-block="account/account-onboarding-form"
     class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)"
   >
-    <AppHeader
-      :aria-label="copy.headerLabel"
-      class="shrink-0"
-    >
-      <AppHeader.Brand
-        href="/"
-        :aria-label="copy.homeLabel"
-      >
-        <Brand
-          variant="default"
-          size="small"
-        />
-      </AppHeader.Brand>
-      <AppHeader.Center />
-      <AppHeader.End>
-        <Button
-          :label="copy.documentation"
-          variant="outline"
-          size="medium"
-          icon="az az-book"
-          href="https://example.com/docs"
-        />
-      </AppHeader.End>
-    </AppHeader>
+    <OnboardingHeader
+      :creating="creating"
+      :labels="labels"
+      @cancel="cancel"
+    />
 
     <main
       class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-y-auto lg:overflow-hidden"
