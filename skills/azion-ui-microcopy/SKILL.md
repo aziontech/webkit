@@ -50,8 +50,9 @@ them.
 ## 1. Mechanics: the hard bans
 
 | Ban                                        | Why                                                                                      | Instead                                                                             |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Em dash and en dash** (`—`, `–`)         | Splices two thoughts into one unreadable line, and reads as unfinished editing           | A period, a comma, or a colon. Two sentences are two sentences                      |
+| **A typed separator** (`·`, a spaced `-`)  | A symbol between two facts says nothing about how they relate, and a screen reader reads it aloud | A colon for a subject and its detail (`CRM: slow DNS lookups`), a comma between separate facts (`Jane Doe, 2 hours ago`), a word (`Shared by 3 services`) |
 | **Ampersand** (`&`)                        | Not a word; noise in a label                                                             | `and`                                                                               |
 | **Parentheses in labels**                  | Flattens hierarchy: the aside competes with the name of the field                        | Move the aside to the field description, or to a `Alert` above the group            |
 | **Bold inside running text**               | Emphasis mid sentence fights the typography scale and reads as shouting                  | One idea per sentence. If it deserves prominence it deserves its own heading or tag |
@@ -66,6 +67,8 @@ them.
 
 Punctuation that stays: the hyphen inside compound words (`real-time`, `read-only`, `pre-selected`),
 the period at the end of a full sentence, the colon that introduces a list or a value.
+A row of separate elements (an error page's code and request ID, a profile's facts) may keep a middle
+dot drawn between the elements, `aria-hidden`, never typed inside a string.
 
 **Terminal punctuation.** Full sentences take a period, including toasts, descriptions, messages, and
 validation text. Fragments do not: labels, buttons, headings, nav items, table headers, tags, and
