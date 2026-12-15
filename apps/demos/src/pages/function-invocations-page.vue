@@ -10,7 +10,7 @@
   const route = useRoute()
   const router = useRouter()
   const name = computed(() => String(route.params.name ?? ''))
-  const functionDetail = computed(() => ({ ...sampleFunction, name: name.value }))
+  const functionDetail = computed(() => ({ ...sampleFunction, id: name.value, name: name.value }))
 
   const onReplay = (_event: MouseEvent, invocation: InvocationsInvocation) => {
     toast.info(`Replaying invocation ${invocation.id}.`)

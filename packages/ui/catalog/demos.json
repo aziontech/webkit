@@ -612,7 +612,9 @@
     {"id":"settings/settings-api-key","docs":"/blocks/settings/settings-api-key"},
     {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
    ],
-   "tests": [],
+   "tests": [
+    {"kind":"agent-task","id":"api-key-save","file":"apps/demos/agent-tasks.json"}
+   ],
    "flow": "settings"
   },
   {

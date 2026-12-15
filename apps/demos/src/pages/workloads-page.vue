@@ -20,6 +20,11 @@
   const { loading, run: refreshRun } = useMockRequest(700)
   const refresh = () => refreshRun()
 
+  const onCreate = (event: MouseEvent) => {
+    event.preventDefault()
+    router.push('/app/resources/new')
+  }
+
   const onRowAction = (
     _event: Event,
     { value, resource }: { value: unknown; resource: TableViewResource }
@@ -43,7 +48,7 @@
     base-path="/app/resources"
     :loading="loading"
     :labels="LABELS"
-    @create="router.push('/app/resources/new')"
+    @create="onCreate"
     @refresh="refresh"
     @retry="refresh"
     @row-action="onRowAction"

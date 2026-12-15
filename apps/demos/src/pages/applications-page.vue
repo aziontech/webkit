@@ -21,6 +21,7 @@
 <template>
   <ViewCard
     :applications="applications"
+    :application-href="(application: CardViewApplication) => `/app/applications/${application.id}`"
     @create="router.push('/app/create')"
     @delete="onDelete"
   />

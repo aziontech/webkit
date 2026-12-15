@@ -6,11 +6,11 @@
       "flow": "list → create → detail",
       "path": "/app/resources",
       "steps": [
-        "click button \"Create resource\"",
+        "click link \"Create resource\"",
         "type textbox \"Name\" \"shop-api\"",
         "type textbox \"Domain name\" \"shop.example.com\"",
         "click button \"Save\"",
-        "expect text \"shop-api was created.\"",
+        "expect text \"shop-api created.\"",
         "expect heading \"shop-api\""
       ]
     },
@@ -32,7 +32,7 @@
       "steps": [
         "type textbox \"Name\" \"resource-01-renamed\"",
         "click button \"Save\"",
-        "expect text \"resource-01-renamed was saved.\"",
+        "expect text \"resource-01-renamed saved.\"",
         "expect heading \"resource-01-renamed\""
       ]
     },
@@ -46,7 +46,7 @@
         "expect alertdialog \"Delete resource\"",
         "type textbox \"Type resource-01 to confirm.\" \"resource-01\"",
         "click button \"Delete resource\"",
-        "expect text \"resource-01 was deleted.\"",
+        "expect text \"resource-01 deleted.\"",
         "expect no link \"resource-01\""
       ]
     },
@@ -154,14 +154,14 @@
     },
     {
       "id": "api-key-save",
-      "flow": "integration keys → save a key",
-      "path": "/app/settings/api-keys",
+      "flow": "credentials → add a key",
+      "path": "/app/settings/credentials",
       "steps": [
-        "select combobox \"Provider\" \"OpenAI\"",
+        "open button \"Add Google Gemini key\"",
         "type textbox \"API key\" \"sk-example-0000000000000000\"",
         "click button \"Save key\"",
-        "expect text \"Saved\"",
-        "expect button \"Test connection\""
+        "expect no dialog \"Add Google Gemini key\"",
+        "expect button \"Google Gemini key options\""
       ]
     },
     {
@@ -171,8 +171,8 @@
       "steps": [
         "type textbox \"Your full name\" \"Alex Doe\"",
         "type textbox \"Organization name\" \"Acme\"",
-        "click radio \"Blue mark\"",
-        "click button \"Next\"",
+        "click radio \"Blue\"",
+        "click button \"Continue\"",
         "expect heading \"Select your plan\""
       ]
     },

@@ -210,6 +210,7 @@ const routes: RouteRecordRaw[] = [
       example: '/app/settings/teams/team-2'
     }
   },
+  { path: '/app/resources/create', redirect: '/app/resources/new' },
   {
     path: '/app/resources/new',
     name: 'resource-create',
@@ -1275,6 +1276,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'account/tokens', redirect: '/app/settings/tokens' },
       { path: 'account/security', redirect: '/app/settings/mfa' },
       { path: 'account/activity', redirect: '/app/settings/activity' },
+      { path: 'activity', redirect: '/app/settings/activity' },
       { path: 'account/organization', redirect: '/app/settings/organization' },
       {
         path: 'account/resources/new',

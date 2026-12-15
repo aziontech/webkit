@@ -13,6 +13,11 @@
   const deleting = ref(false)
   const refresh = () => refreshRun()
 
+  const onCreate = (event: MouseEvent) => {
+    event.preventDefault()
+    router.push('/app/resources/new')
+  }
+
   const onRowAction = (
     _event: Event,
     { value, resource }: { value: unknown; resource: TableViewResource }
@@ -34,7 +39,7 @@
       deleting.value = false
       toast.success(`${resource.name} deleted.`, { id: 'delete-resource-result' })
       await nextTick()
-      focusLink(next ? `/resources/${next.id}` : '')
+      focusLink(next ? `/app/resources/${next.id}` : '')
     }, 600)
   }
 </script>
@@ -42,9 +47,11 @@
 <template>
   <TableView
     :resources="resources"
+    base-path="/app/resources"
+    docs-href="https://example.com/docs/resources"
     :loading="loading"
     :deleting="deleting"
-    @create="router.push('/app/resources/new')"
+    @create="onCreate"
     @refresh="refresh"
     @retry="refresh"
     @row-action="onRowAction"
