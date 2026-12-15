@@ -9,7 +9,7 @@
 
 ## When to use
 
-- The first-access Home of a new account (`dashboard/dashboard-home` Empty) and the populated Home until the person dismisses it.
+- The foot of the console sidebar (`shell/shell-console`), on every console page until the person dismisses it. Home (`dashboard/dashboard-home`) does not render it (decision F13-RF-L3-6).
 - Any console screen whose fastest path is "connect your agent", with the same agents and commands.
 
 ## Do

@@ -1,8 +1,4 @@
 <script setup lang="ts">
-  import AgentSetupCard, {
-    type AgentSetupCardAgentId,
-    type AgentSetupCardConnection
-  } from '@aziontech/ui/agent-setup-card'
   import Alert from '@aziontech/ui/alert'
   import { computed } from 'vue'
 
@@ -99,8 +95,6 @@
     domainAvailability?: HomeDashboardDomainAvailability
     /** The domain check is in flight; the popover shows Checking until it ends with a matching answer. */
     checkingDomain?: boolean
-    /** What the app knows about the coding agent's first call; unset hides the status row of the agent setup card. */
-    agentConnection?: AgentSetupCardConnection
     /** Home's data is loading; the tiles and the panels hold a skeleton. */
     loading?: boolean
     /** Why Home's data could not load; one danger alert under the heading shows it with Retry and every panel shows a quiet band. */
@@ -121,7 +115,6 @@
     recents: undefined,
     domainAvailability: undefined,
     checkingDomain: false,
-    agentConnection: undefined,
     loading: false,
     error: '',
     labels: () => ({})
@@ -132,12 +125,7 @@
     'create-project': [event: MouseEvent]
     'check-domain': [event: Event, name: string]
     'register-domain': [event: MouseEvent, name: string]
-    'copy-command': [event: MouseEvent, agent: AgentSetupCardAgentId]
-    'copy-prompt': [event: MouseEvent, agent: AgentSetupCardAgentId]
   }>()
-
-  /** Whether the agent setup card shows (v-model:agent-setup); Dismiss sets it to false, so persist it (the `ui.onboarding` preference). */
-  const agentSetup = defineModel<boolean>('agentSetup', { default: true })
 
   defineSlots<{
     /** A page section under the resource panels, such as a traffic dashboard. Filled, Home scrolls as one page instead of fitting the viewport. */
@@ -222,16 +210,9 @@
     />
 
     <div
-      :data-fit="$slots['default'] || agentSetup ? null : ''"
+      :data-fit="$slots['default'] ? null : ''"
       class="layout-section-start flex flex-col gap-(--layout-boundary-start) xl:data-[fit]:min-h-0 xl:data-[fit]:flex-1"
     >
-      <AgentSetupCard
-        v-model:open="agentSetup"
-        :connection="agentConnection"
-        class="shrink-0"
-        @copy-command="(event, agent) => emit('copy-command', event, agent)"
-        @copy-prompt="(event, agent) => emit('copy-prompt', event, agent)"
-      />
       <HomeUsageBand
         :tiles="tiles"
         :comparison="comparisonText"
@@ -261,14 +242,10 @@
     :greeting="greetingText"
     :name="name"
     :labels="labels"
-    v-model:agent-setup="agentSetup"
     :domain-availability="domainAvailability"
     :checking-domain="checkingDomain"
-    :agent-connection="agentConnection"
     @create-project="(event) => emit('create-project', event)"
     @check-domain="(event, value) => emit('check-domain', event, value)"
     @register-domain="(event, value) => emit('register-domain', event, value)"
-    @copy-command="(event, agent) => emit('copy-command', event, agent)"
-    @copy-prompt="(event, agent) => emit('copy-prompt', event, agent)"
   />
 </template>

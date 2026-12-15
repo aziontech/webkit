@@ -39,7 +39,7 @@ describe('dashboard/dashboard-home', () => {
     expect(view.getByRole('link', { name: 'View all applications' }).getAttribute('href')).toBe(
       '/applications'
     )
-    expect(view.getByRole('region', { name: 'Set up your coding agent' })).toBeTruthy()
+    expect(view.queryByRole('region', { name: 'Set up your coding agent' })).toBeNull()
   })
 
   it('renames its tiles, panels and load error through labels', () => {
@@ -108,14 +108,11 @@ describe('dashboard/dashboard-home data', () => {
   })
 
   it('holds a page section under the panels and stops fitting the screen when the slot is filled', () => {
-    const plain = render(Home, { props: { agentSetup: false } })
+    const plain = render(Home)
     expect(plain.queryByTestId('dashboard-home__section')).toBeNull()
     expect(plain.container.querySelector('[data-fit]')).not.toBeNull()
     cleanup()
-    expect(render(Home).container.querySelector('[data-fit]')).toBeNull()
-    cleanup()
     const view = render(Home, {
-      props: { agentSetup: false },
       slots: { default: () => h('h2', 'Traffic overview') }
     })
     const section = view.getByTestId('dashboard-home__section')
@@ -196,28 +193,13 @@ describe('dashboard/dashboard-home data', () => {
   })
 
   it('shows the first-access screen when every list is empty, and emits its actions', async () => {
-    vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
     const view = render(Home, {
       props: { workloads: [], applications: [], domains: [], recents: [] }
     })
     expect(view.container.textContent).toContain("Let's build something new.")
     await fireEvent.click(view.getByRole('button', { name: 'Create project' }))
-    await fireEvent.click(view.getByRole('button', { name: 'Copy first prompt' }))
     expect(view.emitted('create-project')).toHaveLength(1)
-    await waitFor(() =>
-      expect(view.emitted('copy-prompt')).toEqual([[expect.any(MouseEvent), 'claude-code']])
-    )
-  })
-
-  it('lets the first-access screen dismiss the agent setup card for good', async () => {
-    const view = render(Home, {
-      props: { workloads: [], applications: [], domains: [], recents: [] }
-    })
-    await fireEvent.click(view.getByRole('button', { name: 'Dismiss agent setup' }))
-    expect(view.emitted('update:agentSetup')).toEqual([[false]])
-    await view.rerender({ agentSetup: false })
     expect(view.queryByRole('region', { name: 'Set up your coding agent' })).toBeNull()
-    expect(view.getByRole('button', { name: 'Create project' })).toBeTruthy()
   })
 
   it('emits check-domain after the debounce and shows the answer it is given', async () => {

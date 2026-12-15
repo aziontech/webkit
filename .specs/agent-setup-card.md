@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 34d5955cedb00fdb63893f1edcbe77c35d2cce7416eda37a9b7c83bcd511bc4c
+checksum: 98520c9b109049f5a8f0923b05f192268d220789d2df05899f617879abdcd9cd
 created: 2026-12-09
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # AgentSetupCard — Component Spec
@@ -19,7 +19,7 @@ The console card that connects the coding agent a person already uses (Claude Co
 
 ## When to use
 
-- The first-access Home of a new account (`dashboard/dashboard-home` Empty) and the populated Home until the person dismisses it.
+- The foot of the console sidebar (`shell/shell-console`), on every console page until the person dismisses it. Home (`dashboard/dashboard-home`) does not render it (decision F13-RF-L3-6).
 - Any console screen whose fastest path is "connect your agent", with the same agents and commands.
 
 ## When NOT to use

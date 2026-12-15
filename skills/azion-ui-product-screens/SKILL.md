@@ -3,7 +3,7 @@ name: azion-ui-product-screens
 description: Design, build or review Azion product UI on @aziontech/ui end to end — console screens and flows, signed-out pages (sign in, sign up, password reset, onboarding), settings, lists, create and edit flows, drawers and dialogs, the Marketplace and internal tools. Holds the routing table that binds each product design problem (component choice, states, forms, create surfaces, errors, tables, lists, navigation, copy, layout, cleanup, style overrides, themes, charts, accessibility, motion, polish, verification, adoption, consumption, a missing component, agents) to the skill or rule that owns it and what enforces it, then runs the stages — check the wiring, classify, start each screen from a block, decide structure from the owning skills, build, copy, polish, verify, report. Its reference file references/console-screens.md maps each Azion console screen (Workload, Application, Firewall, WAF, Function, Deployments, Object Storage, SQL Database, DNS, account and the rest) to the block and variant that draws it, with the products no block draws yet and how a console with many similar resources stays on the blocks. Use for any product screen task, when a request names an Azion product, an API resource or a console route, or when a layout, screenshot or Figma frame of product UI has to be built. Azion web pages use azion-ui-site-pages.
 scope: general
 status: active
-last_updated: 2026-12-10
+last_updated: 2026-12-15
 enforced_by:
   [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-accessibility, ui-verify, review]
 ---
@@ -76,13 +76,14 @@ change only its content.
 | ----- | ------------------------------ | ---------------------------------- | ---------- | ------------------------------------------------------- |
 | 1     | Sign up, then check your inbox | `auth/auth-sign-in` (SignUp)       | signed out | the verified link, signed in                            |
 | 2     | Organization, plan and profile | `account/account-onboarding-form`  | signed out | Create organization, then Home                          |
-| 3     | Home, first access             | `dashboard/dashboard-home` (Empty) | console    | the two doors, the command prompt, the agent setup card |
+| 3     | Home, first access             | `dashboard/dashboard-home` (Empty) | console    | the two doors, the command prompt (the agent setup card is in the console sidebar) |
 
 - **Where a signed-in account lands.** Home, whatever the account owns; a deep link to a resource
   wins. There is no separate agent onboarding page (decision AOB-1).
-- **The agent is complementary.** Home renders the `AgentSetupCard` (`@aziontech/ui/agent-setup-card`)
-  on both screens: pick the agent, copy its MCP setup and the first prompt. It is never a step that
-  blocks the way to Home, and the doors to start without an agent stay beside it.
+- **The agent is complementary.** The console sidebar (`shell/shell-console`) renders the
+  `AgentSetupCard` (`@aziontech/ui/agent-setup-card`) at its foot on every page, Home included: pick
+  the agent, copy its MCP setup and the first prompt. Home itself does not render it. It is never a
+  step that blocks the way to Home, and the doors to start without an agent stay on Home.
 - **Dismiss for good.** The card's Dismiss sets `v-model:agent-setup` to `false`; store it on the
   server as the `ui.onboarding` user preference, never in local storage only, so it holds on every
   device.
