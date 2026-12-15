@@ -61,6 +61,7 @@
     "parts/no-tables-state.vue",
     "composables/use-query-editor-deletes.ts",
     "composables/use-query-editor-history.ts",
+    "composables/use-query-editor-tables.ts",
     "composables/use-import-drawer.ts",
     "parts/import-csv-page.vue",
     "lib/csv-import.ts",

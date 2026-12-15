@@ -130,15 +130,37 @@ const followInstall = (options: UseViewMarketplaceOptions, show: InstallResults)
   })
 }
 
-export function useViewMarketplace(options: UseViewMarketplaceOptions): UseViewMarketplaceReturn {
-  const { catalog, activeKey } = options
-
+function useShownIntegration(
+  catalog: Ref<MarketplaceIntegration[]>,
+  activeKey: Ref<string>
+): {
+  find: (id: string) => MarketplaceIntegration | undefined
+  selected: ComputedRef<MarketplaceIntegration | undefined>
+} {
   const find = (id: string) => catalog.value.find((item) => item.id === id)
   const shownKey = ref(activeKey.value)
   watch(activeKey, (next) => {
     if (next) shownKey.value = next
   })
-  const selected = computed(() => (shownKey.value ? find(shownKey.value) : undefined))
+  return { find, selected: computed(() => (shownKey.value ? find(shownKey.value) : undefined)) }
+}
+
+const markInstalled = (item: MarketplaceIntegration | undefined, application: string) => {
+  if (item && !item.installedOn.includes(application))
+    item.installedOn = [...item.installedOn, application]
+}
+
+const visibleRun = (
+  selected: MarketplaceIntegration | undefined,
+  state: IntegrationRun
+): IntegrationRun =>
+  selected && state.key === selected.id
+    ? { ...state }
+    : { key: selected?.id ?? '', state: 'idle', application: '', reason: '' }
+
+export function useViewMarketplace(options: UseViewMarketplaceOptions): UseViewMarketplaceReturn {
+  const { catalog, activeKey } = options
+  const { find, selected } = useShownIntegration(catalog, activeKey)
 
   const state = reactive<IntegrationRun>({
     key: activeKey.value,
@@ -148,11 +170,7 @@ export function useViewMarketplace(options: UseViewMarketplaceOptions): UseViewM
   })
   const runItem = computed(() => find(state.key))
 
-  const run = computed<IntegrationRun>(() =>
-    selected.value && state.key === selected.value.id
-      ? { ...state }
-      : { key: selected.value?.id ?? '', state: 'idle', application: '', reason: '' }
-  )
+  const run = computed(() => visibleRun(selected.value, state))
 
   let announced = false
   const announce = () => {
@@ -188,21 +206,17 @@ export function useViewMarketplace(options: UseViewMarketplaceOptions): UseViewM
   }
 
   function reinstall(event: Event) {
-    const item = runItem.value
-    if (item) send(event, item, state.application)
+    if (runItem.value) send(event, runItem.value, state.application)
   }
 
   const install = (event: Event, application: string) => {
-    const item = selected.value
-    if (item) send(event, item, application)
+    if (selected.value) send(event, selected.value, application)
   }
 
   followInstall(options, {
     running: () => settle({ state: 'running', reason: '' }),
     succeeded: (application) => {
-      const item = runItem.value
-      if (item && !item.installedOn.includes(application))
-        item.installedOn = [...item.installedOn, application]
+      markInstalled(runItem.value, application)
       settle({ state: 'succeeded', application, reason: '' })
     },
     failed: (reason) => settle({ state: 'failed', reason })

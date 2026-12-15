@@ -20,16 +20,15 @@
   import { computed, nextTick, ref, watch } from 'vue'
 
   import {
-    optionsOf,
-    priorityOptionsOf,
     slaPaused,
     statusLabel,
-    statusOptionsOf,
     statusSeverity,
     TICKET_STATUSES,
+    ticketColumnsOf,
     ticketComparators,
     ticketDefaultSort,
-    ticketHiddenColumns
+    ticketHiddenColumns,
+    ticketPropertiesOf
   } from './lib/ticket-fields'
   import { TICKET_INBOX_COPY, type TicketInboxCopy } from './lib/ticket-inbox-copy'
   import InboxControls from './parts/inbox-controls.vue'
@@ -187,80 +186,11 @@
     () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
   )
 
-  const properties = computed<FilteringProperty[]>(() => [
-    {
-      key: 'status',
-      label: copy.value.propertyStatus,
-      options: statusOptionsOf(copy.value)
-    },
-    { key: 'priority', label: copy.value.propertyPriority, options: priorityOptionsOf(copy.value) },
-    {
-      key: 'assignee',
-      label: copy.value.propertyAssignee,
-      options: optionsOf(agentList.value.map((a) => a.name))
-    },
-    {
-      key: 'group',
-      label: copy.value.propertyGroup,
-      options: optionsOf(items.value.map((t) => t.group))
-    },
-    {
-      key: 'organization',
-      label: copy.value.propertyOrganization,
-      options: optionsOf(items.value.map((t) => t.organization))
-    },
-    {
-      key: 'channel',
-      label: copy.value.propertyChannel,
-      options: optionsOf(items.value.map((t) => t.channel))
-    },
-    {
-      key: 'tags',
-      label: copy.value.propertyTag,
-      options: optionsOf(items.value.flatMap((t) => t.tags))
-    }
-  ])
+  const properties = computed<FilteringProperty[]>(() =>
+    ticketPropertiesOf(copy.value, items.value, agentList.value)
+  )
 
-  const columns = computed<TableColumn[]>(() => [
-    {
-      accessorKey: 'subject',
-      header: copy.value.columnSubject,
-      principal: true,
-      hideable: false,
-      grow: 3
-    },
-    {
-      accessorKey: 'status',
-      header: copy.value.columnStatus,
-      sortable: true,
-      minWidth: 112,
-      narrow: false
-    },
-    {
-      accessorKey: 'priority',
-      header: copy.value.columnPriority,
-      sortable: true,
-      minWidth: 120,
-      narrow: false
-    },
-    {
-      accessorKey: 'assignee',
-      header: copy.value.columnAssignee,
-      sortable: true,
-      minWidth: 168,
-      narrow: false
-    },
-    {
-      accessorKey: 'slaDueAt',
-      header: copy.value.columnNextSla,
-      sortable: true,
-      minWidth: 152,
-      narrow: false
-    },
-    { accessorKey: 'updatedAt', header: copy.value.columnUpdated, sortable: true, minWidth: 120 },
-    { accessorKey: 'group', header: copy.value.columnGroup, minWidth: 120 },
-    { accessorKey: 'channel', header: copy.value.columnChannel, minWidth: 112 }
-  ])
+  const columns = computed<TableColumn[]>(() => ticketColumnsOf(copy.value))
 
   const {
     paginationProps,

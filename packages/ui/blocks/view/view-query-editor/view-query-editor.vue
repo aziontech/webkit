@@ -11,6 +11,7 @@
 
   import { useQueryEditorDeletes } from './composables/use-query-editor-deletes'
   import { useQueryEditorHistory } from './composables/use-query-editor-history'
+  import { useQueryEditorTables } from './composables/use-query-editor-tables'
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from './lib/query-editor-copy'
   import EditorToolbar from './parts/editor-toolbar.vue'
   import HistorySidebar from './parts/history-sidebar.vue'
@@ -140,24 +141,14 @@
   )
 
   const tablesUnavailable = computed(() => props.tablesUnavailableReason !== '')
-  const tableSource = computed<QueryEditorTable[]>(() =>
-    tablesUnavailable.value
-      ? []
-      : (props.tables ?? (props.loading || props.error ? [] : sampleTables))
-  )
   const tableList = ref<QueryEditorTable[]>([])
-  watch(
-    tableSource,
-    (next) => {
-      tableList.value = next.map((table) => ({ ...table, rows: [...table.rows] }))
-    },
-    { immediate: true }
-  )
-  const selectedTable = computed(
+  const selectedTable = useQueryEditorTables(
     () =>
-      tableList.value.find((table) => table.id === selectedTableId.value) ??
-      tableList.value[0] ??
-      null
+      tablesUnavailable.value
+        ? []
+        : (props.tables ?? (props.loading || props.error ? [] : sampleTables)),
+    tableList,
+    selectedTableId
   )
   const selectTable = (id: string) => {
     selectedTableId.value = id
