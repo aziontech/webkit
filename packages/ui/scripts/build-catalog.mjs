@@ -1303,23 +1303,32 @@ export function splitCatalog(full) {
 }
 
 const isScalar = (value) => value === null || typeof value !== 'object'
+const FLAT_OBJECT_WIDTH = 100
+const COMPACT_FILES = new Set([DEMOS_FILE])
 
-function layout(value, indent) {
+const isShortFlatObject = (value) =>
+  !Array.isArray(value) &&
+  Object.values(value).every(isScalar) &&
+  JSON.stringify(value).length <= FLAT_OBJECT_WIDTH
+
+function layout(value, indent, compact) {
   if (isScalar(value)) return JSON.stringify(value)
   const inner = `${indent} `
   if (Array.isArray(value)) {
     if (!value.length || value.every(isScalar)) return JSON.stringify(value)
-    return `[\n${value.map((item) => inner + layout(item, inner)).join(',\n')}\n${indent}]`
+    return `[\n${value.map((item) => inner + layout(item, inner, compact)).join(',\n')}\n${indent}]`
   }
+  if (compact && indent && isShortFlatObject(value)) return JSON.stringify(value)
   const entries = Object.entries(value)
   if (!entries.length) return '{}'
   const lines = entries.map(
-    ([key, item]) => `${inner}${JSON.stringify(key)}: ${layout(item, inner)}`
+    ([key, item]) => `${inner}${JSON.stringify(key)}: ${layout(item, inner, compact)}`
   )
   return `{\n${lines.join(',\n')}\n${indent}}`
 }
 
-const serialize = (value) => layout(JSON.parse(JSON.stringify(value)), '') + '\n'
+const serialize = (value, file = '') =>
+  layout(JSON.parse(JSON.stringify(value)), '', COMPACT_FILES.has(file)) + '\n'
 
 function listParts(dir, out = []) {
   if (!existsSync(dir)) return out
@@ -1334,7 +1343,7 @@ function listParts(dir, out = []) {
 function checkParts(catalog, files) {
   const drift = []
   const expected = { 'catalog.json': serialize(catalog) }
-  for (const [file, part] of Object.entries(files)) expected[file] = serialize(part)
+  for (const [file, part] of Object.entries(files)) expected[file] = serialize(part, file)
   for (const [file, text] of Object.entries(expected)) {
     const abs = resolve(PKG_ROOT, file)
     if (!existsSync(abs)) drift.push(`missing ${file}`)
@@ -1364,7 +1373,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   }
   files[GENERATIVE_FILE] = generative.catalog
   files[DEMOS_FILE] = buildDemosIndex()
-  const view = catalogView(catalog, (file) => JSON.parse(serialize(files[file])))
+  const view = catalogView(catalog, (file) => JSON.parse(serialize(files[file], file)))
   const undocumented = undocumentedExports(view, buildLlms(view))
   if (undocumented.length) {
     process.stderr.write(
@@ -1403,7 +1412,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   for (const [file, part] of Object.entries(files)) {
     const abs = resolve(PKG_ROOT, file)
     mkdirSync(dirname(abs), { recursive: true })
-    writeFileSync(abs, serialize(part), 'utf-8')
+    writeFileSync(abs, serialize(part, file), 'utf-8')
   }
   writeFileSync(OUT_PATH, serialize(catalog), 'utf-8')
   const llms = writeLlms()
