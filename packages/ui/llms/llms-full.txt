@@ -11879,8 +11879,8 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## Building blocks
 
 - A. Surface — `Card`, `DataTable`, `DataTablePagination` (required)
-- B. Filter — `PropertyFilter` (required)
-- C. Toolbar actions — `Tooltip`, `IconButton` (optional)
+- B. Filter — `CollectionControls` (required)
+- C. Toolbar actions — `CollectionControls` (optional)
 - D. Columns and view settings — `CollectionControls` `preferences-type="menus"` (optional)
 - E. Path header — `Breadcrumb`, `SplitButton` (required)
 - F. Cell recipes — `TableCellTime`, `FileSize` (optional)
