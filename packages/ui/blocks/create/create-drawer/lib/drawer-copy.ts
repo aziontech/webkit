@@ -1,6 +1,8 @@
 export const DRAWER_COPY = {
   cancel: 'Cancel',
+  add: 'Add',
   save: 'Save',
+  create: 'Create',
   retry: 'Retry',
   shortcutGroup: 'Drawer',
   required: 'This field is required.',
@@ -85,17 +87,17 @@ export const DRAWER_COPY = {
   recordMxPlaceholder: '10 mail.example.com',
   recordTxtPlaceholder: 'v=spf1 include:example.com ~all',
   recordNsPlaceholder: 'ns1.example.com',
-  recordA: 'A - IPv4 address',
+  recordA: 'A: IPv4 address',
   recordAHelper: 'Accepts an IPv4 address.',
-  recordAaaa: 'AAAA - IPv6 address',
+  recordAaaa: 'AAAA: IPv6 address',
   recordAaaaHelper: 'Accepts an IPv6 address.',
-  recordCname: 'CNAME - Canonical name',
+  recordCname: 'CNAME: Canonical name',
   recordCnameHelper: 'Accepts a single hostname.',
-  recordMx: 'MX - Mail exchange',
+  recordMx: 'MX: Mail exchange',
   recordMxHelper: 'Accepts a priority and a mail server, e.g. 10 mail.example.com.',
-  recordTxt: 'TXT - Text',
+  recordTxt: 'TXT: Text',
   recordTxtHelper: 'Accepts free-form text.',
-  recordNs: 'NS - Nameserver',
+  recordNs: 'NS: Nameserver',
   recordNsHelper: 'Accepts a nameserver hostname.',
 
   createCertificate: 'Create certificate',
@@ -203,6 +205,12 @@ export const DRAWER_COPY = {
   editFunctionInstance: 'Edit function instance',
   saveFunctionInstance: 'Save function instance',
   editInstance: (name: string) => `Edit ${name}`,
+  deleteInstance: (name: string) => `Delete ${name}`,
+  deleteFunctionInstance: 'Delete function instance',
+  deleteInstanceConsequence: (name: string) =>
+    `${name} stops running on this resource. The function itself is kept.`,
+  deleted: (name: string) => `${name} deleted.`,
+  saved: (name: string) => `${name} saved.`,
   functionInstanceDescription:
     'An instance runs a function on this resource with its own arguments.',
   functionGeneralHint: 'The function this instance runs, and the name it is listed under.',
@@ -224,6 +232,7 @@ export const DRAWER_COPY = {
   argumentsJson: 'Arguments JSON',
   jsonInvalid: 'Fix the JSON to keep these arguments. The fields keep the last valid value.',
   jsonEditsNote: 'Edits here update the fields.',
+  jsonOnlyNote: 'This function declares no argument fields; write its arguments as a JSON object.',
   jsonNotObject: 'The arguments must be a JSON object.',
   jsonNotValid: 'This is not valid JSON.',
   instanceFallbackName: 'the instance',
@@ -231,6 +240,11 @@ export const DRAWER_COPY = {
   instanceStillLoading: 'The instance is still loading.',
   instanceLoadFailed: (name: string) => `Couldn't load ${name}`,
   instanceLoading: (name: string) => `Loading ${name}`,
+  instanceNoAccess: (name: string) => `You can't edit ${name}`,
+  instanceNoAccessDescription: 'Ask an account owner for access to this resource.',
+  instanceNotFound: (name: string) => `${name} no longer exists`,
+  instanceNotFoundDescription:
+    'It was deleted after this list loaded. Close the drawer and refresh the list.',
 
   origins: 'Origins',
   originsDescription: 'Where storefront fetches the content it serves.',
@@ -259,26 +273,35 @@ export const DRAWER_COPY = {
   requestLogging: 'Request logging',
   requestLoggingDescription: 'Record the requests storefront sends to this origin.',
 
-  rulesEngine: 'Rules Engine',
-  rulesDescription:
-    'The rules of the storefront resource, run in order on every request they match. A rule that sends requests to an origin the resource does not have yet creates it in a second drawer.',
-  addRule: 'Add rule',
-  addRuleDescription:
-    'A rule sends the requests it matches to one origin of this resource. Select the origin, or create it here.',
-  ruleNameDescription: 'Give a unique and descriptive name to identify the rule.',
-  ruleNamePlaceholder: 'my-rule',
-  behavior: 'Behavior',
-  origin: 'Origin',
-  originRowDescription: 'Select the origin matching requests go to, or create one.',
-  selectOrigin: 'Select an origin',
-  originRequired: 'Select an origin.',
-  createOrigin: 'Create origin',
-  createOriginDescription:
-    'An origin is a host this resource fetches content from. Once saved, the rule sends its requests to it.',
-  childOriginNameDescription: 'A unique name for the origin.',
+  customPages: 'Custom pages',
+  customPagesDescription:
+    'The pages the storefront resource serves in place of an error. Each status code is fetched from a connector; a connector the resource does not have yet is created in a second drawer.',
+  addPage: 'Add page',
+  addPageDescription:
+    'The page served for one status code, fetched from a connector of this resource. Select the connector, or create it here.',
+  pageGeneralHint: 'The error this page replaces, and where it is fetched from.',
+  statusCode: 'Status code',
+  statusCodeDescription: 'The error this page replaces.',
+  selectStatusCode: 'Select a status code',
+  statusCodeRequired: 'Select a status code.',
+  connector: 'Connector',
+  connectorDescription: 'Where the page is fetched from, or create one.',
+  selectConnector: 'Select a connector',
+  connectorRequired: 'Select a connector.',
+  createConnector: 'Create connector',
+  createConnectorDescription:
+    'A host this resource fetches content from. Once saved, it is selected for the page.',
+  connectorGeneralHint: 'How the connector is named, and the host it reaches.',
+  connectorNameDescription: 'A unique name for the connector.',
+  connectorNamePlaceholder: 'my-connector',
   address: 'Address',
-  childAddressDescription: 'The host this resource fetches content from.',
-  addressPlaceholder: 'origin.example.com'
+  connectorAddressDescription: 'The host the pages are fetched from.',
+  addressPlaceholder: 'pages.example.com',
+  path: 'Path',
+  pathDescription: "The page's path on the connector.",
+  pathPlaceholder: '/404.html',
+  pathInvalid: 'Enter a path that starts with /.',
+  pageAdded: (code: string) => `Page for ${code} added.`
 }
 
 export type DrawerCopy = typeof DRAWER_COPY
