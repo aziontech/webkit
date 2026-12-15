@@ -63,6 +63,10 @@
     'focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sidebar-menu-ring-offset,var(--bg-canvas))] ' +
     'data-[rail]:size-8 data-[rail]:justify-center data-[rail]:p-0!'
 
+  const ICON_CLASS =
+    'az az-chevron-left size-4 shrink-0 leading-none text-[length:inherit] text-(--text-muted) ' +
+    'group-hover:text-(--text-default) group-focus-visible:text-(--text-default) rtl:-scale-x-100'
+
   const rootClass = computed(() => cn(ROOT_CLASS, attrs.class as string | undefined))
 
   const registerElement = (el: globalThis.Element | ComponentPublicInstance | null) => {
@@ -101,7 +105,7 @@
             aria-hidden="true"
           >
             <i
-              class="az az-chevron-left size-4 shrink-0 leading-none text-[length:inherit] text-(--text-muted) group-hover:text-(--text-default) group-focus-visible:text-(--text-default) rtl:-scale-x-100"
+              :class="ICON_CLASS"
               aria-hidden="true"
               :data-testid="`${testId}__icon`"
             />

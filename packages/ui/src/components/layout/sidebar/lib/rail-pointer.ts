@@ -1,5 +1,5 @@
 export const grabPointer = (event: globalThis.PointerEvent): (() => void) => {
-  const target = event.currentTarget as globalThis.HTMLElement | null
+  const target = event.currentTarget instanceof globalThis.HTMLElement ? event.currentTarget : null
   let captured: globalThis.HTMLElement | null = null
   try {
     target?.setPointerCapture(event.pointerId)

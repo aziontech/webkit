@@ -41,7 +41,11 @@
     ariaLabel?: string
     /** Adds the drag handle on the trailing edge; dragging past the minimum collapses the rail. */
     resizable?: boolean
-    /** How the sidebar collapses; true or offcanvas takes it out of the layout, icon keeps an icon rail, both with a collapse trigger. column narrows it to nothing with no trigger of its own: the host toggles it. */
+    /**
+     * How the sidebar collapses; true or offcanvas takes it out of the layout, icon keeps an icon
+     * rail, both with a collapse trigger. column narrows it to nothing with no trigger of its own:
+     * the host toggles it.
+     */
     collapsible?: boolean | SidebarCollapsible
     /** Lets Cmd+B or Ctrl+B toggle the collapsed state while the sidebar is collapsible. */
     shortcut?: boolean
@@ -231,7 +235,7 @@
       'border-e border-(--border-muted) bg-(--bg-surface)',
       railEnabled.value
         ? sidebarRailClass(
-            trackMode.value ? (collapseMode.value as 'icon' | 'column') : null,
+            iconMode.value ? 'icon' : columnMode.value ? 'column' : null,
             props.resizable
           )
         : undefined,

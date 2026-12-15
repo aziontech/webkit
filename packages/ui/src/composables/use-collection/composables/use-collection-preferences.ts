@@ -53,7 +53,7 @@ export function useCollectionPreferences<T extends object, C extends CollectionC
   const setPreferences = (value: CollectionPreferencesValue): void => {
     const sizeChanged =
       value.pageSize !== undefined && value.pageSize !== preferences.value.pageSize
-    const next = { ...storedPreferences.value, ...value } as Record<string, unknown>
+    const next: Record<string, unknown> = { ...storedPreferences.value, ...value }
     storedPreferences.value = Object.fromEntries(
       Object.entries(next).filter((entry) => entry[1] !== undefined)
     )

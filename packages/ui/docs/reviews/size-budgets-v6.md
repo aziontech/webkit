@@ -7345,3 +7345,43 @@ Budget-raise: package packed 9,335,000 → 9,450,000 bytes (measured 9,399,523):
 Budget-raise: radio-group 3.8 KB → 3.85 KB (measured 3.80 KB): the card grid of `RadioGroup` now applies only when its direct children are radio group items (`has-[>[data-slot=radio-group-item]]`), so a `ColorSwatchPicker` built on it keeps its swatch row instead of a 12rem card grid.
 
 Budget-raise: agent-setup-card 49.75 KB → 49.8 KB (measured 49.77 KB): it renders `RadioGroup`, so it carries the same scoped card grid selector.
+
+## Run F13, refinements port, shared code (2026-12-15)
+
+Shrunk first: the Table cut-off text tooltip, the movable-column grip and the column-move engine load as lazy chunks (the grip's 16 by 24 box is reserved in the head cell, so nothing shifts when it arrives), and the lifted-column look moved from every Table cell to the DataTable grid, which is the only table that moves columns. `data-table` and `table-head-cell` now measure their entry only (`entryOnly`). The base of each raise is the larger of ai's and the refinements limit (owner decision: accept the refinements raises).
+
+Budget-raise: table-head-cell 5.9 KB → 6.45 KB (measured 6.43 KB): the refinements limit; the head cell gains the movable grip's slot and its move events, and the lines between columns (`divided`).
+
+Budget-raise: table-cell 1.3 KB → 1.35 KB (measured 1.33 KB): the lines between columns (`divided`) and the cut-off text marker of the refinements cells.
+
+Budget-raise: table 11.35 KB → 12.2 KB (measured 12.19 KB): over the refinements 11.65 KB (+4.7 %), the compound attaches the movable head cell, the divided cells and the lazy cut-off text tooltip loader.
+
+Budget-raise: table-root 3.9 KB → 4 KB (measured 3.96 KB): the lazy loader of the shared cut-off text tooltip and the `divided` and `movable` context of the refinements Table.
+
+Budget-raise: listing-index-section 51.9 KB → 52.4 KB (measured 52.36 KB): it renders DataTable, so it carries the movable columns, the divided lines and the preferred widths that give way to their floors.
+
+Budget-raise: listing-table-section 29.85 KB → 30.7 KB (measured 30.65 KB): it renders Table and its cells, so it carries the divided lines, the movable head cell and the cut-off text tooltip loader.
+
+Budget-raise: sidebar 28.8 KB → 30.2 KB (measured 30.15 KB): the refinements Sidebar design over ai's (the column collapse, the secondary panel, the rail keys and motion; F13-RF-S-5); the refinements limit was 29.65 KB.
+
+Budget-raise: sidebar-root 28.55 KB → 29.9 KB (measured 29.88 KB): the same column collapse, secondary panel, rail keys and motion, on the root.
+
+Budget-raise: sidebar-menu 22.85 KB → 22.95 KB (measured 22.91 KB): its Back row takes the menu row shape (32 px, the inset fill, the rail's icon-only form with a tip).
+
+Budget-raise: sidebar-menu-back 12.25 KB → 12.65 KB (measured 12.62 KB): the menu row shape (32 px, 44 px on touch, the inset fill) and the rail's icon-only form with its tip (`useSidebarMenuTip`).
+
+Budget-raise: site-layout 97.1 KB → 97.2 KB (measured 97.16 KB): it renders SidebarMenu's Back row (the menu row shape and its rail tip) and NavigationMenu triggers whose labels now truncate.
+
+Budget-raise: doc-layout 86.25 KB → 87.75 KB (measured 87.72 KB): the docs sidebar is SidebarMenu on Sidebar, so it carries the refinements Sidebar design, the Back row's menu row shape and the truncating NavigationMenu labels.
+
+Budget-raise: console-application-scene 131.55 KB → 135.3 KB (measured 135.27 KB): the scene draws a DataTable, so it carries the movable columns, divided lines, preferred widths and the lazy grip and tooltip loaders.
+
+Budget-raise: site-header-section 65.35 KB → 65.45 KB (measured 65.44 KB): its mobile menu uses SidebarMenu's Back row (the menu row shape) and its NavigationMenu triggers truncate their labels.
+
+Budget-raise: table-cell-link 21.45 KB → 21.5 KB (measured 21.49 KB): the refinements clickable name (`clickable`, a button that emits `click`) and `active` (`aria-current`).
+
+Budget-raise: streaming-response 33.3 KB → 33.4 KB (measured 33.39 KB): the answer's tables reach Table, whose new lazy loaders (the cut-off text tooltip, the movable-column grip and its engine) add three chunk loaders to the entry, 9 lazy chunks at the base and 12 now.
+
+Reductions (Tag left the form rows, decision a-budgets): field 5.7 → 4.7 KB, field-label 3.5 → 2.5 KB, settings-row 14.7 → 12.75 KB, attribute-editor 23.5 → 22.75 KB, tag-editor 27.55 → 26.75 KB, schema-form 75.9 → 75.15 KB, settings-group 3.75 → 3.5 KB.
+
+Over 5 %, held for the owner (no raise written): `console-layout-root` 104.48 KB against 99.45 KB (+5.06 %) and `console-layout` 105.12 KB against 100.05 KB (+5.07 %), from ai's router following merged with the refinements activity bar plus the two parts the 400-line limit split out; `data-table` 73.05 KB against 68.65 KB (+6.4 %), from the movable columns, divided lines, preferred widths and collection preferences, with its empty and error states kept eager because a lazy state appears one frame after a table that is already empty.
