@@ -1509,6 +1509,56 @@
   {
    "area": "app",
    "surface": "app",
+   "path": "/app/secure/rules",
+   "name": "secure-rules",
+   "title": "Rules - Secure",
+   "url": "/app/secure/rules",
+   "files": ["src/pages/console-shell-page.vue","src/pages/secure-rules-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"view/view-rule-list","docs":"/blocks/view/view-rule-list"}
+   ],
+   "tests": [],
+   "flow": "secure"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/app/secure/rules/new",
+   "name": "secure-rule-create",
+   "title": "Add rule - Rules - Secure",
+   "url": "/app/secure/rules/new",
+   "files": ["src/pages/console-shell-page.vue","src/pages/secure-rules-page.vue","src/pages/secure-rule-builder-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"edit/edit-rule-builder","docs":"/blocks/edit/edit-rule-builder"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"view/view-rule-list","docs":"/blocks/view/view-rule-list"}
+   ],
+   "tests": [],
+   "flow": "secure"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/app/secure/rules/:id/edit",
+   "name": "secure-rule-edit",
+   "title": "Edit rule - Rules - Secure",
+   "url": "/app/secure/rules/re-www/edit",
+   "files": ["src/pages/console-shell-page.vue","src/pages/secure-rules-page.vue","src/pages/secure-rule-builder-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"edit/edit-rule-builder","docs":"/blocks/edit/edit-rule-builder"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"view/view-rule-list","docs":"/blocks/view/view-rule-list"}
+   ],
+   "tests": [],
+   "flow": "secure"
+  },
+  {
+   "area": "app",
+   "surface": "app",
    "path": "/app/states/error",
    "name": "state-error",
    "title": "Error - States",
@@ -1793,6 +1843,22 @@
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
     {"id":"detail/detail-invocations","docs":"/blocks/detail/detail-invocations"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
+   "flow": "functions"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/app/functions/:name/source",
+   "name": "function-source",
+   "title": "Source - Functions",
+   "url": "/app/functions/image-resizer/source",
+   "files": ["src/pages/console-shell-page.vue","src/pages/function-source-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-source","docs":"/blocks/detail/detail-source"},
     {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
    ],
    "tests": [],
@@ -2302,8 +2368,8 @@
   {
    "name": "secure",
    "title": "Secure",
-   "description": "Firewall rules, an Edge DNS zone, WAF tuning and Certificate Manager's revocation lists.",
-   "routes": ["/app/firewall","/app/edge-dns","/app/waf-rules","/app/certificate-manager","/app/certificate-revocation-lists/:id","/app/secure/overview","/app/secure/waf-tuning","/app/secure/scans"],
+   "description": "Firewall rules, an Edge DNS zone, WAF tuning, the rules engine and Certificate Manager's revocation lists.",
+   "routes": ["/app/firewall","/app/edge-dns","/app/waf-rules","/app/certificate-manager","/app/certificate-revocation-lists/:id","/app/secure/overview","/app/secure/waf-tuning","/app/secure/scans","/app/secure/rules","/app/secure/rules/new","/app/secure/rules/:id/edit"],
    "items": [
     {"url":"/app/firewall","label":"Firewall"},
     {"url":"/app/edge-dns","label":"Edge DNS"},
@@ -2312,10 +2378,13 @@
     {"url":"/app/certificate-revocation-lists/7120351","label":"Revocation list"},
     {"url":"/app/secure/overview","label":"Security overview"},
     {"url":"/app/secure/waf-tuning","label":"WAF tuning"},
-    {"url":"/app/secure/scans","label":"Scan results"}
+    {"url":"/app/secure/scans","label":"Scan results"},
+    {"url":"/app/secure/rules","label":"Rules"},
+    {"url":"/app/secure/rules/new","label":"Add rule"},
+    {"url":"/app/secure/rules/re-www/edit","label":"Edit rule"}
    ],
-   "pages": ["src/pages/certificate-manager-page.vue","src/pages/certificate-revocation-list-page.vue","src/pages/console-shell-page.vue","src/pages/edge-dns-page.vue","src/pages/firewall-page.vue","src/pages/secure-overview-page.vue","src/pages/secure-scans-page.vue","src/pages/secure-waf-tuning-page.vue","src/pages/waf-rules-page.vue"],
-   "blocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","dashboard/dashboard-scan-results","dashboard/dashboard-security","detail/detail-dns-zone","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-revocation-lists","view/view-rule-list","view/view-table","view/view-waf-tuning"]
+   "pages": ["src/pages/certificate-manager-page.vue","src/pages/certificate-revocation-list-page.vue","src/pages/console-shell-page.vue","src/pages/edge-dns-page.vue","src/pages/firewall-page.vue","src/pages/secure-overview-page.vue","src/pages/secure-rule-builder-page.vue","src/pages/secure-rules-page.vue","src/pages/secure-scans-page.vue","src/pages/secure-waf-tuning-page.vue","src/pages/waf-rules-page.vue"],
+   "blocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","dashboard/dashboard-scan-results","dashboard/dashboard-security","detail/detail-dns-zone","detail/detail-resource","edit/edit-rule-builder","shell/shell-console","state/state-error-page","view/view-revocation-lists","view/view-rule-list","view/view-table","view/view-waf-tuning"]
   },
   {
    "name": "store",
@@ -2431,17 +2500,18 @@
    "name": "functions",
    "title": "Functions",
    "description": "A function in the code editor, with its arguments, settings and a test run.",
-   "routes": ["/app/functions","/app/functions/:name","/app/functions/:name/code","/app/functions/:name/settings","/app/functions/:name/invocations","/app/functions/:name/get-started"],
+   "routes": ["/app/functions","/app/functions/:name","/app/functions/:name/code","/app/functions/:name/settings","/app/functions/:name/invocations","/app/functions/:name/source","/app/functions/:name/get-started"],
    "items": [
     {"url":"/app/functions","label":"Functions"},
     {"url":"/app/functions/image-resizer","label":"A function"},
     {"url":"/app/functions/image-resizer/code","label":"Function code"},
     {"url":"/app/functions/image-resizer/settings","label":"Function settings"},
     {"url":"/app/functions/image-resizer/invocations","label":"Invocations"},
+    {"url":"/app/functions/image-resizer/source","label":"Source"},
     {"url":"/app/functions/image-resizer/get-started","label":"Get started"}
    ],
-   "pages": ["src/pages/console-shell-page.vue","src/pages/function-editor-page.vue","src/pages/function-get-started-page.vue","src/pages/function-invocations-page.vue","src/pages/function-overview-page.vue","src/pages/function-page.vue","src/pages/functions-page.vue"],
-   "blocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-get-started","detail/detail-invocations","detail/detail-resource","edit/edit-function","shell/shell-console","view/view-table"]
+   "pages": ["src/pages/console-shell-page.vue","src/pages/function-editor-page.vue","src/pages/function-get-started-page.vue","src/pages/function-invocations-page.vue","src/pages/function-overview-page.vue","src/pages/function-page.vue","src/pages/function-source-page.vue","src/pages/functions-page.vue"],
+   "blocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-get-started","detail/detail-invocations","detail/detail-resource","detail/detail-source","edit/edit-function","shell/shell-console","view/view-table"]
   },
   {
    "name": "variables",

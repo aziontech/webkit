@@ -158,7 +158,7 @@
     {
       "name": "secure",
       "title": "Secure",
-      "description": "Firewall rules, an Edge DNS zone, WAF tuning and Certificate Manager's revocation lists.",
+      "description": "Firewall rules, an Edge DNS zone, WAF tuning, the rules engine and Certificate Manager's revocation lists.",
       "routes": [
         "/app/firewall",
         "/app/edge-dns",
@@ -167,10 +167,14 @@
         "/app/certificate-revocation-lists/:id",
         "/app/secure/overview",
         "/app/secure/waf-tuning",
-        "/app/secure/scans"
+        "/app/secure/scans",
+        "/app/secure/rules",
+        "/app/secure/rules/new",
+        "/app/secure/rules/:id/edit"
       ],
       "labels": {
-        "/app/certificate-revocation-lists/:id": "Revocation list"
+        "/app/certificate-revocation-lists/:id": "Revocation list",
+        "/app/secure/rules/:id/edit": "Edit rule"
       }
     },
     {
@@ -282,6 +286,7 @@
         "/app/functions/:name/code",
         "/app/functions/:name/settings",
         "/app/functions/:name/invocations",
+        "/app/functions/:name/source",
         "/app/functions/:name/get-started"
       ],
       "labels": {
@@ -289,6 +294,7 @@
         "/app/functions/:name/code": "Function code",
         "/app/functions/:name/settings": "Function settings",
         "/app/functions/:name/invocations": "Invocations",
+        "/app/functions/:name/source": "Source",
         "/app/functions/:name/get-started": "Get started"
       }
     },

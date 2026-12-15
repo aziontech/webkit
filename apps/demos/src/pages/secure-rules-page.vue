@@ -1,0 +1,43 @@
+<script setup lang="ts">
+  import { ref } from 'vue'
+  import { useRouter } from 'vue-router'
+
+  import RuleList, { type RuleListRule } from '../blocks/view-rule-list.vue'
+
+  const router = useRouter()
+
+  const loading = ref(false)
+  const saving = ref(false)
+  let refreshTimer: ReturnType<typeof setTimeout> | undefined
+
+  const refresh = () => {
+    if (loading.value) return
+    loading.value = true
+    clearTimeout(refreshTimer)
+    refreshTimer = setTimeout(() => {
+      loading.value = false
+    }, 700)
+  }
+
+  const onSave = () => {
+    if (saving.value) return
+    saving.value = true
+    setTimeout(() => {
+      saving.value = false
+    }, 900)
+  }
+
+  const onEdit = (_event: MouseEvent, rule: RuleListRule) =>
+    router.push(`/app/secure/rules/${encodeURIComponent(rule.id)}/edit`)
+</script>
+
+<template>
+  <RuleList
+    :loading="loading"
+    :saving="saving"
+    @create="router.push('/app/secure/rules/new')"
+    @edit="onEdit"
+    @retry="refresh"
+    @save="onSave"
+  />
+</template>

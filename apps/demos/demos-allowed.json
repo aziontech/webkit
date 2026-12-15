@@ -190,6 +190,15 @@
       "module": "src/lib/copilot-chats.ts",
       "list": "copilotChats",
       "key": "id"
+    },
+    "function-source": {
+      "module": "src/lib/functions.ts",
+      "find": "findFunction"
+    },
+    "secure-rule-edit": {
+      "module": "src/blocks/view-rule-list.sample.ts",
+      "list": "sampleApplicationRules",
+      "key": "id"
     }
   }
 }

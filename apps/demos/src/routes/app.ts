@@ -975,6 +975,48 @@ const routes: RouteRecordRaw[] = [
         }
       },
       {
+        path: 'secure/rules',
+        name: 'secure-rules',
+        component: () => import('../pages/secure-rules-page.vue'),
+        meta: {
+          title: 'Rules - Secure',
+          breadcrumbs: [{ label: 'Secure' }, { label: 'Rules' }]
+        }
+      },
+      {
+        path: 'secure/rules/new',
+        name: 'secure-rule-create',
+        components: {
+          default: () => import('../pages/secure-rules-page.vue'),
+          dialog: () => import('../pages/secure-rule-builder-page.vue')
+        },
+        meta: {
+          title: 'Add rule - Rules - Secure',
+          breadcrumbs: [
+            { label: 'Secure' },
+            { label: 'Rules', href: '/app/secure/rules' },
+            { label: 'Add rule' }
+          ]
+        }
+      },
+      {
+        path: 'secure/rules/:id/edit',
+        name: 'secure-rule-edit',
+        components: {
+          default: () => import('../pages/secure-rules-page.vue'),
+          dialog: () => import('../pages/secure-rule-builder-page.vue')
+        },
+        meta: {
+          title: 'Edit rule - Rules - Secure',
+          breadcrumbs: [
+            { label: 'Secure' },
+            { label: 'Rules', href: '/app/secure/rules' },
+            { label: 'Edit rule' }
+          ],
+          example: '/app/secure/rules/re-www/edit'
+        }
+      },
+      {
         path: 'states/error',
         name: 'state-error',
         component: () => import('../pages/error-state-page.vue'),
@@ -1165,6 +1207,17 @@ const routes: RouteRecordRaw[] = [
           breadcrumbs: functionCrumbs('Invocations'),
           indexTitle: 'Invocations - Functions',
           example: '/app/functions/image-resizer/invocations'
+        }
+      },
+      {
+        path: 'functions/:name/source',
+        name: 'function-source',
+        component: () => import('../pages/function-source-page.vue'),
+        meta: {
+          title: functionTitle('Source'),
+          breadcrumbs: functionCrumbs('Source'),
+          indexTitle: 'Source - Functions',
+          example: '/app/functions/image-resizer/source'
         }
       },
       {

@@ -14,6 +14,7 @@ const DEMO_ITEMS: Record<string, ConsoleLayoutNavItem[]> = {
       icon: 'az az-shield',
       href: '/secure/overview'
     },
+    { id: 'secure-rules', label: 'Rules', icon: 'az az-rules-engine', href: '/secure/rules' },
     {
       id: 'secure-waf-tuning',
       label: 'WAF tuning',
