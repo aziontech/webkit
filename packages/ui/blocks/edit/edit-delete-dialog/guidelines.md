@@ -7,7 +7,7 @@ The last stop before a resource is gone for good. The user chose Delete from a r
 - Use edit-delete-dialog when the user deletes a resource from the UI and must type its name.
 - Any permanent delete of a resource, a folder of files or a record, opened from the row Delete action of `view/view-table`, `view/view-file-browser` or `detail/detail-dns-zone`.
 - The resource takes other things with it (settings, instances, files) and the user must read that before confirming.
-- A delete that lives in a settings page as its own row (the danger zone): use the SettingsRow variant, a labelled field inside the same medium `ConfirmDialog` opened from an outlined `Item`.
+- A delete that lives in a settings page as its own row (the danger zone): use the SettingsRow variant, a labelled field inside the same small `ConfirmDialog` opened from an outlined `Item`.
 
 ## When not to use
 
@@ -20,32 +20,37 @@ The last stop before a resource is gone for good. The user chose Delete from a r
 
 ### A. Dialog and trigger — `ConfirmDialog`, `Button` (required)
 
-`ConfirmDialog` at `size="medium"`, bound with `v-model:open`, closed by default. Its `#trigger` slot holds the visible `Button variant="danger"` that opens it, and the block's own `#trigger` slot replaces that button (the SettingsRow variant passes one with a trash icon); in a list the trigger is the row menu's Delete option instead. The title reads Delete plus the resource kind, the same string as the trigger. The body goes in the default slot; the dialog's own Cancel and Delete buttons take `confirm-label`, `cancel-label`, `:confirmation-phrase` and `:loading`.
+`ConfirmDialog` at its default `small` width (never widened for the alert or the sentence), bound with `v-model:open`, closed by default. Its `#trigger` slot holds the visible `Button variant="danger"` that opens it, and the block's own `#trigger` slot replaces that button (the SettingsRow variant passes one with a trash icon); in a list the trigger is the row menu's Delete option instead. The title reads Delete plus `noun`, the resource kind as it reads mid-sentence (`WAF rule`), the same string as the trigger and the confirm button. The body goes in the default slot; the dialog's own Cancel and Delete buttons take `confirm-label`, `cancel-label`, `:confirmation-phrase` and `:loading`.
 
 ### B. Consequence — `Alert`, `Link` (required)
 
-A `severity="warning"` `Alert` first in the body states that the action cannot be reversed. Below it, one muted sentence names what goes with the resource and links the Help Center with a `Link inline` to `help-href`. The sentence is one catalog string, `consequence`, with a `{link}` placeholder where the link sits, so a translation can move the link anywhere in it. When the server refuses the delete, the same slot shows a `severity="danger"` `Alert` that says what blocks it and how to fix it. A container that holds other items (a folder, a database) passes its own consequence sentence instead of the generic one.
+A `severity="warning"` `Alert` first in the body states that the action cannot be reversed. Below it, one muted sentence names what goes with the resource (`consequence`, or the catalog sentence built from `noun`) and, when `docs-href` is set, a second sentence links the Help Center with a `Link inline`. That sentence is one catalog string, `docs`, with a `{link}` placeholder where the link sits, so a translation can move the link anywhere in it. When the server refuses the delete, the same slot shows a `severity="danger"` `Alert` that says what blocks it and how to fix it. A container that holds other items (a folder, a database) passes its own consequence sentence instead of the generic one.
 
 ### C. Typed confirmation — `ConfirmDialog` `confirmation-phrase` (required)
 
-Pass the resource name as `confirmation-phrase`; never hand-write the field. `ConfirmDialog` renders the prompt "Type `resource-01` to confirm." with the name in code type and a full-width `Input` labelled by it, moves focus into the field on open, and keeps Delete disabled until the typed text matches the name exactly (case-sensitive, the ends trimmed). Enter in the field confirms only when it matches. The field empties each time the dialog opens, never as it closes, so the content stays put during the exit motion. Every typed confirmation in Azion UI follows this one rule.
+Pass the resource name as `confirmation-phrase`; never hand-write the field. `ConfirmDialog` renders the prompt "Type `resource-01` to confirm." with the name in a `CopyText`, so the reader copies it in one click, and a full-width `Input` named by that sentence, moves focus into the field on open, and keeps Delete disabled until the typed text matches the name exactly (case-sensitive, the ends trimmed). Enter in the field confirms only when it matches. The field empties each time the dialog opens, never as it closes, so the content stays put during the exit motion. Every typed confirmation in Azion UI follows this one rule.
 
 ### D. Trigger — `Button` (required)
 
-The visible `variant="danger"` trigger in `#trigger`. The dialog's own footer carries Cancel and `variant="danger"` Delete resource (the title repeated), `:disabled` until the typed name matches and `:loading` while the request runs; while it loads Cancel and the input are disabled and the dialog cannot be dismissed. On success the dialog closes and a toast says `resource-01 was deleted.`
+The visible `variant="danger"` trigger in `#trigger`. The dialog's own footer carries Cancel and `variant="danger"` Delete plus the noun (the title repeated), `:disabled` until the typed name matches and `:loading` while the request runs; while it loads Cancel and the input are disabled and the dialog cannot be dismissed. On success the dialog closes and a toast says `resource-01 deleted.`; a page that raises its own toast passes `:notify="false"`.
 
 ## Data
 
 The block takes the resource name and the request state through props and emits the delete; it fetches nothing. `DeleteDialogProps` is exported from `edit-delete-dialog.vue`, and `sample.ts` holds the sample name the block shows when `name` is left out.
 
-| Prop           | Type              | What it does                                                                                                                            |
-| -------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`         | `string`          | The resource to delete; the user types it to confirm.                                                                                   |
-| `loading`      | `boolean`         | The delete is in flight: Delete spins, Cancel and the input lock. When it ends with no error, the dialog closes with the success toast. |
-| `error`        | `string`          | Why the server refused the delete, shown in the danger `Alert` in place of the warning; the dialog stays open.                          |
-| `usedBy`       | `{ label, href }` | What still uses the resource; with `error`, the `Alert` links there and Delete stays disabled with no typed name until it is free.      |
-| `defaultOpen`  | `boolean`         | Whether the dialog starts open when `v-model:open` is not bound.                                                                        |
-| `v-model:open` | `boolean`         | Whether the dialog is open.                                                                                                             |
+| Prop           | Type                 | What it does                                                                                                                                              |
+| -------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`         | `string`             | The resource to delete; the user types it to confirm.                                                                                                     |
+| `loading`      | `boolean`            | The delete is in flight: Delete spins, Cancel and the input lock. When it ends with no error, the dialog closes with the success toast.                   |
+| `error`        | `string`             | Why the server refused the delete, shown in the danger `Alert` in place of the warning; the dialog stays open.                                            |
+| `usedBy`       | `{ label, href }`    | What still uses the resource; with `error`, the `Alert` links there and Delete stays disabled with no typed name until it is free.                        |
+| `noun`         | `string`             | The resource kind as it reads mid-sentence, acronyms kept (`WAF rule`); the title and Delete read `Delete <noun>`. Default: the catalog noun, `resource`. |
+| `consequence`  | `string`             | The sentence that says what is lost with the resource; left out, the catalog sentence names the noun.                                                     |
+| `docsHref`     | `string`             | Where the Help Center explains the delete; left out, the link sentence is not shown.                                                                      |
+| `notify`       | `boolean`            | Raises the success toast when the delete lands (default `true`). Pass `:notify="false"` when the page raises its own toast, so the user doesn't see two.  |
+| `labels`       | `DeleteDialogLabels` | Copy that replaces the English defaults, key by key.                                                                                                      |
+| `defaultOpen`  | `boolean`            | Whether the dialog starts open when `v-model:open` is not bound.                                                                                          |
+| `v-model:open` | `boolean`            | Whether the dialog is open.                                                                                                                               |
 
 | Event    | Payload         | When                                                           |
 | -------- | --------------- | -------------------------------------------------------------- |
@@ -63,6 +68,7 @@ To go live, render the block from a page that owns the request:
 <template>
   <EditDeleteDialog
     :name="resource.name"
+    noun="workload"
     :loading="pending"
     :error="error?.message ?? ''"
     @delete="(event, name) => run(name)"
@@ -88,17 +94,19 @@ Then delete `sample.ts` and its import.
 - Don't put the warning in the input's label or placeholder.
 - Don't make Delete the only button, or use primary for it; it is `variant="danger"` beside Cancel.
 - Don't close the dialog on a refused delete or clear the typed name; show why in the danger `Alert`, and let Delete run again unless `usedBy` says what still holds the resource.
+- Don't toast the delete from both the page and the dialog; a page that raises its own toast (for example after it routes to the list) passes `:notify="false"`.
 - Don't clear the input as the dialog closes; the field would flash empty during the exit.
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `delete-dialog-copy.ts`; pass `labels` with any key (`{ title: 'Excluir recurso' }`) to replace it.
-- **Title:** Delete plus the resource kind, in sentence case, e.g. "Delete workload"; the visible trigger and the confirm button repeat it.
+- **Translate or reword through `labels`:** every string lives in `delete-dialog-copy.ts`; pass `labels` with any key to replace it. `action` and `consequence` are functions of the noun (`{ action: (noun) => `Excluir ${noun}` }`), so a translation can move the noun.
+- **Title:** Delete plus the noun, in sentence case, e.g. "Delete workload"; the visible trigger and the confirm button repeat it. Pass `noun` as it reads mid-sentence, acronyms kept (`WAF rule`).
 - **Trigger:** verb and object, e.g. "Delete resource" on a visible button; "Delete" in a row menu.
 - **Alert:** one fact, e.g. "Once confirmed, this action can't be reversed."
 - **Consequence:** one sentence naming what goes with it, e.g. "The selected bucket will be deleted, along with all its files."
+- **Toast:** the name and the past participle, e.g. "resource-01 deleted."
 - **Prompt:** "Type `name` to confirm.", written by `ConfirmDialog` from the locale catalog; never a position such as "in the box below".
-- **Confirm:** the title's verb and object, e.g. "Delete resource"; never "OK", "Confirm" or "Yes".
+- **Confirm:** the title's verb and object, e.g. "Delete workload"; never "OK", "Confirm" or "Yes".
 - **Cancel:** exactly "Cancel".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
@@ -112,14 +120,14 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Default: the danger trigger is visible (`v-model:open` false); opening it shows the warning, the name chip and the empty input with Delete resource disabled.
-- SettingsRow: the settings-page danger zone; an outlined `Item` row opens the medium `ConfirmDialog` asking for the name through `confirmation-phrase`, with Delete resource disabled until it matches and loading while it runs.
+- SettingsRow: the settings-page danger zone; an outlined `Item` row opens the small `ConfirmDialog` asking for the name through `confirmation-phrase`, with Delete resource disabled until it matches and loading while it runs.
 - Error: `error` set with `defaultOpen` and `usedBy`: the server refuses the delete because the resource is still used by two workloads; the dialog stays open, a danger `Alert` says why with View workloads, and Delete stays disabled with no typed name until the workloads let it go. A refusal with no `usedBy` keeps Delete live (in a live flow the typed name stays in the field).
 
 ## Related
 
-- `view/view-table` — the row menu Delete that opens this dialog.
-- `view/view-file-browser` — Delete on a file or folder row.
-- `detail/detail-dns-zone` — Delete on a record of a resource.
-- `settings/settings-form` — where the SettingsRow variant sits.
-- `state/state-async-submit` — a long-running request that reports back later.
-- `ConfirmDialog` — the dialog this block fills; see `skills/azion-ui-form` for the Dialog form type.
+- `view/view-table`: the row menu Delete that opens this dialog.
+- `view/view-file-browser`: Delete on a file or folder row.
+- `detail/detail-dns-zone`: Delete on a record of a resource.
+- `settings/settings-form`: where the SettingsRow variant sits.
+- `state/state-async-submit`: a long-running request that reports back later.
+- `ConfirmDialog`: the dialog this block fills; see `skills/azion-ui-form` for the Dialog form type.

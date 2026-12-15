@@ -1,13 +1,13 @@
 export const DELETE_DIALOG_COPY = {
-  title: 'Delete resource',
-  confirmLabel: 'Delete resource',
+  noun: 'resource',
+  action: (noun: string) => `Delete ${noun}`,
   cancelLabel: 'Cancel',
-  triggerLabel: 'Delete resource',
-  deletedToast: (name: string) => `${name} was deleted.`,
+  deletedToast: (name: string) => `${name} deleted.`,
 
   warning: "Once confirmed, this action can't be reversed.",
-  consequence:
-    'The selected resource will be deleted, along with all associated settings or instances. Check the {link} for more details.',
+  consequence: (noun: string) =>
+    `The selected ${noun} will be deleted, along with all associated settings or instances.`,
+  docs: 'Check the {link} for more details.',
   helpCenter: 'Help Center'
 }
 

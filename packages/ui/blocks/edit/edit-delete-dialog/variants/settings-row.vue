@@ -51,6 +51,7 @@
           v-model:open="open"
           :name="sampleResourceName"
           :loading="loading"
+          docs-href="https://example.com/docs"
           @delete="onDelete"
         >
           <template #trigger>
