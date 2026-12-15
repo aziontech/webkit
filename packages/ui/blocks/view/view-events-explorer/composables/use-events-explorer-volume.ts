@@ -1,14 +1,7 @@
 import type { ChartRange, ChartSeries } from '@aziontech/ui/chart'
 import { computed, type ComputedRef, type Ref } from 'vue'
 
-import {
-  eventBuckets,
-  eventPeriodsOf,
-  eventSummary,
-  levelColors,
-  levelOrder,
-  periodRange
-} from '../lib/event-log'
+import { eventBuckets, eventSummary, levelColors, levelOrder, periodRange } from '../lib/event-log'
 import type { EventsExplorerCopy } from '../lib/events-explorer-copy'
 import type {
   EventsExplorerBucket,
@@ -52,14 +45,14 @@ const chartLabelOf = (
   const busiestBucket = computed(() => buckets.value[busiestIndex.value] ?? null)
 
   const chartSummary = computed(() => {
-    if (!busiestBucket.value?.total) return copy().noEventsInWindow(windowLabel.value.toLowerCase())
+    if (!busiestBucket.value?.total) return copy().noEventsInWindow(windowLabel.value)
     return copy().busiestBucket(
       format.formatEventClock(busiestBucket.value.at),
       busiestBucket.value.total
     )
   })
 
-  return computed(() => copy().chartLabel(windowLabel.value.toLowerCase(), chartSummary.value))
+  return computed(() => copy().chartLabel(windowLabel.value, chartSummary.value))
 }
 
 export function useEventsExplorerVolume(
@@ -76,9 +69,14 @@ export function useEventsExplorerVolume(
   const windowLabel = computed(() => {
     const period = appliedPeriod.value
     if (period && typeof period === 'object') return format.formatPeriod(period)
-    return (
-      eventPeriodsOf(copy()).find((option) => option.value === period)?.label ?? copy().period24h
-    )
+    const { window15m, window1h, window6h, window24h } = copy()
+    const windows: Record<string, string> = {
+      '15m': window15m,
+      '1h': window1h,
+      '6h': window6h,
+      '24h': window24h
+    }
+    return windows[String(period)] ?? window24h
   })
 
   const buckets = computed(

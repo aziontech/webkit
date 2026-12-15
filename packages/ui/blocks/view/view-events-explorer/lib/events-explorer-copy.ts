@@ -1,5 +1,12 @@
 export const EVENTS_EXPLORER_COPY = {
   retry: 'Retry',
+  loadError: "The events didn't load.",
+  requestId: (message: string, id: string) => `${message} Request ID ${id}.`,
+  permissionTitle: "You can't view these events",
+  permissionDescription:
+    "Your role doesn't include access to events. Ask an account owner for access.",
+  notFoundTitle: 'Events not found',
+  notFoundDescription: 'The workload or the data source of these events no longer exists.',
   explorerAriaLabel: 'Events explorer',
   eventsPaneAriaLabel: 'Events',
   resizeDocumentAriaLabel: 'Resize the event panel',
@@ -18,6 +25,10 @@ export const EVENTS_EXPLORER_COPY = {
   period6h: 'Last 6 hours',
   period24h: 'Last 24 hours',
   periodCustom: 'Custom range',
+  window15m: 'last 15 minutes',
+  window1h: 'last hour',
+  window6h: 'last 6 hours',
+  window24h: 'last 24 hours',
   periodField: 'Period',
   sourceField: 'Source',
   levelField: 'Level',
@@ -25,15 +36,12 @@ export const EVENTS_EXPLORER_COPY = {
   since: (from: string) => `Since ${from}`,
   periodSpan: (from: string, to: string) => `${from} to ${to}`,
 
-  focusSearch: 'Focus search',
-  searchPlaceholder: 'Search events, hosts, paths or addresses',
-  searchAriaLabel: 'Search events',
+  focusSearch: 'Focus the filter',
+  filterPlaceholder: 'Filter events, hosts, paths or addresses',
+  filterAriaLabel: 'Filter events',
   timesIn: (timeZone: string) => `Times in ${timeZone}`,
   refresh: 'Refresh',
   downloadCsv: 'Download CSV',
-
-  exclusionChip: (label: string, text: string) => `${label} is not ${text}`,
-  exclusionPrefix: (label: string) => `${label} is not`,
 
   summaryEvents: 'Events',
   summaryErrors: 'Errors',
@@ -48,12 +56,14 @@ export const EVENTS_EXPLORER_COPY = {
     `Event volume, ${window}. ${summary} Drag across the chart, or hold Shift with the arrow keys and press Enter, to filter the log to a span.`,
 
   openDocumentHeader: 'Open the event document',
+  openEvent: 'Open event',
   openEventAriaLabel: (message: string, time: string) => `Open event: ${message}, ${time}`,
   noTrafficTitle: 'No events yet',
   noTrafficDescription: "Events appear here as soon as traffic reaches this workspace's resources.",
-  noMatchTitle: 'No events match this search',
-  noMatchDescription: 'Clear the search, or widen the period to cover more of the log.',
-  clearSearch: 'Clear search',
+  noMatchTitle: 'No events match these filters',
+  noMatchDescription:
+    'Nothing matches these filters. Clear them, or widen the period to cover more of the log.',
+  clearFilters: 'Clear filters',
   noEventsTitle: 'No events in this window',
   noEventsDescription: 'Widen the period or clear a filter to see more of the log.',
 
