@@ -186,6 +186,7 @@
     docs-href="https://example.com/docs"
     :hierarchy="switchAccounts"
     v-model:workspace-key="workspaceKey"
+    v-model:agent-setup="settings.agentSetup"
     @account-select="onAccountSelect"
     @sign-out="router.push(ACCOUNT_ROUTES.logout)"
     @search-select="onSearchSelect"

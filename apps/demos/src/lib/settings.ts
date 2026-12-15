@@ -25,6 +25,7 @@ export const settings = reactive({
   locale: 'en',
   dir: 'ltr' as Direction,
   shortcuts: true,
+  agentSetup: true,
   reduceMotion: Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
 })
 
@@ -67,17 +68,20 @@ export function restoreSettings() {
   const dir = params.get('dir') ?? read('dir')
   const shortcuts = params.get('shortcuts') ?? read('shortcuts')
   const motion = params.get('motion') ?? read('motion')
+  const agentSetup = read('agent-setup')
   if (theme === 'dark' || theme === 'light' || theme === 'system') colorMode.setMode(theme)
   if (locale && LOCALES.some((option) => option.value === locale)) settings.locale = locale
   if (dir === 'ltr' || dir === 'rtl') settings.dir = dir
   if (shortcuts === 'on' || shortcuts === 'off') settings.shortcuts = shortcuts === 'on'
   if (motion === 'reduce' || motion === 'full') settings.reduceMotion = motion === 'reduce'
+  if (agentSetup === 'off') settings.agentSetup = false
   apply()
   watch(
     () => ({
       locale: settings.locale,
       dir: settings.dir,
       shortcuts: settings.shortcuts,
+      agentSetup: settings.agentSetup,
       reduceMotion: settings.reduceMotion
     }),
     (value) => {
@@ -85,6 +89,7 @@ export function restoreSettings() {
       write('dir', value.dir)
       write('shortcuts', value.shortcuts ? 'on' : 'off')
       write('motion', value.reduceMotion ? 'reduce' : 'full')
+      write('agent-setup', value.agentSetup ? 'on' : 'off')
       loadCatalog(value.locale)
       apply()
     }
