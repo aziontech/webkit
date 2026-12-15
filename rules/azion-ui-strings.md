@@ -53,7 +53,7 @@ default, is stuck in one language and drifts from the rest of the product.
 
 ## Example
 
-```vue
+```vue create-page.vue
 <script setup lang="ts">
   import { ptBR } from '@aziontech/ui/locales/pt-BR'
   import ConfigProvider from '@aziontech/ui/config-provider'

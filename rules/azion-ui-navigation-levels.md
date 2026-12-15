@@ -93,7 +93,7 @@ the row's own page.
 Edge DNS has 2 resources, so they sit on level 1. Security has more than 3, so it drills into
 level 2. Every row opens a list; a policy's own pages are its tabs:
 
-```ts
+```ts navigation.ts
 const navigation = [
   {
     label: 'Edge DNS',
@@ -132,7 +132,7 @@ const navigation = [
 A rail drill level whose rows route into one default policy; the same pages repeated by a
 `SidebarMenu` inside that policy's tab would be wrong too:
 
-```ts
+```ts navigation.ts
 const navigation = [
   {
     label: 'Security',
@@ -162,7 +162,7 @@ const navigation = [
 The header picked Product UI. Components has children, so it is a drill row whose level opens with
 the Components page, then one group per category:
 
-```ts
+```ts navigation.ts
 const groups = [
   {
     label: 'Product UI',
@@ -189,7 +189,7 @@ const groups = [
 The same pages with the children of Components listed as sibling groups after the area's group:
 three levels flattened into one list (the docs site's sidebar until 6.0):
 
-```ts
+```ts navigation.ts
 const groups = [
   {
     label: 'Product UI',
