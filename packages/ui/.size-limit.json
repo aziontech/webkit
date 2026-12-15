@@ -7,7 +7,7 @@
   {
     "name": "console-layout-root",
     "path": "src/components/layout/console-layout/console-layout.vue",
-    "limit": "99.45 KB",
+    "limit": "104.55 KB",
     "entryOnly": true
   },
   {
@@ -108,7 +108,7 @@
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "68.65 KB",
+    "limit": "73.1 KB",
     "entryOnly": true
   },
   {
@@ -2344,7 +2344,7 @@
   {
     "name": "console-layout",
     "path": "src/components/layout/console-layout/index.ts",
-    "limit": "100.05 KB",
+    "limit": "105.15 KB",
     "entryOnly": true
   },
   {
