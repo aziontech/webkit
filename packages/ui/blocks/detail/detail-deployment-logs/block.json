@@ -41,7 +41,16 @@
     "name": "Running",
     "file": "detail-deployment-logs.vue"
   },
-  "files": ["sample.ts", "deployment-logs-copy.ts"],
+  "files": [
+    "sample.ts",
+    "deployment-logs-copy.ts",
+    "parts/cloning-wire.vue",
+    "parts/create-flow-card.vue",
+    "parts/deployment-details-card.vue",
+    "parts/deployment-logs-card.vue",
+    "parts/deployment-page.vue",
+    "parts/deployment-settings-band.vue"
+  ],
   "variants": [
     {
       "name": "Success",
