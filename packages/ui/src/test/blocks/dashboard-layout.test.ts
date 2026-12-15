@@ -83,10 +83,10 @@ describe('dashboard blocks layout', () => {
     const view = render(DashboardHome)
     await settle()
     const grid = view.container.querySelector<HTMLElement>('section[data-columns]')!
-    const projects = panelOf(view.container, 'Projects')
+    const workloads = panelOf(view.container, 'Workloads')
     const domains = panelOf(view.container, 'Domains')
     expect(Math.round(box(domains).width)).toBe(Math.round(box(grid).width))
-    expect(Math.round(box(projects).width)).toBeLessThan(Math.round(box(grid).width))
+    expect(Math.round(box(workloads).width)).toBeLessThan(Math.round(box(grid).width))
   })
 
   it('keeps every Home panel row one line high on a desktop', async () => {

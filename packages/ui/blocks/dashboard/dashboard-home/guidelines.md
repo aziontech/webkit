@@ -2,7 +2,7 @@
 
 The Console's Home page: the first screen a signed-in user lands on. Its job
 is to get them back to work fast. For an account that owns resources it shows a short usage band and
-the resources they touch most (projects, resources, domains, recents), every row a link. For a
+the resources they touch most (workloads, applications, domains, recents), every row a link. For a
 brand-new account it becomes the first-access screen: a greeting, the command prompt and two doors
 to a first project and a first domain, with the coding agent setup card under them. It is not an analytics page; detail lives on
 each resource's own dashboard.
@@ -40,15 +40,18 @@ stays gone. Pass `agentConnection` while the app watches for the agent's first c
 Four chartless tiles joined in one `StatTileGroup` card (the group draws the surface and the dividers),
 in an aside labelled `Usage`, each with a numeric `value`, a unit and a numeric `delta`, and a `Hint`
 in the aside slot that explains the metric (`Share of traffic served from cache instead of your origin.`);
-`Hint` is focusable, so keyboard and touch readers reach the definition. Home shows at most these
-four figures; the rest belongs on a dashboard.
+`Hint` is focusable, so keyboard and touch readers reach the definition. The band runs the full width
+of the page, under the agent setup card and above the resource panels: at `xl` the panels fill the rest of the screen. Home shows four figures by default and at most five (pass `tiles`; a sixth and later are
+not drawn); the rest belongs on a dashboard.
 
 ### C. Resource rows — `Item`, `Link`, `EmptyState` (required)
 
-The `Projects`, `Resources`, `Domains` and `Recents` panels in a region labelled `Resources`. Every panel
+The `Workloads`, `Applications`, `Domains` and `Recents` panels in a region labelled `Resources`. Every panel
 heading is the same plain `h2` on the column edge; a panel with a list page adds a small `View all` `Link`
-to it at the end of the heading row (named `View all projects`). Every row is an `Item` with `href` to the resource
-(`/projects/4410203040`), so the whole row is one link with its own hover and focus ring; edit and
+to it at the end of the heading row (named `View all workloads`). Every row is an `Item` with `href` to the resource
+(`/workloads/4410203040`), so the whole row is one link with its own hover and focus ring, and it opens with
+its product icon, the same glyph as the product in the navigation (`az-workloads`, `az-applications`,
+`az-domains`); a Recents row shows the history icon (`az-history`), then its `typeLabel`. Inside the `Item.List` the rows stay square so the dividers run straight, and the hover fill takes the `--shape-control` radius. Edit and
 delete live on the resource's page, never as buttons inside the row. An empty panel is a small `EmptyState` (`No domains yet`, `Nothing opened yet`
 for Recents).
 
@@ -58,7 +61,7 @@ When `error` is set, one danger `Alert` under the page heading says `Couldn't lo
 
 ### E. Classic summary — `StatTile`, `Card`, `IconButton`, `Tooltip` (optional)
 
-Variant Summary only; it adds `Hint`, `DataTable`, `Table`, `Tag` and `Link` to the page: the classic overview for readers who want figures and tables on Home instead of
+Variant Summary only; it adds `Hint`, `DataTable`, `Table`, `TableCellStatus`, `Tag` and `Link` to the page: the classic overview for readers who want figures and tables on Home instead of
 resource panels. A main column and, from `xl`, an aside rail of `--container-xs` beside it (below
 `xl` the aside follows the main column).
 
@@ -66,7 +69,7 @@ resource panels. A main column and, from `xl`, an aside rail of `--container-xs`
   aside (label, figure, unit; no delta and no sparkline), and the window they cover as a muted caption
   aligned to the end (`Jul 14, 2026, 6:56 PM – Jul 14, 2026, 7:56 PM UTC`).
 - **Resources**: an `h2` with a `Hint`, then an unpadded `Card` around a compact `DataTable` of the
-  resources changed last (name, domain as `TableCellLink`, status as a small `Tag`, `TableCellTime`
+  resources changed last (name, domain as `TableCellLink`, status as a `TableCellStatus`, `TableCellTime`
   with the author, `TableCellActions`), and a `View all DNS zones` `Link` in the card footer.
 - **Recent activity**: an unpadded `Card` around a compact `DataTable` of the last five operations
   (date as `TableCellTime`, operation, type, resource, author email); the operation is a key
@@ -100,31 +103,38 @@ opens a `Popover` under it with a `Spinner` and `Checking <domain>...` until the
 
 ## Data
 
-The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The tile labels, units and hints and the panel headings stay in the SFC.
+The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The default tile labels and hints and the panel headings come from the copy catalog (`home-copy.ts`, replaced key by key through `labels`), the units from `home-metrics.ts`; pass `tiles` to change the tiles.
 
 | Prop                  | Type                              | What it does                                                                                                                    |
 | --------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `userName`            | `string`                          | The first name in the greeting.                                                                                                 |
 | `greeting`            | `string`                          | The time-of-day greeting before it; defaults to `Good morning`.                                                                 |
+| `tiles`               | `HomeDashboardTile[]`             | The usage tiles, in order: `id`, `label`, `unit` and the `hint` sentence. Four or five; left out, the four default tiles.       |
 | `metrics`             | `HomeDashboardMetrics`            | The value and delta of each usage tile, keyed by tile id; a tile left out reads as a dash.                                      |
-| `projects`            | `HomeDashboardResource[]`         | The Projects panel rows, each with its `href` and preset icon.                                                                  |
-| `resources`           | `HomeDashboardResource[]`         | The Resources panel rows.                                                                                                       |
-| `domains`             | `HomeDashboardResource[]`         | The Domains panel rows.                                                                                                         |
-| `recents`             | `HomeDashboardResource[]`         | The Recents panel rows, most recent first, each with its `typeLabel`.                                                           |
+| `workloads`           | `HomeDashboardResource[] \| null` | The Workloads panel rows, each with its `href`; `null` hides the panel.                                                         |
+| `applications`        | `HomeDashboardResource[] \| null` | The Applications panel rows; `null` hides the panel.                                                                            |
+| `domains`             | `HomeDashboardResource[] \| null` | The Domains panel rows; `null` hides the panel.                                                                                 |
+| `recents`             | `HomeDashboardResource[] \| null` | The Recents panel rows, most recent first, each with its `typeLabel` and product `icon`; `null` hides the panel.                |
 | `domainAvailability`  | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field.                         |
+| `checkingDomain`      | `boolean`                         | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself.  |
 | `v-model:agent-setup` | `boolean`                         | Whether the agent setup card shows; Dismiss sets it to `false`, so persist it (`ui.onboarding`) to dismiss the card for good.   |
 | `agentConnection`     | `AgentSetupCardConnection`        | What the app knows about the agent's first call (`pending`, `success`); unset hides the card's status row.                      |
+| `labels`              | `HomeDashboardLabels`             | Copy that replaces the English defaults, key by key.                                                                            |
 | `loading`             | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                             |
 | `error`               | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
 
 Pass `[]` for all four lists on an account that owns nothing: the page becomes the first-access screen.
+
+| Slot      | What it holds                                                                                                                                                                                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default` | One page section under the resource panels, such as `dashboard/dashboard-configurable` with `headingLevel` 2. Filled, the populated Home stops fitting the screen at `xl`: the panels take their rows' height and the root scrolls as one page. The first-access screen does not render it. |
 
 | Event               | Payload          | When                                                                             |
 | ------------------- | ---------------- | -------------------------------------------------------------------------------- |
 | `retry`             | `(event)`        | Retry in the page's error alert.                                                 |
 | `update:agentSetup` | `(value)`        | Dismiss on the agent setup card.                                                 |
 | `create-project`    | `(event)`        | Create project on the first-access screen.                                       |
-| `check-domain`      | `(name)`         | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
+| `check-domain`      | `(event, name)`  | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
 | `register-domain`   | `(event, name)`  | Register under an available domain.                                              |
 | `copy-command`      | `(event, agent)` | The agent's setup command or config was copied on the agent setup card.          |
 | `copy-prompt`       | `(event, agent)` | Copy first prompt on the agent setup card.                                       |
@@ -139,8 +149,11 @@ Every row and panel heading is a link (`href`), so navigation needs no event. To
 
   const { data, pending, error, refresh } = useHome()
   const availability = ref<HomeDashboardDomainAvailability>()
-  const checkDomain = async (name: string) => {
+  const checking = ref(false)
+  const checkDomain = async (_event: Event, name: string) => {
+    checking.value = true
     availability.value = { name, registered: await isRegistered(name) }
+    checking.value = false
   }
 </script>
 
@@ -148,11 +161,12 @@ Every row and panel heading is a link (`href`), so navigation needs no event. To
   <DashboardHome
     :user-name="data?.user.firstName"
     :metrics="data?.usage"
-    :projects="data?.projects ?? []"
-    :resources="data?.resources ?? []"
+    :workloads="data?.workloads ?? []"
+    :applications="data?.applications ?? []"
     :domains="data?.domains ?? []"
     :recents="data?.recents ?? []"
     :domain-availability="availability"
+    :checking-domain="checking"
     :loading="pending"
     :error="error ? 'Check your connection and retry.' : ''"
     @retry="refresh"
@@ -170,40 +184,39 @@ a path written as not pinned yet waits on the roadmap item "pin the API v6 contr
 API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
 
 Home gathers several sources, and per the review only some of them are v6 REST resources: the
-usage figures come from GraphQL, and Projects and Domains are not v6 resources.
+usage figures come from GraphQL, and Domains is not a v6 resource.
 
-| Prop / event      | Source (per the review)                                   | Method                            |
-| ----------------- | --------------------------------------------------------- | --------------------------------- |
-| `metrics`         | the GraphQL metrics API, one query for the period         | GraphQL query, not pinned yet     |
-| `resources`       | the v6 lists of the resources Home shows, first page each | `GET`, paths not pinned yet       |
-| `projects`        | not a v6 resource                                         | none: pass `null`                 |
-| `domains`         | not a v6 resource                                         | none: pass `null`                 |
-| `recents`         | the app's own record of what the person opened            | local only                        |
-| `userName`        | the signed-in account; identity is not a v6 resource      | the app's session, not pinned yet |
-| `check-domain`    | a domain availability check                               | not pinned yet                    |
-| `register-domain` | a domain registration                                     | not pinned yet                    |
-| `retry`           | every request above again                                 | as above                          |
+| Prop / event      | Source (per the review)                              | Method                            |
+| ----------------- | ---------------------------------------------------- | --------------------------------- |
+| `metrics`         | the GraphQL metrics API, one query for the period    | GraphQL query, not pinned yet     |
+| `workloads`       | the v6 workloads list, first page                    | `GET`, path not pinned yet        |
+| `applications`    | the v6 applications list, first page                 | `GET`, path not pinned yet        |
+| `domains`         | not a v6 resource                                    | none: pass `null`                 |
+| `recents`         | the app's own record of what the person opened       | local only                        |
+| `userName`        | the signed-in account; identity is not a v6 resource | the app's session, not pinned yet |
+| `check-domain`    | a domain availability check                          | not pinned yet                    |
+| `register-domain` | a domain registration                                | not pinned yet                    |
+| `retry`           | every request above again                            | as above                          |
 
-| Block field                          | Source                              | When there is no source                                                                   |
-| ------------------------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------- |
-| `metrics[tile].value`, `.delta`      | GraphQL                             | leave the tile out of `metrics`: it reads as a dash, never a zero                         |
-| `HomeDashboardResource.name`, `href` | the resource's `name` and its route | always present for a listed row                                                           |
-| `presetIcon`, `presetLabel`          | none in v6                          | left empty: the row shows the name alone                                                  |
-| `typeLabel` (Recents)                | the app's own record                | local only                                                                                |
-| Projects panel, Domains panel        | none in v6                          | pass `null`: the panel is hidden and the grid closes up; `[]` would claim No projects yet |
+| Block field                          | Source                              | When there is no source                                                                  |
+| ------------------------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------- |
+| `metrics[tile].value`, `.delta`      | GraphQL                             | leave the tile out of `metrics`: it reads as a dash, never a zero                        |
+| `HomeDashboardResource.name`, `href` | the resource's `name` and its route | always present for a listed row                                                          |
+| `icon`                               | the resource's product              | left out: the panel's product icon                                                       |
+| `typeLabel` (Recents)                | the app's own record                | local only                                                                               |
+| Domains panel                        | none in v6                          | pass `null`: the panel is hidden and the grid closes up; `[]` would claim No domains yet |
 
 **No v6 source: usage figures.** The figures are GraphQL, not v6. A tile the query cannot fill
 stays a dash with its `Hint`; while the query fails, the usage band and the remote panels show
 the unavailable band under the one Retry alert, and Recents stays on screen because it is local.
 
-First access reads only the lists that have a source: with `projects` and `domains` passed as
-`null`, an account whose resources and recents are both empty opens the first-access screen.
+First access reads only the lists that have a source: with `domains` passed as `null`, an account
+whose workloads, applications and recents are all empty opens the first-access screen.
 
 ## Do
 
 - Greet by first name in a muted heading; it is the only personal line on the page.
 - Make every resource row a single link (`Item` with `href`) and keep row actions on the resource's page.
-- Let the user dismiss the agent card for good.
 - Show the first-access screen, not a grid of empty panels, when the account owns nothing.
 - Open the layout's palette from the first-access prompt with `useConsoleLayout({ optional: true })` and `layout?.openSearch()` (the body also renders alone, in its preview and test, where the call returns `null`); never wrap `useConsoleLayout()` in `try` / `catch`, and never mount a second `Command`.
 - Mark the populated page root with `data-layout-fill` and let it scroll, so the panels scroll their rows at `xl` and the page scrolls as one below it.
@@ -215,7 +228,6 @@ First access reads only the lists that have a source: with `projects` and `domai
 - Don't hand-build the band's card, grid or dividers around the tiles; `StatTileGroup` draws them.
 - Don't pass figures as strings or flags as `'true'` / `'false'`: a tile's `value` and `delta` are
   numbers, and the string `'false'` is truthy.
-- Don't nest the dismiss button inside the card's link.
 - Don't show a second highlighted button next to `Agent`.
 - Don't link the agent setup to a separate page; the card is the setup.
 
@@ -237,20 +249,21 @@ First access reads only the lists that have a source: with `projects` and `domai
 - Every icon-only control has an `aria-label` and a `Tooltip`.
 - Every resource row is one link in the tab order; its focus ring is the row's.
 - On a new account the prompt opens the layout's command palette, which also opens with ⌘K / Ctrl K.
-- Entrance animations and the card's dismiss transition honour `prefers-reduced-motion`.
+- Entrance animations honour `prefers-reduced-motion`.
 
 ## States
 
-- Default: populated Home for an account that owns resources (`metrics`, `projects`, `resources`, `domains`, `recents`): agent setup card, usage band, resource panels.
+- Default: populated Home for an account that owns resources (`metrics`, `workloads`, `applications`, `domains`, `recents`): agent setup card, usage band, resource panels.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- Empty: `projects`, `resources`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, the two doors (create a project, add a domain with an availability check) and the agent setup card.
+- Empty: `workloads`, `applications`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, the two doors (create a project, add a domain with an availability check) and the agent setup card.
 - Summary: the classic overview; metric tiles with the window caption, the resources and recent activity tables, and the aside with monthly usage and a featured marketplace template.
 - Loading: `loading`; the usage tiles and the panels hold a skeleton of their content at their loaded size.
 
 ## Related
 
-- `shell/shell-console` — the shell Home renders inside.
-- `state/state-page-skeleton` — the Overview and Onboarding wires that hold Home while it loads.
-- `state/state-first-use` — the state-first-use state of one resource list.
-- `AgentSetupCard` — the coding agent setup card both screens render; a new account lands here straight from `account/account-onboarding-form`.
-- `dashboard/dashboard-analytics` — where usage detail lives.
+- `shell/shell-console`: the shell Home renders inside.
+- `state/state-page-skeleton`: the Overview and Onboarding wires that hold Home while it loads.
+- `state/state-first-use`: the state-first-use state of one resource list.
+- `dashboard/dashboard-analytics`: where usage detail lives.
+- `dashboard/dashboard-configurable`: the traffic dashboard Home can hold in its default slot.
+- `AgentSetupCard`: the coding agent setup card both screens render; a new account lands here straight from `account/account-onboarding-form`.

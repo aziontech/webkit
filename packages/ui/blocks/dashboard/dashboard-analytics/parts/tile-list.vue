@@ -8,12 +8,12 @@
     id: string
     /** The tile label. */
     label: string
-    /** The figure for the period. */
-    value: number
+    /** The figure for the period; null reads as a dash. */
+    value: number | null
     /** Writes the figure. */
     formatValue: (value: number) => string
-    /** Change against the previous period, in percent. */
-    delta: number
+    /** Change against the previous period, in percent; null hides it. */
+    delta: number | null
     /** The sparkline, one value per interval. */
     trend: number[]
     /** A rise is a regression. */
@@ -34,9 +34,13 @@
     columns: TileListColumns
     /** The figure typeface. */
     variant?: StatTileVariant
+    /** The figures are loading; every tile holds a Skeleton. */
+    loading?: boolean
+    /** Why the figures could not load; every tile reads as a dash. */
+    error?: string
   }
 
-  withDefaults(defineProps<TileListProps>(), { variant: undefined })
+  withDefaults(defineProps<TileListProps>(), { variant: undefined, loading: false, error: '' })
 </script>
 
 <template>
@@ -62,6 +66,8 @@
         :delta-label="comparison"
         :inverse="tile.inverse"
         :trend="tile.trend"
+        :loading="loading"
+        :error="error"
       >
         <template
           v-if="tile.description"

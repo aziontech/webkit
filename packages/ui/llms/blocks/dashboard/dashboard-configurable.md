@@ -1,11 +1,11 @@
 # DashboardConfigurable (`dashboard/dashboard-configurable`)
 
-> A configurable dashboard: the reader arranges the cards. The page binds its layout, an array of id, span and height in order, to a DashboardGrid with v-model:layout; an Edit layout Button turns on the board's editing, which shows the ChartCard drag handle and resize corner on every card. A card snaps to whole columns between 3 and 12 and to a height between 280 and 720 pixels; the board is twelve columns wide from a 48rem container and one column below it. Each card keeps its title with a Hint and nothing else in its header, and shows a Tag with its span while editing. Drop a card on another or press the arrow keys on its handle to move it; the board puts focus back on the moved handle and announces every move and resize in a polite live region. Reset layout appears once the layout differs from the default. Keep the layout wherever the product stores preferences. Built from `PageHeader`, `Button`, `DashboardGrid`, `ChartCard` (with its drag handle and resize corner), `Hint`, `Tag`, `DonutChart`, `BarList` and `Chart`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> A configurable dashboard: the reader arranges the cards. The page binds its layout, an array of id, span and height in order, to a DashboardGrid with v-model:layout; an Edit layout Button turns on the board's editing, which shows the ChartCard drag handle and resize corner on every card. A card snaps to whole columns between 3 and 12 and to a height between 280 and 720 pixels; the board is twelve columns wide from a 48rem container and one column below it. Each card keeps its title with a Hint and nothing else in its header, and shows a Tag with its span while editing. Drop a card on another or press the arrow keys on its handle to move it; the board puts focus back on the moved handle and announces every move and resize in a polite live region. Reset layout appears once the layout differs from the default. Keep the layout wherever the product stores preferences. Built from `PageHeader`, `Button`, `DashboardGrid`, `ChartCard` (with its drag handle and resize corner), `Hint`, `Tag`, `DonutChart`, `BarList` and `Chart`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. With `headingLevel` 2 it is a section of another page (Home): a `Subheader` h2 in place of the `PageHeader`, no boundary of its own and no Edit layout: the section keeps the default layout.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-configurable/dashboard-configurable.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-configurable")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DashboardGrid](../../components/dashboard-grid.md), [DonutChart](../../components/donut-chart.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [Tag](../../components/tag.md), `use-announcer`, `use-locale`, `utils/format-bytes`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DashboardGrid](../../components/dashboard-grid.md), [DonutChart](../../components/donut-chart.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [InputGroup](../../components/input-group.md), [PageHeader](../../components/page-header.md), [Subheader](../../components/subheader.md), [Tag](../../components/tag.md), `use-announcer`, `use-locale`, `utils/format-bytes`
 - Skills: `azion-ui-data-viz`, `azion-ui-layout`, `azion-ui-states`
 
 ## Asked as
@@ -38,10 +38,14 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-### A. Page heading — `PageHeader` (required)
+### A. Page heading — `PageHeader`, `Subheader` (required)
 
 Title `Traffic overview` and one sentence on what the page shows, over the rest of the page in the standard
-`layout-column`.
+`layout-column`. As a page (`headingLevel` 1, the default) the title is the `PageHeader` h1 and the block carries
+its own `layout-boundary`. As a section of another page (`headingLevel` 2, as under the panels of
+`dashboard/dashboard-home`) the title is a `Subheader` h2 and the block takes the host page's column, with no
+boundary of its own, so the host keeps the page's one h1. A section shows the default layout and has no
+layout controls: the reader arranges the cards on the dashboard's own page.
 
 ### B. Edit layout, Done and Reset layout — `Button` (required)
 
@@ -113,6 +117,7 @@ The block takes its series through props and emits every change; it fetches noth
 | `sources`         | `BarListItem[]`               | The services ranked in Top sources. `[]` shows its empty state.                                                                         |
 | `loading`         | `boolean`                     | The period is loading; every card shows its skeleton.                                                                                   |
 | `error`           | `string`                      | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band         |
+| `headingLevel`    | `1 \| 2`                      | `1` (default) is a page: `PageHeader` and its own boundary. `2` is a section of the page that holds it: a `Subheader`, no boundary.     |
 | `v-model:layout`  | `DashboardGridLayoutItem[]`   | The order, span and height of the cards; defaults to the built-in layout, which Reset layout restores.                                  |
 | `labels`          | `ConfigurableDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                                    |
 | `v-model:editing` | `boolean`                     | Edit mode (handles, resize corners, span tags and the help line); default `false`.                                                      |
@@ -195,10 +200,11 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-analytics` — the static version of the same cards.
-- `dashboard/dashboard-analytics` — a fixed dashboard when the order tells the story.
-- `DashboardGrid` — the grid component: layout model, bounds, reorder, resize and announcements.
-- `ChartCard` — the card inside each item, with the drag handle and resize corner.
+- `dashboard/dashboard-analytics`: the static version of the same cards.
+- `dashboard/dashboard-home`: Home, which takes this dashboard as a section in its default slot (`headingLevel` 2).
+- `dashboard/dashboard-analytics`: a fixed dashboard when the order tells the story.
+- `DashboardGrid`: the grid component: layout model, bounds, reorder, resize and announcements.
+- `ChartCard`: the card inside each item, with the drag handle and resize corner.
 
 ## Variants
 

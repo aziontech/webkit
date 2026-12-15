@@ -100,8 +100,8 @@
     modes?: PromptInputMenuOption[]
     /** The projects or workloads the composer can scope a conversation to; left out, the sample contexts show. Read the chosen one from `v-model:contextKey`. */
     contexts?: PromptInputMenuOption[]
-    /** The response speeds in the model picker's footer; left out, the sample speeds show, and an empty list hides the control. Read the chosen one from `v-model:speedKey`. */
-    speeds?: PromptInputMenuOption[]
+    /** The switches in the model picker's footer (Ultracode, Fast mode); left out, the sample switches show, and an empty list hides them. Read the ones turned on from `v-model:toggleKeys`. */
+    toggles?: PromptInputMenuOption[]
     /** The access modes in the model picker's footer; left out, the sample modes show, and an empty list hides the control. Read the chosen one from `v-model:accessKey`. */
     accessModes?: PromptInputMenuOption[]
     /** The conversations the history lists; left out, the sample conversations show. */
@@ -142,7 +142,7 @@
     toolOptions: undefined,
     modes: undefined,
     contexts: undefined,
-    speeds: undefined,
+    toggles: undefined,
     accessModes: undefined,
     threads: undefined,
     projects: undefined,
@@ -200,10 +200,8 @@
   const contextKey = defineModel<string>('contextKey', { default: '' })
   /** The access mode chosen in the model picker's footer, one of `accessModes`. */
   const accessKey = defineModel<string>('accessKey', { default: 'full' })
-  /** The response speed chosen in the model picker's footer, one of `speeds`. */
-  const speedKey = defineModel<string>('speedKey', { default: 'standard' })
-  /** Ultracode is on in the model picker's footer. */
-  const ultracode = defineModel<boolean>('ultracode', { default: false })
+  /** The values of `toggles` turned on in the model picker's footer. */
+  const toggleKeys = defineModel<string[]>('toggleKeys', { default: () => [] })
   /** The models starred as favorites in the model picker. */
   const favoriteKeys = defineModel<string[]>('favoriteKeys', { default: () => [...FAVORITE_KEYS] })
   /** A voice conversation is on: set by Start voice conversation and cleared by End; the app runs the audio session and may end it. */
@@ -258,8 +256,8 @@
     queued: queued.value
   }))
   const composerModels = useModelBindings({ modelValue: prompt, files, modelKey, toolKeys })
-  const settingModels = useModelBindings({ modeKey, contextKey, accessKey, speedKey })
-  const toggleModels = useModelBindings({ ultracode, favoriteKeys, voiceActive })
+  const settingModels = useModelBindings({ modeKey, contextKey, accessKey, toggleKeys })
+  const toggleModels = useModelBindings({ favoriteKeys, voiceActive })
   const historyBindings = computed(() => historyPropsOf(props))
   const welcome = computed(() => !turns.value.length && !props.hydrating)
   const { last, failure, waiting, state, lastAnswer, statusOf, stopped } = useAiChatTurnStatus({

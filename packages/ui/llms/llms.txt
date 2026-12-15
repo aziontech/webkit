@@ -74,7 +74,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 - [AiActionApproval (ai/ai-action-approval)](blocks/ai/ai-action-approval.md): Preview. The moment an assistant needs permission.
 - [AiChat (ai/ai-chat)](blocks/ai/ai-chat.md): Preview. A full page where a person talks with the generative AI assistant about their account: they ask in their own words, watch the response arrive, check where it came from, and keep going with a follow-up or a new question.
-- [AiChatDrawer (ai/ai-chat-drawer)](blocks/ai/ai-chat-drawer.md): Preview. The generative AI assistant beside the work: the reader is on a resource page — here a workload whose error rate is up — and opens the assistant in a drawer to ask about what they see, without losing the page.
+- [AiChatDrawer (ai/ai-chat-drawer)](blocks/ai/ai-chat-drawer.md): Preview. The generative AI assistant beside the work: the reader is on a resource page (here a workload whose error rate is up) and opens the assistant in a drawer to ask about what they see, without losing the page.
 
 ## Blocks: Auth
 
@@ -147,6 +147,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 ## Blocks: Shell
 
+- [ShellAiChat (shell/shell-ai-chat)](blocks/shell/shell-ai-chat.md): Preview. The frame of a product whose main surface is a conversation with an assistant.
 - [ShellConsole (shell/shell-console)](blocks/shell/shell-console.md): The application shell every signed-in page renders inside.
 - [ShellDocs (shell/shell-docs)](blocks/shell/shell-docs.md): The documentation shell.
 - [ShellSite (shell/shell-site)](blocks/shell/shell-site.md): The marketing shell: one continuous frame — the site bar, a hero band that states the offer and the two next steps, every section stacked inside one framed container separated by hatched gaps, and the site footer clos…
@@ -510,7 +511,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [useAnnouncer](composables/use-announcer.md): `useAnnouncer` and 1 more exports (options, return, helpers and types).
 - [useAsyncRun](composables/use-async-run.md): `useAsyncRun` and 9 more exports (options, return, helpers and types).
 - [useBottomBarInset](composables/use-bottom-bar-inset.md): `useBottomBarInset` and 1 more exports (options, return, helpers and types).
-- [useCollection](composables/use-collection.md): `useCollection` and 36 more exports (options, return, helpers and types).
+- [useCollection](composables/use-collection.md): `useCollection` and 37 more exports (options, return, helpers and types).
 - [useColorMode](composables/use-color-mode.md): `useColorMode` and 6 more exports (options, return, helpers and types).
 - [useConsoleLayout](composables/use-console-layout.md): `useConsoleLayout` and 2 more exports (options, return, helpers and types).
 - [useControllable](composables/use-controllable.md): `useControllable` and 2 more exports (options, return, helpers and types).

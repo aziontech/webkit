@@ -11,9 +11,9 @@
    "file": "examples/table/cell-presets.vue"
   },
   {
-   "name": "Empty",
-   "summary": "A composed table with no rows: `empty-title` and `empty-description` render the shared no-data state under the header, in a row of the table body.",
-   "file": "examples/table/empty.vue"
+   "name": "ClickableNames",
+   "summary": "A name that opens something on this screen (an editor, a drawer, a picker) rather than an address: `TableCellLink` with `clickable` renders it as a button that reads like the other names, default text with a muted glyph and an underline on hover, and emits `click`; `active` marks the one that is open with `aria-current`. Never `Button variant=\"link\"` for a name in a table: the link colour is for an action inside running text.",
+   "file": "examples/table/clickable-names.vue"
   }
  ]
 }

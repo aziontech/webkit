@@ -1,6 +1,6 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import Link from '@aziontech/ui/link'
   import Skeleton from '@aziontech/ui/skeleton'
   import { computed } from 'vue'
 
@@ -21,6 +21,11 @@
   }
 
   const props = withDefaults(defineProps<HeldFlaggedCardProps>(), { labels: () => ({}) })
+
+  const emit = defineEmits<{
+    'view-held': [event: MouseEvent]
+    'view-alerts': [event: MouseEvent]
+  }>()
 
   const copy = computed<ScanResultsCopy>(() => ({ ...SCAN_RESULTS_COPY, ...props.labels }))
 </script>
@@ -55,10 +60,10 @@
             <p class="text-pretty text-body-sm text-(--text-default)">
               {{ copy.heldSentence(formatCount(summary.held), formatCount(summary.heldLast24h)) }}
             </p>
-            <Link
+            <Button
+              variant="link"
               :label="copy.heldLink"
-              href="#held"
-              size="small"
+              @click="(event: MouseEvent) => emit('view-held', event)"
             />
           </div>
           <div class="flex flex-col items-start gap-(--spacing-2xs)">
@@ -70,10 +75,10 @@
                 )
               }}
             </p>
-            <Link
+            <Button
+              variant="link"
               :label="copy.alertsLink"
-              href="#alerts"
-              size="small"
+              @click="(event: MouseEvent) => emit('view-alerts', event)"
             />
           </div>
         </div>

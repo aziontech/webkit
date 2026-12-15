@@ -1,6 +1,6 @@
 # AI chat drawer
 
-The generative AI assistant beside the work: the reader is on a resource page — here a workload whose error rate is up — and opens the assistant in a drawer to ask about what they see, without losing the page. The drawer carries the same conversation as the full assistant page, laid out for a narrow column: every message at the inline start, a shorter composer, and support prompts written about this resource. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
+The generative AI assistant beside the work: the reader is on a resource page (here a workload whose error rate is up) and opens the assistant in a drawer to ask about what they see, without losing the page. The drawer carries the same conversation as the full assistant page, laid out for a narrow column: every message at the inline start, a shorter composer, and support prompts written about this resource. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
 ## When to use
 
@@ -44,7 +44,7 @@ The same layout as the full page: the reader's prompts in a bubble at the inline
 
 ### G. Messages — `ChatMessage`, `Reasoning`, `StreamingResponse`, `Sources`, `ResponseBranches`, `FeedbackReasonDialog`
 
-The same prompt and response anatomy as the full page: loading, thinking, streaming with site-name citation chips, and `ChatMessage.Actions` with Copy, Feedback (Good response and Bad response in a menu), Read aloud, Share, Try again and More (in the drawer's narrow column Good response, Bad response and Try again sit in More), the Sources pill at its end on the same line, a `ResponseBranches` pager after Try again, and Copy and Edit under each prompt. The files a reader attached draw under their prompt as media does in a response (section K).
+The same prompt and response anatomy as the full page: loading, thinking, streaming with site-name citation chips, and `ChatMessage.Actions` with Copy, Feedback (Good response and Bad response in a menu), Read aloud, Share, Try again and More (in the drawer's narrow column Good response, Bad response and Try again sit in More), the Sources list under the answer (`+N Sources` over the stacked marks, opening in place), a `ResponseBranches` pager after Try again, and Copy and Edit under each prompt. The files a reader attached draw under their prompt as media does in a response (section K).
 
 ### H. Follow-up questions — `SuggestionGroup`
 
@@ -52,7 +52,7 @@ After the last complete response, aligned with its text.
 
 ### I. Composer — `PromptInput`, `PromptInputAttachButton`, `PromptInputModelPicker`, `PromptInputDictateButton`
 
-The `#composer` of `Conversation`: one floating pill at the foot of the drawer, no divider, four rows at most, a placeholder that names the resource, Stop while generating, and the short disclaimer as its hint until the first message is sent, then no disclaimer. The "+" menu (`attachable`, `toolOptions`, `v-model:toolKeys`; pass the keys as `sendMessage(content, { body: { tools: toolKeys } })`), attachments (`accept`, `maxFiles`, `maxFileSize`), the multimodal `send` content, Dictate and the model picker (Favorites, and a footer with the speed `ToggleGroup`, Ultracode and the access mode `PromptInputAccessPicker`) work as in `ai/ai-chat`. The composer is disabled while the conversation is restored. Every composer setting is a model the app owns: `v-model:modelKey`, `v-model:modeKey`, `v-model:contextKey`, `v-model:toolKeys`, `v-model:speedKey`, `v-model:ultracode`, `v-model:accessKey`, `v-model:favoriteKeys` and `v-model:voiceActive` (true from Start voice conversation until the app ends its audio session).
+The `#composer` of `Conversation`: one floating pill at the foot of the drawer, no divider, four rows at most, a placeholder that names the resource, Stop while generating, and the short disclaimer as its hint until the first message is sent, then no disclaimer. The "+" menu (`attachable`, `toolOptions`, `v-model:toolKeys`; pass the keys as `sendMessage(content, { body: { tools: toolKeys } })`), attachments (`accept`, `maxFiles`, `maxFileSize`), the multimodal `send` content, Dictate, the access mode `PromptInputAccessPicker` and the model picker at the end of the row under the pill (the starred models, the Effort sub-menu with the Ultracode and Fast mode switches, More models, colour model logos) work as in `ai/ai-chat`. The composer is disabled while the conversation is restored. Every composer setting is a model the app owns: `v-model:modelKey`, `v-model:modeKey`, `v-model:contextKey`, `v-model:toolKeys`, `v-model:toggleKeys`, `v-model:accessKey`, `v-model:favoriteKeys` and `v-model:voiceActive` (true from Start voice conversation until the app ends its audio session).
 
 ### J. Tool calls — `ToolCall`, `ToolApproval`, `CodeBlock`
 
@@ -168,7 +168,7 @@ Media from the model or a tool can point anywhere, so an `image`, `audio`, `vide
 | `models`            | `PromptInputMenuOption[]`                 | The models of the model picker; left out, the sample models. The choice is `v-model:modelKey`.                                                                                                                                 |
 | `modes`             | `PromptInputMenuOption[]`                 | The effort levels of the model picker; left out, the sample levels. The choice is `v-model:modeKey`.                                                                                                                           |
 | `contexts`          | `PromptInputMenuOption[]`                 | The resources the drawer can be about; the picked one (`v-model:contextKey`) names the empty state and the placeholder.                                                                                                        |
-| `speeds`            | `PromptInputMenuOption[]`                 | The speeds in the model picker footer; left out, Standard and Fast; `[]` leaves the toggle out. The choice is `v-model:speedKey`.                                                                                              |
+| `toggles`           | `PromptInputMenuOption[]`                 | The switches in the model picker's Effort sub-menu; left out, Ultracode and Fast mode; `[]` leaves them out. The ones turned on are `v-model:toggleKeys`.                                                                      |
 | `accessModes`       | `PromptInputMenuOption[]`                 | The access modes in the model picker footer; left out, the sample modes; `[]` leaves the picker out. The choice is `v-model:accessKey`.                                                                                        |
 | `workload`          | `AiChatDrawerWorkload`                    | The resource the page behind the drawer shows; left out, the sample workload.                                                                                                                                                  |
 | `v-model:open`      | `boolean`                                 | Whether the drawer is open (open by default); Agent opens it and its close button closes it.                                                                                                                                   |
@@ -201,7 +201,7 @@ Media from the model or a tool can point anywhere, so an `image`, `audio`, `vide
 
 To go live, install `@tanstack/ai`, `@tanstack/ai-vue` and the adapter of your model (`@tanstack/ai-anthropic`, `@tanstack/ai-openai`…), add a server route that streams the model, and bind `useChat` to the block:
 
-```ts
+```ts chat.ts
 // server: POST /api/chat
 import { chat, chatParamsFromRequest, toServerSentEventsResponse } from '@tanstack/ai'
 
@@ -327,7 +327,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 
 ## Related
 
-- `ai/ai-chat` — the full-page assistant.
-- `ai/ai-action-approval` — authorization of an action the assistant proposes.
-- `create/create-drawer` — the drawer for forms, not conversations.
-- `skills/azion-ui-ai-surfaces` — the rules for generative AI surfaces.
+- `ai/ai-chat`: the full-page assistant.
+- `ai/ai-action-approval`: authorization of an action the assistant proposes.
+- `create/create-drawer`: the drawer for forms, not conversations.
+- `skills/azion-ui-ai-surfaces`: the rules for generative AI surfaces.

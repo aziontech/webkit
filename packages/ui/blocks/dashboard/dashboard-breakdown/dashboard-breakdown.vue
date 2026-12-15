@@ -242,9 +242,9 @@
 <template>
   <div
     data-block="dashboard/dashboard-breakdown"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex flex-col gap-(--spacing-lg)">
+    <div class="layout-column flex min-h-full flex-1 flex-col gap-(--spacing-lg)">
       <PageHeader
         :title="copy.title"
         :description="copy.description"
@@ -323,6 +323,7 @@
         :heading-level="3"
         v-if="nothing"
         bordered
+        class="flex-1"
         icon="az az-chart-bar"
         :title="copy.emptyTitle"
         :description="copy.emptyDescription"

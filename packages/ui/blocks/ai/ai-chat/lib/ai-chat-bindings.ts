@@ -6,8 +6,8 @@ import {
   sampleModels,
   sampleModes,
   sampleProjects,
-  sampleSpeeds,
   sampleThreads,
+  sampleToggles,
   sampleTools
 } from '../sample'
 
@@ -29,7 +29,7 @@ export const composerPropsOf = (props: AiChatResolvedProps) => ({
   models: props.models ?? sampleModels,
   modes: props.modes ?? sampleModes,
   contexts: props.contexts ?? sampleContexts,
-  speeds: props.speeds ?? sampleSpeeds,
+  toggles: props.toggles ?? sampleToggles,
   accessModes: props.accessModes ?? sampleAccessModes,
   tools: props.toolOptions ?? sampleTools,
   connection: props.connection,

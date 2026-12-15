@@ -3,7 +3,7 @@
   "name": "ShellConsole",
   "title": "Blocks/Shell/ShellConsole",
   "surface": "app",
-  "summary": "The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route; it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). An app wires it to its routes through props: `breadcrumbs` (the header trail), `active-key` (empty with its own `navigation`, so the active row follows the route), `create-href` and `agent-href` (plain links its router follows), `create-items` (Create becomes a `DropdownMenu` and emits `create-select`), `account-items` and `docs-href` (the account menu's first group and Docs; every value but the theme radios and Log out arrives as `account-select`, Log out as `sign-out`), and the `search` slot (its own `Command.Group`s before Recents; every palette value but Switch theme arrives as `search-select`). The shell renders no toast region: the app's entry installs the toast plugin, which mounts the one region, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `search`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.",
+  "summary": "The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Build, Secure, Store, Observe and Settings, each with an id and an icon, and AI), each row with an `href` the layout follows with the app's router, and the active row follows the route (`active-key` overrides it; `breadcrumbs` passes the route's trail). It renders the navigation as two bars (`activity-bar`): an icon bar that never collapses, with the symbol, one button per group, the sidebar's toggle and the account avatar at its foot, and under the header the resizable sidebar with the open group's rows under the group's name (`v-model:activity-key`; AI's body is a `ConversationHistory` of the person's chats, `chats` and `v-model:active-chat-key`, New chat emitting `chat-create`) and, pinned at its foot, the full-width outline Set up your coding agent `Button`, led by the coding agents' marks, that copies the setup prompt (`agent-prompt`, `agent-prompt-copy`, dismissed with `v-model:agent-setup`). Plan usage is one item at the foot of the sidebar, or of the icon bar while the sidebar is collapsed (`limits`, `usage-href`, `upgrade`), whose `HoverCard` lists the limits and which leads to the usage page; the sidebar collapses from the toggle or a drag of its edge (`v-model:navigation-open`). The header holds the breadcrumbs, the search trigger and the app's actions, never the account, which lives only at the foot of the icon bar; the ⌘K palette lists every navigation page; there is one main. Below 768 px of its own width the navigation becomes a drawer opened from the header's menu button. This block fills the slots: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` opening on Your profile, then an Organization row whose `DropdownMenu.Sub` lists the organizations of `hierarchy` with Switch account, Manage resources and Create organization, a Theme row with a `ThemeSwitcher` at its end, and Upgrade to Pro, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). An app wires it to its routes through props: `create-href` and `agent-href` (plain links its router follows; Create also emits `create`), `create-items` (Create becomes a `DropdownMenu` and emits `create-select`), `account-items` and `docs-href` (every account menu value but Log out arrives as `account-select`, Log out as `sign-out`), and the `search` slot (its own `Command.Group`s before Recents; every palette value arrives as `search-select`). The shell renders no toast region: the app's entry installs the toast plugin, which mounts the one region, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `sidebar-secondary`, `activity-panel`, `header-leading`, `search`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -31,6 +31,9 @@
     "switch account",
     "account switcher",
     "organization switcher",
+    "organization in the account menu",
+    "org navigation in profile menu",
+    "trocar organização no menu de perfil",
     "change organization",
     "trocar conta",
     "trocar organização",
@@ -52,7 +55,34 @@
     "agent conversation list",
     "chat history sidebar",
     "histórico de conversas",
-    "histórico do agente"
+    "histórico do agente",
+    "plan usage",
+    "usage limits",
+    "plan limits in sidebar",
+    "sidebar usage card",
+    "upgrade plan card",
+    "set up coding agent button",
+    "copy agent setup prompt",
+    "copiar prompt de setup do agente",
+    "icon rail",
+    "collapsed sidebar",
+    "uso do plano",
+    "limites do plano",
+    "sidebar recolhida",
+    "sidebar collapsed settings",
+    "limits popover",
+    "popover de limites",
+    "activity bar",
+    "barra de atividades",
+    "AI panel",
+    "painel de IA",
+    "menu por grupo",
+    "group icons in sidebar",
+    "ícone por grupo",
+    "account at the foot of the navigation",
+    "no avatar in the header",
+    "profile in the sidebar",
+    "perfil no rodapé da navegação"
   ],
   "skills": ["azion-ui-navigation", "azion-ui-layout"],
   "primary": {
@@ -64,7 +94,14 @@
     "console-copy.ts",
     "parts/console-header-actions.vue",
     "parts/console-account-menu.vue",
-    "parts/agent-history.vue"
+    "parts/agent-history.vue",
+    "parts/console-sidebar-foot.vue",
+    "parts/sidebar-agent-setup.vue",
+    "parts/sidebar-limits.vue",
+    "parts/sidebar-limit-row.vue",
+    "parts/usage-gauge.vue",
+    "parts/organization-row.vue",
+    "parts/theme-row.vue"
   ],
   "variants": [
     {
@@ -102,6 +139,12 @@
       "name": "NoAgent",
       "summary": "The ListPage of a console with no assistant and no status source: `agent-href` is empty, so the header holds Create alone (no Agent, compact or not), and `system-status` is null, so the account menu ends on Upgrade to Pro with no status foot. Nothing else moves.",
       "file": "variants/no-agent.vue",
+      "visual": true
+    },
+    {
+      "name": "PlanUsageRail",
+      "summary": "The ListPage with the sidebar collapsed, so only the icon bar shows: Plan usage stays the one icon item at the foot of the icon bar, above the toggle and the account avatar, with a warning dot while any limit is near; hovering or focusing it opens a `HoverCard` beside the bar with every limit, the near-limit `Tag` and Upgrade plan, and pressing it goes to the usage page; above it the agent setup is one `CopyButton` that copies the setup prompt.",
+      "file": "variants/plan-usage-rail.vue",
       "visual": true
     }
   ]

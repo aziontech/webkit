@@ -54,18 +54,45 @@ describe('dashboard/dashboard-scan-results', () => {
   it('shows one empty state when there are no submissions', () => {
     const view = render(ScanResults, { props: { submissions: [] } })
     expect(view.container.textContent).toContain('No items yet')
-    expect(view.queryByRole('textbox', { name: 'Search by name or submitter' })).toBeNull()
+    expect(view.queryByRole('combobox', { name: 'Filter submissions' })).toBeNull()
+  })
+
+  it('filters the submissions with the property filter and clears to the full set', async () => {
+    const other: ScanResultsSubmission = {
+      ...submission,
+      id: 'submission-held',
+      name: 'pending-invoice.zip',
+      verdict: 'pending',
+      submitter: 'sam.lee'
+    }
+    const view = render(ScanResults, { props: { submissions: [submission, other] } })
+    const input = view.getByRole('combobox', { name: 'Filter submissions' })
+    await fireEvent.update(input, 'invoice')
+    await fireEvent.keyDown(input, { key: 'Enter' })
+    await waitFor(() => expect(view.container.textContent).not.toContain('acme-contract.pdf'))
+    expect(view.container.textContent).toContain('pending-invoice.zip')
+  })
+
+  it('opens with the default search as a free-text token and shows no match', async () => {
+    const view = render(ScanResults, { props: { defaultSearch: 'kubernetes' } })
+    expect(view.container.textContent).toContain('No matching items')
+    await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
+    await waitFor(() => expect(view.container.textContent).toContain('quarterly-report.pdf'))
   })
 
   it('rewords its title, cards and filters through labels', () => {
     const view = render(ScanResults, {
       props: {
-        labels: { title: 'Resultados da análise', verdicts: 'Vereditos', statusFilter: 'Situação' }
+        labels: {
+          title: 'Resultados da análise',
+          verdicts: 'Vereditos',
+          filterSubmissions: 'Filtrar envios'
+        }
       }
     })
     expect(view.getByRole('heading', { level: 1, name: 'Resultados da análise' })).toBeTruthy()
     expect(view.container.textContent).toContain('Vereditos')
-    expect(view.getByRole('combobox', { name: 'Situação' })).toBeTruthy()
+    expect(view.getAllByLabelText('Filtrar envios').length).toBeGreaterThan(0)
     expect(view.container.textContent).toContain('Held and flagged')
   })
 

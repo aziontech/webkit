@@ -103,6 +103,8 @@
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     retry: [event: MouseEvent]
+    'view-held': [event: MouseEvent]
+    'view-alerts': [event: MouseEvent]
   }>()
 
   const copy = computed<ScanResultsCopy>(() => ({ ...SCAN_RESULTS_COPY, ...props.labels }))
@@ -129,9 +131,9 @@
 <template>
   <div
     data-block="dashboard/dashboard-scan-results"
-    class="layout-boundary"
+    class="layout-boundary flex flex-1 flex-col"
   >
-    <div class="layout-column flex flex-col gap-(--layout-group-gap)">
+    <div class="layout-column flex min-h-full flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
         :title="copy.title"
         :description="copy.description"
@@ -241,9 +243,19 @@
           :error="error"
           :format-count="formatCount"
           :labels="labels"
+          @view-held="(event: MouseEvent) => emit('view-held', event)"
+          @view-alerts="(event: MouseEvent) => emit('view-alerts', event)"
         />
+      </div>
 
-        <ChartCard :span="12">
+      <div
+        :data-empty="(!blocked && !submissions.length) || undefined"
+        class="flex min-h-0 flex-col data-[empty]:flex-1"
+      >
+        <ChartCard
+          :span="12"
+          class="flex-1"
+        >
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
               <ChartCard.Title>{{ copy.submissions }}</ChartCard.Title>
@@ -268,6 +280,7 @@
               :heading-level="3"
               v-else
               size="small"
+              class="flex-1"
               icon="az az-file"
               :title="copy.submissionsEmptyTitle"
               :description="copy.submissionsEmptyDescription"

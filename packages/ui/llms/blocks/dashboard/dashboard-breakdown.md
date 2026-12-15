@@ -41,9 +41,9 @@ Title `Cost breakdown` with one sentence on what it shows. Its actions hold the 
 
 ### B. Period — `Select` (required)
 
-The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined buttons beside it; a header never holds a field outline.
+The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined Download CSV beside it; a header row never mixes the field outline with the toolbar outline.
 
-`Last 12 months` or `Last 6 months`, labelled `Period`. It scopes the Spend by category trend and the sparklines; the tiles, Current split and Top contributors always read this month, and say so on screen (a `This month` heading over the tiles and `vs last month` under each figure, short enough for a quarter-width tile), never only in a hint, so the header select is not read as scoping them. The ghost trigger sizes to its label, so it sits next to Download CSV with no gap.
+`Last 12 months` or `Last 6 months`, labelled `Period`. It scopes the Spend by category trend and the sparklines; the tiles, Current split and Top contributors always read this month, and say so on screen (a `This month` heading over the tiles and `vs last month` under each figure, short enough for a quarter-width tile), never only in a hint, so the header select is not read as scoping them. It sits next to Download CSV in the header actions.
 
 ### C. Export — `Button` (optional)
 
@@ -203,10 +203,10 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-executive-summary` — targets and trends instead of parts.
-- `dashboard/dashboard-analytics` — non-exclusive series as lines.
-- `account/account-change-plan-drawer` — where a reader acts on the spend.
-- `DonutChart` / `Chart` — share now, mix over time.
+- `dashboard/dashboard-executive-summary`: targets and trends instead of parts.
+- `dashboard/dashboard-analytics`: non-exclusive series as lines.
+- `account/account-change-plan-drawer`: where a reader acts on the spend.
+- `DonutChart` / `Chart`: share now, mix over time.
 
 ## Variants
 

@@ -1659,9 +1659,12 @@ an icon-only control, which `azion-ui/require-accessible-name` requires on every
   composable (e.g. VueUse), not a hand-written trap.
 - Pair every motion-bearing class with **`motion-reduce:`**
   (`motion-reduce:transition-none` / `motion-reduce:animate-none`).
-- Keep hit targets at **24px or more**, and at **40px or more** on touch layouts (the Azion UI
-  floor: its controls draw at least 40px where they are tapped, and a button's invisible touch
-  area reaches 44px on a coarse pointer), even when the visible glyph is smaller.
+- Keep every control's **hit area** at **24 × 24 px or more** with a mouse (WCAG 2.5.8), and at
+  **44 × 44 px** on a coarse pointer (`pointer-coarse:`), even when the visible glyph is smaller.
+  The hit area is what counts, not the drawn size: a compact 28 px button stays 28 px and carries
+  an invisible `data-slot="touch-target"` span that reaches 44 px on touch, or its row grows with
+  `pointer-coarse:min-h-11` when a span would be clipped or overlap a neighbour. A link inside a
+  sentence, a native browser control and anything that is not a control need no minimum.
 - Announce async results politely: inline validation and status updates go to an
   `aria-live="polite"` region (the Azion UI `Toast` and `Alert` already do this). Only an error
   interrupts: a `danger` toast is announced assertively by the `Toaster`, every other kind politely.
@@ -2049,7 +2052,7 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | `Tabs` / `PageTabs` | the views switch inside a page region | the tabs are the second-level strip of a resource page, under its header, with the resource's actions |
 | `Tree` / `SidebarMenu` | the person browses or picks from nested data (files, folders) | the rows are the app's navigation |
 | `Dialog` / `Drawer` | a short question or confirmation interrupts the task | a form or a detail opens over the screen that owns it |
-| `ConfirmDialog` / `Dialog` | the person confirms one action, most often a destructive one | the dialog holds anything else |
+| `ConfirmDialog` / `Dialog` | the person confirms one action (most often a delete), or reads a secret shown once | the dialog holds a form: an edit or a rename goes to the page or a drawer |
 | `Tooltip` / `Popover` | a short hint shows on hover or focus and holds no control | the panel holds controls or longer content and opens on click |
 | `Tooltip` / `Hint` | an existing control needs a hint | a label needs an info glyph that explains it |
 | `Alert` / `Toast` | the message belongs to the page or a section and stays | the message confirms something that just happened and leaves |
@@ -3710,7 +3713,7 @@ On the block page: [blocks/account/account-users.md](blocks/account/account-user
 
 ai action approval; approve ai action; user authorized action; agent asks permission; human in the loop; tool call approval; confirm agent command; allow tool
 
-The moment an assistant needs permission. The reader asked for something that changes their account — a deployment, a purge, a deletion — and the assistant stops before doing it: it says what it found, shows exactly what will run, and waits for Approve or Deny. The decision stays in the thread as text, and the assistant reports what happened next, so the conversation is also the record of what ran and who allowed it. It is a page body for `ConsoleLayout`: it fills the layout's content region (`grow basis-0 min-h-0`, never `h-dvh`), so only the log scrolls, and the layout owns the rail, the header and the `main`.
+The moment an assistant needs permission. The reader asked for something that changes their account (a deployment, a purge, a deletion) and the assistant stops before doing it: it says what it found, shows exactly what will run, and waits for Approve or Deny. The decision stays in the thread as text, and the assistant reports what happened next, so the conversation is also the record of what ran and who allowed it. It is a page body for `ConsoleLayout`: it fills the layout's content region (`grow basis-0 min-h-0`, never `h-dvh`), so only the log scrolls, and the layout owns the rail, the header and the `main`.
 
 ## When to use
 
@@ -3813,7 +3816,7 @@ On the block page: [blocks/ai/ai-action-approval.md](blocks/ai/ai-action-approva
 - Source: `blocks/ai/ai-chat/ai-chat.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: AgentActivity, AgentQuestion, Alert, ArtifactCanvas, ArtifactPreview, `branches`, `placeholderAudio`, `usageChart`, AudioPlayer, Button, ChatMessage, ChatMessage, CodeBlock, ConfirmDialog, Conversation, ConversationHistory, `DrawerBody`, `DrawerContent`, `DrawerHeader`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, DropdownMenu, `DropdownMenuTrigger`, FeedbackReasonDialog, FilePreview, GenerativeView, `HoverCardContent`, HoverCard, `HoverCardTrigger`, IconButton, ImageGallery, Input, KeyValueList, McpAppFrame, `PopoverContent`, Popover, `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, `ResizableHandle`, `ResizablePane`, Resizable, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Toast, ToggleGroup, ToolApproval, ToolCall, Tooltip, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
+- Components: AgentActivity, AgentQuestion, Alert, ArtifactCanvas, ArtifactPreview, `branches`, `placeholderAudio`, `usageChart`, AudioPlayer, Button, ChatMessage, ChatMessage, CodeBlock, ConfirmDialog, Conversation, ConversationHistory, `DrawerBody`, `DrawerContent`, `DrawerHeader`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, DropdownMenu, `DropdownMenuTrigger`, FeedbackReasonDialog, FilePreview, GenerativeView, `HoverCardContent`, HoverCard, `HoverCardTrigger`, IconButton, ImageGallery, Input, KeyValueList, McpAppFrame, `PopoverContent`, Popover, `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, `ResizableHandle`, `ResizablePane`, Resizable, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Toast, ToolApproval, ToolCall, Tooltip, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3825,7 +3828,7 @@ A full page where a person talks with the generative AI assistant about their ac
 ## When to use
 
 - Use ai-chat when the conversation is the page (an assistant page).
-- A dedicated assistant page (Console → AI assistant) where the conversation is the main task.
+- A dedicated assistant page (Console > AI assistant) where the conversation is the main task.
 - Open-ended questions across the whole account: how-to, troubleshooting, explaining settings or metrics.
 - A conversation the reader expects to scroll back through and continue.
 
@@ -3871,9 +3874,9 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 
 Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
 
-Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `voice`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `models`, `toolOptions`, `history`, `threads`, `projects`, `now`, `modes`, `contexts`, `speeds`, `accessModes`.
+Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `voice`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `models`, `toolOptions`, `history`, `threads`, `projects`, `now`, `modes`, `contexts`, `toggles`, `accessModes`.
 
-The open conversation of the history is `v-model:activeKey` (`string | null`): picking a row sets it, New chat clears it; load that conversation's messages when it changes. The model of the composer is `v-model:modelKey` and the tools turned on in the "+" menu are `v-model:toolKeys`: pass both with each message, `sendMessage(content, { body: { model: modelKey, tools: toolKeys } })`, and read them from `forwardedProps` on the server. The rest of the composer's settings are models too, so the app owns them: `v-model:modeKey` (effort), `v-model:contextKey` (the project the question is about), `v-model:speedKey`, `v-model:ultracode`, `v-model:accessKey`, `v-model:favoriteKeys` (the starred models) and `v-model:voiceActive` (true from Start voice conversation until the app ends its audio session).
+The open conversation of the history is `v-model:activeKey` (`string | null`): picking a row sets it, New chat clears it; load that conversation's messages when it changes. The model of the composer is `v-model:modelKey` and the tools turned on in the "+" menu are `v-model:toolKeys`: pass both with each message, `sendMessage(content, { body: { model: modelKey, tools: toolKeys } })`, and read them from `forwardedProps` on the server. The rest of the composer's settings are models too, so the app owns them: `v-model:modeKey` (effort), `v-model:contextKey` (the project the question is about), `v-model:toggleKeys` (the Ultracode and Fast mode switches turned on), `v-model:accessKey`, `v-model:favoriteKeys` (the starred models) and `v-model:voiceActive` (true from Start voice conversation until the app ends its audio session).
 
 Two slots let a state add to the shell without a second copy of it: `turn-end` (`{ turn }`) puts content after an assistant response, such as the `ArtifactPreview` of a file it wrote, and `canvas` puts a `Resizable.Handle` and `Resizable.Pane` beside the conversation (variant Artifact).
 
@@ -3887,7 +3890,7 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat.md](bloc
 
 - Show the loading text only after a second; a response that arrives faster streams directly.
 - Keep actions visible on every complete response, not on hover.
-- Cite sources inline with site-name chips and open the list from the Sources pill.
+- Cite sources inline with site-name chips and open the list from the Sources toggle under the answer.
 - Let the reader stop a response and keep what streamed, marked as stopped.
 - Keep the composer usable while a response streams so the reader can draft the next prompt.
 - Return focus to the composer when a response finishes.
@@ -3920,7 +3923,7 @@ On the block page: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
 - Feedback is a menu button (`aria-haspopup="menu"`) whose chosen item is `aria-checked`, and the rating is confirmed by a visually hidden status message and the toast; the row shows no text.
 - A prompt's Copy and Edit are transparent until hover or focus, never removed from the tab order; the editor's field is named Edit your message, `Escape` cancels and `Ctrl`/`Cmd` + `Enter` sends.
 - Keyboard order: history panel, header, log (focusable to scroll), each message's links and actions, follow-ups, composer.
-- The More and "+" menus are `DropdownMenu`s: arrows, typeahead, Escape and focus return come from it; the composer's model picker is a `Popover` whose trigger's name is its visible text.
+- The More and "+" menus are `DropdownMenu`s: arrows, typeahead, Escape and focus return come from it; the composer's model picker is a `DropdownMenu` whose trigger's name is its visible text.
 - The phone history is a `Drawer` named Conversation history that returns focus to the menu button; the desktop toggle names what it does and carries `aria-expanded`.
 - Alignment never carries meaning alone: every message's accessible name says who wrote it.
 - Reconnecting is a polite status and Connection lost an alert; the queued messages are a list named Queued messages, each with Remove from queue; a question card is a group named by its question; the placeholders while…
@@ -3932,7 +3935,7 @@ On the block page: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
 - Error: `error` set: the last response keeps its partial text, with the error line and Try again; with no response yet, a pending response shows the error.
 - Tools: a `tool-call` part draws as a `ToolCall` titled from `tools`, its input and output in code; one with `approval` draws the `ToolApproval` card first (see `ai/ai-action-approval`).
 - Artifact: two turns that wrote top-orders.sql in two versions, the canvas open beside them on version 2, in the same chat shell as the other states.
-- LongThread: six earlier turns as `messages` that overflow the log, opened on the newest response with its Sources pill, with `followUps`.
+- LongThread: six earlier turns as `messages` that overflow the log, opened on the newest response with its Sources list, with `followUps`.
 - Media: an answer with two charts in an `ImageGallery`, a CSV report in a `FilePreview` and an audio summary.
 - Agent: activity steps, a finished `SubagentCard` and a pending `AgentQuestion`; answering it resolves the interrupt and the card keeps the answer.
 - ToolViews: the `tool` slot shows a metrics tool's result with `AiChatMetricsView` (four `StatTile`s with trends) under its row while another tool keeps only its row, and the `structured` slot draws a diagnosis with `A…
@@ -3962,14 +3965,14 @@ On the block page: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
 - Source: `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat-drawer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: AgentActivity, AgentQuestion, Alert, AudioPlayer, Button, Card, ChatMessage, ChatMessage, CodeBlock, Conversation, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, FeedbackReasonDialog, FilePreview, GenerativeView, IconButton, ImageGallery, KeyValueList, McpAppFrame, PageHeader, `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Tag, Toast, ToggleGroup, ToolApproval, ToolCall, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
+- Components: AgentActivity, AgentQuestion, Alert, AudioPlayer, Button, Card, ChatMessage, ChatMessage, CodeBlock, Conversation, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, FeedbackReasonDialog, FilePreview, GenerativeView, IconButton, ImageGallery, KeyValueList, McpAppFrame, PageHeader, `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Tag, Toast, ToolApproval, ToolCall, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
 ai assistant drawer; ask ai about this page; contextual ai help; copilot panel; ai side panel; chat drawer; assistant over console page; ai help drawer
 
-The generative AI assistant beside the work: the reader is on a resource page — here a workload whose error rate is up — and opens the assistant in a drawer to ask about what they see, without losing the page. The drawer carries the same conversation as the full assistant page, laid out for a narrow column: every message at the inline start, a shorter composer, and support prompts written about this resource. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
+The generative AI assistant beside the work: the reader is on a resource page (here a workload whose error rate is up) and opens the assistant in a drawer to ask about what they see, without losing the page. The drawer carries the same conversation as the full assistant page, laid out for a narrow column: every message at the inline start, a shorter composer, and support prompts written about this resource. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
 ## When to use
 
@@ -4065,7 +4068,7 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 
 Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
 
-Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `voice`, `models`, `modes`, `contexts`, `speeds`, `accessModes`, `workload`, `v-model:open`.
+Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `voice`, `models`, `modes`, `contexts`, `toggles`, `accessModes`, `workload`, `v-model:open`.
 
 Event: `send`, `stop`, `retry`, `edit`, `version-change`, `share`, `branch`, `new-chat`, `feedback`, `approve`, `remove-queued`, `app-message`, `load-more`, `deny`, `answer-tool`, `answer-interrupt`, `retry-interrupts`, `voice-start`.
 
@@ -5673,7 +5676,7 @@ On the block page: [blocks/dashboard/dashboard-alerts.md](blocks/dashboard/dashb
 - Surface: app
 - Source: `blocks/dashboard/dashboard-analytics/dashboard-analytics.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-analytics")`
-- Components: Alert, Button, Chart, ChartCard, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Hint, IconButton, Input, Link, PageHeader, PageTabs, `PanelBody`, `PanelHeader`, Select, Spinner, StatTile, StatTileGroup, Tabs, Tag, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`, `utils/format-bytes`
+- Components: Alert, Button, Chart, ChartCard, DataTable, `DataTablePagination`, DateRangePicker, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Hint, IconButton, InputGroup, Link, PageHeader, PageTabs, `PanelBody`, `PanelHeader`, PropertyFilter, Select, Spinner, StatTile, StatTileGroup, Tabs, Tag, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`, `utils/format-bytes`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -5716,13 +5719,13 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - H. Expand — `IconButton`, `Dialog`, `DialogContent`, `PanelHeader`, `DialogTitle`, `DialogDescription`, `PanelBody` (optional)
 - I. More options — `DropdownMenu`, `toast` (optional)
 - J. Charts — `Chart` (required)
-- K. Table search — `Input` (optional)
+- K. Table filter — `PropertyFilter` (optional)
 - L. Top hosts — `DataTable` (required)
 - M. Empty regions — `EmptyState` (required)
 - N. Product and period — `PageHeader` (optional)
-- O. Sub-dashboards and breakdowns — `ToggleGroup`, `Input`, `DataTable`, `EmptyState` (optional)
+- O. Sub-dashboards and breakdowns — `ToggleGroup`, `PropertyFilter`, `DataTable`, `EmptyState` (optional)
 - P. Overview landing — `StatTile`, `ChartCard`, `IconButton`, `Tooltip` (optional)
-- Q. Usage — `StatTile`, `ChartCard`, `Chart`, `DataTable`, `Hint`, `Input`, `EmptyState` (optional)
+- Q. Usage — `StatTile`, `ChartCard`, `Chart`, `DataTable`, `Hint`, `PropertyFilter`, `EmptyState` (optional)
 - R. Failure — `Alert` (required)
 
 What each part takes: [blocks/dashboard/dashboard-analytics.md](blocks/dashboard/dashboard-analytics.md).
@@ -5734,6 +5737,12 @@ The block takes its figures through props and emits its actions; it fetches noth
 Prop: `v-model:period`, `kpis`, `intervals`, `requestSeries`, `statusSeries`, `countries`, `hosts`, `changes`, `range`, `defaultExpanded`, `loading`, `error`, `refetching`, `defaultSearch`.
 
 Event: `update:period`, `retry`.
+
+**Metrics (`parts/metrics-page.vue`).** The Metrics page takes its data the same way; `MetricsPageData`, `MetricsEventsFilters` and `useMetricsFigures` are exported from `metrics-figures.ts`, and the `Product` and `Period` shapes from `metrics-data.ts`. Left out, `products`, `periods` and `filterProperties` fall back to the sample and `data` to seeded sample figures (never while `loading` or `error` is set).
+
+Prop / model: `products`, `periods`, `data`, `filterProperties`, `customRange`, `loading`, `error`, `v-model:product`, `v-model:view`, `v-model:period`, `v-model:range`, `v-model:filters`.
+
+Event: `view-events`, `retry`.
 
 The queries the card menus copy run as-is against the Azion Real-Time Metrics API
 (`POST /v4/metrics/graphql`). What the API expects, so a live page asks for the right shapes:
@@ -5755,13 +5764,13 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Let one period drive every region.
 - Keep the period when the product tab changes, so the reader compares products over the same window.
 - Give each product the same grammar: four tiles, then cards of two per row.
-- Distinguish "nothing recorded" from "nothing matches the search" in the empty copy.
+- Distinguish "nothing recorded" from "nothing matches the filter" in the empty copy.
 
 ## Don't
 
 - Don't give a card its own period selector.
 - Don't offer Line or Bar on a ranked breakdown; bars are the only form there.
-- Don't put more than one search on the page header; table search belongs to its table.
+- Don't put more than one filter on the page header; a table filter belongs to its table.
 - Don't use status colors for categorical series such as countries or hosts.
 - Don't sum a rate or a percentile in a legend total; Metrics turns totals off for those cards.
 - Don't nest product tabs inside a card; the product is a page-level choice.
@@ -5776,7 +5785,7 @@ On the block page: [blocks/dashboard/dashboard-analytics.md](blocks/dashboard/da
 - Every icon-only control has an `aria-label` that names its card, plus a `Tooltip`.
 - The expanded `Dialog` traps focus, closes on Escape and returns focus to the Expand button; its title and description name the card.
 - The `ToggleGroup` is labelled with the card it controls.
-- The search `Input` has an `aria-label` equal to its placeholder, since there is no visible label.
+- Each table `PropertyFilter` has an `aria-label` equal to its placeholder, since there is no visible label.
 - Figures use `tabular-nums`; deltas carry a sign and a word, not color alone.
 - The product strip is a tab list (`PageTabs`); the region under it is named after the product and the period (`Functions metrics, Last 24 hours`).
 - Charts expose their table twin and keyboard model through `Chart`; do not replace them with a bare SVG.
@@ -5787,12 +5796,12 @@ On the block page: [blocks/dashboard/dashboard-analytics.md](blocks/dashboard/da
 - Loading: `loading`; every tile, chart and the table hold their place with a `Skeleton`; the grid does not reflow.
 - Refetching: `refetching`; the period reloads (a new period, a Refresh) over figures already shown: the tiles, charts and table keep their data and every chart holds its previous render at reduced opacity until the new…
 - Empty: `kpis` is `{}` and the series and rows are `[]`; no traffic in the period, tiles show a dash with no delta or trend, and each card keeps its box with an `EmptyState`.
-- Metrics: real-time metrics per product, a `PageTabs` strip of products and a `Period` `Select` in the header; each product shows four tiles and four area, line or stacked bar cards, and products with sub-dashboards sw…
+- Metrics: real-time metrics per product, a `PageTabs` strip of products and a `Period` `Select` with Custom range in the header, a filter bar with View in Events; each product shows four tiles and four area, line or st…
 - Expanded: `defaultExpanded="requests"`; the Requests over time card open in the large `Dialog`, with the Line or Bar choice and a 420px plot.
 - MetricsOverview: six cross-product tiles and six highlight cards, each with a footer link to its product dashboard.
 - Usage: the Data usage page, consumption per meter and per project against the previous period.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- HostsNoMatch: `defaultSearch="kubernetes"`, a Top hosts search that matches no host or service; the other cards keep their figures and the table says No matching rows.
+- HostsNoMatch: `defaultSearch="kubernetes"`, a Top hosts free-text token that matches no host or service; the other cards keep their figures and the table says No matching rows.
 
 ## Related
 
@@ -5923,7 +5932,7 @@ On the block page: [blocks/dashboard/dashboard-breakdown.md](blocks/dashboard/da
 - Surface: app
 - Source: `blocks/dashboard/dashboard-configurable/dashboard-configurable.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-configurable")`
-- Components: Alert, BarList, Button, Chart, ChartCard, DashboardGrid, DonutChart, EmptyState, Hint, IconButton, PageHeader, Tag, `use-announcer`, `use-locale`, `utils/format-bytes`
+- Components: Alert, BarList, Button, Chart, ChartCard, DashboardGrid, DonutChart, EmptyState, Hint, IconButton, InputGroup, PageHeader, Subheader, Tag, `use-announcer`, `use-locale`, `utils/format-bytes`
 - Skills: `azion-ui-data-viz`, `azion-ui-layout`, `azion-ui-states`
 
 ## Asked as
@@ -5956,7 +5965,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Building blocks
 
-- A. Page heading — `PageHeader` (required)
+- A. Page heading — `PageHeader`, `Subheader` (required)
 - B. Edit layout, Done and Reset layout — `Button` (required)
 - C. Grid — `DashboardGrid` (required)
 - D. Cards — `ChartCard` (required)
@@ -5975,7 +5984,7 @@ What each part takes: [blocks/dashboard/dashboard-configurable.md](blocks/dashbo
 
 The block takes its series through props and emits every change; it fetches nothing. `ConfigurableDashboardProps` and `ConfigurableDashboardSeries` are exported from `dashboard-configurable.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set). The layout is a model, so the page can save it per user.
 
-Prop: `periods`, `series`, `sources`, `loading`, `error`, `v-model:layout`, `labels`, `v-model:editing`.
+Prop: `periods`, `series`, `sources`, `loading`, `error`, `headingLevel`, `v-model:layout`, `labels`, `v-model:editing`.
 
 Event: `retry`, `update:layout`, `update:editing`.
 
@@ -6021,7 +6030,7 @@ On the block page: [blocks/dashboard/dashboard-configurable.md](blocks/dashboard
 
 ## Related
 
-`dashboard/dashboard-analytics`, `dashboard/dashboard-analytics`, `DashboardGrid`, `ChartCard`.
+`dashboard/dashboard-analytics`, `dashboard/dashboard-home`, `dashboard/dashboard-analytics`, `DashboardGrid`, `ChartCard`.
 
 ## Variants
 
@@ -6038,7 +6047,7 @@ On the block page: [blocks/dashboard/dashboard-configurable.md](blocks/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-executive-summary/dashboard-executive-summary.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-executive-summary")`
-- Components: Alert, Avatar, Button, Card, Chart, ChartCard, EmptyState, Hint, Item, Meter, PageHeader, Select, Skeleton, StatTile, Tag, Toast, `use-locale`, `utils/csv`
+- Components: Alert, `danielMooreAvatar`, `priyaNairAvatar`, `emmaWilsonAvatar`, `davidKimAvatar`, Avatar, Button, Card, Chart, ChartCard, EmptyState, Hint, Item, Meter, PageHeader, Select, Skeleton, StatTile, StatusIndicator, Tag, Toast, `use-locale`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -6075,7 +6084,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - F. Trend cards — `ChartCard` (required)
 - G. Twelve-month change — `Tag` (required)
 - H. Compact trends — `Chart` (required)
-- I. Goals and commentary — `Card` (required)
+- I. Goals and commentary — `Card`, `StatusIndicator` (required)
 - J. Loading rows — `Skeleton` (required)
 - K. Goal progress — `Meter` (required)
 - L. Empty regions — `EmptyState` (required)
@@ -6117,7 +6126,7 @@ On the block page: [blocks/dashboard/dashboard-executive-summary.md](blocks/dash
 
 - The quarter `Select` trigger has `aria-label="Quarter"`; tiles and trends are regions labelled `Scorecard` and `Trends`.
 - Each goal `Meter` has an `aria-label` with the goal name and reads current, target and status; current and target are visible text.
-- Goal status is a word in a `Tag`, never color alone.
+- Goal status is a word in a `StatusIndicator`, never color alone.
 - Figures use `tabular-nums`.
 
 ## States
@@ -6259,7 +6268,7 @@ On the block page: [blocks/dashboard/dashboard-health-score.md](blocks/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-home/dashboard-home.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-home")`
-- Components: AgentSetupCard, Alert, Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Hint, IconButton, Illustration, Input, Item, Link, Popover, SearchTrigger, Skeleton, Spinner, StatTile, StatTileGroup, `TableCellActions`, `TableCellLink`, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-console-layout`
+- Components: AgentSetupCard, Alert, Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Hint, IconButton, Illustration, Input, Item, Link, Popover, SearchTrigger, Skeleton, Spinner, StatTile, StatTileGroup, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-console-layout`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -6268,7 +6277,7 @@ home; home page; home dashboard; console home; usage overview; página inicial; 
 
 The Console's Home page: the first screen a signed-in user lands on. Its job
 is to get them back to work fast. For an account that owns resources it shows a short usage band and
-the resources they touch most (projects, resources, domains, recents), every row a link. For a
+the resources they touch most (workloads, applications, domains, recents), every row a link. For a
 brand-new account it becomes the first-access screen: a greeting, the command prompt and two doors
 to a first project and a first domain, with the coding agent setup card under them. It is not an analytics page; detail lives on
 each resource's own dashboard.
@@ -6304,11 +6313,13 @@ What each part takes: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dash
 
 ## Data
 
-The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The tile labels, units and hints and the panel headings stay in the SFC.
+The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The default tile labels and hints and the panel headings come from the copy catalog (`home-copy.ts`, replaced key by key through `labels`), the units from `home-metrics.ts`; pass `tiles` to change the tiles.
 
-Prop: `userName`, `greeting`, `metrics`, `projects`, `resources`, `domains`, `recents`, `domainAvailability`, `v-model:agent-setup`, `agentConnection`, `loading`, `error`.
+Prop: `userName`, `greeting`, `tiles`, `metrics`, `workloads`, `applications`, `domains`, `recents`, `domainAvailability`, `checkingDomain`, `v-model:agent-setup`, `agentConnection`, `labels`, `loading`, `error`.
 
 Pass `[]` for all four lists on an account that owns nothing: the page becomes the first-access screen.
+
+Slot: `default`.
 
 Event: `retry`, `update:agentSetup`, `create-project`, `check-domain`, `register-domain`, `copy-command`, `copy-prompt`.
 
@@ -6322,7 +6333,6 @@ On the block page: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboa
 
 - Greet by first name in a muted heading; it is the only personal line on the page.
 - Make every resource row a single link (`Item` with `href`) and keep row actions on the resource's page.
-- Let the user dismiss the agent card for good.
 - Show the first-access screen, not a grid of empty panels, when the account owns nothing.
 - Open the layout's palette from the first-access prompt with `useConsoleLayout({ optional: true })` and `layout?.openSearch()` (the body also renders alone, in its preview and test, where the call returns `null`); never wrap `useConsoleLayout()` in `try` / `catch`, and never mount a second `Command`.
 - Mark the populated page root with `data-layout-fill` and let it scroll, so the panels scroll their rows at `xl` and the page scrolls as one below it.
@@ -6334,7 +6344,6 @@ On the block page: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboa
 - Don't hand-build the band's card, grid or dividers around the tiles; `StatTileGroup` draws them.
 - Don't pass figures as strings or flags as `'true'` / `'false'`: a tile's `value` and `delta` are
   numbers, and the string `'false'` is truthy.
-- Don't nest the dismiss button inside the card's link.
 - Don't show a second highlighted button next to `Agent`.
 - Don't link the agent setup to a separate page; the card is the setup.
 
@@ -6348,19 +6357,19 @@ On the block page: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboa
 - Every icon-only control has an `aria-label` and a `Tooltip`.
 - Every resource row is one link in the tab order; its focus ring is the row's.
 - On a new account the prompt opens the layout's command palette, which also opens with ⌘K / Ctrl K.
-- Entrance animations and the card's dismiss transition honour `prefers-reduced-motion`.
+- Entrance animations honour `prefers-reduced-motion`.
 
 ## States
 
-- Default: populated Home for an account that owns resources (`metrics`, `projects`, `resources`, `domains`, `recents`): agent setup card, usage band, resource panels.
+- Default: populated Home for an account that owns resources (`metrics`, `workloads`, `applications`, `domains`, `recents`): agent setup card, usage band, resource panels.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- Empty: `projects`, `resources`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, the two doors (create a project, add…
+- Empty: `workloads`, `applications`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, the two doors (create a project,…
 - Summary: the classic overview; metric tiles with the window caption, the resources and recent activity tables, and the aside with monthly usage and a featured marketplace template.
 - Loading: `loading`; the usage tiles and the panels hold a skeleton of their content at their loaded size.
 
 ## Related
 
-`shell/shell-console`, `state/state-page-skeleton`, `state/state-first-use`, `AgentSetupCard`, `dashboard/dashboard-analytics`.
+`shell/shell-console`, `state/state-page-skeleton`, `state/state-first-use`, `dashboard/dashboard-analytics`, `dashboard/dashboard-configurable`, `AgentSetupCard`.
 
 ## Variants
 
@@ -6377,7 +6386,7 @@ On the block page: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboa
 - Surface: app
 - Source: `blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-scan-results")`
-- Components: Alert, BarList, Button, Card, ChartCard, DataTable, `DataTablePagination`, DonutChart, EmptyState, FileSize, Hint, IconButton, Input, Link, PageHeader, Select, Skeleton, StatTile, `TableCellStatus`, `TableCellTime`, `use-collection`, `use-locale`
+- Components: Alert, BarList, Button, Card, ChartCard, DataTable, `DataTablePagination`, DonutChart, EmptyState, FileSize, Hint, IconButton, PageHeader, PropertyFilter, Skeleton, StatTile, `TableCellTime`, Tag, `use-collection`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -6415,12 +6424,12 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - G. Sources — `BarList` (required)
 - H. Held and flagged — `Card` (required)
 - I. Loading lines — `Skeleton` (required)
-- J. Exception links — `Link` (required)
-- K. Search — `Input` (required)
-- L. Filters — `Select` (required)
+- J. Exception links — `Button` (required)
+- K. Filter — `PropertyFilter` (required)
+- L. Filter properties — `PropertyFilter` (required)
 - M. Submissions — `DataTable` (required)
 - N. Empty regions — `EmptyState` (required)
-- O. Verdict — `TableCellStatus` (required)
+- O. Verdict — `Tag` (required)
 - P. Load failure — `Alert` (required)
 
 What each part takes: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard/dashboard-scan-results.md).
@@ -6431,7 +6440,7 @@ The block takes its records through props and emits every action; it fetches not
 
 Prop: `summary`, `verdictSplit`, `sources`, `submissions`, `loading`, `error`, `defaultSearch`.
 
-Event: `refresh`, `retry`.
+Event: `refresh`, `retry`, `view-held`, `view-alerts`.
 
 What each prop and event does, and the go-live code: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard/dashboard-scan-results.md).
 
@@ -6439,7 +6448,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 - Keep verdict colors identical in the donut and the table.
 - Put the exceptions (held, delivered then flagged) in sentences with links, so each leads to an action.
-- Offer an "Any" option on every filter so the default is the whole set.
+- Use one `PropertyFilter` for the search and every filter, as the Applications list does.
 - When nothing was ever submitted, replace the filters and the table with one empty state.
 
 ## Don't
@@ -6454,9 +6463,9 @@ On the block page: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard
 
 ## Accessibility
 
-- Refresh, search and every filter have an `aria-label`.
+- Refresh and the filter have an `aria-label`.
 - The donut and the bar list have `aria-label`s (`Verdicts`, `Sources`).
-- Verdicts are words beside a status dot (`TableCellStatus`), never color alone.
+- Verdicts are words in a `Tag`, never color alone.
 - Loading regions set `aria-busy="true"`; figures use `tabular-nums`.
 
 ## States
@@ -6465,7 +6474,7 @@ On the block page: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard
 - Loading: `loading`; tiles, donut and bar list render their own `Skeleton`, the summary card holds Skeleton lines and the table shows Skeleton rows.
 - Empty: nothing submitted yet (a zero `summary`, `[]` splits and `submissions`); tiles read zero, verdicts and sources keep their box with an `EmptyState`, and the Submissions card drops the filters and the table for o…
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions search that matches no item; the figures and charts stay and the table says No matching items.
+- SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions filter token that matches no item; the figures and charts stay and the table says No matching items.
 
 ## Related
 
@@ -6486,7 +6495,7 @@ On the block page: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-security/dashboard-security.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-security")`
-- Components: Alert, BarList, Button, Chart, ChartCard, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, FilterMenu, Hint, IconButton, Input, Item, Link, PageHeader, `PanelBody`, `PanelHeader`, Select, SeverityTag, Skeleton, StatTile, StatTileGroup, `TableCellStatus`, Tag, Toast, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
+- Components: Alert, BarList, Button, Chart, ChartCard, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Hint, IconButton, Input, InputGroup, Item, Link, PageHeader, `PanelBody`, `PanelHeader`, PropertyFilter, Select, SeverityTag, Skeleton, StatTile, StatTileGroup, Tag, Toast, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -6531,7 +6540,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - N. Search — `Input` (optional)
 - O. Top source IPs — `DataTable` (required)
 - P. Empty regions — `EmptyState` (required)
-- Q. Request activity by actor — `PageHeader`, `Select`, `IconButton`, `Input`, `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `DataTable`, `Tag`, `EmptyState` (optional)
+- Q. Request activity by actor — `PageHeader`, `Select`, `IconButton`, `PropertyFilter`, `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `DataTable`, `Tag`, `EmptyState` (optional)
 - R. Load failure — `Alert` (required)
 - S. Loading placeholders — `Skeleton` (required)
 - T. Add rule set — `Button` (required)
@@ -6713,12 +6722,12 @@ On the block page: [blocks/dashboard/dashboard-service-monitoring.md](blocks/das
 - Surface: app
 - Source: `blocks/dashboard/dashboard-switcher/dashboard-switcher.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-switcher")`
-- Components: Alert, BarList, Chart, ChartCard, FilterMenu, Hint, IconButton, PageHeader, Select, StatTile, ToggleGroup, Tooltip, `use-locale`, `utils/format-bytes`
+- Components: Alert, BarList, Chart, ChartCard, Hint, IconButton, PageHeader, Select, StatTile, ToggleGroup, Tooltip, `use-locale`, `utils/format-bytes`
 - Skills: `azion-ui-data-viz`, `azion-ui-states`, `azion-ui-navigation`
 
 ## Asked as
 
-dashboards; dashboard switcher; dashboards hub; dashboard picker; choose a dashboard; observability dashboards; switch dashboard; shared period filter
+dashboards; dashboard switcher; dashboards hub; dashboard picker; choose a dashboard; observability dashboards; switch dashboard; shared period select
 
 The dashboards hub. The reader comes here to look at one of several prepared views of the account (traffic, usage, edge health, threats, business figures, or a layout of their own) without hunting for each page in the navigation. One control picks the dashboard, one shared period scopes it, and the body under them is the chosen dashboard. Switching keeps the period, so comparing traffic and threats over the same 7 days is two clicks.
 
@@ -6759,11 +6768,10 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 - A. Page heading — `PageHeader` (required)
 - B. Dashboard picker — `Select` (required)
-- C. Shared period — `FilterMenu` (required)
+- C. Shared period — `Select` (required)
 - D. Own period — `ToggleGroup` (optional)
 - E. Refresh — `IconButton`, `Tooltip` (required)
-- F. Applied period — `FilterMenu.ChipGroup` (required)
-- G. Dashboard body — `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `Alert` (required)
+- F. Dashboard body — `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `Alert` (required)
 
 What each part takes: [blocks/dashboard/dashboard-switcher.md](blocks/dashboard/dashboard-switcher.md).
 
@@ -6786,7 +6794,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 ## Don't
 
 - Don't list the dashboards as tabs; twelve views in four groups need the grouped picker.
-- Don't keep a Period chip that the body ignores.
+- Don't offer a period that the body ignores.
 - Don't put a second period control inside a card.
 
 ## Copy
@@ -6796,13 +6804,13 @@ On the block page: [blocks/dashboard/dashboard-switcher.md](blocks/dashboard/das
 ## Accessibility
 
 - The picker trigger is named `Dashboard`; the controls sit in a section labelled `Dashboard controls`, the body in a section named after the dashboard, with `aria-busy` while it loads or refetches.
-- The period lives in `FilterMenu`, which names its applied count on the Filter button and gives every row and chip its own name.
+- The period trigger is named `Period` and reads the applied period.
 - Refresh is an icon-only button with `aria-label="Refresh"`.
 
 ## States
 
 - Default: Traffic over the last 24 hours.
-- OwnPeriod: `v-model:view` set to Executive summary; the shared filter and chip are hidden and the quarter `ToggleGroup` shows.
+- OwnPeriod: `v-model:view` set to Executive summary; the shared Period `Select` is hidden and the quarter `ToggleGroup` shows.
 - Loading: `loading` with no `data`; tiles, chart and list render their Skeletons.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a `Couldn't load` band (each `StatTile` takes the `error`) and every re…
 - Empty: `data` with no series and no bars; the tiles show dashes, the chart and the ranked list show their empty state (`No data in this period`).
@@ -9461,6 +9469,93 @@ On the block page: [blocks/settings/settings-form.md](blocks/settings/settings-f
 
 ---
 
+<!-- blocks/shell/shell-ai-chat.md -->
+
+# ShellAiChat (`shell/shell-ai-chat`)
+
+> The app shell of a standalone AI chat product, as the Claude and ChatGPT apps draw it: `AppLayout` with no header bar, a resizable and collapsible `Sidebar` at the inline start (the Azion AI mark and a New chat icon b…
+
+- Surface: app
+- Source: `blocks/shell/shell-ai-chat/shell-ai-chat.vue` in `@aziontech/ui`
+- MCP: `get_block("shell/shell-ai-chat")`
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Components: AppLayout, `janeDoeAvatar`, Avatar, ConversationHistory, DropdownMenu, IconButton, PromptInput, `SidebarFooter`, `SidebarHeader`, Sidebar, Tooltip
+- Skills: `azion-ui-navigation`, `azion-ui-layout`
+
+## Asked as
+
+ai chat shell; chat app shell; chat app layout; assistant app layout; chatgpt layout; claude layout; chat with sidebar; chat history sidebar
+
+The frame of a product whose main surface is a conversation with an assistant. The reader comes to ask, read the answer and come back to an earlier chat, so the shell gives the chat the whole screen and keeps the chats one click away. It is `AppLayout`, composed once in the app around the chat page: the layout owns the rail, the drawer on a phone and the single `main`; the chat page owns the thread and the composer.
+
+## When to use
+
+- A standalone assistant app, or an assistant opened full screen from another product.
+
+## When not to use
+
+- The assistant inside the console: `ai/ai-chat` in `shell/shell-console`. A side panel beside a console page: `ai/ai-chat-drawer`.
+
+## Building blocks
+
+- A. Layout — `AppLayout` (required)
+- B. Rail — `Sidebar`, `SidebarHeader` and `SidebarFooter` (required)
+- C. New chat — `IconButton` with a `Tooltip` (required)
+- D. Account — `DropdownMenu` over an `Avatar` (required)
+- E. Chats — `ConversationHistory` (required)
+- F. Chat — `PromptInput` in the page body (required)
+
+What each part takes: [blocks/shell/shell-ai-chat.md](blocks/shell/shell-ai-chat.md).
+
+## Data
+
+The block fetches nothing. The chats, projects and account are props; a prop left out renders `sample.ts` (the chats and projects never while `loading` or `error` is set). Every visible string reads from `shell-ai-chat-copy.ts`; `labels` (`ShellAiChatLabels`) replaces it key by key, and the welcome part takes the same `labels`.
+
+Prop: `chats`, `projects`, `account`, `now`, `loading`, `error`, `v-model:active-key`, `labels`.
+
+Event: `new-chat`, `search-open`, `account-select`.
+
+Slot: `default`.
+
+What each prop and event does, and the go-live code: [blocks/shell/shell-ai-chat.md](blocks/shell/shell-ai-chat.md).
+
+## Do
+
+- Keep one list of chats: the rail. Do not show the chat page's own history panel inside this shell.
+- Route New chat, a chosen chat and the account items in the app.
+
+## Don't
+
+- Add a header bar with a title on desktop: the chat's own floating controls carry the title.
+- Put console navigation in this rail: the console uses `shell/shell-console`.
+
+## Copy
+
+On the block page: [blocks/shell/shell-ai-chat.md](blocks/shell/shell-ai-chat.md).
+
+## Accessibility
+
+- One `main`, owned by the shell; the chat page renders none of its own.
+- The rail is a `nav` named `Azion AI`; on a phone it is a dialog named `Chats` opened from Open chats, and choosing a chat or New chat closes it and returns focus.
+- Every icon-only control has a name and a tooltip; the account menu button is named `Account menu`.
+- Ctrl+B or ⌘B collapses and restores the rail, under the keyboard-shortcuts switch.
+
+## States
+
+- Welcome: the primary state, the rail with the sample chats and the stand-in welcome in the `main`.
+- With a chat open: `v-model:activeKey` marks the chat in the rail; the app renders the thread in the default slot.
+- Rail collapsed or phone: the top row with Open chats and New chat; the rail is out of the layout or a drawer.
+
+## Related
+
+`ai/ai-chat`, `shell/shell-console`, `ai/ai-chat-drawer`.
+
+## Variants
+
+`Welcome` (primary). Code: [blocks/shell/shell-ai-chat.md](blocks/shell/shell-ai-chat.md), `get_block("shell/shell-ai-chat", { variant })`.
+
+---
+
 <!-- blocks/shell/shell-console.md -->
 
 # ShellConsole (`shell/shell-console`)
@@ -9470,22 +9565,22 @@ On the block page: [blocks/settings/settings-form.md](blocks/settings/settings-f
 - Surface: app
 - Source: `blocks/shell/shell-console/shell-console.vue` in `@aziontech/ui`
 - MCP: `get_block("shell/shell-console")`
-- Components: Alert, Avatar, Badge, Button, Card, Command, ConsoleLayout, `ConsoleLayoutRoot`, ConversationHistory, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, HelpPanel, HighlightButton, IconButton, Input, Item, Item, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, Tabs, Tag, Toast, Tooltip, `use-color-mode`, `use-console-layout`, `use-shortcuts`
+- Components: Alert, `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, `danielParkAvatar`, Avatar, Badge, Button, Card, Command, ConsoleLayout, `ConsoleLayoutRoot`, ConversationHistory, CopyButton, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, HelpPanel, HighlightButton, HoverCard, IconButton, Input, Item, Item, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, `TableCellLink`, Tabs, Tag, ThemeSwitcher, ThirdPartyLogo, Toast, Tooltip, `use-announcer`, `use-color-mode`, `use-console-layout`, `use-locale`, `use-shortcuts`, `utils/clipboard`
 - Skills: `azion-ui-navigation`, `azion-ui-layout`
 
 ## Asked as
 
 platform shell; console shell; app shell; sidebar layout; navigation rail; dashboard layout; admin layout; app layout with sidebar
 
-The application shell every signed-in page renders inside. The user browses and moves laterally between modules, so the shell keeps the whole product one step away: the navigation rail (wordmark, grouped navigation with drill-in levels, the account at its foot), one global header (breadcrumbs, search, the app's actions, the avatar) and the ⌘K palette. All of that is one component, `ConsoleLayout`: this block is the app's `App.vue` — compose it once around `RouterView` and every console page is only the body rendered through its default slot. The body here is a stand-in for `view/view-table`.
+The application shell every signed-in page renders inside. The user browses and moves laterally between modules, so the shell keeps the whole product one step away: the navigation (an icon bar with the symbol, one button per group and the account at its foot, beside the sidebar with the open group's rows under the header), one global header (breadcrumbs, search, the app's actions; never the account) and the ⌘K palette. All of that is one component, `ConsoleLayout`: this block is the app's `App.vue`, compose it once around `RouterView` and every console page is only the body rendered through its default slot. The body here is a stand-in for `view/view-table`.
 
 ## When to use
 
-- The root of a console app: every browse page (first-level lists, Home and dashboards, resource details with their tabs, settings) renders inside it.
+- The root of a console app: every browse page (first-level lists, Home and dashboards, resource details with their tabs, settings) renders inside it, and so does every edit: a resource's Settings tab, its version editor (`detail/detail-version`) and the drawers opened from them.
 
 ## When not to use
 
-- Create, edit and deploy flows: use the focused shell headed by `top-bar/top-bar-creation`, with no rail.
+- Create, import and deploy-a-template flows (`/<product>/new`, `create/create-hub`, `create/create-deploy-template`): use the focused shell headed by `top-bar/top-bar-creation`, with no rail. Editing an existing resource stays in this shell.
 - Signed-out screens: `auth/auth-sign-in` with `top-bar/top-bar-auth`.
 - Documentation and marketing: `shell/shell-docs`, `shell/shell-site`.
 - A page needing the resizable split panel: compose `AppLayout` directly for that page.
@@ -9499,23 +9594,32 @@ The application shell every signed-in page renders inside. The user browses and 
 - E. Icon actions — `IconButton` (required)
 - F. Palette groups — `Command` (required)
 - G. Account menu — `DropdownMenu` (required)
-- H. Theme — `DropdownMenu.Item` radios (required)
+- G2. Organization row — `DropdownMenu.Sub`
+- H. Theme — a `ThemeSwitcher` row (required)
 - I. System status — `StatusIndicator` (required)
 - J. Page title — `PageHeader` (stand-in body)
 - K. Table frame — `Card` (stand-in body)
 - L. Agent history — `ConversationHistory` (AgentHistory)
+- M. Plan usage — `Tag`
+- N. Agent setup — `Button`, `ThirdPartyLogo`
+- O. Activity bar — `ConversationHistory` (required)
+- P. Account placement — `ConsoleLayoutRoot` (required)
 
 What each part takes: [blocks/shell/shell-console.md](blocks/shell/shell-console.md).
 
 ## Data
 
-`navigation`, `account` and `recents` are props (`ShellConsoleProps`, `ShellConsoleRecent` are exported from `shell-console.vue`); left out, the console tree, the account and the recents in `sample.ts` render. The app passes its navigation file and signed-in user, then deletes `sample.ts` and its import. The states render the shell and fill its slots instead of copying it:
+`navigation`, `account`, `recents`, `activeKey` and `breadcrumbs` are props (`ShellConsoleProps`, `ShellConsoleRecent` are exported from `shell-console.vue`); left out, the console tree, the account and the recents in `sample.ts` render. The app passes its navigation file and signed-in user, then deletes `sample.ts` and its import. The states render the shell and fill its slots instead of copying it:
 
-Slot: default, `actions`, `sidebar-header`, `header-leading`, `search`, `notifications`, `tools`.
+Slot: default, `actions`, `sidebar-header`, `activity-panel`, `sidebar-secondary`, `header-leading`, `search`, `notifications`, `tools`.
 
-`breadcrumbs`, `active-key`, `create-href`, `agent-href`, `create-items`, `account-items` and `docs-href` connect it to the app's routes (`ShellConsoleCreateItem` and `ShellConsoleAccountItem` are exported); `system-status` takes the status page's summary (`ShellConsoleSystemStatus`, or `null` for none). `v-model:tools-open` opens and closes the tools region, and `tools-label` names it. It emits:
+`v-model:activity-key` is the group open in the panel (`'ai'` for the chats) and `v-model:active-chat-key` the chat open in the AI panel; `chats` lists the AI panel's conversations (left out, the sample chats render). `v-model:tools-open` opens and closes the tools region, and `tools-label` names it. `v-model:navigation-open` is whether the rail is expanded; `false` collapses it to its icon rail (persist it in the app, it is the person's choice). `v-model:agent-setup` is whether Set up your coding agent shows; Dismiss sets it to `false`, so persist it to remove the button for good. `hierarchy` is the account tree behind the account menu's Organization row (left out, the sample tree; an empty list hides the row) and `v-model:workspace-key` the id of the account in it the console works in (left out, the sample workspace).
 
-Event: `sign-out`, `account-select`, `create-select`, `search-select`.
+Prop: `activeKey`, `breadcrumbs`.
+
+`create-href`, `agent-href`, `create-items`, `account-items` and `docs-href` connect it to the app's routes (`ShellConsoleCreateItem` and `ShellConsoleAccountItem` are exported); `system-status` takes the status page's summary (`ShellConsoleSystemStatus`, or `null` for none); `limits` (`ShellConsoleLimit[]`) and `usage-href` feed Plan usage, and `agent-prompt` the agent setup button.
+
+Event: `sign-out`, `create`, `create-select`, `search-select`, `account-select`, `chat-create`, `upgrade`, `agent-prompt-copy`.
 
 Handle it where the session lives: clear the token (`sessionStorage.removeItem`, the in-memory ref) and route to sign-in (`router.push('/login')`). When this block is the app's `App.vue`, there is no parent to listen, so either mount it with the handler (`createApp(App, { onSignOut })`) or render it from a thin `App.vue` (`<ConsoleShell @sign-out="signOut" />`). Never leave Log out as a menu item that does nothing.
 
@@ -9530,7 +9634,7 @@ What each prop and event does, and the go-live code: [blocks/shell/shell-console
 - Open a page's help from `ConsoleLayout.ToolsTrigger` in its `PageHeader` `meta` slot, with the `HelpPanel` in `tools`.
 - Frame a list or form body with `layout-boundary` + `layout-column`; open a detail body flush on `PageTabs`.
 - Route `create-select`, `account-select` and `search-select` in the app, and leave `create-href` and `agent-href` plain links its router follows.
-- Put an agent page's chats in `sidebar-header` with the `AgentHistory` part and `:navigation="[]"`.
+- Put an agent page's chats in the `activity-panel` slot with the `AgentHistory` part, for the AI group.
 - Install `ToastPlugin` once in the app entry (`createApp(App).use(ToastPlugin)`, `bottom-end` by default); it mounts the app's one toast region, and the shell and its pages only call `toast`.
 
 ## Don't
@@ -9539,11 +9643,15 @@ What each prop and event does, and the go-live code: [blocks/shell/shell-console
 - Don't render a `Toaster` in the shell or a page next to `ToastPlugin`; the app has one toast region.
 - Don't focus the page `h1` from a page's `onMounted`; the layout focuses it on every route change.
 - Don't put a page's control crumb in `App.vue`, or size a body with `calc(100dvh - …)`.
-- Don't render the rail on create, edit or deploy pages.
+- Don't render the rail on a create, import or deploy-a-template flow; do keep it on edit and settings pages, which live inside this shell.
 - Don't pass `active-key` to fake the active row when the app has a router; leave it empty and the route decides.
 - Don't fork the account menu or the Create action to add an entry; pass `account-items` or `create-items`.
 - Don't add page actions to the global header; they belong to the page's header, controls row or tab row.
-- Don't hide the avatar when the rail is collapsed or in the drawer.
+- Don't hide the account when the sidebar is collapsed or the navigation is the drawer: it stays at the foot of the icon bar.
+- Don't put the signed-in user's avatar, profile button or account menu in the header, through `actions`, `header-leading` or anything else; it lives at the foot of the navigation (P). The organization switcher of AccountSwitch is a different control: it picks the workspace, not the person, and may sit in `header-leading` while compact.
+- Don't build usage or any other card into the rail's navigation or into `Sidebar`; pass it through `sidebar-secondary`, and give it a one-button form for the icon bar.
+- Don't leave a group without an `icon` or a row without one: the icon bar draws the group's button from it, and the sidebar lists the rows with theirs.
+- Don't show the plan limits in a plain tooltip on the icon bar; the `HoverCard` lists them where the pointer already is.
 - Don't render the account switcher in both `sidebar-header` and `header-leading` at once; pick by the slots' `compact`.
 - Don't leave an empty account table when the list fails to load; show the danger `Alert` with Retry in its place.
 - Don't open the notifications region as a popover over the page; it is the layout's tools region beside the content.
@@ -9567,10 +9675,11 @@ On the block page: [blocks/shell/shell-console.md](blocks/shell/shell-console.md
 - DetailPage: a resource detail page rendered through `ConsoleLayout`. The page body sets its own trail with `ConsoleLayout.Breadcrumb`: Applications and the application as `items`, then the environment in its slot, a `Select` with `variant="ghost"` and `size="small"` labelled `Switch environment` (a search `Input`, each environment tagged with its deployment policy, a muted line when nothing matches, Add environment at its foot). While compact the header hides the crumbs but keeps the environment `Select` in place of the brand, so Deploy always has its target in view; the body repeats the rest of the trail under `md` in its own `nav` row named Application (a ghost back `IconButton` to Applications and the application name). The default slot is flush and opens on a full-bleed `PageTabs` (Overview, Deployments, Settings, the outlined Deploy in `#actions`), sticky at the top of the layout's scrolling region so it stays in view while the tab content scrolls under it; no `main` of its own, the layout owns it.
 - Notifications: the ListPage through `ConsoleLayout` with the bell after Create and Agent in the `actions` slot; it toggles the layout's tools region (`v-model:tools-open`, `tools-label="Notifications"`), a region besi…
 - PageHelp: the ListPage through `ConsoleLayout` with page help.
-- AccountSwitch: the ListPage through `ConsoleLayout` with the current account in the `sidebar-header` slot, full width in the rail under the wordmark (square `Avatar` with its initials, the name, a sort glyph), `Switch account (Ctrl+O)` on its tooltip (to the right) and `aria-keyshortcuts`; the rail slot renders nothing while `compact` is true, and the same switcher moves to the `header-leading` slot, before the breadcrumbs, with the avatar and the chevron only (the name stays in its `aria-label`). It and the shortcut open a large `Dialog`, rendered beside the layout, with a search `Input` (name, ID or client ID) over a `Table` of the account tree: organizations, groups and workspaces indented by depth, expand and collapse buttons with `aria-expanded`, each name a button that switches, `Current` on the active one, type as a `Tag` (a category, not a status), ID and client ID as `TableCellId`. Each name is a `Button` with `variant="link"`. The tree is the `accounts` prop; the app loads it when `v-model:open` turns true and sets `loading`, which shows the `Table` loading rows, or `error`. The table pages ten rows at a time (`paginated`). Choosing an account closes the dialog and emits `choose` `(event, account)`; the app switches, then sets `v-model:activeKey` and toasts `Switched to <name>.` itself, so the screen never claims a switch that did not happen (choosing the current account only says so). The footer shows the current account and Account settings. A search with no match shows Clear search. The search `Input` takes its `id` from `useId()` so the dialog can focus it on open.
-- AgentHistory: the ListPage through `ConsoleLayout` on an agent page: `navigation` is `[]`, so the rail holds the `AgentHistory` part in `sidebar-header` (named `Agent chats`): chats grouped by status (running first),…
+- AccountSwitch: the ListPage through `ConsoleLayout` with the current account in the `sidebar-header` slot, full width at the top of the sidebar (square `Avatar` with its initials, the name, a sort glyph), `Switch account (Ctrl+O)` on its tooltip (to the right) and `aria-keyshortcuts`; the rail slot renders nothing while `compact` is true, and the same switcher moves to the `header-leading` slot, before the breadcrumbs, with the avatar and the chevron only (the name stays in its `aria-label`). It and the shortcut open a large `Dialog`, rendered beside the layout, with a search `Input` (name, ID or client ID) over a `Table` of the account tree: organizations, groups and workspaces indented by depth, expand and collapse buttons with `aria-expanded`, each name a button that switches, `Current` on the active one, type (Organization, Group, Workspace) as a medium `Tag`, ID and client ID as `TableCellId`. Each name is a `TableCellLink` with the account's icon. The tree is the `accounts` prop; the app loads it when `v-model:open` turns true and sets `loading`, which shows the `Table` loading rows, or `error`. The table pages ten rows at a time (`paginated`). Choosing an account closes the dialog and emits `choose` `(event, account)`; the app switches, then sets `v-model:activeKey` and toasts `Switched to <name>.` itself, so the screen never claims a switch that did not happen (choosing the current account only says so). Choosing an organization in the account menu's Organization row does the same, and its Switch account opens the dialog. The footer shows the current account and Account settings. A search with no match shows Clear search. The search `Input` takes its `id` from `useId()` so the dialog can focus it on open.
+- AgentHistory: the ListPage through `ConsoleLayout` on an agent page: the AI group is open (`activity-key="ai"`) and the `activity-panel` slot holds the `AgentHistory` part (named `Agent chats`) in place of the plain c…
 - NoAgent: the ListPage of a console with no assistant and no status source.
 - AccountSwitchError: the AccountSwitch dialog when the account list fails to load.
+- PlanUsageRail: the ListPage with `v-model:navigation-open` false.
 
 ## Related
 
@@ -9578,7 +9687,7 @@ On the block page: [blocks/shell/shell-console.md](blocks/shell/shell-console.md
 
 ## Variants
 
-`ListPage` (primary) · `DetailPage` · `Notifications` · `PageHelp` · `AccountSwitch` · `AccountSwitchError` · `AgentHistory` · `NoAgent`. Code: [blocks/shell/shell-console.md](blocks/shell/shell-console.md), `get_block("shell/shell-console", { variant })`.
+`ListPage` (primary) · `DetailPage` · `Notifications` · `PageHelp` · `AccountSwitch` · `AccountSwitchError` · `AgentHistory` · `NoAgent` · `PlanUsageRail`. Code: [blocks/shell/shell-console.md](blocks/shell/shell-console.md), `get_block("shell/shell-console", { variant })`.
 
 ---
 
@@ -24183,9 +24292,9 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ## When to use
 
-- Use DataTable for records that share columns — any console list of resources people scan, sort and act on.
+- Use DataTable for records that share columns: any console list of resources people scan, sort and act on.
 - Records with the same fields shown in rows and columns, where the reader compares, sorts, selects or acts on rows (resource lists, logs, usage breakdowns): use DataTable for read-and-act lists of repeated records.
-- A list needs a toolbar for search, structured filters, column visibility, CSV export or refresh — the `Table.*` toolbar parts drive the DataTable through context.
+- A list needs a toolbar for search, structured filters, column visibility, CSV export or refresh: the `Table.*` toolbar parts drive the DataTable through context.
 - Server-backed data that pages, sorts or filters on the API: `manual-sorting`, `manual-filtering` and a `manual` `DataTablePagination` emit the state instead of slicing locally.
 - Thousands of rows (`virtual`), tree rows (`get-sub-rows`), reorderable rows, infinite loading or a live tail.
 
@@ -24194,23 +24303,23 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - For repeated data, pass `data` + `columns` and customize cells with the `cell-<columnId>` / `header-<columnId>` slots instead of composing N rows by hand. Compose `Table` by hand only for small, static tables.
 - Give rows a stable id under `row-key` (default `'id'`); selection and `v-model:selected-keys` are keyed by it.
 - When the principal cell repeats another column's value in a phone summary line (a status under the name), set `narrow: false` on that column so a narrow table shows the principal and the actions columns only, never a clipped sliver of the repeated one. When every column after the principal is `narrow: false` or an actions column, the narrow principal drops its half-width cap and runs to the actions column or the row edge, so no empty band sits where the hidden columns were.
-- Mark the row-actions column `type: 'action'` so it pins to the trailing edge; give chip or short-token columns a `minWidth` rather than a fixed `width`.
+- Mark the row-actions column `type: 'action'` so it pins to the trailing edge; give chip or short-token columns a `minWidth` rather than a fixed `width`, and number columns `align: 'end'` with no `grow`: both keep their content width and leave the spare width to the text columns.
 - Give `TableCellTime` dates from your data. Where the text must not depend on when it renders (an example, a test, a server render the browser hydrates), set `now` on the app's `ConfigProvider` and count sample dates back from that constant; never build them from `Date.now()` / `new Date()` in setup.
 - Drive loading through the `loading` prop (skeleton rows, `aria-busy`) and keep the `empty` slot for no-data copy — do not swap the table for a spinner.
 - A list that expects a few rows sets its first-load count with `<DataTableSkeleton :rows="3" />` in the `loading` slot and keeps `data` empty while it loads — do not pass placeholder records to size the skeleton.
 - On a phone a console list keeps its grid and scrolls sideways (the default). Set `stackable` only for a short list read one record at a time on a narrow, phone-first surface (a marketing listing, a summary in a side panel), where a card per row reads better than a scroll; never on a resource index, a log or a list compared across columns.
-- Type the rows, not the slot: pass a typed `data` (`ref<Domain[]>([])`, or a literal array) and destructure `#cell-name="{ row, value }"` — `row` is a `Domain` and `value` is `Domain['name']`. Keep a column's `id` equal to its `accessorKey` (or leave `id` out) so the typed `value` is the field the cell shows. Do not annotate the slot scope by hand or cast `row as Domain`; a wrong field (`row.nmae`) should be a type error.
-- Place `TableSearch`, `TableFilter`, `CollectionPreferences`, `TableExportButton` and `TableRefreshButton` in the `toolbar` slot with no `v-model` wiring — they read the table from context. Import each from its own entry (`@aziontech/ui/table-search`); they are not attached to the `table` compound.
+- Type the rows, not the slot: pass a typed `data` (`ref<Domain[]>([])`, or a literal array) and destructure `#cell-name="{ row, value }"`, `row` is a `Domain` and `value` is `Domain['name']`. Keep a column's `id` equal to its `accessorKey` (or leave `id` out) so the typed `value` is the field the cell shows. Do not annotate the slot scope by hand or cast `row as Domain`; a wrong field (`row.nmae`) should be a type error.
+- Place `TableSearch`, `TableFilter`, `CollectionPreferences`, `TableExportButton` and `TableRefreshButton` in the `toolbar` slot with no `v-model` wiring: they read the table from context. Import each from its own entry (`@aziontech/ui/table-search`); they are not attached to the `table` compound.
 
 ## Don’t
 
-- A small, static table or one whose cells need a layout the column model cannot express → compose it by hand with `table` (no engine in the bundle).
-- People edit many cells of many records in place, spreadsheet-style → use `data-grid`.
-- A short list of same-field rows added and removed inside a form (environment variables, headers) → use `attribute-editor`.
-- A short titled preview of a longer listing on a marketing page → use `listing-table-section`.
-- A feature-by-feature comparison of Azion with a competitor → use `competitor-comparison-section`.
-- Rows of mixed content (media, title, description, actions) that do not share columns → use `item`.
-- The same records as a grid of cards → use `card-list` (same collection, card layout).
+- A small, static table or one whose cells need a layout the column model cannot express: compose it by hand with `table` (no engine in the bundle).
+- People edit many cells of many records in place, spreadsheet-style: use `data-grid`.
+- A short list of same-field rows added and removed inside a form (environment variables, headers): use `attribute-editor`.
+- A short titled preview of a longer listing on a marketing page: use `listing-table-section`.
+- A feature-by-feature comparison of Azion with a competitor: use `competitor-comparison-section`.
+- Rows of mixed content (media, title, description, actions) that do not share columns: use `item`.
+- The same records as a grid of cards: use `card-list` (same collection, card layout).
 - In a docs Markdown page or the site's page JSON. DataTable is app-only (decision RV-C2-1, rule `azion-ui-content-channels`): it drives app state (sorting, selection, paging, filters) through its engine, so it has no `DocMarkdown` tag and no page JSON entry. A docs page writes a Markdown pipe table; the site uses `listing-table-section`.
 
 ## Related
@@ -24223,7 +24332,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | --- | --- | --- | --- | --- |
 | `maxHeight` | `string` | `''` | false | Max height (CSS length). The viewport scrolls dynamically: horizontal scroll appears automatically when columns overflow the width; vertical scroll appears only when `maxHeight` is set smaller than the content (under the sticky header). |
 | `bordered` | `boolean` | `false` | false | Draw the outer card border around the table. Off by default (the table is typically framed by a surrounding surface); set `bordered` / `:bordered="…"` to draw the `var(--border-default)` outline. The internal row dividers are unaffected. |
-| `columns` | `TableColumn[]` | `[]` | false | column definitions (`{ id?, accessorKey?, header?, label?, sortable?, grow?, principal?, frozen?, width?, minWidth?, align?, type?, resizable?, hideable?, narrow?, orderable? }`; `width` (px) sets a fixed pixel column (also needed when a frozen column precedes another frozen column on the same edge, so sticky offsets can be summed); **`minWidth`** (px) sets a **floor** instead: the table measures the column's own content — its header, including the sort affordance, and every rendered body cell — and pins the column to the larger of the two, as **one** width applied to the header and every body cell (a per-cell `min-width` would let each row size to its own content and drift the header away from the body). It is for a column whose content is a chip or a short token: a fixed `width` there is a bet in both directions — too generous and it reserves space the rest of the row needs, too tight and the chip inside it truncates. The measured width tracks the **rendered page**, so a column can change width when paging or sorting brings longer content into view; Until the first measurement the column holds its floor; while loading placeholders draw it holds the larger of its floor and its header (label and sort affordance, the placeholders are not measured), so a loading header never truncates to `T…` and a loading table on a phone shows the same columns it shows once loaded. `width` wins when both are set, and a user resize wins over both. a `grow` column without `width` keeps a shared fixed basis so the header and body stay aligned and the cell never wraps. A column with no `grow` defaults to weight `2` for the **principal** column and `1` for the rest, so the columns fill the available space proportionally. The principal column is the one flagged `principal: true`, or — when none is flagged — the first non-action column. A `type: 'action'` column is automatically pinned to the trailing (right) edge — staying reachable while the rest scrolls horizontally — and is never resizable. **Every column is resizable by default**: its header carries a live mouse/touch drag-to-resize handle (native pointer events; the `@tanstack/vue-table` exception covers sorting/pagination/selection/visibility, not sizing); **`resizable: false`** opts a column out. On the first drag of any divider every flexible column freezes at its current rendered width; from then on dragging changes **only that column** and the table grows (horizontal scroll) — the others are untouched. The drag floor is the column's own content width (header label + visible body cells), so a column never shrinks past its content. Frozen and action columns never resize. When a drag that moved ends, the table emits `column-resize` with that column's id and new width; a click on the handle that does not move emits nothing. To keep the width, the app saves it and passes it back as the column's `width`; only the dragged columns get one, so the others stay flexible and the table still fills a wider screen. `useCollection` does this by default (its stored preferences). **`label`** names the column in `CollectionPreferences` when `header` is not a string; **`hideable: false`** lists the column locked in `CollectionPreferences`; **`orderable: true`** opts the column into `columnOrder`. **`narrow: false`** drops the column (its header, its cells and its loading placeholders) while the table's own box is narrower than `var(--container-sm)`, for a column whose value the principal cell already repeats there in a phone summary line; the column comes back in a wider box. It applies to a stacked card too: below `var(--container-sm)` the column's label and value line is dropped from each stacked row (A7-247). While `loading`, the principal column's placeholder adds one summary line per `narrow: false` column (two at most, `__loading-summary`) below `var(--container-sm)`, so the loading rows are as tall as the loaded phone rows whose principal cell carries that summary (A7-181). |
+| `columns` | `TableColumn[]` | `[]` | false | column definitions (`{ id?, accessorKey?, header?, label?, sortable?, grow?, principal?, frozen?, width?, minWidth?, align?, type?, resizable?, movable?, divided?, hideable?, narrow?, orderable? }`; **`movable`** (default `false`) draws a grip in the column's header that drags the column, or moves it with the arrow keys, to a new place among its neighbours (see `column-move`; frozen and `action` columns never move, and nothing moves in the stacked layout); **`divided`** (default `false`) draws a line on the column's end edge, in its header and every row (`Table.HeadCell divided`, `Table.Cell divided`): while any column sets it the selection and row-grip cells draw the line too, the last cell of a row never does, and the stacked layout draws none; `width` (px) sets the column's **preferred** pixel width, not a rigid one: like every width in the table it gives way, down to the column's floor, when the box is narrower than the row (a column that must never narrow sets `minWidth` to the same value); a frozen column keeps its `width` exactly, because the sticky offsets are summed from it (a frozen column that precedes another frozen column on the same edge needs one); **`minWidth`** (px) sets a **floor** instead: the table measures the column's own content — its header, including the sort affordance, and every rendered body cell — and uses that width as the column's **preferred** width, as **one** width applied to the header and every body cell (a per-cell `min-width` would let each row size to its own content and drift the header away from the body). When the table's box is narrower than the preferred widths, the column shrinks toward its floor (the larger of `minWidth` and its header label, never more than its content) and its text truncates; content never widens the table. The table is exactly as wide as its box while the floors fit, and scrolls sideways at the sum of the floors, never at the width of the content or of a chosen width, when they do not (TBL-RS-2: **no scroll without need**). When the box is narrower than the preferred widths, the measured columns and the columns that share a drag give way first; a width the person dragged or saved gives way after them, down to its own floor. The measured width tracks the **rendered page**, so a column can change width when paging or sorting brings longer content into view; Until the first measurement (and while loading placeholders draw) the column holds its floor, so a loading table on a phone shows the same columns it shows once loaded. `width` wins when both are set, and a user resize wins over both. When no column can grow (every column has a `width` or a `minWidth`, and none was resized), the measured columns grow from their preferred width by their `grow` weight, so the last column always ends at the table's edge and the row never leaves space after it. **A short value never takes the spare width (TBL-SV-1).** A column that is not principal, declares a `minWidth` (or `align: 'end'`, which makes a number column a short value whose floor is its header label) and declares no `grow` or `width` stays at its measured content width: beside a flexible column, when every column is measured, when the columns after a drag share the row, and when every column has a chosen width, the spare width goes to the principal, long-text and `grow` columns (their weight is multiplied by 1000 against the short values' 1, so a short value gains well under a pixel while they can grow). A short value grows only when no other column in that layout can: the others are hidden, or the principal column reached its cap of half the table, so the row still fills. a `grow` column without `width` keeps a shared fixed basis so the header and body stay aligned and the cell never wraps. A column with no `grow` defaults to weight `1`, and the **principal** column to one step more than the largest `grow` of the other columns (`2`, or `3` when another column sets `grow: 2` or more), so the principal column always takes the largest share of the spare width and the columns fill the available space in proportion to their weights; a `grow` the principal column declares is kept. The principal column is the one flagged `principal: true`, or — when none is flagged — the first non-action column. A `type: 'action'` column is automatically pinned to the trailing (right) edge — staying reachable while the rest scrolls horizontally — and is never resizable. **Every column is resizable by default**: its header carries a live mouse/touch drag-to-resize handle (native pointer events; the `@tanstack/vue-table` exception covers sorting/pagination/selection/visibility, not sizing); **`resizable: false`** opts a column out. **A drag never pushes a column out of the table's box (TBL-RS-2).** When a drag starts, the dragged column and every column before it keep their current rendered width (rounded down), so the divider stays under the pointer; the columns after it that no drag has sized **share the rest of the row** from their current width. Widening the dragged column narrows them, each down to its floor (the larger of `minWidth` and its header label); once they all sit at their floors the divider **stops**: in a table that fits its box, a drag never adds horizontal scroll, and the columns at the end of the row never move out of view. Narrowing the dragged column lets them grow, so the row never leaves space after the last column. A column sized by an earlier drag keeps its width during the drag and gives up none; while a drag is in progress no chosen width shrinks, and when it ends the columns that shared the row keep the width they were drawn at, so nothing moves on release. A table that already scrolls sideways (its floors are wider than its box, as on a phone) is the one case where a drag widens the row. The room a drag has is the sum of the following columns' spare width, so a table whose `minWidth`s nearly fill its box can barely be widened: a block or a screen keeps the sum of its floors well under the box the table usually sits in (see the `azion-ui-tables` skill). The drag floor is the column's own content width (header label + visible body cells), so a column never shrinks past its content. Frozen and action columns never resize. When a drag that moved ends, the table emits `column-resize` with that column's id and new width; a click on the handle that does not move emits nothing. To keep the width, the app saves it and passes it back as the column's `width`; only the dragged columns get one, so the others stay flexible and the table still fills a wider screen. **The row always fills the table (TBL-RS-2).** When every unfrozen column has a chosen width (declared, saved or dragged) and none is being resized, the columns share the space left in the row in proportion to their widths, so a table with few columns never leaves an empty strip after the last column, on any screen width. When the dragged column has no column after it that can give or take width (the last column, or every following column was sized by a drag), the table's end edge cannot follow the pointer without leaving a gap, so while the table fits its box the head cell of the last column (the last one that is not frozen or an action column, marked `data-row-end`) draws no resize handle, and that column is resized from its start divider, the handle of the column before it, which follows the pointer. In a table that scrolls the handle is back and widens or narrows the row. When every column after the dragged one has a chosen width (a drag or a declared `width`), those widths give way for this drag, so a divider is never stuck. A `width` narrower than the column's header label (sort affordance included) draws at the label's width, so a stale or mistaken width never clips the header or collapses the column; a frozen column keeps its width, because the sticky offsets are summed from it. `useCollection` also drops a saved width narrower than the column's `minWidth`, or one that is not a positive number, so the column falls back to its measured width. `useCollection` does this by default (its stored preferences). **`label`** names the column in `CollectionPreferences` when `header` is not a string; **`hideable: false`** lists the column locked in `CollectionPreferences`; **`orderable: true`** opts the column into `columnOrder`. **`narrow: false`** drops the column (its header, its cells and its loading placeholders) while the table's own box is narrower than `var(--container-sm)`, for a column whose value the principal cell already repeats there in a phone summary line; the column comes back in a wider box. It applies to a stacked card too: below `var(--container-sm)` the column's label and value line is dropped from each stacked row (A7-247). While `loading`, the principal column's placeholder adds one summary line per `narrow: false` column (two at most, `__loading-summary`) below `var(--container-sm)`, so the loading rows are as tall as the loaded phone rows whose principal cell carries that summary (A7-181). |
 | `rowKey` | `string` | `'id'` | false | Field used as the stable row id (for selection). |
 | `sortable` | `boolean` | `false` | false | Sorts every column on header click; a column's own `sortable` overrides. |
 | `selectable` | `boolean` | `false` | false | Adds a leading selection-checkbox column. |
@@ -24235,8 +24344,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `error` | `string` | `''` | false | message of a failed load, shown in place of the rows as a danger `EmptyState` (`severity="danger"`, announced as an alert, `table.errorTitle` with the message as its description, and a Try again button that emits `refresh` when the app listens to it); the `error` slot replaces it. `loading` wins over it. Empty shows the rows. |
 | `stackable` | `boolean` | `false` | false | opt in to stacked rows. When the table's own box is narrower than `--container-lg`, each row renders as label and value lines instead of the horizontally scrolling grid. Off by default: a console list scrolls sideways on a phone. |
 | `wrapLines` | `boolean` | `false` | false | cell text wraps onto several lines instead of truncating. |
-| `striped` | `boolean` | `false` | false | every other body row takes the raised surface. |
-| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | false | Density of the header and the body rows: `compact` shrinks their height and padding (the header through `Table.Header`'s `density`). A saved `CollectionPreferences` density therefore covers the whole table. |
+| `striped` | `boolean` | `false` | false | every other body row is shaded: the overlay surface in light, the raised surface in dark. |
+| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | false | Density of the table: `compact` shrinks the header row (through `Table.Header`'s `density`) and the body rows to 36px, the cells with 4px of block padding; `comfortable` is 48px. A saved `CollectionPreferences` density sets both. |
 | `virtual` | `boolean` | `false` | false | render only the rows in view, for thousands of rows. The viewport scrolls vertically within `maxHeight` (40rem when empty). Ignored in the stacked layout. |
 | `reorderable` | `boolean` | `false` | false | a leading grip column lets people drag rows, or move the focused grip's row with Arrow Up, Arrow Down, Home and End, into a new order. Emits `update:data` (bind `v-model:data`) and `reorder`; locked while a sort is applied. |
 | `rowReorderable` | `(row: TRow) => boolean` | `undefined` | false | With `reorderable`: decides per row whether it can move (`(row) => !row.locked`). A rejected row keeps its place: its grip is disabled, and no row is dropped onto it or moved past it with the keys. |
@@ -24260,6 +24369,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `export` | `(event: Event, rows: TRow[])` | Export requested with the resolved rows; `event` is the click of `TableExportButton`, or `new Event('export')` when `exportCsv()` is called; a consumer may handle it server-side (otherwise the built-in CSV util downloads). |
 | `reorder` | `(event: KeyboardEvent \| PointerEvent, payload: { from: number; to: number; row: TRow })` | `reorderable`: a row moved from index `from` to index `to` of `data`. |
 | `column-resize` | `(event: MouseEvent \| TouchEvent, column: { id: string; width: number })` | A drag of a column's resize handle ended after moving; `column` is the column id and its new width in px. The table keeps the width for the session; to keep it across reloads save it and pass it back as the column's `width` (`useCollection` does, under `preferences.storageKey`). |
+| `column-move` | `(event: KeyboardEvent \| PointerEvent, column: { id: string; from: number; to: number; order: string[] })` | A `movable` column was dropped in a new place, or moved with the keyboard. `id` is the column, `from` and `to` its positions among the visible columns before and after, and `order` every column id in the new order. The table keeps the order for the session, until `columns` arrives with another set or order of ids; to keep it across reloads save `order` and pass `columns` back in it (`useCollection` does, through its preferences). |
 
 ## Slots
 
@@ -24305,7 +24415,9 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `selected`
 - Data states: `loading` (skeleton rows, `aria-busy`; as many rows as are already shown, or with no rows yet the `rows` of a `DataTableSkeleton` in the `loading` slot, else the page size capped at 10, so a first load is…
 - Load states (decision R1-L7-3, roadmap 1.11): the states render inside the scroll viewport under the header row, so the toolbar band and the header keep their place. `loading` draws skeleton rows of the columns. Empty (no data) draws the neutral `EmptyState` (`table.emptyTitle`). A failed load (`error`) is never shown as empty: a danger `EmptyState` (`severity="danger"`, `role="alert"`) with `table.errorTitle`, the `error` message and a Try again button that emits `retry` (or `refresh` when the app listens only to that) and shows only when the app listens to one of them. No match: a search or filter that hides every row shows `table.noMatch` (No matching rows) with a Clear filters button, distinct from empty. Both blocks are `DataTableEmpty`, whose `emptyTitle`, `emptyDescription` and `noMatch` change their text. Each change of state (loading starts, rows arrive, a failed load, empty, no match, a new row count under a search or filter, the next rows loaded) is spoken through the page's one live region by the shared `useListState` (`CODE_QUALITY.md` § 3.8). A `DataTableEmpty` in the `empty` slot hands its `emptyTitle` and `noMatch` to that announcement, so a screen reader hears the words on screen; the catalog sentences are spoken only when it sets none. Not enough data: one row is still data, so there is no separate not-enough-data state.
-- Column widths across data states: a flexible column (no `width` or `minWidth`) and a `minWidth` column are never narrower than their header, sort affordance included, so no header label truncates in the empty or loadi…
+- Fill the box (`data-empty`): while a state replaces the rows (error, empty or no match, never loading), the root and its `__scroll` frame set `data-empty` and grow (`flex-1`) to the height their flex column parent giv…
+- Bounded width: a flexible or `minWidth` column's content never sets the width of the table (its cells are size-contained); the table fills its box and truncates cell text when the box is narrower than the content, and…
+- Column widths across data states: a flexible column (no `width` or `minWidth`) is never narrower than its header, sort affordance included, so no header label truncates in the empty or loading table; once rows have re…
 - The viewport is always a scroll container (`overflow: auto`): horizontal scroll is automatic when columns overflow; vertical scroll engages only when `maxHeight` constrains the content.
 - `data-frozen` on TableHeader (`true`), TableHeadCell / TableCell (`start` | `end`), and TableRow (`true`).
 - Scroll cue: the scroll viewport sits in a `__scroll` frame that sets `data-overflow-start` / `data-overflow-end` from the scroll position (re-measured on scroll and on resize).
@@ -24327,6 +24439,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - Responsive toolbar: the root is the `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge.
 - Hover-free devices: a sortable header shows its sort affordance where the pointer cannot hover (`@media (hover: none)`).
 - Reorderable rows (`reorderable`): a 40 px leading column holds a grip `IconButton` per row (`data-reorder-handle`), frozen at the start edge when other columns are; the row being dragged sets `data-dragging` (dashed a…
+- Movable columns (`TableColumn.movable`): the head cell draws its grip (`Table.HeadCell movable`, `data-movable`).
 - Tree rows (`getSubRows`): the grid element is `role="treegrid"` and sets `data-tree`.
 
 ## Accessibility
@@ -24336,10 +24449,12 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - ARIA and markup (`CODE_QUALITY.md` § 3.10, decision R1-TABLE-1): DataTable renders through the native `Table` parts.
 - Virtual rows keep their position for assistive technology: `aria-rowcount` on the `table` element (rows + header) and `aria-rowindex` on each rendered row.
 - Reorderable rows: each grip is a button named `Reorder <row name>, position <n> of <total>` and described by a visually hidden hint (`Drag, or press Arrow Up or Arrow Down to move.`, or the lock reason).
+- Movable columns: each grip is a button named `Move <column>` and described by a visually hidden hint (`Drag, or press Arrow Left or Arrow Right to move.`). `Arrow Left` / `Arrow Right` move the column one place toward the inline start / inline end, `Home` / `End` to the first / last place of its run, and focus stays on the grip; `Esc` cancels a drag. The page's polite live region (`useAnnouncer`) announces `Moved <column> to position <n> of <total>.` after a keyboard move or a drop, and `Move cancelled.` after a cancelled drag. Dragging is never the only way to move a column (WCAG 2.5.7), and the app's own column controls can reorder `columns` as well.
 - Tree rows follow the APG treegrid row-focus pattern: `Tab` enters the grid on one row (the last one focused, else the first); `Arrow Down` / `Arrow Up` move between visible rows; `Home` / `End` go to the first / last…
 - Stacked layout: the select-all is a visible checkbox with a `<label>`, not a screen-reader-only header cell (WCAG 2.5.3, label in name).
 - Row checkboxes are named after the row: `table.selectRow` (`Select row {row}`) filled with the principal column's value, else the row key.
 - Announcements (`CODE_QUALITY.md` § 3.8): a new sort direction is spoken through `useAnnouncer` (`tableSortButton.ascending` / `descending`, Sorted ascending / Sorted descending), and a cleared sort as `tableSortButton…
+- Cut-off text: hovering a `truncate` (or `line-clamp-2`) element inside a body or header cell opens a tooltip (`role="tooltip"`, testid `<testid>__truncated__panel`, wired to the text with `aria-describedby`) with its full text after 200 ms, only when the text is cut off; a value that fits shows nothing, and an element inside a preset's own enabled tooltip (`TableCellLink`'s "Open …") is left to it. One shared tooltip per table, loaded on the first hover of cut-off text. Touch reads the full value on the record's page or with `wrap-lines`. The consumer adds no `title` or `Tooltip` for the same text (WCAG 1.4.13: dismissible with `Esc`, hoverable, persistent).
 
 ## Examples
 
@@ -24356,7 +24471,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
   import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
   import IconButton from '@aziontech/ui/icon-button'
   import TableCellLink from '@aziontech/ui/table-cell-link'
-  import Tag from '@aziontech/ui/tag'
+  import TableCellStatus from '@aziontech/ui/table-cell-status'
   import { ref } from 'vue'
 
   const rows = ref([
@@ -24397,8 +24512,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
   const columns = [
     { accessorKey: 'name', header: 'Name' },
-    { accessorKey: 'status', header: 'Status' },
-    { accessorKey: 'id', header: 'ID', sortable: false },
+    { accessorKey: 'status', header: 'Status', minWidth: 112 },
+    { accessorKey: 'id', header: 'ID', minWidth: 96, sortable: false },
     { accessorKey: 'editor', header: 'Last Editor', sortable: false, grow: 2 },
     { accessorKey: 'modified', header: 'Last Modified', grow: 2 },
     { id: 'actions', header: '', type: 'action', sortable: false }
@@ -24460,7 +24575,10 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
         />
       </template>
       <template #cell-status="{ value }">
-        <Tag :severity="statusSeverity(value)">{{ value }}</Tag>
+        <TableCellStatus
+          :label="value"
+          :severity="statusSeverity(value)"
+        />
       </template>
       <template #header-actions>
         <span class="sr-only">Actions</span>
@@ -24469,9 +24587,9 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
         <DropdownMenuRoot @select="(event, value) => onRowAction({ row, value })">
           <DropdownMenuTrigger>
             <IconButton
-              icon="az az-ellipsis-vertical"
+              icon="az az-ellipsis"
               :aria-label="`Actions for ${row.name}`"
-              variant="ghost"
+              variant="outline"
               size="small"
             />
           </DropdownMenuTrigger>
@@ -25520,14 +25638,14 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## Don’t
 
-- Repeated records with sorting, selection, paging, filtering, virtual rows or tree rows → use `data-table` (`data` + `columns`).
-- People edit many cells of many records in place, spreadsheet-style → use `data-grid`.
-- A short list of same-field rows added and removed inside a form (environment variables, headers) → use `attribute-editor`.
-- A short titled preview of a longer listing on a marketing page → use `listing-table-section`.
-- A feature-by-feature comparison of Azion with a competitor → use `competitor-comparison-section`.
-- Rows of mixed content (media, title, description, actions) that do not share columns → use `item`.
-- A grid of selectable cards or options → use `radio-group` with `type="card"`.
-- The same records as a grid of cards → use `card-list` (same collection, card layout).
+- Repeated records with sorting, selection, paging, filtering, virtual rows or tree rows: use `data-table` (`data` + `columns`).
+- People edit many cells of many records in place, spreadsheet-style: use `data-grid`.
+- A short list of same-field rows added and removed inside a form (environment variables, headers): use `attribute-editor`.
+- A short titled preview of a longer listing on a marketing page: use `listing-table-section`.
+- A feature-by-feature comparison of Azion with a competitor: use `competitor-comparison-section`.
+- Rows of mixed content (media, title, description, actions) that do not share columns: use `item`.
+- A grid of selectable cards or options: use `radio-group` with `type="card"`.
+- The same records as a grid of cards: use `card-list` (same collection, card layout).
 
 ## Related
 
@@ -25539,7 +25657,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | --- | --- | --- | --- | --- |
 | `maxHeight` | `string` | `''` | false | Max height (CSS length). The viewport scrolls dynamically: horizontal scroll appears automatically when columns overflow the width; vertical scroll appears only when `maxHeight` is set smaller than the content (under a frozen header). |
 | `bordered` | `boolean` | `false` | false | Draw the outer card border around the table. Off by default (the table is typically framed by a surrounding surface); the internal row dividers are unaffected. |
-| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | false | Density of the body cells: `compact` shrinks their height and padding. Set `density` on `Table.Header` too for a compact header. |
+| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | false | Density of the body cells: `compact` shrinks them to a 36px minimum height with 4px of block padding (48px and 8px when `comfortable`). Set `density` on `Table.Header` for a compact header. |
 | `wrapLines` | `boolean` | `false` | false | Cell text wraps onto several lines instead of truncating. Identifiers stay on one line and truncate: `code`, `kbd`, `samp`, a `dir="ltr"` span (the `TableCellId` value) and code-typography text (`text-label-code-*`). |
 | `loading` | `boolean` | `false` | false | The rows are loading: a loading row shows under the body and the table sets aria-busy. |
 | `error` | `string` | `''` | false | Message of a failed load, shown under the header with a Try again button that emits `retry`. Empty shows the rows. |
@@ -25597,7 +25715,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - `table-footer/table-footer.vue` — footer band below the viewport, outside the `table` element (hosts the Pagination); muted text.
 - `table-caption/table-caption.vue` — caption / title line that names the table (`aria-labelledby`); `text-label-sm` muted.
 - `table-row/table-row.vue` — `tr`, flex container.
-- `table-head-cell/table-head-cell.vue` — `th`, height 44px.
+- `table-head-cell/table-head-cell.vue` — `th`, height 48px, the height of a body row, so the header and the rows read as one grid.
 - `table-cell/table-cell.vue` — `td`, min height 48px.
 - `table-sort-button/table-sort-button.vue` — sort control used inside `table-head-cell`, rendered as the Azion UI `IconButton` (`variant="ghost"`, `size="small"` → 28×28) so size, padding, and alignment match the desig…
 - `table-toolbar/table-toolbar.vue` — flex container (end-aligned) for toolbar actions placed in the `toolbar` slot; injects the table context for its testId.
@@ -25624,23 +25742,26 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 - The viewport is always a scroll container (`overflow: auto`): horizontal scroll is automatic when columns overflow; vertical scroll engages only when `maxHeight` constrains the content.
 - `data-frozen` on TableHeader (`true`), TableHeadCell / TableCell (`start` | `end`), and TableRow (`true`).
 - Scroll cue: the scroll viewport sits in a `__scroll` frame that sets `data-overflow-start` / `data-overflow-end` from the scroll position (re-measured on scroll and on resize).
+- `data-movable` on a TableHeadCell that draws the grip.
 - `data-state` on TableRow: `selected` | `unselected`; `data-selected` mirrors the `selected` prop; `aria-selected` set when selected.
 - `data-type` on TableHeadCell (`default` | `checkbox` | `action` | `slot`) and TableCell (`default` | `checkbox` | `action`).
+- `data-row-end` on a head cell (set by DataTable on its last resizable column): while the scroll frame has neither `data-overflow-start` nor `data-overflow-end`, the cell hides its resize handle, because that edge is t…
 - `data-align` on head/body cells: `start` | `center` | `end`.
 - `data-grow` on head/body cells: `1` | `2` | `3` (flex weight).
 - `data-sortable` and `data-sort` (`none` | `ascending` | `descending`) on TableHeadCell; `aria-sort` mirrors `data-sort`.
 - `data-sort` (`none` | `ascending` | `descending`) on TableSortButton.
 - `data-clickable` on TableCell mirrors the `clickable` prop.
-- Density and wrapping: `data-density="compact"` on the root shrinks the body cells (`min-h-9`, `--spacing-2xs` block padding); `data-wrap` lets cell text (and any `.truncate` inside a cell) wrap, except identifiers: `c…
+- Density and wrapping: `data-density="compact"` on the root shrinks the body cells to a 36px minimum height with 4px of block padding (the header shrinks to the same 36px through `Table.Header density="compact"`); `dat…
 - Responsive toolbar: the root is the `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge.
 - List states (`CODE_QUALITY.md` § 3.7, decision R1-TABLE-3): while the app sets any of `loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch` or `filtered`, `Table.Body` renders one more row (`data-slot="table-body-state"`, one cell, sticky to the start edge) in a second `tbody` right after its rows, so the rows' own `tbody` keeps a plain last-child rule that a virtual scroll does not restyle (A7-032) holding the shared `ListState` (`size="medium"`, testid `table-body__state`). It shows the loading row, the failed state with Try again (`retry`), the no-data state (`emptyTitle`, `emptyDescription`) or the no-match state (`noMatch`, when `filtered`) while the body has no rows, and Load more (`load-more`) or the loading-more row after the rows; otherwise the row is `hidden`. The body counts its rendered rows through the shared `countRenderedNodes`, and `ListState` announces each change through the page's one live region. With none of these props set, the body renders no state row, as before. `loading` and `loadingMore` set `aria-busy` on the `table` and the toolbar controls read `loading`.
-- Hover-free devices: on a coarse pointer the sort button shows on every sortable column (`pointer-coarse:opacity-100`), so a touch screen has a visible control to tap; tapping it sorts.
+- Sortable header: the sort glyph is always visible, on every device (`az-chevrons-up-down` muted while unsorted, the direction glyph once sorted); under the pointer a sortable head cell takes `var(--bg-hover)` over its…
 
 ## Accessibility
 
 - Keyboard map: `Tab` focuses the sort button of each sortable column (one tab stop per column, as in the APG sortable table: the header cell itself is not focusable and carries `aria-sort`) and interactive cell content…
 - ARIA and markup (`CODE_QUALITY.md` § 3.10, decision R1-TABLE-1): the parts are native table elements. The grid element inside the scroll viewport (testid `<testid>__table`) is a `table`, not the root: the root also holds the toolbar band, the focusable scroll viewport and the footer, none of which may sit inside a `table`. Every `aria-*` attribute passed to `Table` (`aria-label`, `aria-labelledby`, `aria-describedby`…) is forwarded to that element; every other attribute stays on the root. `table-caption` is a `caption` that names the table, and the `table` also takes `aria-labelledby` to it unless the consumer names it with `aria-label`/`aria-labelledby`. The default slot is the table's content, so it holds `TableCaption`, `TableHeader` and `TableBody` only; anything else goes in `footer` or around the `Table`. `table-header` is a `thead`, `table-body` a `tbody`, `table-row` a `tr`, `table-head-cell` a `th` with `aria-sort` when sortable, `table-cell` a `td`; `table-footer` stays a `div` (it hosts pagination or an action, not rows); selected rows set `aria-selected`. Every part keeps its flex layout (`display: flex` on the native element), so column sizing, sticky header, frozen columns and stacked rows render as before.
 - Pause, Stop, Hide (WCAG 2.2.2): the `TableLiveButton` dot pulses for as long as the live tail runs.
+- Cut-off text: hovering a `truncate` (or `line-clamp-2`) element inside a body or header cell opens a tooltip (`role="tooltip"`, testid `<testid>__truncated__panel`, wired to the text with `aria-describedby`) with its full text after 200 ms, only when the text is cut off; a value that fits shows nothing, and an element inside a preset's own enabled tooltip (`TableCellLink`'s "Open …") is left to it. One shared tooltip per table, loaded on the first hover of cut-off text. Touch reads the full value on the record's page or with `wrap-lines`. The consumer adds no `title` or `Tooltip` for the same text (WCAG 1.4.13: dismissible with `Esc`, hoverable, persistent).
 - Filter names: `TableFilter` hosts `FilterMenu` (its trigger counts the applied fields in its name) or `PropertyFilter` (a combobox named by `title`); see their specs.
 
 ## Examples
@@ -36564,7 +36685,7 @@ packages/ui/src/components/overlay/command/
 - Use ConfirmDialog whenever the person must confirm an action they started (delete, discard, publish), including typed-name confirmation; an agent asking to run a tool uses ToolApproval, and a modal with your own body uses Dialog.
 - Before a removal (Remove domain, Delete resource) or a re-run (Clear again).
 - When someone leaves a form with unsaved changes.
-- A deletion that needs typed confirmation: set `confirmation-phrase` to the resource name; the dialog renders the field and keeps the confirm button disabled until the text matches.
+- A deletion that needs typed confirmation: set `confirmation-phrase` to the resource name; the dialog shows the name in a `CopyText`, renders the field and keeps the confirm button disabled until the text matches.
 
 ## Do
 
@@ -36572,6 +36693,7 @@ packages/ui/src/components/overlay/command/
 - `variant="danger"` only when the outcome removes or discards something; a commit is `primary`.
 - Close the dialog from `@confirm` once the action has run; keep it open with `loading` while it runs.
 - Confirmations are `small` (the default, `--container-sm`), the unsaved-changes guard included: its three actions (Keep editing, Discard changes, Save changes) fit the small width, and `useUnsavedChanges` always sets `small` in `dialogProps`. Pass `size="medium"` for a delete whose body holds a warning alert, a paragraph and the typed name (the danger zone of a settings page), or a body that holds a form or code. Do not widen a confirmation to fit its text.
+- The name to type is a `CopyText`, so the reader copies it in one click instead of retyping it; the dialog draws it from `confirmation-phrase`. Do not write the name again in the body.
 - Typed confirmation has one rule everywhere: the reader types the resource name (`confirmation-phrase`), the match is case-sensitive after trimming the ends, the confirm button stays disabled until it matches, `Enter` in the field confirms once it matches, and the field empties every time the dialog opens. Do not hand-write the field.
 - Below `md` the buttons stack full width in DOM and focus order, Cancel above and the confirm button last at the bottom nearest the thumb, the same order as `save-bar`, `Dialog` and `Drawer` footers.
 
@@ -36628,7 +36750,7 @@ packages/ui/src/components/overlay/command/
 ## Accessibility
 
 - Keyboard map: with `confirmationPhrase`, focus lands on the phrase field (the confirm button is disabled until it matches), and `Enter` in the field confirms once the text matches.
-- The phrase field is labelled by its sentence (`aria-labelledby`, "Type `name` to confirm." from the locale catalog, `confirmDialog.typeToConfirm`).
+- The phrase field is named by its sentence (`aria-label`, "Type `name` to confirm." from the locale catalog, `confirmDialog.typeToConfirm`); the visible sentence holds the name as a `CopyText`, whose copy button is nam…
 - ARIA: the panel is `role="alertdialog"` (it interrupts with a decision), named by its title and described by its description (`DialogTitle`, `DialogDescription`; `aria-describedby` only when a description renders).
 - Nested: opened from a `Drawer` or a `Dialog`, it is the top overlay layer, so `Esc` closes the confirm only, and while `loading` it closes nothing.
 - WAI-ARIA patterns: `alertdialog`.
@@ -37951,7 +38073,7 @@ Composable `@aziontech/ui/use-collection`. The signatures and option tables belo
 
 ```ts
 import { useCollection, matchesQuery, matchesText, parseFilterText, tokenText, historyAdapter, routerAdapter } from '@aziontech/ui/use-collection'
-import type { UseCollectionOptions, UseCollectionReturn, CollectionColumnPreference, CollectionDensity, CollectionPreferencesValue, PreferencesStorage, FilteringProperty, PropertyFilterOperation, PropertyFilterOperator, PropertyFilterOption, PropertyFilterQuery, PropertyFilterToken, PropertyFilterTokenGroup, CollectionCardListProps, CollectionColumn, CollectionExportParams, CollectionExportScope, CollectionFetchParams, CollectionFetchResult, CollectionPaginationProps, CollectionPreferenceColumn, CollectionPreferencesProps, CollectionPropertyFilterProps, CollectionSelectionMode, CollectionSort, CollectionStatus, CollectionTableProps, CollectionTextFilterProps, CollectionUrlAdapter, RouterLike } from '@aziontech/ui/use-collection'
+import type { UseCollectionOptions, UseCollectionReturn, CollectionColumnPreference, CollectionDensity, CollectionPreferencesValue, CollectionView, PreferencesStorage, FilteringProperty, PropertyFilterOperation, PropertyFilterOperator, PropertyFilterOption, PropertyFilterQuery, PropertyFilterToken, PropertyFilterTokenGroup, CollectionCardListProps, CollectionColumn, CollectionExportParams, CollectionExportScope, CollectionFetchParams, CollectionFetchResult, CollectionPaginationProps, CollectionPreferenceColumn, CollectionPreferencesProps, CollectionPropertyFilterProps, CollectionSelectionMode, CollectionSort, CollectionStatus, CollectionTableProps, CollectionTextFilterProps, CollectionUrlAdapter, RouterLike } from '@aziontech/ui/use-collection'
 ```
 
 ## `useCollection`
@@ -38023,7 +38145,7 @@ function useCollection<T extends object, C extends CollectionColumn = Collection
 
 ## Other exports
 
-`matchesQuery` · `matchesText` · `parseFilterText` · `tokenText` · `historyAdapter` · `routerAdapter` · `CollectionColumnPreference` · `CollectionDensity` · `CollectionPreferencesValue` · `PreferencesStorage` · `FilteringProperty` · `PropertyFilterOperation` · `PropertyFilterOperator` · `PropertyFilterOption` · `PropertyFilterQuery` · `PropertyFilterToken` · `PropertyFilterTokenGroup` · `CollectionCardListProps` · `CollectionColumn` · `CollectionExportParams` · `CollectionExportScope` · `CollectionFetchParams` · `CollectionFetchResult` · `CollectionPaginationProps` · `CollectionPreferenceColumn` · `CollectionPreferencesProps` · `CollectionPropertyFilterProps` · `CollectionSelectionMode` · `CollectionSort` · `CollectionStatus` · `CollectionTableProps` · `CollectionTextFilterProps` · `CollectionUrlAdapter` · `RouterLike`. Signatures and fields: [composables/use-collection.md](composables/use-collection.md).
+`matchesQuery` · `matchesText` · `parseFilterText` · `tokenText` · `historyAdapter` · `routerAdapter` · `CollectionColumnPreference` · `CollectionDensity` · `CollectionPreferencesValue` · `CollectionView` · `PreferencesStorage` · `FilteringProperty` · `PropertyFilterOperation` · `PropertyFilterOperator` · `PropertyFilterOption` · `PropertyFilterQuery` · `PropertyFilterToken` · `PropertyFilterTokenGroup` · `CollectionCardListProps` · `CollectionColumn` · `CollectionExportParams` · `CollectionExportScope` · `CollectionFetchParams` · `CollectionFetchResult` · `CollectionPaginationProps` · `CollectionPreferenceColumn` · `CollectionPreferencesProps` · `CollectionPropertyFilterProps` · `CollectionSelectionMode` · `CollectionSort` · `CollectionStatus` · `CollectionTableProps` · `CollectionTextFilterProps` · `CollectionUrlAdapter` · `RouterLike`. Signatures and fields: [composables/use-collection.md](composables/use-collection.md).
 
 ---
 

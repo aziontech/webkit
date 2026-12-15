@@ -5,6 +5,7 @@
   import DonutChart from '@aziontech/ui/donut-chart'
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
+  import InputGroup from '@aziontech/ui/input-group-root'
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
@@ -78,24 +79,26 @@
             icon="az az-move-horizontal"
           />
         </span>
-        <span class="flex items-center gap-(--spacing-2xs) @3xl/dashboard-grid:hidden">
-          <IconButton
-            icon="az az-arrow-up"
-            variant="ghost"
-            size="medium"
-            :aria-label="copy.moveCardUp(card.title)"
-            :disabled="first"
-            @click="(event: MouseEvent) => emit('move', event, -1)"
-          />
-          <IconButton
-            icon="az az-arrow-down"
-            variant="ghost"
-            size="medium"
-            :aria-label="copy.moveCardDown(card.title)"
-            :disabled="last"
-            @click="(event: MouseEvent) => emit('move', event, 1)"
-          />
-        </span>
+        <div class="shrink-0 @3xl/dashboard-grid:hidden">
+          <InputGroup size="small">
+            <IconButton
+              icon="az az-arrow-up"
+              variant="ghost"
+              size="small"
+              :aria-label="copy.moveCardUp(card.title)"
+              :disabled="first"
+              @click="(event: MouseEvent) => emit('move', event, -1)"
+            />
+            <IconButton
+              icon="az az-arrow-down"
+              variant="ghost"
+              size="small"
+              :aria-label="copy.moveCardDown(card.title)"
+              :disabled="last"
+              @click="(event: MouseEvent) => emit('move', event, 1)"
+            />
+          </InputGroup>
+        </div>
       </ChartCard.Action>
     </ChartCard.Header>
     <ChartCard.Content>

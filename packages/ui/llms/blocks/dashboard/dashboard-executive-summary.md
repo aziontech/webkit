@@ -1,11 +1,11 @@
 # DashboardExecutiveSummary (`dashboard/dashboard-executive-summary`)
 
-> An executive summary dashboard: one page a lead reads to see how the quarter went. A page heading with the quarter Select and Export sits over a scorecard row of six StatTiles (revenue, monthly active users, net revenue retention, NPS, uptime and cost per request), each with its delta against last quarter and a Hint that defines it. Below, a trend grid of small multiples, one ChartCard per metric with a compact Chart (Area or Line) over the last 12 months and a Tag with the twelve-month change, shares one active index so hovering a month moves the crosshair on every card. A side column holds the goals, a Card of goal bars where each goal shows its label, a status Tag (On track, At risk, Off track), a Meter of current against target and both figures, and the commentary, a Card of Item rows with the author Avatar, role, date and the note itself. Built from `Avatar`, `Button`, `Card`, `Chart`, `ChartCard`, `EmptyState`, `Hint`, `Item`, `PageHeader`, `Meter`, `Select`, `Skeleton`, `StatTile`, `Tag` and `Alert`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> An executive summary dashboard: one page a lead reads to see how the quarter went. A page heading with the quarter Select and Export sits over a scorecard row of six StatTiles (revenue, monthly active users, net revenue retention, NPS, uptime and cost per request), each with its delta against last quarter and a Hint that defines it. Below, a trend grid of small multiples, one ChartCard per metric with a compact Chart (Area or Line) over the last 12 months and a Tag with the twelve-month change, shares one active index so hovering a month moves the crosshair on every card. A side column holds the goals, a Card of goal bars where each goal shows its label, a StatusIndicator (On track, At risk, Off track), a Meter of current against target and both figures, and the commentary, a Card of Item rows with the author Avatar, role, date and the note itself. Built from `Avatar`, `Button`, `Card`, `Chart`, `ChartCard`, `EmptyState`, `Hint`, `Item`, `PageHeader`, `Meter`, `Select`, `Skeleton`, `StatTile`, `StatusIndicator`, `Tag` and `Alert`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-executive-summary/dashboard-executive-summary.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-executive-summary")`
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [Item](../../components/item.md), [Meter](../../components/meter.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), `use-locale`, `utils/csv`
+- Components: [Alert](../../components/alert.md), `danielMooreAvatar`, `priyaNairAvatar`, `emmaWilsonAvatar`, `davidKimAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [Item](../../components/item.md), [Meter](../../components/meter.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatusIndicator](../../components/status-indicator.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), `use-locale`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -67,17 +67,17 @@ the reader compares shapes, not axes.
 ### G. Twelve-month change — `Tag` (required)
 
 The trend card's change over twelve months (`+25.2%`), after a muted `over 12 months` caption that names
-its window, so it never reads as the tile's change against last quarter beside it; and each goal's status (`On track`, `At risk`,
-`Off track`).
+its window, so it never reads as the tile's change against last quarter beside it.
 
 ### H. Compact trends — `Chart` (required)
 
 Area or Line over the last 12 months. Every trend card shares one `active-index`, so hovering a month
 moves the crosshair on all of them and the reader reads one month across every metric.
 
-### I. Goals and commentary — `Card` (required)
+### I. Goals and commentary — `Card`, `StatusIndicator` (required)
 
-The side column: a goals `Card` titled with the quarter (`Q3 goals`) and a `Commentary` card.
+The side column: a goals `Card` titled with the quarter (`Q3 goals`) and a `Commentary` card. Each goal's
+status (`On track`, `At risk`, `Off track`) is a `StatusIndicator`.
 
 ### J. Loading rows — `Skeleton` (required)
 
@@ -188,7 +188,7 @@ Then delete `sample.ts` and its import.
 
 - The quarter `Select` trigger has `aria-label="Quarter"`; tiles and trends are regions labelled `Scorecard` and `Trends`.
 - Each goal `Meter` has an `aria-label` with the goal name and reads current, target and status; current and target are visible text.
-- Goal status is a word in a `Tag`, never color alone.
+- Goal status is a word in a `StatusIndicator`, never color alone.
 - Figures use `tabular-nums`.
 
 ## States
@@ -200,8 +200,8 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-breakdown` — where a cost metric breaks down.
-- `dashboard/dashboard-analytics` — the detail behind a traffic metric.
+- `dashboard/dashboard-breakdown`: where a cost metric breaks down.
+- `dashboard/dashboard-analytics`: the detail behind a traffic metric.
 
 ## Variants
 

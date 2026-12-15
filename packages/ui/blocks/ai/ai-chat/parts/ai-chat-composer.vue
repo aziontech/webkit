@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
-  import Button from '@aziontech/ui/button'
   import type {
     PromptInputFile,
     PromptInputMenuOption,
@@ -13,7 +12,6 @@
   import PromptInputModelPicker from '@aziontech/ui/prompt-input-model-picker'
   import PromptInput from '@aziontech/ui/prompt-input-root'
   import PromptQueue, { type PromptQueueItem } from '@aziontech/ui/prompt-queue'
-  import ToggleGroup from '@aziontech/ui/toggle-group'
   import {
     type AiChatConnection,
     type AiChatInterruptError,
@@ -38,7 +36,7 @@
       models: PromptInputMenuOption[]
       modes: PromptInputMenuOption[]
       contexts: PromptInputMenuOption[]
-      speeds: PromptInputMenuOption[]
+      toggles: PromptInputMenuOption[]
       accessModes: PromptInputMenuOption[]
       tools: PromptInputMenuOption[]
       connection: AiChatConnection
@@ -69,8 +67,7 @@
   const modeKey = defineModel<string>('modeKey', { required: true })
   const contextKey = defineModel<string>('contextKey', { required: true })
   const accessKey = defineModel<string>('accessKey', { required: true })
-  const speedKey = defineModel<string>('speedKey', { required: true })
-  const ultracode = defineModel<boolean>('ultracode', { required: true })
+  const toggleKeys = defineModel<string[]>('toggleKeys', { required: true })
   const favoriteKeys = defineModel<string[]>('favoriteKeys', { required: true })
   const voiceActive = defineModel<boolean>('voiceActive', { required: true })
 
@@ -142,6 +139,20 @@
       />
     </template>
     <template #end>
+      <PromptInputDictateButton />
+    </template>
+    <template #footer>
+      <PromptInputContextPicker
+        v-if="contexts.length"
+        v-model="contextKey"
+        :options="contexts"
+        :placeholder="copy.chooseProject"
+      />
+      <PromptInputAccessPicker
+        v-if="accessModes.length"
+        v-model="accessKey"
+        :options="accessModes"
+      />
       <PromptInputModelPicker
         v-if="models.length"
         v-model="modelKey"
@@ -150,41 +161,10 @@
         :providers="sampleProviders"
         :models="models"
         :modes="modes"
-        :mode-label="copy.thinkingLevel"
-      >
-        <template #footer>
-          <ToggleGroup
-            v-if="speeds.length"
-            v-model="speedKey"
-            :options="speeds"
-            size="small"
-            :aria-label="copy.responseSpeed"
-          />
-          <Button
-            :label="copy.ultracode"
-            icon="az az-sparkles"
-            :variant="ultracode ? 'secondary' : 'ghost'"
-            size="small"
-            :aria-pressed="ultracode"
-            @click="ultracode = !ultracode"
-          />
-          <PromptInputAccessPicker
-            v-if="accessModes.length"
-            v-model="accessKey"
-            :options="accessModes"
-          />
-        </template>
-      </PromptInputModelPicker>
-      <PromptInputDictateButton />
-    </template>
-    <template
-      v-if="contexts.length"
-      #footer
-    >
-      <PromptInputContextPicker
-        v-model="contextKey"
-        :options="contexts"
-        :placeholder="copy.chooseProject"
+        v-model:toggle-keys="toggleKeys"
+        :toggles="toggles"
+        :mode-label="copy.effort"
+        :mode-description="copy.effortDescription"
       />
     </template>
   </PromptInput>

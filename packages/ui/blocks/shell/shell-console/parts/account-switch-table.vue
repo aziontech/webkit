@@ -7,6 +7,7 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import TableCellId from '@aziontech/ui/table-cell-id'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag, { type TagSeverity, type TagVariant } from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
@@ -92,17 +93,12 @@
               class="size-7 shrink-0"
               aria-hidden="true"
             />
-            <i
-              :class="row.typeIcon"
-              class="shrink-0 text-body-sm text-(--text-muted)"
-              aria-hidden="true"
-            />
-            <Button
+            <TableCellLink
               :label="row.name"
-              variant="link"
-              size="small"
-              class="min-w-0"
-              :aria-current="row.id === currentId ? 'true' : undefined"
+              :icon="row.typeIcon"
+              clickable
+              :active="row.id === currentId"
+              class="min-w-0 max-w-fit"
               @click="(event: MouseEvent) => emit('choose', event, row)"
             />
             <Tag

@@ -4,8 +4,8 @@
   import { computed, useId } from 'vue'
 
   import type { HomeDashboardMetrics } from '../dashboard-home.vue'
-  import { HOME_COPY, type HomeCopy, metricCopy } from '../home-copy'
-  import { homeMetricDefinitions } from '../home-metrics'
+  import { HOME_COPY, type HomeCopy } from '../home-copy'
+  import { homeMetricTiles } from '../home-metrics'
 
   export interface SummaryMetricsProps {
     /** The figure of each metric; a metric left out reads as a dash. */
@@ -26,9 +26,8 @@
   const headingId = useId()
 
   const tiles = computed(() =>
-    homeMetricDefinitions.map((definition) => ({
+    homeMetricTiles(copy.value).map((definition) => ({
       ...definition,
-      ...metricCopy(copy.value, definition.id),
       value: props.metrics[definition.id]?.value ?? null
     }))
   )

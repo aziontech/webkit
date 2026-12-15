@@ -1,4 +1,4 @@
-import { render, waitFor, within } from '@testing-library/vue'
+import { render, screen, waitFor, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
@@ -39,7 +39,7 @@ const openModelPicker = async (view: ReturnType<typeof render>) => {
   await userEvent.click(view.getByTestId('prompt-input-model-picker'))
   return waitFor(() => {
     const found = document.querySelector<HTMLElement>(
-      '[data-testid="prompt-input-model-picker__panel"]'
+      '[data-testid="prompt-input-model-picker__menu__panel"]'
     )
     expect(found).not.toBeNull()
     return found!
@@ -128,20 +128,19 @@ describe('ai/ai-chat composer settings', () => {
     await page.viewport(414, 896)
   })
 
-  it('reports the speed and Ultracode chosen in the model picker footer', async () => {
+  it('reports the switches turned on in the effort menu', async () => {
     const view = render(AiChat)
-    const panel = within(await openModelPicker(view))
-    await userEvent.click(panel.getByText('Fast'))
-    expect(view.emitted('update:speedKey')).toEqual([['fast']])
-    await userEvent.click(panel.getByRole('button', { name: 'Ultracode' }))
-    expect(view.emitted('update:ultracode')).toEqual([[true]])
+    await openModelPicker(view)
+    await userEvent.click(await screen.findByTestId('prompt-input-model-picker__mode'))
+    await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Ultracode' }))
+    expect(view.emitted('update:toggleKeys')).toEqual([[['ultracode']]])
   })
 
-  it('leaves out the speed and access controls when their lists are empty', async () => {
-    const view = render(AiChat, { props: { speeds: [], accessModes: [] } })
-    const panel = within(await openModelPicker(view))
-    expect(panel.queryByText('Fast')).toBeNull()
-    expect(panel.queryByRole('group', { name: 'Response speed' })).toBeNull()
+  it('leaves out the switches when the toggles list is empty', async () => {
+    await openModelPicker(render(AiChat, { props: { toggles: [] } }))
+    await userEvent.click(await screen.findByTestId('prompt-input-model-picker__mode'))
+    await waitFor(() => expect(screen.getByRole('group', { name: 'Effort' })).toBeTruthy())
+    expect(screen.queryByRole('menuitemcheckbox', { name: 'Ultracode' })).toBeNull()
   })
 
   it('offers the contexts the app passes in the composer footer', () => {

@@ -1,11 +1,11 @@
 # DashboardScanResults (`dashboard/dashboard-scan-results`)
 
-> A scan results dashboard: items sent for analysis, the verdict each one received and what is still waiting. A page heading with a Refresh IconButton sits over a row of six StatTiles (submitted, in analysis, last 24 hours, flagged, held for a verdict and open alerts), each with a Hint that defines it. Below, three cards share a row: a DonutChart of the verdicts (Clean, Suspicious, Flagged and Pending, in their status hues) with the item count in its center, a BarList of the sources the items came from, and a Card that sums up the deliveries held for a verdict and the items delivered before they were flagged, each with a Link to its list. A Submissions card across the full width holds the filter row (an Input search and Selects for status, verdict and source) over a paginated DataTable: name, the verdict Tag, category, score, type, size, source, first submitter and last seen. Built from `PageHeader`, `StatTile`, `DonutChart`, `BarList`, `ChartCard`, `Card`, `DataTable`, `TableCellStatus`, `Link`, `Input`, `Select`, `Hint`, `IconButton`, `Skeleton` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> A scan results dashboard: items sent for analysis, the verdict each one received and what is still waiting. A page heading with a Refresh IconButton sits over a row of six StatTiles (submitted, in analysis, last 24 hours, flagged, held for a verdict and open alerts), each with a Hint that defines it. Below, three cards share a row: a DonutChart of the verdicts (Clean, Suspicious, Flagged and Pending, in their status hues) with the item count in its center, a BarList of the sources the items came from, and a Card that sums up the deliveries held for a verdict and the items delivered before they were flagged, each with a link-styled Button that emits view-held or view-alerts. A Submissions card across the full width holds a PropertyFilter (free text plus status, verdict, source, name and first submitter, as in the Applications list) over a paginated DataTable: name, the verdict Tag, category, score, type, size, source, first submitter and last seen. Built from `PageHeader`, `StatTile`, `DonutChart`, `BarList`, `ChartCard`, `Card`, `DataTable`, `Tag`, `Button`, `PropertyFilter`, `Hint`, `IconButton`, `Skeleton` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-scan-results")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DonutChart](../../components/donut-chart.md), [EmptyState](../../components/empty-state.md), [FileSize](../../components/file-size.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellStatus`, `TableCellTime`, `use-collection`, `use-locale`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DonutChart](../../components/donut-chart.md), [EmptyState](../../components/empty-state.md), [FileSize](../../components/file-size.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellTime`, [Tag](../../components/tag.md), `use-collection`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -70,25 +70,30 @@ first.
 ### H. Held and flagged — `Card` (required)
 
 Two sentences with counts: deliveries held for a verdict, and alerts for items delivered before they
-were flagged. Each is followed by a link to its list. A card, not a chart, because these are
+were flagged. Each is followed by a link-styled button to its list. A card, not a chart, because these are
 exceptions to act on.
 
 ### I. Loading lines — `Skeleton` (required)
 
 Holds the summary card's sentences while the results load.
 
-### J. Exception links — `Link` (required)
+### J. Exception links — `Button` (required)
 
-`Held deliveries` and `Early delivery alerts`, each to the list that resolves it.
+`Held deliveries` and `Early delivery alerts`, each a `Button variant="link"` that emits `view-held` or
+`view-alerts`, so the app routes to the list that resolves it. Never a `Link` with a placeholder
+`href="#…"`: a link the block cannot point anywhere real is an event.
 
-### K. Search — `Input` (required)
+### K. Filter — `PropertyFilter` (required)
 
-`Search by name or submitter`, in the Submissions card's filter row.
+`Filter submissions`, alone in the Submissions card's filter row and growing to its width, the
+same model as the Applications list. Free text searches name, first submitter, category and type;
+the properties are Status (`In analysis`, `Completed`), Verdict, Source, Name and First submitter.
+Tokens filter the rows in the browser; the count and Clear filters sit beside the tokens.
 
-### L. Filters — `Select` (required)
+### L. Filter properties — `PropertyFilter` (required)
 
-Status, verdict and source, each with an "Any" option (`Any status`, `Any verdict`, `Any source`) and
-an `aria-label`.
+Each property lists its values with labels, so the reader picks a verdict or a source instead of
+typing it. The whole set shows while no token is applied.
 
 ### M. Submissions — `DataTable` (required)
 
@@ -99,11 +104,12 @@ card of label and value lines, so the verdict is never cut off.
 ### N. Empty regions — `EmptyState` (required)
 
 `No verdict yet` / `Verdicts appear once the first item finishes its analysis.` in the donut,
-`No items yet` in sources, and `No matching items` / `Change the search or the filters.` in the table.
+`No items yet` in sources, and `No matching items` / `Change or clear the filters.` in the table.
 
-### O. Verdict — `TableCellStatus` (required)
+### O. Verdict — `Tag` (required)
 
-The verdict of each row, in the same hue as its donut slice.
+The verdict of each row, a medium `Tag` in the same hue as its donut slice. A verdict is a result, not a
+state the item moves through, so it is a `Tag`, never a `TableCellStatus`.
 
 ### P. Load failure — `Alert` (required)
 
@@ -118,17 +124,19 @@ The block takes its records through props and emits every action; it fetches not
 | `summary`       | `ScanResultsSummary`      | The six tiles and the Held and flagged card. All zeros is the nothing-submitted state.                                          |
 | `verdictSplit`  | `ChartSeries[]`           | One donut slice per verdict, each with its status color. `[]` shows `No verdict yet`.                                           |
 | `sources`       | `BarListItem[]`           | One bar per source. `[]` shows `No items yet`.                                                                                  |
-| `submissions`   | `ScanResultsSubmission[]` | The Submissions rows; the search and the filters run on them in the browser. `[]` shows `No items yet`.                         |
+| `submissions`   | `ScanResultsSubmission[]` | The Submissions rows; the filter tokens run on them in the browser. `[]` shows `No items yet`.                                  |
 | `loading`       | `boolean`                 | The period is loading: every region shows its Skeleton.                                                                         |
 | `error`         | `string`                  | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
-| `defaultSearch` | `string`                  | The Submissions search the dashboard opens with.                                                                                |
+| `defaultSearch` | `string`                  | The free-text filter token the Submissions table opens with.                                                                    |
 
-| Event     | Payload   | When                             |
-| --------- | --------- | -------------------------------- |
-| `refresh` | `(event)` | Refresh in the page heading.     |
-| `retry`   | `(event)` | Retry in the page's error alert. |
+| Event         | Payload   | When                                                  |
+| ------------- | --------- | ----------------------------------------------------- |
+| `refresh`     | `(event)` | Refresh in the page heading.                          |
+| `retry`       | `(event)` | Retry in the page's error alert.                      |
+| `view-held`   | `(event)` | `Held deliveries` in the Held and flagged card.       |
+| `view-alerts` | `(event)` | `Early delivery alerts` in the Held and flagged card. |
 
-The `Held deliveries` and `Early delivery alerts` links point at `#held` and `#alerts`; point them at your pages. To go live, render the block from a page that owns the request and pass what it returns:
+Route `@view-held` and `@view-alerts` to your held deliveries and alerts lists. To go live, render the block from a page that owns the request and pass what it returns:
 
 ```vue
 <script setup lang="ts">
@@ -157,7 +165,7 @@ Then delete `sample.ts` and its import.
 
 - Keep verdict colors identical in the donut and the table.
 - Put the exceptions (held, delivered then flagged) in sentences with links, so each leads to an action.
-- Offer an "Any" option on every filter so the default is the whole set.
+- Use one `PropertyFilter` for the search and every filter, as the Applications list does.
 - When nothing was ever submitted, replace the filters and the table with one empty state.
 
 ## Don't
@@ -174,13 +182,13 @@ Then delete `sample.ts` and its import.
 - **Verdicts:** one word. `Clean`, `Suspicious`, `Flagged`, `Pending`.
 - **Exception sentences:** count first, past tense, period. `12 deliveries held for a verdict now, 4 in the last 24 hours.`
 - **Links:** the destination, not "Click here". `Held deliveries`.
-- **No-match state:** `No matching items` / `Change the search or the filters.`
+- **No-match state:** `No matching items` / `Change or clear the filters.`
 
 ## Accessibility
 
-- Refresh, search and every filter have an `aria-label`.
+- Refresh and the filter have an `aria-label`.
 - The donut and the bar list have `aria-label`s (`Verdicts`, `Sources`).
-- Verdicts are words beside a status dot (`TableCellStatus`), never color alone.
+- Verdicts are words in a `Tag`, never color alone.
 - Loading regions set `aria-busy="true"`; figures use `tabular-nums`.
 
 ## States
@@ -189,7 +197,7 @@ Then delete `sample.ts` and its import.
 - Loading: `loading`; tiles, donut and bar list render their own `Skeleton`, the summary card holds Skeleton lines and the table shows Skeleton rows.
 - Empty: nothing submitted yet (a zero `summary`, `[]` splits and `submissions`); tiles read zero, verdicts and sources keep their box with an `EmptyState`, and the Submissions card drops the filters and the table for one `EmptyState`.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions search that matches no item; the figures and charts stay and the table says No matching items.
+- SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions filter token that matches no item; the figures and charts stay and the table says No matching items.
 
 ## Related
 
@@ -202,7 +210,7 @@ Then delete `sample.ts` and its import.
 - `Default` — primary (the files below)
 - `Loading` — While the results load, the tiles, the donut and the bar list render their own Skeleton, the summary holds Skeleton lines and the table shows Skeleton rows, so the page does not reflow when data arrives.
 - `Empty` — Nothing has been sent for analysis yet. The tiles read zero, the verdicts and sources keep their box with an EmptyState, and the Submissions card drops the filters and the table for one EmptyState that says what fills it.
-- `SubmissionsNoMatch` — A Submissions search that matches no item: the figures and charts keep the period, and the table keeps its search and filters over an empty state that says says No matching items.
+- `SubmissionsNoMatch` — A Submissions filter token that matches no item: the figures and charts keep the period, and the table keeps its PropertyFilter over an empty state that says No matching items.
 - `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-scan-results", { variant })`, or the file under `blocks/dashboard/dashboard-scan-results/variants/`.
@@ -213,7 +221,6 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue` (`Default`)
 - `blocks/dashboard/dashboard-scan-results/sample.ts`
-- `blocks/dashboard/dashboard-scan-results/parts/filter-select.vue`
 - `blocks/dashboard/dashboard-scan-results/parts/held-flagged-card.vue`
 - `blocks/dashboard/dashboard-scan-results/parts/submissions-table.vue`
 - `blocks/dashboard/dashboard-scan-results/scan-results-config.ts`

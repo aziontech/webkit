@@ -86,6 +86,7 @@
         :code="json(call.input ?? call.arguments)"
         language="json"
         :show-line-numbers="false"
+        show-label
       />
     </ToolApproval>
     <ToolCall
@@ -102,6 +103,7 @@
           :code="json(call.input ?? call.arguments)"
           language="json"
           :show-line-numbers="false"
+          show-label
         />
       </template>
       <template
@@ -127,6 +129,7 @@
           :code="json(result?.error || call.output || result?.content)"
           language="json"
           :show-line-numbers="false"
+          show-label
         />
       </template>
     </ToolCall>

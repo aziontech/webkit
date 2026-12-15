@@ -82,7 +82,7 @@
           <DropdownMenu.Trigger>
             <IconButton
               icon="az az-ellipsis"
-              variant="ghost"
+              variant="outline"
               size="small"
               :aria-label="copy.moreOptionsFor(title)"
             />

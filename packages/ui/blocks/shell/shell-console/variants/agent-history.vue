@@ -10,11 +10,14 @@
 
 <template>
   <ShellConsole
-    :navigation="[]"
+    activity-key="ai"
     @sign-out="(event) => emit('sign-out', event)"
   >
-    <template #sidebar-header>
-      <AgentHistory @create="(event) => emit('create', event)" />
+    <template #activity-panel="{ id }">
+      <AgentHistory
+        v-if="id === 'ai'"
+        @create="(event) => emit('create', event)"
+      />
     </template>
   </ShellConsole>
 </template>

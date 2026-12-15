@@ -7345,3 +7345,9 @@ Budget-raise: package packed 9,335,000 → 9,450,000 bytes (measured 9,399,523):
 Budget-raise: radio-group 3.8 KB → 3.85 KB (measured 3.80 KB): the card grid of `RadioGroup` now applies only when its direct children are radio group items (`has-[>[data-slot=radio-group-item]]`), so a `ColorSwatchPicker` built on it keeps its swatch row instead of a 12rem card grid.
 
 Budget-raise: agent-setup-card 49.75 KB → 49.8 KB (measured 49.77 KB): it renders `RadioGroup`, so it carries the same scoped card grid selector.
+
+## F13 port, lane L3: dashboard, AI and shell blocks (2026-12-15)
+
+Budget-raise: package unpacked 36,900,000 → 37,120,000 bytes (measured 37,080,066): the refinements design of the dashboard, AI and console shell blocks adds about 155 KB of shipped source: the new `shell/shell-ai-chat` block (page, welcome part, sample, copy catalog, guidelines) and its catalog and llms pages, the console shell's sidebar foot (agent setup, plan usage, the organization row) and its longer guidelines, and the analytics metrics page with `metrics-figures.ts`. About 25 KB more is the table and data-table catalog and llms pages rebuilt from the shared lane's specs. Nothing could be cut without dropping design content.
+
+Budget-raise: package packed 9,450,000 → 9,500,000 bytes (measured 9,481,160): the same files, packed.

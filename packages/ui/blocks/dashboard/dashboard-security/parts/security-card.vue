@@ -3,6 +3,7 @@
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
+  import InputGroup from '@aziontech/ui/input-group-root'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
@@ -92,39 +93,43 @@
             :aria-label="copy.chartForm(title)"
           />
         </span>
-        <Tooltip :content="copy.expand">
-          <IconButton
-            icon="az az-app-window"
-            variant="ghost"
-            size="small"
-            :aria-label="copy.expandCard(title)"
-            :disabled="blocked"
-            @click="(event: MouseEvent) => emit('expand', event)"
-          />
-        </Tooltip>
-        <DropdownMenu
-          side="bottom"
-          align="end"
-          @select="(event, value) => emit('select', event, value)"
-        >
-          <DropdownMenu.Trigger>
-            <IconButton
-              icon="az az-ellipsis"
-              variant="ghost"
-              size="small"
-              :aria-label="copy.moreOptions(title)"
-              :disabled="blocked"
-            />
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Group>
-            <DropdownMenu.Item
-              v-for="option in menuOptions"
-              :key="option.value"
-              :value="option.value"
-              :label="option.label"
-            />
-          </DropdownMenu.Group>
-        </DropdownMenu>
+        <div class="shrink-0">
+          <InputGroup size="small">
+            <Tooltip :content="copy.expand">
+              <IconButton
+                icon="az az-app-window"
+                variant="ghost"
+                size="small"
+                :aria-label="copy.expandCard(title)"
+                :disabled="blocked"
+                @click="(event: MouseEvent) => emit('expand', event)"
+              />
+            </Tooltip>
+            <DropdownMenu
+              side="bottom"
+              align="end"
+              @select="(event, value) => emit('select', event, value)"
+            >
+              <DropdownMenu.Trigger>
+                <IconButton
+                  icon="az az-ellipsis"
+                  variant="ghost"
+                  size="small"
+                  :aria-label="copy.moreOptions(title)"
+                  :disabled="blocked"
+                />
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Group>
+                <DropdownMenu.Item
+                  v-for="option in menuOptions"
+                  :key="option.value"
+                  :value="option.value"
+                  :label="option.label"
+                />
+              </DropdownMenu.Group>
+            </DropdownMenu>
+          </InputGroup>
+        </div>
       </ChartCard.Action>
     </ChartCard.Header>
     <ChartCard.Content>

@@ -45,7 +45,7 @@ it scopes every region on the page.
 
 ### B. Period — `Select` (required)
 
-The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined buttons beside it; a header never holds a field outline.
+The header period `Select` keeps the default bordered `outline` variant, never `variant="ghost"`: the period is a control the reader changes, so it reads as one.
 
 `Last 7 days`, `Last 30 days`, `Last 90 days`, labelled `Period`. One period for the whole page; never
 a per-card period.
@@ -214,10 +214,10 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-security` (ByActor) — every request and its outcome, not only alerts.
-- `dashboard/dashboard-security` — blocked traffic and the rules that block it.
-- `dashboard/dashboard-service-monitoring` — threshold alerts beside service health.
-- `SeverityTag` — the one severity scale the page shares.
+- `dashboard/dashboard-security` (ByActor): every request and its outcome, not only alerts.
+- `dashboard/dashboard-security`: blocked traffic and the rules that block it.
+- `dashboard/dashboard-service-monitoring`: threshold alerts beside service health.
+- `SeverityTag`: the one severity scale the page shares.
 
 ## Variants
 

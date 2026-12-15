@@ -20,7 +20,7 @@ export const ACTION_APPROVAL_COPY = {
   effortMedium: 'Medium',
   effortHigh: 'High',
   contextStorefront: 'storefront',
-  contextStorefrontDescription: 'Workload · Production',
+  contextStorefrontDescription: 'Workload, Production',
   contextDocsSite: 'docs-site',
   contextDocsSiteDescription: 'Product documentation',
   chooseProject: 'Choose project',

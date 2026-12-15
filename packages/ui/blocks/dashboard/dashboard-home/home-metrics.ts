@@ -1,21 +1,19 @@
-import type { HomeDashboardMetricId } from './dashboard-home.vue'
-import { HOME_COPY, metricCopy } from './home-copy'
+import type { HomeDashboardTile } from './dashboard-home.vue'
+import { HOME_COPY, type HomeCopy, type HomeDefaultMetricId, metricCopy } from './home-copy'
 
 /** The fixed part of one usage tile. */
-export interface HomeMetricDefinition {
-  /** The tile key. */
-  id: HomeDashboardMetricId
-  /** The tile label. */
-  label: string
-  /** The unit after the figure. */
-  unit: string
-  /** One sentence that defines the figure. */
-  hint: string
-}
+export type HomeMetricDefinition = HomeDashboardTile
 
-export const homeMetricDefinitions: HomeMetricDefinition[] = [
-  { id: 'data-transferred', unit: 'GB', ...metricCopy(HOME_COPY, 'data-transferred') },
-  { id: 'requests-per-second', unit: '/s', ...metricCopy(HOME_COPY, 'requests-per-second') },
-  { id: 'bandwidth-saving', unit: 'GB', ...metricCopy(HOME_COPY, 'bandwidth-saving') },
-  { id: 'data-offload', unit: '%', ...metricCopy(HOME_COPY, 'data-offload') }
+export const MAX_HOME_TILES = 5
+
+const DEFAULT_TILES: { id: HomeDefaultMetricId; unit: string }[] = [
+  { id: 'data-transferred', unit: 'GB' },
+  { id: 'requests-per-second', unit: '/s' },
+  { id: 'bandwidth-saving', unit: 'GB' },
+  { id: 'data-offload', unit: '%' }
 ]
+
+export const homeMetricTiles = (copy: HomeCopy): HomeMetricDefinition[] =>
+  DEFAULT_TILES.map((tile) => ({ ...tile, ...metricCopy(copy, tile.id) }))
+
+export const homeMetricDefinitions: HomeMetricDefinition[] = homeMetricTiles(HOME_COPY)

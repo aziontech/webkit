@@ -40,7 +40,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Adds a copy button pinned to the cell's end edge."
+   "doc": "Adds a copy button right after the name and its count."
   },
   {
    "name": "copyValue",
@@ -76,6 +76,20 @@
    "default": "false",
    "required": "false",
    "doc": "Lets the name wrap onto two lines, breaking a long address anywhere, instead of truncating to one."
+  },
+  {
+   "name": "clickable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "With no `href` or `to`, renders the name as a button that emits `click`, for a name that opens a drawer, an editor or a picker instead of an address; it reads the same as a link."
+  },
+  {
+   "name": "active",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The name is the item you are on (the current account, the open folder): sets `aria-current` on it."
   }
  ]
 }

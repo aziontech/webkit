@@ -2,11 +2,14 @@
   import type { ConsoleLayoutAccount } from '@aziontech/ui/console-layout-root'
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import StatusIndicator from '@aziontech/ui/status-indicator'
-  import { useColorMode } from '@aziontech/ui/use-color-mode'
+  import type { ThemeSwitcherValue } from '@aziontech/ui/theme-switcher'
   import { computed } from 'vue'
 
   import { CONSOLE_COPY, type ConsoleCopy } from '../console-copy'
+  import type { ShellConsoleSwitchAccount } from '../sample'
   import type { ShellConsoleAccountItem, ShellConsoleSystemStatus } from '../shell-console.vue'
+  import OrganizationRow from './organization-row.vue'
+  import ThemeRow from './theme-row.vue'
 
   const props = withDefaults(
     defineProps<{
@@ -14,6 +17,10 @@
       account: ConsoleLayoutAccount
       /** The first group of the menu, under the account. */
       items: ShellConsoleAccountItem[]
+      /** The account tree behind the Organization row; empty leaves the row out. */
+      hierarchy?: ShellConsoleSwitchAccount[]
+      /** Id of the account in the tree the console works in. */
+      workspaceKey?: string
       /** Where the Docs item links; empty keeps it a plain item. */
       docsHref?: string
       /** The status summary at the foot; null leaves the foot out. */
@@ -21,18 +28,13 @@
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<ConsoleCopy>
     }>(),
-    { docsHref: '', systemStatus: null, labels: () => ({}) }
+    { hierarchy: () => [], workspaceKey: '', docsHref: '', systemStatus: null, labels: () => ({}) }
   )
 
-  const { mode: theme } = useColorMode()
+  /** The colour theme the Theme row switches. */
+  const theme = defineModel<ThemeSwitcherValue>('theme', { required: true })
 
   const copy = computed<ConsoleCopy>(() => ({ ...CONSOLE_COPY, ...props.labels }))
-
-  const themes = computed(() => [
-    { value: 'theme:system', mode: 'system', label: copy.value.themeSystem, icon: 'az az-desktop' },
-    { value: 'theme:dark', mode: 'dark', label: copy.value.themeDark, icon: 'az az-moon' },
-    { value: 'theme:light', mode: 'light', label: copy.value.themeLight, icon: 'az az-sun' }
-  ])
 </script>
 
 <template>
@@ -63,22 +65,17 @@
       </template>
     </DropdownMenu.Item>
   </DropdownMenu.Group>
-  <DropdownMenu.Group :label="copy.theme">
-    <DropdownMenu.Item
-      v-for="option in themes"
-      :key="option.value"
-      :value="option.value"
-      :label="option.label"
-      type="radio"
-      :selected="theme === option.mode"
-    >
-      <template #trailing>
-        <i
-          :class="option.icon"
-          aria-hidden="true"
-        />
-      </template>
-    </DropdownMenu.Item>
+  <OrganizationRow
+    v-if="hierarchy.length"
+    :hierarchy="hierarchy"
+    :workspace-key="workspaceKey"
+    :labels="labels"
+  />
+  <DropdownMenu.Group>
+    <ThemeRow
+      v-model="theme"
+      :labels="labels"
+    />
   </DropdownMenu.Group>
   <DropdownMenu.Group>
     <DropdownMenu.Item

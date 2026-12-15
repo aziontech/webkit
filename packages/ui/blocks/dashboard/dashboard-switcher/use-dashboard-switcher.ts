@@ -1,8 +1,7 @@
-import { type FilterMenuField, type FilterMenuModel } from '@aziontech/ui/filter-menu'
 import { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
 import { useLocale } from '@aziontech/ui/use-locale'
 import { formatBytes } from '@aziontech/ui/utils/format-bytes'
-import { computed, type ComputedRef, type Ref, watch } from 'vue'
+import { computed, type ComputedRef, type Ref } from 'vue'
 
 import type { DashboardSwitcherFormat, DashboardSwitcherPeriod } from './dashboard-switcher.vue'
 import type { SwitcherCopy } from './switcher-copy'
@@ -10,11 +9,11 @@ import type { SwitcherCopy } from './switcher-copy'
 /** One formatter per figure format. */
 export type DashboardSwitcherFormatters = Record<DashboardSwitcherFormat, (value: number) => string>
 
-/** One period of the period filter. */
+/** One period of the period Select. */
 export interface DashboardSwitcherPeriodInfo {
   /** The period key. */
   value: DashboardSwitcherPeriod
-  /** The label in the filter. */
+  /** The label in the Select. */
   label: string
   /** The comparison shown under each figure delta. */
   comparison: string
@@ -23,17 +22,15 @@ export interface DashboardSwitcherPeriodInfo {
 export interface UseDashboardSwitcherOptions {
   /** The period the platform views read. */
   period: Ref<DashboardSwitcherPeriod>
-  /** The filter menu model, kept in step with the period. */
-  filters: Ref<FilterMenuModel>
-  /** The block copy the period, quarter and filter labels read. */
+  /** The block copy the period and quarter labels read. */
   copy: () => SwitcherCopy
 }
 
 export interface UseDashboardSwitcherReturn {
   /** The quarters a view with its own period offers. */
   quarters: ComputedRef<ToggleGroupOption[]>
-  /** The fields of the period filter. */
-  filterFields: ComputedRef<FilterMenuField[]>
+  /** The options of the period Select. */
+  periodOptions: ComputedRef<{ value: DashboardSwitcherPeriod; label: string }[]>
   /** The selected period. */
   periodInfo: ComputedRef<DashboardSwitcherPeriodInfo>
   /** One formatter per figure format. */
@@ -76,40 +73,20 @@ const quartersOf = (copy: SwitcherCopy): ToggleGroupOption[] => [
   { label: copy.quarterQ4, value: 'q4' }
 ]
 
-const filterFieldsOf = (copy: SwitcherCopy): FilterMenuField[] => [
-  {
-    id: 'period',
-    label: copy.period,
-    type: 'single',
-    options: periodsOf(copy).map((entry) => ({ value: entry.value, label: entry.label }))
-  }
-]
-
-const pickedPeriod = (model: FilterMenuModel): DashboardSwitcherPeriod => {
-  const picked = model['period']?.[0]
-  return periodValues.find((value) => value === picked) ?? defaultPeriod
-}
-
 export function useDashboardSwitcher(
   options: UseDashboardSwitcherOptions
 ): UseDashboardSwitcherReturn {
-  const { period, filters, copy } = options
+  const { period, copy } = options
 
-  watch(filters, (next) => {
-    const picked = pickedPeriod(next)
-    period.value = picked
-    if (next['period']?.[0] !== picked) filters.value = { ...next, period: [picked] }
-  })
-  watch(period, (next) => {
-    if (pickedPeriod(filters.value) !== next) filters.value = { ...filters.value, period: [next] }
-  })
   const periods = computed(() => periodsOf(copy()))
   const periodInfo = computed(
     () =>
       periods.value.find((entry) => entry.value === period.value) ?? periodOf(copy(), defaultPeriod)
   )
   const quarters = computed(() => quartersOf(copy()))
-  const filterFields = computed(() => filterFieldsOf(copy()))
+  const periodOptions = computed(() =>
+    periods.value.map((entry) => ({ value: entry.value, label: entry.label }))
+  )
 
   const { formatNumber, locale } = useLocale()
   const fixed = (value: number, digits: number) =>
@@ -132,5 +109,5 @@ export function useDashboardSwitcher(
       })
   }
 
-  return { quarters, filterFields, periodInfo, formatters }
+  return { quarters, periodOptions, periodInfo, formatters }
 }
