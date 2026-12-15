@@ -1,11 +1,14 @@
 export const RULE_BUILDER_COPY = {
   addRule: 'Add rule',
   editRule: 'Edit rule',
+  ruleTitle: 'Rule',
   intro: 'Choose when this rule runs and what it does.',
   saveShortcut: 'Save rule',
   shortcutGroup: 'Drawer',
   cancel: 'Cancel',
+  close: 'Close',
   save: 'Save',
+  deleteRule: 'Delete rule',
 
   generalLabel: 'General',
   generalHint: 'Names the rule in the list and in the deployment log.',
@@ -18,9 +21,9 @@ export const RULE_BUILDER_COPY = {
 
   phaseLabel: 'Phase',
   phaseHint:
-    'When the rule runs. Request rules act on what arrives at the service; response rules act on what leaves it. The two are separate programs and never interleave.',
+    'When the rule runs. Each phase is a separate program, and rules in different phases never interleave.',
   phaseLocked:
-    'A rule’s phase is set when it is created. Create a rule in the other phase to run these behaviors there.',
+    'A rule’s phase is set when it is created. Create a rule in another phase to run these behaviors there.',
   phaseRequest: 'Request phase',
   phaseRequestDescription: 'Configure the requests the service receives.',
   phaseResponse: 'Response phase',
@@ -39,6 +42,8 @@ export const RULE_BUILDER_COPY = {
   variableNoMatch: 'No variable matches. Type the one you need.',
   variableRequired: 'Enter the variable to compare.',
   noArgument: 'No argument',
+  networkListLabel: 'Network list',
+  networkListPlaceholder: 'Select a network list',
 
   operatorIsEqual: 'is equal',
   operatorIsNotEqual: 'is not equal',
@@ -48,6 +53,8 @@ export const RULE_BUILDER_COPY = {
   operatorDoesNotMatch: 'does not match',
   operatorExists: 'exists',
   operatorDoesNotExist: 'does not exist',
+  operatorIsInList: 'is in network list',
+  operatorIsNotInList: 'is not in network list',
 
   behaviorsLabel: 'Behaviors',
   behaviorsHint: 'What the rule does when its criteria are met, run top to bottom in this order.',

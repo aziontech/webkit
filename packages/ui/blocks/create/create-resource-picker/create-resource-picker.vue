@@ -51,6 +51,8 @@
   const emit = defineEmits<{
     /** Load more was pressed; the next five matches are revealed. */
     'load-more': [event: MouseEvent]
+    /** The `#create` slot asked for the app's own create flow. */
+    create: [event: Event]
   }>()
 
   /** The value of the chosen resource. */
@@ -59,6 +61,11 @@
   const modeModel = defineModel<ResourcePickerMode>('mode')
   /** The name of the resource to create in New. */
   const name = defineModel<string>('name', { default: '' })
+
+  defineSlots<{
+    /** Replaces the inline Name field in New; `create(event)` emits `create`, `error` is the required message. */
+    create(props: { error: string; create: (event: Event) => void }): unknown
+  }>()
 
   const copy = computed<ResourcePickerCopy>(() => ({ ...RESOURCE_PICKER_COPY, ...props.labels }))
 
@@ -100,6 +107,8 @@
   }
 
   const projectPicker = usePicker()
+
+  const requestCreate = (event: Event) => emit('create', event)
 </script>
 
 <template>
@@ -142,18 +151,24 @@
             v-if="mode === 'new'"
             class="pb-(--spacing-md)"
           >
-            <Field
-              required
-              :invalid="!!projectPicker.message"
+            <slot
+              name="create"
+              :error="projectPicker.message"
+              :create="requestCreate"
             >
-              <Field.Label>{{ copy.nameLabel }}</Field.Label>
-              <Input
-                v-model="name"
-                size="large"
-                :placeholder="copy.namePlaceholder"
-              />
-              <Field.Description>{{ projectPicker.message || copy.nameHint }}</Field.Description>
-            </Field>
+              <Field
+                required
+                :invalid="!!projectPicker.message"
+              >
+                <Field.Label>{{ copy.nameLabel }}</Field.Label>
+                <Input
+                  v-model="name"
+                  size="large"
+                  :placeholder="copy.namePlaceholder"
+                />
+                <Field.Description>{{ projectPicker.message || copy.nameHint }}</Field.Description>
+              </Field>
+            </slot>
           </div>
         </div>
 

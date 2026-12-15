@@ -3,12 +3,14 @@
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
   import { toast } from '@aziontech/ui/toast'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import Wizard from '@aziontech/ui/wizard'
   import { computed, nextTick, reactive, type Ref, ref, toRaw, watch } from 'vue'
 
   import {
     filterOptions,
+    pageHolding,
+    PICKER_PAGE_SIZE as PAGE_SIZE,
     type ServiceWizardOption,
     type ServiceWizardPickerInitial,
     type ServiceWizardPickerList,
@@ -31,9 +33,9 @@
   import WizardFrame from './wizard-frame.vue'
 
   export interface ServiceWizardProps {
-    /** The projects the service can serve. Left out, the sample renders. */
+    /** The projects the Project step offers; a new array re-renders the picker. Left out, the sample renders. */
     projects?: ServiceWizardOption[]
-    /** The deployments the first release can be cut against. Left out, the sample renders. */
+    /** The deployments Use existing offers; a new array re-renders the picker. Left out, the sample renders. */
     deployments?: ServiceWizardOption[]
     /** The next page of a list is loading: its Load more spins and placeholder rows show. */
     loadingMore?: ServiceWizardPickerList | ''
@@ -45,8 +47,12 @@
     labels?: Partial<WizardCopy>
     /** Where the list breadcrumb links. */
     listHref?: string
-    /** Where the Home breadcrumb links. */
+    /** Where the brand in the header links. */
     homeHref?: string
+    /** The account shown at the end of the header. Left out, the sample account shows. */
+    accountName?: string
+    /** Replaces the built-in message of the leave dialog. */
+    leaveDescription?: string
   }
 
   const props = withDefaults(defineProps<ServiceWizardProps>(), {
@@ -57,6 +63,8 @@
     error: '',
     listHref: '/services',
     homeHref: '/home',
+    accountName: '',
+    leaveDescription: '',
     labels: () => ({})
   })
 
@@ -71,8 +79,6 @@
     { label: copy.value.services, href: props.listHref },
     { label: copy.value.serviceTitle }
   ])
-  const PAGE_SIZE = 5
-
   const afterLoad = async (loading: Readonly<Ref<boolean>>) => {
     await nextTick()
     if (!loading.value) return
@@ -92,11 +98,13 @@
     const query = ref('')
     const chosen = ref(initial.chosen ?? '')
     const message = ref(initial.message ?? '')
-    const shown = ref(PAGE_SIZE)
+    const shown = ref(pageHolding(options.value, chosen.value))
     const loading = computed(() => (initial.loading ?? false) || props.loadingMore === list)
 
-    const chosenIndex = options.value.findIndex((option) => option.value === chosen.value)
-    if (chosenIndex >= PAGE_SIZE) shown.value = Math.ceil((chosenIndex + 1) / PAGE_SIZE) * PAGE_SIZE
+    watch(options, (next) => {
+      if (chosen.value && !next.some((option) => option.value === chosen.value)) chosen.value = ''
+      shown.value = Math.max(shown.value, pageHolding(next, chosen.value))
+    })
 
     const paged = computed(() => options.value.length > PAGE_SIZE)
     const matches = computed(() => filterOptions(options.value, query.value))
@@ -262,7 +270,7 @@
     { immediate: true }
   )
 
-  const guard = useUnsavedChanges(
+  const guard = useLeaveGuard(
     () => ({
       projectMode: projectMode.value,
       projectName: projectName.value,
@@ -289,6 +297,8 @@
     :labels="labels"
     :loading="loading"
     :guard="guard"
+    :account-name="accountName"
+    :leave-description="leaveDescription"
     @next="onNext"
     @submit="submit"
     @cancel="(event: MouseEvent | KeyboardEvent) => emit('cancel', event)"

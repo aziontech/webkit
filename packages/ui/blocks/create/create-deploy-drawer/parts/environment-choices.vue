@@ -11,11 +11,16 @@
     environments: DeployDrawerEnvironment[]
     /** The name of the radio group. */
     name: string
+    /** What a target is called, naming the radio group; empty reads Environment. */
+    label?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DeployDrawerCopy>
   }
 
-  const props = withDefaults(defineProps<EnvironmentChoicesProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<EnvironmentChoicesProps>(), {
+    label: '',
+    labels: () => ({})
+  })
 
   /** The environment it goes live in. */
   const environment = defineModel<string>({ required: true })
@@ -28,7 +33,7 @@
     v-model="environment"
     variant="card"
     :name="name"
-    :aria-label="copy.environment"
+    :aria-label="label || copy.environment"
   >
     <template
       v-for="entry in environments"

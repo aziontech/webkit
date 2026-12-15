@@ -1,6 +1,6 @@
 import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
+import { useLeaveGuard, type UseLeaveGuardReturn } from '@aziontech/ui/use-leave-guard'
 import { toAriaKeyshortcuts, useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
 import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
 import {
   computed,
@@ -40,7 +40,7 @@ export interface UseCreateFormOptions<T> {
 /** What `useCreateForm` returns. */
 export interface UseCreateFormReturn<T> {
   /** The unsaved-changes guard, for the discard dialog. */
-  guard: UseUnsavedChangesReturn<T>
+  guard: UseLeaveGuardReturn<T>
   /** Why the last request failed, shown inline under the page title; empty when it did not. */
   failure: ComputedRef<string>
   /** True while the request runs. */
@@ -64,7 +64,7 @@ export function useCreateForm<T>(options: UseCreateFormOptions<T>): UseCreateFor
   const submitting = computed(() => toValue(options.loading))
   const failure = computed(() => toValue(options.error))
 
-  const guard = useUnsavedChanges(options.source, {
+  const guard = useLeaveGuard(options.source, {
     enabled: () => !submitting.value
   })
 

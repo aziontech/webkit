@@ -341,8 +341,8 @@
                   />
                 </Item.Title>
                 <Item.Description>
-                  <span class="text-label-code-sm">{{ record.value }}</span>
-                  {{ copy.recordTtl(record.ttl) }}
+                  <span class="text-label-code-sm">{{ record.value }}</span
+                  >{{ copy.recordTtl(record.ttl) }}
                 </Item.Description>
               </Item.Content>
               <Item.Actions>
@@ -391,7 +391,8 @@
           <Item.List>
             <SettingsRow
               :title="copy.dnssec"
-              :description="copy.zoneDnssecDescription"
+              :description="copy.dnssecDescription"
+              :hint="copy.dnssecHint"
               variant="compact"
             >
               <Switch

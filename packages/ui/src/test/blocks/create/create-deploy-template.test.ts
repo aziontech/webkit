@@ -18,7 +18,7 @@ useToastRegion()
 describe('create-deploy-template#Upload', () => {
   it('derives the folder summary from the files and scrolls the list from the keyboard', async () => {
     const view = render(DeployTemplateUpload)
-    expect(screen.getByText('acme-landing · 7 files · 241.1 kB')).toBeTruthy()
+    expect(screen.getByText('acme-landing: 7 files, 241.1 kB')).toBeTruthy()
     const region = screen.getByRole('region', { name: 'Files in acme-landing' })
     expect(region.getAttribute('tabindex')).toBe('0')
     const list = within(region).getByRole('list', { name: 'Files in acme-landing' })
@@ -34,7 +34,7 @@ describe('create-deploy-template#Upload', () => {
     expect(deploy.disabled).toBe(true)
     expect(deploy.querySelector('kbd')).toBeNull()
     expect(deploy.getAttribute('aria-keyshortcuts')).toBeNull()
-    expect(deploy.closest('.justify-end')).not.toBeNull()
+    expect(deploy.classList.contains('w-full')).toBe(true)
   })
 })
 
@@ -138,7 +138,7 @@ describe('create-deploy-template#InstallIntegration', () => {
     expect(origin.querySelector('i.az-arrow-right')?.getAttribute('aria-hidden')).toBe('true')
     expect(origin.textContent).toContain('points to')
     const add = screen.getByRole('button', { name: /Add to service-01/ })
-    expect(add.closest('.justify-end')).not.toBeNull()
+    expect(add.classList.contains('w-full')).toBe(true)
   })
   it('goes back to the Creation Center on Escape', async () => {
     const view = render(CreateDeployTemplate)
@@ -149,14 +149,14 @@ describe('create-deploy-template#InstallIntegration', () => {
 })
 
 describe('create-deploy-template#Form', () => {
-  it('labels the repository name plainly and gives visibility its own labelled switch', async () => {
+  it('puts the visibility switch inside the repository name group and names the state in the label', async () => {
     render(DeployTemplateForm)
-    expect(screen.getByRole('textbox', { name: 'Repository name' })).toBeTruthy()
+    const name = screen.getByRole('textbox', { name: 'Public repository name' })
     const visibility = screen.getByRole('switch', { name: 'Public repository' })
+    expect(name.closest('[role="group"]')?.contains(visibility)).toBe(true)
     expect(visibility.getAttribute('aria-checked')).toBe('true')
     await fireEvent.click(visibility)
-    expect(await screen.findByText('Only people you give access can see the code.')).toBeTruthy()
-    expect(screen.getByRole('textbox', { name: 'Repository name' })).toBeTruthy()
+    expect(await screen.findByRole('textbox', { name: 'Private repository name' })).toBeTruthy()
   })
 
   it('asks before Back discards an edited form, and not while it is untouched', async () => {
@@ -229,6 +229,21 @@ describe('create-deploy-template#Form keyboard', () => {
   })
 })
 
+describe('create-deploy-template#Form hand-off', () => {
+  it('swaps the form for the slot under the same preview card', () => {
+    render(DeployForm, { slots: { default: '<p>Build logs</p>' } })
+    expect(screen.getByText('Build logs')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Deploy' })).toBeNull()
+    expect(screen.getAllByText('Nuxt E-commerce').length).toBeGreaterThan(0)
+  })
+
+  it('shows the account photo it is given in the header', () => {
+    const photo = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+    const view = render(DeployForm, { props: { account: 'Jane Doe', accountSrc: photo } })
+    expect(view.container.querySelector('header img')?.getAttribute('src')).toBe(photo)
+  })
+})
+
 describe('create-deploy-template#Form validation and phone layout', () => {
   it('moves focus to the first missing value when Deploy finds one', async () => {
     render(DeployTemplateForm)
@@ -266,7 +281,7 @@ describe('create-deploy-template#Form events', () => {
     expect(emitted[0][1]).toMatchObject({
       scope: 'jane-doe',
       repoName: 'nuxt-ecommerce',
-      public: true,
+      isPublic: true,
       values: { storeAccessToken: 'token-0000' }
     })
   })

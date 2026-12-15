@@ -13,9 +13,9 @@
     behaviorArgumentNote,
     behaviorArgumentText,
     behaviorLabel,
-    behaviorOptions,
     behaviorsFor,
-    isTerminalBehavior
+    isTerminalBehavior,
+    type RuleCatalog
   } from '../lib/rule-catalog'
   import { behaviorColumns } from '../lib/rule-form'
 
@@ -25,6 +25,7 @@
       disabled: boolean
       submitted: boolean
       newItem: () => RuleBehavior
+      catalog: RuleCatalog
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<RuleBuilderCopy>
     }>(),
@@ -45,7 +46,7 @@
   const onBehaviorPanel = (id: string, isOpen: boolean) => {
     if (!isOpen) behaviorQuery[id] = ''
   }
-  const optionsFor = (source: string) => behaviorOptions(source, props.phase)
+  const optionsFor = (source: string) => props.catalog.behaviorOptions(source, props.phase)
   const optionLabelIn = (source: string, value: unknown) =>
     optionsFor(source).find((option) => option.value === value)?.label ?? ''
   const setBehaviorType = (index: number, type: string) => {

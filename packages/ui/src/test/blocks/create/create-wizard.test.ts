@@ -1,12 +1,13 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { type Component, createApp } from 'vue'
+import { type Component, createApp, nextTick } from 'vue'
 
 import MultipageCreate from '../../../../blocks/create/create-wizard/create-wizard.vue'
 import ServiceWizard from '../../../../blocks/create/create-wizard/parts/service-wizard.vue'
 import MultipageCreateAndDeploy from '../../../../blocks/create/create-wizard/variants/create-and-deploy.vue'
 import MultipageListSettings from '../../../../blocks/create/create-wizard/variants/list-settings.vue'
+import Pipeline from '../../../../blocks/create/create-wizard/variants/pipeline.vue'
 import Review from '../../../../blocks/create/create-wizard/variants/review.vue'
 import { useToastRegion } from '../../toast-region'
 
@@ -19,17 +20,36 @@ afterEach(() => {
   document.body.style.overflow = ''
 })
 describe('create-wizard pick lists', () => {
-  it('reads the policy list as one named group of radios with a mark on every row', () => {
+  it('reads the policy list as one named group of radios, checking only the picked row', () => {
     render(MultipageCreate)
     const group = screen.getByRole('radiogroup', { name: 'Policies' })
     const rows = within(group).getAllByRole('radio')
     expect(rows.length).toBeGreaterThan(1)
-    expect(rows.length).toBeLessThanOrEqual(5)
+    expect(rows.length).toBeLessThanOrEqual(6)
     for (const row of rows) {
       expect(row.hasAttribute('aria-pressed')).toBe(false)
-      expect(row.getAttribute('aria-checked')).toMatch(/^(true|false)$/)
-      expect(row.querySelector('.az-circle, .az-circle-on')).not.toBeNull()
+      expect(row.getAttribute('aria-checked')).toBe('false')
+      expect(row.querySelector('.az-circle, .az-circle-on, .az-check')).toBeNull()
     }
+  })
+
+  it('opens Where it runs as a chooser: its own heading, no page heading and no Next', async () => {
+    render(MultipageCreate)
+    await nextTick()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('heading', { level: 1, name: 'Create access list' })).toBeTruthy()
+    expect(screen.getByText('Select a policy to continue')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Previous' })).toBeNull()
+  })
+
+  it('emits create-policy from the Create policy row under the list', async () => {
+    const view = render(MultipageCreate)
+    const create = screen.getByRole('button', { name: 'Create policy' })
+    const group = screen.getByRole('radiogroup', { name: 'Policies' })
+    expect(group.contains(create)).toBe(false)
+    await userEvent.click(create)
+    expect(view.emitted<[MouseEvent]>('create-policy')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 
   it('reads the project list of CreateAndDeploy as a named group of radios', async () => {
@@ -62,14 +82,14 @@ describe('create-wizard#CreateAndDeploy', () => {
     await fireEvent.click(submit)
     await waitFor(() => expect(submit.getAttribute('aria-busy')).toBe('true'), wait)
   })
-  it('leaves at once on Cancel while nothing is answered', async () => {
+  it('leaves at once on Back to services while nothing is answered', async () => {
     const view = render(MultipageCreateAndDeploy)
-    await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Back to services' }))
     await waitFor(() => expect(view.emitted('cancel')).toHaveLength(1), wait)
     expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 
-  it('runs the Cancel path on Escape: leaves when clean, asks when answered', async () => {
+  it('runs the Back path on Escape: leaves when clean, asks when answered', async () => {
     const view = render(MultipageCreateAndDeploy)
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(view.emitted('cancel')).toHaveLength(1), wait)
@@ -83,10 +103,10 @@ describe('create-wizard#CreateAndDeploy', () => {
     expect(dirty.emitted('cancel')).toBeUndefined()
   })
 
-  it('asks before Cancel or Back to services discards the answers', async () => {
+  it('asks before Escape or Back to services discards the answers', async () => {
     const view = render(MultipageCreateAndDeploy)
     await fireEvent.click(screen.getByRole('radio', { name: /web-app/ }))
-    await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await userEvent.keyboard('{Escape}')
     const confirm = await screen.findByRole('alertdialog')
     expect(within(confirm).getByText('Unsaved changes')).toBeTruthy()
     await fireEvent.click(within(confirm).getByRole('button', { name: 'Keep editing' }))
@@ -100,18 +120,19 @@ describe('create-wizard#CreateAndDeploy', () => {
 })
 
 describe('create-wizard', () => {
-  it('renames its title, search and policy hint through labels', () => {
+  it('renames its title, search and policy hint through labels', async () => {
     const view = render(MultipageCreate, {
       props: {
         labels: {
           title: 'Criar lista de acesso',
-          searchPolicies: 'Buscar políticas',
+          findPolicy: 'Buscar política',
           moduleOffTag: 'Filtro de IP desligado'
         }
       }
     })
-    expect(view.getByRole('heading', { name: 'Criar lista de acesso' })).toBeTruthy()
-    expect(view.getByRole('textbox', { name: 'Buscar políticas' })).toBeTruthy()
+    await nextTick()
+    expect(view.getByRole('heading', { level: 1, name: 'Criar lista de acesso' })).toBeTruthy()
+    expect(view.getByRole('textbox', { name: 'Buscar política' })).toBeTruthy()
     expect(view.getAllByText('Filtro de IP desligado').length).toBeGreaterThan(0)
     expect(view.getByRole('button', { name: 'Continue without a policy' })).toBeTruthy()
   })
@@ -119,7 +140,8 @@ describe('create-wizard', () => {
   it('moves from List settings to Review with Next, so every flow reaches the create', async () => {
     render(MultipageListSettings)
     expect(screen.queryByRole('button', { name: 'Create access list' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Next' })).toBeTruthy()
   })
 
@@ -145,14 +167,14 @@ describe('create-wizard', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'General' }, wait)).toBeTruthy()
   })
 
-  it('leaves at once on Cancel while nothing is answered', async () => {
+  it('leaves at once on Back to access lists while nothing is answered', async () => {
     const view = render(MultipageCreate)
-    await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Back to access lists' }))
     await waitFor(() => expect(view.emitted('cancel')).toHaveLength(1), wait)
     expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 
-  it('runs the Cancel path on Escape: leaves when clean, asks when answered', async () => {
+  it('runs the Back path on Escape: leaves when clean, asks when answered', async () => {
     const view = render(MultipageCreate)
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(view.emitted('cancel')).toHaveLength(1), wait)
@@ -166,10 +188,10 @@ describe('create-wizard', () => {
     expect(dirty.emitted('cancel')).toBeUndefined()
   })
 
-  it('asks before Cancel discards the answers, and stays on Keep editing', async () => {
+  it('asks before Escape discards the answers, and stays on Keep editing', async () => {
     const view = render(MultipageCreate)
     await fireEvent.click(screen.getByRole('radio', { name: /acme-staging/ }))
-    await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await userEvent.keyboard('{Escape}')
     const confirm = await screen.findByRole('alertdialog')
     await fireEvent.click(within(confirm).getByRole('button', { name: 'Keep editing' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull(), wait)
@@ -204,12 +226,11 @@ describe('create-wizard', () => {
     expect(busy.emitted<unknown[]>('submit')).toBeUndefined()
   })
 
-  it('runs on the Wizard: Next needs an answer, and a host with the module off adds a step', async () => {
+  it('runs on the Wizard: picking a policy advances, and a host with the module off adds a step', async () => {
     render(MultipageCreate)
+    await nextTick()
     expect(screen.getByTestId('wizard')).toBeTruthy()
     expect(screen.getByRole('heading', { level: 1, name: 'Create access list' })).toBeTruthy()
-    await fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    expect(await screen.findByText('Select a policy, or continue without one.')).toBeTruthy()
     await fireEvent.click(screen.getByRole('radio', { name: /acme-staging/ }))
     expect(await screen.findByRole('heading', { level: 2, name: 'IP filtering' })).toBeTruthy()
     expect(
@@ -221,6 +242,48 @@ describe('create-wizard', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(await screen.findByText('This field is required.')).toBeTruthy()
     expect(screen.getByRole('heading', { level: 2, name: 'General' })).toBeTruthy()
+  })
+})
+
+describe('create-wizard frame, pipeline and options', () => {
+  it('takes the account, the home link and the leave message as props', async () => {
+    render(MultipageCreate, {
+      props: {
+        accountName: 'Quinn Zane',
+        homeHref: '/dashboard',
+        leaveDescription: 'The policy you picked is not saved.'
+      }
+    })
+    expect(screen.getByRole('link', { name: 'Azion home' }).getAttribute('href')).toBe('/dashboard')
+    expect(
+      screen.getByRole('button', { name: /Account settings$/ }).getAttribute('aria-label')
+    ).toBe('QZ, Quinn Zane, Account settings')
+    await fireEvent.click(screen.getByRole('radio', { name: /acme-staging/ }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Back to access lists' }))
+    const confirm = await screen.findByRole('alertdialog')
+    expect(confirm.textContent).toContain('The policy you picked is not saved.')
+  })
+
+  it('shows each provisioning stage with its status on Review', async () => {
+    render(Pipeline)
+    const list = await screen.findByRole('list', { name: 'Progress' }, wait)
+    const stages = within(list).getAllByRole('listitem')
+    expect(stages.map((stage) => stage.dataset['status'])).toEqual([
+      'success',
+      'running',
+      'pending'
+    ])
+    expect(stages[1]!.getAttribute('aria-current')).toBe('step')
+    expect(stages[0]!.textContent).toContain('Done')
+    expect(stages[2]!.textContent).toContain('Waiting')
+  })
+
+  it('re-renders the project picker when the projects arrive after mount', async () => {
+    const view = render(ServiceWizard, { props: { projects: [] } })
+    const group = screen.getByRole('radiogroup', { name: 'Projects' })
+    expect(within(group).queryAllByRole('radio')).toHaveLength(0)
+    await view.rerender({ projects: [{ value: 'late-app', label: 'late-app' }] })
+    await waitFor(() => expect(within(group).getByRole('radio', { name: /late-app/ })).toBeTruthy())
   })
 })
 
@@ -265,9 +328,7 @@ describe('create-wizard keyboard', () => {
     const unmount = mountAttached(MultipageCreate)
     await waitFor(
       () =>
-        expect(document.activeElement).toBe(
-          screen.getByRole('textbox', { name: 'Search policies' })
-        ),
+        expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Find policy' })),
       wait
     )
     unmount()

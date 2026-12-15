@@ -1,6 +1,6 @@
 # EditSchema (`edit/edit-schema`)
 
-> The schema editing surface of a SQL database table, taken from the design sample's SQL database pages and the Console Kit's alter column and truncate dialogs: a flush `Card` holding the table's definition as a `DataTable` (column, type `Tag`, constraints, a Change type row menu) under a toolbar with the table name, its row count, Add column, the primary Insert row and a Table actions menu (Create table, Truncate table). Create table is a large right `Drawer` with the table Name and an `AttributeEditor` of column rows (reorderable by grip, Move up and down or Alt+Arrow; name, type `Select` with a search field and the type's glyph, default value, Primary `Checkbox`), validated on submit for an empty or malformed name, duplicate column names and no named column; the server's name conflict comes back as a danger `Alert` in the General section and on the field, per the state-form-validation rule. Add column is a large drawer with Name, Type, Default value and Primary key and Not null `Switch`es (a primary key forces Not null). Insert row is a large drawer with one `Field` per column, the auto-generated key disabled and NOT NULL columns required. Change type is a `ConfirmDialog` that warns the table is rebuilt and shows the statements that will run in a read-only `CodeEditor`; Truncate table is a `ConfirmDialog` with the statement and the typed table name. Every change runs async and ends in a toast whose actions fit the table (Insert row, Add column, Change again, Insert another), never a deploy action. The Create table drawer also imports a CSV (`FileDropzone`, `FileTokenGroup` token, columns from the header with guessed types, a five-row preview) and adds foreign keys in a second `AttributeEditor` (column, referenced table and column, On delete). A page body for ConsoleLayout.
+> The schema editing surface of a SQL database table, taken from the design sample's SQL database pages and the Console Kit's alter column and truncate dialogs: a flush `Card` holding the table's definition as a `DataTable` (column, type `Tag`, constraints, a Change type row menu) under a toolbar with the table name, its row count, Add column, the primary Insert row and a Table actions menu (Create table, Truncate table). Create table is a large right `Drawer` with the table Name and an `AttributeEditor` of column rows (reorderable by grip, Move up and down or Alt+Arrow; name, type `Select` with a search field and the type's glyph, default value, Primary `Checkbox`), validated on submit for an empty or malformed name, duplicate column names and no named column; the server's name conflict comes back as a danger `Alert` in the General section and on the field, per the state-form-validation rule. Add column is a large drawer with Name, Type, Default value and Primary key and Not null `Switch`es (a primary key forces Not null). Insert row is a large drawer with one `Field` per column, the auto-generated key disabled and NOT NULL columns required. Change type is a large drawer, since picking the new type is an edit, that warns the table is rebuilt and shows the statements that will run in a read-only `CodeEditor`; Truncate table is a `ConfirmDialog` with the statement and the typed table name. Each drawer's submit is the bare verb (Create, Add, Insert) so it never repeats the button behind it. Every change runs async and ends in a toast whose actions fit the table (Insert row, Add column, Change again, Insert another), never a deploy action. The Create table drawer also imports a CSV (`FileDropzone`, `FileTokenGroup` token, columns from the header with guessed types, a five-row preview) and adds foreign keys in a second `AttributeEditor` (column, referenced table and column, On delete). A page body for ConsoleLayout.
 
 - Surface: app
 - Source: `blocks/edit/edit-schema/edit-schema.vue` in `@aziontech/ui`
@@ -12,7 +12,7 @@
 
 schema editor; create table; add column; insert row; alter column; change column type; truncate table; table schema; database schema; column types; criar tabela; adicionar coluna; inserir linha; alterar coluna; esvaziar tabela; esquema do banco
 
-The table schema of a SQL database: the definition of one table and the drawers and dialogs that change it. A developer creates a table with its columns, adds a column, inserts a row by hand, changes a column's type or empties a table, and stays on the same surface while each change runs. It sits behind the Create table, Add column, Insert and table menu buttons of `view/view-query-editor`. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header, the ⌘K palette and the `main`.
+The table schema of a SQL database: the definition of one table and the drawers that change it, with one dialog to confirm emptying it. A developer creates a table with its columns, adds a column, inserts a row by hand, changes a column's type or empties a table, and stays on the same surface while each change runs. It sits behind the Create table, Add column, Insert and table menu buttons of `view/view-query-editor`. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header, the ⌘K palette and the `main`.
 
 ## When to use
 
@@ -51,15 +51,15 @@ A large drawer with the same header and footer recipe. Column has Name (invalid 
 
 ### F. Insert row drawer — `PanelFooter` (required)
 
-A large drawer with one `Field` per column in table order: the label is the column name in the code font with its type at the end, the description says what an empty value does (`Generated by the database.`, `Empty uses the default, now().`, `Empty stores NULL.`). A NOT NULL column with no default is a required `Field`: its label carries the lone `*` (REQ-1) and it has no description. An integer primary key is disabled and generated. After Insert row is pressed, a NOT NULL column with no value and no default is invalid with `<column> cannot be NULL. Enter a value.` Every drawer's `PanelFooter` holds Cancel and the submit button (`:loading` while it runs).
+A large drawer with one `Field` per column in table order: the label is the column name in the code font with its type at the end, the description says what an empty value does (`Generated by the database.`, `Empty uses the default, now().`, `Empty stores NULL.`). A NOT NULL column with no default is a required `Field`: its label carries the lone `*` (REQ-1) and it has no description. An integer primary key is disabled and generated. After Insert is pressed, a NOT NULL column with no value and no default is invalid with `<column> cannot be NULL. Enter a value.` Every drawer's `PanelFooter` holds Cancel and the submit button (`:loading` while it runs).
 
-### G. Change type dialog — `ConfirmDialog`, `CodeEditor` (required)
+### G. Change type drawer — `Drawer`, `CodeEditor` (required)
 
-A large `ConfirmDialog` titled `Change the type of <column>`: a warning `Alert` (the table is rebuilt, every row is copied, it can't be undone, values that don't fit make it fail), the New type `Select` with the current type in its description, and the statements that will run (`BEGIN; CREATE TABLE …_new …; INSERT INTO …; DROP TABLE …; ALTER TABLE … RENAME TO …; COMMIT;`) in a read-only `CodeEditor` with `language="sql"`. The primary Change type is disabled until the type differs.
+A large drawer with the same header and footer recipe, titled `Change the type of <column>`, because picking the new type is an edit and every edit opens in a drawer: a warning `Alert` (the table is rebuilt, every row is copied, it can't be undone, values that don't fit make it fail), the New type `Select` with the current type in its description, and the statements that will run (`BEGIN; CREATE TABLE …_new …; INSERT INTO …; DROP TABLE …; ALTER TABLE … RENAME TO …; COMMIT;`) in a read-only `CodeEditor` with `language="sql"`. The danger Change type submit is disabled until the type differs.
 
 ### H. Truncate table dialog — `ConfirmDialog`, `CodeEditor`, `Input` (required)
 
-A medium `ConfirmDialog` titled `Truncate <table>`, following `edit/edit-delete-dialog`: a warning `Alert`, one sentence with what goes (every row, with the count) and what stays (columns, types, constraints), the `TRUNCATE TABLE <table>;` statement in a read-only `CodeEditor` without line numbers, and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` with the table name. The danger Truncate table button enables only when it matches exactly.
+A `ConfirmDialog` at its own small width titled `Truncate <table>`, following `edit/edit-delete-dialog`: a warning `Alert`, one sentence with what goes (every row, with the count) and what stays (columns, types, constraints), the `TRUNCATE TABLE <table>;` statement in a read-only `CodeEditor` without line numbers, and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` with the table name. The danger Truncate table button enables only when it matches exactly.
 
 ### Outcome toasts — through `toast`
 
@@ -69,27 +69,28 @@ Raised through `toast` with one id, so each change replaces the last toast. Sche
 
 The block takes its tables through props and emits every change; it runs no SQL and fakes no request. `SchemaEditorTable`, `SchemaEditorProps` and the payload types are exported from `edit-schema.vue`, and `sample.ts` holds the sample database the block renders when `tables` is left out.
 
-| Prop                 | Type                              | What it does                                                                                                                                               |
-| -------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tables`             | `SchemaEditorTable[]`             | The database's tables; the selected one fills the definition table, every one feeds the foreign key selects.                                               |
-| `database`           | `string`                          | The database name the drawers and messages name.                                                                                                           |
-| `loading`            | `boolean`                         | A change is in flight: the open drawer or dialog locks and its submit spins. When it turns off with no `error`, the change is applied and its toast shows. |
-| `error`              | `string`                          | Why the change failed: on the Name field and in an `Alert` for Create table, in a danger toast with Retry for the others.                                  |
-| `v-model:dialog`     | `SchemaEditorDialog`              | The open drawer or dialog (`create`, `column`, `row`, `alter`, `truncate` or `none`); defaults to `create`.                                                |
-| `v-model:table`      | `string`                          | The selected table's name; empty picks the first table.                                                                                                    |
-| `defaultDraft`       | `{ name?, relations? }`           | The Create table name and foreign keys the drawer opens with.                                                                                              |
-| `defaultCsv`         | `SchemaEditorCsv`                 | A CSV file the Create table drawer opens with, already read.                                                                                               |
-| `defaultColumn`      | `Partial<SchemaEditorColumnForm>` | The Add column values the drawer opens with.                                                                                                               |
-| `defaultRow`         | `Record<string, string>`          | The Insert row values the drawer opens with.                                                                                                               |
-| `defaultAlterColumn` | `string`                          | The column the Change type dialog opens on.                                                                                                                |
-| `defaultSubmitted`   | `boolean`                         | The open drawer starts as if submitted, so its validation messages show.                                                                                   |
+| Prop                 | Type                              | What it does                                                                                                                                                   |
+| -------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tables`             | `SchemaEditorTable[]`             | The database's tables; the selected one fills the definition table, every one feeds the foreign key selects.                                                   |
+| `database`           | `string`                          | The database name the drawers and messages name.                                                                                                               |
+| `loading`            | `boolean`                         | A change is in flight: the open drawer or the dialog locks and its submit spins. When it turns off with no `error`, the change is applied and its toast shows. |
+| `error`              | `string`                          | Why the change failed: on the Name field and in an `Alert` for Create table, in a danger toast with Retry for the others.                                      |
+| `v-model:dialog`     | `SchemaEditorDialog`              | The open drawer or the dialog (`create`, `column`, `row`, `alter`, `truncate` or `none`); defaults to `create`.                                                |
+| `v-model:table`      | `string`                          | The selected table's name; empty picks the first table.                                                                                                        |
+| `defaultDraft`       | `{ name?, relations? }`           | The Create table name and foreign keys the drawer opens with.                                                                                                  |
+| `defaultCsv`         | `SchemaEditorCsv`                 | A CSV file the Create table drawer opens with, already read.                                                                                                   |
+| `defaultColumn`      | `Partial<SchemaEditorColumnForm>` | The Add column values the drawer opens with.                                                                                                                   |
+| `defaultRow`         | `Record<string, string>`          | The Insert row values the drawer opens with.                                                                                                                   |
+| `defaultAlterColumn` | `string`                          | The column the Change type drawer opens on.                                                                                                                    |
+| `defaultSubmitted`   | `boolean`                         | The open drawer starts as if submitted, so its validation messages show.                                                                                       |
+| `notify`             | `boolean`                         | Raises the success toasts; pass `false` when the page raises its own. Defaults to `true`.                                                                      |
 
 | Event          | Payload                            | When                                                               |
 | -------------- | ---------------------------------- | ------------------------------------------------------------------ |
 | `create-table` | `(event, table)`                   | Create table, valid: name, columns, foreign keys and the CSV rows. |
 | `add-column`   | `(event, { table, column })`       | Add column, valid.                                                 |
 | `insert-row`   | `(event, { table, values })`       | Insert row, valid; values keyed by column name.                    |
-| `change-type`  | `(event, { table, column, type })` | Change type in the dialog.                                         |
+| `change-type`  | `(event, { table, column, type })` | Change type in the drawer.                                         |
 | `truncate`     | `(event, table)`                   | Truncate table, once the typed name matches.                       |
 
 To go live, render the block from a page that owns the requests and pass what they return:
@@ -143,10 +144,10 @@ Then delete `sample.ts` and its import.
 
 - **Translate or reword through `labels`:** every string lives in `lib/schema-copy.ts`; pass `labels` with any key (`{ createTable: 'Criar tabela' }`) to replace it.
 - **Titles:** `Create table`, `Add column`, `Insert row`, `Change the type of <column>`, `Truncate <table>`.
-- **Buttons:** the title's verb and object: `Create table`, `Add column`, `Insert row`, `Change type`, `Truncate table`; Cancel beside each.
+- **Buttons:** the page buttons that open a drawer carry the verb and object (`Create table`, `Add column`, `Insert row`); the drawer submit is the bare verb (`Create`, `Add`, `Insert`), so its accessible name never repeats the trigger behind the open drawer. Change type keeps verb and object, since its trigger is a closed row menu, and so does the Truncate table dialog; Cancel beside each.
 - **Errors:** `This field is required.`, `Start with a letter or an underscore; use letters, numbers and underscores.`, `Another column is also named email.`, `Add at least one named column.`, `customers already has a column named email.`, `email cannot be NULL. Enter a value.`
 - **Server rejection:** `The table wasn't created. A table named customers already exists in acme-store. Your columns are kept; pick another name and create it again.`
-- **Toasts:** as in building block H.
+- **Toasts:** as in Outcome toasts.
 - Follow `skills/azion-ui-microcopy`: sentence case except the product's object names (`Create table`), no em dash, no "please", no exclamation marks.
 
 ## Accessibility
@@ -156,34 +157,34 @@ Then delete `sample.ts` and its import.
 - Column reordering comes from `AttributeEditor`: a real grip `button`, Move up and Move down, and Alt+Arrow keys, so dragging is never the only way (WCAG 2.5.7); each move is announced and focus stays on the moved row.
 - Every icon-only button has an `aria-label` that matches its `Tooltip`; the per-column menu trigger names its column.
 - The read-only `CodeEditor`s are named (`Statements that will run`) and can be selected and copied.
-- Drawers and dialogs trap focus, close on Escape and return focus to the button that opened them.
-- ⌘ Enter (`Ctrl Enter` off Apple) submits the open Create table, Add column or Insert row drawer from any field, the same as its submit button; it does nothing while the change runs. The submit button carries `aria-keyshortcuts` and a `Kbd` keycap.
+- Drawers and the dialog trap focus, close on Escape and return focus to the button that opened them.
+- ⌘ Enter (`Ctrl Enter` off Apple) submits the open Create table, Add column, Insert row or Change type drawer from any field, the same as its submit button; it does nothing while the change runs. The submit button carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
 - CreateTable: `dialog` left at `create`: the Create table drawer open on a new table, with the default id and created_at columns.
 - AddColumn: `dialog="column"` with `defaultColumn` phone as varchar, in the Add column drawer.
 - InsertRow: `dialog="row"` with `defaultRow` and `defaultSubmitted`: the Insert row drawer after a submit with email empty, showing the NOT NULL error.
-- ChangeType: `dialog="alter"` with `defaultAlterColumn` email: the Change type dialog with the statements that will run.
+- ChangeType: `dialog="alter"` with `defaultAlterColumn` email: the Change type drawer with the statements that will run.
 - TruncateTable: `dialog="truncate"`: the Truncate customers dialog waiting for the typed name.
 - ImportCsv: `defaultCsv` and `defaultDraft.relations`: Create table with subscribers.csv read (six columns, six rows, a quoted comma) and one foreign key, customer_id to customers.id on delete cascade.
 - Error: `error` with `defaultDraft.name` customers: Create table refused by the server because customers already exists; Alert in General and the Name field invalid.
 
 ## Related
 
-- `view/view-query-editor` — the database page whose buttons open these drawers and dialogs.
-- `create/create-drawer` — the drawer recipe these drawers follow.
-- `edit/edit-delete-dialog` — the typed confirmation Truncate table follows.
-- `state/state-form-validation` (SectionRejected) — the rule for the server's name conflict.
-- `state/state-async-submit` — the long-action rule; schema changes use item actions, not Edit and Redeploy.
-- `CodeEditor`, `Select`, `Field` — see `skills/azion-ui-form` and `skills/azion-ui-create-surface`.
+- `view/view-query-editor`: the database page whose buttons open these drawers and the dialog.
+- `create/create-drawer`: the drawer recipe these drawers follow.
+- `edit/edit-delete-dialog`: the typed confirmation Truncate table follows.
+- `state/state-form-validation` (SectionRejected): the rule for the server's name conflict.
+- `state/state-async-submit`: the long-action rule; schema changes use item actions, not Edit and Redeploy.
+- `CodeEditor`, `Select`, `Field`: see `skills/azion-ui-form` and `skills/azion-ui-create-surface`.
 
 ## Variants
 
 - `CreateTable` — primary (the files below)
 - `AddColumn` — The Add column drawer over the customers definition, filled with phone as varchar; Primary key and Not null switches below, with Not null locked on while Primary key is on.
 - `InsertRow` — The Insert row drawer for customers after Insert was pressed with email empty: one field per column in table order, id generated and disabled, created_at falling back to now(), and email invalid because it is NOT NULL.
-- `ChangeType` — The Change type dialog for email: a warning that the table is rebuilt, the New type select, and the BEGIN … COMMIT statements that will run in a read-only CodeEditor; Change type is disabled until the type differs.
+- `ChangeType` — The Change type drawer for email: a warning that the table is rebuilt, the New type select, and the BEGIN … COMMIT statements that will run in a read-only CodeEditor; the danger Change type submit is disabled until the type differs.
 - `TruncateTable` — The Truncate customers dialog: a warning, the row count that goes, the TRUNCATE TABLE statement and a field that must match the table name before the danger button enables.
 - `ImportCsv` — Create table started from a CSV: subscribers.csv as a `FileTokenGroup` token, the columns rebuilt from its header with guessed types, a five-row `DataTable` preview, and a foreign key from customer_id to customers.id with On delete Cascade.
 - `Error` — Create table came back from the server: a table named customers already exists, so a danger Alert in the General section says nothing else was lost and the Name field is invalid with the same reason; the columns stay as they were.
@@ -202,7 +203,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/edit/edit-schema/lib/draft-table.ts`
 - `blocks/edit/edit-schema/lib/schema-copy.ts`
 - `blocks/edit/edit-schema/parts/add-column-drawer.vue`
-- `blocks/edit/edit-schema/parts/change-type-dialog.vue`
+- `blocks/edit/edit-schema/parts/change-type-drawer.vue`
 - `blocks/edit/edit-schema/parts/column-type-select.vue`
 - `blocks/edit/edit-schema/parts/create-table-columns.vue`
 - `blocks/edit/edit-schema/parts/create-table-drawer.vue`

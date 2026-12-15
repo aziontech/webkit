@@ -7,11 +7,19 @@
   import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
 
   export interface DeployLoadingProps {
+    /** What a target is called; empty reads Environment. */
+    targetLabel?: string
+    /** The hint under the target section; empty uses the environment hint. */
+    targetHint?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DeployDrawerCopy>
   }
 
-  const props = withDefaults(defineProps<DeployLoadingProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<DeployLoadingProps>(), {
+    targetLabel: '',
+    targetHint: '',
+    labels: () => ({})
+  })
 
   const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 
@@ -34,8 +42,8 @@
     </SettingsGroup>
 
     <SettingsGroup
-      :label="copy.environment"
-      :hint="copy.environmentHint"
+      :label="targetLabel || copy.environment"
+      :hint="targetHint || copy.environmentHint"
     >
       <div
         class="flex min-w-0 flex-col gap-(--spacing-xs)"

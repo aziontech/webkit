@@ -5,8 +5,8 @@
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Tag from '@aziontech/ui/tag'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, onMounted, reactive, ref } from 'vue'
 
   import CreateDeployTemplate, { type DeployTemplateLabels } from '../create-deploy-template.vue'
@@ -58,7 +58,7 @@
     submitted.value = true
   }
 
-  const guard = useUnsavedChanges(() => values)
+  const guard = useLeaveGuard(() => values)
 
   const onLeave = () => guard.confirmLeave()
 

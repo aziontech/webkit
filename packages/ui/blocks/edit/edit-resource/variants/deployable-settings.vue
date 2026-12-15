@@ -1,10 +1,7 @@
 <script setup lang="ts">
-  import { toast } from '@aziontech/ui/toast'
   import { onScopeDispose, ref } from 'vue'
 
-  import { RESOURCE_COPY } from '../lib/resource-copy'
   import DeployableSettingsPage from '../parts/deployable-settings-page.vue'
-  import type { DeployableDomainRow } from '../sample'
 
   const loading = ref(false)
   const deleting = ref(false)
@@ -28,9 +25,6 @@
     later(() => (deleting.value = false))
   }
 
-  const onDomainRemove = (_event: MouseEvent, row: DeployableDomainRow) =>
-    toast.success(RESOURCE_COPY.domainDeletedToast(row.domain))
-
   onScopeDispose(() => timers.forEach(clearTimeout))
 </script>
 
@@ -40,6 +34,5 @@
     :deleting="deleting"
     @submit="onSubmit"
     @delete="onDelete"
-    @domain-remove="onDomainRemove"
   />
 </template>

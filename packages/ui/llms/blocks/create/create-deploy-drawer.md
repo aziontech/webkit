@@ -1,11 +1,11 @@
 # CreateDeployDrawer (`create/create-deploy-drawer`)
 
-> The drawer a platform deploys from, opened by the outlined Deploy button on a service or a project. Every variant shares one Resources card: a row per resource with its Ready tag, the picked version and a Change version menu, and a Dependencies disclosure with the modules and integrations the service references. On a service the default flow is environment first: the Project card uses an existing project or creates one, the environments come as radio blocks, and Projects impacted lists every project the environment’s shared Deployment Settings deploy to. A deploy started without a pinned version first builds one, so the drawer opens as Build and deployment with a Building row and the other sections faded. A service can also deploy project first, picking the project before the environment. On a project, the drawer carries every resource it serves and warns when its Deployment Settings also deploy elsewhere. The footer counts the version changes and where they go live; while the targets resolve the sections are Skeletons, a load failure is an Alert with Retry, and a project with no environment shows an EmptyState with Add environment, Deploy disabled in all three. Built from `SettingsGroup`, `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Accordion`, `Separator`, `Popover`, `DropdownMenu`, `ToggleGroup`, `RadioGroup` (`variant="card"`), `Input`, `Avatar`, `Tag`, `Spinner`, `Skeleton`, `EmptyState`, `Alert`, `Tooltip` and `Button`.
+> The drawer a platform deploys from, opened by the outlined Deploy button on a service or a project. Every variant shares one Resources card: a row per resource with its Ready status, the picked version and a Change version menu, and a Dependencies disclosure with the modules and integrations the service references. On a service the default flow is environment first: the Project card uses an existing project or creates one, the environments come as radio blocks, and Projects impacted lists every project the environment’s shared Deployment Settings deploy to. A deploy started without a pinned version first builds one, so the drawer opens as Build and deployment with a Building row and the other sections faded. A service can also deploy project first, picking the project before the environment. On a project, the drawer carries every resource it serves and warns when its Deployment Settings also deploy elsewhere. The footer counts the version changes and where they go live; while the targets resolve the sections are Skeletons, a load failure is an Alert with Retry, and a project with no environment shows an EmptyState with Add environment, Deploy disabled in all three. Once the user changed a choice, closing asks Keep editing or Discard changes first. Built from `SettingsGroup`, `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Accordion`, `Separator`, `Popover`, `DropdownMenu`, `ToggleGroup`, `RadioGroup` (`variant="card"`), `Input`, `Avatar`, `StatusIndicator`, `Tag`, `Spinner`, `Skeleton`, `EmptyState`, `Alert`, `ConfirmDialog`, `Tooltip` and `Button`. Project and Projects impacted hide when passed as empty lists, `targetLabel` renames the targets (Deployment for the deployments that use a resource), and `trigger` false leaves opening to the app through `v-model:open`.
 
 - Surface: app
 - Source: `blocks/create/create-deploy-drawer/create-deploy-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-deploy-drawer")`
-- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DrawerTrigger`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Popover](../../components/popover.md), [RadioGroup](../../components/radio-group.md), [Separator](../../components/separator.md), [SettingsGroup](../../components/settings-group.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-locale`, `use-shortcuts`
+- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), `johnSmithAvatar`, `ethanBrooksAvatar`, `jordanKimAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `rileyCarterAvatar`, `chrisTaylorAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DrawerTrigger`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Popover](../../components/popover.md), [RadioGroup](../../components/radio-group.md), [Separator](../../components/separator.md), [SettingsGroup](../../components/settings-group.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [StatusIndicator](../../components/status-indicator.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-async-run`, `use-leave-guard`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-create-surface`, `azion-ui-navigation`, `azion-ui-form`, `azion-ui-states`
 
 ## Asked as
@@ -37,19 +37,19 @@ An outlined medium `Button` reading Deploy inside `DrawerTrigger`, on the servic
 
 ### B. Panel header — `PanelHeader`, `DrawerTitle` (required)
 
-`DrawerTitle` reads Deploy, or Build and deployment while a version is being built first. The drawer's own close button sits on the right, and the footer's Cancel closes it too.
+`DrawerTitle` reads Deploy, or Build and deployment while a version is being built first. The drawer's own close button sits on the right, and the footer's Cancel closes it too. The drawer's choices register with the app-wide leave guard (`useLeaveGuard` from `@aziontech/ui/use-leave-guard`, `enabled` while open): once the user changed a version, the project or the environment, Cancel, Esc, the overlay or leaving the page asks Keep editing or Discard changes in a `ConfirmDialog` (`parts/deploy-leave-dialog.vue`) before the drawer closes. Every open starts clean from `defaultValues`; Deploy closes it without asking.
 
 ### C. Sections — `PanelBody`, `SettingsGroup`, `Skeleton`, `Alert`, `Spinner` (required)
 
 `PanelBody` holds one `fieldset` of `SettingsGroup` bands, each with a title and a `hint`: Resources, Project, Environment, Projects impacted on a service; Resources and Environment on a project. The order is the order of the decision: what, where, then what else it reaches. While the deploy targets load, `Skeleton` blocks stand in for Resources and Environment; a failed load is a danger `Alert` with Retry; a build in progress is one row with its version `Tag` and a `Spinner` in place of Resources.
 
-### D. Resources card — `Card`, `Separator`, `Item`, `Tag`, `DropdownMenu`, `Input`, `Avatar`, `Button` (required)
+### D. Resources card — `Card`, `Separator`, `Item`, `StatusIndicator`, `DropdownMenu`, `Input`, `Avatar`, `Button` (required)
 
-`Card :padded="false"` with one small inline `Item` per resource, split by `Separator`s. Each row shows a small `Tag` reading Ready, or a warning tag when no version is ready, and the picked version. Change version, an outlined small `Button`, opens a `DropdownMenu`: the summary and a search `Input` in its top slot, one `DropdownMenu.Item` per version (the author `Avatar` on the left, the name with an Active `Tag`, the age on the right, the picked one `selected`), and a transparent Load more `Button` in its bottom slot. The menu gives the rows their roles, arrow-key movement, hover and focus, so the block never re-types them. Disable Change version when there is nothing to change to. On a phone the row title wraps (type, name and tag), the domain links truncate before their +N count, and Change version and the project Change menu move under the row instead of drawing over it.
+`Card :padded="false"` with one small inline `Item` per resource, split by `Separator`s. Each row shows a `StatusIndicator` reading Ready, or a warning No ready version when no version is ready, and the picked version. Change version, an outlined small `Button`, opens a `DropdownMenu`: the summary and a search `Input` in its top slot, one `DropdownMenu.Item` per version (the author `Avatar` on the left, the name with an Active `StatusIndicator`, the age on the right, the picked one `selected`), and a transparent Load more `Button` in its bottom slot. The menu gives the rows their roles, arrow-key movement, hover and focus, so the block never re-types them. Disable Change version when there is nothing to change to. On a phone the row title wraps (type, name and status), the domain links truncate before their +N count, and Change version and the project Change menu move under the row instead of drawing over it.
 
-### E. Dependencies — `Accordion`, `Item`, `Tag`, `DropdownMenu` (required)
+### E. Dependencies — `Accordion`, `Item`, `StatusIndicator`, `Tag`, `DropdownMenu` (required)
 
-A small `Accordion` below the resource rows, collapsed, listing the modules and integrations the service references, each with its own version and Change version menu. Dependencies go out with the deploy, so they are shown even when the user does not change them.
+A small `Accordion` below the resource rows, collapsed, listing the modules and integrations the service references, each with its Ready `StatusIndicator`, its own version and Change version menu. Dependencies go out with the deploy, so they are shown even when the user does not change them.
 
 ### F. Project — `ToggleGroup`, `Item`, `Tag`, `Link`, `Tooltip`, `Popover`, `DropdownMenu` (required on a service)
 
@@ -69,31 +69,36 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ## Data
 
-The block takes the deploy targets through props and emits every action; it fetches and deploys nothing. The record types (`DeployDrawerResource`, `DeployDrawerProjectGroup`, `DeployDrawerEnvironment`, `DeployDrawerImpact`, `DeployDrawerBuild`, `DeployDrawerValues`) and `DeployDrawerProps` are exported from `create-deploy-drawer.vue`, and `sample.ts` holds the sample records the Service drawer renders when they are left out (never while `loading` or `error` is set).
+The block takes the deploy targets through props and emits every action; it fetches and deploys nothing. The record types (`DeployDrawerResource`, `DeployDrawerProjectGroup`, `DeployDrawerEnvironment`, `DeployDrawerImpact`, `DeployDrawerBuild`, `DeployDrawerValues`) and `DeployDrawerProps` are exported from `create-deploy-drawer.vue`, and `sample.ts` holds the sample records the drawer renders when they are left out (never while `loading` or `error` is set). An empty list is real data: `projectGroups` or `impacted` passed as `[]` hides its section.
 
-| Prop                      | Type                          | What it does                                                                                |
-| ------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------- |
-| `resources`               | `DeployDrawerResource[]`      | The resources with their Ready versions and the dependencies they reference.                |
-| `projectGroups`           | `DeployDrawerProjectGroup[]`  | The projects Use existing offers, in groups.                                                |
-| `newProject`              | `DeployDrawerProject`         | The project Create new makes.                                                               |
-| `environments`            | `DeployDrawerEnvironment[]`   | The environments to go live in, the first selected by default.                              |
-| `impacted`                | `DeployDrawerImpact[]`        | The projects the shared Deployment Settings reach, per environment.                         |
-| `defaultValues`           | `Partial<DeployDrawerValues>` | The versions, project and environment every open resets to.                                 |
-| `build`                   | `DeployDrawerBuild`           | A build in progress: a Building row replaces Resources, the rest is inert, Deploy off.      |
-| `loading`                 | `boolean`                     | The deploy targets are loading; `Skeleton` blocks, Deploy disabled.                         |
-| `error`                   | `string`                      | Why they failed to load, in a danger `Alert` with Retry; Deploy disabled.                   |
-| `v-model:open`            | `boolean`                     | Whether the drawer shows; the trigger opens it and Deploy closes it.                        |
-| `dependenciesOpen`        | `boolean`                     | Opens every Dependencies disclosure when the drawer opens.                                  |
-| `dependenciesLoadingKeys` | `string[]`                    | Resources whose dependencies are reloading: `Skeleton` rows, a status line, Deploy waits.   |
-| `impactedLoading`         | `boolean`                     | Projects impacted are reloading: `Skeleton` rows, `aria-busy`, a status line, Deploy waits. |
-| `blocker`                 | `string`                      | Why Deploy cannot run, said in the footer and tied to Deploy by `aria-describedby`.         |
-| `v-model:versions`        | `Record<string, string>`      | The picked version per resource key; every open resets it to `defaultValues`.               |
-| `v-model:environment`     | `string`                      | The chosen environment; every open resets it to `defaultValues`.                            |
+| Prop                      | Type                          | What it does                                                                                 |
+| ------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------- |
+| `resources`               | `DeployDrawerResource[]`      | The resources with their Ready versions and the dependencies they reference.                 |
+| `projectGroups`           | `DeployDrawerProjectGroup[]`  | The projects Use existing offers, in groups. Empty, the Project section is hidden.           |
+| `newProject`              | `DeployDrawerProject`         | The project Create new makes. Without a name, Project offers Use existing only.              |
+| `environments`            | `DeployDrawerEnvironment[]`   | The targets to go live in (environments, or deployments), the first selected by default.     |
+| `impacted`                | `DeployDrawerImpact[]`        | The projects the shared Deployment Settings reach. Empty, the section is hidden.             |
+| `targetLabel`             | `string`                      | What a target is called: the section heading and the radio group's name. `Environment`.      |
+| `targetHint`              | `string`                      | The hint under the target section.                                                           |
+| `trigger`                 | `boolean`                     | Renders the Deploy trigger (default). `false`: the app opens the drawer with `v-model:open`. |
+| `defaultValues`           | `Partial<DeployDrawerValues>` | The versions, project and environment every open resets to.                                  |
+| `build`                   | `DeployDrawerBuild`           | A build in progress: a Building row replaces Resources, the rest is inert, Deploy off.       |
+| `loading`                 | `boolean`                     | The deploy targets are loading; `Skeleton` blocks, Deploy disabled.                          |
+| `error`                   | `string`                      | Why they failed to load, in a danger `Alert` with Retry; Deploy disabled.                    |
+| `v-model:open`            | `boolean`                     | Whether the drawer shows; the trigger opens it and Deploy closes it.                         |
+| `dependenciesOpen`        | `boolean`                     | Opens every Dependencies disclosure when the drawer opens.                                   |
+| `dependenciesLoadingKeys` | `string[]`                    | Resources whose dependencies are reloading: `Skeleton` rows, a status line, Deploy waits.    |
+| `impactedLoading`         | `boolean`                     | Projects impacted are reloading: `Skeleton` rows, `aria-busy`, a status line, Deploy waits.  |
+| `blocker`                 | `string`                      | Why Deploy cannot run, said in the footer and tied to Deploy by `aria-describedby`.          |
+| `v-model:versions`        | `Record<string, string>`      | The picked version per resource key; every open resets it to `defaultValues`.                |
+| `v-model:environment`     | `string`                      | The chosen environment; every open resets it to `defaultValues`.                             |
+| `targets`                 | `DeployDrawerTarget[]`        | The Deployment Settings the chosen environment goes live through; two or more hand off.      |
 
-| Event    | Payload           | When                                                                                     |
-| -------- | ----------------- | ---------------------------------------------------------------------------------------- |
-| `submit` | `(event, values)` | Deploy; `values` carry the picked version per resource, the project and the environment. |
-| `retry`  | `(event)`         | Retry in the load error.                                                                 |
+| Event     | Payload            | When                                                                                              |
+| --------- | ------------------ | ------------------------------------------------------------------------------------------------- |
+| `submit`  | `(event, values)`  | Deploy; `values` carry the picked version per resource, the project and the environment.          |
+| `retry`   | `(event)`          | Retry in the load error.                                                                          |
+| `handoff` | `(event, targets)` | Deploy of a multi-target deploy (two or more `targets`), right after `submit`; the drawer closes. |
 
 The `environment-alerts` slot renders under the environment choices with `{ environment, project }`, for alerts about what the chosen environment changes. A dependency with `sharedWith` carries a Shared `Tag` in a `Tooltip` naming the other services, and one info `Alert` above the list says it deploys at one version; Projects impacted shows only when there are projects, with an environment heading and a count per group once they span more than one environment.
 
@@ -126,6 +131,36 @@ To go live, render the block from a page that owns the request and the deploy:
 
 Then delete `sample.ts` and its import. The page reports the run through the toast (`state/state-async-submit`).
 
+### Deployments that use this resource
+
+A resource that is not deployed through projects and environments (a function, an application or a firewall referenced by deployments) deploys to the deployments that use it. Pass those deployments as `environments`, pass `projectGroups` and `impacted` as `[]`, and set `target-label="Deployment"` with a `target-hint` that says where the version goes live: the Project and Projects impacted sections disappear and the choice cards list the deployments. `submit` carries `projectMode: 'existing'`, an empty `projectId` and the picked deployment in `environment`. ResourceDeployments shows it.
+
+### Multi-target handoff
+
+A deploy whose environment goes live through several Deployment Settings, each settling on its own, hands its run to `create/create-deploy-progress-dialog`. Pass the chosen environment's settings as `targets` (`DeployDrawerTarget`: `id`, `name`, `environments`); with two or more, Deploy emits `submit` and then `handoff` with those targets, and closes. The page opens the progress dialog on them: `:items="targets"` (each starts Queued), `:statuses` and `:messages` keyed by target id as the deploy reports, `v-model:open` set on `handoff`. The run reports through the progress dialog's one entry in the package run store (`@aziontech/ui/use-async-run`), so the page starts no run of its own for a handed-off deploy; a single-target deploy keeps the drawer's run toast. `azion-ui add` copies one block, so add both and wire them in the page; the drawer's ProgressHandoff variant shows the drawer side and the progress dialog's Handoff variant the dialog side.
+
+```vue
+<template>
+  <CreateDeployProgressDialog
+    v-model:open="progressOpen"
+    :items="handed"
+    :statuses="statuses"
+    :messages="messages"
+    @retry="(_event, failed) => retry(failed)"
+  >
+    <template #actions>
+      <CreateDeployDrawer
+        :targets="targetsOf(environment)"
+        @submit="(_event, values) => targetsOf(values.environment).length < 2 && deploy(values)"
+        @handoff="(_event, targets) => { handed = targets; progressOpen = true; deployEach(targets) }"
+      />
+    </template>
+  </CreateDeployProgressDialog>
+</template>
+```
+
+When the page already has its own Deploy button (a version page header, a save bar's Deploy), set `:trigger="false"` and open the drawer with `v-model:open`.
+
 ## Do
 
 - Show every resource and dependency with the version that will go out, even when the user changes nothing.
@@ -142,8 +177,8 @@ Then delete `sample.ts` and its import. The page reports the run through the toa
 - When the targets fail to load, replace the sections with one danger `Alert` saying what failed and an outlined Retry; Deploy stays disabled.
 - When the project has no environment, show the Environment section as a bordered small `EmptyState` with Add environment, and say in the footer why Deploy is disabled. A Resources card with nothing bound says so in one line instead of disappearing.
 - When a dependency has no ready version, disable Deploy and say why in the footer, next to the button it disables.
-- After Deploy, follow `state/state-async-submit`: the drawer closes and one toast per run turns from Deploying… into the outcome, with Edit (reopens the drawer with the same choices) and Redeploy.
-- Raise toasts with `toast` only; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so this page body never renders a `Toaster`.
+- After Deploy, follow `state/state-async-submit`: the drawer is the review, so it closes and the run starts in the package run store (`useAsyncRun().startRun` from `@aziontech/ui/use-async-run`); its one toast turns from Deploying… into the outcome, with exactly Edit (reopens the drawer with the same choices) and Redeploy, and keeps reporting after the page that opened the drawer unmounts. The user stays where they are. `composables/use-deploy-run.ts` wires it: pass the app's deploy request as `request`, which resolves with how the run ended; the variants pass a sample timer in its place.
+- Raise toasts through the run store only; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so this page body never renders a `Toaster`.
 
 ## Don't
 
@@ -166,7 +201,8 @@ Then delete `sample.ts` and its import. The page reports the run through the toa
 - **Footer summary:** "1 change goes live in Production." or "3 changes go live in Production."
 - **Load failure:** "The deploy targets for project-01 couldn't be loaded. Check your connection and try again." with "Retry".
 - **No environment:** "No environment on this project", one sentence on why there is no target, and "Add environment"; footer "Add an environment to deploy."
-- **Tags:** one or two words, e.g. "Ready", "Active", "Last used", "Selected", "New".
+- **Status:** one or two words in a `StatusIndicator`, e.g. "Ready", "No ready version", "Active".
+- **Tags:** one or two words, e.g. "Last used", "Selected", "New", "Shared".
 - **In progress:** the progressive verb with `…`, e.g. "Building…".
 - **Run toast:** "Deploying web-app…" with "<version> to <environments>. It keeps running if you leave."; the outcome "web-app is live in Production." or "web-app wasn't deployed." with what failed and that nothing changed; actions "Edit" and "Redeploy".
 - **Locks and reach:** "<settings> is Strict, so <service> stays bound to <environment>."; "Also deploys"; "<settings> is shared, so it deploys at one version."
@@ -186,7 +222,7 @@ Then delete `sample.ts` and its import. The page reports the run through the toa
 - The Shared tag sits in a focusable wrapper so its `Tooltip` opens from the keyboard, and its name already says who else references it.
 - A disabled Deploy is described by the footer line that explains why (`aria-describedby`).
 - Run progress and outcome reach screen readers through the toast region, so the user hears them from any page.
-- Glyphs in rows are decorative and carry `aria-hidden="true"`; tags give the state in words.
+- Glyphs in rows are decorative and carry `aria-hidden="true"`; the `StatusIndicator` and the tags give the state in words.
 
 ## States
 
@@ -198,17 +234,20 @@ Then delete `sample.ts` and its import. The page reports the run through the toa
 - Loading: the resources and environments resolving (`loading` on the Service drawer; this variant shows the project drawer); `Skeleton` blocks under the Resources and Environment titles, an `aria-busy` region with a status line, Deploy disabled.
 - LoadError: the deploy targets failed to load (`error` on the Service drawer, with `retry`; this variant shows the project drawer); a danger `Alert` with Retry, which reloads them as Skeletons, and Deploy disabled.
 - NoEnvironment: nothing bound and no environment; a one-line empty Resources card, an `EmptyState` with Add environment, and Deploy disabled with the reason in the footer.
+- ResourceDeployments: in preview, a resource deployed to the deployments that use it; `target-label="Deployment"`, two deployments as the choices, no Project and no Projects impacted.
+- ProgressHandoff: in preview, Production goes live through three Deployment Settings, so Deploy emits `submit` and `handoff` and closes; the progress dialog's Handoff variant shows what the page opens next. Preview has one, so it reports through the run toast.
 - Dependencies: the open Dependencies disclosure with a Shared dependency, a not-versioned integration and a dependency with no ready version that blocks Deploy; changing the service version reloads the list. The first run fails and its toast offers Edit and Redeploy; Redeploy succeeds.
 
 ## Related
 
-- `create/create-drawer` — the drawer that creates items rather than deploying.
-- `detail/detail-deployment-logs` — the run a deploy streams once it starts.
-- `state/state-async-submit` — the toast and outcome rule every deploy started here follows.
-- `detail/detail-deployment-logs` — the logs of a deploy after it ran.
-- `detail/detail-version` — what a version contains before it is deployed.
-- `create/create-resource-picker` — the Existing or New pattern the Project section follows.
-- `SettingsGroup` — the band each section uses; see `skills/azion-ui-create-surface` for the drawer commit model.
+- `create/create-drawer`: the drawer that creates items rather than deploying.
+- `create/create-deploy-progress-dialog`: where a multi-target deploy goes after `handoff`.
+- `detail/detail-deployment-logs`: the run a deploy streams once it starts.
+- `state/state-async-submit`: the toast and outcome rule every deploy started here follows.
+- `detail/detail-deployment-logs`: the logs of a deploy after it ran.
+- `detail/detail-version`: what a version contains before it is deployed.
+- `create/create-resource-picker`: the Existing or New pattern the Project section follows.
+- `SettingsGroup`: the band each section uses; see `skills/azion-ui-create-surface` for the drawer commit model.
 
 ## Variants
 
@@ -221,6 +260,8 @@ Then delete `sample.ts` and its import. The page reports the run through the toa
 - `Loading` — The drawer resolving what it deploys: Skeleton blocks stand in for the Resources card and the two environment choice cards under their real section titles, the region is aria-busy with one status line, and Deploy stays disabled until they land.
 - `LoadError` — The deploy targets could not be loaded: a danger Alert says so in place of the sections, with an outlined Retry that reloads them as Skeletons; Deploy stays disabled.
 - `NoEnvironment` — A project with nothing bound and no environment: the Resources card says nothing is bound yet, the Environment section is a bordered EmptyState with Add environment, and Deploy is disabled with the reason beside it in the footer.
+- `ResourceDeployments` — Deploying a resource to the deployments that use it: `target-label="Deployment"` with two deployments as the choice cards, and no Project section and no Projects impacted, because both are passed as empty lists.
+- `ProgressHandoff` — The drawer side of a multi-target deploy: Production goes live through three Deployment Settings, passed as `targets`, so Deploy emits `submit` and then `handoff` with them and closes; the page opens `create/create-deploy-progress-dialog` on those targets (its Handoff variant shows that side). Preview has one Deployment Setting, so its Deploy reports through the drawer's run toast instead.
 
 Each variant is the same screen in another state: `get_block("create/create-deploy-drawer", { variant })`, or the file under `blocks/create/create-deploy-drawer/variants/`.
 
@@ -233,6 +274,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/create/create-deploy-drawer/lib/deploy-drawer-copy.ts`
 - `blocks/create/create-deploy-drawer/composables/use-project-card-copy.ts`
 - `blocks/create/create-deploy-drawer/parts/build-item.vue`
+- `blocks/create/create-deploy-drawer/parts/deploy-leave-dialog.vue`
 - `blocks/create/create-deploy-drawer/parts/deploy-loading.vue`
 - `blocks/create/create-deploy-drawer/parts/deploy-resources-card.vue`
 - `blocks/create/create-deploy-drawer/parts/domain-group-item.vue`

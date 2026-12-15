@@ -16,19 +16,21 @@
 
   import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
   import { SECRET_MASK, type VariablesRow } from '../lib/variables-rows'
-  import { scopeSummary } from '../lib/variables-scope'
 
   export interface VariablesListProps {
     /** The rows to list; filtered, sorted and paged in the browser. */
     rows: VariablesRow[]
     /** The list is loading or refreshing. */
     loading?: boolean
+    /** Where Documentation opens from the empty state; empty hides the button. */
+    docsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<VariablesCopy>
   }
 
   const props = withDefaults(defineProps<VariablesListProps>(), {
     loading: false,
+    docsHref: '',
     labels: () => ({})
   })
 
@@ -51,7 +53,6 @@
     },
     { accessorKey: 'id', header: copy.value.columnId, minWidth: 80 },
     { accessorKey: 'value', header: copy.value.columnValue, grow: 2, minWidth: 120 },
-    { accessorKey: 'scope', header: copy.value.columnScope, minWidth: 80 },
     {
       accessorKey: 'lastModified',
       header: copy.value.columnLastModified,
@@ -99,6 +100,9 @@
   })
 
   const tableEl = ref<TableExposed<VariablesRow> | null>(null)
+  const empty = computed<boolean>(
+    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+  )
   const exportCsv = () => tableEl.value?.exportCsv({ filename: 'variables.csv' })
 
   const displayValue = (row: VariablesRow) => (row.secret ? SECRET_MASK : row.value)
@@ -109,8 +113,8 @@
 </script>
 
 <template>
-  <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-    <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+  <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
+    <section class="flex min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
       <CollectionControls
         :property-filter-props="propertyFilterProps"
         :preferences-props="preferencesProps"
@@ -121,14 +125,19 @@
         @download="exportCsv"
       />
 
-      <section class="flex min-h-0 flex-col">
+      <section
+        :data-empty="empty || undefined"
+        class="flex min-h-0 flex-col data-[empty]:flex-1"
+      >
         <Card
           v-if="status === 'empty' && !loading"
           key="first-use"
           :padded="false"
+          class="flex-1"
         >
           <template #default>
             <EmptyState
+              class="flex-1"
               size="medium"
               icon="az az-key"
               :title="copy.emptyTitle"
@@ -144,12 +153,13 @@
                     @click="emit('create')"
                   />
                   <Button
+                    v-if="docsHref"
                     :label="copy.documentation"
                     :aria-label="copy.documentationAriaLabel"
                     icon="az az-book"
                     variant="outline"
                     size="small"
-                    href="https://example.com/docs/variables"
+                    :href="docsHref"
                     target="_blank"
                   />
                 </div>
@@ -161,6 +171,7 @@
           v-else
           key="table"
           :padded="false"
+          class="flex-1"
         >
           <template #default>
             <DataTable
@@ -207,23 +218,6 @@
                   :author="row.lastEditor"
                   :avatar-src="row.lastEditorAvatar || undefined"
                 />
-              </template>
-
-              <template #cell-scope="{ value }">
-                <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-                  <span
-                    v-for="item in scopeSummary(copy, value)"
-                    :key="item.label"
-                    class="truncate whitespace-nowrap"
-                  >
-                    {{ item.label }}
-                    <span
-                      v-if="item.detail"
-                      class="text-(--text-muted)"
-                      >{{ item.detail }}</span
-                    >
-                  </span>
-                </div>
               </template>
 
               <template #cell-actions="{ row }">

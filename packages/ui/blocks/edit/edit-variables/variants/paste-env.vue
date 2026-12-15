@@ -10,14 +10,12 @@
   import { plural } from '../lib/variables-format'
   import VariablesDrawerForm from '../parts/variables-drawer-form.vue'
   import VariablesEnvEntries from '../parts/variables-env-entries.vue'
-  import VariablesScopeGroup from '../parts/variables-scope-group.vue'
   import { sampleEnv, sampleVariables } from '../sample'
 
   const form = useVariablesForm({ existingKeys: sampleVariables.map((variable) => variable.key) })
   provideVariablesForm(form)
 
   const drawerOpen = ref(true)
-  const submitting = ref(false)
 
   watch(
     drawerOpen,
@@ -28,11 +26,8 @@
   )
 
   const submit = async (_event: Event, formEl: HTMLFormElement | null) => {
-    if (submitting.value || !(await form.check(formEl))) return
-    submitting.value = true
-    await new Promise((resolve) => setTimeout(resolve, 900))
+    if (!(await form.check(formEl))) return
     const created = form.drafts()
-    submitting.value = false
     drawerOpen.value = false
     toast.success(
       `${created.length === 1 ? created[0]?.key : plural(created.length, 'variable', 'variables')} created.`
@@ -65,10 +60,9 @@
           </DrawerTrigger>
           <VariablesDrawerForm
             title="Create variable"
-            description="Create one or more variables and define where they are available."
+            description="Create one or more variables."
             shortcut-label="Save variable"
             :active="drawerOpen"
-            :submitting="submitting"
             @submit="submit"
             @cancel="drawerOpen = false"
           >
@@ -76,7 +70,6 @@
               :active="drawerOpen"
               :seed="sampleEnv"
             />
-            <VariablesScopeGroup />
           </VariablesDrawerForm>
         </Drawer>
       </template>

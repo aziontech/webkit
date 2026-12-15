@@ -6,18 +6,16 @@
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
   import DrawerTrigger from '@aziontech/ui/drawer-trigger'
-  import Field from '@aziontech/ui/field'
-  import FieldDescription from '@aziontech/ui/field-description'
-  import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
-  import RadioGroup from '@aziontech/ui/radio-group'
+  import type { SelectOptionItem } from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -29,12 +27,14 @@
   import {
     behaviorAllowedIn,
     behaviorArgument,
-    behaviorOptions,
+    createCatalog,
     phaseOptions
   } from './lib/rule-catalog'
   import { createIds, criteriaErrorsOf, isValid, valuesOf } from './lib/rule-form'
   import RuleBehaviors from './parts/rule-behaviors.vue'
   import RuleCriteria from './parts/rule-criteria.vue'
+  import RuleGeneral from './parts/rule-general.vue'
+  import RuleLeaveDialog from './parts/rule-leave-dialog.vue'
 
   /** One condition: a variable compared with an argument. */
   export interface RuleBuilderCondition {
@@ -60,7 +60,7 @@
     name: string
     /** A note for whoever reads the rule next. */
     description: string
-    /** request or response. */
+    /** The phase the rule runs in, one of `phases`. */
     phase: string
     /** Groups of conditions: every condition in a group must match, any one group is enough. */
     criteria: RuleBuilderCondition[][]
@@ -70,6 +70,40 @@
     active: boolean
   }
 
+  /** A phase a rule can run in, such as an application's request and response or a firewall's single phase. */
+  export interface RuleBuilderPhase {
+    /** Sent as the rule's `phase`. */
+    value: string
+    /** The choice card title, e.g. Request phase. */
+    label: string
+    /** One sentence on what rules in this phase act on. */
+    description: string
+  }
+
+  /** A policy a policy behavior can pick; `scope: 'any'` also runs in the response phase. */
+  export interface RuleBuilderPolicy {
+    /** The policy id. */
+    value: string
+    /** The policy name. */
+    label: string
+    /** request, or any. */
+    scope: string
+  }
+
+  /** The option lists the select arguments read; each left out uses the sample list. */
+  export interface RuleBuilderSources {
+    /** Options per select argument source, keyed by source (`cache-settings`, `services`). */
+    options?: Record<string, SelectOptionItem[]>
+    /** The policies a policy behavior picks from. */
+    policies?: RuleBuilderPolicy[]
+    /** The variables every phase offers to a condition. */
+    variables?: string[]
+    /** The variables only one phase offers, keyed by phase. */
+    phaseVariables?: Record<string, string[]>
+    /** The network lists an is-in-list or is-not-in-list condition picks from. */
+    networkLists?: SelectOptionItem[]
+  }
+
   export interface RuleBuilderProps {
     /** The rule to edit: the drawer becomes Edit rule with the phase locked. Left out, it adds a new rule. */
     rule?: RuleBuilderRule | null
@@ -77,8 +111,16 @@
     loading?: boolean
     /** Why the save failed, shown in the danger alert at the top of the drawer; the form is kept. */
     error?: string
-    /** The drawer starts open. */
+    /** The drawer starts open when `v-model:open` is not bound. */
     defaultOpen?: boolean
+    /** The phases a rule can run in; one phase shows it locked. Left out, an application's request and response. */
+    phases?: RuleBuilderPhase[]
+    /** The option lists for select arguments, variables and network lists. */
+    sources?: RuleBuilderSources
+    /** Shows the rule without editing: every field is locked, Save and Delete rule are gone and Cancel reads Close. */
+    readonly?: boolean
+    /** Renders the Add rule or Edit rule trigger; false when the app opens the drawer through `v-model:open`. */
+    trigger?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: RuleBuilderLabels
   }
@@ -91,33 +133,55 @@
     loading: false,
     error: '',
     defaultOpen: false,
+    phases: undefined,
+    sources: () => ({}),
+    readonly: false,
+    trigger: true,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     submit: [event: Event, values: RuleBuilderRule]
+    delete: [event: Event, rule: RuleBuilderRule]
   }>()
 
   const copy = computed<RuleBuilderCopy>(() => ({ ...RULE_BUILDER_COPY, ...props.labels }))
-  const phases = computed(() => phaseOptions(copy.value))
-  const open = ref(props.defaultOpen)
+  const phases = computed(() => props.phases ?? phaseOptions(copy.value))
+  const firstPhase = () => phases.value[0]?.value ?? ''
+  const open = defineModel<boolean>('open', { default: false })
+  if (props.defaultOpen && !open.value) open.value = true
   const editing = computed(() => props.rule !== null)
 
   const { newCondition, newBehavior, blankForm, formFor } = createIds()
 
-  const form = reactive(blankForm())
+  const form = reactive(blankForm(firstPhase()))
+  const catalog = createCatalog(() => props.sources)
   const submitted = ref(false)
   const submitting = computed(() => props.loading)
+  const locked = computed(() => submitting.value || props.readonly)
   const pending = ref(false)
   const saveError = ref('')
   const nameError = computed(() => submitted.value && !form.name.trim())
   const criteriaErrors = computed(() => (submitted.value ? criteriaErrorsOf(form, copy.value) : []))
+  const leaveGuard = useLeaveGuard(() => form, {
+    enabled: () => open.value && !locked.value,
+    onDiscard: (baseline) => Object.assign(form, baseline)
+  })
+  const close = () => {
+    leaveGuard.commit()
+    open.value = false
+  }
+  const requestOpen = async (next: boolean) => {
+    if (next) open.value = true
+    else if (await leaveGuard.confirmLeave()) open.value = false
+  }
 
   watch(
     open,
     (isOpen) => {
       if (!isOpen) return
-      Object.assign(form, formFor(props.rule))
+      Object.assign(form, formFor(props.rule, firstPhase()))
+      leaveGuard.commit()
       submitted.value = false
       pending.value = false
       saveError.value = ''
@@ -125,8 +189,10 @@
     { immediate: true }
   )
 
-  const title = computed(() => (editing.value ? copy.value.editRule : copy.value.addRule))
-  const lockedPhase = computed(() => phases.value.find((phase) => phase.value === form.phase))
+  const title = computed(() => {
+    if (props.readonly) return copy.value.ruleTitle
+    return editing.value ? copy.value.editRule : copy.value.addRule
+  })
 
   watch(
     () => form.phase,
@@ -138,9 +204,9 @@
         }
         const argument = behaviorArgument(behavior.type)
         if (argument?.kind !== 'select') return
-        const stillOffered = behaviorOptions(argument.source, phase).some(
-          (option) => option.value === behavior[argument.field]
-        )
+        const stillOffered = catalog
+          .behaviorOptions(argument.source, phase)
+          .some((option) => option.value === behavior[argument.field])
         if (!stillOffered) behavior[argument.field] = ''
       })
     }
@@ -163,12 +229,16 @@
         saveError.value = props.error
         return
       }
-      open.value = false
+      close()
     }
   )
+  const remove = (event: Event) => {
+    if (props.rule) emit('delete', event, props.rule)
+  }
+
   const submit = async (event: Event) => {
     submitted.value = true
-    if (submitting.value) return
+    if (locked.value) return
     if (!isValid(form)) {
       nextTick(() =>
         formEl.value
@@ -190,7 +260,7 @@
       saveError.value = props.error
       return
     }
-    open.value = false
+    close()
   }
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
@@ -200,7 +270,7 @@
     label: copy.value.saveShortcut,
     group: copy.value.shortcutGroup,
     element: formEl,
-    when: () => open.value && !submitting.value,
+    when: () => open.value && !locked.value,
     handler: () => formEl.value?.requestSubmit()
   })
 </script>
@@ -208,11 +278,12 @@
 <template>
   <Drawer
     data-block="edit/edit-rule-builder"
-    v-model:open="open"
+    :open="open"
     size="large"
     side="end"
+    @update:open="requestOpen"
   >
-    <DrawerTrigger>
+    <DrawerTrigger v-if="trigger">
       <Button
         v-if="editing"
         :label="copy.editRule"
@@ -261,98 +332,38 @@
           </div>
           <fieldset
             class="m-0 flex min-w-0 flex-col border-0 p-0"
-            :disabled="submitting"
+            :disabled="locked"
           >
             <legend class="sr-only">{{ title }}</legend>
-            <SettingsGroup
-              :label="copy.generalLabel"
-              :hint="copy.generalHint"
-            >
-              <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-                <Field
-                  :disabled="submitting"
-                  required
-                  :invalid="nameError"
-                >
-                  <Field.Label for="rule-name">{{ copy.nameLabel }}</Field.Label>
-                  <Input
-                    id="rule-name"
-                    v-model="form.name"
-                    size="large"
-                    :placeholder="copy.namePlaceholder"
-                  />
-                  <Field.Error v-if="nameError">{{ copy.nameRequired }}</Field.Error>
-                </Field>
-
-                <Field :disabled="submitting">
-                  <Field.Label for="rule-description">{{ copy.descriptionLabel }}</Field.Label>
-                  <Input
-                    id="rule-description"
-                    v-model="form.description"
-                    size="large"
-                    :placeholder="copy.descriptionPlaceholder"
-                  />
-                  <Field.Description>{{ copy.descriptionHelp }}</Field.Description>
-                </Field>
-              </div>
-            </SettingsGroup>
-
-            <SettingsGroup
-              :label="copy.phaseLabel"
-              :hint="copy.phaseHint"
-            >
-              <Card :padded="false">
-                <template #default>
-                  <div class="flex flex-col gap-(--spacing-md) p-(--spacing-md)">
-                    <div class="flex flex-col gap-(--spacing-xs)">
-                      <Item
-                        v-if="editing"
-                        variant="inline"
-                        data-testid="edit-rule-builder__phase"
-                      >
-                        <Item.Content>
-                          <Item.Title>{{ lockedPhase?.label }}</Item.Title>
-                          <Item.Description>{{ lockedPhase?.description }}</Item.Description>
-                        </Item.Content>
-                      </Item>
-                      <RadioGroup
-                        v-else
-                        v-model="form.phase"
-                        variant="card"
-                        name="rule-phase"
-                        :aria-label="copy.phaseLabel"
-                        :disabled="submitting"
-                      >
-                        <RadioGroup.Item
-                          v-for="phase in phases"
-                          :key="phase.value"
-                          :value="phase.value"
-                          :description="phase.description"
-                          >{{ phase.label }}</RadioGroup.Item
-                        >
-                      </RadioGroup>
-                      <FieldDescription v-if="editing">{{ copy.phaseLocked }}</FieldDescription>
-                    </div>
-                  </div>
-                </template>
-              </Card>
-            </SettingsGroup>
+            <RuleGeneral
+              v-model:name="form.name"
+              v-model:description="form.description"
+              :phase="form.phase"
+              :phases="phases"
+              :editing="editing"
+              :disabled="locked"
+              :name-error="nameError"
+              :labels="labels"
+              @update:phase="(value: string) => (form.phase = value)"
+            />
 
             <RuleCriteria
               v-model:criteria="form.criteria"
               :phase="form.phase"
-              :disabled="submitting"
+              :disabled="locked"
               :errors="criteriaErrors"
               :new-item="newCondition"
+              :catalog="catalog"
               :labels="labels"
             />
 
             <RuleBehaviors
               v-model:behaviors="form.behaviors"
               :phase="form.phase"
-              :disabled="submitting"
+              :disabled="locked"
               :submitted="submitted"
               :new-item="newBehavior"
+              :catalog="catalog"
               :labels="labels"
             />
 
@@ -371,7 +382,7 @@
                       <Switch
                         v-model="form.active"
                         :aria-label="copy.activeTitle"
-                        :disabled="submitting"
+                        :disabled="locked"
                       />
                     </SettingsRow>
                   </Item.List>
@@ -383,14 +394,28 @@
 
         <PanelFooter>
           <Button
+            v-if="editing && !readonly"
+            key="delete"
             type="button"
-            :label="copy.cancel"
+            :label="copy.deleteRule"
+            variant="ghost"
+            size="medium"
+            icon="az az-trash"
+            class="me-auto"
+            :disabled="submitting"
+            @click="remove"
+          />
+          <Button
+            type="button"
+            :label="readonly ? copy.close : copy.cancel"
             variant="outline"
             size="medium"
             :disabled="submitting"
-            @click="open = false"
+            @click="requestOpen(false)"
           />
           <Button
+            v-if="!readonly"
+            key="save"
             variant="primary"
             size="medium"
             :loading="submitting"
@@ -409,4 +434,8 @@
       </form>
     </DrawerContent>
   </Drawer>
+  <RuleLeaveDialog
+    data-block="edit/edit-rule-builder"
+    :guard="leaveGuard"
+  />
 </template>

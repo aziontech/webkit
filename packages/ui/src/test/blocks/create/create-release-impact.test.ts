@@ -6,6 +6,8 @@ import CreateReleaseImpact from '../../../../blocks/create/create-release-impact
 import ChooseSettingsPage from '../../../../blocks/create/create-release-impact/parts/choose-settings-page.vue'
 import { sampleResources } from '../../../../blocks/create/create-release-impact/sample'
 import ReleaseImpactSettings from '../../../../blocks/create/create-release-impact/variants/choose-settings.vue'
+import PickResource from '../../../../blocks/create/create-release-impact/variants/pick-resource.vue'
+import { toast, toastStore } from '../../../components/feedback/toast'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
@@ -173,6 +175,7 @@ describe('create-release-impact links and cancel', () => {
   it('emits cancel from the review and the settings steps instead of linking away', async () => {
     const view = render(CreateReleaseImpact)
     const cancel = view.getByRole('button', { name: 'Cancel' })
+    expect(cancel.tagName).toBe('BUTTON')
     expect(cancel.getAttribute('href')).toBeNull()
     await fireEvent.click(cancel)
     expect(view.emitted<unknown[]>('cancel')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
@@ -180,6 +183,58 @@ describe('create-release-impact links and cancel', () => {
     const settings = render(ChooseSettingsPage)
     await fireEvent.click(settings.getByRole('button', { name: 'Cancel' }))
     expect(settings.emitted('cancel')).toHaveLength(1)
+  })
+
+  it('links Cancel to cancelHref when one is given, on both steps', () => {
+    const view = render(CreateReleaseImpact, { props: { cancelHref: '/services/web-app' } })
+    expect(view.getByRole('link', { name: 'Cancel' }).getAttribute('href')).toBe(
+      '/services/web-app'
+    )
+    view.unmount()
+    const settings = render(ChooseSettingsPage, { props: { cancelHref: '/services/web-app' } })
+    expect(settings.getByRole('link', { name: 'Cancel' }).getAttribute('href')).toBe(
+      '/services/web-app'
+    )
+  })
+
+  it('emits continue with the selected Deployment Settings', async () => {
+    const view = render(ChooseSettingsPage)
+    await fireEvent.click(view.getByRole('button', { name: /Continue/ }))
+    const [event, ids] = view.emitted<[MouseEvent, string[]]>('continue')?.[0] ?? []
+    expect(event).toBeInstanceOf(MouseEvent)
+    expect(ids).toEqual(['storefront-shared'])
+  })
+})
+
+describe('create-release-impact run and resource picker', () => {
+  it('raises the loading toast while the run is in flight and leaves the outcome to the page', async () => {
+    const view = render(CreateReleaseImpact, { props: { deploying: true } })
+    expect(await screen.findByText('Deploying release…')).toBeTruthy()
+    await view.rerender({ deploying: false, deployed: true })
+    expect(screen.getByText(/Release deployed\./)).toBeTruthy()
+    const messages = toastStore.toasts.map((entry) => entry.message)
+    expect(messages).not.toContain('Deploying release…')
+    expect(messages).not.toContain('Release deployed.')
+  })
+
+  it('leaves a toast it did not raise alone while its run starts and ends', async () => {
+    toast.info('Someone else', { id: 'release-impact-run', duration: 0 })
+    const view = render(CreateReleaseImpact, { props: { deploying: true } })
+    await view.rerender({ deploying: false, deployed: true })
+    expect(await screen.findByText('Someone else')).toBeTruthy()
+    toast.dismiss('release-impact-run')
+  })
+
+  it('offers the resources it is given in a Resource picker', async () => {
+    const view = render(PickResource)
+    const picker = screen.getByRole('combobox', { name: 'Resource' })
+    expect(picker.textContent).toContain('web-app')
+    await expectNoA11yViolations(view.container as HTMLElement)
+  })
+
+  it('shows no Resource picker without resourceOptions', () => {
+    render(CreateReleaseImpact)
+    expect(screen.queryByRole('combobox', { name: 'Resource' })).toBeNull()
   })
 })
 

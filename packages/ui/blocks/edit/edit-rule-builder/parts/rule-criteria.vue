@@ -8,7 +8,13 @@
 
   import type { Condition } from '../lib/rule-behavior-data'
   import { RULE_BUILDER_COPY, type RuleBuilderCopy } from '../lib/rule-builder-copy'
-  import { operatorLabel, operatorOptions, takesArgument, variablesFor } from '../lib/rule-catalog'
+  import {
+    operatorLabel,
+    operatorOptions,
+    type RuleCatalog,
+    takesArgument,
+    takesNetworkList
+  } from '../lib/rule-catalog'
   import { criteriaColumns } from '../lib/rule-form'
 
   const props = withDefaults(
@@ -17,6 +23,7 @@
       disabled: boolean
       errors: Record<string, string | undefined>[][]
       newItem: () => Condition
+      catalog: RuleCatalog
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<RuleBuilderCopy>
     }>(),
@@ -28,7 +35,9 @@
   const copy = computed<RuleBuilderCopy>(() => ({ ...RULE_BUILDER_COPY, ...props.labels }))
   const operators = computed(() => operatorOptions(copy.value))
   const columns = computed(() => criteriaColumns(copy.value))
-  const variablesForPhase = computed(() => variablesFor(props.phase))
+  const variablesForPhase = computed(() => props.catalog.variablesFor(props.phase))
+  const networkListLabel = (value: unknown) =>
+    props.catalog.networkListOptions().find((option) => option.value === value)?.label ?? ''
 </script>
 
 <template>
@@ -82,8 +91,23 @@
         </Select>
       </template>
       <template #cell-argument="{ item, value, update }">
+        <Select
+          v-if="takesNetworkList(item.operator)"
+          key="network-list"
+          :options="catalog.networkListOptions()"
+          :model-value="value"
+          size="large"
+          class="w-full"
+          :placeholder="copy.networkListPlaceholder"
+          :disabled="disabled"
+          :display-value="networkListLabel"
+          @update:model-value="update"
+        >
+          <Select.Trigger :aria-label="copy.networkListLabel" />
+          <Select.Content />
+        </Select>
         <Input
-          v-if="takesArgument(item.operator)"
+          v-else-if="takesArgument(item.operator)"
           key="argument"
           :model-value="value"
           size="large"

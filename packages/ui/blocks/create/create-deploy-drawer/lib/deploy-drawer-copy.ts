@@ -21,7 +21,7 @@ export const DEPLOY_DRAWER_COPY = {
   projectsImpactedHint:
     'This environment deploys with shared Deployment Settings, so the deployment reaches every project below, in every environment they are linked to, and the domains they serve.',
   loadingImpacted: 'Loading the projects this deployment reaches',
-  loadingTargets: 'Loading the resources and environments for this deployment.',
+  loadingTargets: 'Loading the resources and targets for this deployment.',
   frameResourcesHint:
     'Everything this project serves, at the version this deployment sends live, with the version of every dependency they reference.',
   frameEnvironmentHint:
@@ -62,6 +62,7 @@ export const DEPLOY_DRAWER_COPY = {
   projectsServing: (service: string) => `Projects serving ${service}`,
 
   projectsCount: (count: number) => `${count} ${count === 1 ? 'project' : 'projects'}`,
+  impactedGroup: (environment: string, projects: string) => `${environment}, ${projects}`,
   impactedIn: (environment: string, count: number) =>
     `Projects impacted in ${environment} (${count})`,
   selected: 'Selected',
@@ -70,8 +71,6 @@ export const DEPLOY_DRAWER_COPY = {
   moreDomains: (count: number) => `${count} more domains`,
   searchDomains: 'Search domains',
 
-  toastEdit: 'Edit',
-  toastRedeploy: 'Redeploy',
   toastFailed: "The deployment didn't finish. Nothing changed."
 }
 

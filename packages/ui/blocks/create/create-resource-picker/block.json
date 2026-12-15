@@ -7,7 +7,7 @@
     "entry": "page"
   },
   "kind": "fragment",
-  "summary": "The card a create flow uses to bind one resource to another: a lead, a ToggleGroup choosing between an existing resource and a new one, then either a hint over a searchable list of the existing resources with a selected mark, paged five at a time with skeleton rows while the next page loads and a `ListState` under the list for Load more and the no-match line, or a Name `Field` around an `Input` whose helper text carries the allowed characters and turns into the required message once Next is pressed empty. The ToggleGroup disappears and the card opens on New when nothing exists to bind. The CreateAndDeploy variant of MultipageCreate binds its project with it on the first step, and its second step reuses the same paged list to pick an existing deployment. The OptionalBinding variant wraps the picker in an opt-in band: a compact `SettingsRow` with a `Switch` that unfolds the Existing / New choice in place, where New shows a Name field over module switches with one locked on, its row description saying it is always on. Built from `Card`, `ToggleGroup`, `Field`, `Input`, `FieldError`, `Item`, `Skeleton` and `ListState`.",
+  "summary": "The card a create flow uses to bind one resource to another: a lead, a ToggleGroup choosing between an existing resource and a new one, then either a hint over a searchable list of the existing resources with a selected mark, paged five at a time with skeleton rows while the next page loads and a `ListState` under the list for Load more and the no-match line, or a Name `Field` around an `Input` whose helper text carries the allowed characters and turns into the required message once Next is pressed empty; a resource that needs more than a name fills the `#create` slot instead, whose `create(event)` emits `create` so the app opens its own create flow. The ToggleGroup disappears and the card opens on New when nothing exists to bind. The CreateAndDeploy variant of MultipageCreate binds its project with it on the first step, and its second step reuses the same paged list to pick an existing deployment. The OptionalBinding variant wraps the picker in an opt-in band: a compact `SettingsRow` with a `Switch` that unfolds the Existing / New choice in place, where New shows a Name field over module switches with one locked on, its row description saying it is always on. Built from `Card`, `ToggleGroup`, `Field`, `Input`, `FieldError`, `Item`, `Skeleton` and `ListState`.",
   "preview": {
     "layout": "padded",
     "background": "dark"
@@ -39,6 +39,12 @@
       "name": "New",
       "summary": "New project: the list gives way to a Name field with the allowed characters as helper text. It only reads as required once Next is pressed with it empty.",
       "file": "variants/new.vue"
+    },
+    {
+      "name": "OwnCreateFlow",
+      "summary": "New with the `#create` slot filled: the inline Name field gives way to a Create project button that emits `create(event)`, so the app opens its own create flow.",
+      "file": "variants/own-create-flow.vue",
+      "stability": "preview"
     },
     {
       "name": "Loading",

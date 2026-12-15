@@ -5,6 +5,7 @@
   import Item from '@aziontech/ui/item'
   import Separator from '@aziontech/ui/separator'
   import Skeleton from '@aziontech/ui/skeleton'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useAnnouncer } from '@aziontech/ui/use-announcer'
@@ -112,11 +113,10 @@
                 {{ row.label }}
               </span>
               <Item.Title>{{ row.name }}</Item.Title>
-              <Tag
+              <StatusIndicator
                 v-if="!row.note"
                 :label="row.versions.length ? copy.ready : copy.noReadyVersion"
                 :severity="row.versions.length ? 'success' : 'warning'"
-                size="small"
                 class="shrink-0"
               />
             </span>
@@ -164,7 +164,6 @@
                       class="flex min-w-0 items-center gap-(--spacing-sm)"
                     >
                       <Skeleton
-                        variant="circle"
                         width="var(--size-4)"
                         height="var(--size-4)"
                       />
@@ -239,11 +238,10 @@
                                 />
                               </span>
                             </Tooltip>
-                            <Tag
+                            <StatusIndicator
                               v-if="!dependency.note"
                               :label="dependency.versions.length ? copy.ready : copy.noReadyVersion"
                               :severity="dependency.versions.length ? 'success' : 'warning'"
-                              size="small"
                               class="shrink-0"
                             />
                           </span>

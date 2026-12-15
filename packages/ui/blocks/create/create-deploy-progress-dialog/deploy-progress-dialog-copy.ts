@@ -33,10 +33,9 @@ export const DEPLOY_PROGRESS_DIALOG_COPY = {
   hide: 'Hide',
   close: 'Close',
 
+  toastRunningTitle: (resource: string) => `Deploying ${resource}…`,
   toastRunningDescription: (resource: string) =>
     `${resource} to every project these settings reach. It keeps running if you leave.`,
-  toastEdit: 'Edit',
-  toastRedeploy: 'Redeploy',
   toastFailedDescription: (failed: number) =>
     `${failed} failed and kept its version. The ones that succeeded stay live.`,
   toastDeployedDescription: (resource: string) => `${resource} serves every project they reach.`,
@@ -46,7 +45,7 @@ export const DEPLOY_PROGRESS_DIALOG_COPY = {
   dropDescription: (resource: string, count: number, noun: string) =>
     `These files ship as the new production version of ${resource}, replacing the one serving now. Production deploys with ${count} ${noun}.`,
   droppedFiles: 'Dropped files',
-  dropManifest: (count: number, size: string) => `${count} files · ${size}`,
+  dropManifest: (count: number, size: string) => `${count} files, ${size}`,
   dropMoreFiles: (count: number) => `and ${count} more`,
   cancel: 'Cancel',
   deployToProduction: 'Deploy to production'

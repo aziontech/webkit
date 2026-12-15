@@ -7,64 +7,26 @@
   import Tabs from '@aziontech/ui/tabs'
   import { toast } from '@aziontech/ui/toast'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
-  import { leavingLink } from '@aziontech/ui/utils/leave-link'
-  import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useId, watch } from 'vue'
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
+  import { type ResourceErrorInput, toResourceError } from '@aziontech/ui/utils/resource-error'
+  import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 
-  import { useFunctionFields } from './composables/use-function-fields'
   import { FUNCTION_COPY, type FunctionCopy } from './lib/function-copy'
-  import { documents, emptyService, loadMonaco, plainCopy, tabs } from './lib/function-editor'
+  import {
+    argumentsText,
+    documents,
+    emptyService,
+    loadMonaco,
+    parseArguments,
+    tabs
+  } from './lib/function-editor'
   import FunctionArguments from './parts/function-arguments.vue'
   import FunctionLeaveDialog from './parts/function-leave-dialog.vue'
   import FunctionLoadState from './parts/function-load-state.vue'
   import FunctionSaveBar from './parts/function-save-bar.vue'
   import FunctionSettingsTab from './parts/function-settings-tab.vue'
-  import { sampleFields, sampleService } from './sample'
-
-  /** The value type of one argument field. */
-  export type FunctionEditorFieldType =
-    | 'string'
-    | 'integer'
-    | 'number'
-    | 'boolean'
-    | 'select'
-    | 'array'
-
-  /** What every argument field carries, whatever its type. */
-  export interface FunctionEditorFieldBase {
-    /** Stable key of the row in the builder. */
-    id: string
-    /** The argument name the code reads. */
-    key: string
-    /** The label the form shows. */
-    title: string
-    /** The help text under the field. */
-    description: string
-    /** The form refuses to save without it. */
-    required: boolean
-    /** Shortest text allowed, as typed. */
-    minLength: string
-    /** Longest text allowed, as typed. */
-    maxLength: string
-    /** Pattern the text must match. */
-    pattern: string
-    /** Smallest number allowed, as typed. */
-    minimum: string
-    /** Largest number allowed, as typed. */
-    maximum: string
-    /** The choices of a choice field. */
-    options: string[]
-    /** The item type of a list field. */
-    itemType: string
-  }
-
-  /** One field of the argument form, with a default that matches its type. */
-  export type FunctionEditorField = FunctionEditorFieldBase &
-    (
-      | { type: 'boolean'; default: boolean }
-      | { type: 'array'; default: string[] }
-      | { type: 'string' | 'integer' | 'number' | 'select'; default: string }
-    )
+  import { sampleService } from './sample'
 
   /** Where the service runs. */
   export type FunctionEditorEnvironment = 'request' | 'gateway'
@@ -79,15 +41,12 @@
     active: boolean
     /** The source code. */
     code: string
-    /** The argument form schema, as JSON text. */
-    schema: string
+    /** The arguments an instance starts with, as the API's `default_args` object; `{}` for none. */
+    defaultArgs: Record<string, unknown>
   }
 
-  /** What a save sends: the service and its argument fields. */
-  export interface FunctionEditorValues extends FunctionEditorService {
-    /** The argument fields, in order. */
-    fields: FunctionEditorField[]
-  }
+  /** What a save sends: the service with its parsed `defaultArgs`. */
+  export type FunctionEditorValues = FunctionEditorService
 
   /** A tab of the editor. */
   export type FunctionEditorTab = 'code' | 'settings'
@@ -95,23 +54,35 @@
   /** A document of the Code tab. */
   export type FunctionEditorDocument = 'code' | 'arguments'
 
+  /** What the `save-bar` slot receives. */
+  export interface FunctionEditorSaveBarSlot {
+    /** The code, arguments or settings hold unsaved edits. */
+    dirty: boolean
+    /** The save is in flight. */
+    saving: boolean
+    /** Why the last save failed. */
+    error: string
+    /** Validates and emits `submit`, as Save does. */
+    save: (event: Event) => void
+    /** Restores the saved service and emits `discard`, as Discard does. */
+    discard: (event: MouseEvent) => void
+  }
+
   export interface FunctionEditorProps {
     /** The saved service; the editor opens on it and Discard returns to it. Left out, the sample renders. */
     service?: FunctionEditorService
-    /** The saved argument fields. Left out, the sample fields render. */
-    fields?: FunctionEditorField[]
     /** Unsaved edits the editor opens with on top of the service, so it starts dirty. */
     defaultDraft?: Partial<FunctionEditorService>
-    /** Ids of the fields that open expanded. */
-    defaultOpenKeys?: string[]
     /** The service is loading: skeleton lines hold the open tab, and no editor or save bar mounts. */
     loading?: boolean
-    /** Why the service could not load; a danger alert with Retry holds the open tab. */
-    error?: string
+    /** Why the service could not load: no access on 401 or 403, gone on 404 or 410, otherwise a danger alert with Retry. */
+    error?: ResourceErrorInput
     /** The save is in flight: the save bar stays, Save spins, Discard and the editors lock. */
     saving?: boolean
     /** Why the save failed, shown in a danger alert in the save bar; the edits are kept. */
     saveError?: string
+    /** Raises the success toast when a save lands; pass false when the page raises its own. */
+    notify?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: FunctionEditorLabels
   }
@@ -121,13 +92,12 @@
 
   const props = withDefaults(defineProps<FunctionEditorProps>(), {
     service: undefined,
-    fields: undefined,
     defaultDraft: () => ({}),
-    defaultOpenKeys: () => [],
     loading: false,
     error: '',
     saving: false,
     saveError: '',
+    notify: true,
     labels: () => ({})
   })
 
@@ -146,49 +116,45 @@
     'editor-actions'(): unknown
     /** A pane under the Code document; when given, a handle splits it from the editor. */
     'code-panel'(): unknown
+    /** Replaces the save bar, e.g. with a version lifecycle bar; the default is the unsaved-changes bar. */
+    'save-bar'(props: FunctionEditorSaveBarSlot): unknown
   }>()
 
-  type SchemaField = FunctionEditorField
-
   const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
+  const { enterFrom } = useEnterFrom(['code', 'settings'], activeTab)
 
-  const pending = computed(() => props.loading || props.error !== '')
+  const pending = computed(() => props.loading || !!toResourceError(props.error))
   const savedService = computed<FunctionEditorService>(
     () => props.service ?? (pending.value ? emptyService : sampleService)
   )
-  const savedFields = computed<SchemaField[]>(
-    () => props.fields ?? (pending.value ? [] : sampleFields)
-  )
+  const draftOf = ({ defaultArgs, ...rest }: FunctionEditorService) => ({
+    ...rest,
+    args: argumentsText(defaultArgs)
+  })
 
   const split = () => Boolean(slots['code-panel'])
   const SPLIT_CLASS =
     'flex min-h-0 w-full flex-1 flex-col max-md:overflow-y-auto! max-md:*:h-auto! max-md:*:shrink-0! max-md:*:basis-auto! ' +
     'max-md:*:first:h-[60dvh]! max-md:[&>[role=separator]]:hidden'
-  const form = reactive<FunctionEditorService>({ ...savedService.value })
-  const draftFields = ref<SchemaField[]>(plainCopy(savedFields.value))
+  const form = reactive(draftOf(savedService.value))
   const nameError = ref('')
   const codeError = ref('')
-  const formId = useId()
+  const argsError = ref('')
   const nameMessageId = useId()
   const groupName = useId()
-  const fieldList = useFunctionFields(draftFields, formId, props.defaultOpenKeys, copy)
 
-  const guard = useUnsavedChanges(() => ({ form: { ...form }, fields: draftFields.value }), {
-    onDiscard: (saved) => {
-      Object.assign(form, saved.form)
-      draftFields.value = saved.fields
-    }
+  const guard = useLeaveGuard(() => ({ ...form }), {
+    onDiscard: (saved) => Object.assign(form, saved)
   })
-  Object.assign(form, props.defaultDraft)
+  Object.assign(form, draftOf({ ...savedService.value, ...props.defaultDraft }))
   const dirty = guard.isDirty
   const saving = computed(() => props.saving)
   const saveError = computed(() => props.saveError)
 
   watch(
-    () => JSON.stringify({ service: savedService.value, fields: savedFields.value }),
+    () => JSON.stringify(savedService.value),
     () => {
-      Object.assign(form, savedService.value)
-      draftFields.value = plainCopy(savedFields.value)
+      Object.assign(form, draftOf(savedService.value))
       guard.commit()
     }
   )
@@ -198,45 +164,48 @@
     (now, before) => {
       if (!before || now || props.saveError) return
       guard.commit()
-      toast.success(copy.value.savedToast(form.name))
+      if (props.notify) toast.success(copy.value.savedToast(form.name))
     }
   )
 
+  const clearErrors = () => {
+    nameError.value = ''
+    codeError.value = ''
+    argsError.value = ''
+  }
   const discard = (event: MouseEvent) => {
-    const saved = plainCopy(guard.baseline.value)
-    Object.assign(form, saved.form)
-    draftFields.value = saved.fields
+    Object.assign(form, guard.baseline.value)
+    clearErrors()
     emit('discard', event)
+  }
+  const firstError = () => {
+    if (nameError.value) return { tab: 'settings', document: null, id: 'service-name' } as const
+    if (codeError.value)
+      return { tab: 'code', document: 'code', id: 'service-source-code' } as const
+    if (argsError.value)
+      return { tab: 'code', document: 'arguments', id: 'service-arguments' } as const
+    return null
   }
   const save = (event: Event) => {
     if (saving.value) return
+    const defaultArgs = parseArguments(form.args)
     nameError.value = form.name.trim() ? '' : copy.value.required
     codeError.value = form.code.trim() ? '' : copy.value.required
-    if (codeError.value) {
-      activeTab.value = 'code'
-      activeDocument.value = 'code'
-    }
-    if (nameError.value) activeTab.value = 'settings'
-    if (nameError.value || codeError.value) {
-      const target = nameError.value ? 'service-name' : 'service-source-code'
-      nextTick(() => document.getElementById(target)?.focus())
+    argsError.value = defaultArgs ? '' : copy.value.argumentsError
+    const target = firstError()
+    if (target) {
+      activeTab.value = target.tab
+      if (target.document) activeDocument.value = target.document
+      nextTick(() => document.getElementById(target.id)?.focus())
       return
     }
-    emit('submit', event, { ...form, fields: plainCopy(draftFields.value) })
+    const { args: _args, ...service } = form
+    if (defaultArgs) emit('submit', event, { ...service, defaultArgs })
   }
   const onSaveShortcut = (event: KeyboardEvent) => {
     if (!dirty.value || saving.value) return
     save(event)
   }
-  const onLeaveClick = async (event: MouseEvent) => {
-    const link = leavingLink(event)
-    if (!link || !dirty.value) return
-    event.preventDefault()
-    if (await guard.confirmLeave()) window.location.assign(link.href)
-  }
-
-  onMounted(() => document.addEventListener('click', onLeaveClick, true))
-  onBeforeUnmount(() => document.removeEventListener('click', onLeaveClick, true))
 </script>
 
 <template>
@@ -270,11 +239,16 @@
         <fieldset class="m-0 flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0">
           <legend class="sr-only">{{ copy.settingsLegend(form.name) }}</legend>
           <Transition
-            enter-active-class="animate-content-enter motion-reduce:animate-none"
+            enter-active-class="
+              data-[enter-from=end]:animate-content-enter-from-end
+              data-[enter-from=start]:animate-content-enter-from-start
+              not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+            "
             leave-active-class="hidden"
           >
             <div
               v-show="activeTab === 'code'"
+              :data-enter-from="enterFrom ?? undefined"
               class="flex min-h-0 flex-1 flex-col"
             >
               <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -343,12 +317,11 @@
                     class="flex min-h-0 flex-1 flex-col"
                   >
                     <FunctionArguments
-                      v-model:schema="form.schema"
-                      v-model:draft-fields="draftFields"
+                      v-model:text="form.args"
                       :saving="saving"
-                      :form-id="formId"
-                      :fields="fieldList"
+                      :error="argsError"
                       :labels="labels"
+                      @edit="argsError = ''"
                     />
                   </div>
                 </div>
@@ -356,11 +329,16 @@
             </div>
           </Transition>
           <Transition
-            enter-active-class="animate-content-enter motion-reduce:animate-none"
+            enter-active-class="
+              data-[enter-from=end]:animate-content-enter-from-end
+              data-[enter-from=start]:animate-content-enter-from-start
+              not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+            "
             leave-active-class="hidden"
           >
             <FunctionSettingsTab
               v-show="activeTab === 'settings'"
+              :data-enter-from="enterFrom ?? undefined"
               :form="form"
               v-model:name-error="nameError"
               :saving="saving"
@@ -372,15 +350,25 @@
         </fieldset>
       </div>
     </section>
-    <FunctionSaveBar
-      :open="!pending && (dirty || saving)"
+    <slot
+      v-if="!pending"
+      name="save-bar"
+      :dirty="dirty"
       :saving="saving"
       :error="saveError"
-      :labels="labels"
-      @shortcut="onSaveShortcut"
-      @discard="discard"
-      @save="save"
-    />
+      :save="save"
+      :discard="discard"
+    >
+      <FunctionSaveBar
+        :open="dirty || saving"
+        :saving="saving"
+        :error="saveError"
+        :labels="labels"
+        @shortcut="onSaveShortcut"
+        @discard="discard"
+        @save="save"
+      />
+    </slot>
     <FunctionLeaveDialog :guard="guard" />
   </div>
 </template>

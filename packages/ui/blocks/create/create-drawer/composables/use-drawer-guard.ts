@@ -1,4 +1,4 @@
-import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+import { useLeaveGuard, type UseLeaveGuardReturn } from '@aziontech/ui/use-leave-guard'
 import type { Ref } from 'vue'
 
 export interface UseDrawerGuardOptions<T> {
@@ -14,7 +14,7 @@ export interface UseDrawerGuardOptions<T> {
 
 export interface UseDrawerGuardReturn<T> {
   /** The unsaved-changes guard of the form. */
-  guard: UseUnsavedChangesReturn<T>
+  guard: UseLeaveGuardReturn<T>
   /** Opens at once; closes only after the guard confirms leaving. */
   onOpenChange: (next: boolean) => Promise<void>
 }
@@ -22,7 +22,7 @@ export interface UseDrawerGuardReturn<T> {
 export function useDrawerGuard<T>(options: UseDrawerGuardOptions<T>): UseDrawerGuardReturn<T> {
   const { open, busy, source, onDiscard } = options
 
-  const guard = useUnsavedChanges(source, {
+  const guard = useLeaveGuard(source, {
     onDiscard,
     enabled: () => open.value && !busy()
   })

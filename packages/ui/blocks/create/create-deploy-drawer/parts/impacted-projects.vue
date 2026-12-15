@@ -79,7 +79,9 @@
             class="az az-sitemap text-body-xs"
             aria-hidden="true"
           />
-          <span>{{ group.environment }} · {{ copy.projectsCount(group.projects.length) }}</span>
+          <span>{{
+            copy.impactedGroup(group.environment, copy.projectsCount(group.projects.length))
+          }}</span>
         </p>
         <ul
           class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-xs) p-0"

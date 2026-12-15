@@ -1,5 +1,5 @@
 import type { RuleBuilderRule } from '../edit-rule-builder.vue'
-import { type Condition, PHASES, type RuleBehavior } from './rule-behavior-data'
+import type { Condition, RuleBehavior } from './rule-behavior-data'
 import type { RuleBuilderCopy } from './rule-builder-copy'
 import { behaviorArgument } from './rule-catalog'
 
@@ -33,17 +33,17 @@ export const createIds = () => {
     argument: ''
   })
   const newBehavior = (): RuleBehavior => ({ type: 'deliver', id: uid() })
-  const blankForm = (): RuleForm => ({
+  const blankForm = (phase: string): RuleForm => ({
     name: '',
     description: '',
-    phase: PHASES[0]?.value ?? '',
+    phase,
     criteria: [[newCondition()]],
     behaviors: [newBehavior()],
     active: true
   })
-  const formFor = (seed: RuleBuilderRule | null): RuleForm =>
+  const formFor = (seed: RuleBuilderRule | null, phase: string): RuleForm =>
     !seed
-      ? blankForm()
+      ? blankForm(phase)
       : {
           name: seed.name,
           description: seed.description,

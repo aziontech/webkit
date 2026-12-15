@@ -6,7 +6,7 @@
   import { createdDescription } from './lib/draft-table'
   import { SCHEMA_COPY, type SchemaCopy } from './lib/schema-copy'
   import AddColumnDrawer from './parts/add-column-drawer.vue'
-  import ChangeTypeDialog from './parts/change-type-dialog.vue'
+  import ChangeTypeDrawer from './parts/change-type-drawer.vue'
   import CreateTableDrawer from './parts/create-table-drawer.vue'
   import InsertRowDrawer from './parts/insert-row-drawer.vue'
   import SchemaColumnsTable from './parts/schema-columns-table.vue'
@@ -115,10 +115,12 @@
     defaultColumn?: Partial<SchemaEditorColumnForm>
     /** The Insert row values the drawer opens with, keyed by column name. */
     defaultRow?: Record<string, string>
-    /** The column the Change type dialog opens on. */
+    /** The column the Change type drawer opens on. */
     defaultAlterColumn?: string
     /** The open drawer starts as if submitted, so its validation messages show. */
     defaultSubmitted?: boolean
+    /** Raises the success toast when a change lands; pass false when the page raises its own. */
+    notify?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: SchemaEditorLabels
   }
@@ -143,6 +145,7 @@
     defaultRow: undefined,
     defaultAlterColumn: '',
     defaultSubmitted: false,
+    notify: true,
     labels: () => ({})
   })
 
@@ -181,6 +184,9 @@
   const SCHEMA_TOAST = 'schema-editor'
   const TOAST = { id: SCHEMA_TOAST }
   onBeforeUnmount(() => toast.dismiss(SCHEMA_TOAST))
+  const succeed = (...args: Parameters<typeof toast.success>) => {
+    if (props.notify) toast.success(...args)
+  }
 
   const submitting = computed(() => props.loading)
   const pending = ref<PendingChange | null>(null)
@@ -204,7 +210,9 @@
   const rowDrawerEl = ref<InstanceType<typeof InsertRowDrawer> | null>(null)
   const createDrawerEl = ref<InstanceType<typeof CreateTableDrawer> | null>(null)
   const alterColumn = ref(dialog.value === 'alter' ? props.defaultAlterColumn : '')
-  const alterType = ref('text')
+  const alterType = ref(
+    table.value?.columns.find((column) => column.name === alterColumn.value)?.type ?? 'text'
+  )
   const alterCurrent = computed(() =>
     table.value?.columns.find((column) => column.name === alterColumn.value)
   )
@@ -237,7 +245,7 @@
         ]
         tableName.value = name
         createOpen.value = false
-        toast.success(copy.value.tableCreatedToast(name), {
+        succeed(copy.value.tableCreatedToast(name), {
           ...TOAST,
           description: createdDescription(copy.value, rows.length, relations.length),
           actions: [
@@ -260,7 +268,7 @@
       apply: () => {
         target.columns = [...target.columns, column]
         columnOpen.value = false
-        toast.success(copy.value.columnAddedToast(column.name, target.name), {
+        succeed(copy.value.columnAddedToast(column.name, target.name), {
           ...TOAST,
           actions: [{ label: copy.value.changeType, onClick: () => openAlter(column.name) }]
         })
@@ -279,7 +287,7 @@
       apply: () => {
         target.rowCount += 1
         rowOpen.value = false
-        toast.success(copy.value.rowInsertedToast(target.name), {
+        succeed(copy.value.rowInsertedToast(target.name), {
           ...TOAST,
           actions: [{ label: copy.value.insertAnother, onClick: () => openRow() }]
         })
@@ -300,7 +308,7 @@
       apply: () => {
         column.type = type
         alterOpen.value = false
-        toast.success(copy.value.typeChangedToast(column.name, type), {
+        succeed(copy.value.typeChangedToast(column.name, type), {
           ...TOAST,
           actions: [{ label: copy.value.changeAgain, onClick: () => openAlter(column.name) }]
         })
@@ -320,7 +328,7 @@
       apply: () => {
         target.rowCount = 0
         truncateOpen.value = false
-        toast.success(copy.value.truncatedToast(target.name, removed), {
+        succeed(copy.value.truncatedToast(target.name, removed), {
           ...TOAST,
           actions: [{ label: copy.value.insertRow, onClick: () => openRow() }]
         })
@@ -430,7 +438,7 @@
       @submit="submitRow"
     />
 
-    <ChangeTypeDialog
+    <ChangeTypeDrawer
       v-model:open="alterOpen"
       v-model:type="alterType"
       :table="table"

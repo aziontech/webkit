@@ -3,33 +3,25 @@
   import AppHeader from '@aziontech/ui/app-header'
   import AppHeaderAccount from '@aziontech/ui/app-header-account'
   import Brand from '@aziontech/ui/brand'
-  import Breadcrumb from '@aziontech/ui/breadcrumb-root'
+  import Breadcrumb, { type BreadcrumbItemData } from '@aziontech/ui/breadcrumb-root'
   import Button from '@aziontech/ui/button'
-  import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
-  import Field from '@aziontech/ui/field'
   import IconButton from '@aziontech/ui/icon-button'
-  import Input from '@aziontech/ui/input'
-  import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
-  import SettingsGroup from '@aziontech/ui/settings-group'
-  import SettingsRow from '@aziontech/ui/settings-row'
-  import Switch from '@aziontech/ui/switch'
-  import TagEditor, { type TagEditorTag } from '@aziontech/ui/tag-editor'
   import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
-  import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, onMounted, ref, useSlots, watch } from 'vue'
 
-  import { type CreatePageDomainErrors, validateDomainForm } from './domain-validation'
   import { PAGE_COPY, type PageCopy } from './lib/page-copy'
+  import CreateDomainFields from './parts/create-domain-fields.vue'
 
   /** The values of the Create domain form. */
   export interface CreatePageValues {
@@ -49,7 +41,7 @@
   export type CreatePageLabels = Partial<PageCopy>
 
   export interface CreatePageProps {
-    /** The values the form starts from; each field falls back to empty, DNSSEC off and Active on. */
+    /** The values the Create domain form starts from; each field falls back to empty, DNSSEC off and Active on. */
     defaultValues?: Partial<CreatePageValues>
     /** The create request is in flight; the form locks and Save spins. */
     loading?: boolean
@@ -61,6 +53,22 @@
     homeHref?: string
     /** Where the breadcrumb's module crumb links, the list of domains. */
     listHref?: string
+    /** The page title, fieldset legend, form name and shortcut name; empty reads Create domain. */
+    title?: string
+    /** The line under the title; empty reads the Create domain description, or nothing once `title` is set. */
+    description?: string
+    /** The trail beside the brand: the list, then the page title; left out, the list of domains then the title. */
+    breadcrumb?: BreadcrumbItemData[]
+    /** Name of the back control, read by screen readers; empty reads Back to domains. */
+    backLabel?: string
+    /** The signed-in account, the avatar label; empty reads the sample account. */
+    account?: string
+    /** The title of the inline error; empty reads the Create domain one. */
+    errorTitle?: string
+    /** With your own fields in the default slot: the values they edit, which the leave guard watches. */
+    values?: object
+    /** With your own fields: checks them and flags the invalid ones; false stops the submit. */
+    validate?: () => boolean
   }
 
   const props = withDefaults(defineProps<CreatePageProps>(), {
@@ -69,58 +77,46 @@
     error: '',
     labels: () => ({}),
     homeHref: '/home',
-    listHref: '/domains'
+    listHref: '/domains',
+    title: '',
+    description: '',
+    breadcrumb: undefined,
+    backLabel: '',
+    account: '',
+    errorTitle: '',
+    values: undefined,
+    validate: undefined
   })
 
   const emit = defineEmits<{
     submit: [event: Event, values: CreatePageValues]
+    create: [event: Event]
     cancel: [event: MouseEvent | KeyboardEvent]
     account: [event: MouseEvent]
   }>()
 
+  defineSlots<{
+    /** Your own sections in place of the Create domain fields; Save then emits `create`. */
+    default?(props: { disabled: boolean }): unknown
+  }>()
+
+  const slots = useSlots()
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
-  const breadcrumb = computed(() => [
-    { label: copy.value.domains, href: props.listHref },
-    { label: copy.value.createDomain }
-  ])
+  const pageTitle = computed(() => props.title || copy.value.createDomain)
+  const trail = computed(
+    () =>
+      props.breadcrumb ?? [
+        { label: copy.value.domains, href: props.listHref },
+        { label: pageTitle.value }
+      ]
+  )
+  const domainEl = ref<InstanceType<typeof CreateDomainFields> | null>(null)
 
-  const form = reactive<Omit<CreatePageValues, 'tags'> & { tags: TagEditorTag[] }>({
-    name: '',
-    domain: '',
-    dnssec: false,
-    active: true,
-    ...props.defaultValues,
-    tags: (props.defaultValues.tags ?? []).map((tag) => ({ ...tag }))
-  })
-  const tagKeySuggestions = ['team', 'environment', 'owner', 'cost-center']
-  const tagEditorEl = ref<InstanceType<typeof TagEditor> | null>(null)
-  const errors = reactive<CreatePageDomainErrors>({
-    name: '',
-    nameKind: 'required',
-    domain: '',
-    domainKind: 'required'
-  })
-  const advancedOpen = ref(false)
-
-  const validate = () => {
-    const fieldsValid = validateDomainForm(form, errors, copy.value)
-    const tagsValid = tagEditorEl.value?.validate() ?? true
-    return fieldsValid && tagsValid
-  }
-
-  const values = (): CreatePageValues => ({
-    ...form,
-    name: form.name.trim(),
-    domain: form.domain.trim(),
-    tags: form.tags
-      .filter((tag) => tag.key.trim() && !tag.markedForRemoval)
-      .map((tag) => ({ key: tag.key.trim(), value: tag.value.trim() }))
-  })
-
-  const guard = useUnsavedChanges(() => form, {
+  const guard = useLeaveGuard(() => (slots.default ? props.values : domainEl.value?.form), {
     enabled: () => !props.loading
   })
+  onMounted(() => guard.commit())
   const discardDialog = guard.dialogProps
   const discardLabels = guard.labels
 
@@ -131,12 +127,11 @@
   useEscapeToCancel(onCancel, { enabled: () => !props.loading })
 
   const formEl = ref<HTMLFormElement | null>(null)
-  const nameEl = ref<InstanceType<typeof Input> | null>(null)
 
   useShortcuts(
     ['meta+enter', 'meta+s'].map((keys) => ({
       keys,
-      label: () => copy.value.createDomain,
+      label: () => pageTitle.value,
       group: () => copy.value.shortcutGroup,
       element: formEl,
       when: () => !props.loading,
@@ -144,15 +139,16 @@
     }))
   )
 
-  onMounted(() => nameEl.value?.focus())
-
   const submit = (event: Event) => {
     if (props.loading) return
-    if (!validate()) {
+    const domain = slots.default ? null : domainEl.value
+    const valid = domain ? domain.validate() : (props.validate?.() ?? true)
+    if (!valid) {
       focusFirstInvalid(formEl.value)
       return
     }
-    emit('submit', event, values())
+    if (domain) emit('submit', event, domain.values())
+    else emit('create', event)
   }
 
   const attempt = ref(0)
@@ -180,7 +176,7 @@
       <AppHeader.Start>
         <IconButton
           icon="az az-chevron-left"
-          :aria-label="copy.backToDomains"
+          :aria-label="backLabel || copy.backToDomains"
           variant="outline"
           size="small"
           @click="onCancel"
@@ -195,13 +191,13 @@
           />
         </AppHeader.Brand>
         <div class="min-w-0 max-sm:hidden">
-          <Breadcrumb :items="breadcrumb" />
+          <Breadcrumb :items="trail" />
         </div>
       </AppHeader.Start>
       <AppHeader.Center />
       <AppHeader.End>
         <AppHeaderAccount
-          :name="copy.account"
+          :name="account || copy.account"
           :aria-label="copy.accountSettings"
           @click="(event: MouseEvent) => emit('account', event)"
         />
@@ -212,7 +208,7 @@
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-labelledby="create-domain-title"
+        aria-labelledby="create-page-title"
         novalidate
         @submit.prevent="submit"
       >
@@ -221,10 +217,10 @@
             class="layout-column-form-single layout-boundary-inline flex flex-1 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              :title="copy.createDomain"
-              :description="copy.domainDescription"
+              :title="pageTitle"
+              :description="description || (title ? '' : copy.domainDescription)"
               size="small"
-              title-id="create-domain-title"
+              title-id="create-page-title"
             />
 
             <Alert
@@ -232,7 +228,7 @@
               :key="attempt"
               class="mt-(--layout-section-gap)"
               severity="danger"
-              :title="copy.domainError"
+              :title="errorTitle || copy.domainError"
               :label="error"
               :action-label="copy.retry"
               @action="submit"
@@ -241,111 +237,16 @@
               :disabled="loading"
               class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
             >
-              <legend class="sr-only">{{ copy.createDomain }}</legend>
+              <legend class="sr-only">{{ pageTitle }}</legend>
 
-              <SettingsGroup
-                :label="copy.general"
-                :hint="copy.domainGeneralHint"
-              >
-                <Card :padded="false">
-                  <template #default>
-                    <Item.List>
-                      <SettingsRow
-                        required
-                        stackable
-                        :title="copy.nameTitle"
-                        :description="copy.domainNameDescription"
-                      >
-                        <Field :invalid="!!errors.name">
-                          <Input
-                            ref="nameEl"
-                            v-model="form.name"
-                            size="large"
-                            class="w-full"
-                            :aria-label="copy.nameTitle"
-                            :placeholder="copy.domainNamePlaceholder"
-                            autocomplete="off"
-                            required
-                            @update:model-value="errors.name = ''"
-                          />
-                          <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
-                        </Field>
-                      </SettingsRow>
-                      <SettingsRow
-                        required
-                        stackable
-                        :title="copy.domainName"
-                        :description="copy.domainHostDescription"
-                      >
-                        <Field :invalid="!!errors.domain">
-                          <Input
-                            v-model="form.domain"
-                            size="large"
-                            class="w-full"
-                            :aria-label="copy.domainName"
-                            :placeholder="copy.domainPlaceholder"
-                            autocomplete="off"
-                            required
-                            @update:model-value="errors.domain = ''"
-                          />
-                          <Field.Error v-if="errors.domain">{{ errors.domain }}</Field.Error>
-                        </Field>
-                      </SettingsRow>
-                    </Item.List>
-                  </template>
-                </Card>
-              </SettingsGroup>
-
-              <SettingsGroup
-                :label="copy.tags"
-                :hint="copy.tagsHint"
-              >
-                <Card>
-                  <template #default>
-                    <TagEditor
-                      ref="tagEditorEl"
-                      v-model:tags="form.tags"
-                      :key-suggestions="tagKeySuggestions"
-                      :disabled="loading"
-                      :aria-label="copy.domainTags"
-                    />
-                  </template>
-                </Card>
-              </SettingsGroup>
-
-              <SettingsGroup
-                :label="copy.advanced"
-                v-model:open="advancedOpen"
-                icon="az az-settings"
-                collapsible
-              >
-                <Card :padded="false">
-                  <template #default>
-                    <Item.List>
-                      <SettingsRow
-                        :title="copy.dnssec"
-                        :description="copy.domainDnssecDescription"
-                        variant="compact"
-                      >
-                        <Switch
-                          v-model="form.dnssec"
-                          :aria-label="copy.enableDnssec"
-                        />
-                      </SettingsRow>
-                      <SettingsRow
-                        :title="copy.active"
-                        :description="copy.domainActiveDescription"
-                        variant="compact"
-                      >
-                        <Switch
-                          v-model="form.active"
-                          :aria-label="copy.active"
-                        />
-                      </SettingsRow>
-                    </Item.List>
-                  </template>
-                </Card>
-              </SettingsGroup>
+              <slot :disabled="loading">
+                <CreateDomainFields
+                  ref="domainEl"
+                  :default-values="defaultValues"
+                  :loading="loading"
+                  :labels="labels"
+                />
+              </slot>
             </fieldset>
           </div>
           <SaveBar variant="centered">

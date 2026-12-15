@@ -68,8 +68,10 @@
     title?: string
     /** Muted line under the title; empty uses the `intro` key of `labels`. */
     description?: string
-    /** Footer button label; empty uses the title. */
+    /** Footer button label; empty reads Add, or Save when `mode` is edit. */
     submitLabel?: string
+    /** Whether the drawer adds a new item or edits one; picks the default footer label. */
+    mode?: 'create' | 'edit'
     /** Values the form opens on, such as the edited domain. */
     defaultValues?: Partial<CreateDrawerValues>
     /** Opens the drawer on mount. */
@@ -92,6 +94,7 @@
     title: '',
     description: '',
     submitLabel: '',
+    mode: 'create',
     defaultValues: () => ({}),
     defaultOpen: false,
     environments: undefined,
@@ -273,6 +276,7 @@
     :title="drawerTitle"
     :description="description || copy.intro"
     :submit-label="submitLabel"
+    :mode="mode"
     :shortcut-label="submitLabel || drawerTitle"
     :labels="labels"
     :busy="loading"

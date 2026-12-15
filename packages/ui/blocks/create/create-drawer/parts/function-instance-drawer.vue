@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
-  import Card from '@aziontech/ui/card'
+  import Alert from '@aziontech/ui/alert'
   import CodeEditor, {
     type CodeEditorMarker,
     type CodeEditorMonacoModule
@@ -8,22 +7,33 @@
   import Field from '@aziontech/ui/field'
   import FieldDescription from '@aziontech/ui/field-description'
   import FieldError from '@aziontech/ui/field-error'
-  import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
-  import Item from '@aziontech/ui/item'
   import SchemaForm from '@aziontech/ui/schema-form'
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import {
+    type ResourceErrorInput,
+    resourceErrorKind,
+    toResourceError
+  } from '@aziontech/ui/utils/resource-error'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
   import { DRAWER_COPY, type DrawerCopy } from '../lib/drawer-copy'
+  import {
+    type FunctionInstanceFunction,
+    type FunctionInstanceRecord,
+    hasSchemaFields
+  } from '../lib/function-instance'
   import { parseJsonObject } from '../lib/parse-json-object'
-  import { type FunctionInstanceRecord, sampleFunctionInstances, sampleFunctions } from '../sample'
+  import { sampleFunctionInstances, sampleFunctions } from '../sample'
   import FormDrawer from './form-drawer.vue'
+  import FunctionInstanceList from './function-instance-list.vue'
   import FunctionInstanceLoadState from './function-instance-load-state.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
+
+  defineOptions({ inheritAttrs: false })
 
   const loadMonaco = async (): Promise<CodeEditorMonacoModule> => {
     const [{ default: EditorWorker }, { default: JsonWorker }] = await Promise.all([
@@ -40,18 +50,24 @@
     defineProps<{
       /** The function instances of the resource. Left out, the sample renders. */
       instances?: FunctionInstanceRecord[]
+      /** The functions an instance can run, each with its args schema. Left out, the sample functions. */
+      functions?: FunctionInstanceFunction[]
       /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
-      loading?: boolean
+      saving?: boolean
+      /** Why the save failed, in a danger alert with Retry above the footer; the drawer and its values stay. */
+      error?: string
       /** The instance open for Edit is loading its arguments: skeletons hold the form and Save stays off. When it turns false, the form fills from `instances`. */
       instanceLoading?: boolean
-      /** Why the instance open for Edit could not load; set, a danger alert with Retry replaces the form. */
-      instanceError?: string
+      /** Why the instance open for Edit could not load, as a message or the typed error; set, its state replaces the form, picked by status. */
+      instanceError?: ResourceErrorInput
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<DrawerCopy>
     }>(),
     {
       instances: undefined,
-      loading: false,
+      functions: undefined,
+      saving: false,
+      error: '',
       instanceLoading: false,
       instanceError: '',
       labels: () => ({})
@@ -63,11 +79,14 @@
     submit: [event: Event, record: FunctionInstanceRecord]
     /** Edit opened the drawer on an instance; fetch it when the list holds only a summary, with `instance-loading` set. */
     edit: [event: MouseEvent, instance: FunctionInstanceRecord]
+    /** Delete on a row; the app confirms, deletes and updates `instances`. */
+    delete: [event: MouseEvent, record: FunctionInstanceRecord]
     /** Retry on a failed instance load. */
     retry: [event: MouseEvent, instance: FunctionInstanceRecord]
   }>()
 
   const instances = computed(() => props.instances ?? sampleFunctionInstances)
+  const functions = computed(() => props.functions ?? sampleFunctions)
   const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
   const VIEWS = computed(() => [
     { label: copy.value.viewFields, value: 'fields' },
@@ -76,14 +95,20 @@
 
   const open = defineModel<boolean>('open', { default: false })
   const editingId = defineModel<string>('editKey', { default: '' })
-  const submitting = computed(() => props.loading)
+  const submitting = computed(() => props.saving)
   const editing = computed(() => instances.value.find((item) => item.id === editingId.value))
+  const instanceFailed = computed(() => !!toResourceError(props.instanceError))
   const instanceBlocked = computed(
-    () => !!editingId.value && (props.instanceLoading || !!props.instanceError)
+    () => !!editingId.value && (props.instanceLoading || instanceFailed.value)
   )
   const submitDisabledReason = computed(() => {
     if (!instanceBlocked.value) return ''
-    return props.instanceError ? copy.value.instanceNotLoaded : copy.value.instanceStillLoading
+    if (!instanceFailed.value) return copy.value.instanceStillLoading
+    const name = editing.value?.name ?? copy.value.instanceFallbackName
+    const kind = resourceErrorKind(props.instanceError)
+    if (kind === 'permission') return copy.value.instanceNoAccess(name)
+    if (kind === 'not-found') return copy.value.instanceNotFound(name)
+    return copy.value.instanceNotLoaded
   })
   const view = ref('fields')
   const schemaFormEl = ref<InstanceType<typeof SchemaForm> | null>(null)
@@ -94,10 +119,11 @@
   const jsonMarkers = ref<CodeEditorMarker[]>([])
 
   const selected = computed(() =>
-    sampleFunctions.find((option) => option.value === form.functionId)
+    functions.value.find((option) => option.value === form.functionId)
   )
+  const withFields = computed(() => hasSchemaFields(selected.value))
   const functionLabel = (value: string) =>
-    sampleFunctions.find((option) => option.value === value)?.label ?? ''
+    functions.value.find((option) => option.value === value)?.label ?? ''
   const title = computed(() =>
     editingId.value ? copy.value.editFunctionInstance : copy.value.addFunctionInstance
   )
@@ -112,7 +138,7 @@
     jsonMarkers.value = []
     errors.name = ''
     errors.functionId = ''
-    view.value = 'fields'
+    view.value = withFields.value ? 'fields' : 'json'
     nextTick(() => {
       schemaFormEl.value?.clearValidation()
       guard.commit()
@@ -135,7 +161,7 @@
   watch(
     () => props.instanceLoading,
     (now, before) => {
-      if (before && !now && open.value && !props.instanceError) seed(editing.value)
+      if (before && !now && open.value && !instanceFailed.value) seed(editing.value)
     }
   )
 
@@ -145,6 +171,7 @@
     json.value = '{}'
     jsonMarkers.value = []
     errors.functionId = ''
+    view.value = withFields.value ? 'fields' : 'json'
   }
 
   watch(
@@ -174,7 +201,7 @@
       view.value = 'json'
       return false
     }
-    if (!selected.value) return true
+    if (!withFields.value) return true
     view.value = 'fields'
     await nextTick()
     return (await schemaFormEl.value?.validate())?.valid ?? true
@@ -202,56 +229,24 @@
 </script>
 
 <template>
-  <div
+  <FunctionInstanceList
     data-block="create/create-drawer"
-    class="flex w-full min-w-0 flex-col gap-(--spacing-md)"
-  >
-    <div class="flex flex-wrap items-center justify-between gap-(--spacing-sm)">
-      <h2 class="m-0 text-title-sm text-(--text-default)">
-        {{ copy.functionInstances }}
-      </h2>
-      <Button
-        type="button"
-        :label="copy.addFunctionInstance"
-        variant="outline"
-        size="medium"
-        icon="az az-plus"
-        @click="(event: MouseEvent) => openFor(event)"
-      />
-    </div>
-    <Card :padded="false">
-      <template #default>
-        <Item.List :aria-label="copy.functionInstances">
-          <Item
-            v-for="instance in instances"
-            :key="instance.id"
-            size="small"
-          >
-            <Item.Content>
-              <Item.Title>{{ instance.name }}</Item.Title>
-              <Item.Description>{{ functionLabel(instance.functionId) }}</Item.Description>
-            </Item.Content>
-            <Item.Actions>
-              <IconButton
-                icon="az az-pencil"
-                variant="ghost"
-                size="medium"
-                :aria-label="copy.editInstance(instance.name)"
-                @click="(event: MouseEvent) => openFor(event, instance)"
-              />
-            </Item.Actions>
-          </Item>
-        </Item.List>
-      </template>
-    </Card>
-  </div>
+    :instances="instances"
+    :functions="functions"
+    :labels="labels"
+    @add="(event: MouseEvent) => openFor(event)"
+    @edit="openFor"
+    @delete="
+      (event: MouseEvent, instance: FunctionInstanceRecord) => emit('delete', event, instance)
+    "
+  />
 
   <FormDrawer
     data-block="create/create-drawer"
     :open="open"
     :title="title"
     :description="copy.functionInstanceDescription"
-    :submit-label="editingId ? copy.save : copy.addFunctionInstance"
+    :mode="editingId ? 'edit' : 'create'"
     :shortcut-label="editingId ? copy.saveFunctionInstance : copy.addFunctionInstance"
     :labels="labels"
     :busy="submitting"
@@ -259,6 +254,20 @@
     @update:open="onOpenChange"
     @submit="submit"
   >
+    <template #alert>
+      <div
+        v-if="error"
+        class="px-(--spacing-lg) pb-(--spacing-sm)"
+        data-testid="function-instance-error"
+      >
+        <Alert
+          severity="danger"
+          :label="error"
+          :action-label="copy.retry"
+          @action="submit"
+        />
+      </div>
+    </template>
     <FunctionInstanceLoadState
       v-if="instanceBlocked"
       :name="editing?.name ?? copy.instanceFallbackName"
@@ -278,7 +287,7 @@
         >
           <Field.Label for="instance-function">{{ copy.function }}</Field.Label>
           <Select
-            :options="sampleFunctions"
+            :options="functions"
             :model-value="form.functionId"
             size="large"
             class="w-full"
@@ -325,7 +334,10 @@
       :hint="copy.argumentsHint"
     >
       <div class="flex min-w-0 flex-col gap-(--spacing-md)">
-        <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
+        <div
+          v-if="withFields"
+          class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)"
+        >
           <ToggleGroup
             v-model="view"
             :options="VIEWS"
@@ -336,7 +348,10 @@
             {{ view === 'fields' ? copy.fieldsNote : copy.jsonNote }}
           </p>
         </div>
-        <div v-show="view === 'fields'">
+        <div
+          v-if="withFields && selected.schema"
+          v-show="view === 'fields'"
+        >
           <SchemaForm
             ref="schemaFormEl"
             v-model="form.args"
@@ -361,7 +376,9 @@
             @update:model-value="onJson"
           />
           <FieldError v-if="jsonMarkers.length">{{ copy.jsonInvalid }}</FieldError>
-          <FieldDescription v-else>{{ copy.jsonEditsNote }}</FieldDescription>
+          <FieldDescription v-else>{{
+            withFields ? copy.jsonEditsNote : copy.jsonOnlyNote
+          }}</FieldDescription>
         </div>
       </div>
     </SettingsGroup>

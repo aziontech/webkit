@@ -6,22 +6,22 @@
   import DialogTitle from '@aziontech/ui/dialog-title'
   import EmptyState from '@aziontech/ui/empty-state'
   import Item from '@aziontech/ui/item'
-  import OutcomeIcon, { type OutcomeIconSeverity } from '@aziontech/ui/outcome-icon'
+  import OutcomeIcon from '@aziontech/ui/outcome-icon'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Progress from '@aziontech/ui/progress'
-  import Spinner from '@aziontech/ui/spinner'
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
-  import { toast } from '@aziontech/ui/toast'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { useAsyncRun } from '@aziontech/ui/use-async-run'
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
   import {
     DEPLOY_PROGRESS_DIALOG_COPY,
     type DeployProgressDialogCopy
   } from './deploy-progress-dialog-copy'
+  import { MARK, statusMeta } from './lib/status-meta'
   import { sampleRunningItems } from './sample'
 
   /** Where one Deployment Setting is in the run. */
@@ -41,26 +41,33 @@
     message?: string
   }
 
+  /** A Deployment Setting as `create/create-deploy-drawer` hands it off, before the run reports on it. */
+  export interface DeployProgressDialogTarget extends Omit<DeployProgressDialogItem, 'status'> {
+    /** Where it is in the run; `statuses` wins over it, and left out it is queued. */
+    status?: DeployProgressDialogStatus
+  }
+
   /** Copy that replaces the English defaults, key by key. */
   export type DeployProgressDialogLabels = Partial<DeployProgressDialogCopy>
 
   export interface DeployProgressDialogProps {
     /** The resource being deployed, shown as the page heading. */
     resourceName?: string
-    /** Every Deployment Setting of the run with its status. Left out, the sample renders. */
-    items?: DeployProgressDialogItem[]
+    /** Every Deployment Setting of the run, with its status or as the drawer handed it off. Left out, the sample renders. */
+    items?: DeployProgressDialogTarget[]
+    /** The status per item id, for a page that tracks the run apart from the target list. */
+    statuses?: Record<string, DeployProgressDialogStatus>
+    /** The failure reason per item id. */
+    messages?: Record<string, string>
     /** Copy that replaces the English defaults, key by key. */
     labels?: DeployProgressDialogLabels
-  }
-
-  interface StatusMeta {
-    label: string
-    severity: TagSeverity
   }
 
   const props = withDefaults(defineProps<DeployProgressDialogProps>(), {
     resourceName: 'web-app',
     items: undefined,
+    statuses: () => ({}),
+    messages: () => ({}),
     labels: () => ({})
   })
 
@@ -83,19 +90,15 @@
     ...props.labels
   }))
 
-  const STATUS_TAG = computed<Record<DeployProgressDialogStatus, StatusMeta>>(() => ({
-    queued: { label: copy.value.statusQueued, severity: 'neutral' },
-    deploying: { label: copy.value.statusDeploying, severity: 'info' },
-    done: { label: copy.value.statusDone, severity: 'success' },
-    failed: { label: copy.value.statusFailed, severity: 'danger' }
-  }))
+  const STATUS_TAG = computed(() => statusMeta(copy.value))
 
-  const MARK: Partial<Record<DeployProgressDialogStatus, OutcomeIconSeverity>> = {
-    done: 'success',
-    failed: 'danger'
-  }
-
-  const items = computed<DeployProgressDialogItem[]>(() => props.items ?? sampleRunningItems)
+  const items = computed<DeployProgressDialogItem[]>(() =>
+    (props.items ?? sampleRunningItems).map((item) => ({
+      ...item,
+      status: props.statuses[item.id] ?? item.status ?? 'queued',
+      message: props.messages[item.id] ?? item.message
+    }))
+  )
 
   const filter = ref('all')
 
@@ -166,7 +169,6 @@
   )
 
   const edit = () => {
-    toast.dismiss(RUN_TOAST)
     filter.value = counts.value.failed ? 'failed' : 'all'
     open.value = true
   }
@@ -183,48 +185,41 @@
     emit('retry', event, failed)
   }
 
-  const outcomeSeen = ref(false)
+  const { startRun, settleRun } = useAsyncRun()
+  const mounted = ref(true)
+
+  const reportProgress = () =>
+    startRun({
+      id: RUN_TOAST,
+      kind: 'deploy',
+      label: props.resourceName,
+      running: {
+        title: copy.value.toastRunningTitle(props.resourceName),
+        description: copy.value.toastRunningDescription(props.resourceName)
+      },
+      reportsInline: () => mounted.value && open.value,
+      onEdit: edit,
+      onRestart: () => redeploy(new MouseEvent('click'))
+    })
 
   const report = () => {
-    const { total, done, failed } = counts.value
-    if (!started.value) {
-      toast.dismiss(RUN_TOAST)
-      return
-    }
-    if (running.value) outcomeSeen.value = false
-    if (open.value) {
-      toast.dismiss(RUN_TOAST)
-      if (!running.value) outcomeSeen.value = true
-      return
-    }
+    if (!started.value) return
     if (running.value) {
-      toast.loading(title.value, {
-        description: copy.value.toastRunningDescription(props.resourceName),
-        id: RUN_TOAST
-      })
+      reportProgress()
       return
     }
-    if (outcomeSeen.value) return
-    const actions = [
-      { label: copy.value.toastEdit, onClick: edit },
-      { label: copy.value.toastRedeploy, onClick: redeploy }
-    ]
-    if (failed) {
-      toast.error(`${copy.value.titlePartial(done, total, noun(total))}.`, {
-        description: copy.value.toastFailedDescription(failed),
-        duration: 0,
-        closable: true,
-        actions,
-        id: RUN_TOAST
-      })
-      return
-    }
-    toast.success(`${copy.value.titleDeployed(total, noun(total))}.`, {
-      description: copy.value.toastDeployedDescription(props.resourceName),
-      duration: 0,
-      closable: true,
-      actions,
-      id: RUN_TOAST
+    const { total, done, failed } = counts.value
+    settleRun(RUN_TOAST, {
+      status: failed ? 'failed' : 'succeeded',
+      message: failed
+        ? {
+            title: `${copy.value.titlePartial(done, total, noun(total))}.`,
+            description: copy.value.toastFailedDescription(failed)
+          }
+        : {
+            title: `${copy.value.titleDeployed(total, noun(total))}.`,
+            description: copy.value.toastDeployedDescription(props.resourceName)
+          }
     })
   }
 
@@ -253,7 +248,7 @@
   })
 
   onBeforeUnmount(() => {
-    toast.dismiss(RUN_TOAST)
+    mounted.value = false
   })
 </script>
 
@@ -371,16 +366,10 @@
                   </span>
                 </Item.Content>
                 <Item.Actions>
-                  <span
-                    v-if="item.status === 'deploying'"
-                    class="flex size-4 shrink-0 text-(--text-muted)"
-                  >
-                    <Spinner class="w-full" />
-                  </span>
-                  <Tag
+                  <StatusIndicator
                     :label="STATUS_TAG[item.status].label"
                     :severity="STATUS_TAG[item.status].severity"
-                    size="small"
+                    :loading="STATUS_TAG[item.status].loading"
                   />
                 </Item.Actions>
               </Item>

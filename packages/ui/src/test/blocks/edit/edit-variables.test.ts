@@ -176,7 +176,6 @@ describe('variables data contract', () => {
       key: 'ACME_REGION',
       value: 'us-east',
       secret: false,
-      scope: [{ type: 'global', id: '', name: '' }],
       lastEditor: 'Priya Patel',
       lastEditorAvatar: '',
       lastModified: '2026-11-10T11:55:00Z'
@@ -252,13 +251,133 @@ describe('variables data contract', () => {
     const [[event, payload]] = emitted().save as [[Event, VariablesSavePayload]]
     expect(event).toBeInstanceOf(Event)
     expect(payload.variable).toBeNull()
-    expect(payload.values).toEqual([
-      { key: 'NEW_KEY', value: 'on', secret: false, scope: [{ type: 'global', id: '', name: '' }] }
-    ])
+    expect(payload.values).toEqual([{ key: 'NEW_KEY', value: 'on', secret: false }])
     expect(dialog()).not.toBeNull()
     await rerender({ variables: given, saving: false })
     await waitFor(() => expect(document.body.textContent).toContain('NEW_KEY created.'), wait)
     await waitFor(() => expect(dialog()).toBeNull(), wait)
+  })
+
+  const secret = {
+    id: 'v-200',
+    key: 'ACME_TOKEN',
+    value: '',
+    secret: true,
+    lastEditor: 'Priya Patel',
+    lastEditorAvatar: '',
+    lastModified: '2026-11-10T11:55:00Z'
+  }
+
+  const rowAction = async (key: string, label: string) => {
+    const trigger = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>(`[aria-label*="${key}"][aria-haspopup]`)
+      expect(found).not.toBeNull()
+      return found!
+    })
+    await userEvent.click(trigger)
+    const item = await waitFor(() => {
+      const found = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find(
+        (node) => node.textContent?.trim() === label
+      )
+      expect(found).toBeTruthy()
+      return found!
+    })
+    await userEvent.click(item)
+  }
+
+  it('saves an edited secret left empty with no value, so the saved secret stays', async () => {
+    const { emitted } = render(VariablesList, { props: { variables: [secret] } })
+    await rowAction('ACME_TOKEN', 'Edit')
+    const panel = await openedDrawer()
+    expect(panel.textContent).toContain('Leave the value empty to keep the saved secret')
+    const value = panel.querySelector<HTMLInputElement>('input[id*="-value-"]')!
+    expect(value.placeholder).toBe('Leave empty to keep')
+    expect(value.getAttribute('aria-describedby')).toContain('-keep-')
+    await fireEvent.click(buttonIn(panel, 'Save'))
+    await waitFor(() => expect(emitted().save).toHaveLength(1))
+    const [[, payload]] = emitted().save as [[Event, VariablesSavePayload]]
+    expect(payload.values).toEqual([{ key: 'ACME_TOKEN', value: undefined, secret: true }])
+  })
+
+  it('asks before Cancel drops a changed drawer, and never adds rows itself', async () => {
+    const { emitted } = render(VariablesList, { props: { variables: given } })
+    const { panel, key } = await openCreate()
+    await userEvent.type(key, 'DRAFT_KEY')
+    await userEvent.click(buttonIn(panel, 'Cancel'))
+    await waitFor(() => expect(document.querySelector('[role="alertdialog"]')).not.toBeNull())
+    await userEvent.click(buttonIn(document, 'Keep editing'))
+    await waitFor(() => expect(document.querySelector('[role="alertdialog"]')).toBeNull())
+    expect(dialog()).not.toBeNull()
+    expect(key.value).toBe('DRAFT_KEY')
+    expect(emitted().save).toBeUndefined()
+  })
+
+  it('emits clone and leaves the new row to the app', async () => {
+    const { emitted } = render(VariablesList, { props: { variables: given } })
+    await rowAction('ACME_REGION', 'Clone')
+    await waitFor(() => expect(emitted().clone).toHaveLength(1))
+    const [[event, variable]] = emitted().clone as [[Event, { key: string }]]
+    expect(event).toBeInstanceOf(Event)
+    expect(variable.key).toBe('ACME_REGION')
+    expect(document.body.textContent).not.toContain('ACME_REGION_COPY')
+  })
+
+  it('keeps the delete dialog open with the error and closes it once the delete lands', async () => {
+    const { emitted, rerender } = render(VariablesList, {
+      props: {
+        variables: given,
+        onDelete: () => {
+          void rerender({ variables: given, deleting: true })
+        }
+      }
+    })
+    await rowAction('ACME_REGION', 'Delete')
+    const confirm = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    expect(confirm.textContent).toContain('Delete variable')
+    expect(confirm.textContent).toContain('The selected variable will be deleted')
+    await fireEvent.update(confirm.querySelector('input')!, 'ACME_REGION')
+    await fireEvent.click(buttonIn(confirm, 'Delete variable'))
+    await waitFor(() => expect(emitted().delete).toHaveLength(1))
+    await rerender({ variables: given, deleting: false, deleteError: 'ACME_REGION is in use.' })
+    await waitFor(() => expect(confirm.textContent).toContain('ACME_REGION is in use.'))
+    expect(document.body.textContent).toContain('ACME_REGION')
+    await fireEvent.click(buttonIn(confirm, 'Delete variable'))
+    await waitFor(() => expect(emitted().delete).toHaveLength(2))
+    await rerender({ variables: [], deleting: false, deleteError: '' })
+    await waitFor(() => expect(document.body.textContent).toContain('ACME_REGION deleted.'), wait)
+  })
+
+  it('names the delete through the noun of its labels', async () => {
+    render(VariablesList, { props: { variables: given, labels: { noun: 'secret' } } })
+    await rowAction('ACME_REGION', 'Delete')
+    const confirm = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    expect(confirm.textContent).toContain('Delete secret')
+    expect(confirm.textContent).toContain('The selected secret will be deleted')
+  })
+
+  it('takes its title, description and docs link, and shows a load error with Retry', async () => {
+    const { emitted } = render(VariablesList, {
+      props: {
+        title: 'Environment variables',
+        description: 'Values your functions read.',
+        docsHref: '',
+        error: "The variables didn't load."
+      }
+    })
+    expect(document.body.textContent).toContain('Environment variables')
+    expect(document.body.textContent).toContain('Values your functions read.')
+    expect(document.body.textContent).not.toContain('API_BASE_URL')
+    expect(buttonIn(document, 'Documentation')).toBeUndefined()
+    await userEvent.click(buttonIn(document, 'Retry'))
+    expect(emitted().retry).toHaveLength(1)
   })
 
   it('opens on the create drawer with defaultOpen', async () => {

@@ -12,6 +12,7 @@ import SubmitError from '../../../../blocks/create/create-ticket/variants/submit
 import Submitting from '../../../../blocks/create/create-ticket/variants/submitting.vue'
 import Success from '../../../../blocks/create/create-ticket/variants/success.vue'
 import ValidationErrors from '../../../../blocks/create/create-ticket/variants/validation-errors.vue'
+import { installLeaveGuard } from '../../../composables/use-leave-guard'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
@@ -67,6 +68,25 @@ describe('create-ticket', () => {
     expect(view.emitted('create')).toBeUndefined()
     await fireEvent.update(screen.getByRole('textbox', { name: 'Subject' }), 'Purge failed')
     await waitFor(() => expect(screen.queryByText('Enter a subject.')).toBeNull(), wait)
+  })
+
+  it('asks through the app-wide leave guard before a route change drops a changed form', async () => {
+    let hook: ((to: { path: string }, from: { path: string }) => Promise<boolean>) | undefined
+    const uninstall = installLeaveGuard({
+      beforeEach: (next) => {
+        hook = next
+      }
+    })
+    render(CreateTicket)
+    await fireEvent.update(screen.getByRole('textbox', { name: 'Subject' }), 'Purge failed')
+    const leaving = hook!({ path: '/tickets' }, { path: '/tickets/create' })
+    const keep = await screen.findByRole('button', { name: 'Keep editing' }, wait)
+    await fireEvent.click(keep)
+    expect(await leaving).toBe(false)
+    expect((screen.getByRole('textbox', { name: 'Subject' }) as HTMLInputElement).value).toBe(
+      'Purge failed'
+    )
+    uninstall()
   })
 
   it('emits create with the typed ticket and which button was pressed', async () => {

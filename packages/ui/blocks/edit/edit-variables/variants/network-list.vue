@@ -16,7 +16,6 @@
   provideNetworkListForm(form)
 
   const drawerOpen = ref(true)
-  const submitting = ref(false)
 
   watch(
     drawerOpen,
@@ -27,11 +26,8 @@
   )
 
   const submit = async (_event: Event, formEl: HTMLFormElement | null) => {
-    if (submitting.value || !(await form.check(formEl))) return
-    submitting.value = true
-    await new Promise((resolve) => setTimeout(resolve, 900))
+    if (!(await form.check(formEl))) return
     const count = form.count()
-    submitting.value = false
     drawerOpen.value = false
     toast.success(`${form.name.value.trim()} created.`, {
       description: `${plural(count, 'entry', 'entries')}, ready to use in firewall rules.`
@@ -67,7 +63,6 @@
             description="A list of addresses, ASNs or countries that firewall rules allow or refuse."
             shortcut-label="Save network list"
             :active="drawerOpen"
-            :submitting="submitting"
             @submit="submit"
             @cancel="drawerOpen = false"
           >

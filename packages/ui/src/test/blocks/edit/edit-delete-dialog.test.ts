@@ -5,6 +5,9 @@ import { userEvent } from 'vitest/browser'
 import DeleteWithConfirmation from '../../../../blocks/edit/edit-delete-dialog/edit-delete-dialog.vue'
 import DeleteFailed from '../../../../blocks/edit/edit-delete-dialog/variants/error.vue'
 import SettingsRow from '../../../../blocks/edit/edit-delete-dialog/variants/settings-row.vue'
+import { useToastRegion } from '../../toast-region'
+
+useToastRegion()
 
 afterEach(() => cleanup())
 describe('edit/edit-delete-dialog', () => {
@@ -90,31 +93,72 @@ describe('edit/edit-delete-dialog', () => {
     expect(deleteButton(panel).disabled).toBe(false)
   })
 
-  it('rewords its title, warning and buttons through labels', async () => {
-    const labels = { title: 'Excluir recurso', warning: 'Esta ação é permanente.' }
+  it('names the noun in the title, the trigger and Delete, and in the generic consequence', async () => {
+    const view = render(DeleteWithConfirmation, { props: { noun: 'WAF rule' } })
+    await userEvent.click(view.getByRole('button', { name: 'Delete WAF rule' }))
+    const panel = await confirmPanel()
+    expect(panel.querySelector('[data-testid="confirm-dialog__title"]')?.textContent).toContain(
+      'Delete WAF rule'
+    )
+    expect(
+      Array.from(panel.querySelectorAll('button')).some(
+        (b) => b.textContent?.trim() === 'Delete WAF rule'
+      )
+    ).toBe(true)
+    expect(panel.textContent).toContain('The selected WAF rule will be deleted')
+    expect(panel.textContent).not.toContain('Help Center')
+  })
+
+  it('reads its own consequence sentence when one is passed', async () => {
+    render(DeleteWithConfirmation, {
+      props: { open: true, consequence: 'The bucket and all its files will be deleted.' }
+    })
+    const panel = await confirmPanel()
+    expect(panel.textContent).toContain('The bucket and all its files will be deleted.')
+    expect(panel.textContent).not.toContain('associated settings')
+  })
+
+  it('rewords its title, warning and buttons through labels, the noun inside the sentence', async () => {
+    const labels = {
+      noun: 'recurso',
+      action: (noun: string) => `Excluir ${noun}`,
+      warning: 'Esta ação é permanente.'
+    }
     render(DeleteWithConfirmation, { props: { open: true, labels } })
     const panel = await confirmPanel()
     expect(panel.textContent).toContain('Excluir recurso')
     expect(panel.textContent).toContain('Esta ação é permanente.')
-    expect(panel.textContent).toContain('Help Center')
   })
 
-  it('places the Help Center link where the translated sentence puts it, at help-href', async () => {
+  it('places the Help Center link where the translated sentence puts it, at docs-href', async () => {
     const labels = {
-      consequence: 'Veja a {link} antes de excluir.',
+      docs: 'Veja a {link} antes de excluir.',
       helpCenter: 'Central de Ajuda'
     }
     render(DeleteWithConfirmation, {
-      props: { open: true, labels, helpHref: 'https://example.com/help/delete' }
+      props: { open: true, labels, docsHref: 'https://example.com/help/delete' }
     })
     const panel = await confirmPanel()
     const link = Array.from(panel.querySelectorAll('a')).find(
       (a) => a.textContent?.trim() === 'Central de Ajuda'
     ) as HTMLAnchorElement
     expect(link.getAttribute('href')).toBe('https://example.com/help/delete')
-    expect(link.parentElement?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+    expect(link.parentElement?.textContent?.replace(/\s+/g, ' ').trim()).toContain(
       'Veja a Central de Ajuda antes de excluir.'
     )
+  })
+
+  it('leaves the success toast to the page when notify is false', async () => {
+    const view = render(DeleteWithConfirmation, {
+      props: { open: true, notify: false, name: 'quiet-01' }
+    })
+    const panel = await confirmPanel()
+    await fireEvent.update(panel.querySelector('input') as HTMLInputElement, 'quiet-01')
+    await fireEvent.click(deleteButton(panel))
+    await view.rerender({ open: true, loading: true, notify: false, name: 'quiet-01' })
+    await view.rerender({ open: true, loading: false, notify: false, name: 'quiet-01' })
+    await waitFor(() => expect(view.emitted('update:open')).toBeTruthy())
+    expect(document.body.textContent).not.toContain('quiet-01 deleted.')
   })
 
   it('SettingsRow renders the block with its own trigger and closes after the delete', async () => {
@@ -127,5 +171,6 @@ describe('edit/edit-delete-dialog', () => {
     await fireEvent.update(panel.querySelector('input') as HTMLInputElement, 'resource-01')
     await fireEvent.click(deleteButton(panel))
     await waitFor(() => expect(panel.isConnected).toBe(false), { timeout: 3000 })
+    await waitFor(() => expect(document.body.textContent).toContain('resource-01 deleted.'))
   })
 })

@@ -3,7 +3,7 @@
   "name": "EditResource",
   "title": "Blocks/Edit/EditResource",
   "surface": "app",
-  "summary": "The settings page of a resource, a page body for ConsoleLayout (the layout's breadcrumb names the resource): a small Settings page heading over stacked `SettingsGroup` bands in the form column, each a heading with an anchor-link button and a hint glyph over a flush `Card` of field rows. The commit band is not there at rest: on the first edit a zero-height sticky strip at the bottom of the scroll region slides up a full-bleed band with a top rule, an info glyph, the unsaved-changes label with an optional muted hint, and Discard beside Save (stacked under the label on small screens), and it leaves once Save lands or Discard restores the record. The account settings pages end with the same band. A resource with a tab bar renders it as its Settings tab, under the five tabs it shares with `detail/detail-resource` (Overview, Versions, Build, Deployments, Settings); a first-level resource with no tabs renders it as its own `/<resource>/:id/settings` page. Variants cover a record changed elsewhere (warning `Alert` with Reload, overwrite confirmation), the Danger zone with a typed-name delete, and the leave guard from `useUnsavedChanges` with the dirty mark on the tab. Built from `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Tabs`, `Card`, `Item`, `Input`, `Select`, `MultiSelect`, `Switch`, `Textarea`, `RadioGroup` choice cards (`variant=\"card\"`), `DataTable`, `Tag`, `Tooltip`, `Alert`, `ConfirmDialog`, `FieldDescription` and `Button`, with `useUnsavedChanges`.",
+  "summary": "The settings page of a resource, a page body for ConsoleLayout (the layout's breadcrumb names the resource): a small Settings page heading over stacked `SettingsGroup` bands in the form column, each a heading with an anchor-link button and a hint glyph over a flush `Card` of field rows. The commit band is not there at rest: on the first edit a zero-height sticky strip at the bottom of the scroll region slides up a full-bleed band with a top rule, an info glyph, the unsaved-changes label with an optional muted hint, and Discard beside Save (stacked under the label on small screens), and it leaves once Save lands or Discard restores the record. The account settings pages end with the same band. A resource with a tab bar renders it as its Settings tab, under the five tabs it shares with `detail/detail-resource` (Overview, Versions, Build, Deployments, Settings); a first-level resource with no tabs renders it as its own `/<resource>/:id/settings` page. Variants cover a record changed elsewhere (warning `Alert` with Reload, overwrite confirmation), the Danger zone with a typed-name delete, and the leave guard from `useLeaveGuard` (scoped to the Settings tab) with the dirty mark on the tab. A locked subscription module carries an Upgrade to Pro `Tag` beside its title; `pageTabs` false renders the body alone inside the app's own tabs. Built from `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Tabs`, `Card`, `Item`, `Input`, `Select`, `MultiSelect`, `Switch`, `Textarea`, `RadioGroup` choice cards (`variant=\"card\"`), `DataTable`, `TableCellCategory`, `OutcomeIcon`, `Drawer`, `Tag`, `Tooltip`, `Alert`, `ConfirmDialog`, `FieldDescription` and `Button`, with `useLeaveGuard` and `useAsyncRun`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -96,6 +96,7 @@
     "parts/data-stream-sampling-group.vue",
     "parts/data-stream-source-group.vue",
     "parts/data-stream-template-group.vue",
+    "parts/deployable-add-domain-drawer.vue",
     "parts/deployable-advanced-group.vue",
     "parts/deployable-domains-group.vue",
     "parts/deployable-environment-switcher.vue",
@@ -117,7 +118,7 @@
   "variants": [
     {
       "name": "DeployableSettings",
-      "summary": "A deployable resource’s Settings tab, under the environment switcher the page sets as its control crumb with `ConsoleLayout.Breadcrumb` and the Deploy action in the tab bar: General, the Domains table with the environment, policy and certificate of each domain, the collapsed Advanced settings band holding Deployment Settings, Protocol settings and Mutual authentication, and the Danger zone. The bar sits under the page here, outside the tab’s own scroll region.",
+      "summary": "A deployable resource’s Settings tab, under the environment switcher the page sets as its control crumb with `ConsoleLayout.Breadcrumb` and the Deploy action in the tab bar: General, the Domains table with the environment, policy and certificate of each domain, part of the form (Add domain in a `Drawer` and Remove make it dirty and go out with the save), the collapsed Advanced settings band holding Deployment Settings, Protocol settings and Mutual authentication, and the Danger zone. The bar sits under the page here, outside the tab’s own scroll region.",
       "file": "variants/deployable-settings.vue",
       "products": ["Workloads"],
       "aliases": ["WorkloadSettings"]
@@ -142,7 +143,7 @@
     },
     {
       "name": "UnsavedChanges",
-      "summary": "The policy Settings tab after Debug rules was switched on: the bar is up and the Settings tab carries the unsaved-changes dot. Discard restores the record and the bar leaves, Save holds its loading state and then leaves. Switching tabs while dirty asks first, through `useUnsavedChanges`: Keep editing, Discard changes, or Save changes and go.",
+      "summary": "The policy Settings tab after Debug rules was switched on: the bar is up and the Settings tab carries the unsaved-changes dot. Discard restores the record and the bar leaves, Save holds its loading state and then leaves. Switching tabs while dirty asks first, through `useLeaveGuard`: Keep editing, Discard changes, or Save changes and go.",
       "file": "variants/unsaved-changes.vue",
       "visual": true
     },
@@ -171,7 +172,7 @@
     },
     {
       "name": "DangerZone",
-      "summary": "The settings page ending with the Danger zone band: a flush card row for Delete this project with a danger button. The confirmation dialog warns that it cannot be undone, links to the docs, and enables Delete only when the typed name matches exactly (`ConfirmDialog` `confirmation-phrase`), and Delete holds its loading state while the request runs.",
+      "summary": "The settings page ending with the Danger zone band: a flush card row for Delete this project with a danger button. The confirmation dialog warns that it cannot be undone, links to the docs, reads Delete project on the title and the confirm button, and enables Delete only when the typed name matches exactly (`ConfirmDialog` `confirmation-phrase`), and Delete holds its loading state while the request runs.",
       "file": "variants/danger-zone.vue",
       "visual": true
     },

@@ -80,7 +80,7 @@ export function provideProtocolsSettings(
     toastId: 'protocols-deploy',
     fieldPrefix: 'protocols',
     fieldOrder: ['httpPorts', 'httpsPorts', 'http3Ports', 'trustedCa'],
-    copy,
+    label: () => toValue(copy).protocolsRunLabel,
     check: (problems) => checkProtocols(draft.form, armed.value, problems, toValue(copy)),
     loading: (): DeployToastText => ({
       title: toValue(copy).protocolsDeployingTitle,

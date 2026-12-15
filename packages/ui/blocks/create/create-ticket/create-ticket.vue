@@ -6,8 +6,8 @@
   import SaveBar from '@aziontech/ui/save-bar'
   import { toast } from '@aziontech/ui/toast'
   import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
@@ -211,7 +211,7 @@
     }
   }
 
-  const guard = useUnsavedChanges(
+  const guard = useLeaveGuard(
     () => ({ ...draft, newContact: newContact.value, attachments: attachments.value }),
     { enabled: () => !props.submitting }
   )

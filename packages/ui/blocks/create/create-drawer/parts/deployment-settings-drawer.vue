@@ -98,7 +98,6 @@
   <FormDrawer
     data-block="create/create-drawer"
     :open="open"
-    :submit-label="copy.createDeploymentSettings"
     :title="copy.createDeploymentSettings"
     :description="copy.deploymentSettingsDescription"
     :shortcut-label="copy.createDeploymentSettings"

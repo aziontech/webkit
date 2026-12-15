@@ -21,11 +21,16 @@
     project: DeployDrawerProject
     /** The projects to pick from, in groups. */
     projectGroups: DeployDrawerProjectGroup[]
+    /** Offers Create new beside Use existing. */
+    creatable?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DeployDrawerCopy>
   }
 
-  const props = withDefaults(defineProps<ProjectCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ProjectCardProps>(), {
+    creatable: true,
+    labels: () => ({})
+  })
 
   /** Use an existing project or create one. */
   const projectMode = defineModel<DeployDrawerProjectMode>('projectMode', { required: true })
@@ -38,7 +43,10 @@
 
 <template>
   <Card :padded="false">
-    <template #header>
+    <template
+      v-if="creatable"
+      #header
+    >
       <ToggleGroup
         v-model="projectMode"
         :options="projectModes"

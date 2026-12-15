@@ -14,7 +14,7 @@
   import Tabs from '@aziontech/ui/tabs'
   import { toast } from '@aziontech/ui/toast'
   import { useAnnouncer } from '@aziontech/ui/use-announcer'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, nextTick, onMounted, reactive, ref, useId, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './lib/resource-copy'
@@ -46,6 +46,8 @@
     loading?: boolean
     /** Why the save failed, shown in the error toast with Retry; the edits are kept. */
     error?: string
+    /** Draws the resource's own tab bar and its hidden h1; false renders the page body alone, inside the app's own tabs. */
+    pageTabs?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: EditResourceLabels
   }
@@ -59,6 +61,7 @@
     stale: undefined,
     loading: false,
     error: '',
+    pageTabs: true,
     labels: () => ({})
   })
 
@@ -92,8 +95,9 @@
   const baseline = ref(JSON.stringify(record.value))
   Object.assign(form, copyOf({ ...record.value, ...props.defaultDraft }))
   const dirty = computed(() => JSON.stringify(form) !== baseline.value)
-  const guard = useUnsavedChanges(() => form, {
+  const guard = useLeaveGuard(() => form, {
     enabled: dirty,
+    scope: 'tab',
     onDiscard: () => Object.assign(form, JSON.parse(baseline.value) as EditResourceProject)
   })
   watch(baseline, () => guard.commit())
@@ -226,8 +230,16 @@
     data-block="edit/edit-resource"
     class="flex min-h-0 flex-1 flex-col"
   >
-    <h1 class="sr-only">{{ record.name }}</h1>
-    <div class="sticky top-0 z-1 bg-(--bg-canvas)">
+    <h1
+      v-if="pageTabs"
+      class="sr-only"
+    >
+      {{ record.name }}
+    </h1>
+    <div
+      v-if="pageTabs"
+      class="sticky top-0 z-10 bg-(--bg-canvas)"
+    >
       <PageTabs v-model="activeTab">
         <Tabs.Trigger
           v-for="tab in resourceTabs"

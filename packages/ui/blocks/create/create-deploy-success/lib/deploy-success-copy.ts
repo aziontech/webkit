@@ -1,19 +1,18 @@
 export const DEPLOY_SUCCESS_COPY = {
   title: 'Resource deployed',
   description: 'You deployed a new resource.',
-  sourceLead: (description: string) => `${description} Source:`,
   recommended: 'Recommended',
   manageService: 'Manage service',
   manageResource: 'Manage resource',
   resources: 'Resources',
   stateBound: 'Bound',
   stateCreated: 'Created',
+  resourceReference: (kind: string, reference: string) => `${kind}: ${reference}`,
   nextSteps: 'Next steps',
 
   live: 'Live',
   visitSite: 'Visit site',
   visitSiteLabel: 'Visit site (opens in a new tab)',
-  openInNewTab: (name: string) => `Open ${name} in a new tab`,
   addCustomDomain: 'Add custom domain',
 
   getStarted: 'Get started',

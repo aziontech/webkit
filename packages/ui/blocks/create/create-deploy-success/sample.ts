@@ -11,7 +11,6 @@ export const sampleDeployment: DeploySuccessDeployment = {
   url: 'https://web-app-k3x9q2.example.com',
   addDomainHref: '/services/1482736015?name=web-app&tab=settings',
   source: {
-    scope: 'acme',
     icon: 'az az-github',
     repository: 'acme/web-app',
     href: 'https://github.example.com/acme/web-app',
@@ -50,7 +49,7 @@ export const sampleResources: DeploySuccessResource[] = [
     icon: 'az az-inbox',
     name: 'web-app-assets',
     state: 'created',
-    reference: '24 files · 1.2 MB'
+    reference: '24 files, 1.2 MB'
   }
 ]
 

@@ -31,7 +31,7 @@ A `ToggleGroup` at `size="large"`, `fluid`, with two options, `Existing <noun>` 
 
 ### C. New resource fields — `Field`, `Input` (required in New)
 
-New swaps the list for the fields that create the resource, usually one Name `Field` with a large `Input` and a placeholder in the resource's own format. The `Field.Description` carries the allowed characters and becomes the required message once Next is pressed with it empty (the `Field` is `required` from the start and turns `invalid` then). Nothing is judged while the user types.
+New swaps the list for the fields that create the resource, by default one Name `Field` with a large `Input` and a placeholder in the resource's own format. When the resource needs more than a name, fill the `#create` slot instead: it replaces the Name field and gets `create(event)`, which emits `create` so the app opens its own create flow (a drawer or a page), and `error`, the required message (OwnCreateFlow). The `Field.Description` carries the allowed characters and becomes the required message once Next is pressed with it empty (the `Field` is `required` from the start and turns `invalid` then). Nothing is judged while the user types.
 
 ### D. Search and required message — `Input`, `FieldError` (optional)
 
@@ -58,9 +58,14 @@ The block takes its resources through props, keeps the answer in `v-model`s and 
 | `v-model:mode` | `ResourcePickerMode`     | `existing` or `new`. Left out, the card opens on Existing when anything exists and on New when nothing does.  |
 | `v-model:name` | `string`                 | The Name of the resource to create in New.                                                                    |
 
-| Event       | Payload   | When                                                       |
-| ----------- | --------- | ---------------------------------------------------------- |
-| `load-more` | `(event)` | Load more was pressed; the next five matches are revealed. |
+| Event       | Payload   | When                                                            |
+| ----------- | --------- | --------------------------------------------------------------- |
+| `load-more` | `(event)` | Load more was pressed; the next five matches are revealed.      |
+| `create`    | `(event)` | The `#create` slot called `create`; open the app's create flow. |
+
+| Slot     | Props               | What it does                                                                      |
+| -------- | ------------------- | --------------------------------------------------------------------------------- |
+| `create` | `{ error, create }` | Replaces the inline Name field in New; left empty, the Name field is the default. |
 
 The OptionalBinding band (`parts/firewall-binding.vue`) takes the same contract: `firewalls` (left out, the sample renders), `loading` for the next page and `error` for the required message, and it emits `load-more` with the event; it runs no timer, so the app sets `loading` while it fetches the next page.
 
@@ -141,13 +146,14 @@ Then delete `sample.ts` and its import. Set `error` when Next is pressed with no
 - New: `mode` is `new` (the user switched to New); the list gives way to the Name field with the allowed characters as helper text.
 - Loading: `loading` is set after Load more; five skeleton rows follow the visible ones and the Load more button of `ListState` spins.
 - Required: `error` holds the required message after Next was pressed with nothing chosen; the required message sits under the search, above the list.
+- OwnCreateFlow: New with the `#create` slot filled; a Create project button emits `create` and the app opens its own flow.
 - Empty: `projects` is `[]`, nothing exists to bind; no toggle, one line saying a new project is created, and the Name field.
 - OptionalBinding: the Protect with a firewall switch is on and New firewall is selected; the Name is prefilled from the project and the Firewall modules list has DDoS Protection locked on.
 
 ## Related
 
-- `create/create-wizard` — its CreateAndDeploy variant binds its project with this band on the first step and reuses the list for the deployment.
-- `create/create-wizard` — the step wizard whose Where it runs chooser follows the same list rules.
-- `state/state-form-validation` — how required and invalid messages appear on submit.
-- `Item` — the selectable row the list is built from; see `skills/azion-ui-form`.
-- `ToggleGroup` — the Existing / New segment; see `skills/azion-ui-create-surface`.
+- `create/create-wizard`: its CreateAndDeploy variant binds its project with this band on the first step and reuses the list for the deployment.
+- `create/create-wizard`: the step wizard whose Where it runs chooser follows the same list rules.
+- `state/state-form-validation`: how required and invalid messages appear on submit.
+- `Item`: the selectable row the list is built from; see `skills/azion-ui-form`.
+- `ToggleGroup`: the Existing / New segment; see `skills/azion-ui-create-surface`.

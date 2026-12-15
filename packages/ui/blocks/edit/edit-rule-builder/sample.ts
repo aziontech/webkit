@@ -22,6 +22,12 @@ export const samplePolicies = [
   { value: '4021890', label: 'security-headers', scope: 'any' }
 ]
 
+export const sampleNetworkLists: SelectOptionItem[] = [
+  { value: '3301', label: 'office-ips' },
+  { value: '3302', label: 'blocked-countries' },
+  { value: '3303', label: 'partner-asns' }
+]
+
 export const sampleSources: Record<string, SelectOptionItem[]> = {
   'cache-settings': [
     { value: 'cs-default', label: 'Default Cache' },

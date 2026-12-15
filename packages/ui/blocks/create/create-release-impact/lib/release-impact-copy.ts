@@ -19,6 +19,11 @@ export const RELEASE_IMPACT_COPY = {
   shortcutGroup: 'Page',
   runToastTitle: 'Deploying release…',
   runToastDescription: (release: string) => `${release}. It keeps running if you leave.`,
+  runLabel: 'release',
+  runFailedTitle: "The release wasn't deployed.",
+  runSucceededTitle: 'Release deployed.',
+  runSucceededDescription: (release: string) => `${release} serve traffic now.`,
+  selectResource: 'Select a resource',
   impactSummary: (projects: string, environments: string, settings: string) =>
     `This release reaches ${projects} in ${environments} through ${settings}.`,
   missingVersion: (name: string) =>

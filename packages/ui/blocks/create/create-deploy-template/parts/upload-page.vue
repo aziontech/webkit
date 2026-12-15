@@ -5,9 +5,9 @@
   import FileSize from '@aziontech/ui/file-size'
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
+  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
-  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, onMounted, ref } from 'vue'
 
   import CreateDeployTemplate, { type DeployTemplateLabels } from '../create-deploy-template.vue'
@@ -53,7 +53,7 @@
   const totalBytes = files.reduce((sum, file) => sum + file.bytes, 0)
   const folderSummary = computed(
     () =>
-      `${folderName} · ${copy.value.fileCount(countFormat(files.length), files.length)} · ${formatFileSize(totalBytes)}`
+      `${folderName}: ${copy.value.fileCount(countFormat(files.length), files.length)}, ${formatFileSize(totalBytes)}`
   )
   const shownFiles = files.slice(0, FILE_LIMIT)
   const hiddenFileCount = files.length - shownFiles.length
@@ -71,7 +71,7 @@
     () => Boolean(projectName.value.trim()) && (Boolean(preset.value) || Boolean(root.value))
   )
 
-  const guard = useUnsavedChanges(() => ({
+  const guard = useLeaveGuard(() => ({
     projectName: projectName.value,
     preset: preset.value,
     root: root.value
