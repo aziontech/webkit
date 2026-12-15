@@ -13,6 +13,7 @@
         "src/components/input/multi-select/multi-select-trigger": "MultiSelect.Trigger: the button that opens the listbox (select-only combobox pattern).",
         "src/components/input/switch": "Switch: a button with role switch.",
         "src/components/navigation/sidebar-menu": "SidebarMenu items, back row and sub-trigger: menu rows.",
+        "src/components/layout/console-layout/parts/console-layout-activity-bar.vue": "ConsoleLayout activity bar: the section buttons, which select the sidebar section beside them (aria-pressed, a selected fill), and the sidebar toggle with its shortcut (F13-RF-INT-3).",
         "src/components/navigation/navigation-menu": "NavigationMenu trigger: the disclosure button of a menu entry.",
         "src/components/navigation/dropdown-menu": "DropdownMenu items: menu items.",
         "src/components/data/pagination/pagination-button": "Pagination.Button: the page control.",
