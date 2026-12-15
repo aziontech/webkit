@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import DialogContent from '@aziontech/ui/dialog-content'
-  import DialogDescription from '@aziontech/ui/dialog-description'
-  import Dialog from '@aziontech/ui/dialog-root'
-  import DialogTitle from '@aziontech/ui/dialog-title'
+  import DrawerContent from '@aziontech/ui/drawer-content'
+  import DrawerDescription from '@aziontech/ui/drawer-description'
+  import Drawer from '@aziontech/ui/drawer-root'
+  import DrawerTitle from '@aziontech/ui/drawer-title'
   import Field from '@aziontech/ui/field'
   import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
@@ -24,7 +24,7 @@
   import { HIERARCHY_COPY, type HierarchyCopy } from '../hierarchy-copy'
   import { typeLabel } from '../hierarchy-model'
 
-  export interface HierarchyMoveDialogProps {
+  export interface HierarchyMoveDrawerProps {
     /** The resources being moved. */
     moving: AccountHierarchyResource[]
     /** Where they can go: organizations and groups outside them. */
@@ -33,7 +33,7 @@
     labels?: Partial<HierarchyCopy>
   }
 
-  const props = withDefaults(defineProps<HierarchyMoveDialogProps>(), {
+  const props = withDefaults(defineProps<HierarchyMoveDrawerProps>(), {
     labels: () => ({})
   })
 
@@ -63,21 +63,22 @@
 </script>
 
 <template>
-  <Dialog
+  <Drawer
     v-model:open="moveOpen"
+    side="end"
     size="medium"
   >
-    <DialogContent>
+    <DrawerContent>
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-          <DialogTitle>{{
+          <DrawerTitle>{{
             moving.length === 1
               ? copy.moveTitle(moving[0]?.name ?? '')
               : copy.moveManyTitle(moving.length)
-          }}</DialogTitle>
-          <DialogDescription>
+          }}</DrawerTitle>
+          <DrawerDescription>
             {{ copy.moveDescription }}
-          </DialogDescription>
+          </DrawerDescription>
         </div>
       </PanelHeader>
       <PanelBody>
@@ -101,7 +102,7 @@
                   v-for="option in destinationOptions"
                   :key="option.value"
                   :value="option.value"
-                  >{{ option.label }} · {{ typeLabel(copy, option.type) }}</Select.Item
+                  >{{ option.label }}, {{ typeLabel(copy, option.type) }}</Select.Item
                 >
               </Select.Content>
             </Select>
@@ -132,6 +133,6 @@
           />
         </Button>
       </PanelFooter>
-    </DialogContent>
-  </Dialog>
+    </DrawerContent>
+  </Drawer>
 </template>

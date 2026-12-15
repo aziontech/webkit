@@ -6,9 +6,16 @@ export const sampleResources: AccountHierarchyResource[] = [
     name: 'Acme Inc.',
     type: 'organization',
     parentId: null,
-    labels: ['primary']
+    labels: ['primary'],
+    colors: ['var(--primary)', 'var(--primary)', 'var(--warning)']
   },
-  { id: 'org-1002', name: 'Acme Partners', type: 'organization', parentId: null },
+  {
+    id: 'org-1002',
+    name: 'Acme Partners',
+    type: 'organization',
+    parentId: null,
+    colors: ['var(--info)', 'var(--info)', 'var(--info-mark)']
+  },
   { id: 'grp-2101', name: 'Retail and marketplace', type: 'group', parentId: 'org-1001' },
   { id: 'grp-2102', name: 'Digital services', type: 'group', parentId: 'org-1001' },
   { id: 'grp-2201', name: 'Resellers', type: 'group', parentId: 'org-1002' },
@@ -73,7 +80,9 @@ export const sampleResources: AccountHierarchyResource[] = [
 export const sampleCurrentId = 'ws-30418'
 
 export const sampleRoleBindings: AccountHierarchyRoleBinding[] = [
-  { role: 'Owner', members: 2 },
-  { role: 'Editor', members: 5 },
-  { role: 'Viewer', members: 11 }
+  { role: 'Owner', members: 2, sourceId: 'org-1001' },
+  { role: 'Editor', members: 5, sourceId: 'grp-2101' },
+  { role: 'Viewer', members: 11, sourceId: 'ws-30418' },
+  { role: 'Owner', members: 1, sourceId: 'org-1002' },
+  { role: 'Editor', members: 3, sourceId: 'grp-2102' }
 ]

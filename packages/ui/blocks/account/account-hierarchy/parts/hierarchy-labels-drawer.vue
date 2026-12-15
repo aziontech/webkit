@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import DialogContent from '@aziontech/ui/dialog-content'
-  import DialogDescription from '@aziontech/ui/dialog-description'
-  import Dialog from '@aziontech/ui/dialog-root'
-  import DialogTitle from '@aziontech/ui/dialog-title'
+  import DrawerContent from '@aziontech/ui/drawer-content'
+  import DrawerDescription from '@aziontech/ui/drawer-description'
+  import Drawer from '@aziontech/ui/drawer-root'
+  import DrawerTitle from '@aziontech/ui/drawer-title'
   import Field from '@aziontech/ui/field'
   import Kbd from '@aziontech/ui/kbd'
   import MultiSelect from '@aziontech/ui/multi-select'
@@ -20,7 +20,7 @@
   import type { AccountHierarchyResource } from '../account-hierarchy.vue'
   import { HIERARCHY_COPY, type HierarchyCopy } from '../hierarchy-copy'
 
-  export interface HierarchyLabelsDialogProps {
+  export interface HierarchyLabelsDrawerProps {
     /** The resources whose labels change. */
     labelling: AccountHierarchyResource[]
     /** Every label the account uses. */
@@ -31,7 +31,7 @@
     labels?: Partial<HierarchyCopy>
   }
 
-  const props = withDefaults(defineProps<HierarchyLabelsDialogProps>(), {
+  const props = withDefaults(defineProps<HierarchyLabelsDrawerProps>(), {
     labels: () => ({})
   })
 
@@ -61,21 +61,22 @@
 </script>
 
 <template>
-  <Dialog
+  <Drawer
     v-model:open="labelsOpen"
+    side="end"
     size="medium"
   >
-    <DialogContent>
+    <DrawerContent>
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-          <DialogTitle>{{
+          <DrawerTitle>{{
             labelling.length === 1
               ? copy.labelsTitle(labelling[0]?.name ?? '')
               : copy.labelsManyTitle(labelling.length)
-          }}</DialogTitle>
-          <DialogDescription>
+          }}</DrawerTitle>
+          <DrawerDescription>
             {{ copy.labelsDescription }}
-          </DialogDescription>
+          </DrawerDescription>
         </div>
       </PanelHeader>
       <PanelBody>
@@ -149,6 +150,6 @@
           />
         </Button>
       </PanelFooter>
-    </DialogContent>
-  </Dialog>
+    </DrawerContent>
+  </Drawer>
 </template>
