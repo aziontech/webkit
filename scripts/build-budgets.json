@@ -12,8 +12,8 @@
       "checkedBy": "scripts/timed.mjs (apps/demos build)"
     },
     "gates-total": {
-      "goal": 1100,
-      "limit": 1320,
+      "goal": 192,
+      "limit": 230,
       "checkedBy": "packages/ui/scripts/run-gates.mjs, a full uncached run"
     },
     "docs-deploy": {
