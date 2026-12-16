@@ -64,11 +64,13 @@ describe('decorative motion stops by itself within five seconds (WCAG 2.2.2)', (
 })
 
 describe('a status pulse runs for as long as its status lasts', () => {
-  it('reasoning/streaming: the sparkle pulses while the model streams', async () => {
+  it('reasoning/streaming: the label shimmers while the model streams', async () => {
     const { container } = await mounted(ReasoningStreaming)
-    const sparkle = container.querySelector<HTMLElement>('i[data-streaming]')!
-    await vi.waitFor(() => expect(sparkle.getAnimations().length).toBeGreaterThan(0))
-    const [animation] = sparkle.getAnimations()
+    const label = container.querySelector<HTMLElement>(
+      '[data-testid="reasoning__label"][data-streaming]'
+    )!
+    await vi.waitFor(() => expect(label.getAnimations().length).toBeGreaterThan(0))
+    const [animation] = label.getAnimations()
     expect((animation!.effect as KeyframeEffect).getKeyframes().length).toBeGreaterThan(0)
     expect(animation!.effect!.getComputedTiming().iterations).toBe(Infinity)
   })
