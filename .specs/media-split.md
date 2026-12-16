@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 9
-checksum: dad45288ffec9456cdf04c6554fdfbf7be63c153634f23e183de910c73168220
+checksum: 60cd00da4e7aa7e53dbd56851ad8c201d83f46c6c7ab1adec843380a31734ea6
 created: 2026-09-22
 last_updated: 2026-12-11
 ---
@@ -118,6 +118,7 @@ Whether the band ever splits is `orientation`'s call. `horizontal` is the band p
 | `eyebrow`      | `string`                 | `''`           | false    | Short uppercase overline rendered above the headline.                                                                                                                                                                                                         |
 | `src`          | `string`                 | `''`           | false    | URL of the band's image; ignored when the `media` slot is filled.                                                                                                                                                                                             |
 | `alt`          | `string`                 | `''`           | false    | Alternative text describing what the image shows.                                                                                                                                                                                                             |
+| `fetchPriority` | `MediaSplitFetchPriority` | `'auto'` | false | Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. |
 | `variant`      | `MediaSplitVariant`      | `'media-end'`  | false    | Which end the media sits on: the closing cell once the band splits, or the lower one when the band is vertical. `media-end` puts the copy first.                                                                                                              |
 | `orientation`  | `MediaSplitOrientation`  | `'horizontal'` | false    | Axis the band splits on. `horizontal` sets the cells side by side once the band is 60rem wide; `vertical` holds them stacked at every width.                                                                                                                  |
 | `fill`         | `MediaSplitFill`         | `'canvas'`     | false    | The copy cell's fill. `canvas` lets the band sit in the page column; `surface` lifts it onto its own plate. The media cell follows `mediaFill`.                                                                                                               |
@@ -149,6 +150,7 @@ Whether the band ever splits is `orientation`'s call. `horizontal` is the band p
 ## States
 
 - Visual states: `default`
+- The `src` image decodes off the main thread and loads lazily (`loading="lazy"`, `decoding="async"`); `fetchPriority="high"` lands as `fetchpriority="high"` and `loading="eager"`, for a band whose image is the page's largest paint
 - `data-variant` mirrors the `variant` prop and drives which column the media occupies
 - `data-media` is present when the band has media (either `src` or the `media` slot), and is what switches the band between one and two columns
 - `data-orientation` mirrors the `orientation` prop; `vertical` holds the stacked layout at every width, so the band never reaches two columns and `variant` decides which cell is on top instead of which is on the right
@@ -158,7 +160,7 @@ Whether the band ever splits is `orientation`'s call. `horizontal` is the band p
 - Below the split a horizontal band is one column with the copy first, so reading order matches the argument regardless of `variant`; a vertical band honours `variant` at every width, and does it with grid `order` so the copy (which carries the actions) stays first in DOM and in tab order either way
 - When neither `src` nor the `media` slot is given, the copy column spans the full width rather than leaving an empty half
 - The media half is grounded on a `texture` the band paints itself: `texture` picks the material, `textureSize` its pitch and `textureFade` how it reaches zero before the cell's edges, so a transparent scene has something to sit on and the seam stays the only hard line. `texture="none"` leaves the cell bare; no media, no layer
-- `data-media-padded` mirrors the `mediaPadded` prop and is what insets the media from the cell's edges: off by default, because an exported asset already carries its own air and a padded cell pays for that margin twice. The ground fills the cell either way, so the texture reaches the seam even when the media does not
+- `data-media-padded` mirrors the `mediaPadded` prop and is what insets the media from the cell's edges, by the same padding token as the copy cell (`--spacing-xl`, `--spacing-2xl` at `size="large"`): off by default, because an exported asset already carries its own air and a padded cell pays for that margin twice. The ground fills the cell either way, so the texture reaches the seam even when the media does not
 - `data-media-fill` mirrors the `mediaFill` prop. `surface` paints the media cell `var(--bg-surface)`, so the asset sits on its own plate one step off the page; `canvas` paints it `var(--bg-canvas)` and, with `divided` off, the whole band sits on the page
 - `data-size` mirrors the `size` prop; `large` sets the headline at `heading-xl` and the description at `body-lg`, and pads the copy cell `var(--spacing-2xl)` on every side instead of `var(--spacing-xl)`, for a band whose copy cell holds only a headline and its actions. While a horizontal band is split but narrower than 72rem, its halves are too narrow for that padding, so the large copy cell pads `var(--spacing-xl)` there and the `heading-xl` headline keeps its width (a two-line headline stays two lines from the split up). The padding follows the type, so a call site never re-spaces a large band by hand
 - `data-align` mirrors the `align` prop; `start` spreads the copy column so the headline sits at the cell's top and the actions on its floor, `center` gathers the stack and its actions on the cell's vertical middle. The text stays flush with the leading edge either way

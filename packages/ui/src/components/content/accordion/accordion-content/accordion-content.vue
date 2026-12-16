@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs, watch } from 'vue'
+  import { useEventListener } from '@vueuse/core'
+  import { computed, nextTick, ref, useAttrs, watch } from 'vue'
 
   import { useAccordionContext } from '../composables/use-accordion-context'
   import { useAccordionItemContext } from '../composables/use-accordion-item-context'
@@ -41,6 +42,52 @@
     { flush: 'pre' }
   )
 
+  const collapsed = ref(!itemCtx.open.value)
+
+  const revealed = ref(false)
+
+  const hasTransition = (el: globalThis.HTMLElement) => {
+    const style = globalThis.getComputedStyle(el)
+    return (
+      style.transitionProperty !== 'none' &&
+      style.transitionDuration.split(',').some((duration) => Number.parseFloat(duration) > 0)
+    )
+  }
+
+  watch(
+    () => itemCtx.open.value,
+    (open) => {
+      if (open) {
+        collapsed.value = false
+        return
+      }
+      revealed.value = false
+      void nextTick(() => {
+        const el = regionEl.value
+        if (!itemCtx.open.value && (!el || !hasTransition(el))) collapsed.value = true
+      })
+    }
+  )
+
+  const onTransitionEnd = (event: globalThis.TransitionEvent) => {
+    if (event.target !== regionEl.value || itemCtx.open.value) return
+    collapsed.value = true
+  }
+
+  useEventListener(regionEl, 'transitionend', onTransitionEnd)
+  useEventListener(regionEl, 'transitioncancel', onTransitionEnd)
+
+  useEventListener(regionEl, 'beforematch', () => {
+    if (itemCtx.open.value || itemCtx.disabled.value) return
+    revealed.value = true
+    ctx.toggle(itemCtx.value)
+    void nextTick(() => {
+      if (itemCtx.open.value || !regionEl.value) return
+      revealed.value = false
+      regionEl.value.setAttribute('hidden', 'until-found')
+    })
+  })
+
   const BODY_CLASS =
     'flex-1 data-[padded]:px-[var(--accordion-inset,var(--spacing-md))] data-[padded]:pt-(--spacing-xs) data-[padded]:pb-(--spacing-md) ' +
     'data-[padded]:data-[icon-position=leading]:data-[size=medium]:ps-[calc(var(--accordion-inset,var(--spacing-md))+var(--text-body-sm-font-size)+var(--spacing-xs))] ' +
@@ -48,38 +95,30 @@
 </script>
 
 <template>
-  <Transition
-    enter-active-class="transition-[grid-template-rows,opacity] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
-    enter-from-class="grid-rows-[0fr] opacity-0"
-    enter-to-class="grid-rows-[1fr] opacity-100"
-    leave-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
-    leave-from-class="grid-rows-[1fr] opacity-100"
-    leave-to-class="grid-rows-[0fr] opacity-0"
+  <div
+    ref="regionEl"
+    data-slot="accordion-content"
+    v-bind="$attrs"
+    role="region"
+    :id="itemCtx.contentId.value"
+    :aria-labelledby="itemCtx.triggerId.value"
+    :hidden="collapsed ? (itemCtx.disabled.value ? true : 'until-found') : undefined"
+    :data-testid="testId"
+    :data-state="itemCtx.open.value ? 'open' : 'closed'"
+    :data-revealed="revealed || null"
+    :data-size="ctx.size.value"
+    :class="attrs.class"
+    class="grid-rows-[0fr] text-body-sm text-(--text-muted) opacity-0 transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-exit not-[[hidden]]:grid data-[revealed]:transition-none data-[state=open]:grid-rows-[1fr] data-[state=open]:opacity-100 data-[state=open]:duration-moderate-01 data-[state=open]:ease-productive-entrance motion-reduce:transition-none"
   >
-    <div
-      v-if="itemCtx.open.value"
-      ref="regionEl"
-      data-slot="accordion-content"
-      v-bind="$attrs"
-      role="region"
-      :id="itemCtx.contentId.value"
-      :aria-labelledby="itemCtx.triggerId.value"
-      :data-testid="testId"
-      :data-state="itemCtx.open.value ? 'open' : 'closed'"
-      :data-size="ctx.size.value"
-      :class="attrs.class"
-      class="grid text-body-sm text-(--text-muted)"
-    >
-      <div class="flex min-h-0 flex-col overflow-hidden">
-        <div
-          :data-padded="padded || null"
-          :data-size="ctx.size.value"
-          :data-icon-position="ctx.iconPosition.value"
-          :class="BODY_CLASS"
-        >
-          <slot />
-        </div>
+    <div class="flex min-h-0 flex-col overflow-hidden">
+      <div
+        :data-padded="padded || null"
+        :data-size="ctx.size.value"
+        :data-icon-position="ctx.iconPosition.value"
+        :class="BODY_CLASS"
+      >
+        <slot />
       </div>
     </div>
-  </Transition>
+  </div>
 </template>

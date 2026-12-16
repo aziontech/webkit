@@ -346,7 +346,11 @@ anywhere. `test/deploy.test.ts` runs it against a storage server in memory.
 times on the docs home, `/components/button`, `/foundations/color` (mobile profile), the demos
 `/resources`, `/components/data-table` and the dashboard-analytics block frame (desktop profile),
 and one example frame (mobile profile). The median must have LCP at most 2.5 s, CLS at most 0.1 and TBT at most
-200 ms, and the accessibility score must be 100; a failing node counts only when no entry of
+200 ms, and the accessibility score must be 100. On the four docs pages each run also measures the
+interaction delay (INP), which Lighthouse's navigation mode cannot: Playwright loads the page with the
+same profile and CPU slowdown, opens the search with a click, types `table` and closes it with
+`Escape`, and the slowest interaction the browser's Event Timing API reports (the page's INP for
+those three) must be at most 200 ms, the "good" threshold of Core Web Vitals; a failing node counts only when no entry of
 `packages/ui/src/test/a11y-accepted.json` covers its rule, theme and selector.
 The mobile profile's CPU slowdown is calibrated to the machine: 4x on a machine whose Lighthouse
 `benchmarkIndex` is 4200 (the CI runner the budget was set on), scaled by the measured index on
@@ -360,6 +364,19 @@ automated clients, where a 403 or 429 is accepted. It needs the network. Without
 same binary CI runs (`scripts/lib/lychee.mjs`; Linux x64 only, elsewhere install it yourself).
 When it can neither find nor download `lychee` outside CI (no network, another platform), it checks
 the source links, says why it skipped the external ones and exits 0; in CI (`CI` set) it fails.
+
+A route change inside the docs cross-fades the page with a view transition
+(`src/lib/route-view-transition.ts`, 150 ms, `ease-productive-entrance`), except on the first load,
+on a hash change within one page, in the example and block frames, under
+`prefers-reduced-motion: reduce` and in a browser without `document.startViewTransition`.
+
+`index.html` carries speculation rules: the browser prefetches a same-origin page once the reader
+hovers its link (`moderate`), skipping example and block frames (`/frame/`), static files and
+folders (`/llms/`, `/docs/`, `/media/`, `/logos/`, any path with an extension), downloads, links
+that open a new tab and `rel="nofollow"`. A click inside the docs is a client-side route change, so
+the prefetch serves the navigations that load a whole document: a link opened in a new tab, a
+reload, and the demos app under `/demos`. `scripts/serve.mjs` hashes the rules like any inline
+script.
 
 The page starts the app after its first paint (`src/boot.ts`), loads each component's examples,
 each block's files and the non-English messages only on the route that needs them, and hydrates

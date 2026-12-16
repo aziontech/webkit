@@ -30,6 +30,9 @@
   /** Type scale of the copy. */
   export type MediaSplitSize = 'medium' | 'large'
 
+  /** Browser fetch priority of the image. */
+  export type MediaSplitFetchPriority = 'high' | 'low' | 'auto'
+
   export interface MediaSplitProps {
     /** Headline of the band, rendered as its `h2`. */
     title: string
@@ -41,6 +44,8 @@
     src?: string
     /** Alternative text describing what the image shows. */
     alt?: string
+    /** Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. */
+    fetchPriority?: MediaSplitFetchPriority
     /** Which end the media sits on: the closing cell once the band splits, or the lower one when the band is vertical. `media-end` puts the copy first. */
     variant?: MediaSplitVariant
     /** Axis the band splits on. `horizontal` sets the cells side by side once the band is 60rem wide; `vertical` holds them stacked at every width. */
@@ -91,6 +96,7 @@
     eyebrow: '',
     src: '',
     alt: '',
+    fetchPriority: 'auto',
     variant: 'media-end',
     orientation: 'horizontal',
     fill: 'canvas',
@@ -200,7 +206,8 @@
   const MEDIA_CLASS =
     'group/media flex h-full min-w-0 items-center justify-center overflow-hidden ' +
     'group-data-[media-fill=surface]/split:bg-(--bg-surface) group-data-[media-fill=canvas]/split:bg-(--bg-canvas) ' +
-    'group-data-[media-padded]/split:p-(--spacing-xl) ' +
+    'group-data-[media-padded]/split:p-(--spacing-xl) group-data-[media-padded]/split:group-data-[size=large]/split:p-(--spacing-2xl) ' +
+    'group-data-[media-padded]/split:group-data-[media]/split:group-data-[orientation=horizontal]/split:group-data-[size=large]/split:@min-[60rem]/media-split:@max-[72rem]/media-split:p-(--spacing-xl) ' +
     `${LINKED_FILL_CLASS} group-data-[media-href]/split:group-hover/split:before:opacity-100 focus-visible:before:opacity-100 focus-ring-inset`
 
   const MEDIA_AFFORDANCE_CLASS =
@@ -312,7 +319,8 @@
                   :src="src"
                   :alt="alt"
                   :aria-hidden="alt ? undefined : 'true'"
-                  loading="lazy"
+                  :loading="fetchPriority === 'high' ? 'eager' : 'lazy'"
+                  :fetchpriority="fetchPriority"
                   decoding="async"
                   class="h-full w-full object-cover"
                 />

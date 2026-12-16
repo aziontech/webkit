@@ -47,7 +47,11 @@ const host = (props: Record<string, unknown> = {}, { disablePricing = false } = 
 const trigger = (view: ReturnType<typeof render>, name: string) =>
   view.getByRole('button', { name: new RegExp(name) })
 
-const regions = () => Array.from(document.querySelectorAll('[role="region"]')) as HTMLElement[]
+const regions = () =>
+  Array.from(document.querySelectorAll('[role="region"]:not([hidden])')) as HTMLElement[]
+
+const closedRegions = () =>
+  Array.from(document.querySelectorAll('[role="region"][hidden="until-found"]')) as HTMLElement[]
 
 describe('Accordion', () => {
   describe('compound / provide-inject', () => {
@@ -144,16 +148,51 @@ describe('Accordion', () => {
     })
 
     // ---- Closed / initial state --------------------------------------------------
-    it('starts fully closed with no region and aria-expanded=false everywhere', () => {
+    it('starts fully closed, every region hidden until found and aria-expanded=false everywhere', () => {
       const view = render(host())
 
       expect(regions()).toHaveLength(0)
+      expect(closedRegions()).toHaveLength(3)
+      closedRegions().forEach((region) => {
+        expect(region.getAttribute('data-state')).toBe('closed')
+        expect(region.getAttribute('aria-labelledby')).toBeTruthy()
+      })
       for (const name of ['What is Azion', 'How does pricing work', 'Enterprise support']) {
         expect(trigger(view, name).getAttribute('aria-expanded')).toBe('false')
       }
       view.getAllByTestId('accordion-item').forEach((item) => {
         expect(item.getAttribute('data-state')).toBe('closed')
       })
+    })
+
+    it('keeps closed content in the page so find in page reaches it, and opens the item on beforematch', async () => {
+      const updates: unknown[] = []
+      const view = render(host({ 'onUpdate:modelValue': (v: unknown) => updates.push(v) }))
+      const pricing = closedRegions().find((region) =>
+        region.textContent?.includes('Pay only for what you use')
+      )
+      expect(pricing).toBeTruthy()
+
+      pricing!.dispatchEvent(new Event('beforematch'))
+
+      await waitFor(() => expect(pricing!.hasAttribute('hidden')).toBe(false))
+      expect(updates).toEqual(['pricing'])
+      expect(trigger(view, 'How does pricing work').getAttribute('aria-expanded')).toBe('true')
+    })
+
+    it('keeps a disabled item out of find in page and closed on beforematch', async () => {
+      const onUpdate = vi.fn()
+      render(host({ 'onUpdate:modelValue': onUpdate }, { disablePricing: true }))
+      const pricing = Array.from(document.querySelectorAll('[role="region"]')).find((region) =>
+        region.textContent?.includes('Pay only for what you use')
+      )
+      expect(pricing?.getAttribute('hidden')).toBe('')
+
+      pricing!.dispatchEvent(new Event('beforematch'))
+      await Promise.resolve()
+
+      expect(onUpdate).not.toHaveBeenCalled()
+      expect(pricing!.hasAttribute('hidden')).toBe(true)
     })
 
     it('defaultValue opens that item uncontrolled, wiring trigger↔region ids', () => {
@@ -207,7 +246,7 @@ describe('Accordion', () => {
         await commands.emulateMedia({ reducedMotion: null })
       })
 
-      it('unmounts a closing panel whose content has no height', async () => {
+      it('hides a closing panel whose content has no height', async () => {
         await commands.emulateMedia({ reducedMotion: 'no-preference' })
         const view = render(
           defineComponent({

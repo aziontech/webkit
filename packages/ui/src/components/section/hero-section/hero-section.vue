@@ -402,6 +402,7 @@
             :width="image.width"
             :height="image.height"
             :data-orientation="portrait ? 'portrait' : null"
+            fetchpriority="high"
             decoding="async"
             class="block h-auto w-full max-md:data-[orientation=portrait]:mx-auto max-md:data-[orientation=portrait]:w-1/2"
           />

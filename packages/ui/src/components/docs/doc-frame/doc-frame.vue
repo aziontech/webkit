@@ -3,12 +3,12 @@
     defaultDocument,
     useEventListener,
     useMediaQuery,
-    useMounted,
-    useScrollLock
+    useMounted
   } from '@vueuse/core'
   import { computed, nextTick, onMounted, ref, useAttrs, watch } from 'vue'
 
   import { useFocusTrap } from '../../../composables/use-focus-trap'
+  import { usePageScrollLock } from '../../../composables/use-page-scroll-lock'
   import { useTeleportReady } from '../../../composables/use-teleport-ready'
   import { usePortalLocale, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -16,6 +16,9 @@
   import IconButton from '../../action/icon-button/icon-button.vue'
 
   defineOptions({ name: 'DocFrame', inheritAttrs: false })
+
+  /** Browser fetch priority of a still. */
+  export type DocFrameFetchPriority = 'high' | 'low' | 'auto'
 
   export interface DocFrameProps {
     /** Caption under the frame, centered; plain-text fallback for the caption slot. */
@@ -26,6 +29,8 @@
     src?: string
     /** Alternative text for the framed media. */
     alt?: string
+    /** Browser fetch priority of a still (`fetchpriority`): `'high'` for a screenshot at the top of a page, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. The full-screen copy is unaffected. */
+    fetchPriority?: DocFrameFetchPriority
     /** Plays the clip on its own, muted, inline and looping, with a pause control instead of the player controls; off under reduced motion. */
     autoplay?: boolean
     /** Intrinsic width of the still or clip in pixels; with height it reserves the space before the media loads. 0 leaves it unset. */
@@ -39,6 +44,7 @@
     hint: '',
     src: '',
     alt: '',
+    fetchPriority: 'auto',
     autoplay: false,
     width: 0,
     height: 0
@@ -140,7 +146,7 @@
 
   const armed = ref(false)
 
-  const isScrollLocked = useScrollLock(defaultDocument?.body)
+  usePageScrollLock(zoomed)
 
   const flipTransform = (from: DOMRect, to: DOMRect) => {
     if (!to.width || !to.height) return ''
@@ -192,9 +198,6 @@
     if (flip.value) zoomed.value = false
   }
 
-  watch(zoomed, (isOpen) => {
-    isScrollLocked.value = isOpen
-  })
 
   useFocusTrap(overlayEl, zoomed)
 
@@ -276,7 +279,8 @@
         <img
           :src="src"
           :alt="alt"
-          loading="lazy"
+          :loading="fetchPriority === 'high' ? 'eager' : 'lazy'"
+          :fetchpriority="fetchPriority"
           :width="mediaWidth"
           :height="mediaHeight"
           decoding="async"
@@ -295,7 +299,8 @@
         v-else-if="src"
         :src="src"
         :alt="alt"
-        loading="lazy"
+        :loading="fetchPriority === 'high' ? 'eager' : 'lazy'"
+        :fetchpriority="fetchPriority"
         :width="mediaWidth"
         :height="mediaHeight"
         decoding="async"

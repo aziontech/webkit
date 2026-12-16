@@ -253,6 +253,7 @@
               <img
                 :src="banner"
                 alt=""
+                fetchpriority="high"
                 class="block size-full max-w-none"
               />
             </div>

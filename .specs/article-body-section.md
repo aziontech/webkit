@@ -7,7 +7,7 @@ spec_version: 8
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: ef44299cab8d7c5c7822844e408dffaa97cf709bc9d19206c6f8bc6c1ee73df7
+checksum: 03ef5b1e7f0602e1d4215677ba27d2a5a1378fad6cc4536737de333ebf9eff1a
 ---
 
 # ArticleBodySection — Component Spec
@@ -173,6 +173,7 @@ The reading page of an article. A brand banner sits over a three-column grid: th
 
 - Bundle budget: the `./article-body-section` entry in `.size-limit.json`.
 - Runtime budget: the scroll handler reads one rect per heading per scroll event (passive listener), cleaned up on unmount.
+- The `banner` image opens the article, so it carries `fetchpriority="high"` and loads eagerly.
 - Heavy parts: none; the markdown parser is a small built-in one, to be replaced by the shared doc renderer when it ships.
 
 ## Examples

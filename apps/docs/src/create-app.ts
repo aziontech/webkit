@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter, createWebHistory, START_LOCATION } f
 
 import App from './app.vue'
 import { preloadRoute } from './lib/route-data'
+import { routeViewTransitions } from './lib/route-view-transition'
 import { routes } from './router'
 
 export function createDocsApp(prerendered: boolean) {
@@ -22,6 +23,7 @@ export function createDocsApp(prerendered: boolean) {
   router.beforeResolve(async (to) => {
     await preloadRoute(to)
   })
+  routeViewTransitions(router)
   app.use(head)
   app.use(router)
   return { app, head, router }

@@ -109,6 +109,11 @@ const CONCEPTS = [
     aliases: ['anchorId', 'sectionId', 'hash']
   },
   {
+    concept: 'browser fetch priority of a rendered image (high | low | auto)',
+    canonical: 'fetchPriority',
+    aliases: ['imagePriority', 'loadPriority']
+  },
+  {
     concept: 'side of the anchor an overlay opens on (with align and sideOffset)',
     canonical: 'side',
     aliases: ['placement']
@@ -418,7 +423,7 @@ const VALUE_SETS = [
   { axis: 'status', test: /^status$|[a-z]Status$/, values: STATUS_VALUES, extras: STATUS_EXTRAS },
   {
     axis: 'priority',
-    test: /^priority$|[a-z]Priority$/,
+    test: /^priority$|^(?!fetchPriority$)\w*[a-z]Priority$/,
     values: PRIORITY_VALUES,
     extras: {}
   },

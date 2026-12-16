@@ -1,10 +1,11 @@
-import { defaultDocument, useEventListener, useScrollLock } from '@vueuse/core'
-import { computed, type ComputedRef, type MaybeRefOrGetter, type Ref, toValue, watch } from 'vue'
+import { defaultDocument, useEventListener } from '@vueuse/core'
+import { computed, type ComputedRef, type MaybeRefOrGetter, type Ref, toValue } from 'vue'
 
 import { useFocusTrap } from '../use-focus-trap'
 import { useInertOutside } from '../use-inert-outside'
 import { useOverlayLayer } from '../use-overlay-layer'
 import { type OverlayMotionState, useOverlayPresence } from '../use-overlay-presence'
+import { usePageScrollLock } from '../use-page-scroll-lock'
 import { useModalReturnFocus } from './use-modal-return-focus'
 
 /** The part of a modal overlay's context that `useModalOverlay` reads. */
@@ -49,16 +50,9 @@ export function useModalOverlay(
   const isOpen = computed(() => overlay?.isOpen.value ?? false)
   const isModal = computed(() => toValue(options.modal) ?? true)
   const { isPresent, motionState } = useOverlayPresence(isOpen, options)
-  const isScrollLocked = useScrollLock(defaultDocument?.body)
   const { isTop, isFocusTop } = useOverlayLayer(isOpen, { element: contentEl })
 
-  watch(
-    [isOpen, isModal],
-    ([open, modal]) => {
-      isScrollLocked.value = open && modal
-    },
-    { immediate: true }
-  )
+  usePageScrollLock(() => isOpen.value && isModal.value)
 
   useFocusTrap(contentEl, isOpen, () => isModal.value && isFocusTop.value, {
     initialFocus: 'field'

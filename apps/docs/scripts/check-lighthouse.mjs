@@ -20,17 +20,51 @@ const LIGHTHOUSE = 'lighthouse@12.8.2'
 const RUNS = Number(process.env.LIGHTHOUSE_RUNS ?? 3)
 const OUT = process.env.LIGHTHOUSE_OUT ? resolve(process.env.LIGHTHOUSE_OUT) : null
 
-const BUDGET = { accessibility: 100, lcp: 2500, cls: 0.1, tbt: 200 }
+const BUDGET = { accessibility: 100, lcp: 2500, cls: 0.1, tbt: 200, inp: 200 }
 const FRAME_BUDGET = { lcp: 3000 }
 const REFERENCE_BENCHMARK = 4200
 const MOBILE_SLOWDOWN = 4
 
+const SEARCH = [
+  { click: '[data-slot="search-trigger"]' },
+  { type: 'table' },
+  { press: 'Escape' }
+]
+
+const VIEWPORTS = {
+  mobile: {
+    viewport: { width: 412, height: 823 },
+    deviceScaleFactor: 1.75,
+    isMobile: true,
+    hasTouch: true
+  },
+  desktop: { viewport: { width: 1350, height: 940 } }
+}
+
 const PAGES = [
-  { name: 'docs-home', site: 'docs', path: '/', preset: 'mobile' },
-  { name: 'docs-button', site: 'docs', path: '/components/button', preset: 'mobile' },
+  { name: 'docs-home', site: 'docs', path: '/', preset: 'mobile', interaction: SEARCH },
+  {
+    name: 'docs-button',
+    site: 'docs',
+    path: '/components/button',
+    preset: 'mobile',
+    interaction: SEARCH
+  },
   { name: 'demos-resources', site: 'demos', path: '/resources', preset: 'desktop' },
-  { name: 'docs-data-table', site: 'docs', path: '/components/data-table', preset: 'desktop' },
-  { name: 'docs-color', site: 'docs', path: '/foundations/color', preset: 'mobile' },
+  {
+    name: 'docs-data-table',
+    site: 'docs',
+    path: '/components/data-table',
+    preset: 'desktop',
+    interaction: SEARCH
+  },
+  {
+    name: 'docs-color',
+    site: 'docs',
+    path: '/foundations/color',
+    preset: 'mobile',
+    interaction: SEARCH
+  },
   {
     name: 'frame-dashboard-analytics',
     site: 'docs',
@@ -142,6 +176,42 @@ async function unacceptedNodes(browser, url, audit) {
   return left.length
 }
 
+async function interactionDelay(url, preset, slowdown, steps) {
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, ...VIEWPORTS[preset] })
+  const page = await context.newPage()
+  await page.addInitScript(() => {
+    const worst = new Map()
+    globalThis.__interactionDelays = worst
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (!entry.interactionId) continue
+        worst.set(entry.interactionId, Math.max(worst.get(entry.interactionId) ?? 0, entry.duration))
+      }
+    }).observe({ type: 'event', durationThreshold: 16, buffered: true })
+  })
+  await page.goto(url, { waitUntil: 'networkidle' })
+  const first = steps.find((step) => step.click)
+  if (first) await page.locator(first.click).first().waitFor({ timeout: 30_000 })
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: preset === 'desktop' ? 1 : slowdown })
+  for (const step of steps) {
+    if (step.click) await page.locator(step.click).first().click()
+    if (step.type) await page.keyboard.type(step.type, { delay: 80 })
+    if (step.press) await page.keyboard.press(step.press)
+    await page.waitForTimeout(300)
+  }
+  const inp = await page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() =>
+          setTimeout(() => done(Math.max(0, ...globalThis.__interactionDelays.values())), 0)
+        )
+      )
+  )
+  await context.close()
+  return inp
+}
+
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b)
   return sorted[Math.floor(sorted.length / 2)]
@@ -185,7 +255,10 @@ for (const target of PAGES) {
       accessibility: failing.length ? Math.round(report.categories.accessibility.score * 100) : 100,
       lcp: report.audits['largest-contentful-paint'].numericValue,
       cls: report.audits['cumulative-layout-shift'].numericValue,
-      tbt: report.audits['total-blocking-time'].numericValue
+      tbt: report.audits['total-blocking-time'].numericValue,
+      inp: target.interaction
+        ? await interactionDelay(url, target.preset, calibration.slowdown, target.interaction)
+        : null
     })
   }
   const budget = { ...BUDGET, ...target.budget }
@@ -193,10 +266,11 @@ for (const target of PAGES) {
     accessibility: Math.min(...runs.map((run) => run.accessibility)),
     lcp: Math.round(median(runs.map((run) => run.lcp))),
     cls: Number(median(runs.map((run) => run.cls)).toFixed(3)),
-    tbt: Math.round(median(runs.map((run) => run.tbt)))
+    tbt: Math.round(median(runs.map((run) => run.tbt))),
+    inp: target.interaction ? Math.round(median(runs.map((run) => run.inp))) : null
   }
   console.log(
-    `${target.name} (${target.preset}, median of ${RUNS}): accessibility ${result.accessibility}, LCP ${result.lcp} ms, CLS ${result.cls}, TBT ${result.tbt} ms`
+    `${target.name} (${target.preset}, median of ${RUNS}): accessibility ${result.accessibility}, LCP ${result.lcp} ms, CLS ${result.cls}, TBT ${result.tbt} ms${result.inp === null ? '' : `, INP ${result.inp} ms`}`
   )
   if (result.accessibility < budget.accessibility)
     failures.push(
@@ -205,6 +279,8 @@ for (const target of PAGES) {
   if (result.lcp > budget.lcp) failures.push(`${target.name}: LCP ${result.lcp} ms > ${budget.lcp}`)
   if (result.cls > budget.cls) failures.push(`${target.name}: CLS ${result.cls} > ${budget.cls}`)
   if (result.tbt > budget.tbt) failures.push(`${target.name}: TBT ${result.tbt} ms > ${budget.tbt}`)
+  if (result.inp !== null && result.inp > budget.inp)
+    failures.push(`${target.name}: INP ${result.inp} ms > ${budget.inp}`)
 }
 
 await browser.close()

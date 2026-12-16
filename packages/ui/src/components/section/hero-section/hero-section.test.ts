@@ -405,6 +405,17 @@ describe('HeroSection', () => {
     expect(queryByRole('heading')).toBeNull()
   })
 
+  it('fetches the hero image at high priority, as the first paint', () => {
+    const { container } = band({
+      variant: 'copy-beside-art',
+      image: { src: '/team.jpg', alt: 'The team at the office', width: 900, height: 1600 }
+    })
+
+    const image = container.querySelector('img')
+    expect(image?.getAttribute('fetchpriority')).toBe('high')
+    expect(image?.getAttribute('loading')).toBeNull()
+  })
+
   it('has no a11y violations with an image beside the copy', async () => {
     const { container } = band({
       variant: 'copy-beside-art',

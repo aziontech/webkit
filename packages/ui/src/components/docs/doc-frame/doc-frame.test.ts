@@ -127,6 +127,15 @@ describe('DocFrame', () => {
       expect(image.getAttribute('decoding')).toBe('async')
     })
 
+    it('loads a still eagerly at high fetch priority', () => {
+      const { getByAltText } = render(DocFrame, {
+        props: { src: '/docs/shot.png', alt: 'Shot', fetchPriority: 'high' }
+      })
+      const image = getByAltText('Shot')
+      expect(image.getAttribute('loading')).toBe('eager')
+      expect(image.getAttribute('fetchpriority')).toBe('high')
+    })
+
     it('passes width and height to a still and a clip so the box is reserved before load', () => {
       const still = render(DocFrame, {
         props: { src: '/docs/shot.png', alt: 'Shot', width: 1440, height: 900 }

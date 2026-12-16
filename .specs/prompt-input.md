@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 15
 template: 2
-checksum: 3866dcac146573695c22eee13c795c41cdea3b91e54c861223ec67e99e6b1f76
+checksum: 19c5bffaa3a8d9cbb9fcb0834c9f6068054be2fb10d5a20627053207c02a2787
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -489,7 +489,7 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
   `prompt-input-dictate-button` 6.15 KB, `prompt-input-model-picker` 20.7 KB, `prompt-input-context-picker` 21.15 KB,
   `prompt-input-access-picker` 26.3 KB, `prompt-input-tools` 24.2 KB (each picker includes
   `DropdownMenu` and `Button`, shared when several are used).
-- Runtime budget: one layout read per input event (auto-size); a drag over the box reads `dataTransfer.types` only.
+- Runtime budget: one layout read per input event (auto-size). The text area sizes itself with `field-sizing: content` between `--prompt-input-min-rows` and `--prompt-input-max-rows` lines, and the script only reads its height to decide `data-multiline`; where the browser has no `field-sizing` (or the stylesheet is missing) the script sets the height itself, as before; a drag over the box reads `dataTransfer.types` only.
 - Heavy parts: `FileTokenGroup` and the references list load on first use (`defineAsyncComponent`); the pickers pull `DropdownMenu` only when the app imports them; dictation uses the browser's speech recognition, no library.
 
 ## Decisions and open questions

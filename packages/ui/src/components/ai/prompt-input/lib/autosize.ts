@@ -3,6 +3,11 @@ export function autosize(el: HTMLTextAreaElement, minRows: number, maxRows: numb
   const line = Number.parseFloat(style.lineHeight) || 20
   const padding =
     (Number.parseFloat(style.paddingTop) || 0) + (Number.parseFloat(style.paddingBottom) || 0)
+  if (style.getPropertyValue('field-sizing') === 'content') {
+    el.style.removeProperty('height')
+    el.style.removeProperty('overflow-y')
+    return el.scrollHeight > padding + line * 1.5
+  }
   el.style.height = 'auto'
   const min = minRows * line + padding
   const max = maxRows * line + padding

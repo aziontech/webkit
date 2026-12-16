@@ -11,6 +11,9 @@
   /** Register of the tile. */
   export type MediaTileVariant = 'frame' | 'plain'
 
+  /** Browser fetch priority of the image. */
+  export type MediaTileFetchPriority = 'high' | 'low' | 'auto'
+
   export interface MediaTileProps {
     /** Register of the tile: frame draws the page's frame around the media alone, plain draws no rules and makes the tile itself the cell a divider grid separates. */
     variant?: MediaTileVariant
@@ -22,6 +25,8 @@
     src?: string
     /** Alternative text describing what the image shows; empty keeps it decorative. */
     alt?: string
+    /** Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. */
+    fetchPriority?: MediaTileFetchPriority
     /**
      * Inset the media — inside the frame in the `frame` register, from the cell's edges in `plain`. Turn
      * it off for an asset that should run to the cell's edges; the caption keeps its own inset either way.
@@ -42,6 +47,7 @@
     description: '',
     src: '',
     alt: '',
+    fetchPriority: 'auto',
     padded: true,
     fluid: false,
     mediaScale: 1
@@ -102,7 +108,8 @@
             :src="src"
             :alt="alt"
             :aria-hidden="alt ? undefined : 'true'"
-            loading="lazy"
+            :loading="fetchPriority === 'high' ? 'eager' : 'lazy'"
+            :fetchpriority="fetchPriority"
             decoding="async"
             class="max-h-full w-full object-contain"
           />
