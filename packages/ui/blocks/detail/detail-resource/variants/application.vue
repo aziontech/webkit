@@ -7,6 +7,7 @@
   import DeployDrawer from '../parts/deploy-drawer.vue'
   import ResourceTabBar from '../parts/resource-tab-bar.vue'
   import TopologyChanges from '../parts/topology-changes.vue'
+  import { RESOURCE_COPY, resourceTabsOf } from '../resource-copy'
   import {
     application as sampleApplication,
     applicationTargets,
@@ -25,12 +26,7 @@
 
   const current = computed(() => props.application ?? sampleApplication)
 
-  const tabs = [
-    { value: 'overview', label: 'Overview' },
-    { value: 'versions', label: 'Versions' },
-    { value: 'deployments', label: 'Deployments' },
-    { value: 'topology', label: 'Topology' }
-  ]
+  const tabs = resourceTabsOf(RESOURCE_COPY)
   const activeTab = ref('overview')
   const expanded = ref(['firewall'])
   const deployOpen = ref(false)
@@ -41,7 +37,7 @@
     name: current.value.name,
     toastId: 'application-deploy',
     onEdit: () => {
-      activeTab.value = 'topology'
+      activeTab.value = 'overview'
     },
     request: () => new Promise((resolve) => setTimeout(resolve, 1500))
   })
