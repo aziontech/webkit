@@ -29,6 +29,7 @@ const scriptsFor = (step) => {
 const ciRuns = [...workflow.matchAll(/^\s+run: (?!\|)(.+)$/gm)].map((m) => m[1].trim())
 
 const ciCovers = (gate, step) => {
+  if (gate.ci) return ciRuns.includes(gate.ci)
   if (gate.root) return ciRuns.includes(step.join(' '))
   if (step[0] === 'git') return true
   const scripts = scriptsFor(step)
@@ -142,6 +143,14 @@ test('formatTable prints one row per gate and the pass count', () => {
 test('a pre-push hook runs the gates, so a push never skips them', () => {
   const hook = readFileSync(resolve(ROOT, '.husky/pre-push'), 'utf8')
   assert.match(hook, /@aziontech\/ui run gates/)
+})
+
+test('the pre-push gates run the browser tests of touched components and blocks', () => {
+  const gate = GATES.find((g) => g.id === 'browser-touched')
+  assert.ok(gate, 'gate browser-touched is missing')
+  assert.match(gate.label, /pre-push/)
+  assert.ok(ciRuns.includes(gate.ci), `${gate.ci} is not in governance.yml`)
+  assert.ok(!parseGateArgs(['--bail', '--full']).only)
 })
 
 test('the type coverage gate names its scope, .ts files only', () => {
