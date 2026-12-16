@@ -162,17 +162,45 @@ npx -y @aziontech/ui-mcp@^6   # the MCP server your AI tools connect to (its own
 
 ## Using Azion UI with an AI agent
 
-### Set it up
+### The build prompt
 
-Using Claude Code, Cursor, or another AI coding tool? Paste this into your agent:
+Using Claude Code, Codex, Cursor, Copilot or another AI coding tool? Paste this into your agent. It
+is the same prompt as the Start building card on [design.azion.run](https://design.azion.run/) and
+in the repository's README.
 
-> Install `@aziontech/ui`, `@aziontech/theme`, and `@aziontech/icons` in this project,
-> then run `npx @aziontech/ui init` to wire the lint, the MCP server, and the agent docs.
+```text
+Build my app with Azion UI (Vue 3). Follow these steps in order.
 
-The MCP server it wires gives your AI the screen blocks (`search_blocks`, `get_block`) and
-the full component catalog (`list_components`, `get_component`, `list_tokens`, `list_assets`,
-`suggest_component`, `get_best_practices`, `validate_usage`) — so it starts each screen from the
-reviewed layout and writes the right import, prop, and token on the first try.
+1. Start from the demos.
+   - A new console app: run `npx @aziontech/ui create <name> --template app` (use `--template site` for a marketing site, `--template docs` for a documentation site). It copies the demo pages of this release and runs `init`.
+   - An existing Vue app: run `npx @aziontech/ui init`, then `npx @aziontech/ui add shell/shell-console` for the console layout.
+2. Before writing any UI, read `AGENTS.md`, the `azion-ui-usage` skill in `.agents/skills/` and the skill it points to for each task (for a console, `azion-ui-navigation` first), and the rules in `.agents/rules/`. Use the `azion-ui` MCP server for every lookup.
+3. Import correctly.
+   - Once, in `src/main.ts`: `import './azion-ui.css'` (the file `init` writes) and `import '@aziontech/icons'`. Mount one `ConfigProvider` at the app root and wire toasts with `.use(ToastPlugin)`.
+   - One component per import, from its own path: `import Button from '@aziontech/ui/button'`. The binding is the last path segment in PascalCase (`@aziontech/ui/icon-button` is `IconButton`).
+   - A component made of parts (Dialog, Table, Tabs): import the root once and use its parts with a dot (`<Dialog.Header>`). Import `@aziontech/ui/<name>-root` when you only need the root.
+   - Never guess a path: get it from `get_import` or `get_component`. Never import from `@aziontech/ui` alone, from a category path (`@aziontech/ui/action/button`) or from `src/`.
+   - Icons are `<i class="az az-<name>" />`. Colours, spacing and type come from `@aziontech/theme` tokens only: no hex values, no Tailwind colour names.
+4. For every screen, in this order:
+   - the demo flow that does it (`search_demos`, then `npx @aziontech/ui add flow/<name>`);
+   - otherwise the block (`search_blocks`, then `npx @aziontech/ui add <block-id>`);
+   - otherwise existing components only, used exactly as `get_component` documents them.
+   Never hand-build a control, and never edit a copied block: pass your content and data through its props and handle its events. A block that needs a change gets it upstream, then `add <block-id> --force`.
+5. If nothing existing fits, stop and tell me what is missing. Do not invent it.
+6. It is done only when `npx @aziontech/ui check --strict`, `npx vue-tsc --noEmit` and the build pass, and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed, so every pull request runs the same checks.
+```
+
+`create` and `init` write `.github/workflows/azion-ui.yml`, which runs `azion-ui check --strict`,
+`vue-tsc --noEmit` and the build on every pull request. They never overwrite an existing file;
+`--no-ci` skips it.
+
+### What the agent gets
+
+The MCP server `init` wires gives your AI the demo flows (`search_demos`), the screen blocks
+(`search_blocks`, `get_block`) and the full component catalog (`list_components`, `get_component`,
+`get_import`, `list_tokens`, `list_assets`, `suggest_component`, `get_best_practices`,
+`validate_usage`), so it starts each screen from a reviewed flow or layout and writes the right
+import, prop and token on the first try.
 
 No MCP? The package ships the same content as plain files for any agent or reader:
 `node_modules/@aziontech/ui/llms/llms.txt` (in the [llms.txt](https://llmstxt.org) format)
@@ -181,40 +209,16 @@ the shipped `blocks/` and `examples/` files that hold its code), a JSON API per 
 (`llms/components/<name>.json`), `llms-full.txt` holds the foundations, blocks and product
 components in one file and `llms-full-site.txt` the site and docs components.
 
-### Steps for an agent building a screen
+The app's chrome is one layout, composed once in `App.vue` around `RouterView`: `ConsoleLayout`
+(console), `SiteLayout` (marketing site) or `DocLayout` (docs), started from its shell block
+(`shell/shell-console`, `shell/shell-site`, `shell/shell-docs`; `create` already does it). Every
+screen is a page body in that layout's slot: no `<main>`, sidebar, header, footer or ⌘K palette of
+its own. Only a screen with no rail (a create, edit or deploy flow, sign-in) is routed outside the
+layout. Check a page's primary flow by role and accessible name with
+`npx @aziontech/ui page <url> <steps>` (or the MCP tool `check_page`) and the `azion-ui-verify` skill.
 
-Building a screen or an app with Azion UI? Follow these steps.
-
-1. Run `npx @aziontech/ui init`. It installs the `azion-ui` MCP server, the lint, the skills and
-   rules (in `.agents/`), and writes the Azion UI block into `AGENTS.md`.
-2. The app's chrome is one layout, composed once in `App.vue` around `RouterView`: `ConsoleLayout`
-   (console), `SiteLayout` (marketing site) or `DocLayout` (docs). Start it from its shell block
-   (`npx @aziontech/ui add shell/shell-console`, `shell/shell-site`, `shell/shell-docs`): `add` writes the block
-   into your views folder and prints the path, so move that file to `src/App.vue` and replace the
-   stand-in body with `<RouterView />`. Every screen below is only a page body in that
-   layout's slot: no `<main>`, sidebar, header, footer or ⌘K palette of its own (a page opens the
-   console palette with `useConsoleLayout().openSearch()`). Only a screen with no rail (a create,
-   edit or deploy flow, sign-in) is routed outside the layout and keeps its own bar and `<main>`.
-3. A whole screen (login, signup, settings, a list, a create flow): start from a block.
-   `npx @aziontech/ui search <the screen in plain words>`, then
-   `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state, with only the files
-   that state reaches). It copies the
-   reviewed SFC into your views, checks its imports against the installed version, records it in
-   `azion-ui.blocks.json` and prints the route to add. Change only the content. Do not build the
-   screen from scratch. (The MCP gives an agent the same blocks: `search_blocks`, `get_block`.)
-   Several screens wired together (support, sign-in, onboarding) install as one flow:
-   `npx @aziontech/ui add flow/<name>` copies the pages, block copies and glue the demo runs. Blocks are grouped by job (`<account|ai|auth|create|dashboard|detail|edit|settings|state|view|shell|top-bar>/…`),
-   one per job with its states as variants; an id from before v6 still resolves, with a `note`
-   naming the new one.
-4. A single piece: `suggest_component`, then `get_component`.
-5. Follow the `azion-ui-usage` skill, which points to the skill for each case.
-6. Before you hand it over: `npx @aziontech/ui check` (the CI gate: setup, v5 names, imports,
-   lint, blocks drifting from the canonical copy), the page's primary flow through
-   `npx @aziontech/ui page <url> <steps>` (or the MCP tool `check_page`), by role and accessible
-   name, and the `azion-ui-verify` skill.
-
-The skills and rules for this path ship in the package (`node_modules/@aziontech/ui/skills`
-and `rules`), and `init` copies them into `.agents/`.
+The skills and rules ship in the package (`node_modules/@aziontech/ui/skills` and `rules`), and
+`init` copies them into `.agents/`.
 
 ## Changing Azion UI
 
