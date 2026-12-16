@@ -4,12 +4,12 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Three questions in a row, counted `Question 1 of 3`: pick one environment, then every path to protect (checkboxes), then what to do with a blocked request. Each option is a card lettered A, B, C, and the letter picks it; Next sits in the footer, and the last answer applies the rules.",
+      "summary": "Three questions in one card, counted `Question 1 of 3`: select one environment, then every path to protect (checkboxes), then what to do with a blocked request. Each option is a card lettered A, B, C: click anywhere on it or press its letter, then Enter to go on. The app keeps one card mounted and swaps its props per question; once the last answer applies the rules, the footer pages back through every answer (`3 of 3`, previous and next).",
       "file": "default.vue"
     },
     {
       "name": "Types",
-      "summary": "The answer controls: a choice between option cards, a choice that takes several answers (`multiple`, checkboxes), a one-line text answer, and a yes-or-no confirm whose buttons say what each answer does; every submit button names its outcome.",
+      "summary": "The answer controls: a choice between option cards with one option unavailable, a choice that takes several answers (`multiple`, checkboxes), a one-line text answer whose Skip says what it assumes, and a yes-or-no confirm with the workload it changes in the default slot; every submit button names its outcome.",
       "file": "types.vue"
     },
     {

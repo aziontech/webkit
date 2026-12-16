@@ -4,7 +4,7 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "An inline MCP Apps widget, a plan picker, that starts with ui/initialize and asks for a tool call. The page answers the handshake, checks the tool against an allow-list and replies with post().",
+      "summary": "An inline MCP Apps widget, a plan picker, that starts with ui/initialize and asks for a tool call. The page answers the handshake, checks the tool against an allow-list and replies with post(); maxHeight caps how tall the widget may grow the frame.",
       "file": "default.vue"
     },
     {
@@ -14,7 +14,7 @@
     },
     {
       "name": "Loading",
-      "summary": "A resource whose resolveUrl has not settled yet, so the frame keeps its loading state.",
+      "summary": "A resource whose resolveUrl has not settled yet, so the frame keeps its loading state: a Spinner with a short label, centred in the frame, because the app's layout is not known before it loads.",
       "file": "loading.vue"
     }
   ]

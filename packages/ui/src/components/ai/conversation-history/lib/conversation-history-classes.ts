@@ -3,5 +3,3 @@ export const NEW_CHAT_CLASS =
   'forced-colors:border-y-0 pe-(--spacing-xs) py-(--spacing-2xs) ps-(--spacing-2xs) text-start text-label-md text-(--text-default) transition-colors motion-reduce:transition-none ' +
   'focus-ring-offset ' +
   'hover:bg-(--bg-hover) focus-visible:bg-(--bg-hover)'
-
-export const NOTE_CLASS = 'm-0 px-(--spacing-sm) text-body-sm text-(--text-muted)'

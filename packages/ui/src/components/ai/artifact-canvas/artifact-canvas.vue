@@ -7,6 +7,7 @@
   import * as en from '../../../locales/en'
   import IconButton from '../../action/icon-button/icon-button.vue'
   import ResponseBranches from '../response-branches/response-branches.vue'
+  import { artifactCanvasIcon } from './lib/artifact-canvas-icon'
   import ArtifactCanvasActions from './parts/artifact-canvas-actions.vue'
 
   export type ArtifactCanvasType = 'code' | 'table' | 'document'
@@ -21,7 +22,7 @@
     title: string
     /** Facts that help recognize it, after the title: language, size, rows (`SQL, 12 lines`). */
     meta?: string
-    /** What the artifact is; picks the icon and `data-type`. The body is always the owner's slot. */
+    /** What the artifact is; sets `data-type` and the fallback icon, which a known file extension in `title` overrides. The body is always the owner's slot. */
     type?: ArtifactCanvasType
     /** How many versions exist. With more than one, the toolbar shows the `ResponseBranches` pager. */
     versions?: number
@@ -68,11 +69,7 @@
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'artifact-canvas'
   )
-  const icon = computed<string>(
-    () =>
-      ({ code: 'az az-code', table: 'az az-table', document: 'az az-file' })[props.type] ??
-      'az az-file'
-  )
+  const icon = computed<string>(() => artifactCanvasIcon(props.type, props.title))
   const hasActions = () => !!props.copyValue || !!props.downloadHref || !!slots.actions
 
   watch(

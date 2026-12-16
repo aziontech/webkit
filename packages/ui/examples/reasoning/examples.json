@@ -11,6 +11,11 @@
       "name": "Streaming",
       "summary": "Reasoning in progress: the label reads Thinking and pulses, the trace grows inside, and Skip thinking ends it early so the label shows how long it took.",
       "file": "streaming.vue"
+    },
+    {
+      "name": "Open",
+      "summary": "Two traces bound with `v-model:open`: Expand reasoning opens both and Collapse reasoning closes them, and each trigger still toggles its own. The second has no `duration` and no measured time, so it reads `Thought for a few seconds`.",
+      "file": "open.vue"
     }
   ]
 }

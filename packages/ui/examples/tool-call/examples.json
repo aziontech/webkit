@@ -11,6 +11,11 @@
       "name": "WithDetails",
       "summary": "A completed call whose input and output open under the row as code, and a failed call opened by default so the reader sees the error.",
       "file": "with-details.vue"
+    },
+    {
+      "name": "Controlled",
+      "summary": "Two calls whose details open from the parent with v-model:open, so one button shows or hides every input at once. The first call has no title and shows only the tool name.",
+      "file": "controlled.vue"
     }
   ]
 }

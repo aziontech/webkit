@@ -53,8 +53,15 @@
   }>()
 
   const attrs = useAttrs()
-  const { t } = useTranslate({ artifactPreview: en.artifactPreview })
+  const { t, locale } = useTranslate({ artifactPreview: en.artifactPreview })
   const titleId = `${useId()}-title`
+
+  const joiner = computed<string>(
+    () =>
+      new Intl.ListFormat(locale.value, { style: 'short', type: 'unit' })
+        .formatToParts(['a', 'b', 'c'])
+        .find((part) => part.type === 'literal')?.value ?? ', '
+  )
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'artifact-preview'
@@ -98,7 +105,7 @@
               v-if="description && meta"
               aria-hidden="true"
               class="shrink-0 whitespace-pre"
-              >{{ ', ' }}</span
+              >{{ joiner }}</span
             ><span
               v-if="meta"
               class="max-w-full shrink-0 truncate"

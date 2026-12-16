@@ -9,13 +9,18 @@
     },
     {
       "name": "SupportPrompts",
-      "summary": "Three support prompts on an empty assistant, stacked vertically, showing what the assistant can do before the first message.",
+      "summary": "Three support prompts on an empty assistant, stacked vertically, each with an icon that tells the jobs apart, showing what the assistant can do before the first message.",
       "file": "support-prompts.vue"
     },
     {
       "name": "Ghost",
       "summary": "The same support prompts as a light list of muted text, for a narrow drawer or a phone, where framed chips crowd the empty conversation.",
       "file": "ghost.vue"
+    },
+    {
+      "name": "Disabled",
+      "summary": "The follow-up questions while the next response is being generated: `disabled` turns every prompt off until it ends.",
+      "file": "disabled.vue"
     }
   ]
 }

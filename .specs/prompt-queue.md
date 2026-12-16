@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 2
+spec_version: 5
 template: 2
-checksum: 880c6075b5bd32140362e4014b6ffe36a1290e34edd3954dac75d2b00fcad582
 created: 2026-11-19
-last_updated: 2026-12-04
+last_updated: 2026-12-15
+checksum: 5db902cc09857e2ebbffc6e39f6216aa9fb225c6f404c2649a1f676d489b6039
 ---
 
 # PromptQueue — Component Spec
@@ -29,6 +29,7 @@ Messages sent while a response is generating, waiting above the prompt input (Ta
 
 ## Related
 
+- `timeline`: dated history of events; the queue is waiting work with no dates, so the rail here is drawn in the component and is not `Timeline`.
 - `prompt-input`: the composer it sits above.
 - `suggestion-group`: prompts to send, not prompts waiting.
 
@@ -56,16 +57,14 @@ Messages sent while a response is generating, waiting above the prompt input (Ta
 </template>
 ```
 
-## Sub-components
-
-_None. Data-driven. `PromptQueueItem`: `{ id: string; text: string; attachmentCount?: number }` (text parts joined; non-text parts counted, shown above zero)._
-
 ## Props
 
 | Prop        | Type                | Default | Required | JSDoc                                                                           |
 | ----------- | ------------------- | ------- | -------- | ------------------------------------------------------------------------------- |
 | `items`     | `PromptQueueItem[]` | `[]`    | false    | The waiting messages, in the order they will be sent.                           |
 | `ariaLabel` | `string`            | `''`    | false    | Accessible name of the list. Empty uses the locale catalog (`Queued messages`). |
+
+Types: `PromptQueueItem = { id: string; text: string; attachmentCount?: number }` (text parts joined; non-text parts counted, shown above zero).
 
 ## Events
 
@@ -79,27 +78,31 @@ _No slots._
 
 ## States
 
-- Empty: no box, only the hidden status region; `data-empty` on the root.
-- Populated: the box with the count line and one row per item.
-- Clamped item: a message longer than two lines shows a `Show more` link under it; it expands that message in place (`data-state="open"` on the text) and reads `Show less` to fold it back, so the reader can review the whole message before it is sent.
-- No `disabled`, `loading`, `invalid` or `error` state, and no component-level `open` state: a message leaves only through the owner.
+- Empty: no box; `data-empty` on the root. The component holds no live region of its own.
+- Populated: the box with the count line and one row per item on a timeline rail: a 20 px rail column with a hollow 8 px marker centred on the first text line and a 1 px connector down to the next item (none after the last), the text, and an outlined remove button aligned to the top of the row.
+- Clamped item: a message longer than two lines shows a chevron disclosure under it (a 16 px box holding `az az-chevron-right`, then `Show more`); it unfolds that message in place (`data-state="open"` on the text, the chevron turned 90°) and reads `Show less` to fold it back, so the reader can review the whole message before it is sent. The text frame animates between its two-line height and the full height; the two-line clamp (`data-clamp`) returns once the fold ends.
+- Not applicable: `disabled`, `loading`, `invalid`, `readonly` and `error`, and no component-level `open` state: a message leaves only through the owner, and the list has no value to validate.
 
 ## Motion & Animations
 
 | Trigger                   | Animation / Transition        | Token     | Reduced-motion fallback         |
 | ------------------------- | ----------------------------- | --------- | ------------------------------- |
 | remove button hover/focus | `IconButton`'s own transition | `fast-02` | `motion-reduce:transition-none` |
+| unfold / fold a message   | `transition-all` from `0fr` (two lines) to `1fr` (`ease-productive-entrance`), back with `ease-productive-exit` | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none` |
+| disclosure chevron        | `transition-transform`, `rotate-90` (`-rotate-90` under `rtl`) | `fast-02`, `productive-entrance` | `motion-reduce:transition-none` |
+| toggle hover/focus        | `transition-colors` | `fast-02`, `productive-entrance` | `motion-reduce:transition-none` |
 
 ## Tokens
 
 | Region      | Token                                                                                                                                                           |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | box         | the composer's surface: `var(--bg-surface-raised)` at 88% over what scrolls behind, `backdrop-blur-md`, `border border-(--border-default)`, `var(--shape-card)` |
-| box padding | `var(--spacing-xs)` block / `var(--spacing-sm)` inline; rows gap `var(--spacing-2xs)`                                                                           |
+| box padding | `var(--spacing-xs)` on every side; count line and list gap `var(--spacing-2xs)`; `var(--spacing-sm)` under every item but the last; rail to text `var(--spacing-xs)` |
+| rail        | marker `border border-(--text-muted)`, `rounded-full`, 8 px in a 20 × 28 px box (a text token on purpose: the marker is a solid mark that needs the Lc 30 / 3:1 mark contrast, which `--text-muted` passes and the border tokens, at Lc 15, do not); connector `w-px` `var(--border-default)`; the count line's clock sits in the same 20 px column |
 | heading     | `.text-label-sm`, `var(--text-muted)`; glyph `az az-clock` `var(--text-muted)`                                                                                  |
-| item text   | `.text-body-md`, `var(--text-default)`, two lines at most (`line-clamp-2`) until expanded; expand toggle `Button` `variant="link"` `size="small"`               |
+| item text   | `.text-body-sm`, `var(--text-default)`, two lines at most (`line-clamp-2`) until expanded; disclosure toggle `.text-label-sm`, `var(--text-muted)`, hover `var(--text-default)`, `focus-ring`, 24 px tall (44 px target on a coarse pointer) |
 | attachments | `.text-label-sm`, `var(--text-muted)`; glyph `az az-paperclip`                                                                                                  |
-| remove      | `IconButton` `variant="ghost"` `size="small"` `icon="az az-x"`                                                                                                  |
+| remove      | `IconButton` `variant="outline"` `size="small"` `icon="az az-x"`, top-aligned (`self-start`)                                                                    |
 
 ## Theme gaps
 
@@ -107,12 +110,13 @@ _None._
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: the `IconButton` ring.
-- Keyboard map: `Tab` moves between the remove buttons (and the `Show more` toggle of a clamped message) in queue order; `Enter` / `Space` removes or toggles.
+- Visible focus: the `IconButton` ring on the remove button and the `focus-ring` utility on the `Show more` disclosure.
+- Keyboard map: `Tab` moves between the remove buttons (and the `Show more` disclosure of a clamped message) in queue order; `Enter` / `Space` removes or toggles.
 - Focus: when a focused row leaves (removed or sent), focus moves to the remove button now at that position, else the last; an empty queue hands focus to the owner.
-- ARIA: a native `ol` named `Queued messages` (`ariaLabel`); each remove button is named `Remove from queue` and described by its text; the `Show more` / `Show less` toggle carries `aria-expanded` and `aria-controls` pointing at its message; glyphs `aria-hidden`.
-- Announcements: a hidden polite `role="status"` says `2 messages queued` on each count change after mount and `No messages queued` when empty.
+- ARIA: a native `ol` named `Queued messages` (`ariaLabel`); each remove button is named `Remove from queue` and described by its text; the `Show more` / `Show less` disclosure carries `aria-expanded` and `aria-controls` pointing at its message; glyphs `aria-hidden`.
+- Announcements: the component has no live region of its own; it speaks through `useAnnouncer`, the page's one polite region (`CODE_QUALITY.md` § 3.8), and says `2 messages queued` on each count change after mount and `No messages queued` when empty. It puts the region in the page on mount (`prepare`) so the first change is spoken.
 - Touch target: 44 px on coarse pointers.
+- Extension points (`CODE_QUALITY.md` § 3.5): `data-slot="prompt-queue"` and the `data-testid` fallback `prompt-queue` on the root, the exported `PromptQueueProps` and `PromptQueueItem`, and a consumer `class` reaches the root through `$attrs`.
 
 ## Internationalization
 
@@ -130,8 +134,8 @@ _None._
 
 ## Right-to-left
 
-- Layout: logical utilities; the remove button sits at the inline end.
-- Icons: `az-clock`, `az-paperclip`, `az-x` are not directional.
+- Layout: logical utilities; the rail sits at the inline start and the remove button at the inline end.
+- Icons: `az-clock`, `az-paperclip`, `az-x` are not directional; the disclosure `az-chevron-right` mirrors with the theme's directional glyphs and turns `-90°` when open under `rtl`, so it points down in both directions.
 - Keyboard: Tab follows queue order.
 - User data: message text has `dir="auto"`.
 
@@ -139,18 +143,18 @@ _None._
 
 - Container queries: none.
 - Narrow: the box takes the composer width; text wraps and clamps at two lines.
-- Touch: remove buttons 44 px on coarse pointers.
+- Touch: remove buttons and the disclosure toggle are 44 px on coarse pointers.
 - Reflow: no horizontal scroll at 320 px or 200 % zoom; `wrap-anywhere` breaks long URLs inside the clamp.
 
 ## Performance
 
-- Bundle budget: see `.size-limit.json` (`prompt-queue`), 5.5 KB gzip, IconButton included.
+- Bundle budget: 6.2 KB gzip for `./prompt-queue` in `.size-limit.json`, `IconButton` included. It grew from 5.55 KB for the timeline rail, the animated `Show more` / `Show less` disclosure and the outline remove button (the `Budget-raise` line of `size-budgets-v6.md`).
 - Runtime budget: static; one watcher on the item ids.
 - Heavy parts: none.
 
 ## Examples
 
-_Examples in `packages/ui/examples/prompt-queue/`: Default (two waiting messages, one with an attachment, above a streaming PromptInput; removal cancels by id), LongMessage (a long message clamped to two lines, a long URL wrapped)._
+_Examples in `packages/ui/examples/prompt-queue/`: Default (two waiting messages on the rail, one with an attachment, above a streaming PromptInput; removal cancels by id), LongMessage (the Clamped item state, which Default cannot show without crowding it: a long message clamped to two lines with the chevron disclosure, a long URL wrapped, a short one, and `ariaLabel`)._
 
 ## Constraints — DO NOT
 

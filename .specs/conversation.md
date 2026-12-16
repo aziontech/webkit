@@ -3,12 +3,12 @@ name: conversation
 category: ai
 structure: monolithic
 status: implemented
+checksum: ba682bbab9571b34d6176354fadfc14e351a8fd542aa402290470459151db87a
 stability: preview
-spec_version: 8
+spec_version: 14
 template: 2
-checksum: 4adc2a180dcf77f4b1a65b80e20c4352252c10f1ea729d423e98a229cdf0dbad
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-15
 ---
 
 # Conversation — Component Spec
@@ -33,8 +33,9 @@ It also sets where messages sit for the whole thread (`layout`): `split` for a f
 
 The thread is a centred reading column 752 px wide (`--container-2xl`, closest to ChatGPT's 48 rem)
 inside a 16 px gutter, with one even gap between messages: 24 px from `sm`, 16 px on a phone. The `composer` slot floats the composer over the bottom of
-the column: the thread scrolls under it behind a fade and is padded by its height; the Scroll
-to latest button floats just above it.
+the column: the thread scrolls under it behind a fade and is padded by its height, so at the end of
+the scroll the last message sits one message gap (`--spacing-lg`) above the composer, with no blank
+space under it; the Scroll to latest button floats just above it.
 
 ## When to use
 
@@ -95,21 +96,19 @@ Loading older messages (`moreMessages`, `loadingMore`, `load-more`):
 </Conversation>
 ```
 
-## Sub-components
+## Props
 
-_None: a single root. Messages reach it through `provide`/`inject` (`injection-key.ts`): the
+A single root. Messages reach it through `provide`/`inject` (`injection-key.ts`): the
 conversation provides its layout (context member `alignment`), a `ready` flag (true after mount, so only messages added later are
-announced) and `announce(author, text)`._
+announced) and `announce(author, text)`.
 
 Exports: `"./conversation": "./src/components/ai/conversation/conversation.vue"`. Exported type:
-`ConversationLayout = 'split' | 'start'`. Composed DS components: `icon-button` (scroll to latest),
-`button` (load earlier messages: ghost, small, `az-arrow-up`, centered first row; its `loading` state).
+`ConversationLayout = 'split' | 'start'`. Composed DS components: `button` twice: Scroll to latest (a small outline pill with `az-arrow-down` and its visible label) and Load earlier messages (ghost, small, `az-arrow-up`, centered first row; its `loading` state).
 
 Announcing: a message announces on mount only while the context's `ready` is true. `ready` is false
 from a request (or `loadingMore`) until the render that ends the load, so prepended messages are
 never read as new.
 
-## Props
 
 | Prop           | Type                 | Default   | Required | JSDoc                                                                                                                                                       |
 | -------------- | -------------------- | --------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -143,8 +142,9 @@ never read as new.
 - With `moreMessages` or `loadingMore` the first row (`__older`, observed by an `IntersectionObserver`) holds the button (`__load-more`).
 - Scroll anchoring: while not pinned, the first message in view (or the button, while it has focus) is the anchor; growth above it is offset in the scroll position. Native `overflow-anchor` is off.
 - Load failure: `loadingMore` returns to `false` with nothing prepended; the idle button is the retry path, nothing is announced, the error is the app's (an `Alert`).
-- No `disabled`, `readonly`, `invalid`, `empty` or `error` state of its own.
+- Not applicable: `disabled`, `readonly`, `invalid`, `empty` and `error` (the empty state is the app's `EmptyState` in the default slot; a failed load is the app's `Alert`); `loading` is `loadingMore`.
 - No `data-state`: nothing opens or closes.
+- Stacking: the root is its own stacking context (`isolate`, `z-index` auto), so its layers never compete with the page around it. Inside it, the composer area and the Scroll to latest pill are the only raised layers, both `z-1`; the pill follows the composer in the DOM so it paints over the fade. A sticky page header, a drawer or any layer placed after or above the conversation with `z-index` 1 or more stays on top of the composer and the pill.
 
 ## Motion & Animations
 
@@ -152,7 +152,7 @@ never read as new.
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------ |
 | Scroll to latest button         | `scrollTo({ behavior: 'smooth' })`                                                                                                                                                                                                                         | browser                                                            | `prefers-reduced-motion: reduce` jumps (`auto`)              |
 | A sent prompt glides to the top | `scrollTo({ behavior: 'smooth' })`                                                                                                                                                                                                                         | browser                                                            | `prefers-reduced-motion: reduce` jumps (`auto`)              |
-| Scroll to latest shows or hides | Vue `Transition`: enter `transition-[opacity,translate,scale] duration-moderate-02 ease-expressive-entrance` from `translate-y-2 scale-96 opacity-0`; leave `duration-fast-02 ease-productive-exit` back to it (the pill rises 8 px and settles from 96 %) | `moderate-02`, `fast-02`, `expressive-entrance`, `productive-exit` | `motion-reduce:transition-none` (appears and leaves at once) |
+| Scroll to latest shows or hides | Vue `Transition`: enter `transition duration-moderate-02 ease-expressive-entrance` from `translate-y-2 scale-96 opacity-0`; leave `duration-fast-02 ease-productive-exit` back to it (the pill rises 8 px and settles from 96 %) | `moderate-02`, `fast-02`, `expressive-entrance`, `productive-exit` | `motion-reduce:transition-none` (appears and leaves at once) |
 | New content while pinned        | instant jump to the end                                                                                                                                                                                                                                    | none                                                               | same                                                         |
 | The answer grows during a turn  | none: the runway shrinks, the view stays                                                                                                                                                                                                                   | none                                                               | same                                                         |
 | Older messages prepended        | instant scroll correction (no motion)                                                                                                                                                                                                                      | none                                                               | same                                                         |
@@ -160,27 +160,29 @@ never read as new.
 
 ## Tokens
 
-| Region                | Token                                                                                                                                                                  |
+| Region                | Token (TOKENS.md)                                                                                                                                                                |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | gap between messages  | `var(--spacing-lg)` (24 px from `sm`, 16 px on a phone), the same before every message                                                                                 |
-| padding of the thread | `var(--spacing-md)`; bottom `var(--conversation-composer-height)` + `var(--spacing-md)` + `var(--conversation-runway)` during a turn                                   |
-| top of a sent prompt  | `scroll-padding-top` on the log: `var(--conversation-scroll-top, var(--spacing-md))`, which a host under a floating header sets                                        |
-| reading width         | `var(--container-2xl)` of content inside the `var(--spacing-md)` gutter, the thread and the composer alike                                                             |
+| padding of the thread | `var(--spacing-md)`; bottom `--conversation-composer-height` (the composer and its `var(--spacing-lg)` fade, so the last message ends one message gap above the composer; `var(--spacing-md)` without a composer) + `--conversation-runway` during a turn |
+| top of a sent prompt  | `scroll-padding-top` on the log: `--conversation-scroll-top`, which a host under a floating header sets                                        |
+| reading width         | `--container-2xl` (the container scale, TOKENS.md) of content inside the `var(--spacing-md)` gutter, the thread and the composer alike                                                             |
 | scroll button surface | small outline `Button` with `az-arrow-down` and the visible label, a pill (`rounded-full`): `var(--bg-surface-raised)` at 88 %, `backdrop-blur-md`, `var(--shadow-md)` |
-| composer area         | fade `linear-gradient` from `var(--conversation-composer-fade, var(--bg-canvas))`; padding `var(--spacing-lg)` / `var(--spacing-md)`                                   |
+| composer area         | fade `linear-gradient` from `--conversation-composer-fade`; padding `var(--spacing-lg)` / `var(--spacing-md)`                                   |
 | focus ring of the log | `var(--ring-color)`                                                                                                                                                    |
+| stacking              | `isolate` on the root; composer area and Scroll to latest pill `z-1`; nothing higher                                                                                   |
 
 ## Theme gaps
 
-_None._
+The `--conversation-*` names in Tokens are component-local custom properties the root or the host sets (Extension points); they are not theme tokens and have no TOKENS.md entry.
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: the log is focusable (`tabindex="0"`) so keyboard users can scroll it; it shows an inset `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
+- Visible focus: the log is focusable (`tabindex="0"`) so keyboard users can scroll it; it shows the `focus-ring-inset` theme utility (the ring token `--ring-color`, drawn inside the log's own edge).
 - Keyboard map: `Tab` reaches the log, arrows / Page Up / Page Down scroll it; `Tab` continues into the messages' controls (the Load earlier messages button first); the Scroll to latest button is a normal button.
 - Focus: the button stays focusable while loading (`aria-disabled`); if it leaves while focused, the log takes focus.
 - ARIA: `role="log"` with `aria-live="off"` (streaming chunks are not read) and `aria-label`; the page's one polite live region (`useAnnouncer`) receives `"<author>: <text>"` when an assistant or system message completes or fails. User messages are not announced (the reader just typed them). It also says `Loading earlier messages`, then `Earlier messages loaded` once older messages were prepended.
-- Contrast ≥4.5:1 (text) / ≥3:1 (icons) on both buttons, idle and loading (`Button`'s own colors).
+- Contrast, documented pairs only (`rules/azion-ui-tokens.md`): Scroll to latest is `Button`'s outline pair, `--text-default` on `--bg-surface-raised` (mixed 88 % with the thread behind it) with a `--border-default` edge; Load earlier messages is `Button`'s ghost pair on the thread's surface; both hold 4.5:1 for text and 3:1 for the glyph, idle and loading. The log itself paints no text.
+- Extension points (`CODE_QUALITY.md` § 3.5): the root carries `data-slot="conversation"` and the `data-testid` fallback `conversation` (a consumer `data-testid` wins); a consumer `class` and every attribute reach the root through `$attrs`, and a host styles the log from outside with `--conversation-scroll-top` and `--conversation-composer-fade`. `ConversationProps` and `ConversationLayout` are exported, and the root exposes `scrollToBottom()`. The context (`injection-key.ts`) is internal: only `ChatMessage` reads it.
 - Reduced motion: smooth scrolling (Scroll to latest, the glide of a sent prompt) is replaced by a jump.
 - Focus: a send never moves focus; the glide only scrolls the log, so focus stays in the composer.
 - Touch target: the scroll button is a small `Button` (28 px, 44 px on coarse pointers through the `Button` touch-target layer).
@@ -216,13 +218,13 @@ _None._
 
 ## Performance
 
-- Bundle budget: 8.5 KB gzip (`conversation` in `.size-limit.json`), raised from 4.75 KB in v3 for the composed `Button` (about 1.2 KB, it shares `Spinner` with `IconButton`) and the scroll anchoring.
+- Bundle budget: see `.size-limit.json` (`conversation`, 8.6 KB gzip; it includes the composed `Button`, which shares `Spinner` with `IconButton`, and the scroll anchoring).
 - Runtime budget: one `ResizeObserver` on the thread and one `MutationObserver` on its direct children (a new turn); no per-token work beyond a scroll assignment while pinned, or one measurement of the runway during a turn. With `moreMessages`, one `IntersectionObserver` on the top row; the scroll anchor is found with a binary search over the thread's children on each scroll event.
 - Heavy parts: none; long threads are the owner's to window (keep the last N turns rendered).
 
 ## Examples
 
-_Examples in `packages/ui/examples/conversation/`: Default (a short thread with the composer in `composer`), Drawer layout (`start`), Long thread (scroll to latest above the floating composer), Earlier messages (`more-messages` + `@load-more` prepending three turns after a simulated delay; justified: a distinct behavior with its own loading state)._
+_Examples in `packages/ui/examples/conversation/`: Default (a short thread with the composer in `composer` and a named log), StartAlignment (the same thread with the `start` layout, in a narrow panel; justified: the only example of `layout="start"`), LongThread (justified: the only example of Scroll to latest and of the floating composer over an overflowing log; every code sample is a `CodeBlock` with its language, the command to approve included), EarlierMessages (`more-messages` + `@load-more` prepending three turns after a simulated delay; justified: a distinct behavior with its own loading state)._
 
 ## Constraints — DO NOT
 
@@ -234,11 +236,11 @@ _Examples in `packages/ui/examples/conversation/`: Default (a short thread with 
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond Default + Variants + Sizes + one example per state the component declares (`Loading`, `Disabled`, or another state its States section lists), unless the spec's "Examples" section explicitly justifies the addition. Do not split Variants/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

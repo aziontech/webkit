@@ -6,7 +6,7 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Alert from '../../feedback/alert/alert.vue'
-  import Skeleton from '../../feedback/skeleton/skeleton.vue'
+  import Spinner from '../../feedback/spinner/spinner.vue'
   import {
     buildSrcdoc,
     clampHeight,
@@ -249,7 +249,7 @@
   })
 
   const ROOT_CLASS =
-    'relative w-full overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) ' +
+    '@container/mcp-app-frame relative w-full overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) ' +
     'focus-within:ring-2 focus-within:ring-(--ring-color) ' +
     'data-[error]:overflow-visible data-[error]:border-0 data-[error]:bg-transparent'
 </script>
@@ -282,11 +282,12 @@
             class="az az-app-window shrink-0 text-(--text-muted)"
             aria-hidden="true"
           />
-          <span class="truncate text-title-sm text-(--text-default)">{{ title }}</span>
+          <span class="truncate text-title-sm text-(--text-default)"><bdi>{{ title }}</bdi></span>
         </div>
         <span
           v-if="resource.uri"
-          class="max-w-56 shrink-0 truncate text-body-code-sm text-(--text-muted) max-sm:hidden"
+          dir="ltr"
+          class="max-w-56 shrink-0 truncate text-body-code-sm text-(--text-muted) @max-sm/mcp-app-frame:hidden"
           >{{ resource.uri }}</span
         >
       </div>
@@ -306,13 +307,17 @@
           :data-testid="`${testId}__view`"
           @load="onLoad"
         />
-        <Skeleton
+        <div
           v-if="phase === 'loading'"
-          width="100%"
-          height="100%"
-          class="absolute inset-0"
           :data-testid="`${testId}__loading`"
-        />
+          class="absolute inset-0 flex items-center justify-center gap-(--spacing-xs) bg-(--bg-surface) px-(--spacing-sm) text-(--text-muted)"
+        >
+          <Spinner
+            class="size-4"
+            :data-testid="`${testId}__spinner`"
+          />
+          <span class="truncate text-body-sm">{{ t('mcpAppFrame.loadingLabel') }}</span>
+        </div>
       </div>
     </template>
   </div>

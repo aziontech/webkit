@@ -16,7 +16,7 @@
       <ArtifactPreview
         title="cache-rules.json"
         meta="1 KB, JSON"
-        icon="az az-code"
+        icon="az az-json"
         copy-value='{ "edge_cache_ttl": 86400 }'
       />
     </ChatMessageRoot>

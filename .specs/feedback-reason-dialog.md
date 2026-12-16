@@ -3,12 +3,12 @@ name: feedback-reason-dialog
 category: ai
 structure: monolithic
 status: implemented
+checksum: dd01ac85513c092c7a96f7039c58ae4e0d34b73481158c62648938747a78caca
 stability: preview
-spec_version: 6
+spec_version: 8
 template: 2
-checksum: 3debf73820107c2b5fa8bbe311bffea65a34f70e781ac3e818936791b8d2d0ed
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # FeedbackReasonDialog — Component Spec
@@ -63,10 +63,12 @@ Asks why an assistant response was not helpful, right after Bad response in `Cha
 
 | Prop          | Type                                 | Default | Required | JSDoc                                                                                                                                    |
 | ------------- | ------------------------------------ | ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `reasons`     | `{ value: string; label: string }[]` | `[]`    | false    | Reasons offered, in order. Empty uses the catalog's five: inaccurate, not helpful, did not follow the request, unsafe or harmful, other. |
+| `reasons`     | `FeedbackReasonDialogReason[]`       | `[]`    | false    | Reasons offered, in order. Empty uses the catalog's five: inaccurate, not helpful, did not follow the request, unsafe or harmful, other. |
 | `loading`     | `boolean`                            | `false` | false    | The feedback is being sent: Send feedback shows a spinner and the form is locked.                                                        |
 | `title`       | `string`                             | `''`    | false    | Dialog title. Empty uses the locale catalog (`What went wrong?`).                                                                        |
 | `defaultOpen` | `boolean`                            | `false` | false    | Initial open state when uncontrolled (`v-model:open` unbound).                                                                           |
+
+`FeedbackReasonDialogReason` is `{ value: string; label: string }`, exported with `FeedbackReasonDialogProps` and `FeedbackReasonDialogPayload` (`{ reason: string; details: string }`, the `submit` payload). A consumer `class` and attributes reach the `Dialog` root (`display: contents`), the root carries `data-slot="feedback-reason-dialog"`, and a consumer `data-testid` wins over the `feedback-reason-dialog` fallback.
 
 ## v-model
 
@@ -90,6 +92,8 @@ _none_
 - Invalid: submitted without a reason; the fieldset is invalid and its error is announced.
 - Loading: Send feedback spinner, radios, details and Cancel disabled.
 - `data-state` on the dialog mirrors `open` / `closed` (from `Dialog`).
+- A failed send belongs to the app: the dialog stays open (the app keeps `open` true and sets `loading` back to `false`) and the app shows its own message or toast; the dialog has no error state of its own.
+- Not applicable: `disabled`, `readonly` and `empty` (an empty `reasons` falls back to the catalog's five, so the group is never empty; the dialog has no own `disabled` or `readonly`, and `loading` locks the form).
 
 ## Motion & Animations
 
@@ -116,7 +120,10 @@ _none_
 - A modal `Dialog` named by its title and described by its one-line description; focus moves into it and returns to the Feedback button on close.
 - The reasons are a `fieldset` with a `legend` (`Reason`), a `RadioGroup` with one `RadioGroup.Item` per reason and its label; the details `Textarea` is labelled `Details (optional)`.
 - Submitting without a reason marks the fieldset invalid, shows the error text and focuses the first radio; nothing is sent.
+- Visible focus: radios, details, Cancel and Send feedback show the 2 px ring in `var(--ring-color)` that `RadioGroup.Item`, `Textarea` and `Button` draw (`Button` through the theme `focus-ring-offset` utility); the dialog adds no ring of its own.
 - Keyboard: `Tab` through radios (arrows within the group), details, Cancel, Send feedback; `Enter` in a radio submits; `⌘ Enter` (`Ctrl Enter` off Apple) submits from anywhere in the form, the details textarea included, and is listed in the `?` list under `chatMessage.feedback` (`Feedback`, translated); `Escape` closes. Send feedback carries `aria-keyshortcuts` and an `aria-hidden` `Kbd` keycap; both drop, and the key does nothing, while keyboard shortcuts are off (`ConfigProvider` `keyboard-shortcuts`) or the feedback is being sent.
+- Touch target: radios and the Cancel and Send feedback buttons have a 44 × 44 px invisible hit area on a coarse pointer (`pointer-coarse`, decision TT01), from `RadioGroup.Item` and `Button`.
+- Extension points (`contributing/docs/CODE_QUALITY.md` § 3.5): the root carries `data-slot="feedback-reason-dialog"` and the `data-testid` fallback `feedback-reason-dialog` (a consumer `data-testid` wins; the panel, title, description, form and details add `__panel`, `__title`, `__description`, `__form`, `__details`), a consumer `class` reaches the root, and `FeedbackReasonDialogProps`, `FeedbackReasonDialogReason` and `FeedbackReasonDialogPayload` are exported.
 
 ## Internationalization
 
@@ -144,18 +151,19 @@ _none_
 
 - Container queries: the dialog body is the `@container/panel` from `PanelBody`.
 - Narrow: the dialog is the `small` size and becomes full width under `sm`; the footer buttons stretch (from `PanelFooter`).
-- Touch: radios and buttons keep their 40 px targets.
+- Touch: radios and buttons have a 44 × 44 px hit area on a coarse pointer (the radio's input and the `Button` `touch-target` span).
 - Reflow: no horizontal scroll at 320 px.
 
 ## Performance
 
-- Bundle budget: 34.2 KB gzip for `./feedback-reason-dialog` in `.size-limit.json` (most of it is `Dialog`, `Field`, `RadioGroup`, `Textarea` and `Button`, shared with the page).
+- Bundle budget: 36.8 KB gzip (entry only) for `./feedback-reason-dialog` in `.size-limit.json` (most of it is `Dialog`, `Field`, `RadioGroup`, `Textarea` and `Button`, shared with the page).
 - Runtime budget: renders only while open (the dialog content is portalled on open).
 - Heavy parts: none.
 
 ## Examples
 
 - Default — a response with its Feedback menu; Bad response opens the dialog, Send feedback closes it and the hidden status reads `Thanks for your feedback`.
+- CustomReasons — a coding agent's fix: a Report a problem with this fix button opens the dialog (it never opens on load), with custom `reasons` and `title`; `submit` returns the reason value and the optional details and closes it; justified because it is the only example of custom reasons and a custom title.
 
 ## Constraints — DO NOT
 

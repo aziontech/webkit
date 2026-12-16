@@ -13,6 +13,7 @@
       variant="danger"
       confirmation-phrase="www.example.com"
       approve-label="Delete"
+      deny-label="Keep domain"
       :status="status"
       @approve="status = 'approved'"
       @deny="status = 'denied'"

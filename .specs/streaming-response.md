@@ -3,12 +3,12 @@ name: streaming-response
 category: ai
 structure: monolithic
 status: implemented
+checksum: 7cfab439e37423f5649acb20530080e7a5ba5e931d3bfa7f9c89cb2152705f54
 stability: preview
-spec_version: 12
+spec_version: 18
 template: 2
-checksum: 2288bf192ff0d5ec7a174a598d640d22ad9af3e39ad8db6e0e26f68199e9e3be
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-15
 ---
 
 # StreamingResponse — Component Spec
@@ -27,10 +27,10 @@ streaming: an unclosed `**` renders bold to the end, an unclosed code fence stay
 until it closes (no highlighting churn), and a half-written link shows its text only.
 
 Text renders inside `DocProse`, the library's typography contract: the paragraphs, headings, lists, inline code, links, quotes and rules are plain elements that `DocProse` sets in the Azion type scale and rhythm, so the answer reads like the documentation and carries no type styles of its own. A Markdown table renders as a `DataTable` (bordered, compact header, lines that wrap), loaded the first time a response holds a table so a chat without one never downloads it; the code block and the table carry `data-doc-chrome`, so the prose table and `pre` rules leave them alone. A
-fenced code block is a filled `CodeBlock` card at `size="medium"` (14 px code on 22 px rows,
-OD-1129-14) with the language and copy in a sticky header, the same while the fence is still open. Numbered citations become `Citation` chips resolved
+fenced code block is the standard bordered `CodeBlock` at `size="medium"` (14 px code on 22 px rows,
+OD-1129-14), the same frame as every other code sample, with the language and copy in a sticky header (40 px tall, where ChatGPT's is 48 px; the code is 14 px on 22 px rows through `size="medium"`); the open fence draws the same frame and rows, and hides a half-typed closing fence, so nothing moves when it closes. Numbered citations become `Citation` chips resolved
 against `sources`: `[1]` one chip with the site's mark and name, and a run of markers (`[1][2]`,
-`[1] [2]`, `[1, 2]`) one chip with `+1` whose card pages through both sources. A blinking caret marks the end while
+`[1] [2]`, `[1, 2]`) one chip with `+1` whose card lists both sources. A blinking caret marks the end while
 `streaming`; the region is `aria-busy` until the stream ends.
 
 ## When to use
@@ -79,7 +79,7 @@ against `sources`: `[1]` one chip with the site's mark and name, and a run of ma
 </template>
 ```
 
-## Sub-components
+## Props
 
 _None public. Internals shared by the AI family in `src/components/ai/lib/`: `parse-markdown.ts`
 (`parseMarkdown`, `parseInline`, `safeHref`, `plainText`), `markdown-inline.ts` (recursive inline
@@ -88,7 +88,6 @@ renderer, also used by `ToolApproval` and `AgentQuestion`, where a citation mark
 (recursive list renderer: nested lists render inside their item). Exports: `"./streaming-response"`. Composed DS
 components: `doc-prose` (the typography of every block), `data-table` (each Markdown table, loaded lazily, in the private part `parts/streaming-response-table.vue`), `code-block`, `citation`._
 
-## Props
 
 | Prop        | Type            | Default | Required | JSDoc                                                                                                                                                                              |
 | ----------- | --------------- | ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -109,8 +108,9 @@ _No slots: the content is the `content` string._
 - `data-streaming` and `aria-busy="true"` while `streaming`.
 - `data-slot="streaming-response"` on the root marks the answer text, which `ChatMessage.Actions` Read aloud speaks.
 - Caret: inside the last paragraph or heading, else after the last block; only while `streaming`.
-- Open fence while streaming: the card `data-testid="…__pending-code"` (language header over a `<pre>`); closed fence or stream ended: `CodeBlock` with `show-label`, `size="medium"`, `:bordered="false"` and no height cap (`--code-block-max-height: none`).
+- Open fence while streaming: the card `data-testid="…__pending-code"` (language header over a `<pre>`; the header shows the same glyph the finished `CodeBlock` label shows for that language, `az az-terminal` for Bash, `az az-json` for JSON, `az az-code` when the language has none, so nothing changes when the fence closes); closed fence or stream ended: `CodeBlock` with `show-label`, `size="medium"`, its own border and no height cap (`--code-block-max-height: none`). While the fence is open, a last line that is only the start of its closing marker (`` ` ``, ` `` `) and a trailing empty line are not shown.
 - Maths: `data-slot="math"` on each formula (`span` inline, `div` with `data-display` for a block), `data-drawn` once KaTeX drew it; an open `$$` block while streaming shows its source in `…__pending-math` until it closes.
+- Not applicable: `disabled`, `readonly`, `invalid`, `loading` (before the first token the `ChatMessage` shows `ResponseLoading`), `empty` (no content renders nothing) and `error`.
 - Lists: a nested list carries `data-nested` (an unordered one uses circles); `data-ordered` switches to decimals.
 
 ## Motion & Animations
@@ -127,7 +127,7 @@ _No slots: the content is the `content` string._
 | body        | `DocProse`'s scale and colours (`.text-body-prose-md`), applied by `DocProse`, not by the response                                                                  |
 | headings    | `DocProse`'s heading scale                                                                                                                                          |
 | inline code | `DocProse`'s inline code                                                                                                                                            |
-| code block  | `var(--bg-surface-raised)`, `var(--shape-card)`, header `.text-label-code-sm` `var(--text-muted)`; code `.text-label-code-md` (`size="medium"`, the open fence too) |
+| code block  | `CodeBlock`'s own frame: `var(--bg-surface)`, `var(--border-default)`, `var(--shape-control)`, header in `var(--text-muted)`, the glyph box `.text-label-code-sm` and the language name `.text-body-code-sm`, over a `var(--border-default)` rule; code `.text-label-code-md` (`size="medium"`, the open fence too) |
 | links       | `DocProse`'s links (`var(--text-link)`)                                                                                                                             |
 | quote       | `DocProse`'s quote                                                                                                                                                  |
 | table       | `DataTable`'s own tokens (`bordered`, `density="compact"`, `wrap-lines`)                                                                                            |
@@ -135,20 +135,25 @@ _No slots: the content is the `content` string._
 
 ## Theme gaps
 
-- `CodeBlock` keeps its 40 px header (ChatGPT's is 48 px); its code is 14 px on 22 px rows through `size="medium"`.
+_None._
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: links carry `focus-visible:ring-2 focus-visible:ring-(--ring-color)`; a table keeps `DataTable`'s own focus and keyboard handling.
+- Visible focus: links take `DocProse`'s own outline (2 px, offset 2 px, in `--ring-color`), with none of the long-form ring classes; a display formula's scroller shows the `focus-ring` utility; a table keeps `DataTable`'s own focus and keyboard handling, and a chip `Citation`'s.
 - Keyboard map: `Tab` reaches links, citations, the copy control of each code block and a table's own controls (`DataTable`).
 - ARIA: `aria-busy` while streaming (screen readers wait); the caret is `aria-hidden`; headings start at `h3` (`#` > `h3`) so a response never outranks the page; a table is a `DataTable`, with its own header cells and grid semantics. Announcing the finished text is the `Conversation`'s job.
 - External links open in a new tab with `rel="noopener noreferrer"`, followed by an `aria-hidden` `az-external-link` glyph and the sr-only `common.newTab` text, so the new tab is seen and heard.
-- Contrast ≥4.5:1 for body, muted quote and link text.
+- Contrast, documented pairs only: body `--text-default`, the muted quote and the pending-code header `--text-muted`, links `--text-link`, all on the message surface (`--bg-canvas` or the host's `--bg-surface`) at 4.5:1; a formula that failed to parse `--text-danger`.
+- Extension points (`CODE_QUALITY.md` § 3.5): the root carries `data-slot="streaming-response"` and the `data-testid` fallback `streaming-response` (a consumer `data-testid` wins; the prose is `__prose`); a consumer `class` is merged onto the root with `cn`. Each formula carries `data-slot="math"`. `StreamingResponseProps` is exported; the parsing helpers stay private to `ai/lib`.
 - Maths: KaTeX's MathML is kept for screen readers and its HTML is `aria-hidden`; a display formula is a focusable (`tabindex="0"`) horizontal scroller with the ring, like a table, so a wide formula is reachable by keyboard.
 
 ## Internationalization
 
-No built-in strings (the content is the model's; `Citation` and `CodeBlock` carry their own).
+| Key             | English source         | Override prop |
+| --------------- | ---------------------- | ------------- |
+| `common.newTab` | `(opens in a new tab)` | —             |
+
+`common.newTab` is the one built-in string: the renderer prints it, visually hidden, after an external link (a link that opens in a new tab). The content is the model's; `Citation` and `CodeBlock` carry their own strings.
 
 - Formatting: none.
 
@@ -161,9 +166,9 @@ No built-in strings (the content is the model's; `Citation` and `CodeBlock` carr
 
 ## Responsive
 
-- Container queries: none.
+- Container queries: the open-fence card (`parts/streaming-response-pending-code.vue`) is a `@container`; its code rows widen their inline padding from `var(--spacing-sm)` to `var(--spacing-lg)` at `@sm`. Nothing else queries a container.
 - Narrow: tables, code and display formulas scroll horizontally inside their own scroller; prose wraps (`break-words`).
-- Touch: no hover-only affordance.
+- Touch: no hover-only affordance; inline links are exempt from the 44 px target as inline text (WCAG 2.5.8), and the code copy control and the `Citation` chips carry their own 44 px coarse-pointer targets.
 - Reflow: no page-level horizontal scroll at 320 px; tables are the exception, inside their scroller.
 
 ## Performance
@@ -174,7 +179,7 @@ No built-in strings (the content is the model's; `Citation` and `CodeBlock` carr
 
 ## Examples
 
-_Examples in `packages/ui/examples/streaming-response/`: Default (rich Markdown with a nested list, a table and a quote, then the CLI command it offers in an `ArtifactPreview`), Streaming (simulated tokens, then the rules it wrote in an `ArtifactPreview`), With citations, Unsafe input, Maths (inline and display formulas; justified: a rendered surface and a lazy chunk no other example shows)._
+_Examples in `packages/ui/examples/streaming-response/`: Default (rich Markdown with a nested list, a table and a quote, then the CLI command it offers in an `ArtifactPreview`), Streaming (simulated tokens, a Bash fence that shows as pending code until it closes, then the rules it wrote in an `ArtifactPreview`), With citations (justified: the only render of the `sources` prop and of the `Citation` chips), Unsafe input (justified: the only proof of the no-HTML path: tags and an unsafe link render as text), Maths (inline and display formulas; justified: a rendered surface and a lazy chunk no other example shows)._
 
 ## Constraints — DO NOT
 
@@ -186,11 +191,11 @@ _Examples in `packages/ui/examples/streaming-response/`: Default (rich Markdown 
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond Default + Variants + Sizes + one example per state the component declares (`Loading`, `Disabled`, or another state its States section lists), unless the spec's "Examples" section explicitly justifies the addition. Do not split Variants/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

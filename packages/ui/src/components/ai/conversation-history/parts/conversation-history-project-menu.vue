@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs } from 'vue'
+  import { computed, onMounted, ref, useAttrs } from 'vue'
 
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import DropdownMenu from '../../../navigation/dropdown-menu/dropdown-menu.vue'
@@ -21,6 +21,10 @@
 
   const props = defineProps<ConversationHistoryProjectMenuProps>()
 
+  const emit = defineEmits<{
+    ready: []
+  }>()
+
   const attrs = useAttrs()
   const ctx = useConversationHistoryContext()
   const open = ref(false)
@@ -29,6 +33,8 @@
     const id = attrs['data-testid']
     return typeof id === 'string' ? id : 'conversation-history-project-menu'
   })
+
+  onMounted(() => emit('ready'))
 
   const has = (action: ConversationHistoryProjectAction): boolean =>
     ctx.projectActions.value.includes(action)
@@ -51,7 +57,7 @@
       <IconButton
         icon="az az-ellipsis"
         :ariaLabel="ctx.t('conversationHistory.moreActions', { title: project.title })"
-        variant="outline"
+        variant="ghost"
         size="small"
         :data-testid="testId"
       />

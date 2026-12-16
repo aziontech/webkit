@@ -6,6 +6,7 @@
   import * as en from '../../../locales/en'
   import { usePromptInputAttach } from './composables/use-prompt-input-attach'
   import { usePromptInputAutosize } from './composables/use-prompt-input-autosize'
+  import { usePromptInputFade } from './composables/use-prompt-input-fade'
   import { type PromptInputQuery, usePromptInputMenu } from './composables/use-prompt-input-menu'
   import { usePromptInputSubmit } from './composables/use-prompt-input-submit'
   import { focusFromBox } from './lib/box-focus'
@@ -128,9 +129,7 @@
     () => import('./parts/prompt-input-references.vue')
   )
 
-  const FileTokenGroup = defineAsyncComponent(
-    () => import('../../input/file-token-group/file-token-group.vue')
-  )
+  const PromptInputFiles = defineAsyncComponent(() => import('./parts/prompt-input-files.vue'))
 
   const attrs = useAttrs()
   const { t } = useTranslate({ promptInput: en.promptInput })
@@ -188,8 +187,7 @@
     !!slots.attachments ||
     references.value.length > 0 ||
     files.value.length > 0 ||
-    chips.value > 0 ||
-    (menuOpen.value && !!query.value)
+    chips.value > 0
   const { multiline } = usePromptInputAutosize(
     textareaEl,
     model,
@@ -231,6 +229,9 @@
     textareaEl.value?.focus()
   }
 
+  const footerEl = ref<HTMLElement | null>(null)
+  const { overflowing: footerOverflowing } = usePromptInputFade(footerEl)
+
   const boxEl = ref<globalThis.HTMLElement | null>(null)
   const { paste } = usePromptInputAttach({
     boxEl,
@@ -260,7 +261,7 @@
     :data-disabled="disabled || null"
     :data-invalid="overBy > 0 || null"
     :data-multiline="expanded() || null"
-    class="flex w-full flex-col gap-(--spacing-xs)"
+    class="@container/prompt-input flex w-full flex-col gap-(--spacing-xs)"
   >
     <div
       :data-testid="`${testId}__frame`"
@@ -287,17 +288,15 @@
         <div
           v-if="slots.attachments || references.length || files.length"
           :data-testid="`${testId}__attachments`"
-          class="flex flex-wrap gap-(--spacing-xs) px-(--spacing-xs) pt-(--spacing-2xs) max-md:col-span-3 max-md:row-start-1"
+          class="flex flex-wrap gap-(--spacing-xs) px-(--spacing-xs) pt-(--spacing-2xs) @max-2xl/prompt-input:col-span-3 @max-2xl/prompt-input:row-start-1"
         >
           <slot name="attachments" />
-          <FileTokenGroup
+          <PromptInputFiles
             v-if="files.length"
             :items="files"
-            orientation="horizontal"
             :readonly="disabled"
-            :data-testid="`${testId}__files`"
-            class="w-full"
-            @remove="(_event: MouseEvent, payload: { index: number }) => removeFile(payload.index)"
+            :test-id="testId"
+            @remove="(_event: MouseEvent, index: number) => removeFile(index)"
           />
           <PromptInputReferences
             v-if="references.length"
@@ -326,11 +325,11 @@
           />
         </Transition>
         <div
-          class="flex flex-wrap items-center gap-(--spacing-2xs) group-data-[multiline]/prompt-input-box:items-end max-md:contents"
+          class="flex flex-wrap items-center gap-(--spacing-2xs) group-data-[multiline]/prompt-input-box:items-end @max-2xl/prompt-input:contents"
         >
           <div
             v-if="slots.actions"
-            class="flex min-h-8 min-w-0 items-center max-md:col-start-1 max-md:row-start-4"
+            class="flex min-h-8 min-w-0 items-center @max-2xl/prompt-input:col-start-1 @max-2xl/prompt-input:row-start-4"
           >
             <fieldset
               :disabled="disabled"
@@ -369,7 +368,7 @@
           />
           <div
             ref="controlEl"
-            class="ms-auto flex min-h-8 min-w-0 shrink-0 items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) max-md:col-start-3 max-md:row-start-4"
+            class="ms-auto flex min-h-8 min-w-0 shrink-0 items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) @max-2xl/prompt-input:col-start-3 @max-2xl/prompt-input:row-start-4"
           >
             <fieldset
               v-if="slots.end"
@@ -413,21 +412,23 @@
         v-if="reasoned"
         :id="reasonId"
         :data-testid="`${testId}__disabled-reason`"
-        class="px-(--spacing-xs) text-body-xs text-(--text-muted) max-md:col-span-3 max-md:row-start-5"
+        class="px-(--spacing-xs) text-body-xs text-(--text-muted) @max-2xl/prompt-input:col-span-3 @max-2xl/prompt-input:row-start-5"
       >
         {{ disabledReason }}
       </div>
       <div
         :data-testid="`${testId}__rejected`"
-        class="px-(--spacing-xs) text-body-xs text-(--text-danger) empty:hidden max-md:col-span-3 max-md:row-start-6"
+        class="px-(--spacing-xs) text-body-xs text-(--text-danger) empty:hidden @max-2xl/prompt-input:col-span-3 @max-2xl/prompt-input:row-start-6"
       >
         {{ rejection }}
       </div>
       <fieldset
         v-if="slots.footer"
+        ref="footerEl"
         :disabled="disabled"
         :data-testid="`${testId}__footer`"
         data-slot="prompt-input-footer"
+        :data-overflow="footerOverflowing || null"
         :class="FOOTER_CLASS"
       >
         <slot name="footer" />

@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 2
+spec_version: 6
 template: 2
-checksum: 71c9f620201541f1b64fd036fcdb77d9cc6f8cb5f8899da183947dbe2c110cde
 created: 2026-11-19
-last_updated: 2026-12-11
+last_updated: 2026-12-15
+checksum: f5d9117eb8d901365beac37b9495b1406d26662e6a6cfa5e8e2450a74d05a551
 ---
 
 # AgentActivity — Component Spec
@@ -81,6 +81,7 @@ Exported types:
 
 - `AgentActivityStatus` = `'pending' \| 'running' \| 'success' \| 'error' \| 'canceled' \| 'skipped'`.
 - `AgentActivityStep` = `{ key: string; title: string; status: AgentActivityStatus; description?: string }`.
+- `AgentActivityProps` = the Props table above, exported for a consumer that wraps the component.
 
 ## v-model
 
@@ -109,21 +110,23 @@ _No slots._
 
 ## Motion & Animations
 
-| Trigger            | Animation / Transition                                           | Token     | Reduced-motion fallback                                         |
-| ------------------ | ---------------------------------------------------------------- | --------- | --------------------------------------------------------------- |
-| running step       | `Spinner` component                                              | spinner   | the Spinner's own `motion-reduce` fallback; `aria-hidden` glyph |
-| running step title | `animate-shimmer` on a `text-muted` to `text-default` gradient clipped to the text, under `motion-safe:` | `shimmer` | `motion-reduce:animate-none`; the title stays in `--text-default` |
-| chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance` | `fast-02` | `motion-reduce:transition-none`                                 |
-| toggle color hover | `transition-colors duration-fast-02 ease-productive-entrance`    | `fast-02` | `motion-reduce:transition-none`                                 |
+| Trigger            | Animation / Transition                                                                                                                                                                         | Token     | Reduced-motion fallback                                           |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------- |
+| running step       | `Spinner` component                                                                                                                                                                            | spinner   | the Spinner's own `motion-reduce` fallback; `aria-hidden` glyph   |
+| running step title | `animate-shimmer` on a `text-muted` to `text-default` gradient clipped to the text, under `motion-safe:`                                                                                       | `shimmer` | `motion-reduce:animate-none`; the title stays in `--text-default` |
+| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` on `az-chevron-right`, which turns 90° open (mirrored in right-to-left), the same disclosure as `Reasoning` and `SubagentCard` | `fast-02` | `motion-reduce:transition-none`                                   |
+| toggle color hover | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                  | `fast-02` | `motion-reduce:transition-none`                                   |
+| step row enter/leave | `TransitionGroup` with `transition-all duration-fast-02`, `ease-productive-entrance` in and `ease-productive-exit` out, between `grid-rows-[0fr] opacity-0` and `grid-rows-[1fr] opacity-100` | `fast-02` | `motion-reduce:transition-none` |
 
 ## Tokens
 
 | Region           | Token                                                                                                                                                                                 |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| step title       | `.text-body-md`, `var(--text-default)`; pending, canceled, skipped `var(--text-muted)`                                                                                                |
-| step description | `.text-body-sm`, `var(--text-muted)`                                                                                                                                                  |
-| toggle           | `.text-body-sm`, `var(--text-muted)` → hover `var(--text-default)`                                                                                                                    |
+| step title       | `.text-body-sm`, `var(--text-default)`; pending, success, canceled, skipped `var(--text-muted)`                                                                                              |
+| step description | `.text-body-xs`, `var(--text-muted)`                                                                                                                                                  |
+| toggle           | `.text-body-xs`, `var(--text-muted)` → hover `var(--text-default)`                                                                                                                    |
 | glyphs           | `az-circle-check` `var(--success-mark)`, `az-circle-x` `var(--danger-mark)`; `az-circle-stop`, `az-circle-minus`, the running Spinner and the pending ring border `var(--text-muted)` |
+| step list frame  | `ol`: `var(--bg-surface)` fill, `1px var(--border-default)` border, `var(--shape-card)` radius, `var(--spacing-md)` inline and `var(--spacing-sm)` block padding                    |
 | gaps             | `var(--spacing-2xs)`, `var(--spacing-xs)`                                                                                                                                             |
 | ring             | `var(--ring-color)`                                                                                                                                                                   |
 
@@ -138,6 +141,7 @@ _None._
 - Keyboard map: `Tab` to the toggle, `Enter` / `Space` expands or collapses the step list. The steps are not focusable.
 - ARIA: the root is a `role="group"` named by `ariaLabel`; the steps are an ordered list (`ol`); the current step has `aria-current="step"`; each glyph is `aria-hidden` and a visually hidden status word (`Done`, `Failed`, …) follows each title; the toggle is a `button` with `aria-expanded` and `aria-controls`, which always targets the step list `ol` (rendered in both states).
 - Announcements: through the page's one polite live region (`useAnnouncer`), outside the list. It announces a running step's title once it has stayed current for one second (fast ticks are never read), then the outcome once: `Finished {count} steps` when the run becomes finished, `Stopped after {count} steps` when it becomes stopped ({count} is the number of `success` steps in both), or `Failed: {title}` when a step errors. A stopped run is never announced as finished. An outcome is announced only when it changes after mount: an instance mounted with a finished or failed run (a chat history re-render) announces nothing; a step already running at mount is live work and is announced after the same one-second dwell. The one-second timer is cleared on every step change and on unmount (`onScopeDispose`). The list itself is not live.
+- Extension points: the root carries `data-slot="agent-activity"` and the `data-testid` fallback `agent-activity` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `AgentActivityProps` is exported; the parts carry `data-slot` (`agent-activity-list`, `agent-activity-item`, `agent-activity-media`, `agent-activity-content`).
 - Contrast ≥4.5:1 on titles and the muted text; every glyph colour (`--success-mark`, `--danger-mark`, `--text-muted`) meets 3:1 and APCA Lc 45 for icons.
 - Reduced motion: the spinner and the chevron stop moving; the status words carry the state.
 
@@ -162,7 +166,7 @@ _None._
 ## Right-to-left
 
 - Layout: logical utilities only (`ms-`, `ps-`, `text-start`); the glyph column sits on the inline start. The list has no guide rule.
-- Icons: chevron-down and the status circles are not mirrored.
+- Icons: the chevron points to the inline end when closed and turns 90° open, so it turns the other way in right-to-left; the status circles are not mirrored.
 - Keyboard: none beyond the toggle.
 - User data: titles and descriptions render with `dir="auto"`, so a file name or identifier keeps its own direction.
 
@@ -171,18 +175,18 @@ _None._
 - Container queries: none — a single column whose rows wrap, the same at every container width.
 - Hover: only the toggle's colour changes on hover; nothing is hover-only.
 - Narrow: titles and descriptions wrap; nothing truncates.
-- Touch: the toggle is text-sized with a 24 px minimum height (44 px on coarse pointers).
+- Touch: the toggle is text-sized with a 32 px minimum height (44 px on coarse pointers), the same as `Reasoning`.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Performance
 
-- Bundle budget: `3.75 KB` gzip for `./agent-activity` (Spinner included) in `.size-limit.json`, ratcheted to measured plus headroom at build.
+- Bundle budget: `4.15 KB` gzip for `./agent-activity` (Spinner included), the `agent-activity` entry of `.size-limit.json`.
 - Runtime budget: one render per step update; a single one-second timer for the announcement.
 - Heavy parts: none.
 
 ## Examples
 
-_Examples in `packages/ui/examples/agent-activity/`: Default (a step running, two done, one pending, collapsed), Statuses (every status in the open list), Streaming (steps tick over on a timer the reader starts, ending done)._
+_Examples in `packages/ui/examples/agent-activity/`: Default (a step running, two done, one pending, collapsed, named with `aria-label`), Statuses (every status in the open list), Streaming (steps tick over on a timer the reader starts, ending done, in a list the page opens through `v-model:open`)._
 
 The Statuses example is justified because the component has a closed `status` set and no `variant`; Streaming shows the live behaviour (the announcement and the current-step swap) that a static render cannot.
 

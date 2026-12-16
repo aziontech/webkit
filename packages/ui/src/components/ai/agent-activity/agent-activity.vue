@@ -144,7 +144,7 @@
 
   const TOGGLE_CLASS =
     'inline-flex min-h-8 w-fit items-center gap-(--spacing-xs) rounded-(--shape-control) text-body-xs text-(--text-muted) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none hover:text-(--text-default) focus-ring pointer-coarse:min-h-10'
+    'motion-reduce:transition-none hover:text-(--text-default) focus-ring pointer-coarse:min-h-11'
 
   const STEP_TITLE_CLASS =
     'text-start text-body-sm text-(--text-default) wrap-anywhere ' +
@@ -176,12 +176,12 @@
       @click="onClick"
     >
       <span
-        class="flex w-4 shrink-0 justify-center"
+        class="flex w-4 shrink-0 justify-center text-body-xs"
         aria-hidden="true"
       >
         <i
           :data-state="isOpen ? 'open' : 'closed'"
-          class="az az-chevron-down text-body-xs transition-[rotate] duration-fast-02 ease-productive-entrance motion-reduce:transition-none data-[state=open]:rotate-180"
+          class="az az-chevron-right transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90"
         />
       </span>
       <span>{{ t('agentActivity.steps', { count: steps.length }) }}</span>
@@ -192,10 +192,10 @@
       :data-testid="`${testId}__steps`"
       data-slot="agent-activity-list"
       class="m-0 flex list-none flex-col rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm)"
-      enter-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none"
+      enter-active-class="transition-all duration-fast-02 ease-productive-entrance motion-reduce:transition-none"
       enter-from-class="grid-rows-[0fr] opacity-0"
       enter-to-class="grid-rows-[1fr] opacity-100"
-      leave-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+      leave-active-class="transition-all duration-fast-02 ease-productive-exit motion-reduce:transition-none"
       leave-from-class="grid-rows-[1fr] opacity-100"
       leave-to-class="grid-rows-[0fr] opacity-0"
     >

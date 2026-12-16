@@ -1,18 +1,22 @@
 <script setup lang="ts">
-  import { useEventListener } from '@vueuse/core'
   import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
 
-  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
-  import StatusIndicator from '../../feedback/status-indicator/status-indicator.vue'
   import Field from '../../input/field/field.vue'
   import FieldError from '../../input/field/field-error/field-error.vue'
   import Input from '../../input/input/input.vue'
+  import { useAgentQuestionAnswer } from './composables/use-agent-question-answer'
+  import { useAgentQuestionOutcome } from './composables/use-agent-question-outcome'
+  import { useAgentQuestionRecords } from './composables/use-agent-question-records'
+  import { useAgentQuestionReview } from './composables/use-agent-question-review'
+  import { useAgentQuestionSubmit } from './composables/use-agent-question-submit'
   import { focusLeft } from './lib/focus-left'
+  import { reviewItemsOf } from './lib/review-items'
   import AgentQuestionChoices from './parts/agent-question-choices.vue'
   import AgentQuestionHeading from './parts/agent-question-heading.vue'
+  import AgentQuestionOutcome from './parts/agent-question-outcome.vue'
 
   defineOptions({
     name: 'AgentQuestion',
@@ -105,7 +109,6 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ agentQuestion: en.agentQuestion })
-  const { announce } = useAnnouncer()
   const uid = useId()
   const titleId = `${uid}-title`
   const descriptionId = `${uid}-description`
@@ -114,80 +117,69 @@
 
   const rootEl = ref<HTMLElement | null>(null)
   const formEl = ref<HTMLFormElement | null>(null)
-  const submitted = ref<boolean>(false)
   const headingEl = ref<InstanceType<typeof AgentQuestionHeading> | null>(null)
 
   const testId = computed<string>(() =>
     typeof attrs['data-testid'] === 'string' ? attrs['data-testid'] : 'agent-question'
   )
-  const asking = computed<boolean>(
-    () => props.status === 'pending' || props.status === 'running' || props.status === 'error'
-  )
-  const running = computed<boolean>(() => props.status === 'running')
-  const filled = computed<boolean>(() =>
-    Array.isArray(model.value) ? model.value.length > 0 : model.value.trim() !== ''
-  )
-  const text = computed<string>({
-    get: () => (Array.isArray(model.value) ? '' : model.value),
-    set: (value) => {
-      model.value = value
-    }
-  })
   const counter = computed<string>(() =>
     props.questionNumber > 0 && props.questionCount > 1
       ? t('agentQuestion.progress', { index: props.questionNumber, count: props.questionCount })
       : ''
   )
-  const yesLabel = computed<string>(() => props.submitLabel || t('agentQuestion.yes'))
-  const noLabel = computed<string>(() => props.declineLabel || t('agentQuestion.no'))
-  const errorText = computed<string>(() =>
-    props.status === 'error' ? props.error || t('agentQuestion.error') : ''
-  )
-  const requiredText = computed<string>(() => {
-    if (!submitted.value || filled.value || !asking.value || props.type === 'confirm') return ''
-    return t(props.type === 'text' ? 'agentQuestion.enterAnswer' : 'agentQuestion.pickAnswer')
+
+  function focus(): void {
+    headingEl.value?.focus()
+  }
+
+  const { asking, running, filled, text, yesLabel, noLabel, errorText, answerText } =
+    useAgentQuestionAnswer({ props, model, t })
+
+  const { fieldError, onSubmit, onConfirm, resetSubmitted } = useAgentQuestionSubmit({
+    props,
+    model,
+    rootEl,
+    formEl,
+    asking,
+    running,
+    filled,
+    errorText,
+    emitSubmit: (event, value) => emit('submit', event, value),
+    t
   })
-  const fieldError = computed<string>(() => requiredText.value || errorText.value)
+
   const groupDescribedBy = computed<string | undefined>(() => {
     const ids: string[] = []
     if (props.description) ids.push(descriptionId)
     if (props.type === 'confirm' && errorText.value) ids.push(errorId)
     return ids.length ? ids.join(' ') : undefined
   })
-  const answerText = computed<string>(() => {
-    if (props.type === 'confirm') {
-      if (model.value === 'yes') return yesLabel.value
-      if (model.value === 'no') return noLabel.value
-    }
-    if (props.type === 'choice') {
-      const picked = Array.isArray(model.value) ? model.value : [model.value]
-      const labels = props.options
-        .filter((item) => picked.includes(item.value))
-        .map((item) => item.label)
-      if (labels.length) return labels.join(', ')
-    }
-    return Array.isArray(model.value) ? model.value.join(', ') : model.value
-  })
-  const outcomeLabel = computed<string>(() => {
-    if (props.status === 'success') {
-      return answerText.value.trim()
-        ? t('agentQuestion.answered', { answer: `\u2068${answerText.value}\u2069` })
-        : t('agentQuestion.answeredWithoutValue')
-    }
-    if (props.status === 'skipped') return t('agentQuestion.skipped')
-    if (props.status === 'canceled') return t('agentQuestion.canceled')
-    return ''
-  })
-  const outcomeSeverity = computed(() =>
-    props.status === 'success' ? ('success' as const) : ('neutral' as const)
-  )
 
-  watch(outcomeLabel, (text) => announce(text))
+  const { records, settledStatus } = useAgentQuestionRecords({ props, answerText })
+
+  const { reviewable, reviewed, reviewedIndex, shownTitle, shownDescription, onReview } =
+    useAgentQuestionReview({ props, asking, records, settledStatus, t })
+
+  const reviewPosition = computed<string>(() =>
+    t('agentQuestion.position', {
+      index: reviewed.value?.number ?? props.questionNumber,
+      count: props.questionCount
+    })
+  )
+  const reviewItems = computed(() => reviewItemsOf(reviewedIndex.value, records.value.length, t))
+
+  const { shownOutcome, shownSeverity } = useAgentQuestionOutcome({
+    props,
+    answerText,
+    reviewed,
+    settledStatus,
+    t
+  })
 
   watch(
-    () => props.status,
+    () => [props.questionNumber, props.status] as const,
     async () => {
-      submitted.value = false
+      resetSubmitted()
       if (typeof document === 'undefined') return
       const root = rootEl.value ?? undefined
       if (!root?.contains(document.activeElement)) return
@@ -197,32 +189,6 @@
     { flush: 'pre' }
   )
 
-  async function onSubmit(event: Event): Promise<void> {
-    if (running.value || !asking.value) return
-    if (!filled.value) {
-      submitted.value = true
-      await nextTick()
-      rootEl.value?.querySelector<HTMLElement>('input:not([disabled])')?.focus()
-      return
-    }
-    emit('submit', event, model.value)
-  }
-
-  function onKeydown(event: KeyboardEvent): void {
-    const type = event.target instanceof HTMLInputElement ? event.target.type : ''
-    if (event.key !== 'Enter' || (type !== 'radio' && type !== 'checkbox')) return
-    event.preventDefault()
-    onSubmit(event)
-  }
-
-  useEventListener(formEl, 'keydown', onKeydown)
-
-  function onConfirm(event: MouseEvent, value: 'yes' | 'no'): void {
-    if (running.value || !asking.value) return
-    model.value = value
-    emit('submit', event, value)
-  }
-
   function onPrevious(event: MouseEvent): void {
     if (running.value) return
     emit('previous', event)
@@ -231,10 +197,6 @@
   function onSkip(event: MouseEvent): void {
     if (running.value || !asking.value) return
     emit('skip', event)
-  }
-
-  function focus(): void {
-    headingEl.value?.focus()
   }
 
   defineExpose({
@@ -270,19 +232,19 @@
           class="flex-1"
           :title-id="titleId"
           :description-id="descriptionId"
-          :title="title"
-          :description="description"
+          :title="shownTitle"
+          :description="shownDescription"
           :test-id="testId"
         />
         <span
-          v-if="counter"
+          v-if="counter && !reviewable"
           :data-testid="`${testId}__counter`"
           class="flex h-lh shrink-0 items-center text-body-sm whitespace-nowrap text-(--text-muted) tabular-nums"
           >{{ counter }}</span
         >
       </header>
       <div
-        v-if="slots.default"
+        v-if="slots.default && !reviewed"
         :data-testid="`${testId}__details`"
         class="flex min-w-0 flex-col gap-(--spacing-xs)"
       >
@@ -403,12 +365,16 @@
           :data-testid="`${testId}__submit`"
         />
       </div>
-      <StatusIndicator
+      <AgentQuestionOutcome
         v-else
-        :severity="outcomeSeverity"
-        :label="outcomeLabel"
-        :data-testid="`${testId}__outcome`"
-        class="me-auto"
+        :test-id="testId"
+        :label="shownOutcome"
+        :severity="shownSeverity"
+        :reviewable="reviewable"
+        :position="reviewPosition"
+        :items="reviewItems"
+        :answers-label="t('agentQuestion.answers')"
+        @review="onReview"
       />
     </footer>
   </section>

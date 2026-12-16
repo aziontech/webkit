@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, h, useAttrs, useId } from 'vue'
+  import { computed, defineAsyncComponent, h, ref, useAttrs, useId } from 'vue'
 
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import { useConversationHistoryContext } from '../composables/use-conversation-history-context'
   import type { ConversationHistoryProjectRow as ProjectRow } from '../composables/use-conversation-history-projects'
-  import { titleWhenTruncated } from '../lib/truncated-title'
+  import { isTruncated } from '../lib/truncated-title'
   import ConversationHistoryRow from './conversation-history-row.vue'
 
   defineOptions({
@@ -30,6 +30,9 @@
   const attrs = useAttrs()
   const uid = useId()
   const ctx = useConversationHistoryContext()
+  const ConversationHistoryTip = defineAsyncComponent(
+    () => import('./conversation-history-tip.vue')
+  )
 
   const ProjectMenu = defineAsyncComponent({
     loader: () => import('./conversation-history-project-menu.vue'),
@@ -38,8 +41,10 @@
       render: () =>
         h(IconButton, {
           icon: 'az az-ellipsis',
-          ariaLabel: ctx.t('conversationHistory.moreActions', { title: props.row.project.title }),
-          variant: 'outline',
+          ariaLabel: ctx.t('conversationHistory.moreActions', {
+            title: props.row.project.title
+          }),
+          variant: 'ghost',
           size: 'small',
           disabled: true
         })
@@ -58,15 +63,34 @@
   const chatCreatable = computed<boolean>(() => ctx.projectActions.value.includes('chat-create'))
   const actionCount = computed<number>(() => Number(hasMenu.value) + Number(chatCreatable.value))
 
+  const folderEl = ref<HTMLButtonElement | null>(null)
+  const titleEl = ref<HTMLElement | null>(null)
+  const actionsEl = ref<HTMLElement | null>(null)
+  const engaged = ref(false)
+  const menuReady = ref(false)
+  const truncated = ref(false)
+
+  const engage = () => {
+    engaged.value = true
+    truncated.value = isTruncated(titleEl.value)
+  }
+  const actionEl = (part: string) => (): HTMLElement | null =>
+    actionsEl.value?.querySelector<HTMLElement>(`[data-testid="${testId.value}__${part}"]`) ?? null
+
+  const ROW_CLASS =
+    'group/project relative [--conversation-history-row-end:var(--spacing-xs)] ' +
+    'data-[actions=1]:[--conversation-history-actions-width:--spacing(9)] data-[actions=2]:[--conversation-history-actions-width:--spacing(16)] ' +
+    'pointer-coarse:data-[actions]:[--conversation-history-row-end:var(--conversation-history-actions-width)] ' +
+    'pointer-fine:data-[actions]:hover:[--conversation-history-row-end:var(--conversation-history-actions-width)] ' +
+    'pointer-fine:data-[actions]:focus-within:[--conversation-history-row-end:var(--conversation-history-actions-width)] ' +
+    'pointer-fine:data-[actions]:has-[[data-state=open]]:[--conversation-history-row-end:var(--conversation-history-actions-width)]'
+
   const FOLDER_CLASS =
     'relative flex h-8 pointer-coarse:min-h-11 w-full min-w-0 shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
-    'forced-colors:border-y-0 pe-(--spacing-xs) py-(--spacing-2xs) ps-(--spacing-2xs) text-start text-label-md text-(--text-default) transition-colors motion-reduce:transition-none ' +
+    'forced-colors:border-y-0 pe-(--conversation-history-row-end) py-(--spacing-2xs) ps-(--spacing-2xs) text-start text-label-md text-(--text-default) ' +
+    'transition-colors motion-reduce:transition-none ' +
     'focus-ring-offset ' +
-    'group-hover/project:bg-(--bg-hover) group-has-[:focus-visible]/project:bg-(--bg-hover) ' +
-    'pointer-coarse:group-data-[actions]/project:pe-(--conversation-history-actions-width) ' +
-    'pointer-fine:group-data-[actions]/project:group-hover/project:pe-(--conversation-history-actions-width) ' +
-    'pointer-fine:group-data-[actions]/project:group-focus-within/project:pe-(--conversation-history-actions-width) ' +
-    'pointer-fine:group-has-[[data-state=open]]/project:pe-(--conversation-history-actions-width)'
+    'group-hover/project:bg-(--bg-hover) group-has-[:focus-visible]/project:bg-(--bg-hover)'
 
   const ACTIONS_CLASS =
     'absolute end-(--spacing-2xs) top-1/2 flex -translate-y-1/2 items-center transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
@@ -82,17 +106,19 @@
     :data-testid="`${testId}__group`"
   >
     <div
-      class="group/project relative data-[actions=1]:[--conversation-history-actions-width:--spacing(10)] data-[actions=2]:[--conversation-history-actions-width:--spacing(16)]"
+      :class="ROW_CLASS"
       :data-actions="actionCount || null"
+      @pointerenter="engage"
+      @focusin.capture="engage"
     >
       <button
+        ref="folderEl"
         :id="`${uid}-project`"
         type="button"
         :aria-expanded="open"
         :aria-controls="`${uid}-chats`"
         :class="FOLDER_CLASS"
         :data-testid="testId"
-        @pointerenter="titleWhenTruncated"
         @click="(event: MouseEvent) => emit('toggle', event)"
       >
         <span
@@ -106,6 +132,7 @@
           />
         </span>
         <bdi
+          ref="titleEl"
           dir="auto"
           class="min-w-0 flex-1 truncate"
           >{{ row.project.title }}</bdi
@@ -118,6 +145,7 @@
       </button>
       <div
         v-if="actionCount"
+        ref="actionsEl"
         :class="ACTIONS_CLASS"
       >
         <IconButton
@@ -133,8 +161,30 @@
           v-if="hasMenu"
           :project="row.project"
           :data-testid="`${testId}__more`"
+          @ready="menuReady = true"
         />
       </div>
+      <template v-if="engaged">
+        <ConversationHistoryTip
+          :trigger="() => folderEl"
+          :content="row.project.title"
+          :disabled="!truncated"
+          :test-id="`${testId}__title-tooltip`"
+        />
+        <ConversationHistoryTip
+          v-if="chatCreatable"
+          :trigger="actionEl('chat-create')"
+          :content="ctx.t('conversationHistory.newChat')"
+          :test-id="`${testId}__chat-create-tooltip`"
+        />
+        <ConversationHistoryTip
+          key="more"
+          v-if="hasMenu"
+          :trigger="() => (menuReady ? actionEl('more')() : null)"
+          :content="ctx.t('conversationHistory.more')"
+          :test-id="`${testId}__more-tooltip`"
+        />
+      </template>
     </div>
     <ul
       v-if="open"

@@ -4,13 +4,23 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "A generated configuration file: file icon, name, size and format, a short code preview, Copy and Open; Open is where the owner shows the full file in a side panel.",
+      "summary": "A generated configuration file: the JSON icon, name, description, size and format, a short code preview, Copy and Open; Open is where the owner shows the full file in a side panel.",
       "file": "default.vue"
     },
     {
       "name": "Table",
-      "summary": "A generated CSV export with its first rows as an inline table preview and a Download control.",
+      "summary": "A generated CSV export with the table icon, its first rows as an inline table preview and a Download control.",
       "file": "table.vue"
+    },
+    {
+      "name": "File formats",
+      "summary": "Header-only previews of seven generated files, each with the icon that matches its format: SQL, JSON, CSV table, Markdown document, TypeScript code, PNG image and PDF, and a Download control.",
+      "file": "file-formats.vue"
+    },
+    {
+      "name": "With actions",
+      "summary": "A generated SQL query with a Run action in the actions slot before Copy; a status line shows the copy event and the action.",
+      "file": "with-actions.vue"
     }
   ]
 }

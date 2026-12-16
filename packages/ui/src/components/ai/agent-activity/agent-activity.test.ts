@@ -206,7 +206,7 @@ describe('AgentActivity', () => {
 
   it('pairs the chevron motion with a reduced-motion escape', () => {
     const { container } = render(AgentActivity, { props: { steps } })
-    const chevron = container.querySelector('.az-chevron-down')
+    const chevron = container.querySelector('.az-chevron-right')
     expect(chevron?.className).toContain('motion-reduce:transition-none')
   })
 

@@ -3,8 +3,10 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
+import PatternToolApprovalDefault from '../../../../examples/tool-approval/default.vue'
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeDisclosurePattern } from '../../../test/patterns'
 import ToolApproval from './tool-approval.vue'
 
 const base = { title: 'Allow `npm test`?', description: 'Runs the test suite of `storefront`.' }
@@ -209,6 +211,30 @@ describe('ToolApproval', () => {
     expect(getByTestId('tool-approval')).toHaveAttribute('data-status', status)
   })
 
+  it('shows the details open while pending, toggles them from the keyboard and folds them on a decision', async () => {
+    const { getByTestId, rerender } = render(ToolApproval, {
+      props: base,
+      slots: { default: () => 'npm test' }
+    })
+    const trigger = getByTestId('tool-approval__details-trigger')
+    const details = getByTestId('tool-approval__details')
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    expect(trigger).toHaveAttribute('aria-controls', details.id)
+    expect(details).toBeVisible()
+    trigger.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(trigger.querySelector('[data-state]')).toHaveAttribute('data-state', 'closed')
+    await userEvent.keyboard(' ')
+    expect(trigger.querySelector('[data-state]')).toHaveAttribute('data-state', 'open')
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await rerender({ ...base, status: 'approved' })
+    expect(getByTestId('tool-approval__details-trigger')).toHaveAttribute('aria-expanded', 'false')
+    const plain = render(ToolApproval, { props: base, attrs: { 'data-testid': 'plain' } })
+    expect(plain.getByTestId('plain')).toBeTruthy()
+    expect(plain.queryByTestId('plain__details-trigger')).toBeNull()
+  })
+
   it('moves focus to its heading through focus()', async () => {
     const wrapper = render(ToolApproval, { props: base })
     const heading = wrapper.getByTestId('tool-approval__title')
@@ -248,3 +274,5 @@ describe('ToolApproval', () => {
     )
   })
 })
+
+describeDisclosurePattern(PatternToolApprovalDefault)

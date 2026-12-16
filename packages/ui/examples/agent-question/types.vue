@@ -1,5 +1,6 @@
 <script setup>
   import AgentQuestion from '@aziontech/ui/agent-question'
+  import KeyValueList from '@aziontech/ui/key-value-list'
 </script>
 
 <template>
@@ -9,14 +10,19 @@
       :options="[
         { value: 'pro', label: 'Pro' },
         { value: 'business', label: 'Business' },
-        { value: 'enterprise', label: 'Enterprise' }
+        {
+          value: 'enterprise',
+          label: 'Enterprise',
+          description: 'Needs a contract with the Azion sales team.',
+          disabled: true
+        }
       ]"
       submit-label="Change plan"
     />
     <AgentQuestion
       multiple
       title="Which regions should serve the new workload?"
-      description="Pick every region your customers are in."
+      description="Select every region your customers are in."
       :options="[
         { value: 'americas', label: 'Americas' },
         { value: 'europe', label: 'Europe' },
@@ -30,6 +36,8 @@
       description="I could not find a domain in the repository settings."
       placeholder="shop.example.com"
       submit-label="Use this domain"
+      skippable
+      skip-label="Use the azion.app domain"
     />
     <AgentQuestion
       type="confirm"
@@ -37,6 +45,11 @@
       description="Text responses get smaller; older clients still receive gzip."
       submit-label="Turn it on"
       decline-label="Leave it off"
-    />
+    >
+      <KeyValueList aria-label="Workload compression">
+        <KeyValueList.Item label="Workload">acme-store</KeyValueList.Item>
+        <KeyValueList.Item label="Compression">gzip</KeyValueList.Item>
+      </KeyValueList>
+    </AgentQuestion>
   </div>
 </template>

@@ -16,20 +16,24 @@
       href: 'https://github.com/aziontech/azion',
       description: 'Purge URLs, wildcards and cache keys from a terminal.',
       site: 'GitHub',
-      icon: 'az az-github',
+      icon: 'az-color az-github',
       publisher: 'aziontech'
     },
     {
-      title: 'HTTP Caching (RFC 9111)',
+      title: 'HTTP caching',
       href: 'https://www.w3.org/Protocols/',
-      description: 'How caches store responses and when they must ask the origin again.',
+      description:
+        'How browsers and shared caches store a response and when they ask the origin again.',
+      site: 'W3C',
       publisher: 'World Wide Web Consortium',
       publishedAt: '2022-06-01'
     },
     {
-      title: 'Cache-Control',
-      href: 'https://www.npmjs.com/package/cache-control',
-      description: 'A package that writes Cache-Control headers.',
+      title: '@aziontech/ui',
+      href: 'https://www.npmjs.com/package/@aziontech/ui',
+      description: 'The Vue components of the Azion design system.',
+      site: 'npm',
+      icon: 'az-color az-npm',
       cited: false
     }
   ]

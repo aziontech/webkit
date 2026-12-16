@@ -4,7 +4,7 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "An agent at work: the running step shows with a spinner and the file it reads, and `4 steps` expands the two finished steps and the one still pending.",
+      "summary": "An agent at work, named for what it does (`aria-label`): the running step shows with a spinner and the file it reads, and `4 steps` expands the two finished steps and the one still pending.",
       "file": "default.vue"
     },
     {
@@ -14,7 +14,7 @@
     },
     {
       "name": "Streaming",
-      "summary": "Run the agent and the steps tick over: each one runs, then turns done while the next starts, and screen readers hear a step only once it stays current for a second.",
+      "summary": "Run the agent and the steps tick over in a list the page opens through `v-model:open`: each step runs, then turns done while the next starts; the reader can still fold the list, and screen readers hear a step only once it stays current for a second.",
       "file": "streaming.vue"
     }
   ]

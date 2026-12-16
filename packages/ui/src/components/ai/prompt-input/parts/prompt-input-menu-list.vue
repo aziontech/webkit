@@ -21,7 +21,12 @@
   defineProps<Props>()
 
   const emit = defineEmits<{
-    select: [event: Event, option: PromptInputMenuOption]
+    select: [event: MouseEvent | KeyboardEvent, option: PromptInputMenuOption]
+  }>()
+
+  defineSlots<{
+    /** Leading glyph of one option; falls back to its icon. */
+    leading(props: { option: PromptInputMenuOption }): unknown
   }>()
 
   const activeIndex = defineModel<number>('activeIndex', { required: true })
@@ -82,12 +87,17 @@
       @keydown.enter.prevent="(event: KeyboardEvent) => emit('select', event, option)"
       @mousemove="activeIndex = index"
     >
-      <i
-        v-if="option.icon"
-        :class="option.icon"
-        class="shrink-0 text-(--text-muted)"
-        aria-hidden="true"
-      />
+      <slot
+        name="leading"
+        :option="option"
+      >
+        <i
+          v-if="option.icon"
+          :class="option.icon"
+          class="shrink-0 text-(--text-muted)"
+          aria-hidden="true"
+        />
+      </slot>
       <span
         dir="auto"
         class="min-w-0 truncate"

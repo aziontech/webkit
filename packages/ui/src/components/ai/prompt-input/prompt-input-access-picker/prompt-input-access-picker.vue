@@ -65,7 +65,7 @@
     v-model:open="open"
     side="top"
     align="end"
-    size="medium"
+    size="small"
     :disabled="disabled || options.length === 0"
   >
     <PopoverTrigger>
@@ -76,7 +76,7 @@
         icon="az az-chevron-up"
         icon-position="trailing"
         aria-haspopup="dialog"
-        :aria-label="`${heading}: ${chosen?.label ?? ''}`"
+        :aria-label="t('promptInput.accessTrigger', { title: heading, mode: chosen?.label ?? '' })"
         :disabled="disabled || options.length === 0"
         :data-testid="testId"
         data-slot="prompt-input-access-picker"
@@ -90,24 +90,24 @@
       </Button>
     </PopoverTrigger>
     <PopoverContent :data-testid="`${testId}__panel`">
-      <div class="flex flex-col gap-(--spacing-sm) p-(--spacing-sm)">
-        <span class="text-label-sm text-(--text-muted)">{{ heading }}</span>
+      <div class="flex flex-col gap-(--spacing-xs) p-(--spacing-xs)">
+        <span class="px-(--spacing-2xs) text-label-sm text-(--text-muted)">{{ heading }}</span>
         <ToggleGroup
           v-model="model"
           :options="segments"
           :aria-label="heading"
           :show-labels="false"
-          size="medium"
+          size="small"
           fluid
         />
         <div
           v-if="chosen"
-          class="flex min-h-12 flex-col gap-(--spacing-2xs)"
+          class="flex min-h-9 flex-col gap-0.5 px-(--spacing-2xs)"
         >
-          <span class="text-body-md text-(--text-default)">{{ chosen.label }}</span>
+          <span class="text-label-md text-(--text-default)">{{ chosen.label }}</span>
           <span
             v-if="chosen.description"
-            class="text-body-sm text-(--text-muted)"
+            class="text-body-xs text-(--text-muted)"
             >{{ chosen.description }}</span
           >
         </div>

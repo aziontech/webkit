@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { defineAsyncComponent, h } from 'vue'
+  import { defineAsyncComponent, h, ref } from 'vue'
 
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import { useConversationHistoryContext } from '../composables/use-conversation-history-context'
@@ -45,6 +45,9 @@
   })
 
   const ctx = useConversationHistoryContext()
+  const ConversationHistoryTip = defineAsyncComponent(
+    () => import('./conversation-history-tip.vue')
+  )
 
   const ProjectSortMenu = defineAsyncComponent({
     loader: () => import('./conversation-history-project-sort.vue'),
@@ -52,7 +55,7 @@
       inheritAttrs: false,
       render: () =>
         h(IconButton, {
-          icon: 'az az-sliders-horizontal',
+          icon: 'az az-filter',
           ariaLabel: ctx.t('conversationHistory.organizeProjects'),
           variant: 'ghost',
           size: 'small',
@@ -63,6 +66,12 @@
   })
 
   const isProjectOpen = (id: string): boolean => props.expandAll || openKeys.value.includes(id)
+
+  const actionsEl = ref<HTMLElement | null>(null)
+  const engaged = ref(false)
+  const control = (part: string) => (): HTMLElement | null =>
+    actionsEl.value?.querySelector<HTMLElement>(`[data-testid="${ctx.testId.value}__${part}"]`) ??
+    null
 </script>
 
 <template>
@@ -74,20 +83,43 @@
     @toggle="(event: MouseEvent) => emit('toggle', event)"
   >
     <template #actions>
-      <ProjectSortMenu
-        v-if="sortable"
-        v-model="projectSort"
-        :data-testid="`${ctx.testId.value}__sort`"
-      />
-      <IconButton
-        v-if="projectCreatable"
-        icon="az az-plus"
-        :ariaLabel="ctx.t('conversationHistory.newProject')"
-        variant="ghost"
-        size="small"
-        :data-testid="`${ctx.testId.value}__project-create`"
-        @click="(event: MouseEvent) => emit('project-create', event)"
-      />
+      <span
+        v-if="sortable || projectCreatable"
+        ref="actionsEl"
+        class="flex shrink-0 items-center pe-(--spacing-2xs)"
+        @pointerenter="engaged = true"
+        @focusin.capture="engaged = true"
+      >
+        <ProjectSortMenu
+          v-if="sortable"
+          v-model="projectSort"
+          :data-testid="`${ctx.testId.value}__sort`"
+        />
+        <IconButton
+          v-if="projectCreatable"
+          icon="az az-plus"
+          :ariaLabel="ctx.t('conversationHistory.newProject')"
+          variant="ghost"
+          size="small"
+          :data-testid="`${ctx.testId.value}__project-create`"
+          @click="(event: MouseEvent) => emit('project-create', event)"
+        />
+      </span>
+      <template v-if="engaged">
+        <ConversationHistoryTip
+          v-if="sortable"
+          :trigger="control('sort')"
+          :content="ctx.t('conversationHistory.organizeProjects')"
+          :test-id="`${ctx.testId.value}__sort-tooltip`"
+        />
+        <ConversationHistoryTip
+          key="project-create"
+          v-if="projectCreatable"
+          :trigger="control('project-create')"
+          :content="ctx.t('conversationHistory.newProject')"
+          :test-id="`${ctx.testId.value}__project-create-tooltip`"
+        />
+      </template>
     </template>
     <template #default="{ labelId }">
       <ul

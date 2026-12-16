@@ -101,7 +101,7 @@
         class="shrink-0 text-(--text-muted)"
         aria-hidden="true"
       />
-      <span>{{ item.label }}</span>
+      <span dir="auto">{{ item.label }}</span>
     </button>
   </div>
 </template>

@@ -3,19 +3,19 @@ name: mcp-app-frame
 category: ai
 structure: monolithic
 status: implemented
+checksum: 9ed566b1c16b65caf52f61aabd66c8036fada5e46ce1b923af26f5633b4b3f7a
 stability: preview
-spec_version: 2
+spec_version: 5
 template: 2
-checksum: ed2de098c54ec72ee2f5b3b7619930de32d1fc80841961d08ac93f71744ccc47
 created: 2026-11-19
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # McpAppFrame — Component Spec
 
 ## Purpose
 
-The safe frame for an interactive widget a tool returns inside a chat answer: an MCP app (MCP Apps, or the older MCP-UI) such as a plan picker, a booking form or a map that a tool call rendered as HTML. It runs the widget in a sandboxed `iframe` with an opaque origin and a strict content policy, gives it an accessible name, shows a loading state while it starts and a blocked state when the resource cannot be shown safely, grows to the height the widget reports, and forwards every well-formed message the widget sends (call a tool, open a link, send a prompt, the start handshake) to the app as a `message` event. It never acts on a message itself: the app decides, and answers through `post()`.
+The safe frame for an interactive widget a tool returns inside a chat answer: an MCP app (MCP Apps, or the older MCP-UI) such as a plan picker, a booking form or a map that a tool call rendered as HTML. It runs the widget in a sandboxed `iframe` with an opaque origin and a strict content policy, gives it an accessible name, shows a loading state (a `Spinner` with a short label) while it starts and a blocked state when the resource cannot be shown safely, grows to the height the widget reports, and forwards every well-formed message the widget sends (call a tool, open a link, send a prompt, the start handshake) to the app as a `message` event. It never acts on a message itself: the app decides, and answers through `post()`.
 
 Unlike `embed` (a third-party page an author places on purpose and trusts), the content here is written by a tool at run time and is untrusted by default, so the frame owns the sandbox, the content policy, the message checks and the navigation guard instead of leaving them to the consumer.
 
@@ -52,6 +52,7 @@ Threat model. The widget is hostile: it comes from an MCP server the reader may 
 ## Best practices
 
 - Write a `title` that says what the widget is (`Plan picker from the billing tool`); it is the frame's accessible name.
+- Loading pattern: when the structure of what will render is known, a loading state draws `Skeleton` in that shape; when it is not, it draws a `Spinner` with a short label. The frame cannot know the layout of the app it embeds before the app loads, so it shows the `Spinner` and `Loading app`, never a `Skeleton` that would promise a shape the app may not have.
 - Handle `message` with an allow-list: answer only the methods and types you support, check the tool name and its arguments, and route a sensitive tool through `tool-approval`. Never deep-merge a payload into your own objects: nested values are structured clones and may carry an own `__proto__` key.
 - Answer with `post()`; never reach into the frame. An MCP Apps widget waits for the reply to its `ui/initialize` request before it starts; an MCP-UI widget that sends `ui-lifecycle-iframe-ready` or `ui-request-data` waits for its data.
 - Treat everything you `post()` as disclosed to the widget's author, and limit how often the handler acts on a widget's messages.
@@ -70,7 +71,7 @@ Threat model. The widget is hostile: it comes from an MCP server the reader may 
   const resource = {
     uri: 'ui://billing/plan-picker',
     mimeType: 'text/html;profile=mcp-app',
-    text: '<button>Choose the Pro plan</button>'
+    text: '<button>Select Pro plan</button>'
   }
   const allowedTools = ['select_plan']
 
@@ -112,7 +113,11 @@ Threat model. The widget is hostile: it comes from an MCP server the reader may 
 | `resolveUrl` | `(resource: McpAppFrameResource) => string \| Promise<string>` | `undefined` | false    | Turns a resource that is not inline HTML into an https URL the frame may load; return an empty string to block it. Without it such resources are blocked. |
 | `maxHeight`  | `number`                                                       | `640`       | false    | Largest height in pixels the widget may grow the frame to; 48 is the floor.                                                                               |
 
+Extension points: the root carries `data-slot="mcp-app-frame"` and the `data-testid` fallback `mcp-app-frame` (a consumer `data-testid` wins); a consumer `class` and every attribute reach the root through `$attrs`. The typed surface is the exported `McpAppFrameProps`.
+
 Types exported with the component:
+
+- `McpAppFrameProps` — the props above.
 
 - `McpAppFrameResource` — `{ uri: string; mimeType: string; text?: string; blob?: string }`.
 - `McpAppFrameMessage` — `McpAppFrameUiMessage | McpAppFrameRpcMessage`.
@@ -138,9 +143,10 @@ _No slots._
 ## States
 
 - Visual states: `loading`, `ready`, `error` (blocked). The frame has no `disabled`, `readonly`, `invalid`, `empty` or open/closed state.
-- `loading` starts on mount and whenever the resource's content changes (its `uri`, `mimeType`, `text` or `blob`); a new `resolveUrl` function alone does not restart it. While `resolveUrl` is pending no `iframe` exists and a `Skeleton` at the starting height holds the place. A `resolveUrl` result that settles after the resource changed or the component unmounted is discarded. Once the document is known (the `srcdoc` built or the URL resolved), a new `iframe` is created for it (keyed, so listeners and posts never cross two widgets) and stays rendered and in layout, with the `Skeleton` absolutely on top, until that `iframe`'s first `load`. The root carries `data-loading` and `aria-busy="true"`; when loading restarts after mount (the resource changed), the page announcer (`useAnnouncer`) says `Loading {title}`. The first load at mount is not announced (decision R1-W2-AI-4: content present when the widget appears is not read); a blocked widget is spoken by its warning `Alert`.
+- Header: the one part the frame draws itself, shown in `loading` and `ready` and replaced by the `Alert` in `error`. It holds the app icon (`az az-app-window`, `aria-hidden`), the `title` (truncated on one line) and, when the resource has a `uri`, the `uri` in code type, capped at `max-w-56` and hidden in a container narrower than the `sm` container step. It carries `${testId}__header` and is not focusable.
+- `loading` starts on mount and whenever the resource's content changes (its `uri`, `mimeType`, `text` or `blob`); a new `resolveUrl` function alone does not restart it. While `resolveUrl` is pending no `iframe` exists and the loading cover holds the place at the starting height. A `resolveUrl` result that settles after the resource changed or the component unmounted is discarded. Once the document is known (the `srcdoc` built or the URL resolved), a new `iframe` is created for it (keyed, so listeners and posts never cross two widgets) and stays rendered and in layout, with the loading cover absolutely on top, until that `iframe`'s first `load`. The loading cover (`${testId}__loading`) fills the view with `var(--bg-surface)` and centres a 16 px `Spinner` (`${testId}__spinner`, `aria-hidden`) beside the label `Loading app` (`mcpAppFrame.loadingLabel`, `.text-body-sm`, `var(--text-muted)`, truncated on one line), `var(--spacing-xs)` apart; no `Skeleton`, because the widget's layout is unknown until it loads. The root carries `data-loading` and `aria-busy="true"`; when loading restarts after mount (the resource changed), the page announcer (`useAnnouncer`) says `Loading {title}`. The first load at mount is not announced (decision R1-W2-AI-4: content present when the widget appears is not read); a blocked widget is spoken by its warning `Alert`.
 - Messages are accepted from the moment the `iframe` exists, before its `load`, because a widget sends its handshake while it starts; early size messages apply too.
-- `ready` follows the first `load` of the current `iframe`: the `Skeleton` goes.
+- `ready` follows the first `load` of the current `iframe`: the loading cover goes.
 - `error` (`data-error` on the root) replaces the `iframe` with an `Alert` (`severity="warning"`) naming the app that cannot be shown; the root then drops its own border and fill so the Alert's frame is the only line. Recovery (a retry) belongs to the app, next to the `tool-call` row. It happens when the resource is not inline HTML and there is no `resolveUrl`; when `resolveUrl` returns an empty string or a URL that is not absolute `https:`, throws, or rejects; when a `blob` is not valid base64 UTF-8; and on a second `load` of the same `iframe` (the widget navigated). A resolved URL that fails on the network cannot be detected (an `iframe` fires no `error` event), so its failure shows inside the frame and does not become `error`.
 - Inline: a resource is shown inline when its `mimeType` is `text/html` (with any parameters, such as `;profile=mcp-app`) and it carries `text` or a base64 `blob`; every other resource goes through `resolveUrl`.
 - Height: the frame starts at `max(48, min(240, maxHeight))` px and follows the widget's size message (MCP-UI `ui-size-change` with `payload.height`, MCP Apps `ui/notifications/size-changed` with `params.height`), a finite number clamped between 48 px and `max(48, maxHeight)` (48 px is the floor even when `maxHeight` is smaller), written to `--mcp-app-frame-view-height`; the widget scrolls inside beyond that. A size message whose height is not a finite number is dropped. Size messages are not emitted. A smaller `maxHeight` clamps the current height again.
@@ -150,15 +156,15 @@ _No slots._
 
 | Trigger         | Animation / Transition | Token     | Reduced-motion fallback |
 | --------------- | ---------------------- | --------- | ----------------------- |
-| loading shimmer | `Skeleton`             | component | handled by `Skeleton`   |
+| loading         | none of its own: the composed `Spinner` turns | — | handled by `Spinner` |
 
 ## Tokens
 
 | Region  | Token                                                                                                         |
 | ------- | ------------------------------------------------------------------------------------------------------------- |
 | frame   | `var(--bg-surface)`, `var(--border-default)`, `var(--shape-card)`, `var(--ring-color)`                        |
-| header  | `var(--bg-subtle)`, `var(--border-default)`, `.text-title-sm`, `var(--text-default)`, `.text-label-code-sm`, `var(--text-muted)` |
-| loading | `Skeleton` tokens                                                                                             |
+| header  | `var(--border-default)`, `.text-title-sm`, `var(--text-default)`, `.text-body-code-sm`, `var(--text-muted)` |
+| loading | `var(--bg-surface)` cover, `var(--spacing-xs)` gap, `var(--spacing-sm)` inline padding, `.text-body-sm` + `var(--text-muted)` label and spinner |
 | blocked | `Alert` tokens (`severity="warning"`)                                                                         |
 
 ## Theme gaps
@@ -170,7 +176,7 @@ _None._
 - Visible focus: the widget draws focus inside its own document; the frame adds no focusable element of its own, and its root shows the ring token (`focus-within:ring-2 focus-within:ring-(--ring-color)`) while focus is inside the widget, so the reader sees they are in third-party content.
 - Keyboard map: `Tab` moves into the widget and on through it; the frame intercepts no key.
 - ARIA: `title` renders as the `iframe`'s `title`; the root carries `aria-busy="true"` while loading; the loading text goes through the page's one polite region (`useAnnouncer`), never a live region of the frame's own; the blocked state is an `Alert`.
-- Contrast: the `iframe` element keeps the page's `color-scheme` (the theme sets `light` or `dark`). A widget that declares no `color-scheme` gets the browser's opaque light canvas with dark default text in the dark theme (the two schemes differ), and is transparent over `var(--bg-surface)` with dark default text in the light theme, so a default-styled widget reads in both. A widget that declares `color-scheme: light dark` is transparent over `var(--bg-surface)` with the browser's matching default text. Loading (`Skeleton`) and blocked (`Alert`) keep their own token contrast; the frame adds only its border.
+- Contrast: the `iframe` element keeps the page's `color-scheme` (the theme sets `light` or `dark`). A widget that declares no `color-scheme` gets the browser's opaque light canvas with dark default text in the dark theme (the two schemes differ), and is transparent over `var(--bg-surface)` with dark default text in the light theme, so a default-styled widget reads in both. A widget that declares `color-scheme: light dark` is transparent over `var(--bg-surface)` with the browser's matching default text. Loading (`var(--text-muted)` on `var(--bg-surface)`) and blocked (`Alert`) keep their own token contrast; the frame adds only its border. The header uses documented pairs: the `title` in `--text-default` and the `uri` and the app icon in `--text-muted` on `--bg-surface`, divided by `--border-default`.
 - Touch target: not applicable; controls belong to the widget.
 
 ## Internationalization
@@ -178,6 +184,7 @@ _None._
 | Key                            | English source                                    | Override prop |
 | ------------------------------ | ------------------------------------------------- | ------------- |
 | `mcpAppFrame.loading`          | `Loading {title}`                                 | —             |
+| `mcpAppFrame.loadingLabel`     | `Loading app`                                     | —             |
 | `mcpAppFrame.errorTitle`       | `{title} can't be shown`                          | —             |
 | `mcpAppFrame.errorDescription` | `The app was blocked or couldn't be loaded here.` | —             |
 
@@ -185,29 +192,30 @@ _None._
 
 ## Right-to-left
 
-- Layout: the frame is a full-width block; no physical utility.
-- Icons: the Alert's icon is not directional.
+- Layout: the frame is a full-width block; no physical utility. The header is a flex row, so the icon and title sit at the inline start and the `uri` at the inline end.
+- Icons: `az az-app-window` is not directional and is not mirrored; the Alert's icon is not directional either.
+- Header text: the `title` is wrapped in `bdi`, so a title in one direction keeps its own order beside the icon; the resource `uri` is isolated with `dir="ltr"`, so `ui://billing/plan-picker` never reorders on a right-to-left page and truncates at its end.
 - Keyboard: none.
 - User data: the widget renders its own document and sets its own direction.
 
 ## Responsive
 
 - Container queries: none; the frame always fills the width of its message, and the `width` of a size message is ignored.
-- Narrow: the widget reflows inside the frame's width; the height follows its size messages within 48 px to `maxHeight`.
+- Narrow: the widget reflows inside the frame's width; the height follows its size messages within 48 px to `maxHeight`. In the header the `title` truncates and the `uri` is capped at `max-w-56`; the frame is a container (`@container/mcp-app-frame`) and the `uri` is hidden when that container is narrower than the `sm` step (`@max-sm/mcp-app-frame:hidden`), because the frame sits in a message column or a chat drawer whose width, not the viewport's, decides whether the `uri` fits.
 - Touch: the widget's own targets.
 - Reflow: at 320 px and 200 % zoom the frame causes no horizontal scroll; a widget wider than the frame, or taller than `maxHeight`, scrolls inside it.
 
 ## Performance
 
-- Bundle budget: at most 10.55 KB gzip for the `mcp-app-frame` entry, excluding Vue (it composes `Alert` and `Skeleton`); recorded in `.size-limit.json`.
+- Bundle budget: at most 10.8 KB gzip for the `mcp-app-frame` entry, excluding Vue (it composes `Alert` and `Spinner`); recorded in `.size-limit.json`.
 - Runtime budget: one `message` listener on `window` while mounted, removed when the component's scope is disposed; a size message costs one style write.
 - Heavy parts: the widget document. A resolved URL loads lazily (`loading="lazy"` applies to `src`); an inline `srcdoc` widget loads when it mounts.
 
 ## Examples
 
-- Default (`default.vue`) — an inline MCP Apps widget (a plan picker) that starts with `ui/initialize` and asks for a tool call; the example answers the handshake, checks the tool against an allow-list and answers with `post()`.
+- Default (`default.vue`) — an inline MCP Apps widget (a plan picker) that starts with `ui/initialize` and asks for a tool call; the example answers the handshake, checks the tool against an allow-list and answers with `post()`, and sets `maxHeight`.
 - Resolved URL (`resolved-url.vue`) — `ui://` resources with no inline HTML, resolved from a table the app owns: one it maps to an `https` URL, and one it does not know and blocks (the blocked state). Justified: the second way a resource is shown, and the blocked state the spec defines.
-- Loading (`loading.vue`) — a resource whose `resolveUrl` never settles, so the loading state stays.
+- Loading (`loading.vue`) — a resource whose `resolveUrl` never settles, so the loading state stays: the `Spinner` and `Loading app` centred in the frame.
 
 ## Constraints — DO NOT
 

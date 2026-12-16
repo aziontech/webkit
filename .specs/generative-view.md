@@ -3,12 +3,12 @@ name: generative-view
 category: ai
 structure: monolithic
 status: implemented
+checksum: defd6c8dc7ef2ddd832d3b06059014526f18efb7b7df918627d24cf34256d34c
 stability: preview
-spec_version: 3
+spec_version: 5
 template: 2
-checksum: 248dfb8b639ee7a0e29effeab4acaf5e233bbc50f60989650d4db1b0a42e7a2b
 created: 2026-12-03
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # GenerativeView — Component Spec
@@ -137,7 +137,7 @@ _Nothing._
 
 - **Root** — a `div` with `v-bind="$attrs"`, the consumer `class` merged with `cn`, `data-slot="generative-view"` and the `data-testid` fallback `generative-view`; notices and placeholders carry their own `data-slot` and `${testId}__<part>` ids.
 - **Valid** — a node renders as its catalog component with its props, its string children as text and its node children in its default slot, recursively and without wrappers. It keys on a unique `key`, otherwise on its index.
-- **Pending** (`streaming` true) — the engine runs with `{ partial: true }`. A node that passes the partial check but not the full one, and the last node in reading order whatever its issue, render a `Skeleton` sized per component in the view's `lib/` (2.5rem full width by default; `data-slot="generative-view-pending"`, `${testId}__pending`). The root carries `data-streaming` and `aria-busy="true"`. Any other issue shows its notice. When `streaming` turns false every node is valid or a notice.
+- **Pending** (`streaming` true) — the engine runs with `{ partial: true }`. A node that passes the partial check but not the full one, and the last node in reading order whatever its issue, render a `Skeleton` sized per component in the view's `lib/` (2.5rem full width by default; `data-slot="generative-view-pending"`, `${testId}__pending`). A `Skeleton` fits here because the node names its component, so the shape that will render is known; a frame whose content is unknown until it loads (`mcp-app-frame`) shows a `Spinner` instead. The root carries `data-streaming` and `aria-busy="true"`. Any other issue shows its notice. When `streaming` turns false every node is valid or a notice.
 - **Loading the catalog** — without `catalog`, every top-level node is pending until the shipped catalog loads, once per page.
 - **Catalog load failure** — one notice for the view (`generativeView.catalogErrorTitle`, `generativeView.catalogErrorIssue`), no node drawn; not cached, so the next mount or `tree` change retries.
 - **Invalid node** — an `Alert` in its place (`severity="warning"`, `size="small"`, `role="status"`, `data-slot="generative-view-issue"`, `${testId}__issue`) titled `{component} can't be shown`, with `generativeView.invalidIssue` (`Check {path}.`, the last prop segment of the issue's path; no text when there is none). The engine's English message goes on `data-issue` and, in development, to the console. Its children are not drawn; siblings render.
@@ -179,6 +179,7 @@ _None._
 - Keyboard map: the view intercepts no key. `Tab` moves through the generated components in reading order (a `Button` is a native button, so `Enter` and `Space` activate it and emit `action`); every other key belongs to the component that has focus.
 - Visible focus: each component draws its own ring token; the view adds no focusable element.
 - ARIA: `aria-busy="true"` while `streaming`, so screen readers wait for the finished view; the pending `Skeleton` is `aria-hidden`; a notice is an `Alert` with `role="status"` (polite), so an invalid node never interrupts. Announcing the finished answer is the `Conversation`'s job, as for `streaming-response`; the view announces nothing itself.
+- Known gap (`CODE_QUALITY.md` § 3.8 prefers `useAnnouncer`): each notice and each held-media notice is its own `Alert` with `role="status"`, so a view with several holds several polite regions. It is not routed through `useAnnouncer` because the page's one region keeps a single message (a second `announce` replaces the first, so one view with three notices would speak only the last), the held notice carries an action the reader must reach in place, and the notice text is already in the DOM next to the node it replaces. TODO: when the announcer can queue messages, announce a view's notices once, as one summary line, and drop the per-notice `role`.
 - Headings: the view adds none; generated components keep their own heading levels.
 - Contrast: only the components' own token pairs; the notice keeps the `Alert` warning pair.
 - Motion: none of its own; each component and `Skeleton` pair theirs with `motion-reduce`.
@@ -224,7 +225,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: 17.4 KB gzip for the `generative-view` entry in `.size-limit.json`, excluding Vue and every catalog component; it includes `Skeleton`, the validation engine and the loader map, and loads `Alert` on demand the first time a notice renders, so a valid tree never pulls it in. The view's own code is about 9.5 KB; the other 6 KB are two chunks it shares with the lazy catalog components, which the measurement counts on the entry: the locale strings (`en.ts`, 3.1 KB) and the bundler runtime with `@vueuse/core` (2.9 KB).
+- Bundle budget: 12.75 KB gzip (`entryOnly`) for the `generative-view` entry in `.size-limit.json`, excluding Vue and every catalog component. The entry and its static imports measure 12.59 KB: the view's own entry chunk (the validation engine, the loader map, the guard and the view's locale strings, 10.37 KB), `use-translate` (0.98 KB), `Skeleton` (0.70 KB), `safe-href` (0.32 KB) and the bundler runtime (0.22 KB). `Alert` and every catalog component are lazy chunks and are not counted, so a valid tree never pulls `Alert` in.
 - Lazy parts: importing the view pulls in no catalog component. Each component is loaded by name the first time a tree names it, through the scene registry (`src/assets/scene-registry.ts`) where it already has a loader and through thunks the view adds the same way for the rest, cached per page; a component test fails when a catalog entry has no loader. The shipped catalog JSON is loaded on demand too, only when `catalog` is not passed.
 - Runtime budget: the tree is validated once per change; while `streaming`, at most once per animation frame. Validating and drawing a 200-node tree takes under 16 ms after its components have loaded.
 
@@ -236,6 +237,8 @@ The view is app-only (Vue): a docs or site page draws the same components direct
 - Streaming (`streaming.vue`) — a partial tree with `streaming` set: the first tiles drawn, a tile missing its required props and a cut-off last node shown as placeholders. Justified: `streaming` is the view's loading state.
 - Invalid (`invalid.vue`) — a valid tile beside a node with a prop of the wrong type and a component the catalog does not list, each replaced by its notice. Justified: the notice is the state the threat model defines, and the example shows it never breaks the rest of the view.
 - Actions (`actions.vue`) — `Button` nodes with actions, an allow-list in the example that runs one, ignores an unknown name, and shows what ran. Justified: `action` is the view's only event and the allow-list is its contract.
+- With catalog (`with-catalog.vue`) — the shipped catalog narrowed to `StatTileGroup`, `StatTile` and `Button` and passed as `catalog`: the tiles draw and a `Chart` node becomes the unknown-component notice. Justified: `catalog` is a prop no other example sets, and narrowing it per task is a best practice above.
+- With media (`with-media.vue`) — a `FilePreview` whose source is a path on this site and an `ImageGallery` from two other hosts, each held behind the info notice that names its hosts until the reader selects `Load media`. Justified: the held state is part of the threat model and no other example shows it.
 
 ## Constraints — DO NOT
 

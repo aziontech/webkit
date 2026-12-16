@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, defineAsyncComponent, ref, useAttrs } from 'vue'
 
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import SearchTrigger from '../../../action/search-trigger/search-trigger.vue'
@@ -30,15 +30,23 @@
 
   const attrs = useAttrs()
   const ctx = useConversationHistoryContext()
+  const ConversationHistoryTip = defineAsyncComponent(
+    () => import('./conversation-history-tip.vue')
+  )
 
   const testId = computed<string>(() => {
     const id = attrs['data-testid']
     return typeof id === 'string' ? id : 'conversation-history-toolbar'
   })
+
+  const barEl = ref<HTMLElement | null>(null)
+  const control = (part: string) => (): HTMLElement | null =>
+    barEl.value?.querySelector<HTMLElement>(`[data-testid="${testId.value}__${part}"]`) ?? null
 </script>
 
 <template>
   <div
+    ref="barEl"
     v-bind="$attrs"
     class="flex min-w-0 items-center gap-(--spacing-2xs)"
     :data-testid="testId"
@@ -67,6 +75,19 @@
       size="medium"
       :data-testid="`${testId}__create`"
       @click="(event: MouseEvent) => emit('create', event)"
+    />
+    <ConversationHistoryTip
+      v-if="projectCreatable"
+      :trigger="control('project-create')"
+      :content="ctx.t('conversationHistory.newProject')"
+      :test-id="`${testId}__project-create-tooltip`"
+    />
+    <ConversationHistoryTip
+      key="create"
+      v-if="creatable"
+      :trigger="control('create')"
+      :content="ctx.t('conversationHistory.newChat')"
+      :test-id="`${testId}__create-tooltip`"
     />
   </div>
 </template>

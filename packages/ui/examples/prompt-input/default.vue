@@ -117,7 +117,7 @@
         />
         <StatusIndicator
           severity="info"
-          label="Listening…"
+          label="Listening"
           loading
         />
       </div>

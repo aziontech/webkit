@@ -29,6 +29,13 @@ describe('SuggestionGroup', () => {
     expect(withIcon?.querySelector('i.az-bolt')).not.toBeNull()
   })
 
+  it('lets each generated label pick its own direction', () => {
+    const { getAllByRole } = render(SuggestionGroup, { props: { items } })
+    for (const button of getAllByRole('button')) {
+      expect(button.querySelector('span')).toHaveAttribute('dir', 'auto')
+    }
+  })
+
   it('is a named group of buttons', () => {
     const { getByRole, getAllByRole } = render(SuggestionGroup, { props: { items } })
     expect(getByRole('group', { name: 'Suggested prompts' })).toBeTruthy()

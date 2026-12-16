@@ -8,7 +8,11 @@
   const full = [
     'Your cache hit ratio dropped because **query strings** reach the cache key.',
     '',
-    'Ignore the parameters that do not change the response, then purge the affected paths so the new key takes effect.'
+    'Ignore the parameters that do not change the response, then purge the affected paths so the new key takes effect:',
+    '',
+    '```bash',
+    'azion purge urls --urls https://www.example.com/search',
+    '```'
   ].join('\n')
   const rules = JSON.stringify(
     { cache_by_query_string: 'ignore', query_string_fields: ['utm_source'] },
@@ -51,7 +55,7 @@
       title="cache-rules.json"
       description="Cache settings for storefront"
       meta="JSON"
-      icon="az az-code"
+      icon="az az-json"
       :copy-value="rules"
     >
       <CodeBlock

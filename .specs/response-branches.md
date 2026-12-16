@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 6
+spec_version: 8
 template: 2
-checksum: fb1e71c88b2b71a768fed51554376b16f64c391beea218d3cd28bba8cccfd449
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-15
+checksum: ae95a509da92d390de2591a016b5bfa98ac4974c59bb362ed89d7f766a98e8f4
 ---
 
 # ResponseBranches — Component Spec
@@ -93,6 +93,8 @@ _none_ besides `update:modelValue`.
 - First version: Previous is disabled; last version: Next is disabled.
 - `disabled`: both buttons are disabled and the counter is muted.
 - `count` ≤ 1: only the slot renders.
+- No default slot: only the pager renders (the pager-only state, shown by ActionRow).
+- Not applicable: `loading`, `error`, `empty`, `readonly` and `invalid`. The owner keeps the versions and the content, so the component only counts and pages; a version still being written is `disabled`, and fewer than two versions draws no pager, which is its empty state.
 
 ## Motion & Animations
 
@@ -117,7 +119,10 @@ _none_ besides `update:modelValue`.
 
 - The pager is `role="group"` named by `ariaLabel` (`Response versions`); Previous and Next are `IconButton`s named `Previous version` / `Next version`.
 - The visible counter (`2/3`, `__position`) is `aria-hidden`; a visually hidden copy (`__status`, `Version 2 of 3`) names the position, and a change is announced once through the page's one polite live region (`useAnnouncer`); the slot is not live.
+- Visible focus: the `IconButton` ring on Previous and Next.
 - Keyboard: `Tab` reaches Previous and Next; `Enter`/`Space` move; a disabled end button leaves the tab order. When the focused arrow reaches an end and turns disabled, focus moves to the other arrow instead of falling to the page.
+- Touch target: 44 px on coarse pointers.
+- Extension points (`CODE_QUALITY.md` § 3.5): `data-slot="response-branches"` and the `data-testid` fallback `response-branches` on the root, the exported `ResponseBranchesProps`, and a consumer `class` reaches the root through `$attrs`.
 
 ## Internationalization
 
@@ -142,18 +147,19 @@ _none_ besides `update:modelValue`.
 
 - Container queries: none.
 - Narrow: the pager stays one row (two 28 px buttons and a short `2/3` counter, written left to right in every direction).
-- Touch: buttons are `IconButton` small, with the 40 px touch target from `IconButton`.
+- Touch: buttons are `IconButton` small, with the invisible hit area of `IconButton` that makes the target 44 px on coarse pointers.
 - Reflow: no horizontal scroll at 320 px.
 
 ## Performance
 
-- Bundle budget: 4.95 KB gzip for `./response-branches` in `.size-limit.json`.
+- Bundle budget: 5.05 KB gzip for `./response-branches` in `.size-limit.json`; it grew from 5 KB for the secondary state layer and blurred icon swap that `IconButton` now carries.
 - Runtime budget: one slot render per version change.
 - Heavy parts: none.
 
 ## Examples
 
-- Default: three versions of an answer under a chat message, the newest shown.
+- Default: three versions of an answer under a chat message, the newest shown; the message's Try again (`retryable`) adds a version, and the pager and Try again are `disabled` while it is written. It is also the `disabled` example: the locked pager shows while a new version is written, so there is no separate Disabled file.
+- ActionRow: the pager-only state (no default slot) and the only example of the pager inside `ChatMessage.Actions`' `leading` slot, on a prompt the reader edited, named `Prompt versions` with `aria-label`. Default cannot show it: there the pager sits under a version it pages.
 
 ## Constraints — DO NOT
 

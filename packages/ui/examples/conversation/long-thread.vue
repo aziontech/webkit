@@ -5,7 +5,6 @@
   import ChatMessage from '@aziontech/ui/chat-message'
   import CodeBlock from '@aziontech/ui/code-block'
   import Conversation from '@aziontech/ui/conversation'
-  import KeyValueList from '@aziontech/ui/key-value-list'
   import PromptInput from '@aziontech/ui/prompt-input-root'
   import Reasoning from '@aziontech/ui/reasoning'
   import ResponseBranches from '@aziontech/ui/response-branches'
@@ -206,12 +205,12 @@
               @approve="approve(message, true)"
               @deny="approve(message, false)"
             >
-              <KeyValueList aria-label="Command to run">
-                <KeyValueList.Item label="Command">
-                  <code>azion deploy --env production</code>
-                </KeyValueList.Item>
-                <KeyValueList.Item label="Workload">storefront</KeyValueList.Item>
-              </KeyValueList>
+              <CodeBlock
+                code="azion deploy --env production"
+                language="bash"
+                :show-line-numbers="false"
+                show-label
+              />
             </ToolApproval>
             <ResponseBranches
               v-if="message.versions"
@@ -251,7 +250,7 @@
               title="cache-rules.json"
               description="Cache settings for storefront"
               meta="1 KB, JSON"
-              icon="az az-code"
+              icon="az az-json"
               :copy-value="rules"
             >
               <CodeBlock

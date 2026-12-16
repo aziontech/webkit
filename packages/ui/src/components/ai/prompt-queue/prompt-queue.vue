@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, nextTick, onScopeDispose, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, nextTick, onMounted, onScopeDispose, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import IconButton from '../../action/icon-button/icon-button.vue'
@@ -38,24 +39,28 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ promptQueue: en.promptQueue })
+  const { announce, prepare } = useAnnouncer()
   const baseId = useId()
 
   const listEl = ref<HTMLOListElement | null>(null)
-  const announcement = ref('')
   const textEls = new Map<string, HTMLElement>()
   const clamped = ref<string[]>([])
   const expanded = ref<string[]>([])
+  const settling = ref<string[]>([])
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'prompt-queue'
   )
 
+  onMounted(prepare)
+
   watch(
     () => props.items.map((item) => item.id),
     async (next, previous) => {
       if (next.length !== previous.length) {
-        announcement.value =
+        announce(
           next.length > 0 ? t('promptQueue.title', { count: next.length }) : t('promptQueue.empty')
+        )
       }
 
       const list = listEl.value
@@ -101,10 +106,38 @@
     return expanded.value.includes(id)
   }
 
+  function isCollapsible(id: string): boolean {
+    return isOpen(id) || clamped.value.includes(id)
+  }
+
+  function isClamped(id: string): boolean {
+    return !isOpen(id) && !settling.value.includes(id)
+  }
+
+  function animates(id: string): boolean {
+    const frameEl = textEls.get(id)?.parentElement
+    if (!frameEl || typeof getComputedStyle !== 'function') return false
+    const style = getComputedStyle(frameEl)
+    return (
+      style.transitionProperty !== 'none' &&
+      style.transitionDuration.split(',').some((duration) => parseFloat(duration) > 0)
+    )
+  }
+
   function onToggle(id: string): void {
-    expanded.value = isOpen(id)
-      ? expanded.value.filter((entry) => entry !== id)
-      : [...expanded.value, id]
+    if (isOpen(id)) {
+      expanded.value = expanded.value.filter((entry) => entry !== id)
+      if (!clamped.value.includes(id)) clamped.value = [...clamped.value, id]
+      if (animates(id)) settling.value = [...settling.value, id]
+      return
+    }
+    expanded.value = [...expanded.value, id]
+  }
+
+  function onSettled(event: TransitionEvent, id: string): void {
+    if (event.target !== event.currentTarget || event.propertyName !== 'grid-template-rows') return
+    settling.value = settling.value.filter((entry) => entry !== id)
+    void nextTick(measure)
   }
 
   let observer: ResizeObserver | undefined
@@ -130,6 +163,7 @@
     () => props.items.map((item) => `${item.id}:${item.text}`),
     () => {
       expanded.value = expanded.value.filter((id) => props.items.some((item) => item.id === id))
+      settling.value = settling.value.filter((id) => props.items.some((item) => item.id === id))
       measure()
     },
     { flush: 'post' }
@@ -139,14 +173,27 @@
     emit('remove', event, item)
   }
 
-  const TOGGLE_CLASS =
-    'relative self-start rounded-(--shape-control) text-label-sm text-(--text-link) underline-offset-2 transition-colors duration-fast-02 ease-productive-entrance ' +
-    'hover:text-(--text-link-hover) hover:underline focus-ring motion-reduce:transition-none ' +
-    "pointer-coarse:after:absolute pointer-coarse:after:-inset-y-3 pointer-coarse:after:inset-x-0 pointer-coarse:after:content-['']"
-
   const BOX_CLASS =
-    'flex flex-col gap-(--spacing-2xs) rounded-(--shape-card) border border-(--border-default) px-(--spacing-sm) py-(--spacing-xs) ' +
+    'flex flex-col gap-(--spacing-2xs) rounded-(--shape-card) border border-(--border-default) p-(--spacing-xs) ' +
     'bg-[color-mix(in_srgb,var(--bg-surface-raised)_88%,transparent)] backdrop-blur-md'
+
+  const RAIL_CLASS = 'flex w-5 shrink-0 flex-col items-center'
+
+  const TEXT_FRAME_CLASS =
+    'group/text grid transition-all duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'data-[state=closed]:grid-rows-[0fr] data-[state=closed]:ease-productive-exit data-[state=open]:grid-rows-[1fr]'
+
+  const TEXT_CLASS =
+    'min-h-0 overflow-hidden wrap-anywhere text-start text-body-sm text-(--text-default) ' +
+    'group-data-[state]/text:min-h-[2lh] data-[clamp]:line-clamp-2'
+
+  const TOGGLE_CLASS =
+    'relative inline-flex min-h-6 w-fit items-center gap-(--spacing-2xs) self-start rounded-(--shape-control) text-label-sm text-(--text-muted) ' +
+    'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:text-(--text-default) focus-ring'
+
+  const CHEVRON_CLASS =
+    'az az-chevron-right text-body-xs transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90'
 </script>
 
 <template>
@@ -157,52 +204,70 @@
     :data-empty="items.length === 0 || null"
     class="flex flex-col"
   >
-    <p
-      role="status"
-      class="sr-only"
-      :data-testid="`${testId}__status`"
-    >
-      {{ announcement }}
-    </p>
     <div
       v-if="items.length"
       :class="BOX_CLASS"
     >
       <p
-        class="flex items-center gap-(--spacing-2xs) text-label-sm text-(--text-muted)"
+        class="flex min-h-7 items-center gap-(--spacing-xs) text-label-sm text-(--text-muted)"
         :data-testid="`${testId}__title`"
       >
-        <i
-          class="az az-clock"
+        <span
+          class="flex w-5 shrink-0 justify-center"
           aria-hidden="true"
-        />
+        >
+          <i class="az az-clock" />
+        </span>
         {{ t('promptQueue.title', { count: items.length }) }}
       </p>
       <ol
         ref="listEl"
         :aria-label="ariaLabel || t('promptQueue.label')"
-        class="m-0 flex list-none flex-col gap-(--spacing-2xs) p-0"
+        class="m-0 flex list-none flex-col p-0"
         :data-testid="`${testId}__list`"
       >
         <li
           v-for="(item, index) in items"
           :key="item.id"
           :data-testid="`${testId}__item`"
-          class="flex items-center gap-(--spacing-xs)"
+          class="group/item flex min-w-0 gap-x-(--spacing-xs)"
         >
-          <div class="flex min-w-0 flex-1 flex-col">
+          <span
+            aria-hidden="true"
+            :class="RAIL_CLASS"
+          >
             <span
-              :id="textId(index)"
-              :ref="(element) => setTextEl(item.id, element)"
-              dir="auto"
-              :data-state="isOpen(item.id) ? 'open' : 'closed'"
-              :data-testid="`${testId}__text`"
-              class="wrap-anywhere text-start text-body-md text-(--text-default) data-[state=closed]:line-clamp-2"
+              :data-testid="`${testId}__marker`"
+              class="flex h-7 items-center justify-center"
             >
-              {{ item.text }}
+              <span class="size-2 rounded-full border border-(--text-muted)" />
             </span>
+            <span class="w-px flex-1 bg-(--border-default) group-last/item:hidden" />
+          </span>
+          <div
+            class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs) pt-1 group-not-last/item:pb-(--spacing-sm)"
+          >
+            <div
+              :data-state="
+                isCollapsible(item.id) ? (isOpen(item.id) ? 'open' : 'closed') : undefined
+              "
+              :class="TEXT_FRAME_CLASS"
+              @transitionend="(event: TransitionEvent) => onSettled(event, item.id)"
+            >
+              <span
+                :id="textId(index)"
+                :ref="(element) => setTextEl(item.id, element)"
+                dir="auto"
+                :data-state="isOpen(item.id) ? 'open' : 'closed'"
+                :data-clamp="isClamped(item.id) || null"
+                :data-testid="`${testId}__text`"
+                :class="TEXT_CLASS"
+              >
+                {{ item.text }}
+              </span>
+            </div>
             <button
-              v-if="isOpen(item.id) || clamped.includes(item.id)"
+              v-if="isCollapsible(item.id)"
               type="button"
               :aria-expanded="isOpen(item.id) ? 'true' : 'false'"
               :aria-controls="textId(index)"
@@ -210,7 +275,21 @@
               :class="TOGGLE_CLASS"
               @click="onToggle(item.id)"
             >
+              <span
+                class="flex size-4 shrink-0 items-center justify-center"
+                aria-hidden="true"
+              >
+                <i
+                  :data-state="isOpen(item.id) ? 'open' : 'closed'"
+                  :class="CHEVRON_CLASS"
+                />
+              </span>
               {{ isOpen(item.id) ? t('promptQueue.showLess') : t('promptQueue.showMore') }}
+              <span
+                aria-hidden="true"
+                data-slot="touch-target"
+                class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
+              />
             </button>
             <span
               v-if="(item.attachmentCount ?? 0) > 0"
@@ -226,9 +305,9 @@
           </div>
           <IconButton
             icon="az az-x"
-            variant="ghost"
+            variant="outline"
             size="small"
-            class="shrink-0"
+            class="shrink-0 self-start"
             :aria-label="t('promptQueue.remove')"
             :aria-describedby="textId(index)"
             :data-testid="`${testId}__remove`"
