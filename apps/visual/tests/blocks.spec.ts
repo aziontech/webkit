@@ -61,34 +61,42 @@ for (const block of blocks()) {
     const slotViews = everyState && SLOT_VIEWS.has(state.slug)
     const modes = everyState || index === 0 ? blockModes : STATE_MODES
     for (const mode of slotViews ? [...modes, ...SLOT_VIEW_MODES] : modes) {
-      test(`block ${block.id} ${state.slug} ${label(mode)}`, async ({ page }) => {
-        const path = `blocks/${block.id}/${state.slug}--${label(mode)}.png`
-        test.fixme(
-          index > 0 && !everyState && pendingBaseline(path),
-          `baseline pending: run /baselines-regenerate on a pushed branch to record ${path}`
-        )
-        const timed = TIMED.has(state.slug)
-        await prepare(page, mode, { freeze: timed })
-        await page.goto(`${DOCS}/frame/block/${block.id}/${state.slug}${query(mode)}`)
-        if (timed) await advance(page, 1500)
-        else await settle(page)
-        await expect(page).toHaveScreenshot(shot(path))
-      })
+      test(
+        `block ${block.id} ${state.slug} ${label(mode)}`,
+        { tag: '@screenshot' },
+        async ({ page }) => {
+          const path = `blocks/${block.id}/${state.slug}--${label(mode)}.png`
+          test.fixme(
+            index > 0 && !everyState && pendingBaseline(path),
+            `baseline pending: run /baselines-regenerate on a pushed branch to record ${path}`
+          )
+          const timed = TIMED.has(state.slug)
+          await prepare(page, mode, { freeze: timed })
+          await page.goto(`${DOCS}/frame/block/${block.id}/${state.slug}${query(mode)}`)
+          if (timed) await advance(page, 1500)
+          else await settle(page)
+          await expect(page).toHaveScreenshot(shot(path))
+        }
+      )
     }
   }
 }
 
 for (const mode of DOCS_MODES) {
-  test(`block shell/shell-docs landing agent card ${label(mode)}`, async ({ page }) => {
-    await prepare(page, mode)
-    await page.goto(`${DOCS}/frame/block/shell/shell-docs/landing${query(mode)}`)
-    await settle(page)
-    await page.getByTestId('doc-agent-card').scrollIntoViewIfNeeded()
-    await settle(page)
-    await expect(page).toHaveScreenshot(
-      shot(`blocks/shell/shell-docs/landing-agent-card--${label(mode)}.png`)
-    )
-  })
+  test(
+    `block shell/shell-docs landing agent card ${label(mode)}`,
+    { tag: '@screenshot' },
+    async ({ page }) => {
+      await prepare(page, mode)
+      await page.goto(`${DOCS}/frame/block/shell/shell-docs/landing${query(mode)}`)
+      await settle(page)
+      await page.getByTestId('doc-agent-card').scrollIntoViewIfNeeded()
+      await settle(page)
+      await expect(page).toHaveScreenshot(
+        shot(`blocks/shell/shell-docs/landing-agent-card--${label(mode)}.png`)
+      )
+    }
+  )
 }
 
 // Overlay blocks whose primary state is their closed trigger: the docs thumbnail is cut from the
@@ -109,18 +117,24 @@ const THUMBNAIL_MODES: Mode[] = [
 for (const block of blocks().filter((item) => item.id in OPEN_OVERLAY)) {
   const state = block.states[0]
   for (const mode of THUMBNAIL_MODES) {
-    test(`block ${block.id} ${state.slug} open ${label(mode)}`, async ({ page }) => {
-      await prepare(page, mode)
-      await page.goto(`${DOCS}/frame/block/${block.id}/${state.slug}${query(mode)}`)
-      await settle(page)
-      await page
-        .getByRole('button', { name: new RegExp(`^${OPEN_OVERLAY[block.id]}$`, 'i') })
-        .click()
-      await expect(page.getByRole('dialog').or(page.getByRole('alertdialog')).first()).toBeVisible()
-      await settle(page)
-      await expect(page).toHaveScreenshot(
-        shot(`blocks/${block.id}/${state.slug}-open--${label(mode)}.png`)
-      )
-    })
+    test(
+      `block ${block.id} ${state.slug} open ${label(mode)}`,
+      { tag: '@screenshot' },
+      async ({ page }) => {
+        await prepare(page, mode)
+        await page.goto(`${DOCS}/frame/block/${block.id}/${state.slug}${query(mode)}`)
+        await settle(page)
+        await page
+          .getByRole('button', { name: new RegExp(`^${OPEN_OVERLAY[block.id]}$`, 'i') })
+          .click()
+        await expect(
+          page.getByRole('dialog').or(page.getByRole('alertdialog')).first()
+        ).toBeVisible()
+        await settle(page)
+        await expect(page).toHaveScreenshot(
+          shot(`blocks/${block.id}/${state.slug}-open--${label(mode)}.png`)
+        )
+      }
+    )
   }
 }

@@ -181,7 +181,7 @@ const withQuery = (path: string, mode: Mode) => {
 
 for (const screen of AUTH_SCREENS) {
   for (const mode of AUTH_MODES) {
-    test(`demo auth ${screen.name} ${label(mode)}`, async ({ page }) => {
+    test(`demo auth ${screen.name} ${label(mode)}`, { tag: '@screenshot' }, async ({ page }) => {
       const path = `demos/auth/${screen.name}--${label(mode)}.png`
       skipPendingBaseline(path)
       await prepare(page, mode)
@@ -221,13 +221,17 @@ const SIGN_IN_OUTCOMES = [
 
 for (const outcome of SIGN_IN_OUTCOMES) {
   const mode: Mode = { theme: 'light', width: 1280 }
-  test(`demo auth sign-in ${outcome.name} ${label(mode)}`, async ({ page }) => {
-    const path = `demos/auth/sign-in-${outcome.name}--${label(mode)}.png`
-    skipPendingBaseline(path)
-    await prepare(page, mode)
-    await signIn(page, outcome.email, outcome.password)
-    await expect(page.getByText(outcome.text).first()).toBeVisible()
-    await settle(page)
-    await expect(page).toHaveScreenshot(shot(path))
-  })
+  test(
+    `demo auth sign-in ${outcome.name} ${label(mode)}`,
+    { tag: '@screenshot' },
+    async ({ page }) => {
+      const path = `demos/auth/sign-in-${outcome.name}--${label(mode)}.png`
+      skipPendingBaseline(path)
+      await prepare(page, mode)
+      await signIn(page, outcome.email, outcome.password)
+      await expect(page.getByText(outcome.text).first()).toBeVisible()
+      await settle(page)
+      await expect(page).toHaveScreenshot(shot(path))
+    }
+  )
 }

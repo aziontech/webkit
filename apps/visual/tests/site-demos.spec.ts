@@ -22,7 +22,7 @@ const MODES: Mode[] = [
 
 for (const route of ROUTES) {
   for (const mode of MODES) {
-    test(`site demo ${route.name} ${label(mode)}`, async ({ page }) => {
+    test(`site demo ${route.name} ${label(mode)}`, { tag: '@screenshot' }, async ({ page }) => {
       const errors: string[] = []
       page.on('pageerror', (error) => errors.push(error.message))
       await prepare(page, mode)

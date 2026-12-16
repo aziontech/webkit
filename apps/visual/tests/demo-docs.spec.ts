@@ -90,7 +90,7 @@ const DOCS_MODES: Mode[] = [
 
 for (const screen of DOCS_SCREENS) {
   for (const mode of DOCS_MODES) {
-    test(`demo docs ${screen.name} ${label(mode)}`, async ({ page }) => {
+    test(`demo docs ${screen.name} ${label(mode)}`, { tag: '@screenshot' }, async ({ page }) => {
       const path = `demos/docs/${screen.name}--${label(mode)}.png`
       skipPendingBaseline(path)
       await prepare(page, mode)

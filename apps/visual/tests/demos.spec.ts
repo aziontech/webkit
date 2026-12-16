@@ -37,7 +37,7 @@ const LOCALIZED: Mode = { theme: 'light', width: 1280, dir: 'rtl', locale: 'pt-B
 
 for (const route of ROUTES) {
   for (const mode of [...MODES, ...(route.name.startsWith('resource') ? [LOCALIZED] : [])]) {
-    test(`demo ${route.name} ${label(mode)}`, async ({ page }) => {
+    test(`demo ${route.name} ${label(mode)}`, { tag: '@screenshot' }, async ({ page }) => {
       const errors: string[] = []
       page.on('pageerror', (error) => errors.push(error.message))
       await prepare(page, mode)

@@ -1,47 +1,14 @@
-import { readFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { expect, test } from '@playwright/test'
 
-import { expect, type Page, test } from '@playwright/test'
-
-import {
-  DOCS,
-  label,
-  type Mode,
-  prepare,
-  probedBlocks,
-  probedExampleGroups,
-  query,
-  settle,
-  stem
-} from './lib'
+import { DOCS, label, type Mode, prepare, probedExampleGroups, query, settle, stem } from './lib'
+import { composesTexture, expectNoGraphicOnTexture } from './probe-checks'
 import { findGraphicsOnTexture } from './texture-backdrop'
 
 const WIDTHS = [390, 1280]
 
-const EXAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../../packages/ui/examples')
-
-const TEXTURED = /Texture|Backdrop|Section|SitePage|Hero\b|MediaSplit|MediaTabs|MediaScroll|_id/
-
-const source = (dir: string, file: string) => {
-  const vue = readFileSync(join(EXAMPLES, dir, file), 'utf8')
-  const json = [...vue.matchAll(/from '\.\/([\w-]+\.json)'/g)].map((match) =>
-    readFileSync(join(EXAMPLES, dir, match[1]), 'utf8')
-  )
-  return [vue, ...json].join('\n')
-}
-
-async function expectNoGraphicOnTexture(page: Page) {
-  const found = await page.evaluate(findGraphicsOnTexture, undefined)
-  expect(
-    found.map((hit) => `${hit.graphic} on ${hit.texture} (${hit.area}px²)`),
-    'a chart, diagram, map or stat lies on a texture: a texture is a backdrop for text only (contributing/rules/styling.md)'
-  ).toEqual([])
-}
-
 for (const group of probedExampleGroups()) {
-  for (const example of group.examples) {
-    if (!TEXTURED.test(source(group.dir, example.file))) continue
+  for (const example of group.examples.slice(1)) {
+    if (!composesTexture(group.dir, example.file)) continue
     for (const width of WIDTHS) {
       const mode: Mode = { theme: 'light', width }
       test(`texture backdrop example ${group.dir}/${stem(example.file)} ${label(mode)}`, async ({
@@ -54,20 +21,6 @@ for (const group of probedExampleGroups()) {
         await expectNoGraphicOnTexture(page)
       })
     }
-  }
-}
-
-for (const block of probedBlocks()) {
-  const [state] = block.states
-  if (!state) continue
-  for (const width of WIDTHS) {
-    const mode: Mode = { theme: 'light', width }
-    test(`texture backdrop block ${block.id} ${state.slug} ${label(mode)}`, async ({ page }) => {
-      await prepare(page, mode)
-      await page.goto(`${DOCS}/frame/block/${block.id}/${state.slug}${query(mode)}`)
-      await settle(page)
-      await expectNoGraphicOnTexture(page)
-    })
   }
 }
 

@@ -12,14 +12,18 @@ for (const group of exampleGroups()) {
   const [first] = group.examples
   if (!first) continue
   for (const mode of MODES) {
-    test(`example ${group.dir}/${stem(first.file)} ${label(mode)}`, async ({ page }) => {
-      await prepare(page, mode)
-      await page.goto(`${DOCS}/frame/example/${group.dir}/${stem(first.file)}${query(mode)}`)
-      await page.locator('[data-example][data-ready]').waitFor()
-      await settle(page)
-      await expect(page).toHaveScreenshot(
-        shot(`examples/${group.dir}/${stem(first.file)}--${label(mode)}.png`)
-      )
-    })
+    test(
+      `example ${group.dir}/${stem(first.file)} ${label(mode)}`,
+      { tag: '@screenshot' },
+      async ({ page }) => {
+        await prepare(page, mode)
+        await page.goto(`${DOCS}/frame/example/${group.dir}/${stem(first.file)}${query(mode)}`)
+        await page.locator('[data-example][data-ready]').waitFor()
+        await settle(page)
+        await expect(page).toHaveScreenshot(
+          shot(`examples/${group.dir}/${stem(first.file)}--${label(mode)}.png`)
+        )
+      }
+    )
   }
 }
