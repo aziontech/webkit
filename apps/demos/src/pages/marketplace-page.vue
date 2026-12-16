@@ -40,7 +40,7 @@
 
   const onOpenApplication = (_event: MouseEvent, { application }: MarketplaceInstall) => {
     const match = applications.value.find((item) => item.name === application)
-    router.push(match ? `/app/applications/${match.id}` : '/app/applications')
+    router.push(match ? `/console/applications/${match.id}` : '/console/applications')
   }
 </script>
 

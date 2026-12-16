@@ -32,7 +32,7 @@
 
   const finish = () => {
     toast.success('Project uploaded.', { closable: true })
-    router.push('/app/create/templates/nuxt-ecommerce')
+    router.push('/console/create/templates/nuxt-ecommerce')
   }
 
   const tick = () => {

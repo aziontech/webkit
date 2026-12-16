@@ -48,7 +48,7 @@
   )
 
   const breadcrumb = computed(() => [
-    { label: 'Tickets', href: '/app/support' },
+    { label: 'Tickets', href: '/console/support' },
     { label: record.value ? `#${record.value.id}` : 'Not found' }
   ])
 
@@ -68,9 +68,12 @@
     if (record.value) setProperty(record.value.id, change.field, change.value)
   }
 
-  const onOpenCustomer = () => {
+  const onOpenCustomer = (event: MouseEvent) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
     const customer = record.value && customerOf(record.value)
-    if (customer) router.push(`/app/support/customers/${customer.id}`)
+    if (!customer) return
+    event.preventDefault()
+    router.push(`/console/support/customers/${customer.id}`)
   }
 
   const onAction = async (_event: Event, action: DetailTicketAction) => {
@@ -79,7 +82,7 @@
     if (action === 'copy-link') {
       if (
         await copyText(
-          new URL(router.resolve(`/app/support/tickets/${id}`).href, globalThis.location.origin)
+          new URL(router.resolve(`/console/support/tickets/${id}`).href, globalThis.location.origin)
             .href
         )
       )
@@ -119,7 +122,7 @@
       action === 'spam' ? `Ticket #${id} was marked as spam.` : `Ticket #${id} deleted.`,
       { closable: true }
     )
-    router.push('/app/support')
+    router.push('/console/support')
   }
 
   const onMerge = () =>
@@ -159,7 +162,7 @@
         variant="secondary"
         size="medium"
         icon="az az-arrow-left"
-        href="/app/support"
+        href="/console/support"
       />
     </template>
   </StateErrorPage>

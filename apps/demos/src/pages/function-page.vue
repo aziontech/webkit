@@ -83,7 +83,7 @@
   })
 
   const breadcrumb = computed(() => [
-    { label: 'Functions', href: '/app/functions' },
+    { label: 'Functions', href: '/console/functions' },
     { label: record.value?.name ?? 'Not found' }
   ])
 </script>

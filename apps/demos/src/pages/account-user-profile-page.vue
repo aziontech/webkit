@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
-  import { ref, watch } from 'vue'
-  import { useRoute } from 'vue-router'
+  import { ref } from 'vue'
 
   import {
     sampleNotifications,
@@ -21,6 +20,7 @@
   import AccountUserProfile from '../blocks/account-user-profile.vue'
   import { settings } from '../lib/settings'
   import { account } from '../lib/store'
+  import { useTabRoute } from '../lib/tab-routes'
 
   const [firstName = '', ...rest] = account.name.split(' ')
   const handle = account.email.split('@')[0] ?? ''
@@ -35,27 +35,18 @@
   const notifications = ref<UserProfileNotificationSettings>({ ...sampleNotifications })
   const preferences = ref<UserProfilePreferences>({
     ...samplePreferences,
-    keyboardShortcuts: settings.shortcuts
+    keyboardShortcuts: settings.shortcuts,
+    reduceMotion: settings.reduceMotion
   })
   const securityPolicy = ref<UserProfileSecurityPolicy>({ ...sampleSecurityPolicy })
-  const route = useRoute()
-  const tabFromQuery = (): UserProfileTab => {
-    const tab = route.query.tab
-    return USER_PROFILE_TABS.find((value) => value === tab) ?? 'overview'
-  }
-  const activeTab = ref<UserProfileTab>(tabFromQuery())
-  watch(
-    () => route.query.tab,
-    () => {
-      activeTab.value = tabFromQuery()
-    }
-  )
+  const activeTab = useTabRoute<UserProfileTab>('profile', USER_PROFILE_TABS)
 
   const onSave = (payload: UserProfileSavePayload) => {
     profile.value = { ...payload.profile }
     notifications.value = { ...payload.notifications }
     preferences.value = { ...payload.preferences }
     settings.shortcuts = payload.preferences.keyboardShortcuts
+    settings.reduceMotion = payload.preferences.reduceMotion
     account.name = `${payload.profile.firstName} ${payload.profile.lastName}`.trim()
     account.email = payload.profile.email.trim()
     toast.success('Profile saved.', { closable: true })

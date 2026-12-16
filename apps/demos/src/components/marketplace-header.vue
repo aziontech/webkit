@@ -22,7 +22,9 @@
     get: () => props.section,
     set: (value) => {
       if (value !== props.section)
-        router.push(value === 'templates' ? '/app/marketplace/templates' : '/app/marketplace')
+        router.push(
+          value === 'templates' ? '/console/marketplace/templates' : '/console/marketplace'
+        )
     }
   })
 </script>

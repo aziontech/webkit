@@ -30,7 +30,7 @@
   const router = useRouter()
   const id = String(route.params.id ?? '')
   const name = findResource(id)?.name ?? id
-  const workloadPath = `/app/workloads/${id}`
+  const workloadPath = `/console/workloads/${id}`
 
   const open = ref(false)
   const environment = ref('Production')
@@ -63,7 +63,7 @@
   }
 
   const onHandoff = () => {
-    leaveTo = '/app/create/deploying'
+    leaveTo = '/console/create/deploying'
   }
 
   const onRetry = () => {

@@ -1172,7 +1172,7 @@
             "../user-profile-model": "./account-user-profile.user-profile-model",
             "./profile-select.vue": "./account-user-profile-profile-select.vue"
           },
-          "checksum": "sha256:3464c2e527b23f19935b873e3228960641284a26385c5ee07a151ef7697aba02"
+          "checksum": "sha256:bfe24c64f5fe01f668e3cacf2c7e5147dba55a150ff1b30c33d2200c58ae20bb"
         },
         {
           "path": "src/blocks/account-user-profile-profile-overview.vue",
@@ -1192,7 +1192,7 @@
             "../user-profile-copy": "./account-user-profile.user-profile-copy",
             "../user-profile-model": "./account-user-profile.user-profile-model"
           },
-          "checksum": "sha256:030e3efa044ce8757e4764e9e3d3e81da3d5c3ead8e25c34b18e91bb85764b34"
+          "checksum": "sha256:8bbe659e329b7ed98e457b5013895382dedcab1d72d903e877d98dd944924b11"
         },
         {
           "path": "src/blocks/account-user-profile-profile-security-tab.vue",
@@ -1220,7 +1220,7 @@
           "imports": {
             "./user-profile-model": "./account-user-profile.user-profile-model"
           },
-          "checksum": "sha256:d4b98ac8effa1314041d3d295e423b5553e4dd959bb8a6977b023e716afcff29"
+          "checksum": "sha256:75190ac8f91f047c3366df24624635d30bf71bf8c78588bd8e442826609bb081"
         },
         {
           "path": "src/blocks/account-user-profile.use-profile-focus.ts",
@@ -1232,7 +1232,7 @@
           "path": "src/blocks/account-user-profile.user-profile-copy.ts",
           "source": "blocks/account/account-user-profile/user-profile-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:3d2646930b3d80de0ee881b80259d80136b93eb9ce5006c7f09728d3033ceb64"
+          "checksum": "sha256:ae10c0107df7608fcdc852f6852c3194c36287466237f129cbabb172627ae8a1"
         },
         {
           "path": "src/blocks/account-user-profile.user-profile-model.ts",
@@ -1241,7 +1241,7 @@
           "imports": {
             "./user-profile-copy": "./account-user-profile.user-profile-copy"
           },
-          "checksum": "sha256:8fcebfdf041a5aed7dbf1c14c6f92bf0850660f789d9fea67e1431f18d4aa469"
+          "checksum": "sha256:ea8567ab4a6d098d3486ce0eb6c71f9d87f5bb2ebe9136c795c1ee1ce206c27e"
         },
         {
           "path": "src/blocks/account-user-profile.vue",

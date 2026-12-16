@@ -184,6 +184,35 @@ describe('account/account-user-profile', () => {
     ).toBe('false')
   })
 
+  it('saves Reduce motion with the preferences, in the Motion and keyboard group', async () => {
+    const view = render(UserProfile, { props: { activeTab: 'preferences' } })
+    const group = view.getByRole('heading', { name: 'Motion and keyboard' })
+    expect(group).toBeTruthy()
+    const reduceMotion = view.getByRole('switch', { name: 'Reduce motion' })
+    expect(reduceMotion.getAttribute('aria-checked')).toBe('false')
+    await fireEvent.click(reduceMotion)
+    await waitFor(() => expect(saveBar()).not.toBeNull())
+    await fireEvent.click(view.getByRole('button', { name: 'Save' }))
+    const [payload] = (view.emitted('save')?.at(-1) ?? []) as [
+      { preferences: { reduceMotion: boolean; keyboardShortcuts: boolean } }
+    ]
+    expect(payload.preferences).toEqual({ keyboardShortcuts: true, reduceMotion: true })
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('lists Product updates and release notes under Product news', async () => {
+    const view = render(UserProfile, { props: { activeTab: 'notifications' } })
+    expect(view.getByRole('heading', { name: 'Product news' })).toBeTruthy()
+    await fireEvent.click(view.getByRole('switch', { name: 'Product updates' }))
+    await waitFor(() => expect(saveBar()).not.toBeNull())
+    await fireEvent.click(view.getByRole('button', { name: 'Save' }))
+    const [payload] = (view.emitted('save')?.at(-1) ?? []) as [
+      { notifications: { productUpdates: boolean; releaseNotes: boolean } }
+    ]
+    expect(payload.notifications.productUpdates).toBe(false)
+    expect(payload.notifications.releaseNotes).toBe(true)
+  })
+
   it('changes the password on its own, with each error on its field', async () => {
     const view = render(UserProfile, { props: { activeTab: 'security' } })
     await fireEvent.click(view.getByRole('button', { name: 'Change password' }))

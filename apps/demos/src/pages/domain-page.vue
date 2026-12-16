@@ -39,12 +39,12 @@
       deleting.value = false
       deleteOpen.value = false
       toast.success(`Domain ${record.domain} deleted.`, { closable: true })
-      void router.push('/app/domains')
+      void router.push('/console/domains')
     }, 600)
   }
 
   const breadcrumb = computed(() => [
-    { label: 'Domains', href: '/app/domains' },
+    { label: 'Domains', href: '/console/domains' },
     { label: domain.value?.domain ?? 'Not found' }
   ])
 </script>

@@ -150,7 +150,7 @@ const tickets = ref<SupportTicket[]>(sampleTicketsOf('').map(seedTicket))
 const sampleCustomerName = 'Alex Morgan'
 
 const organizationHref = (organization: string) =>
-  organization ? `/app/support?organization=${encodeURIComponent(organization)}` : ''
+  organization ? `/console/support?organization=${encodeURIComponent(organization)}` : ''
 
 const seedCustomer = (name: string, email: string, organization: string): SupportCustomer => {
   const id = customerId(email)
@@ -501,10 +501,12 @@ export function detailTicketOf(ticket: SupportTicket): DetailTicketTicket {
 }
 
 export function requesterOf(ticket: SupportTicket): DetailTicketRequester {
+  const customer = customerOf(ticket)
   return {
     name: ticket.requester,
     email: ticket.requesterEmail,
-    organization: customerOf(ticket)?.organization ?? '',
+    organization: customer?.organization ?? '',
+    profileHref: customer ? `/console/support/customers/${customer.id}` : '',
     otherTickets: tickets.value.filter(
       (other) => other.requesterEmail === ticket.requesterEmail && other.id !== ticket.id
     ).length

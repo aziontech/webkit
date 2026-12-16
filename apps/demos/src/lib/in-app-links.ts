@@ -1,6 +1,6 @@
 import { leavingLink } from '@aziontech/ui/utils/leave-link'
 import { onBeforeUnmount, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { type Router, useRouter } from 'vue-router'
 
 export function useInAppLinks() {
   const router = useRouter()
@@ -17,4 +17,39 @@ export function useInAppLinks() {
   }
   onMounted(() => document.addEventListener('click', follow))
   onBeforeUnmount(() => document.removeEventListener('click', follow))
+}
+
+function inBase(anchor: Element, base: string) {
+  if (!(anchor instanceof HTMLAnchorElement)) return
+  const href = anchor.getAttribute('href')
+  if (!href?.startsWith('/') || href.startsWith('//')) return
+  if (href === base || href.startsWith(`${base}/`)) return
+  anchor.setAttribute('href', `${base}${href}`)
+}
+
+export function keepLinksInBase(root: HTMLElement = document.body) {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  if (!base) return
+  const scan = (node: Node) => {
+    if (!(node instanceof Element)) return
+    inBase(node, base)
+    for (const anchor of node.querySelectorAll('a[href]')) inBase(anchor, base)
+  }
+  scan(root)
+  new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type === 'attributes') inBase(record.target as Element, base)
+      else record.addedNodes.forEach(scan)
+    }
+  }).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['href'] })
+}
+
+export function acceptBasePaths(router: Router) {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  if (!base) return
+  router.beforeEach((to) =>
+    to.path === base || to.path.startsWith(`${base}/`)
+      ? { path: to.path.slice(base.length) || '/', query: to.query, hash: to.hash }
+      : undefined
+  )
 }

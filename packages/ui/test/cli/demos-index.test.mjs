@@ -114,12 +114,12 @@ test('catalog/demos.json is the index of the demo routes', () => {
   assert.deepEqual(committed, buildDemosIndex())
   const { routes } = committed
   const home = routes.find((route) => route.home)
-  assert.equal(home.path, '/app')
+  assert.equal(home.path, '/console')
   assert.deepEqual(
     home.blocks.map((block) => block.id),
     ['account/account-hierarchy', 'dashboard/dashboard-home', 'shell/shell-console']
   )
-  const list = routes.find((route) => route.path === '/app/resources')
+  const list = routes.find((route) => route.path === '/console/resources')
   assert.deepEqual(
     list.blocks.map((block) => block.id),
     ['account/account-hierarchy', 'shell/shell-console', 'view/view-table']
@@ -144,8 +144,8 @@ test('searchDemos ranks the demo page for a request and lists the starter', () =
   const catalog = loadCatalog(PKG_ROOT)
   const answer = searchDemos(catalog, 'delete dialog')
   assert.equal(answer.ok, true)
-  assert.equal(answer.matches[0].path, '/app/resources/:id/delete')
-  assert.equal(answer.matches[0].url, '/app/resources/1020655/delete')
+  assert.equal(answer.matches[0].path, '/console/resources/:id/delete')
+  assert.equal(answer.matches[0].url, '/console/resources/1020655/delete')
   assert.match(answer.matches[0].starter, /--template app$/)
   assert.ok(
     answer.matches[0].blocks.every(

@@ -25,7 +25,7 @@
       toast.success(created ? `${submitted.name} created.` : `${submitted.name} saved.`, {
         closable: true
       })
-      if (created) router.push(`/app/connectors/${saved}`)
+      if (created) router.push(`/console/connectors/${saved}`)
       saving.value = false
     }, 600)
   }
@@ -41,6 +41,6 @@
     :connector-id="creating ? '' : id"
     :saving="saving"
     @submit="onSubmit"
-    @cancel="router.push('/app/connectors')"
+    @cancel="router.push('/console/connectors')"
   />
 </template>

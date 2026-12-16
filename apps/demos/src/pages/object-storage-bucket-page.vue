@@ -50,7 +50,7 @@
   )
 
   const breadcrumb = computed(() => [
-    { label: 'Object Storage', href: '/app/object-storage' },
+    { label: 'Object Storage', href: '/console/object-storage' },
     { label: bucket.value?.name ?? 'Not found' }
   ])
 
@@ -184,7 +184,7 @@
         variant="secondary"
         size="medium"
         icon="az az-arrow-left"
-        href="/app/object-storage"
+        href="/console/object-storage"
       />
     </template>
   </StateErrorPage>

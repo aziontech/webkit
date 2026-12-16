@@ -30,8 +30,8 @@
 
   const back = () =>
     route.query.requester
-      ? router.push(`/app/support/customers/${String(route.query.requester)}`)
-      : router.push('/app/support')
+      ? router.push(`/console/support/customers/${String(route.query.requester)}`)
+      : router.push('/console/support')
 
   const onCreate = (_event: Event, payload: CreateTicketPayload) => {
     submitting.value = true
@@ -42,7 +42,7 @@
       created.value = { id: ticket.id, subject: ticket.subject }
       if (payload.addAnother) return
       await nextTick()
-      router.push(`/app/support/tickets/${ticket.id}`)
+      router.push(`/console/support/tickets/${ticket.id}`)
     }, 600)
   }
 </script>
@@ -50,8 +50,8 @@
 <template>
   <CreateTicket
     class="max-h-(--demo-viewport-height)"
-    home-href="/app/resources"
-    tickets-href="/app/support"
+    home-href="/console/resources"
+    tickets-href="/console/support"
     :contacts="contacts"
     :groups="createTicketGroups"
     :agents="createTicketAgents"
@@ -60,7 +60,7 @@
     :created="created"
     @create="onCreate"
     @cancel="back"
-    @account="router.push('/app/settings')"
-    @open="(_event: MouseEvent, id: string) => router.push(`/app/support/tickets/${id}`)"
+    @account="router.push('/console/settings')"
+    @open="(_event: MouseEvent, id: string) => router.push(`/console/support/tickets/${id}`)"
   />
 </template>

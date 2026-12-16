@@ -15,7 +15,7 @@
     { value, team }: { value: DropdownMenuItemValue; team: TeamPermissionsTeam }
   ) => {
     if (value === 'edit') {
-      router.push(`/app/settings/teams/${team.id}`)
+      router.push(`/console/settings/teams/${team.id}`)
       return
     }
     if (value === 'duplicate') {

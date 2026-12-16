@@ -51,6 +51,21 @@ test.describe('site demo journeys', () => {
     )
   })
 
+  test('the azion.com home draws its hero under the site bar', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto(`${DEMOS}/site/azion`)
+    await settle(page)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Invisible infrastructure for the speed of AI'
+    )
+    await expect(page.locator('[data-nav-overlay]')).toHaveCount(1)
+    await page.goto(`${DEMOS}/site`)
+    await settle(page)
+    await expect(page.locator('[data-nav-overlay]')).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+
   test('product page follows the product pattern', async ({ page }) => {
     await page.goto(`${DEMOS}/site/products/sql-database`)
     await settle(page)

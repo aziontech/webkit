@@ -20,7 +20,8 @@
     "src/components/workspace-switch-dialog.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Select a workspace dialog the shell opens from the Organization menu and Cmd+O, built on the account-hierarchy table.",
     "src/components/organization-create-drawer.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Create organization drawer of the account menu and Manage resources.",
     "src/components/group-create-drawer.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Create group drawer of Manage resources.",
-    "src/components/workspace-create-drawer.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Create workspace drawer of the account menu and Manage resources."
+    "src/components/workspace-create-drawer.vue": "Demo-only, no block yet (F13 decision l-demo-only, F13-RF-DEMOS-3): the Create workspace drawer of the account menu and Manage resources.",
+    "src/lib/docs-demos.ts": "Demo chrome: when the docs site serves the demos under /demos/, the index route and the demo bar's All demos link go to the docs page /product-ui/demos (one flow anchor per flow) instead of the demos' own index. Never ships in a flow or a starter."
   },
   "glue": {
     "src/lib/certificates.ts": "Mock Certificate Manager store: the revocation lists and their revoked certificates, seeded from the view-revocation-lists sample; no UI.",
@@ -36,7 +37,7 @@
     "src/lib/deploy-run.ts": "Wires the state-async-submit run to the router and the resource store, so a deploy keeps running across pages; no UI.",
     "src/lib/docs.ts": "Docs paths, the topic lookup over the block's sample tree, search sections and release notes; no UI.",
     "src/lib/fake-model.ts": "The fake model shared by the agent demos: a TanStack AI test adapter, the render_ui tool definition and the stream connection that stand in for a model server; no UI.",
-    "src/lib/in-app-links.ts": "Hands same-origin anchors in block copies to vue-router; no UI.",
+    "src/lib/in-app-links.ts": "Hands same-origin anchors in block copies to vue-router and, when the demos are served under a base path (/demos/ on the docs site), writes that base into their href so a new tab or a copied link opens the demo, and strips that base again from a path handed to the router; no UI.",
     "src/lib/mcp-app-model.ts": "The fake model and render_ui tool for the MCP app demo; no UI.",
     "src/lib/network-lists.ts": "Mock network list store seeded from the view-network-lists block sample; no UI.",
     "src/lib/navigation.ts": "The console navigation tree of these routes; no UI.",
@@ -54,7 +55,9 @@
     "src/lib/function-page.ts": "The function pages' shared state: the open tab, the unsaved draft and its leave guard; no UI.",
     "src/lib/people.ts": "Maps the sample owners' names to the placeholder avatars; no UI.",
     "src/lib/workspaces.ts": "Mock account hierarchy store: the current workspace, switching and the create drawers' open state, seeded from the account-hierarchy sample; no UI.",
-    "src/lib/organization-marks.ts": "The organization mark colors by accent, from the account-onboarding-form accents; no UI."
+    "src/lib/organization-marks.ts": "The organization mark colors by accent, from the account-onboarding-form accents; no UI.",
+    "src/lib/azion-home.ts": "The page JSON of the real azion.com home (owner decision F14-OD-7): page sections with Azion's own customers' and analysts' logos, kept inside apps/demos instead of a block sample, since example data elsewhere uses Acme and example.com; no UI.",
+    "src/lib/tab-routes.ts": "Nested tab routes (owner decision F14-OD-2): the tab a detail page shows is its child route, useTabRoute reads and moves it, and tabQueryRedirect sends an old ?tab= link to the tab's path; no UI."
   },
   "seeds": {
     "settings-team": {
@@ -199,6 +202,50 @@
       "module": "src/blocks/view-rule-list.sample.ts",
       "list": "sampleApplicationRules",
       "key": "id"
+    },
+    "resource-versions": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "resource-build": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "resource-deployments": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "workload-detail-versions": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "workload-detail-build": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "workload-detail-deployments": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "project-versions": {
+      "module": "src/lib/create.ts",
+      "find": "findProject"
+    },
+    "project-build": {
+      "module": "src/lib/create.ts",
+      "find": "findProject"
+    },
+    "project-deployments": {
+      "module": "src/lib/create.ts",
+      "find": "findProject"
+    },
+    "support-customer-activity": {
+      "module": "src/lib/support.ts",
+      "find": "findCustomer"
+    },
+    "support-customer-notes": {
+      "module": "src/lib/support.ts",
+      "find": "findCustomer"
     }
   }
 }

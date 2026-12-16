@@ -28,7 +28,7 @@
       toast.success(created ? `${submitted.name} created.` : `${submitted.name} saved.`, {
         closable: true
       })
-      if (created) router.push(`/app/custom-pages/${saved}`)
+      if (created) router.push(`/console/custom-pages/${saved}`)
       saving.value = false
     }, 600)
   }
@@ -45,6 +45,6 @@
     :connectors="connectorOptions"
     :saving="saving"
     @submit="onSubmit"
-    @cancel="router.push('/app/custom-pages')"
+    @cancel="router.push('/console/custom-pages')"
   />
 </template>

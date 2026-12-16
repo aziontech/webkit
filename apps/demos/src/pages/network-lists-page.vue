@@ -11,7 +11,7 @@
   const refresh = () => refreshRun()
 
   const onRowAction = (_event: Event, { value, list }: { value: unknown; list: NetworkList }) => {
-    if (value === 'view') router.push(`/app/network-lists/${list.id}`)
+    if (value === 'view') router.push(`/console/network-lists/${list.id}`)
     if (value === 'duplicate') {
       const copy = cloneNetworkList(list.id)
       if (copy) toast.success(`${copy.name} was created from ${list.name}.`, { closable: true })

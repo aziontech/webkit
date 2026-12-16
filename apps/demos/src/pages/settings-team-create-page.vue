@@ -17,7 +17,7 @@
       const team = addTeam(values)
       saving.value = false
       toast.success(`Team "${team.name}" created.`, { closable: true })
-      router.push(`/app/settings/teams/${team.id}`)
+      router.push(`/console/settings/teams/${team.id}`)
     }, 700)
   }
 </script>

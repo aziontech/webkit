@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 
 import { DEMOS, label, type Mode, prepare, query, settle, shot, skipPendingBaseline } from './lib'
 
-const SIGN_IN = `${DEMOS}/app/auth/sign-in`
+const SIGN_IN = `${DEMOS}/console/auth/sign-in`
 
 async function signIn(page: Page, email: string, password: string) {
   await page.goto(SIGN_IN)
@@ -21,12 +21,12 @@ test.describe('demo sign-in flow', () => {
     await page.goto(SIGN_IN)
     await expect(page.getByRole('textbox', { name: 'Email' })).toBeFocused()
     await signIn(page, 'jane.doe@example.com', 'correct-horse')
-    await expect(page).toHaveURL(/\/app\/auth\/two-step\?email=/)
+    await expect(page).toHaveURL(/\/console\/auth\/two-step\?email=/)
     const code = page.getByRole('textbox', { name: 'Authentication code' })
     await expect(code).toBeFocused()
     await expect(page.getByText('shows for jane.doe@example.com.')).toBeVisible()
     await code.fill('123456')
-    await expect(page).toHaveURL(/\/app$/)
+    await expect(page).toHaveURL(/\/console$/)
   })
 
   test('a wrong password goes on the cleared, focused password field', async ({ page }) => {
@@ -47,7 +47,7 @@ test.describe('demo sign-in flow', () => {
     ).toBeVisible()
     await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Forgot your password?' }).click()
-    await expect(page).toHaveURL(/\/app\/auth\/forgot-password$/)
+    await expect(page).toHaveURL(/\/console\/auth\/forgot-password$/)
     await expect(page.getByRole('textbox', { name: 'Email' })).toHaveValue('locked@example.com')
   })
 
@@ -69,7 +69,7 @@ test.describe('demo sign-in flow', () => {
   })
 
   test('an invalid two-step code goes on the cleared, focused field', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/auth/two-step?email=jane.doe@example.com`)
+    await page.goto(`${DEMOS}/console/auth/two-step?email=jane.doe@example.com`)
     const code = page.getByRole('textbox', { name: 'Authentication code' })
     await code.fill('000000')
     await expect(page.getByText('That code is not valid.')).toBeVisible()
@@ -81,15 +81,15 @@ test.describe('demo sign-in flow', () => {
   test('forgot password → sent → new password → signed in again', async ({ page }) => {
     await signIn(page, 'jane.doe@example.com', 'wrong-password')
     await page.getByRole('button', { name: 'Forgot your password?' }).click()
-    await expect(page).toHaveURL(/\/app\/auth\/forgot-password$/)
+    await expect(page).toHaveURL(/\/console\/auth\/forgot-password$/)
     await page.getByRole('button', { name: 'Send reset link' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Check your inbox' })).toBeVisible()
     await page.getByRole('button', { name: 'Set a new password' }).click()
-    await expect(page).toHaveURL(/\/app\/auth\/reset-password$/)
+    await expect(page).toHaveURL(/\/console\/auth\/reset-password$/)
     await page.getByRole('textbox', { name: 'New password' }).fill('Acme-demo-2026')
     await page.getByRole('textbox', { name: 'Confirm password' }).fill('Acme-demo-2026')
     await page.getByRole('button', { name: 'Reset password' }).click()
-    await expect(page).toHaveURL(/\/app\/auth\/sign-in$/)
+    await expect(page).toHaveURL(/\/console\/auth\/sign-in$/)
     await expect(page.getByText('Password updated. Sign in with the new one.')).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'Password' })).not.toHaveAttribute(
       'aria-invalid',
@@ -98,7 +98,7 @@ test.describe('demo sign-in flow', () => {
   })
 
   test('an expired reset link opens Reset your password with a warning', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/auth/reset-password?token=expired`)
+    await page.goto(`${DEMOS}/console/auth/reset-password?token=expired`)
     await expect(page.getByRole('heading', { level: 1, name: 'Reset your password' })).toBeVisible()
     await expect(
       page.getByRole('alert').filter({ hasText: 'This reset link expired' })
@@ -106,36 +106,36 @@ test.describe('demo sign-in flow', () => {
   })
 
   test('sign up → check your inbox, the same answer for any address', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/auth/sign-up`)
+    await page.goto(`${DEMOS}/console/auth/sign-up`)
     await page.getByRole('button', { name: 'Sign up', exact: true }).click()
     await expect(page.getByRole('textbox', { name: 'Work email' })).toBeFocused()
     await page.getByRole('textbox', { name: 'Work email' }).fill('sam.lee@example.com')
     await page.getByRole('textbox', { name: 'Password' }).fill('Acme-demo-2026')
     await page.getByRole('button', { name: 'Sign up', exact: true }).click()
-    await expect(page).toHaveURL(/\/app\/auth\/verify\?email=sam\.lee/)
+    await expect(page).toHaveURL(/\/console\/auth\/verify\?email=sam\.lee/)
     await expect(page.getByRole('heading', { level: 1, name: 'Check your inbox' })).toBeVisible()
     await expect(page.getByText('We sent a verification link to sam.lee@example.com')).toBeVisible()
   })
 
   test('an invitation → account → console home', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/auth/invite/acme-developer`)
+    await page.goto(`${DEMOS}/console/auth/invite/acme-developer`)
     await expect(page.getByRole('heading', { level: 1, name: 'Join Acme on Azion' })).toBeVisible()
     await page.getByRole('button', { name: 'Accept invitation' }).click()
     await expect(page.getByRole('textbox', { name: 'Full name' })).toBeFocused()
     await page.getByRole('textbox', { name: 'Full name' }).fill('Sam Lee')
     await page.getByRole('textbox', { name: 'Password' }).fill('Acme-demo-2026')
     await page.getByRole('button', { name: 'Accept invitation' }).click()
-    await expect(page).toHaveURL(/\/app$/)
+    await expect(page).toHaveURL(/\/console$/)
   })
 
   test('an expired invitation says who to ask and leads back to sign in', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/auth/invite/expired`)
+    await page.goto(`${DEMOS}/console/auth/invite/expired`)
     await expect(
       page.getByRole('alert').filter({ hasText: 'This invitation expired.' })
     ).toBeVisible()
     await expect(page.getByRole('textbox')).toHaveCount(0)
     await page.getByRole('link', { name: 'Return to sign in' }).click()
-    await expect(page).toHaveURL(/\/app\/auth\/sign-in$/)
+    await expect(page).toHaveURL(/\/console\/auth\/sign-in$/)
   })
 
   test('the flow follows the demo language', async ({ page }) => {
@@ -150,7 +150,7 @@ test.describe('demo sign-in flow', () => {
     await expect(
       page.getByRole('alert').filter({ hasText: 'Muitas tentativas de login' })
     ).toBeVisible()
-    await page.goto(`${DEMOS}/app/auth/sign-up?lang=pt-BR`)
+    await page.goto(`${DEMOS}/console/auth/sign-up?lang=pt-BR`)
     await expect(
       page.getByRole('heading', { level: 1, name: 'Crie uma conta gratuita' })
     ).toBeVisible()
@@ -158,15 +158,15 @@ test.describe('demo sign-in flow', () => {
 })
 
 const AUTH_SCREENS = [
-  { name: 'sign-in', path: '/app/auth/sign-in' },
-  { name: 'forgot-password', path: '/app/auth/forgot-password' },
-  { name: 'reset-password', path: '/app/auth/reset-password' },
-  { name: 'reset-link-expired', path: '/app/auth/reset-password?token=expired' },
-  { name: 'sign-up', path: '/app/auth/sign-up' },
-  { name: 'verify', path: '/app/auth/verify?email=sam.lee@example.com' },
-  { name: 'two-step', path: '/app/auth/two-step?email=jane.doe@example.com' },
-  { name: 'invite', path: '/app/auth/invite/acme-developer' },
-  { name: 'invite-expired', path: '/app/auth/invite/expired' }
+  { name: 'sign-in', path: '/console/auth/sign-in' },
+  { name: 'forgot-password', path: '/console/auth/forgot-password' },
+  { name: 'reset-password', path: '/console/auth/reset-password' },
+  { name: 'reset-link-expired', path: '/console/auth/reset-password?token=expired' },
+  { name: 'sign-up', path: '/console/auth/sign-up' },
+  { name: 'verify', path: '/console/auth/verify?email=sam.lee@example.com' },
+  { name: 'two-step', path: '/console/auth/two-step?email=jane.doe@example.com' },
+  { name: 'invite', path: '/console/auth/invite/acme-developer' },
+  { name: 'invite-expired', path: '/console/auth/invite/expired' }
 ]
 
 const AUTH_MODES: Mode[] = [

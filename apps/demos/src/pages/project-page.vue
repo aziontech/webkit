@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import ConsoleLayout from '@aziontech/ui/console-layout'
-  import { computed, ref } from 'vue'
+  import { computed } from 'vue'
   import { useRoute } from 'vue-router'
 
   import { sampleResource } from '../blocks/detail-resource.sample'
@@ -12,9 +12,16 @@
   import { findProject } from '../lib/create'
   import { findProjectDeployment } from '../lib/products'
   import { findResource } from '../lib/store'
+  import { useTabRoute } from '../lib/tab-routes'
 
   const route = useRoute()
-  const tab = ref<ResourceDetailTab>('overview')
+  const routeTab = useTabRoute('project', ['overview', 'versions', 'build', 'deployments'] as const)
+  const tab = computed<ResourceDetailTab>({
+    get: () => routeTab.value,
+    set: (value) => {
+      if (value !== 'settings') routeTab.value = value
+    }
+  })
   const project = computed(() => findProject(route.params.id))
 
   const record = computed(() => findResource(route.params.id))
@@ -52,7 +59,7 @@
   })
 
   const breadcrumb = computed(() => [
-    { label: 'Home', href: '/app' },
+    { label: 'Home', href: '/console' },
     {
       label:
         project.value?.name ??
@@ -74,7 +81,7 @@
   <ResourceNotFound
     v-else
     :name="String(route.params.id)"
-    resources-href="/app/resources"
+    resources-href="/console/resources"
     :show-breadcrumb="false"
   />
 </template>

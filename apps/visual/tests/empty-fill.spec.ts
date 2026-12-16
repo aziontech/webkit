@@ -19,26 +19,26 @@ const CENTRED_ON_PURPOSE: Record<string, string> = {
 }
 
 const DEMO_LISTS = [
-  '/app/resources',
-  '/app/workloads',
-  '/app/applications',
-  '/app/variables',
-  '/app/connectors',
-  '/app/custom-pages',
-  '/app/object-storage',
-  '/app/object-storage/web-app-assets',
-  '/app/sql-database',
-  '/app/waf-rules',
-  '/app/certificate-manager',
-  '/app/deployments',
-  '/app/network-lists',
-  '/app/marketplace',
-  '/app/settings/users',
-  '/app/settings/teams',
-  '/app/settings/tokens',
-  '/app/settings/sessions',
-  '/app/settings/activity',
-  '/app/settings/build-deployment'
+  '/console/resources',
+  '/console/workloads',
+  '/console/applications',
+  '/console/variables',
+  '/console/connectors',
+  '/console/custom-pages',
+  '/console/object-storage',
+  '/console/object-storage/web-app-assets',
+  '/console/sql-database',
+  '/console/waf-rules',
+  '/console/certificate-manager',
+  '/console/deployments',
+  '/console/network-lists',
+  '/console/marketplace',
+  '/console/settings/users',
+  '/console/settings/teams',
+  '/console/settings/tokens',
+  '/console/settings/sessions',
+  '/console/settings/activity',
+  '/console/settings/build-deployment'
 ]
 
 async function expectFilledEmptyStates(page: Page) {

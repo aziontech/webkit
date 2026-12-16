@@ -65,7 +65,7 @@
     _event: Event,
     { value, list }: { value: DropdownMenuItemValue; list: RevocationList }
   ) => {
-    if (value === 'view') void router.push(`/app/certificate-revocation-lists/${list.id}`)
+    if (value === 'view') void router.push(`/console/certificate-revocation-lists/${list.id}`)
     if (value === 'download') downloadPem(list)
   }
 </script>

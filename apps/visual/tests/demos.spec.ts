@@ -7,24 +7,24 @@ const TICKET = '4812'
 const CUSTOMER = 'cus_1042'
 
 const ROUTES = [
-  { name: 'resources', path: '/app/resources' },
-  { name: 'resource-create', path: '/app/resources/new' },
-  { name: 'resource-detail', path: `/app/resources/${FIRST}` },
-  { name: 'resource-edit', path: `/app/resources/${FIRST}/edit` },
-  { name: 'resource-delete', path: `/app/resources/${FIRST}/delete` },
-  { name: 'resource-deploy', path: `/app/resources/${FIRST}/deploy` },
-  { name: 'settings', path: '/app/settings' },
-  { name: 'onboarding', path: '/app/onboarding' },
-  { name: 'onboarding-plan', path: '/app/onboarding/plan' },
-  { name: 'onboarding-profile', path: '/app/onboarding/profile' },
-  { name: 'assistant', path: '/app/assistant' },
-  { name: 'workload', path: '/app/workloads/storefront' },
-  { name: 'api-keys', path: '/app/settings/api-keys' },
-  { name: 'support', path: '/app/support' },
-  { name: 'support-ticket-create', path: '/app/support/tickets/new' },
-  { name: 'support-ticket', path: `/app/support/tickets/${TICKET}` },
-  { name: 'support-customer', path: `/app/support/customers/${CUSTOMER}` },
-  { name: 'support-canned-responses', path: '/app/support/settings/canned-responses' }
+  { name: 'resources', path: '/console/resources' },
+  { name: 'resource-create', path: '/console/resources/new' },
+  { name: 'resource-detail', path: `/console/resources/${FIRST}` },
+  { name: 'resource-edit', path: `/console/resources/${FIRST}/settings` },
+  { name: 'resource-delete', path: `/console/resources/${FIRST}/delete` },
+  { name: 'resource-deploy', path: `/console/resources/${FIRST}/deploy` },
+  { name: 'settings', path: '/console/settings' },
+  { name: 'onboarding', path: '/console/onboarding' },
+  { name: 'onboarding-plan', path: '/console/onboarding/plan' },
+  { name: 'onboarding-profile', path: '/console/onboarding/profile' },
+  { name: 'assistant', path: '/console/assistant' },
+  { name: 'workload', path: '/console/workloads/storefront' },
+  { name: 'api-keys', path: '/console/settings/api-keys' },
+  { name: 'support', path: '/console/support' },
+  { name: 'support-ticket-create', path: '/console/support/tickets/new' },
+  { name: 'support-ticket', path: `/console/support/tickets/${TICKET}` },
+  { name: 'support-customer', path: `/console/support/customers/${CUSTOMER}` },
+  { name: 'support-canned-responses', path: '/console/support/settings/canned-responses' }
 ]
 
 const MODES: Mode[] = [
@@ -58,7 +58,7 @@ test.describe('demo flows', () => {
   })
 
   test('list → create → detail', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources`)
+    await page.goto(`${DEMOS}/console/resources`)
     await page.getByRole('link', { name: 'Create resource' }).first().click()
     await expect(page).toHaveURL(/\/resources\/new$/)
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('shop-api')
@@ -74,7 +74,7 @@ test.describe('demo flows', () => {
   })
 
   test('detail → edit → save', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources/${FIRST}/edit`)
+    await page.goto(`${DEMOS}/console/resources/${FIRST}/settings`)
     const name = page.getByRole('textbox', { name: 'Name', exact: true })
     await name.fill('resource-01-renamed')
     await page.getByRole('button', { name: 'Save', exact: true }).click()
@@ -83,7 +83,7 @@ test.describe('demo flows', () => {
   })
 
   test('list → delete with confirmation', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources/${FIRST}/delete`)
+    await page.goto(`${DEMOS}/console/resources/${FIRST}/delete`)
     const dialog = page.getByRole('alertdialog', { name: 'Delete resource' })
     await expect(dialog).toBeVisible()
     await expect(
@@ -98,14 +98,14 @@ test.describe('demo flows', () => {
   })
 
   test('detail and edit are headed by the resource name', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources/${FIRST}`)
+    await page.goto(`${DEMOS}/console/resources/${FIRST}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('resource-01')
-    await page.goto(`${DEMOS}/app/resources/${FIRST}/edit`)
+    await page.goto(`${DEMOS}/console/resources/${FIRST}/settings`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('resource-01')
   })
 
   test('edit saves with Control+S', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources/${FIRST}/edit`)
+    await page.goto(`${DEMOS}/console/resources/${FIRST}/settings`)
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('resource-01-keyboard')
     await page.keyboard.press('Control+S')
     await expect(page).toHaveURL(new RegExp(`/resources/${FIRST}$`))
@@ -113,10 +113,10 @@ test.describe('demo flows', () => {
   })
 
   test('the row menu opens the same delete dialog over the list and deletes', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources`)
+    await page.goto(`${DEMOS}/console/resources`)
     await page.locator('[data-testid="table-cell-actions"]').first().getByRole('button').click()
     await page.getByRole('menuitem', { name: 'Delete' }).click()
-    await expect(page).toHaveURL(/\/app\/resources$/)
+    await expect(page).toHaveURL(/\/console\/resources$/)
     const dialog = page.getByRole('alertdialog', { name: 'Delete resource' })
     await expect(
       dialog.getByRole('textbox', { name: 'Type resource-01 to confirm.' })
@@ -130,13 +130,13 @@ test.describe('demo flows', () => {
   })
 
   test('focus lands on a row after the delete dialog closes', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources/${FIRST}/delete`)
+    await page.goto(`${DEMOS}/console/resources/${FIRST}/delete`)
     await expect(page.getByRole('alertdialog', { name: 'Delete resource' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page).toHaveURL(/\/resources$/)
     await expect(page.getByRole('link', { name: 'resource-01', exact: true })).toBeFocused()
 
-    await page.goto(`${DEMOS}/app/resources/${FIRST}/delete`)
+    await page.goto(`${DEMOS}/console/resources/${FIRST}/delete`)
     const dialog = page.getByRole('alertdialog', { name: 'Delete resource' })
     await dialog.getByRole('textbox').fill('resource-01')
     await dialog.getByRole('button', { name: 'Delete resource' }).click()
@@ -145,35 +145,35 @@ test.describe('demo flows', () => {
   })
 
   test('Clone adds a copy of the row', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources`)
+    await page.goto(`${DEMOS}/console/resources`)
     await page.locator('[data-testid="table-cell-actions"]').first().getByRole('button').click()
     await page.getByRole('menuitem', { name: 'Clone' }).click()
     await expect(page.getByRole('link', { name: 'resource-01-copy', exact: true })).toBeVisible()
   })
 
   test('the account menu and the create page avatar lead to Account settings', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources`)
+    await page.goto(`${DEMOS}/console/resources`)
     await page
       .getByRole('button', { name: /account menu/i })
       .first()
       .click()
     await page.getByRole('menuitem', { name: 'Account settings' }).click()
-    await expect(page).toHaveURL(/\/app\/settings$/)
+    await expect(page).toHaveURL(/\/console\/settings$/)
     await expect(page.getByRole('heading', { level: 1, name: 'General' })).toBeVisible()
-    await page.goto(`${DEMOS}/app/resources/new`)
+    await page.goto(`${DEMOS}/console/resources/new`)
     await page.getByRole('button', { name: 'Account settings' }).click()
     await expect(page).toHaveURL(/\/settings$/)
   })
 
   test('the sidebar lists only rows that lead to a page', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources`)
+    await page.goto(`${DEMOS}/console/resources`)
     await expect(page.getByRole('link', { name: 'Resources' }).first()).toBeVisible()
     await expect(page.getByRole('button', { name: /Projects/ })).toHaveCount(0)
     await expect(page.locator('nav').getByText('Soon', { exact: true })).toHaveCount(0)
   })
 
   test('leaving the account settings with unsaved edits asks first', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/settings`)
+    await page.goto(`${DEMOS}/console/settings`)
     const organization = page.getByRole('textbox', { name: 'Organization name' })
     await expect(organization).toHaveValue('Acme Inc.')
     await organization.fill('Acme Labs')
@@ -184,14 +184,14 @@ test.describe('demo flows', () => {
     await page.getByRole('menuitem', { name: 'Credentials' }).click()
     await expect(page.getByRole('alertdialog', { name: 'Unsaved changes' })).toBeVisible()
     await page.getByRole('button', { name: 'Keep editing' }).click()
-    await expect(page).toHaveURL(/\/app\/settings$/)
+    await expect(page).toHaveURL(/\/console\/settings$/)
     await expect(organization).toHaveValue('Acme Labs')
   })
 
   test('the account settings hold no personal name or email: they stay on Profile', async ({
     page
   }) => {
-    await page.goto(`${DEMOS}/app/settings`)
+    await page.goto(`${DEMOS}/console/settings`)
     await expect(page.getByRole('heading', { level: 1, name: 'General' })).toBeVisible()
     await expect(page).toHaveTitle(/^General - Account settings/)
     await expect(page.locator('#full-name')).toHaveCount(0)
@@ -200,7 +200,7 @@ test.describe('demo flows', () => {
   })
 
   test('each plan card prints its description once', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/onboarding/plan`)
+    await page.goto(`${DEMOS}/console/onboarding/plan`)
     await expect(
       page.getByText('Start free for personal projects and experimentation')
     ).toHaveCount(1)
@@ -215,15 +215,19 @@ test.describe('demo flows', () => {
   test('a customer link from the block sample opens, and an unknown one is titled', async ({
     page
   }) => {
-    await page.goto(`${DEMOS}/app/support/customers/cus_1042`)
+    await page.goto(`${DEMOS}/console/support/customers/cus_1042`)
     await expect(page.getByRole('heading', { level: 1, name: 'Alex Morgan' })).toBeVisible()
-    await page.goto(`${DEMOS}/app/support/customers/nobody`)
+    await page.goto(`${DEMOS}/console/support/customers/nobody`)
     await expect(page.getByRole('heading', { level: 1, name: 'Customer not found' })).toBeVisible()
   })
 
   test('in right to left a phone page is no wider than the screen', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    for (const path of ['/app/settings', '/app/resources/new', '/app/support/tickets/new']) {
+    for (const path of [
+      '/console/settings',
+      '/console/resources/new',
+      '/console/support/tickets/new'
+    ]) {
       await page.goto(`${DEMOS}${path}?dir=rtl`)
       await expect(page.locator('main, form').first()).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -234,7 +238,7 @@ test.describe('demo flows', () => {
 
   test('on a phone the list shows each row status', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto(`${DEMOS}/app/resources`)
+    await page.goto(`${DEMOS}/console/resources`)
     await expect(page.getByRole('columnheader', { name: 'Status' })).toBeVisible()
     await expect(page.getByRole('cell', { name: 'Inactive', exact: true }).first()).toBeVisible()
   })
@@ -242,7 +246,7 @@ test.describe('demo flows', () => {
   for (const width of [390, 1280]) {
     test(`the demo controls cover no control at ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: width < 600 ? 844 : 900 })
-      await page.goto(`${DEMOS}/app/settings`)
+      await page.goto(`${DEMOS}/console/settings`)
       await page.locator('main').getByRole('switch').first().click()
       const bar = await page.locator('[data-demo-bar]').boundingBox()
       const covered = await page.evaluate((top) => {
@@ -284,7 +288,7 @@ test.describe('demo flows', () => {
   }
 
   test('deploy → toast with Edit and Redeploy', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources/${FIRST}/deploy`)
+    await page.goto(`${DEMOS}/console/resources/${FIRST}/deploy`)
     await page.getByRole('button', { name: 'Deploy', exact: true }).first().click()
     await expect(toastTitle(page, 'Deploying resource-01…')).toBeVisible()
     await page.getByRole('link', { name: 'Resources', exact: true }).first().click()
@@ -293,11 +297,11 @@ test.describe('demo flows', () => {
     const toast = page.locator('[data-severity="success"]', { hasText: 'resource-01 is live.' })
     await expect(toast.getByRole('button', { name: 'Redeploy' })).toBeVisible()
     await toast.getByRole('button', { name: 'Edit' }).click()
-    await expect(page).toHaveURL(new RegExp(`/resources/${FIRST}/edit$`))
+    await expect(page).toHaveURL(new RegExp(`/resources/${FIRST}/settings$`))
   })
 
   test('inbox → ticket → send reply', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/support`)
+    await page.goto(`${DEMOS}/console/support`)
     await page.getByRole('link', { name: 'Custom domain returns a certificate error' }).click()
     await expect(page).toHaveURL(new RegExp(`/support/tickets/${TICKET}$`))
     await expect(page.getByRole('heading', { level: 1, name: /certificate error/ })).toBeVisible()
@@ -311,7 +315,7 @@ test.describe('demo flows', () => {
   })
 
   test('ticket → Delete ticket asks first and keeps the ticket on Cancel', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/support/tickets/${TICKET}`)
+    await page.goto(`${DEMOS}/console/support/tickets/${TICKET}`)
     await page.getByRole('button', { name: 'More ticket actions' }).click()
     await page.getByRole('menuitem', { name: 'Delete ticket' }).click()
     const dialog = page.getByRole('alertdialog', { name: `Delete ticket #${TICKET}?` })
@@ -326,7 +330,7 @@ test.describe('demo flows', () => {
   })
 
   test('onboarding → plan', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/onboarding`)
+    await page.goto(`${DEMOS}/console/onboarding`)
     await page.getByRole('button', { name: 'Continue', exact: true }).click()
     await expect(page).toHaveURL(/\/onboarding$/)
     await page.getByRole('textbox').nth(0).fill('Alex Doe')
@@ -336,14 +340,14 @@ test.describe('demo flows', () => {
   })
 
   test('an empty Create focuses the first invalid field', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources/new`)
+    await page.goto(`${DEMOS}/console/resources/new`)
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.getByText('This field is required.')).toHaveCount(2)
     await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toBeFocused()
   })
 
   test('arrow keys move between table rows and Enter opens one', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources`)
+    await page.goto(`${DEMOS}/console/resources`)
     const rows = page.locator('[data-focus-row]')
     await expect(rows.first()).toHaveAttribute('tabindex', '0')
     await expect(rows.nth(1)).toHaveAttribute('tabindex', '-1')
@@ -355,14 +359,14 @@ test.describe('demo flows', () => {
   })
 
   test('a Documentation button says it opens a new tab', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources`)
+    await page.goto(`${DEMOS}/console/resources`)
     await expect(
       page.getByRole('link', { name: 'Documentation (opens in a new tab)' }).first()
     ).toBeVisible()
   })
 
   test('System stays selected in the account menu', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources`)
+    await page.goto(`${DEMOS}/console/resources`)
     const menu = page.getByRole('button', { name: /account menu/i }).first()
     await menu.click()
     const system = page
@@ -376,26 +380,26 @@ test.describe('demo flows', () => {
   })
 
   test('one name per place: Agent, Credentials, General', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/assistant`)
+    await page.goto(`${DEMOS}/console/assistant`)
     await expect(page.getByRole('heading', { level: 1, name: 'Agent' })).toBeAttached()
     await expect(page).toHaveTitle(/^Agent/)
-    await page.goto(`${DEMOS}/app/settings/api-keys`)
-    await expect(page).toHaveURL(/\/app\/settings\/credentials$/)
+    await page.goto(`${DEMOS}/console/settings/api-keys`)
+    await expect(page).toHaveURL(/\/console\/settings\/credentials$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Credentials' })).toBeVisible()
     await expect(page).toHaveTitle(/^Credentials/)
-    await page.goto(`${DEMOS}/app/settings`)
+    await page.goto(`${DEMOS}/console/settings`)
     await expect(page.getByRole('heading', { level: 1, name: 'General' })).toBeVisible()
-    await page.goto(`${DEMOS}/app/profile`)
+    await page.goto(`${DEMOS}/console/profile`)
     await expect(page).toHaveTitle(/^Profile/)
   })
 
   test('the sidebar Home never drops a signed-in user into onboarding', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources`)
+    await page.goto(`${DEMOS}/console/resources`)
     await expect(page.locator('nav a[href="/onboarding"]')).toHaveCount(0)
   })
 
   test('in right to left the author line keeps its own direction', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/resources/${FIRST}?dir=rtl`)
+    await page.goto(`${DEMOS}/console/resources/${FIRST}?dir=rtl`)
     const parts = page.getByTestId('resource-detail__created').locator('[dir="auto"]')
     await expect(parts).toHaveCount(2)
     expect(
@@ -404,14 +408,14 @@ test.describe('demo flows', () => {
   })
 
   test('assistant answers a prompt', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/assistant`)
+    await page.goto(`${DEMOS}/console/assistant`)
     await page.getByRole('textbox', { name: 'Prompt' }).fill('How do I purge one URL?')
     await page.keyboard.press('Enter')
     await expect(page.getByText('from the products menu').first()).toBeVisible({ timeout: 15_000 })
   })
 
   test('assistant asks before it deploys and reports the result', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/assistant`)
+    await page.goto(`${DEMOS}/console/assistant`)
     await page.getByRole('textbox', { name: 'Prompt' }).fill('Deploy storefront to production')
     await page.keyboard.press('Enter')
     const deploy = page.getByRole('button', { name: 'Deploy', exact: true })
@@ -422,7 +426,7 @@ test.describe('demo flows', () => {
   })
 
   test('assistant draws the metrics tool result as stat tiles', async ({ page }) => {
-    await page.goto(`${DEMOS}/app/assistant`)
+    await page.goto(`${DEMOS}/console/assistant`)
     await page.getByRole('button', { name: 'How is shop.example.com doing?' }).click()
     const view = page.getByRole('group', { name: 'shop.example.com, last hour' })
     await expect(view).toBeVisible({ timeout: 15_000 })

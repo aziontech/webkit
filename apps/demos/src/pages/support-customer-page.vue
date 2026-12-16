@@ -19,6 +19,7 @@
     satisfactionOf,
     SUPPORT_NOW
   } from '../lib/support'
+  import { useTabRoute } from '../lib/tab-routes'
 
   const route = useRoute()
   const router = useRouter()
@@ -28,26 +29,25 @@
     const { notes: _notes, ...rest } = record.value
     return rest
   })
-  const tab = ref<DetailCustomerTab>('tickets')
+  const tab = useTabRoute<DetailCustomerTab>('support-customer', ['tickets', 'activity', 'notes'])
   const draft = ref('')
   const saving = ref(false)
 
   watch(
     () => String(route.params.id),
     () => {
-      tab.value = 'tickets'
       draft.value = ''
     }
   )
 
   const breadcrumb = computed(() => [
-    { label: 'Tickets', href: '/app/support' },
+    { label: 'Tickets', href: '/console/support' },
     { label: record.value?.name ?? 'Not found' }
   ])
 
   const onOpenTicket = (event: MouseEvent, ticket: DetailCustomerTicket) => {
     event.preventDefault()
-    router.push(`/app/support/tickets/${ticket.id}`)
+    router.push(`/console/support/tickets/${ticket.id}`)
   }
 
   const onAddNote = (_event: Event, text: string) => {
@@ -84,7 +84,9 @@
     :now="SUPPORT_NOW"
     :saving="saving"
     @open-ticket="onOpenTicket"
-    @new-ticket="router.push({ path: '/app/support/tickets/new', query: { requester: record.id } })"
+    @new-ticket="
+      router.push({ path: '/console/support/tickets/new', query: { requester: record.id } })
+    "
     edit-disabled-reason="Editing customers is coming soon."
     merge-disabled-reason="Merging customers is coming soon."
     delete-disabled-reason="Deleting customers is coming soon."
@@ -105,7 +107,7 @@
         variant="secondary"
         size="medium"
         icon="az az-arrow-left"
-        href="/app/support"
+        href="/console/support"
       />
     </template>
   </StateErrorPage>

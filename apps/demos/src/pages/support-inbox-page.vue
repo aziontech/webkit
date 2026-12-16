@@ -33,7 +33,7 @@
   const refresh = () => refreshRun()
 
   const onOpen = (_event: Event, ticket: TicketInboxTicket) =>
-    router.push(`/app/support/tickets/${ticket.id}`)
+    router.push(`/console/support/tickets/${ticket.id}`)
 
   const onBulk = (_event: Event, payload: TicketInboxBulkPayload) =>
     toast.success(applyBulk(payload), { closable: true })
@@ -49,7 +49,7 @@
     :now="SUPPORT_NOW"
     :loading="loading"
     :default-query="organizationQuery"
-    @create="router.push('/app/support/tickets/new')"
+    @create="router.push('/console/support/tickets/new')"
     @open="onOpen"
     @bulk-action="onBulk"
     @refresh="refresh"

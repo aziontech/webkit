@@ -12,7 +12,11 @@
   const DOCS = 'https://design.azion.run'
 
   const AREAS = [
-    { area: 'app', title: 'App', description: 'Console screens: lists, create, detail, settings.' },
+    {
+      area: 'app',
+      title: 'Console',
+      description: 'Console screens: lists, create, detail, settings.'
+    },
     { area: 'site', title: 'Site', description: 'Marketing pages built from page sections.' },
     { area: 'docs', title: 'Docs', description: 'Documentation pages built from the docs shell.' }
   ]

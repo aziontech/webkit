@@ -8,7 +8,7 @@ const needsEmail = (fallback: string) => (to: RouteLocationNormalized) =>
   to.query.email ? true : fallback
 
 const routes: RouteRecordRaw[] = [
-  { path: '/app/auth', redirect: AUTH_PATHS.signIn },
+  { path: '/console/auth', redirect: AUTH_PATHS.signIn },
   { path: '/login', redirect: AUTH_PATHS.signIn },
   { path: '/signup', redirect: AUTH_PATHS.signUp },
   {
@@ -50,14 +50,14 @@ const routes: RouteRecordRaw[] = [
     meta: { shell: 'focused', title: 'Two-step verification' }
   },
   {
-    path: '/app/auth/invite/:token',
+    path: '/console/auth/invite/:token',
     name: 'auth-invite',
     component: () => import('../pages/auth/invite-page.vue'),
     beforeEnter: (to) => (findInvitation(String(to.params.token)) ? true : AUTH_PATHS.signIn),
     meta: {
       shell: 'focused',
       title: 'Accept the invitation',
-      example: `/app/auth/invite/${INVITE_TOKEN}`
+      example: `/console/auth/invite/${INVITE_TOKEN}`
     }
   }
 ]

@@ -10,7 +10,7 @@
   } from '../blocks/create-deploy-progress-dialog.vue'
 
   const STEP_MS = 900
-  const SUCCESS_PATH = '/app/create/success'
+  const SUCCESS_PATH = '/console/create/success'
 
   const router = useRouter()
   const open = ref(true)

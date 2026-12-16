@@ -116,7 +116,7 @@
     }
     const id = startChat(titleOf(content).trim() || LABELS.heading)
     holdFirstSend(id, { content, modelKey: modelKey.value, toolKeys: [...toolKeys.value] })
-    void router.replace(`/app/assistant/c/${id}`)
+    void router.replace(`/console/assistant/c/${id}`)
   }
 
   onMounted(() => {
@@ -132,7 +132,7 @@
       clear()
       return
     }
-    void router.push('/app/assistant')
+    void router.push('/console/assistant')
   }
 
   async function loadOlder() {

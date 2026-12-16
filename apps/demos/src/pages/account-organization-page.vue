@@ -39,7 +39,7 @@
   const onSwitch = (_event: MouseEvent | KeyboardEvent, resource: AccountHierarchyResource) => {
     if (!switchWorkspace(resource.id)) return
     toast.success(`Switched to ${resource.name}.`)
-    router.push('/app')
+    router.push('/console')
   }
 
   const count = (items: AccountHierarchyResource[]) =>

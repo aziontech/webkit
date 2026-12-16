@@ -144,7 +144,7 @@ const seed: FunctionRecord[] = [
 
 export const functions = ref<FunctionRecord[]>(seed)
 
-export const functionPath = (name: string) => `/app/functions/${name}`
+export const functionPath = (name: string) => `/console/functions/${name}`
 
 export const findFunction = (name: string) => functions.value.find((record) => record.name === name)
 

@@ -15,15 +15,15 @@
 
   const onCreate = (event: MouseEvent) => {
     event.preventDefault()
-    router.push('/app/resources/new')
+    router.push('/console/resources/new')
   }
 
   const onRowAction = (
     _event: Event,
     { value, resource }: { value: unknown; resource: TableViewResource }
   ) => {
-    if (value === 'view') router.push(`/app/resources/${resource.id}`)
-    if (value === 'deploy') router.push(`/app/resources/${resource.id}/deploy`)
+    if (value === 'view') router.push(`/console/resources/${resource.id}`)
+    if (value === 'deploy') router.push(`/console/resources/${resource.id}/deploy`)
     if (value === 'duplicate') {
       const copy = cloneResource(resource.id)
       if (copy) toast.success(`${copy.name} was created from ${resource.name}.`, { closable: true })
@@ -39,7 +39,7 @@
       deleting.value = false
       toast.success(`${resource.name} deleted.`, { id: 'delete-resource-result' })
       await nextTick()
-      focusLink(next ? `/app/resources/${next.id}` : '')
+      focusLink(next ? `/console/resources/${next.id}` : '')
     }, 600)
   }
 </script>
@@ -47,7 +47,7 @@
 <template>
   <TableView
     :resources="resources"
-    base-path="/app/resources"
+    base-path="/console/resources"
     docs-href="https://example.com/docs/resources"
     :loading="loading"
     :deleting="deleting"

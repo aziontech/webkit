@@ -38,7 +38,7 @@
     _event: Event,
     { value, connector }: { value: unknown; connector: ViewConnectorsRecord }
   ) => {
-    if (value === 'edit') router.push(`/app/connectors/${connector.id}`)
+    if (value === 'edit') router.push(`/console/connectors/${connector.id}`)
     if (value === 'duplicate') clone(connector)
   }
 
@@ -58,7 +58,7 @@
     :connectors="connectors"
     :loading="loading"
     :deleting="deleting"
-    @create="router.push('/app/connectors/new')"
+    @create="router.push('/console/connectors/new')"
     @refresh="refresh"
     @retry="refresh"
     @row-action="onRowAction"

@@ -81,7 +81,7 @@
           <TableCellLink
             v-if="record.workload"
             :label="record.workload"
-            :to="`/app/workloads/${record.workload}`"
+            :to="`/console/workloads/${record.workload}`"
             destination="Workloads"
             icon="az az-workloads"
           />

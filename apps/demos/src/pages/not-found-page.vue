@@ -9,8 +9,8 @@
   const route = useRoute()
   useInAppLinks()
 
-  const inConsole = computed(() => route.path.startsWith('/app'))
-  const homeHref = computed(() => (inConsole.value ? '/app' : '/'))
+  const inConsole = computed(() => route.path.startsWith('/console'))
+  const homeHref = computed(() => (inConsole.value ? '/console' : '/'))
 </script>
 
 <template>

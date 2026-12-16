@@ -28,14 +28,14 @@
   }
 
   const onEdit = (_event: MouseEvent, rule: RuleListRule) =>
-    router.push(`/app/secure/rules/${encodeURIComponent(rule.id)}/edit`)
+    router.push(`/console/secure/rules/${encodeURIComponent(rule.id)}/edit`)
 </script>
 
 <template>
   <RuleList
     :loading="loading"
     :saving="saving"
-    @create="router.push('/app/secure/rules/new')"
+    @create="router.push('/console/secure/rules/new')"
     @edit="onEdit"
     @retry="refresh"
     @save="onSave"

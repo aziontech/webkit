@@ -31,13 +31,15 @@
     get: (): EditResourceTab => 'settings',
     set: (value: EditResourceTab) => {
       if (value === 'settings' || !record) return
-      router.push({ path: `/app/resources/${record.id}`, state: { tab: value } })
+      router.push(`/console/resources/${record.id}${value === 'overview' ? '' : `/${value}`}`)
     }
   })
 
   const breadcrumb = computed(() => [
-    { label: 'Resources', href: '/app/resources' },
-    record ? { label: record.name, href: `/app/resources/${record.id}` } : { label: 'Not found' }
+    { label: 'Resources', href: '/console/resources' },
+    record
+      ? { label: record.name, href: `/console/resources/${record.id}` }
+      : { label: 'Not found' }
   ])
 
   const onSubmit = (_event: Event, values: EditResourceProject) => {
@@ -52,7 +54,7 @@
         status: values.active ? 'Live' : 'Inactive'
       })
       toast.success(`${values.name.trim()} saved.`, { closable: true })
-      router.push(`/app/resources/${record.id}`)
+      router.push(`/console/resources/${record.id}`)
     }, 900)
   }
 </script>
@@ -70,7 +72,7 @@
   <ResourceNotFound
     v-else
     :name="String(route.params.id)"
-    resources-href="/app/resources"
+    resources-href="/console/resources"
     :show-breadcrumb="false"
   />
 </template>

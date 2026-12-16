@@ -2,9 +2,9 @@ import { reactive } from 'vue'
 
 import { accentColorsOf } from '../blocks/account-onboarding-form.onboarding-form-data'
 
-const CURRENT_ORGANIZATION_ID = 'org-1001'
+export const CURRENT_ORGANIZATION_ID = 'org-1001'
 
-const organizationAccents = reactive<Record<string, string>>({
+export const organizationAccents = reactive<Record<string, string>>({
   [CURRENT_ORGANIZATION_ID]: 'orange',
   'org-1002': 'blue'
 })

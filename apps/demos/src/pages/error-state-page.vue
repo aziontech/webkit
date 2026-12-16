@@ -8,14 +8,14 @@
 
   const onHome = (event: MouseEvent) => {
     event.preventDefault()
-    router.push('/app')
+    router.push('/console')
   }
 </script>
 
 <template>
   <StateErrorPage
     v-bind="sampleErrorReference"
-    home-href="/app"
+    home-href="/console"
     @home="onHome"
   />
 </template>

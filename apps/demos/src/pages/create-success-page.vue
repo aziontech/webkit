@@ -18,7 +18,7 @@
 
   const deployment: DeploySuccessDeployment = {
     ...sampleDeployment,
-    addDomainHref: '/app/workloads/new'
+    addDomainHref: '/console/workloads/new'
   }
 
   const nextSteps: DeploySuccessNextStep[] = sampleNextSteps.map(
@@ -26,7 +26,7 @@
   )
 
   const ACCOUNT_ROUTES: Record<string, string> = {
-    settings: '/app/settings',
+    settings: '/console/settings',
     docs: '/docs',
     logout: AUTH_PATHS.signIn
   }
@@ -46,7 +46,7 @@
   <TopBarCreation
     :account="account"
     back-href=""
-    home-href="/app"
+    home-href="/console"
     :breadcrumb="[]"
     @navigate="onNavigate"
     @account-select="onAccountSelect"
@@ -54,7 +54,7 @@
   <CreateDeploySuccess
     :deployment="deployment"
     :next-steps="nextSteps"
-    @manage="router.push('/app/workloads/storefront')"
-    @next-step="router.push('/app')"
+    @manage="router.push('/console/workloads/storefront')"
+    @next-step="router.push('/console')"
   />
 </template>

@@ -33,7 +33,7 @@
   })
 
   const breadcrumb = computed(() => [
-    { label: 'Certificate Manager', href: '/app/certificate-manager' },
+    { label: 'Certificate Manager', href: '/console/certificate-manager' },
     { label: list.value?.name ?? 'Not found' }
   ])
 
@@ -54,7 +54,7 @@
       deleting.value = false
       deleteRevocationList(removed.id)
       toast.success(`${removed.name} deleted.`, { closable: true })
-      void router.push('/app/certificate-manager')
+      void router.push('/console/certificate-manager')
     }, 600)
   }
 </script>
@@ -85,7 +85,7 @@
         variant="secondary"
         size="medium"
         icon="az az-arrow-left"
-        href="/app/certificate-manager"
+        href="/console/certificate-manager"
       />
     </template>
   </StateErrorPage>

@@ -15,14 +15,14 @@
   const list = computed(() => findNetworkList(route.params.id))
 
   const breadcrumb = computed(() => [
-    { label: 'Network Lists', href: '/app/network-lists' },
+    { label: 'Network Lists', href: '/console/network-lists' },
     { label: list.value?.name ?? 'Not found' }
   ])
 
   const onDelete = (_event: Event, deleted: NetworkList) => {
     deleteNetworkList(deleted.id)
     toast.success(`${deleted.name} deleted.`, { closable: true })
-    router.push('/app/network-lists')
+    router.push('/console/network-lists')
   }
 </script>
 
@@ -47,7 +47,7 @@
         variant="secondary"
         size="medium"
         icon="az az-arrow-left"
-        href="/app/network-lists"
+        href="/console/network-lists"
       />
     </template>
   </StateErrorPage>

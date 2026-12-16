@@ -5,7 +5,7 @@
 
   import CreateWizard, { type CreateWizardSubmission } from '../blocks/create-wizard.vue'
 
-  const LISTS = '/app/network-lists'
+  const LISTS = '/console/network-lists'
 
   const router = useRouter()
   const creating = ref(false)
@@ -24,7 +24,7 @@
   <CreateWizard
     :loading="creating"
     account-name="jane.doe@example.com"
-    home-href="/app"
+    home-href="/console"
     @submit="onSubmit"
     @cancel="router.push(LISTS)"
     @create-policy="

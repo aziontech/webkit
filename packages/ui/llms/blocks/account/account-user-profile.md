@@ -64,8 +64,8 @@ Each tab is `SettingsGroup`s over flush `Card`s of `SettingsRow`s in an `Item.Li
 
 - **Profile and bio:** picture, names, handle, bio, time zone, local time, language, email, phone, website, and two visibility switches.
 - **Security and access:** current, new and confirm password with live `PasswordRequirements` and its own Change password button, multi-factor and personal tokens. These act on their own and never ride the `SaveBar`: Change password checks the three fields and puts each error on its field (`FieldError`) before it sends `change-password`; turning multi-factor off asks first in a `ConfirmDialog`. When `securityPolicy.ssoManaged` is on, an info `Alert` names the identity provider in place of the password fields; when `mfaEnforced` is on, a warning `Tag` says the organization requires it and the switch is disabled.
-- **Notifications:** the notification email, the Application Security, Platform and Delivery, and Account Activity and AI Adoption digests (frequency and channel), and real-time alerts for watched resources, mentions, deployments and Agent sessions.
-- **Preferences:** Theme (a `ThemePicker` of Light, Dark and System previews, in the control column) applied the moment it changes through `v-model:theme`, outside Save, and Keyboard shortcuts, saved with the profile.
+- **Notifications:** the notification email, the Application Security, Platform and Delivery, and Account Activity and AI Adoption digests (frequency and channel), real-time alerts for watched resources, mentions, deployments and Agent sessions, and a Product news group with Product updates (email) and Release notes and tips (in the console).
+- **Preferences:** an Appearance group with Theme (a `ThemePicker` of Light, Dark and System previews, in the control column) applied the moment it changes through `v-model:theme`, outside Save; then a Motion and keyboard group with Reduce motion and Keyboard shortcuts, both saved with the profile. Reduce motion is the user's choice for the whole console: the app applies it after `@save` (for example a `data-motion="reduce"` on the root that the motion tokens read) and seeds it from `prefers-reduced-motion` when the user never chose.
 
 ### G. Unsaved changes — `SaveBar`, `ConfirmDialog`, `Button`, `Kbd` (required)
 
@@ -80,8 +80,8 @@ The block fetches nothing. It takes its data through props and hands edits back 
 | `profile`               | `UserProfileData`                 | Identity, contact and visibility.                                                                                                                                                                                      |
 | `years`                 | `UserProfileYearActivity[]`       | Metrics, daily contributions and history per year, newest first.                                                                                                                                                       |
 | `securityPolicy`        | `UserProfileSecurityPolicy`       | SSO and SCIM management, multi-factor state and policy, token summary.                                                                                                                                                 |
-| `notifications`         | `UserProfileNotificationSettings` | Notification email, digests and alerts.                                                                                                                                                                                |
-| `preferences`           | `UserProfilePreferences`          | Keyboard shortcuts.                                                                                                                                                                                                    |
+| `notifications`         | `UserProfileNotificationSettings` | Notification email, digests, alerts and product news.                                                                                                                                                                  |
+| `preferences`           | `UserProfilePreferences`          | Keyboard shortcuts and Reduce motion.                                                                                                                                                                                  |
 | `loading`               | `boolean`                         | Skeletons in the header, metrics, graph, history and settings tabs.                                                                                                                                                    |
 | `error`                 | `ResourceErrorInput`              | A danger `Alert` with Retry replaces the page. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `labels`                | `UserProfileLabels`               | Copy that replaces the English defaults, key by key; the parts take the same `labels`.                                                                                                                                 |
@@ -98,12 +98,14 @@ Events: `save` (profile, notifications and preferences), `change-password` (`eve
 - Put each filter above everything it changes: the year above the metrics, the category in the graph card over the graph and the history.
 - Say who locks a setting and why when the organization's identity provider manages it.
 - Keep every personal setting on this page, behind its tabs, with one `SaveBar`.
+- Apply Reduce motion across the whole app once it is saved, not only on this page.
 
 ## Don't
 
 - Don't add a highlights card, a large cover picture or organization directory widgets to the overview.
 - Don't let the user change a password or turn off multi-factor when the organization manages them.
 - Don't fake a save with a timer; persist on `@save`.
+- Don't drop the Reduce motion switch because the system setting exists: some people want less motion in the console only.
 - Don't send a password or a multi-factor change through `@save`; they have their own events.
 - Don't put Edit profile or copy-link buttons in the header; the tabs already edit in place.
 - Don't put an editable field in the rail; it shows saved values only.
