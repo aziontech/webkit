@@ -464,6 +464,8 @@ describe('view/view-file-browser Upload and Move drawers (F13-RF-INT-5)', () => 
     const drawer = await waitFor(() => view.getByRole('dialog', { name: 'Move 2 files' }))
     expect(drawer.getAttribute('data-slot')).toBe('drawer-content')
     await userEvent.type(within(drawer).getByRole('combobox'), 'logs')
+    await userEvent.keyboard('{Escape}')
+    expect(within(drawer).getByRole('combobox')).toHaveValue('logs')
     await userEvent.click(within(drawer).getByRole('button', { name: 'Cancel' }))
     await userEvent.click(
       await waitFor(() => view.getByRole('button', { name: 'Discard changes' }))

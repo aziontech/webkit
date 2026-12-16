@@ -641,18 +641,20 @@ describe('DropdownMenu', () => {
       expect(document.activeElement).toBe(control())
     })
 
-    it('scrolls the item it moves to into view', async () => {
-      const scrolled: Element[] = []
-      const spy = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function (
-        this: HTMLElement
-      ) {
-        scrolled.push(this)
-      })
+    it('scrolls the item it moves to into view inside the list, never the page', async () => {
       await openWith('{Enter}')
       await waitFor(() => expect(focused()).toBe('Profile'))
+      const list = document.body.querySelector<HTMLElement>('[role="menu"]') as HTMLElement
+      list.style.overflowY = 'auto'
+      list.style.maxHeight = `${(document.activeElement as HTMLElement).offsetHeight}px`
+      const pageScroll = [window.scrollX, window.scrollY]
       await userEvent.keyboard('{ArrowDown}')
-      expect(scrolled.at(-1)).toBe(document.activeElement)
-      spy.mockRestore()
+      const item = (document.activeElement as HTMLElement).getBoundingClientRect()
+      const box = list.getBoundingClientRect()
+      expect(list.scrollTop).toBeGreaterThan(0)
+      expect(item.top).toBeGreaterThanOrEqual(box.top - 1)
+      expect(item.bottom).toBeLessThanOrEqual(box.bottom + 1)
+      expect([window.scrollX, window.scrollY]).toEqual(pageScroll)
     })
 
     it('Tab closes and moves focus on to the next control after the trigger', async () => {
