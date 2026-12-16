@@ -108,7 +108,7 @@
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled) data-[disabled]:before:hidden data-[disabled]:after:hidden'
 
   const ARROW_CLASS =
-    'absolute! end-(--spacing-2xs) top-1/2 -translate-y-1/2 ' +
+    'absolute! end-(--spacing-2xs) top-1/2 size-6! -translate-y-1/2 ' +
     'focus-visible:ring-offset-1! focus-visible:ring-offset-[var(--sidebar-menu-ring-offset,var(--bg-canvas))]!'
 
   const ARROW_DISABLED_CLASS = 'bg-transparent!'
@@ -157,7 +157,7 @@
       ? cn(CONTROL_CLASS, 'size-8 justify-center p-0')
       : cn(
           CONTROL_CLASS,
-          'w-full min-w-0 pe-[calc(var(--spacing-2xs)*3+1.75rem)]',
+          'w-full min-w-0 pe-[calc(var(--spacing-2xs)*3+1.5rem)]',
           contentColumnClass.value
         )
   )

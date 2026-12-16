@@ -21,7 +21,7 @@
     size?: LinkSize
     /** Disables interaction and applies disabled token set. */
     disabled?: boolean
-    /** Azion icon class for the trailing icon; set shows it. Empty shows the external-link glyph only for `_blank` targets. */
+    /** Azion icon class for the trailing icon, reserved for the external-link mark `az az-external-link`. Leave empty: a `_blank` target draws it. Never another glyph. */
     icon?: string
     /** Destination URL for the anchor. Empty, or an unsafe URL (javascript, data and other script schemes), renders `#`. */
     href?: string
@@ -85,11 +85,11 @@
     'motion-reduce:transition-none focus-ring-offset ' +
     'data-[size=large]:h-10 data-[size=large]:min-h-10 data-[size=large]:text-button-lg data-[size=medium]:h-8 data-[size=medium]:min-h-8 data-[size=medium]:text-button-md ' +
     'data-[size=small]:h-7 data-[size=small]:min-h-7 data-[size=small]:text-button-md ' +
-    'data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)!'
+    'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)!'
 
   const INLINE_CLASS =
     'text-link motion-reduce:transition-none ' +
-    'data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)!'
+    'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)!'
 </script>
 
 <template>
@@ -135,7 +135,7 @@
       :data-testid="`${testId}__content`"
     >
       <span
-        class="inline leading-none underline-offset-4 group-hover:underline group-focus-visible:underline"
+        class="inline leading-none underline-offset-4 group-[:hover:not([data-disabled])]:underline group-focus-visible:underline"
         :data-testid="`${testId}__label`"
       >
         <slot>{{ label || t('link.label') }}</slot

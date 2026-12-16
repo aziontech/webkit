@@ -4,12 +4,12 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Default large link to an off-site page; the `_blank` target adds the external-link icon.",
+      "summary": "A large link to a page outside the app. `target=\"_blank\"` opens a new tab and draws the trailing `az az-external-link` icon, the only icon a Link carries: it marks an external reference, so never use it for an in-app link or swap in another glyph.",
       "file": "default.vue"
     },
     {
       "name": "Sizes",
-      "summary": "All size variants side by side.",
+      "summary": "The three sizes, large, medium and small, each an external link with its `az az-external-link` icon.",
       "file": "sizes.vue"
     },
     {
@@ -19,7 +19,7 @@
     },
     {
       "name": "Disabled",
-      "summary": "Disabled state; interaction is blocked and the disabled tokens apply.",
+      "summary": "A disabled link: it leaves the tab order, ignores clicks and uses the disabled text color; hovering it shows the not-allowed cursor.",
       "file": "disabled.vue"
     }
   ]

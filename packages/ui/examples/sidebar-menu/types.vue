@@ -15,19 +15,33 @@
         <SidebarMenuGroup label="Expands in place">
           <SidebarMenuSub default-open>
             <SidebarMenuSubTrigger
-              label="Getting started"
+              label="Applications"
               type="inline"
             />
             <SidebarMenuSubContent>
               <SidebarMenuItem
-                label="Installation"
-                icon=""
-                href="/docs/install"
+                label="Rules Engine"
+                href="/docs/applications/rules-engine"
               />
               <SidebarMenuItem
-                label="Quick start"
-                icon=""
-                href="/docs/quick-start"
+                label="Cache Settings"
+                href="/docs/applications/cache-settings"
+              />
+            </SidebarMenuSubContent>
+          </SidebarMenuSub>
+          <SidebarMenuSub>
+            <SidebarMenuSubTrigger
+              label="Functions"
+              type="inline"
+            />
+            <SidebarMenuSubContent>
+              <SidebarMenuItem
+                label="Runtime APIs"
+                href="/docs/functions/runtime-apis"
+              />
+              <SidebarMenuItem
+                label="Triggers"
+                href="/docs/functions/triggers"
               />
             </SidebarMenuSubContent>
           </SidebarMenuSub>
@@ -38,6 +52,11 @@
       <SidebarMenuRoot aria-label="Replaces the menu">
         <SidebarMenuBack />
         <SidebarMenuGroup label="Replaces the menu">
+          <SidebarMenuItem
+            label="Applications"
+            icon="az az-applications"
+            href="/applications"
+          />
           <SidebarMenuSub>
             <SidebarMenuSubTrigger
               label="Settings"
@@ -45,16 +64,20 @@
               icon="az az-settings"
             />
             <SidebarMenuSubContent>
-              <SidebarMenuItem
-                label="General"
-                icon=""
-                href="/settings/general"
-              />
-              <SidebarMenuItem
-                label="Members"
-                icon=""
-                href="/settings/members"
-              />
+              <SidebarMenuGroup>
+                <SidebarMenuItem
+                  label="General"
+                  href="/settings"
+                />
+                <SidebarMenuItem
+                  label="Users management"
+                  href="/settings/users"
+                />
+                <SidebarMenuItem
+                  label="Billing and plan"
+                  href="/settings/billing"
+                />
+              </SidebarMenuGroup>
             </SidebarMenuSubContent>
           </SidebarMenuSub>
         </SidebarMenuGroup>

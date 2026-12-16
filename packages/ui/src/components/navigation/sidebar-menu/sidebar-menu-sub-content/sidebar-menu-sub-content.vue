@@ -66,7 +66,7 @@
   const enterFromClass = computed(() =>
     wasRestored.value && !ctx.enterOnMount.value
       ? ''
-      : 'motion-safe:translate-x-full! rtl:motion-safe:-translate-x-full! motion-safe:opacity-0'
+      : 'motion-safe:translate-x-(--spacing-md)! rtl:motion-safe:-translate-x-(--spacing-md)! motion-safe:opacity-0'
   )
 
   const motion = computed(() => {
@@ -90,16 +90,16 @@
     '[&>li:last-child]:after:hidden'
 
   const DRILL_CLASS =
-    'relative z-10 flex w-full flex-col ' +
+    'relative z-10 flex w-full list-none flex-col ' +
     'data-[motion=push]:bg-[var(--sidebar-menu-slide-surface,var(--bg-surface))] ' +
     'data-[motion=pop]:bg-[var(--sidebar-menu-slide-surface,var(--bg-surface))] ' +
     'data-[state=open]:translate-x-0 ' +
     'data-[state=closed]:z-0 ' +
     'data-[state=closed]:absolute data-[state=closed]:inset-x-0 data-[state=closed]:top-0 ' +
-    'data-[state=closed]:-translate-x-full ' +
-    'data-[state=closed]:data-[motion=pop]:translate-x-full ' +
-    'rtl:data-[state=closed]:translate-x-full ' +
-    'rtl:data-[state=closed]:data-[motion=pop]:-translate-x-full ' +
+    'data-[state=closed]:-translate-x-(--spacing-md) ' +
+    'data-[state=closed]:data-[motion=pop]:translate-x-(--spacing-md) ' +
+    'rtl:data-[state=closed]:translate-x-(--spacing-md) ' +
+    'rtl:data-[state=closed]:data-[motion=pop]:-translate-x-(--spacing-md) ' +
     'data-[state=closed]:opacity-0 ' +
     'data-[state=closed]:motion-reduce:hidden ' +
     'motion-reduce:transition-none motion-reduce:transform-none'

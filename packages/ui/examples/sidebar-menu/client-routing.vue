@@ -9,17 +9,41 @@
         {
           id: 'applications',
           label: 'Applications',
-          icon: 'az az-layout-grid',
+          icon: 'az az-applications',
           href: '/applications'
         },
-        { id: 'functions', label: 'Functions', icon: 'az az-code', href: '/functions' }
+        { id: 'functions', label: 'Functions', icon: 'az az-functions', href: '/functions' },
+        { id: 'variables', label: 'Variables', icon: 'az az-variables', href: '/variables' }
       ]
     },
     {
       label: 'Secure',
       items: [
-        { id: 'firewall', label: 'Firewall', icon: 'az az-shield', href: '/firewall' },
-        { id: 'certificates', label: 'Certificates', icon: 'az az-lock', href: '/certificates' }
+        { id: 'firewall', label: 'Firewall', icon: 'az az-firewall', href: '/firewall' },
+        { id: 'edge-dns', label: 'Edge DNS', icon: 'az az-edge-dns', href: '/edge-dns' },
+        {
+          id: 'certificate-manager',
+          label: 'Certificate Manager',
+          icon: 'az az-certificate-manager',
+          href: '/certificate-manager'
+        }
+      ]
+    },
+    {
+      label: 'Store',
+      items: [
+        {
+          id: 'object-storage',
+          label: 'Object Storage',
+          icon: 'az az-object-storage',
+          href: '/object-storage'
+        },
+        {
+          id: 'sql-database',
+          label: 'SQL Database',
+          icon: 'az az-sql-database',
+          href: '/sql-database'
+        }
       ]
     }
   ]

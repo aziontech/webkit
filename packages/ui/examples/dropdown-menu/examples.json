@@ -8,6 +8,11 @@
       "file": "default.vue"
     },
     {
+      "name": "Profile",
+      "summary": "The account menu of a console: a header group with the name, email and current workspace, a Switch account action with its shortcut, personal pages, a Theme row holding a switcher, Docs and Log out with trailing glyphs, and an upgrade action above the system status.",
+      "file": "profile.vue"
+    },
+    {
       "name": "Groups",
       "summary": "Two labeled groups (`Account`, `Workspace`) separated by an automatic top divider on the second group. One option carries a `command` hint, another is `selected` — the central anatomy of this component.",
       "file": "groups.vue"

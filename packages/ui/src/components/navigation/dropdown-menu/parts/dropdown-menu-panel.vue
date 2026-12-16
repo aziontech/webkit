@@ -64,6 +64,7 @@
 
   const PANEL_CLASS =
     'flex min-w-(--container-3xs) max-w-(--container-2xs) flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) py-(--spacing-xs) ' +
+    'data-[header]:pt-0 data-[footer]:pb-0 ' +
     'shadow-(--shadow-sm) outline-none [transform-origin:var(--popup-origin,top_left)]'
 
   const teleportReady = useTeleportReady()
@@ -94,6 +95,8 @@
         :lang="portalLocale.lang"
         :data-testid="`${ctx.testId}__panel`"
         data-state="open"
+        :data-header="$slots['header'] ? '' : null"
+        :data-footer="$slots['footer'] ? '' : null"
         :data-side="ctx.side.value"
         :data-align="ctx.align.value"
         :class="PANEL_CLASS"
@@ -102,7 +105,7 @@
         <div
           v-if="$slots['header']"
           :data-testid="`${ctx.testId}__header`"
-          class="sticky top-0 z-10 bg-(--bg-surface) px-(--spacing-2xs) pb-(--spacing-2xs)"
+          class="sticky top-0 z-10 bg-(--bg-surface) p-(--spacing-2xs)"
         >
           <slot name="header" />
         </div>
@@ -116,7 +119,7 @@
           :aria-labelledby="ariaLabelledby"
           :aria-busy="busy || undefined"
           :data-testid="`${ctx.testId}__body`"
-          class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
+          class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto in-data-[header]:pt-(--spacing-xs) in-data-[footer]:pb-(--spacing-xs)"
         />
 
         <slot name="status" />
@@ -124,7 +127,7 @@
         <div
           v-if="$slots['footer']"
           :data-testid="`${ctx.testId}__footer`"
-          class="sticky bottom-0 z-10 bg-(--bg-surface) px-(--spacing-2xs) pt-(--spacing-2xs)"
+          class="sticky bottom-0 z-10 bg-(--bg-surface) p-(--spacing-2xs)"
         >
           <slot name="footer" />
         </div>

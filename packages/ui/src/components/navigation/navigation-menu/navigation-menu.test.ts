@@ -343,6 +343,58 @@ describe('NavigationMenu', () => {
         // The open value is a single scalar — only one item can be open at a time.
         expect(solutions).toHaveAttribute('aria-expanded', 'false')
       })
+
+      it('opens and closes a trigger on touch taps without the hover handlers racing the click', async () => {
+        const { getByRole } = renderTree(COMPOSED)
+        const solutions = getByRole('button', { name: /Solutions/ })
+        const products = getByRole('button', { name: /Products/ })
+
+        await fireEvent.pointerEnter(solutions, { pointerType: 'touch' })
+        await new Promise((resolve) => setTimeout(resolve, 150))
+        expect(solutions).toHaveAttribute('aria-expanded', 'false')
+
+        await fireEvent.click(solutions, { detail: 1 })
+        await waitFor(() => expect(solutions).toHaveAttribute('aria-expanded', 'true'), {
+          timeout: OPEN_TIMEOUT
+        })
+        await fireEvent.pointerLeave(solutions, { pointerType: 'touch' })
+        await new Promise((resolve) => setTimeout(resolve, 450))
+        expect(solutions).toHaveAttribute('aria-expanded', 'true')
+
+        await fireEvent.click(solutions, { detail: 1 })
+        await waitFor(() => expect(solutions).toHaveAttribute('aria-expanded', 'false'), {
+          timeout: OPEN_TIMEOUT
+        })
+
+        await fireEvent.click(solutions, { detail: 1 })
+        await waitFor(() => expect(solutions).toHaveAttribute('aria-expanded', 'true'), {
+          timeout: OPEN_TIMEOUT
+        })
+        await fireEvent.click(products, { detail: 1 })
+        await waitFor(() => expect(products).toHaveAttribute('aria-expanded', 'true'), {
+          timeout: OPEN_TIMEOUT
+        })
+        expect(solutions).toHaveAttribute('aria-expanded', 'false')
+      })
+
+      it('keeps a panel opened by mouse hover open on the click, and closes it on the next click', async () => {
+        const { getByRole } = renderTree(COMPOSED)
+        const solutions = getByRole('button', { name: /Solutions/ })
+
+        await fireEvent.pointerEnter(solutions, { pointerType: 'mouse' })
+        await waitFor(() => expect(solutions).toHaveAttribute('aria-expanded', 'true'), {
+          timeout: OPEN_TIMEOUT
+        })
+
+        await fireEvent.click(solutions, { detail: 1 })
+        await new Promise((resolve) => setTimeout(resolve, 150))
+        expect(solutions).toHaveAttribute('aria-expanded', 'true')
+
+        await fireEvent.click(solutions, { detail: 1 })
+        await waitFor(() => expect(solutions).toHaveAttribute('aria-expanded', 'false'), {
+          timeout: OPEN_TIMEOUT
+        })
+      })
     })
 
     // The keyboard model lives on the root (`onTriggerKeydown`) and reaches a button

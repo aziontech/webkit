@@ -7,9 +7,9 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6288
   node_id: 3374:6288
-checksum: 9ecc075a7328402b067517af0908288303eba6198f0966df227a04b11d9384dc
+checksum: 13c2506263fd944a41481fbcb4a6ccbf8f0263bdb7cdcd9b773c2b2fac8f3da1
 created: 2026-05-25
-last_updated: 2026-12-03
+last_updated: 2026-12-15
 ---
 
 # Breadcrumb Item — Component Spec
@@ -136,6 +136,7 @@ Single segment in a breadcrumb trail. Ancestor segments use muted label text and
 - Current
 - WithIcon
 - Disabled
+- WithSwitcher — justification: a crumb slot holds a ghost small Select that opens a searchable picker with an add action; no prop of the item shows it.
 
 ## Constraints — DO NOT
 

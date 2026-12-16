@@ -44,6 +44,7 @@
       :loading="state === 'loading'"
       :error="state === 'error' ? 'Could not load the workspaces.' : ''"
       :more-rows="state === 'more' && shown < workspaces.length"
+      :more-count="workspaces.length - shown"
       empty-title="No workspaces yet."
       @retry="retry"
       @load-more="loadMore"

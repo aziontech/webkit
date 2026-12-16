@@ -1,27 +1,30 @@
 <script setup>
-  import Button from '@aziontech/ui/button'
+  import AppHeader from '@aziontech/ui/app-header'
+  import Command from '@aziontech/ui/command'
   import NavigationMenu from '@aziontech/ui/navigation-menu'
+  import SearchTrigger from '@aziontech/ui/search-trigger'
+  import { ref } from 'vue'
+
+  const open = ref(false)
+  const pages = ['Solutions', 'Products', 'Pricing', 'Documentation']
 </script>
 
 <template>
-  <div class="min-h-screen bg-(--bg-canvas) text-(--text-default)">
-    <header class="border-b border-solid border-(--border-default)">
-      <div
-        class="@container mx-auto w-full max-w-(--layout-measure-site) px-(--spacing-md) py-(--spacing-md) sm:px-(--spacing-lg)"
-      >
+  <div class="flex min-h-96 w-full flex-col bg-(--bg-canvas)">
+    <AppHeader variant="site">
+      <AppHeader.Center>
         <NavigationMenu
           :delay="50"
           :close-delay="300"
-          orientation="horizontal"
           aria-label="Acme"
           class="w-full min-w-0"
         >
-          <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-lg)">
+          <div class="flex min-w-0 items-center">
             <NavigationMenu.List>
               <NavigationMenu.Item value="solutions">
                 <NavigationMenu.Trigger> Solutions </NavigationMenu.Trigger>
                 <NavigationMenu.Content class="w-full">
-                  <div class="grid grid-cols-1 gap-(--spacing-xl) p-(--spacing-xs) sm:grid-cols-2">
+                  <div class="grid grid-cols-1 gap-y-(--spacing-md) sm:grid-cols-2">
                     <NavigationMenu.List label="By use case">
                       <NavigationMenu.Item
                         layout="entry"
@@ -29,6 +32,9 @@
                         description="Ship applications faster"
                         close-on-click
                       >
+                        <template #icon>
+                          <i class="az az-application-development" />
+                        </template>
                         Application development
                       </NavigationMenu.Item>
                       <NavigationMenu.Item
@@ -37,15 +43,21 @@
                         description="Speed up pages and content delivery"
                         close-on-click
                       >
+                        <template #icon>
+                          <i class="az az-performance-and-reliability" />
+                        </template>
                         Performance and reliability
                       </NavigationMenu.Item>
                       <NavigationMenu.Item
                         layout="entry"
-                        href="https://example.com/solutions/"
-                        featured
+                        href="https://example.com/solutions/security/"
+                        description="Protect applications and networks"
                         close-on-click
                       >
-                        See all solutions
+                        <template #icon>
+                          <i class="az az-application-security" />
+                        </template>
+                        Application security
                       </NavigationMenu.Item>
                     </NavigationMenu.List>
                     <NavigationMenu.List label="By industry">
@@ -55,6 +67,9 @@
                         description="Keep stores fast through peak sales"
                         close-on-click
                       >
+                        <template #icon>
+                          <i class="az az-retail" />
+                        </template>
                         Retail and e-commerce
                       </NavigationMenu.Item>
                       <NavigationMenu.Item
@@ -63,6 +78,9 @@
                         description="Protect transactions and customer data"
                         close-on-click
                       >
+                        <template #icon>
+                          <i class="az az-financial-services" />
+                        </template>
                         Financial services
                       </NavigationMenu.Item>
                       <NavigationMenu.Item
@@ -71,6 +89,9 @@
                         description="Stream live and on-demand video"
                         close-on-click
                       >
+                        <template #icon>
+                          <i class="az az-media-and-streaming" />
+                        </template>
                         Media and entertainment
                       </NavigationMenu.Item>
                     </NavigationMenu.List>
@@ -81,7 +102,7 @@
               <NavigationMenu.Item value="products">
                 <NavigationMenu.Trigger> Products </NavigationMenu.Trigger>
                 <NavigationMenu.Content class="w-full">
-                  <div class="grid grid-cols-1 gap-(--spacing-xl) p-(--spacing-xs) sm:grid-cols-2">
+                  <div class="grid grid-cols-1 gap-y-(--spacing-md) sm:grid-cols-2">
                     <NavigationMenu.List label="Build">
                       <NavigationMenu.Item
                         layout="entry"
@@ -106,6 +127,30 @@
                         Cache
                       </NavigationMenu.Item>
                     </NavigationMenu.List>
+                    <NavigationMenu.List label="Store">
+                      <NavigationMenu.Item
+                        layout="entry"
+                        href="https://example.com/products/sql-database/"
+                        description="Keep relational data close to users"
+                        close-on-click
+                      >
+                        <template #icon>
+                          <i class="az az-sql-database" />
+                        </template>
+                        SQL Database
+                      </NavigationMenu.Item>
+                      <NavigationMenu.Item
+                        layout="entry"
+                        href="https://example.com/products/object-storage/"
+                        description="Store and deliver files globally"
+                        close-on-click
+                      >
+                        <template #icon>
+                          <i class="az az-object-storage" />
+                        </template>
+                        Object Storage
+                      </NavigationMenu.Item>
+                    </NavigationMenu.List>
                     <div class="sm:hidden">
                       <NavigationMenu.List label="Company">
                         <NavigationMenu.Item
@@ -114,6 +159,9 @@
                           description="Talk to the sales team"
                           close-on-click
                         >
+                          <template #icon>
+                            <i class="az az-contact" />
+                          </template>
                           Contact
                         </NavigationMenu.Item>
                       </NavigationMenu.List>
@@ -129,7 +177,7 @@
               </NavigationMenu.Item>
             </NavigationMenu.List>
 
-            <div class="ms-auto hidden items-center gap-(--spacing-xs) sm:flex">
+            <div class="ms-auto hidden items-center sm:flex">
               <NavigationMenu.Trigger href="https://example.com/contact/">
                 Contact
               </NavigationMenu.Trigger>
@@ -143,23 +191,31 @@
             arrow
           />
         </NavigationMenu>
-      </div>
-    </header>
-
-    <div
-      class="mx-auto flex max-w-(--container-2xl) flex-col items-center px-(--spacing-lg) py-(--spacing-2xl) text-center"
-    >
-      <h1 class="text-heading-lg text-(--text-default)">Build applications that run at the edge</h1>
-      <p class="mt-(--spacing-xl) text-body-sm text-(--text-muted)">
-        Deploy, secure and observe your applications on one platform.
-      </p>
-      <div class="mt-(--spacing-2xl) flex flex-wrap justify-center gap-(--spacing-sm)">
-        <Button label="Start for free" />
-        <Button
-          label="Talk to sales"
-          variant="secondary"
+      </AppHeader.Center>
+      <AppHeader.End>
+        <SearchTrigger
+          collapsible
+          @open="open = true"
         />
-      </div>
-    </div>
+      </AppHeader.End>
+    </AppHeader>
+    <Command
+      v-model:open="open"
+      shortcut="meta+k"
+      @select="open = false"
+    >
+      <Command.Input placeholder="Search pages" />
+      <Command.List>
+        <Command.Empty>No results.</Command.Empty>
+        <Command.Group label="Pages">
+          <Command.Item
+            v-for="page in pages"
+            :key="page"
+            :value="page"
+            >{{ page }}</Command.Item
+          >
+        </Command.Group>
+      </Command.List>
+    </Command>
   </div>
 </template>

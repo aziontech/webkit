@@ -3,14 +3,14 @@ name: dropdown-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 16
+checksum: 38dfd9f78b0840f30438801a83cc68dcf3c692837cec75e5135650c16fe45944
+spec_version: 17
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: 2d470ad22d614149fa37c673b369029eb45de55541d531d780c43e2887b6c0e3
 created: 2026-06-26
-last_updated: 2026-12-11
+last_updated: 2026-12-16
 ---
 
 # DropdownMenu — Component Spec
@@ -215,6 +215,7 @@ Sub-menus and checkable options:
 | `error`            | `string`                                                               | `''`       | false    | Message of a failed load; non-empty shows it with a Try again button that emits `retry`.                                          |
 | `moreRows`         | `boolean`                                                              | `false`    | false    | More actions exist after the last one: a Load more button emits `load-more`.                                                      |
 | `loadingMore`      | `boolean`                                                              | `false`    | false    | The next actions are loading: a loading-more row replaces the Load more button.                                                   |
+| `moreCount`        | `number`                                                               | `0`        | false    | Actions the next load brings. Above zero Load more reads Load N more.                                                             |
 | `emptyTitle`       | `string`                                                               | `''`       | false    | Text shown when the menu has no items; empty uses the locale catalog.                                                             |
 | `emptyDescription` | `string`                                                               | `''`       | false    | Supporting line under the empty title.                                                                                            |
 | `noMatch`          | `string`                                                               | `''`       | false    | Text shown when a search narrows the items to none; set it only while a search is active.                                         |
@@ -262,7 +263,7 @@ Sub-menus and checkable options:
 - `start` and `end` follow the text direction: under `dir="rtl"`, `align="start"` lines the panel up with the trigger's right edge and `side="end"` opens on the left
 - Anchor: when an element marked `data-slot="dropdown-menu-anchor"` inside the root wraps the trigger, the panel is positioned against that element instead of the trigger (the nearest one to the trigger), so a menu opened by one segment of a compound control lines up with the whole control (`SplitButton`). Focus still returns to the trigger
 - Extension points: every part's root carries `data-slot` with its own name (`dropdown-menu`, `dropdown-menu-trigger`, `dropdown-menu-group`, `dropdown-menu-item`, `dropdown-menu-sub`, `dropdown-menu-sub-trigger`, `dropdown-menu-sub-content`); the compound exports `useDropdownMenuContext` and the `DropdownMenuContext` type for a custom part.
-- List state (`contributing/docs/CODE_QUALITY.md` § 3.7): inside the open panel, after the `role="menu"` element, a `ListState` of size `small` shows, in this order, the loading row (`loading`), the failed row with Try again (`error`, emits `retry`), the empty row (`emptyTitle`, `emptyDescription`) or the no-match row (`noMatch`) when the menu has no items, and the Load more button or the loading-more row after the items (`moreRows`, `loadingMore`, emits `load-more`). The row count is the number of top-level items mounted (from `items` or slotted, counted through `useItemRegistry`; items of a sub-menu do not count). The menu has no typed search of its own, so the list reads as filtered (no-match instead of empty, result counts announced) while `noMatch` is non-empty. `aria-busy="true"` is on the `role="menu"` element while `loading` or `loadingMore`. The state is announced through the page's one live region (`useAnnouncer`); the panel has no `aria-live` of its own.
+- List state (`contributing/docs/CODE_QUALITY.md` § 3.7): inside the open panel, after the `role="menu"` element, a `ListState` of size `small` shows, in this order, the loading row (`loading`), the failed row with Try again (`error`, emits `retry`), the empty row (`emptyTitle`, `emptyDescription`) or the no-match row (`noMatch`) when the menu has no items, and the Load more button or the loading-more row after the items (`moreRows`, `loadingMore`, emits `load-more`; `Load N more` with `moreCount`). The load-more row drops its inline padding and cancels the panel's bottom padding, so its divider runs from one panel edge to the other and the full-width button sits `--spacing-2xs` below the divider and `--spacing-2xs` above the panel edge (or the footer). The row count is the number of top-level items mounted (from `items` or slotted, counted through `useItemRegistry`; items of a sub-menu do not count). The menu has no typed search of its own, so the list reads as filtered (no-match instead of empty, result counts announced) while `noMatch` is non-empty. `aria-busy="true"` is on the `role="menu"` element while `loading` or `loadingMore`. The state is announced through the page's one live region (`useAnnouncer`); the panel has no `aria-live` of its own.
 - Disabled with a reason: `data-disabled-reason` on an item whose `disabled` and `disabledReason` are both set.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, an option's `command` registers nothing and its key hint is not drawn; the `trailing` slot shows instead when the option has one.
 

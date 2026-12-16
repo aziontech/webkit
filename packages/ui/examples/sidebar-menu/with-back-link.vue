@@ -12,19 +12,33 @@
         href="/docs"
         label="Documentation"
       />
-      <SidebarMenuGroup label="Components">
+      <SidebarMenuGroup label="Actions">
         <SidebarMenuItem
           label="Button"
           href="/docs/components/button"
           active
         />
         <SidebarMenuItem
+          label="Icon Button"
+          href="/docs/components/icon-button"
+        />
+        <SidebarMenuItem
+          label="Split Button"
+          href="/docs/components/split-button"
+        />
+      </SidebarMenuGroup>
+      <SidebarMenuGroup label="Overlays">
+        <SidebarMenuItem
           label="Dialog"
           href="/docs/components/dialog"
         />
         <SidebarMenuItem
-          label="Tabs"
-          href="/docs/components/tabs"
+          label="Drawer"
+          href="/docs/components/drawer"
+        />
+        <SidebarMenuItem
+          label="Popover"
+          href="/docs/components/popover"
         />
       </SidebarMenuGroup>
     </SidebarMenuRoot>

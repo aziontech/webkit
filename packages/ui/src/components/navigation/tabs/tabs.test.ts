@@ -966,6 +966,108 @@ describe('Tabs', () => {
       expect(fades[0]!.getBoundingClientRect().width).toBe(24)
     })
 
+    describe.each(['ltr', 'rtl'] as const)('scroll buttons (%s)', (direction) => {
+      const mount = async () => {
+        const view = render(
+          defineComponent({
+            components: { Scrollable },
+            setup: () => ({ direction }),
+            template: `<div :dir="direction" style="width: 300px"><Scrollable /></div>`
+          })
+        )
+        await settle()
+        const list = view.container.querySelector<HTMLElement>('[role="tablist"]')!
+        const button = (name: 'previous' | 'next') =>
+          view.container.querySelector<HTMLElement>(`[data-testid="tabs-list__${name}"]`)
+        return { list, button, container: view.container }
+      }
+      const intersects = (a: DOMRect, b: DOMRect) =>
+        a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom && b.top < a.bottom
+      const visibleTabRects = (list: HTMLElement) => {
+        const strip = list.getBoundingClientRect()
+        return Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'))
+          .map((tab) => tab.getBoundingClientRect())
+          .filter((box) => box.right > strip.left + 0.5 && box.left < strip.right - 0.5)
+          .map(
+            (box) =>
+              new DOMRect(
+                Math.max(box.left, strip.left),
+                box.top,
+                Math.min(box.right, strip.right) - Math.max(box.left, strip.left),
+                box.height
+              )
+          )
+      }
+
+      it('enables only the buttons for the directions the list can still scroll, without moving the strip', async () => {
+        const { list, button } = await mount()
+        const shown = (name: 'previous' | 'next') => {
+          const el = button(name)
+          return Boolean(el) && !el!.matches(':disabled, [aria-disabled="true"]')
+        }
+        const stripStart = () =>
+          list.getBoundingClientRect()[direction === 'rtl' ? 'right' : 'left']
+        expect(button('previous')).not.toBeNull()
+        expect(shown('previous')).toBe(false)
+        expect(shown('next')).toBe(true)
+        const startEdge = stripStart()
+        const reach = list.scrollWidth - list.clientWidth
+        list.scrollLeft = direction === 'rtl' ? -reach / 2 : reach / 2
+        await settle()
+        expect(shown('previous')).toBe(true)
+        expect(shown('next')).toBe(true)
+        expect(stripStart()).toBe(startEdge)
+        list.scrollLeft = direction === 'rtl' ? -list.scrollWidth : list.scrollWidth
+        await settle()
+        expect(shown('previous')).toBe(true)
+        expect(shown('next')).toBe(false)
+        list.scrollLeft = 0
+        await settle()
+        expect(shown('previous')).toBe(false)
+      })
+
+      it('scrolls about one viewport toward the clicked side', async () => {
+        const { list, button } = await mount()
+        const sign = direction === 'rtl' ? -1 : 1
+        const width = list.clientWidth
+        await fireEvent.click(button('next')!)
+        await vi.waitFor(() => expect(Math.abs(list.scrollLeft)).toBeGreaterThan(width * 0.5))
+        const after = list.scrollLeft
+        expect(Math.sign(after)).toBe(sign)
+        expect(Math.abs(after)).toBeLessThanOrEqual(width + 1)
+        await fireEvent.click(button('previous')!)
+        await vi.waitFor(() => expect(Math.abs(list.scrollLeft)).toBeLessThan(Math.abs(after) - 20))
+      })
+
+      it('keeps the buttons clear of the tabs and the edge fades, out of the tab order', async () => {
+        const { list, button, container } = await mount()
+        list.scrollLeft = direction === 'rtl' ? -80 : 80
+        await settle()
+        const previous = button('previous')!
+        const next = button('next')!
+        const strip = list.getBoundingClientRect()
+        expect(intersects(previous.getBoundingClientRect(), strip)).toBe(false)
+        expect(intersects(next.getBoundingClientRect(), strip)).toBe(false)
+        for (const box of visibleTabRects(list)) {
+          expect(intersects(previous.getBoundingClientRect(), box)).toBe(false)
+          expect(intersects(next.getBoundingClientRect(), box)).toBe(false)
+        }
+        for (const name of ['fade-start', 'fade-end']) {
+          const fade = container.querySelector<HTMLElement>(`[data-testid="tabs-list__${name}"]`)!
+          for (const edge of [previous, next]) {
+            expect(intersects(edge.getBoundingClientRect(), fade.getBoundingClientRect())).toBe(
+              false
+            )
+          }
+        }
+        expect(previous.getAttribute('tabindex')).toBe('-1')
+        expect(next.getAttribute('tabindex')).toBe('-1')
+        expect(previous.getAttribute('aria-label')).toBe('Previous tabs')
+        expect(next.getAttribute('aria-label')).toBe('Next tabs')
+        await expectNoA11yViolations(container)
+      })
+    })
+
     it('sits on the active tab of a scrolled right-to-left list', async () => {
       const value = ref('t0')
       const { container } = render(

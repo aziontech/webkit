@@ -6,6 +6,7 @@
   import { useNavigationMenuContext } from '../composables/use-navigation-menu-context'
   import { useNavigationMenuPositioner } from '../composables/use-navigation-menu-positioner'
   import { NavigationMenuPositionerInjectionKey } from '../injection-key'
+  import { isHoverPointer } from '../lib/hover-pointer'
 
   defineOptions({ name: 'NavigationMenuPositioner', inheritAttrs: false })
 
@@ -125,7 +126,11 @@
     ...(root.menuOpen.value ? {} : { pointerEvents: 'none' })
   }))
 
-  const onPointerenter = () => {
+  const onPointerenter = (event: globalThis.PointerEvent) => {
+    if (!isHoverPointer(event)) {
+      return
+    }
+
     root.cancelTimers()
   }
 </script>

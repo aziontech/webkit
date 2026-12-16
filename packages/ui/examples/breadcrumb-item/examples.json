@@ -21,6 +21,11 @@
       "name": "Disabled",
       "summary": "Disabled segment: interaction is blocked and disabled tokens are applied.",
       "file": "disabled.vue"
+    },
+    {
+      "name": "WithSwitcher",
+      "summary": "A crumb that opens a picker, such as the environment of an application. The picker is a small ghost Select with a search field and an Add environment action in its footer.",
+      "file": "with-switcher.vue"
     }
   ]
 }

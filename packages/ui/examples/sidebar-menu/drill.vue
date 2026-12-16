@@ -12,12 +12,29 @@
   <div class="w-[264px] overflow-hidden p-(--spacing-2xs)">
     <SidebarMenuRoot aria-label="Console navigation">
       <SidebarMenuBack />
-      <SidebarMenuGroup label="Account">
+      <SidebarMenuGroup>
         <SidebarMenuItem
           label="Overview"
           icon="az az-home"
-          href="/overview"
+          href="/"
           active
+        />
+        <SidebarMenuItem
+          label="Applications"
+          icon="az az-applications"
+          href="/applications"
+        />
+        <SidebarMenuItem
+          label="Functions"
+          icon="az az-functions"
+          href="/functions"
+        />
+      </SidebarMenuGroup>
+      <SidebarMenuGroup label="More">
+        <SidebarMenuItem
+          label="Marketplace"
+          icon="az az-marketplace"
+          href="/marketplace"
         />
         <SidebarMenuSub>
           <SidebarMenuSubTrigger
@@ -26,21 +43,38 @@
             icon="az az-settings"
           />
           <SidebarMenuSubContent>
-            <SidebarMenuItem
-              label="General"
-              icon=""
-              href="/settings/general"
-            />
-            <SidebarMenuItem
-              label="Members"
-              icon=""
-              href="/settings/members"
-            />
-            <SidebarMenuItem
-              label="Billing"
-              icon=""
-              href="/settings/billing"
-            />
+            <SidebarMenuGroup label="Settings">
+              <SidebarMenuItem
+                label="General"
+                href="/settings"
+              />
+              <SidebarMenuItem
+                label="Build and deployment"
+                href="/settings/build-deployment"
+              />
+              <SidebarMenuItem
+                label="Environments"
+                href="/settings/environments"
+              />
+              <SidebarMenuItem
+                label="Users management"
+                href="/settings/users"
+              />
+            </SidebarMenuGroup>
+            <SidebarMenuGroup label="Access">
+              <SidebarMenuItem
+                label="Personal tokens"
+                href="/settings/tokens"
+              />
+              <SidebarMenuItem
+                label="Credentials"
+                href="/settings/credentials"
+              />
+              <SidebarMenuItem
+                label="Active sessions"
+                href="/settings/sessions"
+              />
+            </SidebarMenuGroup>
           </SidebarMenuSubContent>
         </SidebarMenuSub>
       </SidebarMenuGroup>
