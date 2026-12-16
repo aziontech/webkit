@@ -252,12 +252,12 @@ Some settings only take effect once the resource is deployed (cache settings of 
 
 ## Related
 
-- `shell/shell-console` — the `ConsoleLayout` this page body renders in; a crumb that is a control (DeployableSettings' environment) is set by the page with `ConsoleLayout.Breadcrumb` (the module and the resource as `items`, a `Select` with `variant="ghost"` and `size="small"` in its slot).
-- `create/create-page` — the create page that shares this field list.
-- `detail/detail-domains-card` — the Domains section body in DeployableSettings.
-- `edit/edit-delete-dialog` — the dialog behind the Danger zone action.
-- `settings/settings-form` — account settings that end with the same save band.
-- `SaveBar` — the unsaved-changes band; see `skills/azion-ui-form`.
-- `state/state-form-validation` (SectionRejected) — the section-scoped server error DataStream and the changed-elsewhere notice follow.
-- `dashboard/dashboard-analytics` (Metrics) — where the records a stream sends are counted.
-- `useLeaveGuard` — the dirty baseline and leave guard behind the save bar, the tab mark and the leave dialog.
+- `shell/shell-console`: the `ConsoleLayout` this page body renders in; a crumb that is a control (DeployableSettings' environment) is set by the page with `ConsoleLayout.Breadcrumb` (the module and the resource as `items`, a `Select` with `variant="ghost"` and `size="small"` in its slot).
+- `create/create-page`: the create page that shares this field list.
+- `detail/detail-domains-card`: the Domains section body in DeployableSettings.
+- `edit/edit-delete-dialog`: the dialog behind the Danger zone action.
+- `settings/settings-form`: account settings that end with the same save band.
+- `SaveBar`: the unsaved-changes band; see `skills/azion-ui-form`.
+- `state/state-form-validation` (SectionRejected): the section-scoped server error DataStream and the changed-elsewhere notice follow.
+- `dashboard/dashboard-analytics` (Metrics): where the records a stream sends are counted.
+- `useLeaveGuard`: the dirty baseline and leave guard behind the save bar, the tab mark and the leave dialog.

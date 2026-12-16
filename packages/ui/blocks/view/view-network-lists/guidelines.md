@@ -107,7 +107,7 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 
 ## Related
 
-- `edit/edit-variables` — its `NetworkList` state is the drawer that creates a list.
-- `view/view-rule-list` — the firewall rules that match on these lists.
-- `view/view-revocation-lists` — the same list and detail shape for certificate revocation lists.
-- `edit/edit-delete-dialog` — the confirmation behind Delete.
+- `edit/edit-variables`: its `NetworkList` state is the drawer that creates a list.
+- `view/view-rule-list`: the firewall rules that match on these lists.
+- `view/view-revocation-lists`: the same list and detail shape for certificate revocation lists.
+- `edit/edit-delete-dialog`: the confirmation behind Delete.

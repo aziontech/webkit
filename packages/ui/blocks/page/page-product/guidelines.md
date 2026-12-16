@@ -9,7 +9,7 @@ A product page, in the eight-band product pattern of rule `azion-ui-site-pages` 
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block (the page → sections → example table is `contributing/docs/PATTERNS.md`).
+- A page of another type: start from its own `page/*` block (the page > sections > example table is `contributing/docs/PATTERNS.md`).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -20,13 +20,13 @@ A product page, in the eight-band product pattern of rule `azion-ui-site-pages` 
 Takes the page JSON through the block's `page` prop and renders it: the opening entries full bleed in `hero`, the column entries in `sections`, a hatched gap before each column band (an entry's `gap` changes it) and the closing frame after the last. The page, in order:
 
 1. `hero-section` `variant: 'title-band'`, `size: 'large'`, eyebrow = the product's menu name, Start for free + Docs (SD-22 band 1)
-2. `capability-grid-section` — highlights, on the hero's rule (`gap: 'none'`)
-3. `feature-widgets-section` — exactly three features
-4. `customer-use-cases-section` — exactly four use cases
-5. `feature-scroll-section` — integrations with code, the only code slot
-6. `client-quotes-section` — the category's quotes
-7. `faq-section` — the first question is "What is <product>?" on a real page
-8. `closing-call-to-action-section` `variant: 'primary'` — the category's closing band
+2. `capability-grid-section`: highlights, on the hero's rule (`gap: 'none'`)
+3. `feature-widgets-section`: exactly three features
+4. `customer-use-cases-section`: exactly four use cases
+5. `feature-scroll-section`: integrations with code, the only code slot
+6. `client-quotes-section`: the category's quotes
+7. `faq-section`: the first question is "What is <product>?" on a real page
+8. `closing-call-to-action-section` `variant: 'primary'`: the category's closing band
 
 Every entry was seeded verbatim from its section's `examples/<section>/site-*.json` (SD-02); the hero copy, where no example fits the page type, follows the action labels of SD-04.
 
@@ -60,6 +60,6 @@ Every entry was seeded verbatim from its section's `examples/<section>/site-*.js
 
 ## Related
 
-- `shell/shell-site` — the site layout this page renders inside.
-- `page/page-home`, `page/page-pricing`, `page/page-product`, `page/page-blog`, `page/page-contact` — the other page compositions.
-- Rule `azion-ui-site-pages` — the Web Design Guide (SD-01 to SD-25).
+- `shell/shell-site`: the site layout this page renders inside.
+- `page/page-home`, `page/page-pricing`, `page/page-product`, `page/page-blog`, `page/page-contact`: the other page compositions.
+- Rule `azion-ui-site-pages`: the Web Design Guide (SD-01 to SD-25).
