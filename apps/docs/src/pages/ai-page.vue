@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import CopyPromptButton from '@aziontech/ui/copy-prompt-button'
   import DocProse from '@aziontech/ui/doc-prose'
   import { useHead } from '@unhead/vue'
   import { computed } from 'vue'
@@ -9,11 +10,49 @@
   import { AI_DOC } from '../lib/ai-doc'
   import { cached, keys } from '../lib/data'
   import { messages, pageTitle } from '../lib/i18n'
-  import type { MarkdownDoc } from '../lib/types'
+  import { contributePrompt } from '../lib/role-prompts'
+  import type { DocPart, MarkdownDoc } from '../lib/types'
 
   const t = messages
   const doc = computed(() => cached<MarkdownDoc>(keys.markdown(AI_DOC)))
   const AGENTS_SECTION = 'brand-and-content-for-agents'
+  const CONTRIBUTE_SECTION = 'contribute'
+  const CONTRIBUTE_HEADING = `<h2 id="${CONTRIBUTE_SECTION}"`
+  const NEXT_HEADING = '<h2 '
+
+  const sections = computed(() => {
+    const lead: DocPart[] = []
+    const contribute: DocPart[] = []
+    const rest: DocPart[] = []
+    let target = lead
+    for (const part of doc.value?.parts ?? []) {
+      if (!('html' in part)) {
+        target.push(part)
+        continue
+      }
+      let html = part.html
+      if (target === lead) {
+        const at = html.indexOf(CONTRIBUTE_HEADING)
+        if (at < 0) {
+          lead.push(part)
+          continue
+        }
+        if (at > 0) lead.push({ html: html.slice(0, at) })
+        html = html.slice(at)
+        target = contribute
+      }
+      if (target === contribute) {
+        const end = html.indexOf(NEXT_HEADING, html.startsWith(CONTRIBUTE_HEADING) ? 1 : 0)
+        if (end >= 0) {
+          if (end > 0) contribute.push({ html: html.slice(0, end) })
+          html = html.slice(end)
+          target = rest
+        }
+      }
+      target.push({ html })
+    }
+    return { lead, contribute, rest }
+  })
   const toc = computed(() =>
     doc.value
       ? [...(doc.value.toc ?? []), { id: AGENTS_SECTION, text: t.aiBrandContentTitle, depth: 2 }]
@@ -55,7 +94,26 @@
         v-if="doc"
         class="flex max-w-4xl flex-col gap-(--spacing-sm)"
       >
-        <MarkdownParts :parts="doc.parts" />
+        <MarkdownParts :parts="sections.lead" />
+      </section>
+      <section
+        v-if="sections.contribute.length"
+        :aria-labelledby="CONTRIBUTE_SECTION"
+        class="flex max-w-4xl flex-col gap-(--layout-group-gap)"
+      >
+        <MarkdownParts :parts="sections.contribute" />
+        <div>
+          <CopyPromptButton
+            :value="contributePrompt"
+            :label="t.copyContributePrompt"
+          />
+        </div>
+      </section>
+      <section
+        v-if="sections.rest.length"
+        class="flex max-w-4xl flex-col gap-(--spacing-sm)"
+      >
+        <MarkdownParts :parts="sections.rest" />
       </section>
       <section
         :aria-labelledby="AGENTS_SECTION"

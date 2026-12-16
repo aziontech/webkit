@@ -11,6 +11,7 @@
 
   import InteractiveOnly from '../components/interactive-only.vue'
   import { format, messages, pageTitle } from '../lib/i18n'
+  import { buildPrompt, contributePrompt } from '../lib/role-prompts'
 
   const t = messages
   useHead({
@@ -26,14 +27,18 @@
       title: t.pathBuildTitle,
       icon: 'az az-code',
       text: t.pathBuildBody,
-      link: t.pathBuildLink
+      link: t.pathBuildLink,
+      prompt: buildPrompt,
+      promptLabel: t.copyBuildPrompt
     },
     {
       to: '/ai#contribute',
       title: t.pathContributeTitle,
       icon: 'az az-git-pull-request',
       text: t.pathContributeBody,
-      link: t.pathContributeLink
+      link: t.pathContributeLink,
+      prompt: contributePrompt,
+      promptLabel: t.copyContributePrompt
     }
   ])
 
@@ -145,9 +150,7 @@
             </span>
           </template>
         </InteractiveOnly>
-        <CopyPromptButton :value="t.agentPrompt" />
       </template>
-      <template #note>{{ t.homeNote }}</template>
     </DocHero>
 
     <section
@@ -165,20 +168,30 @@
           {{ t.pathsLead }}
         </p>
       </header>
-      <DocCardGroup
-        :columns="2"
-        :mobile-columns="1"
-      >
-        <DocCard
+      <div class="grid grid-cols-1 gap-(--layout-group-gap) sm:grid-cols-2">
+        <div
           v-for="path in paths"
           :key="path.to"
-          :href="path.to"
-          :title="path.title"
-          :icon="path.icon"
-          :label="path.text"
-          :link-label="path.link"
-        />
-      </DocCardGroup>
+          class="flex flex-col gap-(--spacing-md)"
+        >
+          <DocCardGroup
+            :columns="1"
+            :mobile-columns="1"
+          >
+            <DocCard
+              :href="path.to"
+              :title="path.title"
+              :icon="path.icon"
+              :label="path.text"
+              :link-label="path.link"
+            />
+          </DocCardGroup>
+          <CopyPromptButton
+            :value="path.prompt"
+            :label="path.promptLabel"
+          />
+        </div>
+      </div>
     </section>
 
     <section

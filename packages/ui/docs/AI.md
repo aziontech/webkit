@@ -8,10 +8,29 @@ Azion UI itself is built by agents, through one reviewed flow.
 
 ### Set up your agent in one step
 
-Paste this into Claude Code, Cursor, Codex or any other coding agent, in your project:
+Paste this prompt into Claude Code, Cursor, Codex or any other coding agent, in your project:
 
-> Install `@aziontech/ui`, `@aziontech/theme` and `@aziontech/icons` in this project, then
-> run `npx @aziontech/ui init` to wire the lint, the MCP server and the agent docs.
+```text
+Build my app with Azion UI (Vue 3). Follow these steps in order.
+
+1. Start from the demos.
+   - A new console app: run `npx @aziontech/ui create <name> --template app` (use `--template site` for a marketing site, `--template docs` for a documentation site). It copies the demo pages of this release and runs `init`.
+   - An existing Vue app: run `npx @aziontech/ui init`, then `npx @aziontech/ui add shell/shell-console` for the console layout.
+2. Before writing any UI, read `AGENTS.md`, the `azion-ui-usage` skill in `.agents/skills/` and the skill it points to for each task (for a console, `azion-ui-navigation` first), and the rules in `.agents/rules/`. Use the `azion-ui` MCP server for every lookup.
+3. Import correctly.
+   - Once, in `src/main.ts`: `import './azion-ui.css'` (the file `init` writes) and `import '@aziontech/icons'`. Mount one `ConfigProvider` at the app root and wire toasts with `.use(ToastPlugin)`.
+   - One component per import, from its own path: `import Button from '@aziontech/ui/button'`. The binding is the last path segment in PascalCase (`@aziontech/ui/icon-button` is `IconButton`).
+   - A component made of parts (Dialog, Table, Tabs): import the root once and use its parts with a dot (`<Dialog.Header>`). Import `@aziontech/ui/<name>-root` when you only need the root.
+   - Never guess a path: get it from `get_import` or `get_component`. Never import from `@aziontech/ui` alone, from a category path (`@aziontech/ui/action/button`) or from `src/`.
+   - Icons are `<i class="az az-<name>" />`. Colours, spacing and type come from `@aziontech/theme` tokens only: no hex values, no Tailwind colour names.
+4. For every screen, in this order:
+   - the demo flow that does it (`search_demos`, then `npx @aziontech/ui add flow/<name>`);
+   - otherwise the block (`search_blocks`, then `npx @aziontech/ui add <block-id>`);
+   - otherwise existing components only, used exactly as `get_component` documents them.
+   Never hand-build a control, and never edit a copied block: pass your content and data through its props and handle its events. A block that needs a change gets it upstream, then `add <block-id> --force`.
+5. If nothing existing fits, stop and tell me what is missing. Do not invent it.
+6. It is done only when `npx @aziontech/ui check --strict`, `npx vue-tsc --noEmit` and the build pass, and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed, so every pull request runs the same checks.
+```
 
 `npx @aziontech/ui init` reads the project first and never overwrites your files. It writes:
 

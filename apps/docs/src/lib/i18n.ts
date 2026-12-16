@@ -276,22 +276,20 @@ const en = {
   brandKnockout: 'Knockout: on an orange fill.',
   openIcons: 'Open the icon gallery',
   homeTitle: 'The Azion design system, built for AI.',
-  homeNote:
-    'The prompt installs Azion UI and runs init, so your coding agent gets the MCP server, the guidance and the lint.',
   homeLead:
     'Components, blocks, patterns and foundations for the Azion Console, docs and site. Your AI agent reads the same catalog you browse here, and AI agents build Azion UI itself.',
   startWithAgents: 'Start with agents',
-  agentPrompt:
-    "Build my UI with the Azion design system. Install @aziontech/ui, @aziontech/theme and @aziontech/icons, run npx @aziontech/ui init, import the theme once, and compose the app from Azion UI's Vue components and design tokens instead of hand-rolled UI, following each component's documented props and compound API.",
   pathsTitle: 'Start by role',
   pathsLead: 'Pick your path: build an app with Azion UI, or make Azion UI better.',
   pathBuildTitle: 'Start building',
   pathBuildBody:
-    'Install the packages, run npx @aziontech/ui init and compose your screens from blocks and components. Your AI agent gets the MCP server, the guidance and the lint in the same step.',
+    'Start from the demos with npx @aziontech/ui create, then build every screen from a demo flow, a block or existing components. The prompt sets your AI agent up with the MCP server, the guidance and the checks.',
   pathBuildLink: 'Get started',
   pathContributeTitle: 'Start contributing',
   pathContributeBody:
-    'Azion UI is built by AI agents. You open a GitHub issue; agents research it, write the spec, have a second agent review it, build, run every gate and the UI review, and open the pull request. No design file, no hand-built component.',
+    'Azion UI is built by AI agents, with any coding agent. Every change starts from a GitHub issue, then a spec or a block brief, a second-agent review, the build, every gate and a pull request. Demo flows are built the same way, from blocks.',
+  copyBuildPrompt: 'Copy the build prompt',
+  copyContributePrompt: 'Copy the contributor prompt',
   pathContributeLink: 'How Azion UI is built',
   forAi: 'Azion UI for AI',
   aiNav: 'For AI',
