@@ -4,10 +4,10 @@ category: section
 structure: monolithic
 template: 2
 status: implemented
-spec_version: 10
+spec_version: 11
 created: 2026-11-04
-last_updated: 2026-12-11
-checksum: 172d6ccec4a4ca5af8dd972506ae900d7b232bf628d57868b53dcdab0deea0ca
+last_updated: 2026-12-16
+checksum: d4f22cb8b960e138733cbaca36943a275134d67edddecf5abb8557b45db4d8d3
 ---
 
 # CustomerUseCasesSection — Component Spec
@@ -77,7 +77,7 @@ The "what teams use it for" band of a product page: a three-column frame whose f
 | `title`         | `string`                        | `''`        | false    | Headline of the band, rendered as its `h2` in the title cell.                                                                              |
 | `description`   | `string`                        | `''`        | false    | One-line lead under the headline.                                                                                                          |
 | `primaryAction` | `ModuleHeaderAction`            | `undefined` | false    | Button pinned to the foot of the title cell; `{ label, href, trailing?, target? }` where `trailing` adds the chevron. Omitted when absent. |
-| `items`         | `CustomerUseCasesSectionItem[]` | `[]`        | false    | The use cases rendered as frame cells, in order; each item is `{ icon, title, description }`.                                              |
+| `items`         | `CustomerUseCasesSectionItem[]` | `[]`        | false    | The use cases rendered as frame cells, in order; each item is `{ icon, title, description, href? }`, and an `href` renders the cell's claim as a link.|
 | `anchor`        | `string`                        | `''`        | false    | In-page id set on the band so a hash link can target it.                                                                                   |
 
 ## Events
@@ -93,6 +93,7 @@ The "what teams use it for" band of a product page: a three-column frame whose f
 - Visual states: `default`
 - Empty: when `items` is empty the band renders nothing (not the title cell, not the frame) because a use-case band with no use cases is absent from the page, not an `empty-state`
 - The title cell spans two rows from `lg`, so four items fill a three-column grid exactly
+- An item with `href` renders its `feature-item` as a link to it, its headline closing on a trailing arrow; items without one stay plain cells
 - The eyebrow carries the `//` prefix that marks every marketing section header (decision EB-1).
 
 ## Motion & Animations
@@ -121,7 +122,7 @@ _none_
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: owned by the composed `button`, whose anchor carries the `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
-- Keyboard map: `Tab` reaches the action link; `Enter` follows it. Nothing else in the band is interactive.
+- Keyboard map: `Tab` reaches the action link, then each linked use case in order; `Enter` follows it. Nothing else in the band is interactive.
 - ARIA: the band is a `<section>` labelled by its `h2` (`aria-labelledby`); each use case is a `feature-item` with an `h3`, so the outline reads band > use cases. The overline is decorative text. An action whose `target` is `_blank` opens a new tab (the button adds `rel="noopener noreferrer"`) and is named by its label followed by the locale's `common.newTab` words.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): headline `var(--text-default)`, lead `var(--text-muted)`; icon colours are `feature-item`'s.
 - `motion-reduce:transition-none motion-reduce:transform-none`: the overline cursor and the button's hover belong to `eyebrow` and `button`, which carry their own reduced-motion fallback; this band adds no motion.
@@ -140,6 +141,7 @@ _none_
 ## Responsive
 
 - Below small the intro cell and the use cases stack in one column; from small to large the intro cell spans the row over the use cases, which run two across with an odd last case spanning the row; from large the intro cell spans two rows beside the use cases.
+- The action button takes the full width of the title cell below small and its own width from small up.
 - No horizontal scroll at 320 px.
 
 ## Performance

@@ -103,6 +103,22 @@ describe('CustomerUseCasesSection', () => {
     expect(queryByRole('link')).toBeNull()
   })
 
+  it('renders an item with an href as a link to it, and the rest as plain cells', () => {
+    const linked = { ...items[0], href: '/marketplace' }
+    const { getAllByRole } = band({ primaryAction: undefined, items: [linked, ...items.slice(1)] })
+
+    const links = getAllByRole('link')
+    expect(links).toHaveLength(1)
+    expect(links[0]).toHaveAttribute('href', linked.href)
+    expect(links[0]).toHaveTextContent(linked.title)
+  })
+
+  it('has no a11y violations with a linked item', async () => {
+    const { container } = band({ items: [{ ...items[0], href: '/marketplace' }, ...items.slice(1)] })
+
+    await expectNoA11yViolations(container)
+  })
+
   it('renders only the section when items is empty', () => {
     const { getByTestId, queryAllByRole, queryByRole, queryByTestId } = render(
       CustomerUseCasesSection,

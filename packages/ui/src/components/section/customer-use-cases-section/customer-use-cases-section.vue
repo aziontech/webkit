@@ -25,6 +25,8 @@
     title: string
     /** One sentence explaining the use case. */
     description: string
+    /** When set, the use case renders as a link to this URL and its heading closes on a trailing arrow. */
+    href?: string
   }
 
   export interface CustomerUseCasesSectionProps {
@@ -36,7 +38,7 @@
     description?: string
     /** Button pinned to the foot of the title cell; `{ label, href, trailing? }` where `trailing` adds the chevron. Omitted when absent. */
     primaryAction?: ModuleHeaderAction
-    /** The use cases rendered as frame cells, in order; each item is `{ icon, title, description }`. */
+    /** The use cases rendered as frame cells, in order; each item is `{ icon, title, description, href? }`, and an `href` renders the cell's claim as a link. */
     items?: CustomerUseCasesSectionItem[]
     /** In-page id set on the band so a hash link can target it. */
     anchor?: string
@@ -118,7 +120,7 @@
             :icon="primaryAction.trailing ? 'az az-chevron-right' : ''"
             icon-position="trailing"
             :animated="Boolean(primaryAction.trailing)"
-            class="mt-auto"
+            class="mt-auto w-full sm:w-auto"
           />
         </div>
       </CardGridCell>
@@ -133,6 +135,7 @@
           :icon="item.icon"
           :title="item.title"
           :description="item.description"
+          :href="item.href"
         />
       </CardGridCell>
     </CardGrid>
