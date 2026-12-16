@@ -106,12 +106,12 @@ describe('CodeBlock', () => {
       const small = render(CodeBlock, { props: { tabs: singleTab } })
       expect(small.getByTestId('code-block')).toHaveAttribute('data-size', 'small')
       small.unmount()
-      const { getByTestId, getAllByTestId } = render(CodeBlock, {
+      const { getByTestId } = render(CodeBlock, {
         props: { tabs: singleTab, size: 'medium' }
       })
       expect(getByTestId('code-block')).toHaveAttribute('data-size', 'medium')
-      expect(getAllByTestId('code-block__line')[0]?.className).toContain(
-        'group-data-[size=medium]/code-block:text-label-code-md'
+      expect(getByTestId('code-block__lines')).toHaveClass(
+        '*:data-line:group-data-[size=medium]/code-block:text-label-code-md'
       )
     })
 
@@ -420,12 +420,13 @@ describe('CodeBlock', () => {
 
   describe('line numbers gutter', () => {
     it('insets each line less in a block narrower than --container-sm', () => {
-      const { queryAllByTestId } = render(CodeBlock, {
+      const { getByTestId } = render(CodeBlock, {
         props: { tabs: singleTab, defaultValue: 'only' }
       })
-      const line = queryAllByTestId('code-block__line-number')[0]!.parentElement!
-      expect(line.classList.contains('px-(--spacing-sm)')).toBe(true)
-      expect(line.classList.contains('@sm:px-(--spacing-lg)')).toBe(true)
+      expect(getByTestId('code-block__lines')).toHaveClass(
+        '*:data-line:px-(--spacing-sm)',
+        '*:data-line:@sm:px-(--spacing-lg)'
+      )
     })
 
     it('renders the line-number gutter by default', () => {
@@ -1264,7 +1265,7 @@ describe('CodeBlock', () => {
       })
 
       it('keeps the floating copy anchor without a header, the lines running the full width under it', () => {
-        const { getByTestId, getAllByTestId } = render(CodeBlock, {
+        const { getByTestId } = render(CodeBlock, {
           props: { tabs: twoTabs.slice(0, 1) }
         })
         const scroll = getByTestId('code-block__scroll')
@@ -1273,9 +1274,9 @@ describe('CodeBlock', () => {
         expect(scroll.hasAttribute('data-single-line')).toBe(false)
         expect(scroll.className).not.toContain('me-10')
         expect(getByTestId('code-block__copy-anchor').className).not.toContain('bg-')
-        for (const line of getAllByTestId('code-block__line-content')) {
-          expect(line.classList.contains('group-data-[copy-gutter]/code-block:pe-11')).toBe(true)
-        }
+        expect(getByTestId('code-block__lines')).toHaveClass(
+          '**:data-line-code:group-data-[copy-gutter]/code-block:pe-11'
+        )
       })
 
       it('runs a one-line block the full width under the floating copy', () => {
@@ -1284,11 +1285,9 @@ describe('CodeBlock', () => {
         expect(getByTestId('code-block').hasAttribute('data-copy-gutter')).toBe(true)
         expect(scroll.hasAttribute('data-single-line')).toBe(true)
         expect(getByTestId('code-block__copy-anchor').hasAttribute('data-single-line')).toBe(true)
-        expect(
-          getByTestId('code-block__line-content').classList.contains(
-            'group-data-[copy-gutter]/code-block:pe-11'
-          )
-        ).toBe(true)
+        expect(getByTestId('code-block__lines')).toHaveClass(
+          '**:data-line-code:group-data-[copy-gutter]/code-block:pe-11'
+        )
       })
 
       it('sticks to the top of the scroller and drops its divider when unbordered', () => {
