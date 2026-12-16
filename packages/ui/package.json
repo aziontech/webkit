@@ -92,7 +92,8 @@
     "test:watch": "vitest",
     "check:figma": "figma connect parse",
     "publish:figma": "figma connect publish",
-    "clean:figma": "figma connect unpublish"
+    "clean:figma": "figma connect unpublish",
+    "test:touched": "node scripts/test-touched.mjs"
   },
   "bin": {
     "azion-ui": "./src/cli/cli.js"
