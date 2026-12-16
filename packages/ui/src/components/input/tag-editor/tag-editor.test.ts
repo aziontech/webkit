@@ -203,7 +203,22 @@ describe('TagEditor', () => {
     )
     const undo = view.getByRole('button', { name: 'Undo removal of tag a' }) as HTMLButtonElement
     expect(undo.getAttribute('aria-disabled')).toBe('true')
-    expect(undo.getAttribute('title')).toBe('You have reached the limit of 1 tags.')
+    expect(undo.getAttribute('title')).toBe('You have reached the limit of 1 tag.')
+  })
+
+  it('reads a tag limit above one in the plural', () => {
+    const view = render(
+      Harness(
+        [
+          { key: 'a', value: '1' },
+          { key: 'b', value: '2' }
+        ],
+        { limit: 2 }
+      )
+    )
+    expect(view.getByTestId('tag-editor__editor__limit').textContent).toContain(
+      'You have reached the limit of 2 tags.'
+    )
   })
 
   it('adds a tag and shows the server error passed through errors', async () => {

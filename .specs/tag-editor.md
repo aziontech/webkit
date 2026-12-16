@@ -3,9 +3,9 @@ name: tag-editor
 category: input
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: 112ce87bfc57356966230a9f2f3d0dcef3b1550f832f3194a24c9d9d24648547
+checksum: 548f3593f44023553f2d8e6d9639254378f2dd9c6974c2a5dfd3a8d5a3d60d13
 created: 2026-11-11
 last_updated: 2026-12-16
 ---
@@ -151,7 +151,7 @@ _none_
 | `tagEditor.markedForRemoval` | This tag will be removed when you save.                | —                                |
 | `tagEditor.emptyTitle`       | No tags associated with the resource.                  | —                                |
 | `tagEditor.remaining`        | You can add {count} more tag(s) (plural)               | —                                |
-| `tagEditor.limitReached`     | You have reached the limit of {limit} tags.            | —                                |
+| `tagEditor.limitReached`     | You have reached the limit of {count} tag(s). (plural) | `limit`                          |
 | `tagEditor.keyRequired`      | Enter a key.                                           | —                                |
 | `tagEditor.keyDuplicate`     | This key is already used by another tag.               | —                                |
 | `tagEditor.keyReserved`      | Keys cannot start with "{prefix}".                     | `reservedPrefix`                 |

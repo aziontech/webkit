@@ -269,7 +269,7 @@
             "
             :disabled="isDisabled || left === 0"
             :disabled-reason="
-              !isDisabled && left === 0 ? t('tagEditor.limitReached', { limit }) : ''
+              !isDisabled && left === 0 ? t('tagEditor.limitReached', { count: limit }) : ''
             "
             :data-testid="`${testId}__undo`"
             @click="setRemoval(index, false, $event)"
@@ -293,7 +293,7 @@
       <template #limit>
         {{
           left === 0
-            ? t('tagEditor.limitReached', { limit })
+            ? t('tagEditor.limitReached', { count: limit })
             : t('tagEditor.remaining', { count: left })
         }}
       </template>

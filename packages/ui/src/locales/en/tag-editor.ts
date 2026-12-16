@@ -14,7 +14,10 @@ export const tagEditor = {
     one: 'You can add {count} more tag.',
     other: 'You can add {count} more tags.'
   },
-  limitReached: 'You have reached the limit of {limit} tags.',
+  limitReached: {
+    one: 'You have reached the limit of {count} tag.',
+    other: 'You have reached the limit of {count} tags.'
+  },
   keyRequired: 'Enter a key.',
   keyDuplicate: 'This key is already used by another tag.',
   keyReserved: 'Keys cannot start with "{prefix}".',

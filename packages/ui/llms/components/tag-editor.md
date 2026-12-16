@@ -96,7 +96,7 @@
 | `tagEditor.markedForRemoval` | This tag will be removed when you save.                | —                                |
 | `tagEditor.emptyTitle`       | No tags associated with the resource.                  | —                                |
 | `tagEditor.remaining`        | You can add {count} more tag(s) (plural)               | —                                |
-| `tagEditor.limitReached`     | You have reached the limit of {limit} tags.            | —                                |
+| `tagEditor.limitReached`     | You have reached the limit of {count} tag(s). (plural) | `limit`                          |
 | `tagEditor.keyRequired`      | Enter a key.                                           | —                                |
 | `tagEditor.keyDuplicate`     | This key is already used by another tag.               | —                                |
 | `tagEditor.keyReserved`      | Keys cannot start with "{prefix}".                     | `reservedPrefix`                 |
