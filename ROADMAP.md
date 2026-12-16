@@ -1642,6 +1642,29 @@ Done (CS-1 to CS-5): the 49 gates run side by side (1,110 → 181 s), the TypeSc
 | 7   | Measure the adaptive upload on a real deploy (concurrency limit of Azion storage), then a shared immutable `_app/` folder across versions and activation through the API instead of the CLI                                           | Open: needs the owner's go to deploy          |
 | 8   | The toolkit tests (~180 s) are now the gates' critical path: split them so they run side by side                                                                                                                                      | Open                                          |
 
+## Dependency holds and web platform review (owner, 2026-12-16)
+
+The 2026-12-16 update (BB-5) left two libraries behind, and a review of Google Chrome's
+[modern-web-guidance](https://github.com/googlechrome/modern-web-guidance) listed platform features Azion UI
+does not use yet. Already in place and enforced: reduced motion, container queries,
+`content-visibility`, font loading, forced colours and the `:has()` performance rule. The skill
+itself is not shipped: it tells agents to hand-build native elements instead of using Azion UI
+components, and every search goes over the network.
+
+| #   | Item                                                                                                                                                                                     | Status                     |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| 1   | `tailwind-merge` 3.7 adds about 0.6 KB to every entry that uses `cn` (135 over budget): stays `~3.6.0` until the entries shrink or a `Budget-raise:` names the cause                     | Open                       |
+| 2   | `esbuild` 0.28, the size gate's minifier, puts 26 entries over by up to 0.02 KB: stays `^0.25.12` in `packages/ui`                                                                       | Open                       |
+| 3   | Batch 2 of the updates: Playwright, TypeScript 7, pnpm 12 and the other majors                                                                                                           | Open: needs the owner's go |
+| 4   | Opening a modal shifts the page sideways: `scrollbar-gutter: stable` in the theme instead of relying on `overflow: hidden` alone                                                         | Open                       |
+| 5   | A hero image loads late: a `fetchpriority` option on the media components, which always lazy-load today                                                                                  | Open: spec change          |
+| 6   | `dependencies.md` recommends the Popover API and CSS anchor positioning, but every overlay places itself in script (`use-placement`): make the rule match the code, with a DECISIONS row | Open: owner decision       |
+| 7   | Spike native `dialog` and the top layer for Dialog and Drawer, in place of the own focus trap, `inert` and layering code                                                                 | Open: large, spec-driven   |
+| 8   | Speculation rules on the docs site, so the next page is prefetched                                                                                                                       | Open                       |
+| 9   | Interaction delay (INP) in the Lighthouse budget, beside the load metrics                                                                                                                | Open                       |
+| 10  | Text inside closed Accordion and Tabs panels found by the browser's find (`hidden="until-found"`)                                                                                        | Open: spec change          |
+| 11  | Lower priority: scroll-state container queries in place of `use-scroll-edges`, the `search` element, `field-sizing`, `:user-invalid`, view transitions                                   | Open                       |
+
 ## How to keep it current
 
 When an item closes, delete its row in the same PR. The maintenance rules themselves live in
