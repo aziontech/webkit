@@ -240,7 +240,35 @@ function progressReporter(quiet) {
   }
 }
 
+export const USAGE = `Usage: node contributing/scripts/hooks-on-diff.mjs [--base <ref>] [options]
+
+Replays the write-time hooks of .claude/settings.json (every PreToolUse and PostToolUse hook
+whose matcher names Write) over each file changed since the merge base of HEAD and <ref>,
+untracked files included, as if each file had just been written. It never touches the checkout.
+
+  --base <ref>     compare with this branch or commit (default ${DEFAULT_BASE});
+                   pass the branch you started from, or HEAD for uncommitted work only
+  --pipeline       mark the run as inside /component-create, for a new component .vue
+  --timeout <s>    stop after this many seconds (exit 3)
+  --json           print the result as JSON
+  --quiet          no progress lines
+  --help           print this text
+
+Exit codes: 0 pass, 1 bad option or base, 2 a hook blocked a file, 3 timeout.`
+
+export function resolveBase(base) {
+  try {
+    return git(['merge-base', 'HEAD', base]).trim()
+  } catch {
+    return null
+  }
+}
+
 export async function main(argv) {
+  if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(USAGE)
+    return 0
+  }
   const value = (flag) => {
     const index = argv.indexOf(flag)
     return index >= 0 ? argv[index + 1] : undefined
@@ -250,8 +278,24 @@ export async function main(argv) {
     console.error('✖ --timeout takes a number of seconds.')
     return 1
   }
+  const given = value('--base')
+  const base = given ?? DEFAULT_BASE
+  const mergeBase = resolveBase(base)
+  if (!mergeBase) {
+    console.error(
+      `✖ no merge base with ${base}${given ? '' : ' (the default)'}. Fetch it, or pass --base <the branch you started from>.`
+    )
+    return 1
+  }
+  if (!argv.includes('--json')) {
+    console.error(
+      given
+        ? `Base: ${base} (merge base ${mergeBase.slice(0, 9)}).`
+        : `Base: ${base} (merge base ${mergeBase.slice(0, 9)}), the default. Pass --base <the branch you started from> to compare with another.`
+    )
+  }
   const result = await replayAsync({
-    base: value('--base') ?? DEFAULT_BASE,
+    base,
     pipeline: argv.includes('--pipeline'),
     timeout,
     onProgress: progressReporter(argv.includes('--quiet'))
@@ -281,7 +325,7 @@ export async function main(argv) {
     return 3
   }
   console.log(
-    `✓ ${count} write-time hook(s) from .claude/settings.json pass on ${result.files.length} changed file(s) since ${result.mergeBase.slice(0, 9)}.`
+    `✓ ${count} write-time hook(s) from .claude/settings.json pass on ${result.files.length} changed file(s) since ${result.mergeBase.slice(0, 9)} (merge base with ${base}).`
   )
   return 0
 }
