@@ -36,6 +36,7 @@ The PR title is the commit release-please reads, so its type is the release:
 - `feat(ui): …` is a **minor**: a new component or block (it ships as preview), or a new optional prop, event or slot on an existing component.
 - A breaking change to a **GA** part is a **major**: `!` in the title (`feat(ui)!: …`) and the migration entry. `check:api-diff` fails a breaking change without `!`.
 - A **preview** part (`stability: preview`) may still change its API in a minor (`feat`), with the change named in the commit body and no `!` ([`deprecation.md`](../rules/deprecation.md) § Preview parts).
+- `docs(ui): …` or `test(ui): …` releases **nothing**: a change to examples, docs or tests only. Examples ship in the package but are documentation, so an example-only diff is `docs(ui)` and a test-only diff is `test(ui)`; a diff that also changes the component's code is `fix` or `feat`.
 
 When the diff changes the API, the type is `feat` (or `!` for a breaking change to a GA part), never `fix`.
 
