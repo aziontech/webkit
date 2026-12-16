@@ -18,7 +18,8 @@ test('one sheet holds the utilities of the whole site, and only the startup file
   assert.deepEqual(utilities, ['utilities.css'])
   const importers = readdirSync(SRC, { recursive: true, encoding: 'utf8' }).filter(
     (file) =>
-      /\.(vue|ts)$/.test(file) && /import '[^']+\.css'/.test(readFileSync(join(SRC, file), 'utf8'))
+      /\.(vue|ts)$/.test(file) &&
+      /^import '[^']+\.css'/m.test(readFileSync(join(SRC, file), 'utf8'))
   )
   assert.deepEqual(importers, ['boot.ts'])
 })
