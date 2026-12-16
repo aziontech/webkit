@@ -110,7 +110,7 @@ describe('CustomerUseCasesSection', () => {
     const links = getAllByRole('link')
     expect(links).toHaveLength(1)
     expect(links[0]).toHaveAttribute('href', linked.href)
-    expect(links[0]).toHaveTextContent(linked.title)
+    expect(links[0]!.textContent).toContain(linked.title)
   })
 
   it('has no a11y violations with a linked item', async () => {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue'
 
+  import { RESOURCE_COPY, resourceTabsOf } from './detail-resource.resource-copy'
   import {
     application as sampleApplication,
     applicationTargets,
@@ -25,12 +26,7 @@
 
   const current = computed(() => props.application ?? sampleApplication)
 
-  const tabs = [
-    { value: 'overview', label: 'Overview' },
-    { value: 'versions', label: 'Versions' },
-    { value: 'deployments', label: 'Deployments' },
-    { value: 'topology', label: 'Topology' }
-  ]
+  const tabs = resourceTabsOf(RESOURCE_COPY)
   const activeTab = ref('overview')
   const expanded = ref(['firewall'])
   const deployOpen = ref(false)
@@ -41,7 +37,7 @@
     name: current.value.name,
     toastId: 'application-deploy',
     onEdit: () => {
-      activeTab.value = 'topology'
+      activeTab.value = 'overview'
     },
     request: () => new Promise((resolve) => setTimeout(resolve, 1500))
   })

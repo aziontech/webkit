@@ -75,7 +75,7 @@
       <ChartCard.Action>
         <span
           :data-wide="wide ? '' : undefined"
-          class="hidden items-center gap-(--spacing-xs) sm:flex lg:hidden xl:flex data-wide:lg:flex"
+          class="hidden items-center gap-(--spacing-xs) @min-[40rem]/dashboard:flex @min-[64rem]/dashboard:hidden @min-[80rem]/dashboard:flex data-wide:@min-[64rem]/dashboard:flex"
         >
           <span class="text-label-sm text-(--text-muted)">{{ copy.sum }}</span>
           <Tag

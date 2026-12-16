@@ -91,7 +91,7 @@
 <template>
   <div
     data-block="dashboard/dashboard-health-score"
-    class="layout-boundary"
+    class="@container/dashboard layout-boundary"
   >
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PageHeader
@@ -143,7 +143,7 @@
           </li>
         </ul>
 
-        <ul class="grid grid-cols-1 gap-(--spacing-md) md:grid-cols-2">
+        <ul class="grid grid-cols-1 gap-(--spacing-md) @min-[48rem]/dashboard:grid-cols-2">
           <li
             v-for="panel in trends"
             :key="panel.id"

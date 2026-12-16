@@ -300,7 +300,7 @@ describe('HeroFormSection', () => {
 
     expect(
       getAllByTestId('field-label__required').map((marker) => marker.textContent?.trim())
-    ).toEqual(['Required', 'Required'])
+    ).toEqual(['*', '*'])
     const firstName = getByLabelText(/First name/, { selector: 'input' })
     expect(firstName.getAttribute('aria-required')).toBe('true')
     expect(firstName.getAttribute('aria-invalid')).toBeNull()

@@ -1315,6 +1315,8 @@
 @source "../node_modules/@aziontech/ui/src/components/section/closing-call-to-action-section/parts/closing-call-to-action-section-audiences.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/competitor-comparison-section/competitor-comparison-section.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/compliance-logos-section/compliance-logos-section.vue";
+@source "../node_modules/@aziontech/ui/src/components/section/connectors-section/connectors-section.vue";
+@source "../node_modules/@aziontech/ui/src/components/section/connectors-section/lib/connector-routes.ts";
 @source "../node_modules/@aziontech/ui/src/components/section/console-showcase-section/console-showcase-section.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/contact-hub-section/contact-hub-section.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/copy-command-section/copy-command-section.vue";
@@ -1384,6 +1386,18 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-ai-chat-turn-status/use-ai-chat-turn-status.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-ai-chat-versions/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-ai-chat-versions/use-ai-chat-versions.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/composables/use-measured-placement.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/composables/use-top-layer-panel.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/composables/use-viewport-follow.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/index.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/lib/anchor-name.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/lib/measure.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/lib/native-style.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/lib/placement-css.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/lib/support.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/lib/top-layer.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/lib/try-rules.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-anchored-popover/use-anchored-popover.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-announcer/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-announcer/use-announcer.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-app-navigation-menu/index.ts";
@@ -1502,6 +1516,8 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-overlay-layer/use-overlay-layer.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-overlay-presence/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-overlay-presence/use-overlay-presence.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-page-scroll-lock/index.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-page-scroll-lock/use-page-scroll-lock.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-pinned-row/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-pinned-row/lib/measure.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-pinned-row/use-pinned-row.ts";

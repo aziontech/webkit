@@ -1,5 +1,5 @@
 import { cleanup, render } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import PageBlog from '../../../blocks/page/page-blog/page-blog.vue'
 import PageContact from '../../../blocks/page/page-contact/page-contact.vue'
@@ -21,16 +21,19 @@ const pages = [
 describe('page blocks', () => {
   it.each(pages)(
     '%s renders its sample page JSON with one top-level heading',
-    (id, Page, section) => {
+    async (id, Page, section) => {
       const view = render(Page)
       expect(view.container.querySelector(`[data-block="${id}"]`)).not.toBeNull()
-      expect(view.container.querySelector(`[data-testid="${section}"]`)).not.toBeNull()
+      await vi.waitFor(
+        () => expect(view.container.querySelector(`[data-testid="${section}"]`)).not.toBeNull(),
+        { timeout: 10000 }
+      )
       expect(view.getAllByRole('heading', { level: 1 })).toHaveLength(1)
       view.unmount()
     }
   )
 
-  it('a page passed in replaces the sample', () => {
+  it('a page passed in replaces the sample', async () => {
     const view = render(PageHome, {
       props: {
         page: {
@@ -39,7 +42,7 @@ describe('page blocks', () => {
         }
       }
     })
-    expect(view.getByRole('heading', { level: 1 }).textContent).toContain('Build on Acme')
+    expect((await view.findByRole('heading', { level: 1 }, { timeout: 10000 })).textContent).toContain('Build on Acme')
     expect(view.container.querySelector('[data-testid="capability-grid-section"]')).toBeNull()
     view.unmount()
   })
@@ -47,6 +50,7 @@ describe('page blocks', () => {
   it('contact: the page hands the send outcome to the form entry', async () => {
     const view = render(PageContact)
     const form = () => view.container.querySelector('[data-testid="hero-form-section"]')!
+    await vi.waitFor(() => expect(form()).not.toBeNull(), { timeout: 10000 })
     expect(form().hasAttribute('data-loading')).toBe(false)
     await view.rerender({ loading: true })
     expect(form().hasAttribute('data-loading')).toBe(true)
@@ -59,6 +63,11 @@ describe('page blocks', () => {
 
   it('contact: has no axe violations', async () => {
     const view = render(PageContact)
+    await vi.waitFor(
+      () =>
+        expect(view.container.querySelector('[data-testid="hero-form-section"]')).not.toBeNull(),
+      { timeout: 10000 }
+    )
     await expectNoA11yViolations(view.container)
     view.unmount()
   })

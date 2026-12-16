@@ -10,9 +10,9 @@ export const API_KEY_COPY = {
   added: (date: string) => `Added ${date}`,
 
   addKey: 'Add key',
-  addKeyFor: (provider: string) => `Add ${provider} key`,
+  addKeyFor: (provider: string) => `Add key for ${provider}`,
   replaceKey: 'Replace key',
-  replaceKeyFor: (provider: string) => `Replace ${provider} key`,
+  replaceKeyFor: (provider: string) => `Replace key for ${provider}`,
   keyOptions: (provider: string) => `${provider} key options`,
   testKey: 'Test key',
   removeKey: 'Remove key',

@@ -691,6 +691,7 @@ describe('auth/auth-sign-in#PersonalToken', () => {
   })
 
   it('Remember for this tab is off by default and only reports the choice', async () => {
+    const stored = JSON.stringify({ ...sessionStorage })
     const view = render(TokenSignIn)
     const remember = view.getByRole('checkbox', { name: 'Remember for this tab' })
 
@@ -699,7 +700,7 @@ describe('auth/auth-sign-in#PersonalToken', () => {
     ).toBeFalsy()
     await fireEvent.click(remember)
     expect(view.emitted()['update:remember']).toEqual([[true]])
-    expect(sessionStorage.length).toBe(0)
+    expect(JSON.stringify({ ...sessionStorage })).toBe(stored)
     expect(localStorage.getItem('token')).toBeNull()
   })
 

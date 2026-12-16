@@ -294,7 +294,7 @@
 <template>
   <div
     data-block="dashboard/dashboard-executive-summary"
-    class="layout-boundary flex flex-1 flex-col"
+    class="@container/dashboard layout-boundary flex flex-1 flex-col"
   >
     <div class="layout-column flex min-h-full flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
@@ -335,7 +335,7 @@
 
       <section :aria-label="copy.scorecard">
         <ul
-          class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+          class="grid grid-cols-1 gap-(--spacing-md) @min-[40rem]/dashboard:grid-cols-2 @min-[64rem]/dashboard:grid-cols-3 @min-[80rem]/dashboard:grid-cols-6"
         >
           <li
             v-for="tile in tiles"
@@ -384,11 +384,11 @@
 
       <div
         v-else
-        class="grid grid-cols-1 items-start gap-(--spacing-md) xl:grid-cols-12"
+        class="grid grid-cols-1 items-start gap-(--spacing-md) @min-[80rem]/dashboard:grid-cols-12"
       >
         <section
           :aria-label="copy.trends"
-          class="grid min-w-0 grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] md:grid-cols-2 md:[--chart-grid-columns:2] xl:col-span-8"
+          class="grid min-w-0 grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] @min-[48rem]/dashboard:grid-cols-2 @min-[48rem]/dashboard:[--chart-grid-columns:2] @min-[80rem]/dashboard:col-span-8"
         >
           <ChartCard
             v-for="trend in trendCards"
@@ -449,7 +449,7 @@
           </ChartCard>
         </section>
 
-        <div class="flex min-w-0 flex-col gap-(--spacing-md) xl:col-span-4">
+        <div class="flex min-w-0 flex-col gap-(--spacing-md) @min-[80rem]/dashboard:col-span-4">
           <GoalsCard
             :quarter="quarterName"
             :goals="goals"

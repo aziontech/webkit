@@ -31,7 +31,7 @@
 </script>
 
 <template>
-  <div class="lg:col-span-4">
+  <div class="@min-[64rem]/dashboard:col-span-4">
     <Card :title="copy.openBySeverity">
       <template #default>
         <div
