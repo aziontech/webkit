@@ -189,6 +189,6 @@ Then delete `sample.ts` and its import.
 
 ## Related
 
-- `dashboard/dashboard-alerts` — the early delivery alerts as a triage queue.
-- `dashboard/dashboard-security` — decisions made in real time.
-- `view/view-table` — the submissions table on its own page.
+- `dashboard/dashboard-alerts`: the early delivery alerts as a triage queue.
+- `dashboard/dashboard-security`: decisions made in real time.
+- `view/view-table`: the submissions table on its own page.

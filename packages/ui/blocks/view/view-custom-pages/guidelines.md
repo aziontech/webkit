@@ -166,6 +166,6 @@ The screen keeps its full standard when the API lacks a field: the gap is record
 
 ## Related
 
-- `view/view-connectors` — the connectors that serve the pages.
-- `view/view-table` — the list shape this block repeats.
-- `create/create-page` — the creation layout the create page renders in.
+- `view/view-connectors`: the connectors that serve the pages.
+- `view/view-table`: the list shape this block repeats.
+- `create/create-page`: the creation layout the create page renders in.

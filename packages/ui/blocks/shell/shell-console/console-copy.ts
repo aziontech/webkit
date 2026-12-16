@@ -60,8 +60,6 @@ export const CONSOLE_COPY = {
   retry: 'Retry',
   currentAccountLine: (id: string, clientId: string) => `Current, ID ${id}, Client ID ${clientId}`,
   alreadyOnAccount: (name: string) => `You are already on ${name}.`,
-  switchedToAccount: (name: string) => `Switched to ${name}.`,
-  accountIds: (id: string, clientId: string) => `ID ${id}, Client ID ${clientId}`,
 
   accounts: 'Accounts',
   columnName: 'Name',

@@ -386,7 +386,7 @@
                   >
                     <VersionExternalTab
                       :label="tabLabel"
-                      :href="`${resource.href}/${activeTab}`"
+                      :href="`${resource.href}/versions/${viewed.id}/${activeTab}`"
                       :labels="labels"
                     />
                   </section>

@@ -46,7 +46,7 @@ One `Wizard` labelled with the create label, `v-model` bound to the step index, 
 
 ### D. Where it runs — `Input`, `Item`, `Tag`, `Button` (required)
 
-The first step is a chooser, a `Wizard.Step` with `type="choice"`: the Wizard hides the page heading and the footer actions while it is on screen, and picking answers the step and moves on. The chooser is one centered column (`--container-md`): a header with the resource icon in a bordered box, the create label as the `h1` (`text-heading-xs`) and "Select a policy to continue", then a large search `Input` and up to six host rows. The rows are one `radiogroup` named Policies; each row is an `Item variant="option"` (`clickable`, a native `button`) with `role="radio"` and `aria-checked`, which fills the chosen row and shows a check at its end; rows at rest carry no mark. A host missing the module the resource needs carries a small warning `Tag`. A chosen host past the first six is kept visible. A count line tells how many more match, a no-match line replaces the rows, and a Create policy row with a plus closes the list, outside the radio group. Under the list, one transparent small `Button` continues without a host.
+The first step is a chooser, a `Wizard.Step` with `type="choice"`: the Wizard hides the page heading and the footer actions while it is on screen, and picking answers the step and moves on. The chooser is one centered column (`--container-md`): a header with the resource icon in a bordered box, the create label as the `h1` (`text-heading-xs`) and "Choose a policy to continue", then a large search `Input` and up to six host rows. The rows are one `radiogroup` named Policies; each row is an `Item variant="option"` (`clickable`, a native `button`) with `role="radio"` and `aria-checked`, which fills the chosen row and shows a check at its end; rows at rest carry no mark. A host missing the module the resource needs carries a small warning `Tag`. A chosen host past the first six is kept visible. A count line tells how many more match, a no-match line replaces the rows, and a Create policy row with a plus closes the list, outside the radio group. Under the list, one transparent small `Button` continues without a host.
 
 ### E. Module step — `Card`, `Alert`, `Field`, `Switch` (conditional)
 
@@ -168,7 +168,7 @@ Then delete `sample.ts` and its import.
 - **Title, breadcrumb and last submit:** the create label in sentence case, e.g. "Create access list"; "Create and deploy" when the last step also deploys.
 - **Step titles:** short nouns, e.g. "Where it runs", "General", "List settings", "Project", "Domain and deployment".
 - **Step descriptions:** one sentence with a period, e.g. "Select the policy whose rules match it. It needs IP filtering on."
-- **Chooser:** the line under the heading says what to do, e.g. "Select a policy to continue"; the search placeholder and `aria-label` name what is found, e.g. "Find policy".
+- **Chooser:** the line under the heading says what to do, e.g. "Choose a policy to continue"; the search placeholder and `aria-label` name what is found, e.g. "Find policy".
 - **Module tag:** the missing module and its state, e.g. "IP filtering off".
 - **Module alert:** the consequence in one sentence, e.g. "acme-staging has IP filtering off, so no rule reads this list until the module is on."
 - **Escape routes:** verb first, e.g. "Create policy", "Continue without a policy".

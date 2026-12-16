@@ -38,7 +38,7 @@ describe('create-wizard pick lists', () => {
     await nextTick()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(screen.getByRole('heading', { level: 1, name: 'Create access list' })).toBeTruthy()
-    expect(screen.getByText('Select a policy to continue')).toBeTruthy()
+    expect(screen.getByText('Choose a policy to continue')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Next' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Previous' })).toBeNull()
   })

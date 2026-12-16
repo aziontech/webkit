@@ -45,6 +45,8 @@
     name: string
     /** Email address, unique per contact. */
     email: string
+    /** Photo URL; empty shows the initials. */
+    avatar?: string
   }
 
   /** A team tickets can be routed to. */
@@ -65,6 +67,8 @@
     presence: AvatarPresence | ''
     /** The groups the agent works in. */
     groupIds: string[]
+    /** Photo URL; empty shows the initials. */
+    avatar?: string
   }
 
   /** The ticket a create sends. */

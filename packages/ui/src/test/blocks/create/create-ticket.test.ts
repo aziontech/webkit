@@ -53,6 +53,23 @@ describe('create-ticket', () => {
     await expectNoA11yViolations(container)
   })
 
+  it('shows agent photos in the Assignee list and round initials for groups', async () => {
+    render(CreateTicket)
+    await userEvent.click(screen.getByRole('combobox', { name: 'Assignee' }))
+    const agents = await screen.findByRole('listbox')
+    const photo = await within(agents).findByAltText(/^Jane Doe/)
+    expect(photo.tagName).toBe('IMG')
+    expect(photo.getAttribute('src')).toBeTruthy()
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(screen.getByRole('combobox', { name: 'Group' }))
+    const groups = await screen.findByRole('listbox')
+    const marks = within(groups)
+      .getAllByTestId('avatar')
+      .map((mark) => mark.getAttribute('data-variant'))
+    expect(marks.length).toBeGreaterThan(0)
+    expect(marks.every((variant) => variant === 'circle')).toBe(true)
+  })
+
   it('validates only on create and moves focus to the first invalid field', async () => {
     const view = render(CreateTicket)
     const create = createButton()

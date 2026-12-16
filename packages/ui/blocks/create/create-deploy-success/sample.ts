@@ -9,7 +9,7 @@ export const sampleDeployment: DeploySuccessDeployment = {
   created: 'Created just now',
   domain: 'web-app-k3x9q2.example.com',
   url: 'https://web-app-k3x9q2.example.com',
-  addDomainHref: '/services/1482736015?name=web-app&tab=settings',
+  addDomainHref: '/services/1482736015/settings?name=web-app',
   source: {
     icon: 'az az-github',
     repository: 'acme/web-app',

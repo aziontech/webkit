@@ -21,7 +21,7 @@ The blog list: the featured articles, the full index with filters, and the newsl
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block (the page → sections → example table is `contributing/docs/PATTERNS.md`).
+- A page of another type: start from its own `page/*` block (the page > sections > example table is `contributing/docs/PATTERNS.md`).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -32,9 +32,9 @@ The blog list: the featured articles, the full index with filters, and the newsl
 Takes the page JSON through the block's `page` prop and renders it: the opening entries full bleed in `hero`, the column entries in `sections`, a hatched gap before each column band (an entry's `gap` changes it) and the closing frame after the last. The page, in order:
 
 1. `hero-section` `variant: 'title-band'`, `size: 'medium'`; the first section takes `gap: 'small'` (the Blog exception of SD-05)
-2. `article-highlight-section` — the featured articles under the hero
-3. `article-index-section` — every article, with the category filter, search and Load more
-4. `newsletter-section` — the sign-up that closes the page on its own frame
+2. `article-highlight-section`: the featured articles under the hero
+3. `article-index-section`: every article, with the category filter, search and Load more
+4. `newsletter-section`: the sign-up that closes the page on its own frame
 
 Every entry was seeded verbatim from its section's `examples/<section>/site-*.json` (SD-02); the hero copy, where no example fits the page type, follows the action labels of SD-04.
 
@@ -69,9 +69,9 @@ Every entry was seeded verbatim from its section's `examples/<section>/site-*.js
 
 ## Related
 
-- `shell/shell-site` — the site layout this page renders inside.
-- `page/page-home`, `page/page-pricing`, `page/page-product`, `page/page-blog`, `page/page-contact` — the other page compositions.
-- Rule `azion-ui-site-pages` — the Web Design Guide (SD-01 to SD-25).
+- `shell/shell-site`: the site layout this page renders inside.
+- `page/page-home`, `page/page-pricing`, `page/page-product`, `page/page-blog`, `page/page-contact`: the other page compositions.
+- Rule `azion-ui-site-pages`: the Web Design Guide (SD-01 to SD-25).
 
 ## Variants
 

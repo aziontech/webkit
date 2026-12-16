@@ -80,7 +80,7 @@
         icon="az az-arrow-left"
         variant="ghost"
         size="medium"
-        :href="`${resource.href}?tab=versions`"
+        :href="`${resource.href}/versions`"
         :aria-label="copy.backToVersions(resource.name)"
       />
     </Tooltip>

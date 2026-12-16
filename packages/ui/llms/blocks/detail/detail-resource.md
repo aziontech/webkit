@@ -35,7 +35,7 @@ The second-level page of one resource. The user arrives from a list row or a dep
 
 ### A. Tab bar — `PageTabs`, `Tabs`, `EmptyState` (required)
 
-A full-bleed `PageTabs` with one `Tabs.Trigger` per concern: Overview, Versions, Build, Deployments, Settings, first in the body and in a `sticky top-0` wrapper on the canvas fill, so it stays in view while the layout's content region scrolls the tab under it. On a tabbed page the primary action (an outlined Deploy) sits on the tab row at medium size. Each tab is a view of the same page, addressed by `?tab=` (never a path segment: a tab switch keeps the page, so the layout leaves focus on the tab instead of moving it to the `h1`): a variant renders the open tab's panel (Application renders all of its panels), and a tab whose panel the variant does not draw shows an `EmptyState` with an Open link to its `?tab=` address, so no tab is dead. A resource has one tab set on every page: the Settings tab is the `edit/edit-resource` page, which draws the same five tabs, so moving between the overview and the settings keeps the bar in place.
+A full-bleed `PageTabs` with one `Tabs.Trigger` per concern: Overview, Versions, Build, Deployments, Settings, first in the body and in a `sticky top-0` wrapper on the canvas fill, so it stays in view while the layout's content region scrolls the tab under it. On a tabbed page the primary action (an outlined Deploy) sits on the tab row at medium size. Each tab is a child route of the resource page (`/resources/<id>` for Overview, `/resources/<id>/<tab>` for the others), as GitHub, Vercel and Stripe address theirs: the page route renders the block once, its children name the tab, so a tab switch keeps the tab bar mounted, only the panel animates, and `ConsoleLayout` leaves focus on the tab instead of moving it to the `h1` (`useAppNavigation` reads sibling children of one nested route as the same page). An old `?tab=` link redirects to its path. A variant renders the open tab's panel (Application renders all of its panels), and a tab whose panel the variant does not draw shows an `EmptyState` with an Open link to its child route, so no tab is dead. A resource has one tab set on every page: the Settings tab is the `edit/edit-resource` page, which draws the same five tabs, so moving between the overview and the settings keeps the bar in place.
 
 ### B. Summary subject band — `Card`, `TableCellLink`, `Button`, `DropdownMenu`, `IconButton` (required)
 
@@ -54,7 +54,7 @@ A grid of label and value pairs, one column below `sm` so no value runs into the
 3. `parts/summary-facts.vue` with one `parts/summary-fact.vue` per fact, each `class="lg:col-span-2"` so six facts fill two rows of three: Status as a `StatusIndicator`, the resource's own facts, then the time facts. **Created** reads relative time, `by`, the author and the author's `Avatar` (or `parts/summary-modified.vue`), **Last modified** reads relative time from `useLocale().formatRelativeTime`. An ID gets a `CopyButton`; a fact that opens another resource is a `TableCellLink`; a missing value is the fact's `empty` word (None, Not attached).
 4. `parts/summary-state-band.vue`: the one sentence on what the resource does now or what to do next (a warning, such as no certificate, goes here, not in an `Alert` above the card), and the documentation link (`docs`).
 
-The page itself is a shell, as for the application: `ConsoleLayout.Breadcrumb` (module › resource name), a visually hidden `h1` of the name, `parts/resource-tab-bar.vue` when there are tabs, and the Overview content in `layout-column layout-boundary` → `layout-section-start` opening on the summary card. Sections that follow the card (usage tiles under a small `Subheader` such as Last 24 hours, Get started, the production checklist) come after it, `gap-(--layout-section-gap)` apart.
+The page itself is a shell, as for the application: `ConsoleLayout.Breadcrumb` (module › resource name), a visually hidden `h1` of the name, `parts/resource-tab-bar.vue` when there are tabs, and the Overview content in a `layout-section-start` inside `layout-column layout-boundary`, opening on the summary card. Sections that follow the card (usage tiles under a small `Subheader` such as Last 24 hours, Get started, the production checklist) come after it, `gap-(--layout-section-gap)` apart.
 
 ### D. Summary state band — `Button` (optional)
 
@@ -130,8 +130,9 @@ To go live, render the block from a page that owns the request and the route:
   const router = useRouter()
   const { data, pending, error, refresh } = useResource(route.params.id)
   const tab = computed({
-    get: () => (route.query.tab ?? 'overview') as ResourceDetailTab,
-    set: (next) => router.push({ query: { ...route.query, tab: next } })
+    get: () => (route.meta.tab ?? 'overview') as ResourceDetailTab,
+    set: (next) =>
+      router.push(`/resources/${route.params.id}${next === 'overview' ? '' : `/${next}`}`)
   })
 </script>
 
@@ -145,6 +146,26 @@ To go live, render the block from a page that owns the request and the route:
     @connect-repository="tab = 'build'"
   />
 </template>
+```
+
+The page is the parent of one child route per tab; a child renders nothing of its own (the block draws every panel), it only names the tab (`TabOutlet` renders nothing), and the parent redirects the old `?tab=` links. While `tab` is `settings` the page renders `edit/edit-resource` in place of this block, with the same tab bar:
+
+```ts
+const tabs = ['versions', 'build', 'deployments', 'settings'] as const
+const routes = [
+  {
+    path: '/resources/:id',
+    component: ResourcePage,
+    beforeEnter: (to) =>
+      typeof to.query.tab === 'string' && to.path === `/resources/${to.params.id}`
+        ? { path: `${to.path}/${to.query.tab}`, query: {}, replace: true }
+        : true,
+    children: [
+      { path: '', component: TabOutlet, meta: { tab: 'overview' } },
+      ...tabs.map((tab) => ({ path: tab, component: TabOutlet, meta: { tab } }))
+    ]
+  }
+]
 ```
 
 Then delete `sample.ts` and its import.
@@ -178,7 +199,7 @@ and lists the rest in `unavailable`, so each reads Not available instead of a cl
 | `framework`, `frameworkIcon`           | none                           | the Framework fact is hidden                                     |
 
 Addresses: the sample builds the tab addresses from `name`; a v6 page builds them from the
-application `id` (`/resources/1774?tab=build`), because a name can change. `modules` and `debug` belong to the
+application `id` (`/resources/1774/build`), because a name can change. `modules` and `debug` belong to the
 version Settings tab (`detail/detail-version`), not to this summary.
 
 ## Do
@@ -230,7 +251,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 ### Resource
 
-- ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its `?tab=` address.
+- ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its child route.
 - Resource: the summary card alone, in its resource shape.
 - Loading: `loading` with no `resource` yet. The resource page wire, tab bands over a heading and a card of rows, in one busy `role="status"` region; the sample never shows, and with a `resource` already set `loading` keeps the page as it is.
 - Error: `error` set. The state-error-page look in the page body. A 401 or 403 reads You don't have access, with the request ID to quote; a 404 reads Couldn't find, with View resources; anything else reads Couldn't load and offers Retry, which emits `retry`; the parent sets `loading` and clears `error` while it fetches again.
@@ -256,7 +277,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 - Application: a whole application page body, with working tabs. Overview is the summary card; Versions and Deployments are a small `Subheader` over a flush `DataTable`; Topology draws the request path with `FlowDiagram` (domain, workload, firewall, application, function instance). Binding or removing the firewall or the function only stages the change: the node turns dashed with a Staged status, a polite status line names it, and the tab row shows the count as a warning `Tag` beside Deploy. Deploy opens a `Drawer` that lists each staged change as from and to, then runs on its own: a loading toast, then the state-async-submit toast with **Edit** (back to the Topology tab) and **Redeploy**, never View deployments.
   It takes `application` (`ApplicationOverviewApplication`: name, host, deployment, version) and shows that application in the heading, the summary card, the topology node and the deploy drawer; left out, the sample `storefront-app` renders. Key it by the application, since it reads the name once for its toasts.
-- ApplicationBuild: an application page body with Overview, Versions, Build, Deployments and Settings. Dragging files over the page raises the dashed drop target of `state/state-project-intake`; dropping them or Deploy opens a deploy `Drawer` naming the source, and the run reports through the state-async-submit toast with Edit and Redeploy. Leaving the Build tab with unsaved changes asks first in a `ConfirmDialog`.
+- ApplicationBuild: an application page body with Overview, Versions, Build, Deployments and Settings. Dragging files over the page raises the dashed drop target of `state/state-project-intake`; dropping them or Deploy opens a deploy `Drawer` naming the source, and the run reports through the state-async-submit toast with Edit and Redeploy. Leaving the Build tab with unsaved changes asks first in a `ConfirmDialog`. With no repository connected, the Git repository band holds the application's own connect card: a bordered `EmptyState`, Connect your repository, with Continue with GitHub centred under it (`ResourceBuildRepository` with `bordered`).
 
 ## Related
 
@@ -334,6 +355,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-resource/parts/first-deploy-service-card.vue`
 - `blocks/detail/detail-resource/parts/project-drop-target.vue`
 - `blocks/detail/detail-resource/parts/resource-build-page.vue`
+- `blocks/detail/detail-resource/parts/resource-build-git-mark.vue`
 - `blocks/detail/detail-resource/parts/resource-build-repository.vue`
 - `blocks/detail/detail-resource/parts/resource-versions-controls.vue`
 - `blocks/detail/detail-resource/parts/resource-versions-table.vue`

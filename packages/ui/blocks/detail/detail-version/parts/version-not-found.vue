@@ -48,7 +48,7 @@
             :label="copy.viewVersions"
             variant="outline"
             size="medium"
-            :href="`${resource.href}?tab=versions`"
+            :href="`${resource.href}/versions`"
           />
         </template>
       </EmptyState>

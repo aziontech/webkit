@@ -88,7 +88,7 @@
       >
         <TabRouteEmpty
           :label="tabLabel"
-          :href="`/resources/analytics-app?tab=${activeTab}`"
+          :href="`/resources/analytics-app/${activeTab}`"
         />
       </div>
     </div>

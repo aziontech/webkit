@@ -53,7 +53,7 @@ A setting with a side effect beyond this resource carries a warning `Alert` abov
 
 ### I. Leave guard — `Tabs`, `SaveBar` (optional)
 
-`useLeaveGuard(() => form, { scope: 'tab' })` (from `@aziontech/ui/use-leave-guard`, built on `useUnsavedChanges`) keeps the saved baseline: `isDirty` drives the save bar and the `dirty` mark on the Settings `Tabs.Trigger` (a dot after the label, "Unsaved changes" for screen readers), `commit()` moves the baseline after a save and `discard()` restores it. Leaving while dirty (another tab, another route through `onBeforeRouteLeave(() => confirmLeave())`, a reload) asks first: the composable warns on `beforeunload` and drives one `ConfirmDialog` bound with `v-bind="dialogProps"`, whose actions are Keep editing, Discard changes and, when `onSave` is given, Save changes, which saves and then leaves. The guard registers with the app-wide route guard: once the app calls `installLeaveGuard(router)`, a route change asks with no wiring, and `scope: 'tab'` also asks when only the `?tab=` query changes, because the draft lives in the Settings tab (DataStream is a whole page and keeps the default `page` scope). The page still exposes the check as `confirmLeave()` for an app without that hook: `onBeforeRouteLeave(() => pageEl.value?.confirmLeave() ?? true)`. See `skills/azion-ui-form`.
+`useLeaveGuard(() => form, { scope: 'tab' })` (from `@aziontech/ui/use-leave-guard`, built on `useUnsavedChanges`) keeps the saved baseline: `isDirty` drives the save bar and the `dirty` mark on the Settings `Tabs.Trigger` (a dot after the label, "Unsaved changes" for screen readers), `commit()` moves the baseline after a save and `discard()` restores it. Leaving while dirty (another tab, another route through `onBeforeRouteLeave(() => confirmLeave())`, a reload) asks first: the composable warns on `beforeunload` and drives one `ConfirmDialog` bound with `v-bind="dialogProps"`, whose actions are Keep editing, Discard changes and, when `onSave` is given, Save changes, which saves and then leaves. The guard registers with the app-wide route guard: once the app calls `installLeaveGuard(router)`, a route change asks with no wiring, and leaving the Settings tab for a sibling tab route asks too; `scope: 'tab'` also asks when only a legacy `?tab=` query changes, because the draft lives in the Settings tab (DataStream is a whole page and keeps the default `page` scope). The page still exposes the check as `confirmLeave()` for an app without that hook: `onBeforeRouteLeave(() => pageEl.value?.confirmLeave() ?? true)`. See `skills/azion-ui-form`.
 
 ### J. Changed elsewhere — `Alert`, `ConfirmDialog`, `Button`, `SaveBar` (optional)
 
@@ -61,7 +61,7 @@ When the record was saved by someone else after the form opened, a warning `Aler
 
 ### K. Danger zone — `SettingsGroup`, `Card`, `SettingsRow`, `Button`, `Input` (optional)
 
-The last section, titled Danger zone with the hint "Actions that cannot be undone.", holds one compact `SettingsRow` per irreversible action with a medium danger `Button` and a trash icon. The action opens a `ConfirmDialog` at its small width: a warning `Alert` that it cannot be reversed, one paragraph on what goes with it and a docs link (a `Link inline`, since it sits inside the sentence), then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: "Type `name` to confirm." over an `Input` labelled by it. The title, the trigger and the confirm button read Delete plus the noun (`deleteAction(noun)` in the copy catalog: "Delete project", "Delete resource"), and the paragraph is `deleteConsequence(noun)`. The danger confirm button stays disabled until the typed name matches exactly (case-sensitive) and shows its loading state while the request runs; Enter in the input confirms. See `edit/edit-delete-dialog`.
+The last section, titled Danger zone with the hint "Actions that cannot be undone.", holds one compact `SettingsRow` per irreversible action with a medium danger `Button` and a trash icon. The action opens a `ConfirmDialog` at its small width: a warning `Alert` that it cannot be reversed, one paragraph on what goes with it and a docs link (a `Link inline`, since it sits inside the sentence), then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: "Type `name` to confirm." over an `Input` labelled by it. The title and the trigger read Delete plus the noun (`deleteAction(noun)` in the copy catalog: "Delete project", "Delete resource"), and the paragraph is `deleteConsequence(noun)`. The confirm button names the resource (`deleteAction(name)`: "Delete edge-app"), so its accessible name never repeats the row's "Delete project" trigger. The danger confirm button stays disabled until the typed name matches exactly (case-sensitive) and shows its loading state while the request runs; Enter in the input confirms. See `edit/edit-delete-dialog`.
 
 ### L. Shortcut keycap — `Kbd` (optional)
 
@@ -203,7 +203,7 @@ here yet, never a form whose Save goes nowhere.
 - **Server error on a section:** what happened, then what was kept, e.g. "The endpoint did not answer the test record, so the stream was not saved. Your other changes are still here."; the field reason is one line, e.g. "The endpoint did not answer within 10 seconds."
 - **Leave dialog:** "Unsaved changes", "This page has changes you haven't saved. If you leave now, they're discarded." (with Save: "Save them before you leave, or discard them and continue."); buttons "Keep editing", "Discard changes", "Save changes". These are the built-in `unsavedChanges` messages in en, pt-BR and es.
 - **Changed elsewhere:** "Changed elsewhere." + "This project was saved by someone else after you opened it. …"; button "Reload"; dialog "Overwrite changes made elsewhere?" with "Go back" and "Overwrite and save"; after a reload "Edits discarded." with "Undo".
-- **Danger zone:** section "Danger zone" with "Actions that cannot be undone."; row "Delete this project"; dialog "Delete project", "Once confirmed, this action can't be reversed.", "Type <name> to confirm."; buttons "Cancel" and "Delete project". The noun and the sentence come from the catalog (`projectNoun`, `deleteAction(noun)`, `deleteConsequence(noun)`), so a translation writes each noun form once.
+- **Danger zone:** section "Danger zone" with "Actions that cannot be undone."; row "Delete this project"; dialog "Delete project", "Once confirmed, this action can't be reversed.", "Type <name> to confirm."; buttons "Cancel" and "Delete <name>" (the trigger reads "Delete project", so the two names differ). The noun and the sentence come from the catalog (`projectNoun`, `deleteAction(noun)`, `deleteConsequence(noun)`), so a translation writes each noun form once.
 - **Domains:** row action "Remove"; its confirmation "Delete domain" with "<domain> is removed from the form. Save to stop the resource answering on it."; the drawer "Add domain", "The resource answers on it once you save and deploy.", errors "Enter a domain.", "Enter a domain such as www.example.com.", "This resource already answers on this domain."
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
@@ -252,12 +252,12 @@ Some settings only take effect once the resource is deployed (cache settings of 
 
 ## Related
 
-- `shell/shell-console` — the `ConsoleLayout` this page body renders in; a crumb that is a control (DeployableSettings' environment) is set by the page with `ConsoleLayout.Breadcrumb` (the module and the resource as `items`, a `Select` with `variant="ghost"` and `size="small"` in its slot).
-- `create/create-page` — the create page that shares this field list.
-- `detail/detail-domains-card` — the Domains section body in DeployableSettings.
-- `edit/edit-delete-dialog` — the dialog behind the Danger zone action.
-- `settings/settings-form` — account settings that end with the same save band.
-- `SaveBar` — the unsaved-changes band; see `skills/azion-ui-form`.
-- `state/state-form-validation` (SectionRejected) — the section-scoped server error DataStream and the changed-elsewhere notice follow.
-- `dashboard/dashboard-analytics` (Metrics) — where the records a stream sends are counted.
-- `useLeaveGuard` — the dirty baseline and leave guard behind the save bar, the tab mark and the leave dialog.
+- `shell/shell-console`: the `ConsoleLayout` this page body renders in; a crumb that is a control (DeployableSettings' environment) is set by the page with `ConsoleLayout.Breadcrumb` (the module and the resource as `items`, a `Select` with `variant="ghost"` and `size="small"` in its slot).
+- `create/create-page`: the create page that shares this field list.
+- `detail/detail-domains-card`: the Domains section body in DeployableSettings.
+- `edit/edit-delete-dialog`: the dialog behind the Danger zone action.
+- `settings/settings-form`: account settings that end with the same save band.
+- `SaveBar`: the unsaved-changes band; see `skills/azion-ui-form`.
+- `state/state-form-validation` (SectionRejected): the section-scoped server error DataStream and the changed-elsewhere notice follow.
+- `dashboard/dashboard-analytics` (Metrics): where the records a stream sends are counted.
+- `useLeaveGuard`: the dirty baseline and leave guard behind the save bar, the tab mark and the leave dialog.

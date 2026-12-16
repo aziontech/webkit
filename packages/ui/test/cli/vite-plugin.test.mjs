@@ -181,3 +181,8 @@ test('the dev server serves Azion UI from source so one module holds each store'
   assert.ok(optimizeDeps.include.includes('@aziontech/ui > @vueuse/core'))
   assert.equal(optimizeDeps.include.length, Object.keys(pkg.dependencies).length)
 })
+
+test('leaves @aziontech/ui to the app when it opts out or pre-bundles it itself', () => {
+  assert.deepEqual(azionUi().config({ optimizeDeps: { include: ['@aziontech/ui'] } }), {})
+  assert.deepEqual(azionUi({ excludeFromOptimizeDeps: false }).config({}), {})
+})

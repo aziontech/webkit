@@ -83,7 +83,7 @@
       <ConfirmDialog
         v-model:open="deleteOpen"
         :title="copy.deleteAction(noun)"
-        :confirm-label="copy.deleteAction(noun)"
+        :confirm-label="copy.deleteAction(sampleProject.name)"
         :confirmation-phrase="sampleProject.name"
         :loading="deleting"
         @confirm="confirmDelete"

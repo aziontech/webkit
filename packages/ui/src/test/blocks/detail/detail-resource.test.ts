@@ -88,7 +88,7 @@ describe('detail-resource#ResourceBuild', () => {
 })
 
 describe('detail/detail-resource', () => {
-  it('gives Visit the live address and links each tab the variant does not draw to its ?tab= address', async () => {
+  it('gives Visit the live address and links each tab the variant does not draw to its child route', async () => {
     const view = render(DetailsPage)
     const visit = view.getByRole('link', { name: /Visit/ })
     expect(visit.getAttribute('href')).toBe('https://analytics-app-z1x2c3.example.com')
@@ -97,7 +97,7 @@ describe('detail/detail-resource', () => {
     )
     await fireEvent.click(view.getByRole('tab', { name: 'Versions' }))
     const open = await waitFor(() => view.getByRole('link', { name: 'Open Versions' }))
-    expect(open.getAttribute('href')).toBe('/resources/analytics-app?tab=versions')
+    expect(open.getAttribute('href')).toBe('/resources/analytics-app/versions')
   })
 
   it('renders the resource it is given, follows the tab model and emits its actions', async () => {
@@ -140,7 +140,7 @@ describe('detail/detail-resource', () => {
     expect(view.emitted('update:tab')).toEqual([['build']])
     await view.rerender({ tab: 'build' })
     const open = await waitFor(() => view.getByRole('link', { name: 'Open Build' }))
-    expect(open.getAttribute('href')).toBe('/resources/acme-store?tab=build')
+    expect(open.getAttribute('href')).toBe('/resources/acme-store/build')
   })
 
   it('names the page with an h1 and shows a resource that was never deployed', () => {
@@ -463,6 +463,30 @@ describe('detail-resource ApplicationBuildPage requests', () => {
     expect(saves[0]?.[0]).toBeInstanceOf(MouseEvent)
     expect(saves[1]?.[0]).toBeInstanceOf(Event)
     for (const save of saves) expect(save[1]).toEqual(form)
+  })
+
+  it('draws its own bordered connect card while no repository is connected', async () => {
+    const form = {
+      productionBranch: 'main',
+      productionBranchMatch: 'is' as const,
+      previewBranch: '',
+      previewBranchMatch: 'is' as const,
+      buildCommand: '',
+      buildCommandOverride: false,
+      deployCommand: '',
+      deployCommandOverride: false
+    }
+    const view = render(ApplicationBuildForm, { props: { form, dirty: false, saving: false } })
+    const title = view.getByRole('heading', { name: 'Connect your repository' })
+    expect(
+      view.getByText(
+        'Select a Git provider to connect your repository and start the deployment process.'
+      )
+    ).toBeTruthy()
+    expect(title.closest('[data-bordered]')).not.toBeNull()
+    expect(view.queryByRole('link', { name: 'Manage connected providers' })).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'Continue with GitHub' }))
+    expect(view.emitted<[MouseEvent]>('connect')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 
   it('keeps the settings unsaved when the save fails', async () => {

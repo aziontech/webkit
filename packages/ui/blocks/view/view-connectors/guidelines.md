@@ -174,8 +174,8 @@ The screen keeps its full standard when the API lacks a field: the gap is record
 
 ## Related
 
-- `view/view-table` — the list shape this block repeats with its own columns.
-- `view/view-custom-pages` — Custom Pages, served from a connector.
-- `view/view-file-browser` — the files of an Object Storage bucket.
-- `create/create-page` — the creation layout the create page renders in.
-- `edit/edit-resource` — a workload's settings, where a connector is chosen.
+- `view/view-table`: the list shape this block repeats with its own columns.
+- `view/view-custom-pages`: Custom Pages, served from a connector.
+- `view/view-file-browser`: the files of an Object Storage bucket.
+- `create/create-page`: the creation layout the create page renders in.
+- `edit/edit-resource`: a workload's settings, where a connector is chosen.
