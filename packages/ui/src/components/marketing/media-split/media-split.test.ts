@@ -327,6 +327,19 @@ describe('MediaSplit', () => {
     expect(padded.getAllByTestId(TESTID)[1].getAttribute('data-media-padded')).toBe('true')
   })
 
+  it.each(['medium', 'large'] as const)(
+    'insets padded media by the copy cell padding at size=%s',
+    (size) => {
+      const { getByTestId } = render(MediaSplit, {
+        props: { title: TITLE, src: SRC, alt: ALT, mediaPadded: true, size }
+      })
+      const copy = getByTestId(`${TESTID}__copy-cell`).firstElementChild as HTMLElement
+      const media = getByTestId(`${TESTID}__media`)
+
+      expect(getComputedStyle(media).paddingTop).toBe(getComputedStyle(copy).paddingTop)
+    }
+  )
+
   it('draws no frame of its own by default', () => {
     const { queryByTestId } = render(MediaSplit, { props: { title: TITLE } })
 

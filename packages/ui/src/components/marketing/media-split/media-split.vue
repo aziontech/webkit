@@ -206,7 +206,8 @@
   const MEDIA_CLASS =
     'group/media flex h-full min-w-0 items-center justify-center overflow-hidden ' +
     'group-data-[media-fill=surface]/split:bg-(--bg-surface) group-data-[media-fill=canvas]/split:bg-(--bg-canvas) ' +
-    'group-data-[media-padded]/split:p-(--spacing-xl) ' +
+    'group-data-[media-padded]/split:p-(--spacing-xl) group-data-[media-padded]/split:group-data-[size=large]/split:p-(--spacing-2xl) ' +
+    'group-data-[media-padded]/split:group-data-[media]/split:group-data-[orientation=horizontal]/split:group-data-[size=large]/split:@min-[60rem]/media-split:@max-[72rem]/media-split:p-(--spacing-xl) ' +
     `${LINKED_FILL_CLASS} group-data-[media-href]/split:group-hover/split:before:opacity-100 focus-visible:before:opacity-100 focus-ring-inset`
 
   const MEDIA_AFFORDANCE_CLASS =
