@@ -4,7 +4,7 @@
   <a href="https://github.com/aziontech/webkit/actions/workflows/governance.yml?query=event%3Apull_request"><img src="https://github.com/aziontech/webkit/actions/workflows/governance.yml/badge.svg?event=pull_request" alt="Governance"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/node-%3E%3D24-brightgreen" alt="Node >=24">
-  <img src="https://img.shields.io/badge/pnpm-11.x-orange" alt="pnpm 11.x">
+  <img src="https://img.shields.io/badge/pnpm-12.x-orange" alt="pnpm 12.x">
   <img src="https://img.shields.io/badge/Vue-3.5%2B-42b883" alt="Vue 3.5+">
 </p>
 
@@ -271,7 +271,7 @@ pnpm build:docs && pnpm build:demos
 pnpm test:visual
 ```
 
-Baselines come only from the `mcr.microsoft.com/playwright:v1.65.2-noble` image (the CI job runs in it), so never commit screenshots taken outside it. The full testing contract — coverage, the matrix, regenerating baselines — is in [CONTRIBUTING.md](./CONTRIBUTING.md#testing).
+Baselines come only from the `mcr.microsoft.com/playwright:v1.66.0-noble` image (the CI job runs in it), so never commit screenshots taken outside it. The full testing contract — coverage, the matrix, regenerating baselines — is in [CONTRIBUTING.md](./CONTRIBUTING.md#testing).
 
 #### Most used commands
 

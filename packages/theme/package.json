@@ -36,7 +36,7 @@
     "tailwindcss": "^4.1.0"
   },
   "devDependencies": {
-    "vue-tsc": "^3.4.1"
+    "vue-tsc": "^3.4.2"
   },
   "files": [
     "src/",

@@ -29,7 +29,7 @@ Agents of any vendor start at the root [`AGENTS.md`](./AGENTS.md).
 ## Local setup
 
 ```bash
-# Node >= 24, pnpm 11.x (corepack will install the pinned version)
+# Node >= 24, pnpm 12.x (corepack will install the pinned version)
 pnpm install
 pnpm dev:docs      # components, blocks, foundations from the files
 pnpm dev:demos     # routed flows assembled from blocks
@@ -401,7 +401,7 @@ pnpm test:visual             # compare with apps/visual/baselines
 **Add an example and you are done**: the docs page and its visual test follow from
 `packages/ui/examples/<name>/`, and a new block from `packages/ui/blocks/`. The only manual
 step is the baseline. Baselines are committed and are valid only when taken in
-`mcr.microsoft.com/playwright:v1.65.2-noble` (the image the CI `visual` job runs in): dispatch
+`mcr.microsoft.com/playwright:v1.66.0-noble` (the image the CI `visual` job runs in): dispatch
 `.github/workflows/visual-baselines.yml` with `update_baselines=true`
 (`pnpm update:baselines`), review the `visual-baselines` artifact and commit it
 (`/baselines-regenerate`). Failed comparisons upload the Playwright report (with diffs) as an artifact.
@@ -413,9 +413,9 @@ Every browser test in this repo runs on **one Playwright version**, written in o
 
 | What                | Today                                                                                            |
 | ------------------- | ------------------------------------------------------------------------------------------------ |
-| npm packages        | `playwright` and `@playwright/test` `1.65.2`, exact (no `^`)                                     |
-| Container image     | `mcr.microsoft.com/playwright:v1.65.2-noble`                                                     |
-| Image digest        | `sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5` (the multi-arch index) |
+| npm packages        | `playwright` and `@playwright/test` `1.66.0`, exact (no `^`)                                     |
+| Container image     | `mcr.microsoft.com/playwright:v1.66.0-noble`                                                     |
+| Image digest        | `sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe` (the multi-arch index) |
 | Where it is checked | `pnpm check:playwright` (also in the `toolkit` job and the `toolkit` gate)                       |
 
 - **Why the image matters.** A screenshot depends on the browser build, the fonts and the

@@ -111,7 +111,8 @@ test('no workflow runs on pull_request_target', () => {
 
 test('every ignored advisory carries a review date that has not passed', () => {
   const workspace = readFileSync(resolve(ROOT, 'pnpm-workspace.yaml'), 'utf8')
-  const block = workspace.slice(workspace.indexOf('ignoreGhsas:'))
+  const audit = workspace.slice(workspace.indexOf('\naudit:'))
+  const block = audit.slice(audit.indexOf('  ignore:'))
   const lines = block.split('\n').slice(1)
   for (const [index, line] of lines.entries()) {
     const ghsa = line.match(/^\s*- (GHSA-[\w-]+)/)?.[1]

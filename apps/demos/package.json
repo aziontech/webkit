@@ -18,17 +18,17 @@
     "@aziontech/theme": "workspace:*",
     "@aziontech/ui": "workspace:*",
     "@aziontech/ui-mcp": "workspace:*",
-    "@tanstack/ai": "1.5.0",
-    "@tanstack/ai-vue": "1.0.1",
+    "@tanstack/ai": "1.15.0",
+    "@tanstack/ai-vue": "1.5.0",
     "monaco-editor": "0.58.0",
-    "vue": "^3.5.34",
-    "vue-router": "^5.7.1"
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@vitejs/plugin-vue": "^6.0.11",
+    "@vitejs/plugin-vue": "^6.1.1",
     "tailwindcss": "^4.3.5",
     "typescript": "6.0.3",
-    "vite": "^8.4.3"
+    "vite": "^8.4.4"
   }
 }

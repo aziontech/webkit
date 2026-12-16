@@ -7531,3 +7531,271 @@ Budget-raise: console-application-scene 135.3 KB → 135.4 KB (measured 135.31 K
 Budget-raise: date-range-picker 62.4 KB → 62.5 KB (measured 62.42 KB): the picker control and its step buttons draw the toolbar border inside a header or toolbar (F14-C-3).
 
 Budget-raise: css-console 27.95 KB → 28 KB (measured 27.98 KB): the console fixture's stylesheet holds the toolbar outline variant of Select and the date picker control (`in-[header,[role=toolbar]]:border-(--border-default)`), and the CollectionControls column group headings (F14-C-1 to F14-C-3).
+
+## Dependencies batch 2: tailwind-merge 3.7 and esbuild 0.28 (2026-12-16)
+
+The hold on both (ROADMAP, dependency holds 1 and 2) is lifted. Measured once with `check-size.mjs` after the update; each limit is the measurement plus about 0.03 KB, rounded up to 0.05 KB. `article-body-section` (58.29 KB, budget 57.65 KB), `listing-index-section` (53.05 KB, budget 52.4 KB) and `schema-form` (75.87 KB, budget 75.2 KB) are over by the same tailwind-merge growth and are left to the lane that shrinks them.
+
+Budget-raise: accordion-item 0.77 KB → 0.8 KB (measured 0.77 KB): esbuild 0.28, the size gate's minifier, prints this entry a few bytes longer than 0.25 did; the source is unchanged.
+
+Budget-raise: card-list 12.55 KB → 12.6 KB (measured 12.55 KB): esbuild 0.28, the size gate's minifier, prints this entry a few bytes longer than 0.25 did; the source is unchanged.
+
+Budget-raise: console-mockup 3.55 KB → 3.6 KB (measured 3.55 KB): esbuild 0.28, the size gate's minifier, prints this entry a few bytes longer than 0.25 did; the source is unchanged.
+
+Budget-raise: flow-diagram-bind 23.65 KB → 23.7 KB (measured 23.65 KB): esbuild 0.28, the size gate's minifier, prints this entry a few bytes longer than 0.25 did; the source is unchanged.
+
+Budget-raise: gauge-chart 10.8 KB → 10.85 KB (measured 10.80 KB): esbuild 0.28, the size gate's minifier, prints this entry a few bytes longer than 0.25 did; the source is unchanged.
+
+Budget-raise: transfer-list 11.5 KB → 11.55 KB (measured 11.50 KB): esbuild 0.28, the size gate's minifier, prints this entry a few bytes longer than 0.25 did; the source is unchanged.
+
+Budget-raise: use-console-layout 0.24 KB → 0.3 KB (measured 0.24 KB): esbuild 0.28, the size gate's minifier, prints this entry a few bytes longer than 0.25 did; the source is unchanged.
+
+Budget-raise: button-group 23.75 KB → 23.8 KB (measured 23.76 KB): esbuild 0.28, the size gate's minifier, prints this entry a few bytes longer than 0.25 did; the source is unchanged.
+
+Budget-raise: chart 28.1 KB → 28.15 KB (measured 28.11 KB): esbuild 0.28, the size gate's minifier, prints this entry a few bytes longer than 0.25 did; the source is unchanged.
+
+Budget-raise: chart-root 17.5 KB → 17.55 KB (measured 17.51 KB): esbuild 0.28, the size gate's minifier, prints this entry a few bytes longer than 0.25 did; the source is unchanged.
+
+Budget-raise: table-cell-actions 20.35 KB → 20.4 KB (measured 20.36 KB): esbuild 0.28, the size gate's minifier, prints this entry a few bytes longer than 0.25 did; the source is unchanged.
+
+Budget-raise: job-posting-section 67.7 KB → 67.85 KB (measured 67.80 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: hero-form-section 61.15 KB → 61.3 KB (measured 61.27 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: panel 15.4 KB → 15.6 KB (measured 15.54 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: dialog-body 14.6 KB → 14.8 KB (measured 14.75 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: drawer-body 14.6 KB → 14.8 KB (measured 14.75 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: panel-body 14.6 KB → 14.8 KB (measured 14.75 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: dialog-content 19.25 KB → 19.5 KB (measured 19.45 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: drawer-content 19.45 KB → 19.75 KB (measured 19.71 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: shortcuts-dialog 29.4 KB → 29.75 KB (measured 29.69 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: app-layout 26.7 KB → 27.1 KB (measured 27.03 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: dialog 25 KB → 25.4 KB (measured 25.36 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: drawer 25.25 KB → 25.65 KB (measured 25.62 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: image-gallery 29.55 KB → 30.05 KB (measured 30.01 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: sidebar-header 10.6 KB → 11.1 KB (measured 11.06 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: flow-diagram-root 20.8 KB → 21.3 KB (measured 21.27 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: app-header-account 13.45 KB → 14 KB (measured 13.94 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: quote 14.8 KB → 15.35 KB (measured 15.29 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: navigation-menu-viewport 18.5 KB → 19.05 KB (measured 19.00 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: console-application-scene 135.4 KB → 135.95 KB (measured 135.91 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: item-root 11.45 KB → 12.05 KB (measured 11.98 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: sidebar-footer 10.6 KB → 11.2 KB (measured 11.13 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: flow-diagram-node 11.25 KB → 11.85 KB (measured 11.79 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: navigation-menu-item 11.8 KB → 12.4 KB (measured 12.34 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: sidebar-menu-group 11.85 KB → 12.45 KB (measured 12.39 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: sidebar-menu-sub 11.15 KB → 11.75 KB (measured 11.69 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: tabs-trigger 12.75 KB → 13.35 KB (measured 13.30 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: language-select 37.1 KB → 37.7 KB (measured 37.66 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: sidebar-menu-sub-content 12.6 KB → 13.2 KB (measured 13.16 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: data-table 73.1 KB → 73.7 KB (measured 73.67 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: doc-code-group 33.85 KB → 34.45 KB (measured 34.42 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: quote-tabs 26.15 KB → 26.75 KB (measured 26.72 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: sidebar 30.2 KB → 30.8 KB (measured 30.77 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: breadcrumb-separator 10.65 KB → 11.3 KB (measured 11.23 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: code-block 33.4 KB → 34.05 KB (measured 33.98 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: date-range-picker 62.5 KB → 63.15 KB (measured 63.08 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: navigation-menu-list 12.8 KB → 13.45 KB (measured 13.38 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: scroll-area 13.15 KB → 13.8 KB (measured 13.73 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: breadcrumb-item 11.8 KB → 12.45 KB (measured 12.39 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: breadcrumb-list 10.55 KB → 11.2 KB (measured 11.14 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: card 11.5 KB → 12.15 KB (measured 12.09 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: cli-terminal-section 46.15 KB → 46.8 KB (measured 46.74 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: doc-item 13.9 KB → 14.55 KB (measured 14.49 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: navigation-menu 27.75 KB → 28.4 KB (measured 28.34 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: sidebar-menu-item 14.15 KB → 14.8 KB (measured 14.74 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: tabs-root 12.45 KB → 13.1 KB (measured 13.04 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: trace 37 KB → 37.65 KB (measured 37.59 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: wizard 21.7 KB → 22.35 KB (measured 22.29 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: agent-setup-card 49.8 KB → 50.45 KB (measured 50.40 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: dialog-description 10.6 KB → 11.25 KB (measured 11.20 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: dialog-header 10.8 KB → 11.45 KB (measured 11.40 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: doc-page-header 39.75 KB → 40.4 KB (measured 40.35 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: drawer-description 10.6 KB → 11.25 KB (measured 11.20 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: drawer-header 10.8 KB → 11.45 KB (measured 11.40 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: network-section 33.9 KB → 34.55 KB (measured 34.50 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: panel-header 10.8 KB → 11.45 KB (measured 11.40 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: property-filter 37.3 KB → 37.95 KB (measured 37.90 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: select 31.9 KB → 32.55 KB (measured 32.50 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: settings-row 12.75 KB → 13.4 KB (measured 13.35 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: sidebar-menu 22.95 KB → 23.6 KB (measured 23.55 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: sidebar-root 29.9 KB → 30.55 KB (measured 30.50 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: tabs-list 12.15 KB → 12.8 KB (measured 12.75 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: avatar 12.85 KB → 13.5 KB (measured 13.46 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: breadcrumb-root 32.7 KB → 33.35 KB (measured 33.31 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: console-trace-scene 80.2 KB → 80.85 KB (measured 80.81 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: feature-tabs-section 57.85 KB → 58.5 KB (measured 58.46 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: integration-card 14.15 KB → 14.8 KB (measured 14.76 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: item 12.5 KB → 13.15 KB (measured 13.11 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: listing-table-section 30.7 KB → 31.35 KB (measured 31.31 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: log-viewer-content 25.3 KB → 25.95 KB (measured 25.91 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: navigation-menu-root 16.7 KB → 17.35 KB (measured 17.31 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: navigation-menu-trigger 12.2 KB → 12.85 KB (measured 12.81 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: page-tabs 14.55 KB → 15.2 KB (measured 15.16 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: panel-root 10.8 KB → 11.45 KB (measured 11.41 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: recognition-marquee-section 24.1 KB → 24.75 KB (measured 24.71 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: sidebar-menu-back 12.65 KB → 13.3 KB (measured 13.26 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: sidebar-menu-root 22.35 KB → 23 KB (measured 22.96 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: table-cell-time 20.75 KB → 21.4 KB (measured 21.36 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: tabs 17.25 KB → 17.9 KB (measured 17.86 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: tabs-content 11.7 KB → 12.35 KB (measured 12.31 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: theme-switcher 19.25 KB → 19.9 KB (measured 19.86 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: dialog-footer 10.65 KB → 11.3 KB (measured 11.27 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: drawer-footer 10.65 KB → 11.3 KB (measured 11.27 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: log-viewer 37.5 KB → 38.15 KB (measured 38.12 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: log-viewer-root 12.95 KB → 13.6 KB (measured 13.57 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: log-viewer-steps 33.45 KB → 34.1 KB (measured 34.07 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: message-thread 34.1 KB → 34.75 KB (measured 34.72 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: multi-select-content 31.6 KB → 32.25 KB (measured 32.22 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: navigation-menu-content 12.35 KB → 13 KB (measured 12.97 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: panel-footer 10.65 KB → 11.3 KB (measured 11.27 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: phone-input 43.55 KB → 44.2 KB (measured 44.17 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: select-content 28.75 KB → 29.4 KB (measured 29.37 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: site-footer-section 50.5 KB → 51.15 KB (measured 51.12 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: toggle-group 14.6 KB → 15.25 KB (measured 15.22 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: wizard-root 21 KB → 21.65 KB (measured 21.62 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: dialog-title 10.55 KB → 11.25 KB (measured 11.18 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: doc-layout 87.75 KB → 88.45 KB (measured 88.38 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: drawer-title 10.55 KB → 11.25 KB (measured 11.18 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: flow-diagram 23.7 KB → 24.4 KB (measured 24.33 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: logo-wall-section 25.35 KB → 26.05 KB (measured 25.98 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: message-thread-item 31.85 KB → 32.55 KB (measured 32.48 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: multi-select 38.6 KB → 39.3 KB (measured 39.23 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: navigation-menu-link 12.3 KB → 13 KB (measured 12.93 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: plan-comparison-section 43.75 KB → 44.45 KB (measured 44.38 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: sidebar-menu-sub-trigger 16.15 KB → 16.85 KB (measured 16.78 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: streaming-response 33.4 KB → 34.1 KB (measured 34.03 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: article-index-section 44.5 KB → 45.2 KB (measured 45.14 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: breadcrumb 32.7 KB → 33.4 KB (measured 33.34 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: client-quotes-section 29.55 KB → 30.25 KB (measured 30.19 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: console-layout 105.2 KB → 105.9 KB (measured 105.84 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: pricing-plans-section 23.25 KB → 23.95 KB (measured 23.89 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: site-header-section 65.5 KB → 66.2 KB (measured 66.14 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: template-gallery-section 32.35 KB → 33.05 KB (measured 32.99 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: collection-preferences 35.25 KB → 35.95 KB (measured 35.90 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: command 35.55 KB → 36.25 KB (measured 36.20 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: command-root 27.85 KB → 28.55 KB (measured 28.50 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: console-showcase-section 23.3 KB → 24 KB (measured 23.95 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: story-index-section 42.9 KB → 43.6 KB (measured 43.55 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: confirm-dialog 33.25 KB → 33.95 KB (measured 33.91 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: prompt-input-access-picker 26.75 KB → 27.45 KB (measured 27.41 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: console-layout-root 104.55 KB → 105.3 KB (measured 105.23 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+Budget-raise: site-layout 97.2 KB → 97.95 KB (measured 97.89 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
