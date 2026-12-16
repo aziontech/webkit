@@ -26,6 +26,11 @@
       "name": "RequestSchema",
       "summary": "The OpenAPI keywords a run-time schema may carry: `oneOf` with a `discriminator` becomes a choice and the chosen variant's fields, `writeOnly` strings become password fields that keep the stored secret when left empty, `format` checks the email, URL and date, a string map (`additionalProperties`) is edited as key/value rows, and `ui[''].sections` folds the rest under Advanced settings.",
       "file": "request-schema.vue"
+    },
+    {
+      "name": "CollapsedSection",
+      "summary": "`ui[''].sections` with `collapsed: true` folds the rarely changed keys under Advanced settings, the same look as a hand-composed `<Field.Set collapsible>`: the chevron turns 90° and the fields grow from a `0fr` grid row. The closed section states the values in effect (`Timeout (ms): 3000, Retries: 3`), so a reader who never opens it still knows what will run.",
+      "file": "collapsed-section.vue"
     }
   ]
 }

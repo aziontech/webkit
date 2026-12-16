@@ -58,13 +58,7 @@ export const nextEnabled = (rows: ComboboxRow[], start: number, step: 1 | -1): n
 
 export const hasListState = (props: {
   loading: boolean
-  loadingMore: boolean
-  moreRows: boolean
   error: string
   emptyTitle: string
   emptyDescription: string
-}): boolean =>
-  props.loading ||
-  props.loadingMore ||
-  props.moreRows ||
-  Boolean(props.error || props.emptyTitle || props.emptyDescription)
+}): boolean => props.loading || Boolean(props.error || props.emptyTitle || props.emptyDescription)

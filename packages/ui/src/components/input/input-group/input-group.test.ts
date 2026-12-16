@@ -229,15 +229,16 @@ describe('InputGroup', () => {
   })
 
   describe('focus (single ring)', () => {
-    it('suppresses focus rings on all descendant elements so only the group ring shows', () => {
+    it('suppresses the rings of the fields inside so only the group ring shows, and lets an icon cell draw its own inset ring', () => {
       const { getByTestId } = render(InputGroup, {
         slots: { default: LABELLED_INPUT }
       })
       const root = getByTestId('input-group')
       const cls = root.getAttribute('class') ?? ''
-      expect(cls).toContain('[&_*]:focus-visible:!ring-0')
-      expect(cls).toContain('[&_*]:focus-within:!ring-0')
-      expect(cls).toContain('focus-within:ring-2')
+      expect(cls).toContain('[&_:not([data-slot=icon-button])]:focus-visible:!ring-0')
+      expect(cls).toContain('[&_:not([data-slot=icon-button])]:focus-within:!ring-0')
+      expect(cls).toContain('has-[:focus-visible:not([data-slot=icon-button])]:ring-2')
+      expect(cls).toContain('[&_[data-slot=icon-button]]:focus-visible:ring-inset!')
     })
   })
 

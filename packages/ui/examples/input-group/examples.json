@@ -33,6 +33,11 @@
       "file": "with-button.vue"
     },
     {
+      "name": "WithCopyButton",
+      "summary": "A read-only value with a `CopyButton` at the inline end. The group draws the copy button as a square as tall as the group, borders included (28, 32 or 40px for `small`, `medium` and `large`), whatever `size` the CopyButton itself takes; the seam and the group's own border are its edges.",
+      "file": "with-copy-button.vue"
+    },
+    {
       "name": "WithSelect",
       "summary": "`<Select>` as a direct child before the input, at the inline start, inside a Field whose label names the amount input. The Select composition (`Trigger` + `Content` + `Item`) is unchanged, with its own `aria-label` and id; the group only joins the border and the seam.",
       "file": "with-select.vue"

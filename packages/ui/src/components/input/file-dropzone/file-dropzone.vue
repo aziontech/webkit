@@ -8,6 +8,7 @@
   import * as en from '../../../locales/en'
   import { matchesAccept } from '../../../utils/file-accept'
   import { dropEntries, filesFromEntries } from '../../../utils/file-entries'
+  import FileDropzonePrompt from './parts/file-dropzone-prompt.vue'
 
   defineOptions({ name: 'FileDropzone', inheritAttrs: false })
 
@@ -17,7 +18,11 @@
   export interface FileDropzoneProps {
     /** Placement. Inline is an always-visible dashed region; overlay stays hidden until files are dragged over the window, then covers its nearest positioned ancestor. */
     variant?: FileDropzoneVariant
-    /** Instruction shown under the icon. Empty uses the locale catalog: `Drop files to upload`, or `Choose files to upload` inline on a touch screen. */
+    /**
+     * Instruction shown under the icon, at rest and on the drop layer while files are dragged over it, in
+     * both variants. Empty uses the locale catalog: `Drop files to upload`, or `Choose files to upload`
+     * inline at rest on a touch screen.
+     */
     title?: string
     /** Secondary line under the title, typically the accepted types and limits. Not rendered when empty. */
     description?: string
@@ -92,6 +97,7 @@
       props.title ||
       t(isInline.value && coarse.value ? 'fileDropzone.touchTitle' : 'fileDropzone.title')
   )
+  const dropTitle = computed(() => props.title || t('fileDropzone.title'))
   const labelIds = computed(() => [fieldLabelledBy.value, titleId].filter(Boolean).join(' '))
   const descriptionIds = computed(
     () =>
@@ -203,21 +209,25 @@
 
   const ROOT_CLASS =
     'group flex flex-col rounded-(--shape-card) ' +
-    'data-[variant=inline]:w-full data-[variant=inline]:justify-center data-[variant=inline]:border data-[variant=inline]:border-dashed data-[variant=inline]:border-(--border-input) ' +
+    'data-[variant=inline]:relative data-[variant=inline]:w-full data-[variant=inline]:justify-center data-[variant=inline]:border ' +
+    'data-[variant=inline]:border-dashed data-[variant=inline]:border-(--border-input) ' +
     'data-[variant=inline]:data-[state=idle]:not-data-[disabled]:hover:border-(--border-strong) data-[variant=inline]:bg-(--bg-surface) data-[variant=inline]:p-(--spacing-lg) ' +
-    'data-[variant=inline]:transition-[background-color,border-color] data-[variant=inline]:duration-fast-02 data-[variant=inline]:ease-productive-entrance ' +
+    'data-[variant=inline]:transition-[border-color] data-[variant=inline]:duration-fast-02 data-[variant=inline]:ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
-    'data-[variant=inline]:data-[state=active]:border-(--border-selected) data-[variant=inline]:data-[state=active]:bg-(--bg-selected) ' +
     'data-[variant=inline]:data-[state=idle]:data-[invalid]:not-data-[disabled]:border-(--danger-border) data-[variant=inline]:data-[disabled]:border-(--border-default) ' +
     'data-[variant=inline]:data-[disabled]:bg-(--bg-disabled) ' +
     'data-[disabled]:cursor-not-allowed ' +
-    'data-[variant=overlay]:absolute data-[variant=overlay]:inset-0 data-[variant=overlay]:border-2 data-[variant=overlay]:border-dashed ' +
-    'data-[variant=overlay]:border-(--border-selected) data-[variant=overlay]:bg-(--bg-canvas) data-[variant=overlay]:data-[state=idle]:pointer-events-none'
+    'data-[variant=overlay]:absolute data-[variant=overlay]:inset-0 data-[variant=overlay]:z-(--z-control) data-[variant=overlay]:data-[state=idle]:pointer-events-none'
 
   const PROMPT_CLASS =
-    'flex w-full flex-col items-center justify-center gap-(--spacing-md) text-center ' +
-    'group-data-[variant=overlay]:sticky group-data-[variant=overlay]:top-0 group-data-[variant=overlay]:h-dvh group-data-[variant=overlay]:max-h-full ' +
-    'group-data-[variant=overlay]:p-(--spacing-lg)'
+    'flex w-full flex-col items-center justify-center gap-(--spacing-md) text-center'
+
+  const DROP_CLASS =
+    'pointer-events-none absolute z-(--z-control) flex rounded-(--shape-card) border-2 border-dashed border-(--border-selected) bg-(--bg-canvas) ' +
+    'group-data-[variant=inline]:-inset-px group-data-[variant=overlay]:inset-0'
+
+  const DROP_PROMPT_CLASS =
+    'sticky top-0 flex h-dvh max-h-full w-full flex-col items-center justify-center gap-(--spacing-md) p-(--spacing-lg) text-center'
 </script>
 
 <template>
@@ -247,46 +257,40 @@
       @dragover="onRootDragover"
       @drop="onRootDrop"
     >
-      <div :class="PROMPT_CLASS">
-        <span
-          class="relative flex size-10 shrink-0 items-center justify-center"
-          aria-hidden="true"
-        >
-          <span
-            class="absolute left-1/2 top-1/2 size-14 -translate-x-1/2 -translate-y-1/2 rounded-(--shape-card) border border-(--border-strong) bg-(--bg-canvas) opacity-5"
-          />
-          <span
-            class="absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rounded-(--shape-card) border border-(--border-strong) bg-(--bg-canvas) opacity-10"
-          />
-          <span
-            class="relative flex size-10 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
-          >
-            <i
-              :class="icon || 'az az-cloud-upload'"
-              class="text-body-lg text-(--text-default) group-data-[disabled]:text-(--text-disabled)"
-              aria-hidden="true"
-            />
-          </span>
-        </span>
-
-        <div class="flex max-w-(--container-md) flex-col items-center gap-(--spacing-2xs)">
-          <p
-            :id="titleId"
-            class="m-0 text-heading-xs text-(--text-default) group-data-[disabled]:text-(--text-disabled)"
-          >
-            {{ titleText }}
-          </p>
-          <p
-            v-if="description"
-            :id="descriptionId"
-            class="m-0 text-body-sm text-(--text-muted) group-data-[disabled]:text-(--text-disabled)"
-          >
-            {{ description }}
-          </p>
-        </div>
-
-        <slot v-if="isInline" />
+      <div
+        v-if="isInline"
+        :class="PROMPT_CLASS"
+      >
+        <FileDropzonePrompt
+          :icon="icon"
+          :title="titleText"
+          :description="description"
+          :title-id="titleId"
+          :description-id="descriptionId"
+        />
+        <slot />
       </div>
+
+      <Transition
+        enter-active-class="animate-fade-in motion-reduce:animate-none"
+        leave-active-class="animate-fade-out motion-reduce:animate-none"
+      >
+        <div
+          v-if="!isInline || isActive"
+          data-slot="file-dropzone-drop"
+          :data-testid="`${testId}__drop`"
+          :aria-hidden="isInline ? 'true' : undefined"
+          :class="DROP_CLASS"
+        >
+          <div :class="DROP_PROMPT_CLASS">
+            <FileDropzonePrompt
+              :icon="icon"
+              :title="dropTitle"
+              :description="description"
+            />
+          </div>
+        </div>
+      </Transition>
     </div>
   </Transition>
 </template>

@@ -227,13 +227,10 @@
     'border-(--border-input) focus-visible:ring-inset disabled:cursor-not-allowed disabled:text-(--text-disabled) pointer-coarse:min-w-11'
 
   const POPOVER_CLASS =
-    'w-min max-w-[calc(100vw-2*var(--spacing-sm))] overflow-hidden [--input-ring-offset:var(--bg-surface-raised)]'
+    'w-[min(var(--date-range-picker-panel-width),100vw-2*var(--spacing-sm))] overflow-hidden [--date-range-picker-panel-width:var(--container-xs)] [--input-ring-offset:var(--bg-surface-raised)] ' +
+    'data-[size=large]:[--date-range-picker-panel-width:var(--container-sm)]'
 
-  const PANEL_BODY_CLASS =
-    'flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain ' +
-    'data-[size=small]:w-[calc(7*var(--size-8)_+_2*var(--spacing-sm))] data-[size=medium]:w-[calc(7*var(--size-9)_+_2*var(--spacing-sm))] ' +
-    'data-[size=large]:w-[calc(7*var(--size-10)_+_2*var(--spacing-sm))] ' +
-    'max-sm:w-full!'
+  const PANEL_BODY_CLASS = 'flex w-full min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain'
 </script>
 
 <template>
@@ -323,7 +320,7 @@
     >
       <div
         v-if="offersRelative && offersAbsolute"
-        class="shrink-0 border-b border-(--border-default) p-(--spacing-sm)"
+        class="shrink-0 border-b border-(--border-default) p-(--spacing-md)"
       >
         <ToggleGroup
           :model-value="panel.mode"
@@ -372,7 +369,7 @@
           :calendar="calendar"
         />
         <div
-          class="flex min-h-8 flex-wrap items-center justify-between gap-x-(--spacing-sm) gap-y-(--spacing-2xs) px-(--spacing-sm) pt-(--spacing-xs) pb-(--spacing-sm)"
+          class="flex min-h-8 flex-wrap items-center justify-between gap-x-(--spacing-sm) gap-y-(--spacing-xs) px-(--spacing-md) pt-(--spacing-sm) pb-(--spacing-md)"
         >
           <div
             v-if="offersRelative"
@@ -391,7 +388,7 @@
             >
           </div>
           <Button
-            variant="link"
+            variant="ghost"
             :label="
               panel.absoluteView === 'calendar'
                 ? t('dateRangePicker.enterDates')

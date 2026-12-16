@@ -82,7 +82,7 @@
     'forced-colors:border-[CanvasText] forced-colors:data-[checked]:border-[Highlight] ' +
     'data-[readonly]:cursor-default data-[readonly]:hover:shadow-none ' +
     'disabled:cursor-not-allowed disabled:border-(--border-input) disabled:bg-(--bg-disabled) disabled:hover:shadow-none ' +
-    'disabled:data-[checked]:border-(--border-input) disabled:data-[checked]:bg-(--accent-mask) '
+    'disabled:data-[checked]:border-(--border-input) disabled:data-[checked]:bg-(--bg-disabled) '
 
   const HANDLE_CLASS =
     'pointer-events-none relative inline-flex h-4 w-4 items-center justify-center rounded-(--radius) bg-(--text-muted) transition-[translate] duration-moderate-01 ease-productive-entrance ' +
@@ -90,7 +90,7 @@
     'group-data-[checked]:translate-x-3.5 ' +
     'rtl:group-data-[checked]:-translate-x-3.5 ' +
     'group-data-[checked]:bg-(--accent-foreground) ' +
-    'group-disabled:bg-(--text-disabled) group-disabled:group-data-[checked]:bg-(--text-muted) ' +
+    'group-disabled:bg-(--text-disabled) group-disabled:group-data-[checked]:bg-(--text-disabled) ' +
     'forced-colors:forced-color-adjust-none forced-colors:bg-[CanvasText] forced-colors:group-data-[checked]:bg-[Highlight] forced-colors:group-disabled:bg-[GrayText]'
 </script>
 

@@ -4,17 +4,17 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "An inline drop region with a \"Browse files\" button wired to a hidden file input, the keyboard path to the same outcome; dropped and browsed files are listed under it.",
+      "summary": "An inline drop region with a \"Browse files\" button wired to a hidden file input, the keyboard path to the same outcome. While files are dragged over it, the same drop layer as the overlay covers the region; dropped and browsed files are listed under it.",
       "file": "default.vue"
     },
     {
       "name": "Folders",
-      "summary": "With `directories`, a dropped folder is walked and every file inside arrives in `drop` with its `webkitRelativePath`; Browse folder opens the folder picker (`<input webkitdirectory>`) and is hidden on a touch screen, where phones cannot pick a folder; the title names both paths. `FileTokenGroup` names each file by its path.",
+      "summary": "With `directories`, a dropped folder is walked and every file inside arrives in `drop` with its `webkitRelativePath`. Browse files is the main action; Browse folder, in `outline`, opens the folder picker (`<input webkitdirectory>`) and is hidden on a touch screen, where phones cannot pick a folder. `FileTokenGroup` names each file by its path.",
       "file": "folders.vue"
     },
     {
       "name": "Overlay",
-      "summary": "Hidden at rest. Drag a file over the window and the overlay fades in over its nearest positioned ancestor, here the wrapper around the card.",
+      "summary": "Hidden at rest. Drag a file over the window and the overlay fades in over its nearest positioned ancestor, here the wrapper around the Site assets card; Upload files is the path without a drag.",
       "file": "overlay.vue"
     },
     {

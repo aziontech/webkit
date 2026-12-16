@@ -263,17 +263,17 @@ describe('Switch', () => {
   })
 
   describe('disabled', () => {
-    it('keeps a locked-on switch framed, tinted and its handle readable', () => {
+    it('draws a locked-on switch with the same disabled tokens as locked off', () => {
       const { getByTestId } = render(Switch, {
         props: { disabled: true, modelValue: true },
         attrs: { 'aria-label': 'DDoS Protection' }
       })
       const root = getByTestId('switch')
       expect(root.classList).toContain('disabled:data-[checked]:border-(--border-input)')
-      expect(root.classList).toContain('disabled:data-[checked]:bg-(--accent-mask)')
+      expect(root.classList).toContain('disabled:data-[checked]:bg-(--bg-disabled)')
       expect(root.classList).not.toContain('disabled:data-[checked]:border-transparent')
       expect(getByTestId('switch__handle').classList).toContain(
-        'group-disabled:group-data-[checked]:bg-(--text-muted)'
+        'group-disabled:group-data-[checked]:bg-(--text-disabled)'
       )
     })
 
@@ -326,24 +326,33 @@ describe('Switch', () => {
       }
     )
 
-    it('keeps on and off apart when locked: a muted accent track when on', () => {
-      // Each render() mounts into the SAME document, so scope every query to its
-      // own container instead of the shared getByTestId.
-      const trackOf = (props: { modelValue: boolean; disabled?: boolean }) => {
+    it('draws locked on and locked off with one disabled look, apart only by the handle position', () => {
+      const partsOf = (props: { modelValue: boolean; disabled?: boolean }) => {
         const { container } = render(Switch, {
           props,
           attrs: { 'aria-label': 'Toggle setting' }
         })
-        const root = container.querySelector('[data-testid="switch"]')
-        return globalThis.getComputedStyle(root as globalThis.Element).backgroundColor
+        const root = container.querySelector('[data-testid="switch"]') as globalThis.Element
+        const handle = container.querySelector(
+          '[data-testid="switch__handle"]'
+        ) as globalThis.Element
+        return {
+          track: globalThis.getComputedStyle(root).backgroundColor,
+          handle: globalThis.getComputedStyle(handle).backgroundColor,
+          border: globalThis.getComputedStyle(root).borderColor,
+          handleClass: handle.getAttribute('class') ?? ''
+        }
       }
 
-      const offLocked = trackOf({ modelValue: false, disabled: true })
-      const onLocked = trackOf({ modelValue: true, disabled: true })
-      const onEnabled = trackOf({ modelValue: true })
+      const offLocked = partsOf({ modelValue: false, disabled: true })
+      const onLocked = partsOf({ modelValue: true, disabled: true })
+      const onEnabled = partsOf({ modelValue: true })
 
-      expect(onLocked).not.toBe(offLocked)
-      expect(onEnabled).not.toBe(onLocked)
+      expect(onLocked.track).toBe(offLocked.track)
+      expect(onLocked.border).toBe(offLocked.border)
+      expect(onLocked.handle).toBe(offLocked.handle)
+      expect(onLocked.handleClass).toContain('group-data-[checked]:translate-x-3.5')
+      expect(onEnabled.track).not.toBe(onLocked.track)
     })
 
     it('has no a11y violations when disabled', async () => {

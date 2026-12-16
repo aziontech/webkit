@@ -15,6 +15,8 @@
   import { findSlotItems } from '../../../../utils/slot-items'
   import ListState from '../../../feedback/list-state/list-state.vue'
   import { groupOptions } from '../../select/lib/group-options'
+  import { LIST_CONTENT_DEFAULTS } from '../../select/lib/list-content-defaults'
+  import SelectActionRow from '../../select/parts/select-action-row.vue'
   import SelectPanel from '../../select/parts/select-panel.vue'
   import { MultiSelectInjectionKey } from '../injection-key'
   import { valueKey } from '../lib/value-key'
@@ -35,26 +37,28 @@
     moreRows?: boolean
     /** The next options are loading: a loading row replaces the Load more button. */
     loadingMore?: boolean
+    /** Options the next load brings. Above zero Load more reads Load N more. */
+    moreCount?: number
     /** Text shown when there are no options. Empty uses the locale catalog. */
     emptyTitle?: string
     /** Supporting line under the empty title. */
     emptyDescription?: string
     /** Text shown when typed text leaves no options. Empty uses the locale catalog. */
     noMatch?: string
+    /** Text of the footer action row, such as Create domain; non-empty renders the row, which emits action. */
+    actionLabel?: string
+    /** Azion icon class drawn in the action row's leading column. */
+    actionIcon?: string
+    /** Why the footer action is unavailable; non-empty disables the row and shows the reason as its title. */
+    actionDisabledReason?: string
   }
-  const props = withDefaults(defineProps<MultiSelectContentProps>(), {
-    loading: false,
-    error: '',
-    moreRows: false,
-    loadingMore: false,
-    emptyTitle: '',
-    emptyDescription: '',
-    noMatch: ''
-  })
+
+  const props = withDefaults(defineProps<MultiSelectContentProps>(), LIST_CONTENT_DEFAULTS)
 
   const emit = defineEmits<{
     retry: [event: MouseEvent]
     'load-more': [event: MouseEvent]
+    action: [event: MouseEvent | KeyboardEvent]
   }>()
 
   const ctx = inject(MultiSelectInjectionKey)
@@ -67,7 +71,7 @@
     default(): unknown
     /** Pinned above the list, for a search field. */
     search(): unknown
-    /** Pinned below the list, for an action such as Clear. */
+    /** Pinned below the list, above the action row, for content such as a hint. */
     footer(): unknown
   }>()
 
@@ -116,7 +120,8 @@
 
   const showOptions = computed(() => !props.loading && !props.error)
   const showDefault = () => showOptions.value && hasOptions()
-  const forwardedSlots = () => (['search', 'footer'] as const).filter((name) => slots[name])
+  const forwardedSlots = () => (['search'] as const).filter((name) => slots[name])
+  const hasFooter = () => Boolean(slots.footer) || props.actionLabel !== ''
   const rowCount = (): number => {
     const rows = ctx.visibleCount.value + (ctx.showCreate.value ? 1 : 0)
     if (rows || ctx.rows.items.value.length) return rows
@@ -139,6 +144,12 @@
     ctx.focusControl()
   }
 
+  const onAction = (event: MouseEvent | KeyboardEvent) => {
+    ctx.setOpen(false)
+    ctx.focusControl()
+    emit('action', event)
+  }
+
   const CREATE_CLASS =
     'flex h-8 shrink-0 pointer-coarse:min-h-11 cursor-pointer select-none items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
     'forced-colors:border-y-0 px-(--spacing-xs) py-(--spacing-2xs) text-label-sm text-(--text-default) outline-none transition-colors duration-moderate-01 ease-productive-entrance ' +
@@ -156,7 +167,9 @@
     :listbox="listbox"
     :list-attrs="{
       'aria-multiselectable': true,
-      'aria-busy': loading || loadingMore || undefined
+      'aria-busy': loading || loadingMore || undefined,
+      'data-empty': rowCount() === 0 || undefined,
+      class: 'data-[empty]:py-0'
     }"
   >
     <template
@@ -200,6 +213,21 @@
     >
       <slot :name="slot" />
     </template>
+    <template
+      v-if="hasFooter()"
+      #footer
+    >
+      <slot name="footer" />
+      <SelectActionRow
+        v-if="actionLabel"
+        :test-id="`${testId}__action`"
+        :label="actionLabel"
+        :icon="actionIcon"
+        :disabled-reason="actionDisabledReason"
+        column="indicator"
+        @activate="onAction"
+      />
+    </template>
     <template #rows>
       <div
         v-if="showOptions && ctx.showCreate.value"
@@ -229,12 +257,14 @@
         :error="error"
         :more-rows="moreRows"
         :loading-more="loadingMore"
+        :more-count="moreCount"
         :empty-title="emptyTitle"
         :empty-description="emptyDescription"
         :no-match="noMatch || t('multiSelect.noMatch')"
         :count="rowCount()"
         :filtered="filtered(rowCount())"
-        class="px-(--spacing-2xs) pb-(--spacing-2xs)"
+        :data-alone="rowCount() === 0 || undefined"
+        class="px-(--spacing-2xs) pb-(--spacing-2xs) data-[alone]:pt-(--spacing-2xs) data-[type=load-more]:px-0 data-[type=load-more]:pb-0"
         :data-testid="`${testId}__list-state`"
         @retry="emit('retry', $event)"
         @load-more="emit('load-more', $event)"

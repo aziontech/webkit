@@ -37,11 +37,16 @@
     :data-testid="testId"
     class="inline-flex items-start gap-(--spacing-2xs) text-label-sm text-(--text-danger)"
   >
-    <i
-      class="az az-circle-alert flex h-lh shrink-0 items-center"
+    <span
+      class="flex h-lh shrink-0 items-center"
       aria-hidden="true"
-      :data-testid="`${testId}__icon`"
-    />
+    >
+      <i
+        class="az az-circle-alert"
+        aria-hidden="true"
+        :data-testid="`${testId}__icon`"
+      />
+    </span>
     <span :data-testid="`${testId}__text`"><slot /></span>
   </p>
 </template>

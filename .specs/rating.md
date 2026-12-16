@@ -3,12 +3,12 @@ name: rating
 category: input
 structure: monolithic
 status: implemented
+checksum: 9adf134fa339f9c8e1e7226c824a6d2b246981db638b26e4b16700bcd39db0ad
 stability: preview
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: 9fd4a0ab7fac505375e1a9cd51b122400f565b7d1b1ced17d0632bbf0c061ae3
 created: 2026-11-23
-last_updated: 2026-12-04
+last_updated: 2026-12-16
 ---
 
 # Rating — Component Spec
@@ -63,6 +63,7 @@ Rating is a row of stars that picks a whole score from 1 to `max` (5 by default)
     v-model="score"
     name="satisfaction"
     aria-label="Rate this conversation"
+    :score-labels="['Very poor', 'Poor', 'Okay', 'Good', 'Excellent']"
     clearable
   />
   <Rating
@@ -90,6 +91,7 @@ Rating is a row of stars that picks a whole score from 1 to `max` (5 by default)
 | `required`  | `boolean`                        | `false`    | false    | Requires a score: sets `aria-required` on the group and `required` on the radios, so a native form blocks an empty submit.     |
 | `invalid`   | `boolean`                        | `false`    | false    | Marks the rating invalid: sets `aria-invalid` on the group and draws the empty stars in the danger mark colour.                |
 | `clearable` | `boolean`                        | `false`    | false    | Shows a clear button after the stars that resets the score to 0 and moves focus to the first star. Not shown while `readonly`. |
+| `scoreLabels` | `string[]`                     | `[]`       | false    | Text for each score, in order from 1 star: shown after the stars for the picked or hovered score and read with each star (`Good` after `4 stars`). Not shown while `readonly`. |
 
 `RatingProps` is exported as the named props interface.
 
@@ -118,6 +120,7 @@ _none_
 - Picking the selected star again keeps the score (native radio) and fires `select` again; the score is cleared only by the clear button.
 - `select` versus `update:modelValue`: the arrow keys change the score (and `v-model`) one star at a time on the way to the one a person wants, so a score that is sent as soon as it is chosen listens to `select`, which fires only on a click, a tap, `Enter` or `Space`.
 - While `readonly`, `required`, `invalid`, `name` and `clearable` have no effect: the display renders no inputs and no clear button, and sets no `aria-required` / `aria-invalid`; `disabled` only dims it.
+- Score labels: with `scoreLabels` (one text per score, index 0 for 1 star, written by the consumer), a `<span data-slot="rating-label">` after the stars shows the text of the shown score: the hovered star during the preview, else the picked score; nothing while the score is 0 or the score has no text. Every label is laid in one grid cell and only the shown one is visible, so the row keeps the width of the longest label and the clear button never moves while the pointer runs over the stars. Not rendered while `readonly`.
 - Not states of this component: `loading`, `empty` and `error` (the `Field.Error` carries the message).
 
 ## Motion & Animations
@@ -138,6 +141,8 @@ The clear button is an `IconButton` (`variant="ghost"`, `size="small"` at every 
 | star target (hover)                           | `var(--bg-hover)`                                                                                      |
 | star target radius                            | `var(--shape-button)`                                                                                  |
 | gap between stars and clear                   | `var(--spacing-2xs)`                                                                                   |
+| score label text                              | `var(--text-default)`, `text-label-sm` / `text-label-md` / `text-label-lg` by `size`                    |
+| gap before the score label                    | `var(--spacing-2xs)` gap plus `var(--spacing-2xs)` start padding                                       |
 | focus ring                                    | `var(--ring-color)` offset on `var(--bg-canvas)`                                                       |
 | disabled                                      | 50 % opacity on the whole row, `cursor-not-allowed` (as `radio-group-item` and `checkbox`)             |
 | star glyph size (small / medium / large)      | `text-[1rem]` / `text-[1.25rem]` / `text-[1.5rem]` with `leading-none` (icon font size, as `doc-card`) |
@@ -156,7 +161,7 @@ The clear button is an `IconButton` (`variant="ghost"`, `size="small"` at every 
 - Visible focus: `ring-2 ring-(--ring-color) ring-offset-1 ring-offset-(--bg-canvas)` on the focused star's target (the native radio inside is invisible).
 - Keyboard map (APG radio group, native radios sharing one `name`): `Tab` enters on the checked star, or, when none is checked, on the first star (`Shift+Tab` enters on the last), and the next `Tab` moves to the clear button when shown, then out; `ArrowRight` / `ArrowDown` select the next star and `ArrowLeft` / `ArrowUp` the previous one, wrapping at the ends, all handled by the browser (it swaps `ArrowLeft` / `ArrowRight` under `dir="rtl"`); the component adds no key handling of its own; `Space` selects the focused star and fires `select`; `Enter` fires `select` with the focused star (the arrow keys never do); `Enter` / `Space` on the clear button reset the score to 0 and move focus to the first star.
 - Clear affordance: a separate `IconButton` ("Clear rating"), chosen over "click the selected star again" because a native radio cannot be unchecked from the keyboard, a toggle on re-click is not announced to screen readers and surprises people who double-click; the button is named, focusable and disabled while the score is 0.
-- ARIA: root `role="radiogroup"` with `aria-labelledby` (the `Field` label ids) or the consumer's `aria-label`, `aria-describedby` (the `Field.Description` / `Field.Error` ids), `aria-required` and `aria-invalid`; each star is a native `type="radio"` input with `aria-label` "1 star" … "5 stars"; the glyphs are `aria-hidden`. While `readonly` the root is `role="img"`, renders no inputs, and is named by `aria-labelledby`: the `Field` label ids (when inside a `Field`) followed by a visually hidden summary, "Rated 4.5 out of 5" ("Not rated" at 0), whose `{value}` is the half-rounded value the stars show (4.37 reads "4.5"); a consumer `aria-label` is not used in this mode, put context in the text beside it.
+- ARIA: root `role="radiogroup"` with `aria-labelledby` (the `Field` label ids) or the consumer's `aria-label`, `aria-describedby` (the `Field.Description` / `Field.Error` ids), `aria-required` and `aria-invalid`; each star is a native `type="radio"` input with `aria-label` "1 star" … "5 stars" and, when `scoreLabels` gives it a text, `aria-describedby` pointing at that text, so the star reads "4 stars, Good"; the visible score label is `aria-hidden` (the radios already carry it); the glyphs are `aria-hidden`. While `readonly` the root is `role="img"`, renders no inputs, and is named by `aria-labelledby`: the `Field` label ids (when inside a `Field`) followed by a visually hidden summary, "Rated 4.5 out of 5" ("Not rated" at 0), whose `{value}` is the half-rounded value the stars show (4.37 reads "4.5"); a consumer `aria-label` is not used in this mode, put context in the text beside it.
 - Contrast: star glyphs in documented icon pairs (`--warning-mark`, `--text-muted`, `--danger-mark` on the surfaces); filled and empty differ in shape as well as colour. The disabled row (50 % opacity) is an inactive control, exempt from WCAG 1.4.3 / 1.4.11, as in `radio-group` and `checkbox`.
 - `motion-reduce:transition-none` on the star glyph transition.
 - Touch target: each star target is 24, 28 or 32 px on a fine pointer and grows to 44 × 44 px on `pointer: coarse` (decision TT01, the row widens); the clear button follows `IconButton`'s coarse-pointer target.
@@ -170,6 +175,8 @@ The clear button is an `IconButton` (`variant="ghost"`, `size="small"` at every 
 | `rating.value` | `Rated {value} out of {max}`                   | —             |
 | `rating.empty` | `Not rated`                                    | —             |
 | `rating.clear` | `Clear rating`                                 | —             |
+
+- `scoreLabels` is consumer copy, translated by the app.
 
 - Formatting: plurals through `Intl.PluralRules` (the `t()` plural form) with the locale from `ConfigProvider`; `{value}` and `{max}` through `Intl.NumberFormat` (at most one fraction digit, so 4.5 reads "4,5" in pt-BR). Overrides go through `ConfigProvider` messages.
 
@@ -195,7 +202,7 @@ The clear button is an `IconButton` (`variant="ghost"`, `size="small"` at every 
 
 ## Examples
 
-- Default: an empty, `clearable` rating bound with `v-model` and an `aria-label`, the score printed beside it.
+- Default: an empty, `clearable` rating bound with `v-model` inside a `Field`, with `scoreLabels` (Very poor … Excellent) naming each score beside the stars; `Field.Title` names the group and `Field.Description` says what to do.
 - Sizes: every `size` value side by side.
 - Readonly: averages shown with `readonly` (4.5, 3, 0) with their review counts in text. Justified: display mode is the second job of the component (scores and averages in tickets and lists).
 - Disabled: a rating with a score, `disabled`.

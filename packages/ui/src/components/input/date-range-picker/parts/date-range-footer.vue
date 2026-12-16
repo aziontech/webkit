@@ -4,7 +4,6 @@
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import Button from '../../../action/button/button.vue'
-  import DatePickerTimezone from '../../date-picker/parts/date-picker-timezone.vue'
   import Select from '../../select/select.vue'
   import SelectContent from '../../select/select-content/select-content.vue'
   import SelectItem from '../../select/select-item/select-item.vue'
@@ -12,6 +11,7 @@
   import { REFRESH_INTERVALS } from '../date-range'
   import type { DateRangePickerSize } from '../date-range-picker.vue'
   import { intervalText } from '../lib/range-text'
+  import DateRangeTimeZone from './date-range-time-zone.vue'
 
   defineOptions({ name: 'DateRangeFooter', inheritAttrs: false })
 
@@ -42,9 +42,9 @@
 
 <template>
   <div
-    class="flex shrink-0 flex-col gap-(--spacing-sm) border-t border-(--border-default) p-(--spacing-sm)"
+    class="flex shrink-0 flex-col gap-(--spacing-md) border-t border-(--border-default) p-(--spacing-md)"
   >
-    <DatePickerTimezone v-if="showTimeZone" />
+    <DateRangeTimeZone v-if="showTimeZone" />
     <p
       v-if="error"
       :id="`${uid}-error`"
@@ -54,7 +54,9 @@
     >
       {{ error }}
     </p>
-    <div class="flex items-center justify-end gap-(--spacing-xs)">
+    <div
+      class="flex items-center justify-end gap-(--spacing-xs) max-sm:flex-col max-sm:items-stretch"
+    >
       <Select
         v-if="offersRefresh"
         :model-value="refresh"
@@ -62,7 +64,7 @@
         :size="size"
         :aria-label="t('dateRangePicker.refreshEvery')"
         :data-testid="`${testId}__refresh-select`"
-        class="me-auto min-w-0"
+        class="me-auto min-w-0 max-sm:me-0"
         @update:model-value="emit('refresh', $event)"
       >
         <SelectTrigger
@@ -90,6 +92,7 @@
         :label="t('dateRangePicker.cancel')"
         variant="ghost"
         :size="size"
+        class="max-sm:order-last max-sm:w-full"
         :data-testid="`${testId}__cancel`"
         @click="emit('cancel')"
       />
@@ -97,6 +100,7 @@
         :label="t('dateRangePicker.apply')"
         variant="primary"
         :size="size"
+        class="max-sm:w-full"
         :data-testid="`${testId}__apply`"
         @click="emit('apply')"
       />

@@ -1,7 +1,7 @@
 <script setup>
+  import CurrencyAmount from '@aziontech/ui/currency-amount'
   import Field from '@aziontech/ui/field'
   import RadioGroup from '@aziontech/ui/radio-group-root'
-  import Tag from '@aziontech/ui/tag'
   import { ref, useId } from 'vue'
 
   const labelId = useId()
@@ -9,24 +9,23 @@
   const plans = [
     {
       value: 'hobby',
-      icon: 'az az-sparkles',
       label: 'Hobby',
-      description: 'For learning and small personal projects.'
+      description: 'For learning and small personal projects.',
+      price: '0'
     },
     {
       value: 'pro',
-      icon: 'az az-chart-line',
       label: 'Pro',
-      description: 'For professional or commercial applications.'
+      description: 'For professional or commercial applications.',
+      price: '20'
     },
     {
       value: 'scale',
-      icon: 'az az-file-check',
       label: 'Scale',
-      description: 'For businesses that need advanced security and compliance.'
+      description: 'For businesses that need advanced security and compliance.',
+      price: '200'
     }
   ]
-  const prices = { hobby: 'Free', pro: '$20 / month', scale: '$200 / month' }
   const plan = ref('pro')
 </script>
 
@@ -46,9 +45,11 @@
       :options="plans"
     >
       <template #tag="{ option }">
-        <Tag
-          :label="prices[option.value]"
-          severity="info"
+        <CurrencyAmount
+          :value="option.price"
+          prefix="$"
+          suffix="per month"
+          size="small"
         />
       </template>
     </RadioGroup>

@@ -8,9 +8,19 @@
       "file": "default.vue"
     },
     {
+      "name": "WithTooltip",
+      "summary": "A value bubble over the thumb, composed in the example: it shows on hover, drag and focus and follows the thumb in both directions.",
+      "file": "with-tooltip.vue"
+    },
+    {
       "name": "Ticks",
       "summary": "A tick mark under every step. Ticks render only when the range has at most 21 positions.",
       "file": "ticks.vue"
+    },
+    {
+      "name": "Steps",
+      "summary": "A few discrete values: `step` of 1 over 1–5 with `ticks` and a label under every stop.",
+      "file": "steps.vue"
     },
     {
       "name": "ReferenceValues",
@@ -18,9 +28,44 @@
       "file": "reference-values.vue"
     },
     {
+      "name": "Controlled",
+      "summary": "One value bound to the slider and to a `NumberInput`, so the user can drag or type an exact number.",
+      "file": "controlled.vue"
+    },
+    {
+      "name": "WithValueLabel",
+      "summary": "A live readout that names the level, and the `change` event that applies the value once on release.",
+      "file": "with-value-label.vue"
+    },
+    {
+      "name": "Range",
+      "summary": "Bind a `[start, end]` tuple to get two thumbs. The thumbs never cross and the track fills between them.",
+      "file": "range.vue"
+    },
+    {
+      "name": "RangeReferenceValues",
+      "summary": "A range over labelled landmarks, with `start-aria-label` and `end-aria-label` naming what each end does.",
+      "file": "range-reference-values.vue"
+    },
+    {
+      "name": "RangeWithTooltip",
+      "summary": "A value bubble over each thumb of a range, composed in the example from the same position formula as WithTooltip.",
+      "file": "range-with-tooltip.vue"
+    },
+    {
+      "name": "Vertical",
+      "summary": "`orientation=\"vertical\"`: the minimum sits at the bottom, Up and Down move the value, and the reference labels sit beside the track. One value and a range.",
+      "file": "vertical.vue"
+    },
+    {
       "name": "Disabled",
       "summary": "Disabled: skipped by Tab, ignores pointer and keys, disabled tokens.",
       "file": "disabled.vue"
+    },
+    {
+      "name": "Readonly",
+      "summary": "Readonly: focusable and announced, but the value cannot change; muted fill and thumb.",
+      "file": "readonly.vue"
     },
     {
       "name": "Invalid",

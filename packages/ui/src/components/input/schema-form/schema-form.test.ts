@@ -806,11 +806,49 @@ describe('SchemaForm', () => {
       expect(view.getByRole('group', { name: 'Placement' }).tagName).toBe('FIELDSET')
       const trigger = view.getByRole('button', { name: 'Advanced settings' })
       expect(trigger.getAttribute('aria-expanded')).toBe('false')
-      const folded = view.container.querySelector('[data-widget="section"]:not(fieldset)')!
-      expect(folded.classList).toContain('[--accordion-inset:0]')
+      const folded = trigger.closest('[data-widget="section"]')!
+      expect(folded.tagName).toBe('FIELDSET')
+      expect(folded.getAttribute('data-state')).toBe('closed')
       expect(view.queryByLabelText(/Retries/)).toBeNull()
       await fireEvent.click(trigger)
       await waitFor(() => expect(view.getByLabelText(/Retries/)).toBeTruthy())
+      expect(trigger.getAttribute('aria-expanded')).toBe('true')
+      expect(document.getElementById(trigger.getAttribute('aria-controls')!)).toBeTruthy()
+      expect(folded.getAttribute('data-state')).toBe('open')
+    })
+
+    it('states the values in effect while the section is closed', async () => {
+      const view = render(SchemaForm, {
+        props: { schema: sectioned, ui, modelValue: { retries: 3 } }
+      })
+      await nextTick()
+      const trigger = view.getByRole('button', { name: 'Advanced settings' })
+      const summary = document.getElementById(trigger.getAttribute('aria-describedby')!)!
+      expect(summary.textContent?.trim()).toBe('Retries: 3')
+    })
+
+    it('states a switch as on or off in the closed summary', async () => {
+      const toggles = {
+        type: 'object' as const,
+        properties: {
+          retries: { type: 'integer' as const, title: 'Retries' },
+          compression: { type: 'boolean' as const, title: 'Compression' },
+          caching: { type: 'boolean' as const, title: 'Caching' }
+        }
+      }
+      const view = render(SchemaForm, {
+        props: {
+          schema: toggles,
+          ui: {
+            '': { sections: [{ keys: ['retries', 'compression', 'caching'], collapsed: true }] }
+          },
+          modelValue: { retries: 3, compression: true, caching: false }
+        }
+      })
+      await nextTick()
+      const trigger = view.getByRole('button', { name: 'Advanced settings' })
+      const summary = document.getElementById(trigger.getAttribute('aria-describedby')!)!
+      expect(summary.textContent?.trim()).toBe('Retries: 3, Compression: On, Caching: Off')
     })
 
     it('opens a folded section when validate() lands on it', async () => {

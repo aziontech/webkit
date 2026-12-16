@@ -3,11 +3,11 @@ name: schema-form
 category: input
 structure: monolithic
 status: implemented
+checksum: 8dc80f8c83dad5e898382696df82e312f6675b8ee550e0c6665630d7968c48fe
 spec_version: 11
 template: 2
-checksum: 513b3b15a8ef48c57e023a3f8cdddc07f86132994a8fa012c3a47c265f593588
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-16
 ---
 
 # SchemaForm — Component Spec
@@ -35,7 +35,7 @@ A form rendered from a JSON schema: each property of an object schema becomes a 
 - `field` — the wrapper every generated field uses; SchemaForm adds no field chrome of its own.
 - `input`, `select`, `switch`, `textarea`, `password-input` — the controls it renders per type and format.
 - `combobox`, `multi-select` — the controls of a field whose choices come from `ui[path].options`.
-- `accordion` — folds a collapsed section.
+- `field` — a collapsed section is a `Field.Set` whose `Field.Legend` holds the inline disclosure (the `Reasoning` pattern), not an `Accordion`.
 - `attribute-editor` — user-defined key/value rows; SchemaForm uses it for string maps and for the Add and Remove of a repeat.
 - `code-editor` — the JSON view of the same value, when the user prefers to type it.
 
@@ -160,7 +160,7 @@ const ui = {
 | `when`        | `(value, parent) => boolean`                     | a field    | Shows the field while it returns true. A hidden field is not validated and its key leaves the value; showing it again brings back what it held, else its `default`.                                                                                                                                                                                                                                                                                                                |
 | `options`     | `(query: string) => Promise<SchemaFormOption[]>` | a field    | Choices from the app: called with `''` when the field appears and with the typed text (after 250 ms) as the user searches; a late answer to an older query is dropped.                                                                                                                                                                                                                                                                                                             |
 | `labels`      | `Record<string, string>`                         | a field    | Option text per `enum` value, over `x-enum-labels`; a value without a label shows the value.                                                                                                                                                                                                                                                                                                                                                                                       |
-| `sections`    | `SchemaFormSection[]`                            | an object  | Groups keys under a legend (`{ title, description, keys }`) or, with `collapsed: true`, under a closed disclosure whose trigger lines up with the fields (`--accordion-inset: 0`); a section without `title` is "Advanced settings". Ungrouped keys come first.                                                                                                                                                                                                                    |
+| `sections`    | `SchemaFormSection[]`                            | an object  | Groups keys under a legend (`{ title, description, keys }`) or, with `collapsed: true`, under a closed disclosure: a `Field.Set` whose legend is the disclosure button (chevron turning 90°, `aria-expanded`, `aria-controls`) and whose `Field.Description` states the values in effect while it is closed (`Label: value` for each filled plain field, `Label: On` or `Label: Off` for a switch, so a switched-off setting reads as off rather than unset; secrets, lists, maps and nested groups are left out); a section without `title` is "Advanced settings". Ungrouped keys come first.                                                                                                                                                                                                                    |
 | `rows`        | `string[][]`                                     | an object  | Keys shown side by side, one list per row, in the list's order, at the place of whichever of the row's keys comes first in the form; the fields share the width equally from 408 px of form width (`@sm/schema-form`) and stack below it. A row holds plain fields only: a fieldset, repeat, map or variant choice keeps its own line, keys of different sections never share a row, and a row left with fewer than two plain fields is ignored, so its keys keep their own lines. |
 
 Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `errors`, `validate()` and the `field:<path>` slot; `ui` addresses every item with `*` (`rules.*.target`).
@@ -186,14 +186,17 @@ Dynamic slot `field:<path>` (scope `SchemaFormFieldSlotProps`): Replaces the con
 - Loading options: the `Combobox` shows its spinner and loading row; a rejected loader shows "Couldn't load the options." in the list.
 - Repeat: an empty array shows the editor's empty text; the item fieldsets carry `data-testid` `__item`; Add is disabled at `maxItems` and Remove is hidden at `minItems`.
 - Map: a duplicate key marks its row invalid at once and fails `validate()` on the map's path.
-- Sections: `data-widget="section"`; a collapsed section opens when `validate()` focuses a field inside it.
+- Sections: `data-widget="section"`; a collapsed section also carries `data-state="open|closed"` and opens when `validate()` focuses a field inside it.
 - Rows: `data-widget="row"` and `data-testid` `__row`; a field hidden by `when` leaves its place to the others, and a row with no field left is not rendered.
 
 ## Motion & Animations
 
-_none_
+| Trigger                    | Animation / Transition                                                                                                                                                  | Token     | Reduced-motion fallback         |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------- |
+| section chevron open/close | `transition-[rotate,color] duration-fast-02 ease-productive-entrance` on the leading chevron, which turns 90° (mirrored in right-to-left) and turns `--text-default` on hover | `fast-02` | `motion-reduce:transition-none` |
+| section panel open / close | Vue `<Transition>` on the panel: `transition-all` from `grid-rows-[0fr]` to `grid-rows-[1fr]` with the content fading, `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none` |
 
-The form has no motion of its own; the composed controls bring theirs (the `Select` popup), already reduced-motion safe.
+The rest of the form has no motion of its own; the composed controls bring theirs (the `Select` popup), already reduced-motion safe.
 
 ## Tokens
 
@@ -217,9 +220,9 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 - A nested object is a real `<fieldset>` with a `<legend>`, so its fields are announced with the group name.
 - Messages are text under the control, never colour alone; the message replaces the description while it shows, as the design sample does.
 - `validate()` moves focus to the first invalid control, in reading order, so keyboard and screen-reader users land on the problem.
-- Keyboard map: no keys of its own; Tab moves through the controls in schema order (or `ui` order, then sections; a row's fields from start to end, in the row's key order); each control keeps its own keys (the `Combobox` arrows and Enter, the `Accordion` trigger's Enter and Space).
+- Keyboard map: no keys of its own; Tab moves through the controls in schema order (or `ui` order, then sections; a row's fields from start to end, in the row's key order); each control keeps its own keys (the `Combobox` arrows and Enter, the section disclosure's Enter and Space).
 - A repeat and a map are `<fieldset>`s named by the property title; each repeat item is a `role="group"` named "Item 2" (or the item schema's `title` and number), its Remove button is named "Remove item 2", and Add and Remove are announced by `AttributeEditor`'s live region, which also moves focus to the new row.
-- A collapsed section is an `Accordion` trigger with `aria-expanded`; a closed section's fields are still validated, and `validate()` opens it before moving focus.
+- A collapsed section's legend is a button with `aria-expanded`, `aria-controls` pointing at its panel and `aria-describedby` pointing at the summary of the values in effect; a closed section's fields are still validated, and `validate()` opens it before moving focus.
 - A field that appears or disappears through `when` is not announced; keep the controlling field just before it so the change happens where the user is.
 - A `field:<path>` slot control must name itself (the scope gives `invalid`, `required`, `disabled`); Azion UI inputs read the Field context and need nothing.
 - Visible focus, contrast and touch targets come from the composed controls.
@@ -281,7 +284,7 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 
 ## Performance
 
-- Bundle budget: see `.size-limit.json` (`schema-form`); it pulls in `Field`, `Input`, `Select`, `Switch`, `Textarea`, `PasswordInput`, `Combobox`, `MultiSelect`, `AttributeEditor` and `Accordion`.
+- Bundle budget: see `.size-limit.json` (`schema-form`); it pulls in `Field`, `Input`, `Select`, `Switch`, `Textarea`, `PasswordInput`, `Combobox`, `MultiSelect` and `AttributeEditor`.
 - Runtime budget: `schema-form-200-fields` in `perf-budgets.json` (mount a 200-property schema mixing enums of 50 values, numbers, booleans and text, then set one value from the parent); a 50-property schema renders and validates in under 50 ms; validation is a plain walk, no schema compiler (no ajv). `when` predicates run on every change, so they must be cheap.
 - Network: none of its own; a loader runs once when its field appears and once per search pause (250 ms).
 - Heavy parts: none.
@@ -293,8 +296,9 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 - CustomField — a `field:<path>` slot, `ui` order and placeholder, and a multiline string.
 - DynamicFields — `when` on a field and inside repeat items, an `options` loader, and `widget: 'repeat'` for an array of objects.
 - RequestSchema — an OpenAPI request body: `oneOf` with a `discriminator`, `writeOnly`, `format`, a string map and a collapsed section.
+- CollapsedSection — rarely changed keys folded under Advanced settings, whose closed row states the values in effect.
 
-Justification: SchemaForm has no `variant` or `size` axis. WithValidation shows the submit timing and the server `errors` path, which the Default form cannot show at rest; CustomField shows the slot and `ui`, the two escape hatches. DynamicFields shows the `ui` behaviours that change the form as the value changes, and RequestSchema the OpenAPI keywords a run-time schema may carry, neither of which the other examples can show.
+Justification: SchemaForm has no `variant` or `size` axis. WithValidation shows the submit timing and the server `errors` path, which the Default form cannot show at rest; CustomField shows the slot and `ui`, the two escape hatches. DynamicFields shows the `ui` behaviours that change the form as the value changes, and RequestSchema the OpenAPI keywords a run-time schema may carry, neither of which the other examples can show. CollapsedSection shows the collapsed section's disclosure and its summary of the values in effect on a plain form.
 
 ## Decisions and open questions
 

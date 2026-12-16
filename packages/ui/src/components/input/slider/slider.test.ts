@@ -6,12 +6,17 @@ import { defineComponent, h, ref } from 'vue'
 import Default from '../../../../examples/slider/default.vue'
 import Disabled from '../../../../examples/slider/disabled.vue'
 import Invalid from '../../../../examples/slider/invalid.vue'
+import Range from '../../../../examples/slider/range.vue'
+import RangeReferenceValues from '../../../../examples/slider/range-reference-values.vue'
+import RangeWithTooltip from '../../../../examples/slider/range-with-tooltip.vue'
 import ReferenceValues from '../../../../examples/slider/reference-values.vue'
 import Ticks from '../../../../examples/slider/ticks.vue'
+import Vertical from '../../../../examples/slider/vertical.vue'
 import { en, provideLocale } from '../../../composables/use-locale'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import { describeSliderPattern } from '../../../test/patterns'
+import type { SliderValue } from './slider.vue'
 import Slider from './slider.vue'
 
 const LABEL = { ariaLabel: 'Alert threshold' }
@@ -81,7 +86,7 @@ describe('Slider', () => {
       })
       const root = getByTestId('slider')
       expect(root.style.maxWidth).toBe('20rem')
-      expect(root.style.getPropertyValue('--slider-fill')).not.toBe('')
+      expect(getByTestId('slider__fill').style.insetInlineEnd).not.toBe('')
       expect(inputOf(getByTestId).getAttribute('style')).toBeNull()
     })
   })
@@ -128,7 +133,9 @@ describe('Slider', () => {
             h(Slider, {
               ...LABEL,
               modelValue: value.value,
-              'onUpdate:modelValue': (next: number) => (value.value = next)
+              'onUpdate:modelValue': (next: SliderValue) => {
+                if (typeof next === 'number') value.value = next
+              }
             })
           ])
       })
@@ -149,7 +156,9 @@ describe('Slider', () => {
               max: 1,
               step: 0.1,
               modelValue: value.value,
-              'onUpdate:modelValue': (next: number) => (value.value = next)
+              'onUpdate:modelValue': (next: SliderValue) => {
+                if (typeof next === 'number') value.value = next
+              }
             })
           ])
       })
@@ -175,8 +184,8 @@ describe('Slider', () => {
                 ...LABEL,
                 step: 10,
                 modelValue: value.value,
-                'onUpdate:modelValue': (next: number) => {
-                  value.value = next
+                'onUpdate:modelValue': (next: SliderValue) => {
+                  if (typeof next === 'number') value.value = next
                 }
               }),
               h('output', { 'data-testid': 'bound' }, String(value.value))
@@ -395,6 +404,169 @@ describe('Slider', () => {
     })
   })
 
+  describe('range', () => {
+    function renderRange(props: Record<string, unknown> = {}) {
+      const value = ref<[number, number]>([20, 80])
+      const changes: [number, number][] = []
+      const view = render({
+        setup: () => () =>
+          h(Slider, {
+            ...LABEL,
+            ...props,
+            modelValue: value.value,
+            'onUpdate:modelValue': (next: SliderValue) => {
+              if (Array.isArray(next)) value.value = next
+            },
+            onChange: (next: SliderValue) => {
+              if (Array.isArray(next)) changes.push(next)
+            }
+          })
+      })
+      const inputs = () => view.getAllByTestId('slider__input') as HTMLInputElement[]
+      return { ...view, value, changes, inputs }
+    }
+
+    it('renders two thumbs from a tuple model and marks the root data-range', () => {
+      const { inputs, getByTestId, getAllByTestId } = renderRange()
+
+      expect(inputs().map((input) => input.valueAsNumber)).toEqual([20, 80])
+      expect(getAllByTestId('slider__thumb')).toHaveLength(2)
+      expect(getByTestId('slider').hasAttribute('data-range')).toBe(true)
+    })
+
+    it('fills between the two thumbs', () => {
+      const { getByTestId } = renderRange()
+      const fill = getByTestId('slider__fill')
+
+      expect(fill.style.insetInlineStart).toContain('0.2')
+      expect(fill.style.insetInlineEnd).toContain('0.8')
+    })
+
+    it('names each thumb from the slider name and Minimum or Maximum', () => {
+      const { getByRole } = renderRange()
+
+      expect(getByRole('slider', { name: 'Alert threshold Minimum' })).toBeTruthy()
+      expect(getByRole('slider', { name: 'Alert threshold Maximum' })).toBeTruthy()
+    })
+
+    it('uses startAriaLabel and endAriaLabel when set', () => {
+      const { getByRole } = renderRange({ startAriaLabel: 'From', endAriaLabel: 'To' })
+
+      expect(getByRole('slider', { name: 'From' })).toBeTruthy()
+      expect(getByRole('slider', { name: 'To' })).toBeTruthy()
+    })
+
+    it('moves each thumb with the keyboard and emits a new tuple', async () => {
+      const { inputs, value, changes } = renderRange()
+
+      await press(inputs()[0]!, 'ArrowRight')
+      expect(value.value).toEqual([21, 80])
+      await press(inputs()[1]!, 'ArrowLeft')
+      expect(value.value).toEqual([21, 79])
+      expect(changes).toEqual([
+        [21, 80],
+        [21, 79]
+      ])
+    })
+
+    it('bounds each thumb by the other thumb value (WAI-ARIA multi-thumb)', async () => {
+      const { inputs, getAllByRole } = renderRange({ min: 0, max: 100 })
+      const bounds = () => inputs().map((input) => [input.min, input.max])
+
+      expect(bounds()).toEqual([
+        ['0', '80'],
+        ['20', '100']
+      ])
+      await press(inputs()[0]!, 'ArrowRight')
+      expect(bounds()).toEqual([
+        ['0', '80'],
+        ['21', '100']
+      ])
+      expect(getAllByRole('slider')).toHaveLength(2)
+    })
+
+    it('stops each thumb at the other one: the thumbs never cross', async () => {
+      const { inputs, value } = renderRange()
+
+      await press(inputs()[0]!, 'End')
+      expect(value.value).toEqual([80, 80])
+      await press(inputs()[0]!, 'ArrowRight')
+      expect(value.value).toEqual([80, 80])
+      await press(inputs()[1]!, 'Home')
+      expect(value.value).toEqual([80, 80])
+      await press(inputs()[0]!, 'Home')
+      await press(inputs()[1]!, 'Home')
+      expect(value.value).toEqual([0, 0])
+    })
+
+    it('clamps a native input that would cross the other thumb', () => {
+      const { inputs, value } = renderRange()
+
+      inputs()[0]!.value = '95'
+      inputs()[0]!.dispatchEvent(new Event('input', { bubbles: true }))
+
+      expect(value.value).toEqual([80, 80])
+    })
+
+    it('moves the nearest thumb on a track press and drags it with the pointer', () => {
+      const { getByTestId, value, changes } = renderRange()
+      const control = getByTestId('slider__control')
+      const rect = control.getBoundingClientRect()
+      const init = { bubbles: true, pointerId: 1, button: 0, clientY: rect.top }
+
+      control.dispatchEvent(new PointerEvent('pointerdown', { ...init, clientX: rect.right + 50 }))
+      expect(value.value).toEqual([20, 100])
+      control.dispatchEvent(new PointerEvent('pointermove', { ...init, clientX: rect.left - 50 }))
+      expect(value.value).toEqual([20, 20])
+      control.dispatchEvent(new PointerEvent('pointerup', { ...init, clientX: rect.left - 50 }))
+      expect(changes).toEqual([[20, 20]])
+    })
+
+    it('has no axe violations', async () => {
+      const { container } = renderRange({ unit: '%' })
+      await expectNoA11yViolations(container)
+    })
+  })
+
+  describe('orientation', () => {
+    it('sets aria-orientation and data-orientation when vertical', () => {
+      const { getByTestId } = render(Slider, { props: { ...LABEL, orientation: 'vertical' } })
+
+      expect(inputOf(getByTestId).getAttribute('aria-orientation')).toBe('vertical')
+      expect(getByTestId('slider').getAttribute('data-orientation')).toBe('vertical')
+    })
+
+    it('leaves aria-orientation to the native default when horizontal', () => {
+      const { getByTestId } = render(Slider, { props: LABEL })
+
+      expect(inputOf(getByTestId).hasAttribute('aria-orientation')).toBe(false)
+      expect(getByTestId('slider').getAttribute('data-orientation')).toBe('horizontal')
+    })
+
+    it('moves up with ArrowUp, and with the inline next key under rtl', async () => {
+      const value = ref(40)
+      const { getByTestId } = render({
+        setup: () => () =>
+          h('div', { dir: 'rtl' }, [
+            h(Slider, {
+              ...LABEL,
+              orientation: 'vertical',
+              modelValue: value.value,
+              'onUpdate:modelValue': (next: SliderValue) => {
+                if (typeof next === 'number') value.value = next
+              }
+            })
+          ])
+      })
+      await press(inputOf(getByTestId), 'ArrowUp')
+      expect(value.value).toBe(41)
+      await press(inputOf(getByTestId), 'ArrowLeft')
+      expect(value.value).toBe(42)
+      await press(inputOf(getByTestId), 'ArrowDown')
+      expect(value.value).toBe(41)
+    })
+  })
+
   describe('a11y', () => {
     it('has no violations in the default render', async () => {
       const { container } = render(Slider, { props: LABEL })
@@ -423,7 +595,11 @@ describe('Slider', () => {
       ['Disabled', Disabled],
       ['Invalid', Invalid],
       ['ReferenceValues', ReferenceValues],
-      ['Ticks', Ticks]
+      ['Ticks', Ticks],
+      ['Range', Range],
+      ['RangeReferenceValues', RangeReferenceValues],
+      ['RangeWithTooltip', RangeWithTooltip],
+      ['Vertical', Vertical]
     ] as const)(
       'renders the %s example with a named slider and no axe violations',
       async (_, example) => {
@@ -464,3 +640,5 @@ describe('Slider', () => {
 })
 
 describeSliderPattern(Default)
+describeSliderPattern(Vertical)
+describeSliderPattern(Range)

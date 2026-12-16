@@ -164,6 +164,7 @@ describe('FileDropzone', () => {
   describe('inline drag lifecycle', () => {
     it('becomes active on a file dragenter and idle on the matching dragleave', async () => {
       const root = render(FileDropzone).getByTestId(TEST_ID)
+      expect(root.getAttribute('data-slot')).toBe('file-dropzone')
       await fireEvent(root, fileDrag('dragenter'))
       expect(root.getAttribute('data-state')).toBe('active')
       await fireEvent(root, fileDrag('dragleave'))
@@ -194,6 +195,19 @@ describe('FileDropzone', () => {
       await fireEvent(root, over)
       expect(over.defaultPrevented).toBe(true)
       expect(writes).toEqual(['copy'])
+    })
+
+    it.each([
+      ['inline', '', 'Drop files to upload'],
+      ['inline', 'Upload files or folders', 'Upload files or folders'],
+      ['overlay', '', 'Drop files to upload'],
+      ['overlay', 'Drop your project to deploy it', 'Drop your project to deploy it']
+    ] as const)('titles the %s drop layer with title "%s"', async (variant, title, expected) => {
+      const { getByTestId } = render(FileDropzone, { props: { variant, title } })
+      const target = variant === 'inline' ? getByTestId(TEST_ID) : document.body
+      await fireEvent(target, fileDrag('dragenter'))
+      const drop = await waitFor(() => getByTestId(`${TEST_ID}__drop`))
+      expect(drop.textContent?.trim()).toContain(expected)
     })
 
     it('returns to idle after a drop', async () => {

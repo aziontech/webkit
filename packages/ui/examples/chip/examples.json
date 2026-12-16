@@ -23,6 +23,11 @@
       "file": "removable.vue"
     },
     {
+      "name": "WithAvatar",
+      "summary": "People chips: an `Avatar` before the name in the default slot, with `label` still set so the remove button reads Remove Jane Doe. The chip tightens its start padding around the avatar and draws it at 24px in a `medium` chip and 16px in a `small` one; an image avatar falls back to initials.",
+      "file": "with-avatar.vue"
+    },
+    {
       "name": "Clickable",
       "summary": "Clickable chip; the interactive body emits `click` on pointer or keyboard (Enter / Space).",
       "file": "clickable.vue"

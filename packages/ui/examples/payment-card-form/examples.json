@@ -8,6 +8,11 @@
       "file": "default.vue"
     },
     {
+      "name": "Filled",
+      "summary": "A card already typed: the network detected from the number draws its mark in the addon at the end of the card number field, here Mastercard. Type a number that starts with 4 for Visa or 34 for American Express to see the mark change.",
+      "file": "filled.vue"
+    },
+    {
       "name": "Sizes",
       "summary": "`size` sets the height of every field: small, medium and large, stacked. `show-country` is off here, for a form that collects the billing country elsewhere.",
       "file": "sizes.vue"

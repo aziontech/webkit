@@ -4,27 +4,27 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "A reply field: write Markdown, format it from the toolbar or with Ctrl/⌘+B, I and K, check it on the Preview tab, and type @ to mention a teammate from `mentions`.",
+      "summary": "A reply composer in one box: write Markdown, format the selection from the toolbar or with Ctrl/⌘+B, I and K, hide the formatting buttons with Show formatting, and type @ to mention a teammate from `mentions`, each with an avatar. The `footer` slot holds attach, reaction, schedule and send; Enter sends and Shift+Enter adds a new line.",
       "file": "default.vue"
     },
     {
       "name": "Disabled",
-      "summary": "`disabled` turns off the field, the toolbar, the tabs and the mention menu.",
+      "summary": "`disabled` turns off the field, the toolbar and the mention menu.",
       "file": "disabled.vue"
     },
     {
       "name": "Readonly",
-      "summary": "`readonly` opens on the Preview tab and hides the toolbar, so a reader sees the rendered note; Write still shows the source. This note uses every format.",
+      "summary": "`readonly` renders the Markdown in place of the field and hides the toolbar, so a reader sees the formatted note. This note uses every format.",
       "file": "readonly.vue"
     },
     {
       "name": "Invalid",
-      "summary": "Inside a Field with an error: `invalid` draws the danger border on the field and the preview.",
+      "summary": "Inside a Field with an error: `invalid` draws the danger border on the editor box.",
       "file": "invalid.vue"
     },
     {
       "name": "WithFooter",
-      "summary": "The composer of a ticket: the `footer` slot holds an attach button that lists the picked files and a Send reply button, disabled while the reply is empty, that posts the reply above and clears the field.",
+      "summary": "The `footer` slot on its own: a line of muted text after the formatting buttons, on the toolbar row inside the box, telling the writer who reads an internal note.",
       "file": "with-footer.vue"
     }
   ]

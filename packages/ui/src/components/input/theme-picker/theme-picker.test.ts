@@ -5,7 +5,6 @@ import { defineComponent, ref } from 'vue'
 
 import Default from '../../../../examples/theme-picker/default.vue'
 import Disabled from '../../../../examples/theme-picker/disabled.vue'
-import WithSettingsRow from '../../../../examples/theme-picker/with-settings-row.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeRadioGroupPattern } from '../../../test/patterns'
 import Field from '../field/field.vue'
@@ -116,7 +115,7 @@ describe('ThemePicker', () => {
   })
 
   it('has no axe violations in every example', async () => {
-    for (const example of [Default, WithSettingsRow, Disabled]) {
+    for (const example of [Default, Disabled]) {
       const view = render(example)
       await expectNoA11yViolations(view.container)
       view.unmount()

@@ -145,6 +145,50 @@ describe('Rating', () => {
     expect(stars[2].querySelector('i')?.getAttribute('data-fill')).toBe('empty')
   })
 
+  describe('scoreLabels', () => {
+    const active = (root: Element) =>
+      root.querySelector('[data-slot=rating-label] [data-active]')?.textContent ?? null
+
+    it('shows the label of the picked score after the stars and reads it with each star', async () => {
+      const view = render(Default)
+      const label = view.getByTestId('rating__label')
+      expect(label.getAttribute('aria-hidden')).toBe('true')
+      expect(active(view.container)).toBeNull()
+      const group = view.getByRole('radiogroup')
+      const fourth = radios(group)[3]
+      expect(
+        document.getElementById(fourth.getAttribute('aria-describedby') ?? '')?.textContent
+      ).toBe('Good')
+      await userEvent.click(view.getAllByTestId('rating__star')[3])
+      expect(active(view.container)).toBe('Good')
+      expect(label.children).toHaveLength(5)
+    })
+
+    it('follows the hover preview and returns to the score when the pointer leaves', async () => {
+      const score = ref(2)
+      const view = host(
+        `<Rating v-model="score" aria-label="Score" :score-labels="['Very poor', 'Poor', 'Okay', 'Good', 'Excellent']" />`,
+        () => ({ score })
+      )
+      const stars = view.getAllByTestId('rating__star')
+      expect(active(view.container)).toBe('Poor')
+      await fireEvent.pointerEnter(stars[4], { pointerType: 'mouse' })
+      expect(active(view.container)).toBe('Excellent')
+      await fireEvent.pointerLeave(stars[4].parentElement as HTMLElement)
+      expect(active(view.container)).toBe('Poor')
+    })
+
+    it('renders no label part without scoreLabels or while readonly', () => {
+      const plain = host(`<Rating aria-label="Score" />`)
+      expect(plain.queryByTestId('rating__label')).toBeNull()
+      expect(radios(plain.getByRole('radiogroup'))[0].hasAttribute('aria-describedby')).toBe(false)
+      const shown = host(
+        `<Rating :model-value="4" readonly :score-labels="['a', 'b', 'c', 'd', 'e']" />`
+      )
+      expect(shown.queryByTestId('rating__label')).toBeNull()
+    })
+  })
+
   it('disables every star and the clear button, with no preview', async () => {
     const view = render(Disabled)
     const group = view.getByRole('radiogroup')

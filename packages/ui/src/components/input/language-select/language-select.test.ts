@@ -75,7 +75,7 @@ describe('LanguageSelect', () => {
     expect(getByTestId('language-select__selected-flag').dataset.country).toBe('BR')
   })
 
-  it('offers the shipped languages with their round flag and no tag', async () => {
+  it('offers the shipped languages with the PhoneInput flag and no tag', async () => {
     const user = userEvent.setup()
     const { getByRole } = render(LanguageSelect)
     await user.click(getByRole('combobox'))
@@ -95,7 +95,7 @@ describe('LanguageSelect', () => {
     ) as HTMLElement[]
     expect(flags.map((flag) => flag.dataset.country)).toEqual(['US', 'BR', 'ES'])
     expect(flags.every((flag) => flag.getAttribute('aria-hidden') === 'true')).toBe(true)
-    expect(flags.every((flag) => flag.style.backgroundPosition.startsWith('50%'))).toBe(true)
+    expect(flags.every((flag) => flag.style.backgroundPosition.startsWith('0px '))).toBe(true)
     expect(document.body.querySelector('[data-testid="language-select__tag"]')).toBeNull()
   })
 
@@ -255,7 +255,7 @@ describe('LanguageSelect', () => {
     expect(items()[0].textContent).toContain('Italiano (Italia)')
   })
 
-  it('shows the round flag and the language tag in the ghost variant, and keeps the name for assistive tech', () => {
+  it('shows the flag and the language tag in the ghost variant, and keeps the name for assistive tech', () => {
     const { getByRole, getByTestId } = render(LanguageSelect, {
       props: { variant: 'ghost', modelValue: 'pt-BR' }
     })

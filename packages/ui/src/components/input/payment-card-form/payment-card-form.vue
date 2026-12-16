@@ -11,6 +11,8 @@
   import FieldError from '../field/field-error/field-error.vue'
   import FieldLabel from '../field/field-label/field-label.vue'
   import Input from '../input/input.vue'
+  import InputGroup from '../input-group/input-group.vue'
+  import InputGroupAddon from '../input-group/input-group-addon/input-group-addon.vue'
   import { stripToDigits } from '../phone-input/lib/phone-mask'
   import Select from '../select/select.vue'
   import SelectContent from '../select/select-content/select-content.vue'
@@ -30,10 +32,7 @@
   } from './lib/card-value'
   import { applyMaskedInput } from './lib/masked-input'
 
-  defineOptions({
-    name: 'PaymentCardForm',
-    inheritAttrs: false
-  })
+  defineOptions({ name: 'PaymentCardForm', inheritAttrs: false })
 
   /** Size token; heights match Input and Select. */
   export type PaymentCardFormSize = 'small' | 'medium' | 'large'
@@ -278,29 +277,33 @@
         :disabled="disabled"
       >
         <FieldLabel>{{ t('paymentCardForm.number') }}</FieldLabel>
-        <Input
-          ref="numberEl"
-          :model-value="numberDisplay"
-          :size="size"
-          :placeholder="t('paymentCardForm.numberPlaceholder')"
-          autocomplete="cc-number"
-          :spellcheck="false"
-          inputmode="numeric"
-          dir="ltr"
-          :class="DIGITS_CLASS"
-          :data-testid="`${testId}__number`"
-          @input="onNumberInput"
-          @blur="onBlur('number')"
-        >
-          <template #trailing>
+        <InputGroup :size="size">
+          <Input
+            ref="numberEl"
+            :model-value="numberDisplay"
+            :size="size"
+            :placeholder="t('paymentCardForm.numberPlaceholder')"
+            autocomplete="cc-number"
+            :spellcheck="false"
+            inputmode="numeric"
+            dir="ltr"
+            class="min-w-0 flex-1 rtl:[&_input]:text-end"
+            :data-testid="`${testId}__number`"
+            @input="onNumberInput"
+            @blur="onBlur('number')"
+          />
+          <InputGroupAddon
+            aria-hidden="true"
+            class="[&_[data-slot=payment-brand]]:border-0 [&_[data-slot=payment-brand]]:bg-transparent"
+          >
             <PaymentBrand
               :brand="brandId"
               size="small"
               decorative
               :data-testid="`${testId}__brand`"
             />
-          </template>
-        </Input>
+          </InputGroupAddon>
+        </InputGroup>
         <FieldError v-if="messages.number">{{ messages.number }}</FieldError>
       </Field>
       <div class="grid grid-cols-1 gap-(--spacing-lg) @sm/payment-card-form:grid-cols-2">

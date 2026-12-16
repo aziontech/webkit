@@ -24,7 +24,7 @@
     },
     {
       "name": "List states",
-      "summary": "The list state contract: a failed load shows the `error` message with Try again (`retry`), and a paged list shows Load more (`moreRows`, `loadingMore`, `load-more`) under the options.",
+      "summary": "The list state contract: a failed load shows the `error` message with Try again (`retry`), and a paged list places `ComboboxLoadMore` in the `load-more` slot (`moreRows`, `loadingMore`, `moreCount`, `load-more`), whose button reads Load N more under the options.",
       "file": "list-states.vue"
     }
   ]

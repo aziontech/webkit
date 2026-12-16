@@ -15,8 +15,10 @@ export interface MarkdownEditorMention {
   label: string
   /** Second line of the option, such as the email address. */
   description?: string
-  /** Azion icon class shown before the name. */
+  /** Azion icon class shown before the name when there is no avatar. */
   icon?: string
+  /** Image URL of the person's avatar; without one the avatar shows their initials. */
+  avatar?: string
 }
 
 export type MarkdownEditorPickEvent = MouseEvent | KeyboardEvent

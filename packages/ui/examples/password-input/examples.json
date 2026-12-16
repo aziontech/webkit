@@ -23,6 +23,11 @@
       "file": "filled.vue"
     },
     {
+      "name": "WithRequirements",
+      "summary": "A new password with `PasswordRequirements` under it in the same `Field`: each rule chip turns to the success tone and shows its check as the typed value meets it.",
+      "file": "with-requirements.vue"
+    },
+    {
       "name": "Invalid",
       "summary": "Invalid: danger border, `aria-invalid`, and a `Field.Error` with the rule.",
       "file": "invalid.vue"
@@ -34,7 +39,7 @@
     },
     {
       "name": "Monospace",
-      "summary": "A token shown once: `readonly` keeps the only copy from being edited, a CopyButton beside it copies it without revealing it, and `monospace` draws the revealed token in the code face so it reads character by character; `autocomplete=\"off\"` keeps password managers away.",
+      "summary": "A token shown once, in an `InputGroup`: a `key` icon in the `leading` slot, `readonly` keeps the only copy from being edited, and a CopyButton joined at the end copies it without revealing it. `monospace` draws the revealed token in the code face so it reads character by character; `autocomplete=\"off\"` keeps password managers away.",
       "file": "monospace.vue"
     },
     {

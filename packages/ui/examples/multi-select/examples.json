@@ -19,7 +19,7 @@
     },
     {
       "name": "WithSearchAndFooter",
-      "summary": "The search and footer slots on MultiSelectContent: a filterable list with a footer action that appends a new option.",
+      "summary": "The search slot and the footer action of MultiSelectContent inside a drawer: the Create domain row (`action-label`, `@action`, its icon in the checkbox column) opens a nested drawer, and the domain it creates is added to the list and selected.",
       "file": "with-search-and-footer.vue"
     },
     {
@@ -49,8 +49,18 @@
     },
     {
       "name": "Chips",
-      "summary": "variant=\"chips\" shows each selected value as a removable chip; chipLimit caps them with a +N more chip.",
+      "summary": "variant=\"chips\" shows each selected value as a removable chip. With chipLimit the chips stay on one line and the ones that do not fit fold into a +N more chip; without it every chip wraps and the field scrolls once it holds three lines.",
       "file": "chips.vue"
+    },
+    {
+      "name": "WithAvatars",
+      "summary": "A chips field of people: each option leads with an Avatar, and the trigger's chip slot puts the same Avatar before each chip's label.",
+      "file": "with-avatars.vue"
+    },
+    {
+      "name": "SelectAll",
+      "summary": "A Select all checkbox composed in the search slot of MultiSelectContent: it shows the indeterminate bar while some options are selected, and selects or clears them all.",
+      "file": "select-all.vue"
     },
     {
       "name": "Searchable",
@@ -66,6 +76,11 @@
       "name": "WithOptions",
       "summary": "Options passed as data through `options`; entries that share a `group` render under one heading, and `MultiSelect.Content` needs no item children.",
       "file": "with-options.vue"
+    },
+    {
+      "name": "Footer item",
+      "summary": "A `MultiSelect.Item` in the `#footer` slot stays pinned under the scrolling list, above the Add region action row: a filter the person toggles apart from the options, read as a button with `aria-pressed`, reached with the arrow keys after the last option.",
+      "file": "footer-item.vue"
     }
   ]
 }

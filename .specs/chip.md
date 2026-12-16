@@ -3,13 +3,13 @@ name: chip
 category: input
 structure: monolithic
 status: implemented
+checksum: a58b17aa69d811e372b4f6aec5d2dbe22c4c41465ef0a0673f5cfaefb17fe2b1
 spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=476-948
   node_id: 476:948
-checksum: 99dc8908b8184694df99cf33d4c5d909f99461005af502c38a8bb45a1e3f11b7
 created: 2026-06-23
-last_updated: 2026-11-27
+last_updated: 2026-12-16
 ---
 
 # Chip — Component Spec
@@ -159,6 +159,8 @@ Without `v-model:selected` the chip is uncontrolled and holds its own state, sta
 | --------- | ----- | ----------------------------------------------- |
 | `default` | —     | Chip content; falls back to `label` when empty. |
 
+A leading `Avatar` in the default slot is drawn by the chip, not the consumer: the root tightens its start padding to `--spacing-2xs` while it holds a `[data-slot=avatar]` (the avatar then sits as far from the start edge as the remove button from the end edge), and in a `small` chip it draws the avatar at 16px. Pass `Avatar size="small" variant="circle"` with `aria-hidden="true"` and keep `label` set, so the remove button still names the person.
+
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`
@@ -174,6 +176,7 @@ Without `v-model:selected` the chip is uncontrolled and holds its own state, sta
 - The remove button (when `removable`) is always independently focusable and shows its own focus ring on `focus-visible`. It carries a **`tooltip`** naming what it removes, shown on hover and on keyboard focus: in a row of chips four identical `×` controls sit side by side, and the field name is what tells them apart.
 - All three variants share the `--border-default` border at rest, so a row of chips reads as one family. `filled` fills with `--bg-selected` (grey: `#E5E5E5` on the light theme's white surface, `#1A1A1A` on the dark theme's `#0A0A0A`) and adds `--shadow-sm`; `outline` and `dashed` fill with `--bg-surface` and carry no shadow, so an applied value is louder than an available one in both themes. `dashed` is `outline` with a dashed border. When `clickable`, hover raises the border to `--border-strong`: the same rest > hover pair `input` and `select-trigger` use. That pair is what makes the outline read as interactive at all: `--border-default` is 8% black, the _same value_ as `--border-muted` in the light theme, so a static border of either token is indistinguishable.
 - **Why `--bg-selected` and not `--bg-surface-raised`.** `filled` once specified `--bg-surface-raised`, which resolves to the _same value_ as `--bg-surface` in the light theme (the contrast existed only in dark), and the utility carried a stray space inside the paren shorthand, so it compiled to no CSS at all; for a while every chip then shared `--bg-surface` and `--shadow-sm` alone carried the state, which read as a white pill on white cards. The design sample's filter bar draws the applied chip on `--bg-selected`, which differs from `--bg-surface` in both themes; that is the fill.
+- Remove geometry: the button is a square hit box, 24px in `medium` and 16px in `small`, 4px from the top, bottom and end of the pill, so it is concentric with the end cap. The `×` glyph sits in a 12px box centred in the button, scaled to about 10px (`scale-83`) in `medium` and 8px (`scale-67`) in `small`.
 - The remove control's glyph sits at `--text-muted` at rest and rises to `--text-default` on hover: at rest it is punctuation after a label, and on hover it is the thing being aimed at. It stays above the 3:1 non-text contrast minimum in both themes (3.95:1 light, 5.02:1 dark).
 
 ## Motion & Animations

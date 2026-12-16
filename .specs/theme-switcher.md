@@ -3,28 +3,30 @@ name: theme-switcher
 category: input
 structure: monolithic
 status: implemented
+checksum: 8eea6e47bd24ea2541a9589c974b52557979e2fa80c22779908bcb3c93983ac5
 spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5721-5138
   node_id: 5721:5138
-checksum: 083c539b7d9687f4cf15be01fa14c273d6cf60c96ba948f0f86628a6fe0b4fc7
 created: 2026-07-13
-last_updated: 2026-11-27
+last_updated: 2026-12-16
 ---
 
 # Theme Switcher — Component Spec
 
 ## Purpose
 
-A compact segmented control drawn like `toggle-group` (same radius, surface and 28 / 32 / 40 heights, with the header outline `--border-default`, so it sits in a row of header controls beside an `IconButton`, `Select` or `SearchTrigger` of the same size) that lets the user pick the app color-theme mode (`system`, `dark`, or `light`) via three icon-only segments. It reflects and emits the selected mode through `v-model` and applies no global side effect itself (the app decides what each mode means). Unlike `switch` (a boolean toggle) or `tabs` (view navigation), it is a fixed three-way single-select over the theme modes.
+A compact segmented control drawn like `toggle-group` (same radius, surface and 28 / 32 / 40 heights, with the header outline `--border-default`, so it sits in a row of header controls beside an `IconButton`, `Select` or `SearchTrigger` of the same size) that lets the user pick the app color-theme mode (`system`, `dark`, or `light`) via three icon-only segments. It reflects and emits the selected mode through `v-model` and applies no global side effect itself (the app decides what each mode means). It belongs to the account menu: a Theme row in the profile menu, a shortcut to switch the theme quickly without opening settings. The theme choice of a settings page is `theme-picker`; both bind the same app value. Unlike `switch` (a boolean toggle) or `tabs` (view navigation), it is a fixed three-way single-select over the theme modes.
 
 ## When to use
 
-- Use ThemeSwitcher only for the system / light / dark choice in app chrome; for any other segmented choice use ToggleGroup, and for a choice in a form use RadioGroup.
-- The app-wide color mode picker in a header, footer, account menu or settings page.
+- Use ThemeSwitcher as the theme shortcut of the account menu: a Theme row in the profile menu that opens from the avatar, where the person switches between system, light and dark without leaving the page. On a settings page use ThemePicker; for any other segmented choice use ToggleGroup, and for a choice in a form use RadioGroup.
+- The Theme row of the account or profile menu, at `size="small"` in the 32 px menu row.
 
 ## When NOT to use
 
+- The theme choice on a settings page (an Appearance or Preferences section): use `theme-picker`, which shows a preview of each theme.
+- A theme control on its own in a header or a page body, away from the account menu: put the shortcut in the account menu instead.
 - A general on/off preference: use `switch`.
 - Picking one of other mutually exclusive options: use `toggle-group`.
 - Moving between views or panels: use `tabs`.
@@ -40,6 +42,8 @@ A compact segmented control drawn like `toggle-group` (same radius, surface and 
 - Persist the chosen mode on the app side so it survives a reload.
 - Match `size` to the neighbouring controls: `medium` beside the 32 px header controls, `small` inside a 32 px menu row, `large` beside 40 px controls.
 - Localize `ariaLabel`; the segment names (System, Dark, Light) are fixed in the component.
+- **Do:** place it in the account menu, in a row labelled Theme, with `aria-label="Theme"` and `size="small"`, and bind it to the same app value as the ThemePicker of the settings page.
+- **Don't:** put it in a settings section or a form; settings use ThemePicker, so the person sees what each theme looks like before choosing.
 
 ## Usage
 
@@ -138,7 +142,7 @@ A compact segmented control drawn like `toggle-group` (same radius, surface and 
 
 ## Examples
 
-- Default
+- Default: a Theme row in an account menu that opens from an avatar, the context the component is for.
 - Sizes: `small`, `medium` and `large`, each beside an outline `IconButton` of the same size, so the matching height and radius are visible.
 - Disabled: the only state example; the component has a single `variant`, so Types are omitted.
 

@@ -75,18 +75,29 @@
     'data-[size=small]:h-7 data-[size=medium]:h-8 data-[size=large]:h-10 [&>*]:max-h-full ' +
     '[&_[role=combobox]]:-my-px [&_[role=combobox]]:bg-clip-padding ' +
     '[&:not(:focus-within):not([data-invalid]):not([data-required]):not([data-disabled])]:hover:border-(--border-strong) ' +
-    'focus-within:outline-none focus-within:ring-2 focus-within:ring-(--ring-color) focus-within:ring-offset-2 focus-within:ring-offset-(--bg-canvas) ' +
+    'has-[:focus-visible:not([data-slot=icon-button])]:outline-none has-[:focus-visible:not([data-slot=icon-button])]:ring-2 has-[:focus-visible:not([data-slot=icon-button])]:ring-(--ring-color) ' +
+    'has-[:focus-visible:not([data-slot=icon-button])]:ring-offset-2 has-[:focus-visible:not([data-slot=icon-button])]:ring-offset-(--bg-canvas) ' +
     'data-[invalid]:border-(--danger-border) ' +
-    'data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) data-[disabled]:cursor-not-allowed data-[disabled]:focus-within:ring-0 ' +
-    'data-[disabled]:focus-within:ring-offset-0 ' +
-    '[&_*]:focus-visible:!ring-0 [&_*]:focus-visible:!ring-offset-0 [&_*]:focus-within:!ring-0 [&_*]:focus-within:!ring-offset-0 [&_input]:!outline-none ' +
+    'data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) data-[disabled]:cursor-not-allowed data-[disabled]:has-[:focus-visible:not([data-slot=icon-button])]:ring-0 ' +
+    'data-[disabled]:has-[:focus-visible:not([data-slot=icon-button])]:ring-offset-0 ' +
+    '[&_:not([data-slot=icon-button])]:focus-visible:!ring-0 [&_:not([data-slot=icon-button])]:focus-visible:!ring-offset-0 ' +
+    '[&_:not([data-slot=icon-button])]:focus-within:!ring-0 [&_:not([data-slot=icon-button])]:focus-within:!ring-offset-0 [&_input]:!outline-none ' +
+    '[&_[data-slot=icon-button]]:focus-visible:ring-inset! [&_[data-slot=icon-button]]:focus-visible:ring-offset-0! ' +
     '[&_button:not([role=switch])]:!border-transparent [&_a]:!border-transparent [&_[role=combobox]]:!border-transparent ' +
     '[&_:where(button:not([role=switch]),a,[role=combobox],[data-slot=input])]:rounded-[inherit]! ' +
     '[&>*_:where(:has(button,a,[role=combobox],[data-slot=input]))]:rounded-[inherit] ' +
     '[&_[data-mode]]:!w-auto ' +
+    '[&>:is([data-slot=copy-button],[data-slot=icon-button])]:h-full [&>:is([data-slot=copy-button],[data-slot=icon-button])]:w-auto! ' +
+    '[&>:is([data-slot=copy-button],[data-slot=icon-button])]:aspect-square [&>:is([data-slot=copy-button],[data-slot=icon-button])]:shrink-0 ' +
+    '[&>[data-slot=copy-button]_:is([data-slot=tooltip],button)]:size-full! ' +
+    '[&>*:has(>[data-slot=icon-button]:last-child)]:pe-0 ' +
+    '[&>[data-slot=tooltip]:has(>[data-slot=icon-button])]:flex [&>[data-slot=tooltip]:has(>[data-slot=icon-button])]:self-stretch [&>[data-slot=tooltip]:has(>[data-slot=icon-button])]:shrink-0 ' +
+    '[&>*>[data-slot=icon-button]]:h-full! [&>*>[data-slot=icon-button]]:w-auto! [&>*>[data-slot=icon-button]]:aspect-square [&>*>[data-slot=icon-button]]:rounded-none! ' +
+    '[&>*:last-child>[data-slot=icon-button]:last-child]:rounded-e-[calc(var(--shape-control)-1px)]! ' +
     '[&_:where([data-slot=input])]:border-0! ' +
-    '[&>*:not(:last-child)]:!border-e [&>*:not(:last-child)]:!border-e-(color:--border-default) [&>*:first-child]:rounded-s-(--shape-control)! [&>*:not(:first-child)]:rounded-s-none! ' +
-    '[&>*:last-child]:rounded-e-(--shape-control)! [&>*:not(:last-child)]:rounded-e-none!'
+    '[&>*:not(:last-child)]:!border-e [&>*:not(:last-child)]:!border-e-(color:--border-default) ' +
+    '[&>*:first-child]:rounded-s-[calc(var(--shape-control)-1px)]! [&>*:not(:first-child)]:rounded-s-none! ' +
+    '[&>*:last-child]:rounded-e-[calc(var(--shape-control)-1px)]! [&>*:not(:last-child)]:rounded-e-none!'
 </script>
 
 <template>

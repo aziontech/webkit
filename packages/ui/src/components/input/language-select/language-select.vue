@@ -41,8 +41,8 @@
      */
     options?: LanguageSelectOption[]
     /**
-     * Trigger look: outline is the full field (round flag and name) for forms and settings; ghost is the
-     * compact switcher (round flag and the BCP 47 tag in capitals, such as EN or PT-BR, no border until
+     * Trigger look: outline is the full field (flag and name) for forms and settings; ghost is the
+     * compact switcher (flag and the BCP 47 tag in capitals, such as EN or PT-BR, no border until
      * hover) for a header, a toolbar or a footer.
      */
     variant?: LanguageSelectVariant
@@ -251,8 +251,8 @@
       <template #leading>
         <i
           v-if="selectedCountry && hasFlag(selectedCountry)"
-          :style="flagStyle(selectedCountry, flagSprite, 'round')"
-          class="block size-4 shrink-0 rounded-full bg-no-repeat ring-1 ring-inset ring-(--border-muted)"
+          :style="flagStyle(selectedCountry, flagSprite)"
+          class="block w-4 shrink-0 aspect-[22/15] bg-no-repeat"
           aria-hidden="true"
           :data-country="selectedCountry"
           :data-testid="`${testId}__selected-flag`"
@@ -307,8 +307,8 @@
         <template #leading>
           <i
             v-if="countryOf(option) && hasFlag(countryOf(option))"
-            :style="flagStyle(countryOf(option), flagSprite, 'round')"
-            class="block size-4 shrink-0 rounded-full bg-no-repeat ring-1 ring-inset ring-(--border-muted)"
+            :style="flagStyle(countryOf(option), flagSprite)"
+            class="block w-4 shrink-0 aspect-[22/15] bg-no-repeat"
             aria-hidden="true"
             :data-country="countryOf(option)"
             :data-testid="`${testId}__flag`"

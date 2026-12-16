@@ -8,8 +8,18 @@
       "file": "default.vue"
     },
     {
+      "name": "ThemeColors",
+      "summary": "The values are the app's own tokens, not chart colours: each `color` is a theme variable (`var(--primary)`, `var(--info-mark)`, `var(--success-mark)`…), so the swatches follow the light and dark themes. Here the picker sets the colour of a label.",
+      "file": "theme-colors.vue"
+    },
+    {
+      "name": "InFieldSet",
+      "summary": "The picker in a form: a `Field.Set` titled Organization holds a display name `Field` and a nested `Field.Set` whose `Field.Legend type=\"label\"` captions the swatches, so the picker lines up with the other fields and their labels.",
+      "file": "in-field-set.vue"
+    },
+    {
       "name": "WithSettingsRow",
-      "summary": "The picker in a `SettingsRow` titled Accent color on a `Card`, the way organization settings place it, with `aria-label` bound to the row title.",
+      "summary": "The picker in a settings page: a `SettingsRow` titled Accent color on a `Card`, the way organization settings place it, with `aria-label` bound to the row title.",
       "file": "with-settings-row.vue"
     },
     {

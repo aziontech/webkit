@@ -3,10 +3,10 @@ name: password-requirements
 category: input
 structure: monolithic
 status: implemented
+checksum: 1394b67c89d62314c194b1161e08513efa1e9da01219c91bf65eff923195fe1f
 spec_version: 4
-checksum: af6dcfef32ec91214b531d131c98d2c79dec3092114ccf17bc9bc91e2f133036
 created: 2026-11-10
-last_updated: 2026-12-11
+last_updated: 2026-12-16
 ---
 
 # PasswordRequirements — Component Spec
@@ -84,7 +84,7 @@ Live checklist of password rules shown under a `PasswordInput`: a caption follow
 
 - Each chip carries `data-validated` when its rule passes.
 - `DEFAULT_PASSWORD_REQUIREMENTS` lists its rules in the order people expect to read them: length, lowercase, uppercase, number, special character.
-- The row reflows as chips wrap; nothing animates a layout property (height, width, margin).
+- The row reflows as chips wrap. A chip widens to make room for its check through a `0fr → 1fr` grid track (the sanctioned width recipe), so no height, width or margin is animated.
 
 ## Motion & Animations
 
@@ -92,6 +92,7 @@ Live checklist of password rules shown under a `PasswordInput`: a caption follow
 | ----------------- | -------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | chip validated    | `transition-colors duration-fast-02 ease-productive-entrance`              | semantic (`fast-02` · `productive-entrance`)           | `motion-reduce:transition-none` |
 | check icon reveal | `transition-[translate,opacity] duration-fast-02 ease-productive-entrance` | semantic (`fast-02` · `productive-entrance`)           | `motion-reduce:transition-none` |
+| check track opens | `transition-[grid-template-columns] duration-fast-02 ease-productive-entrance` | semantic (`fast-02` · `productive-entrance`)       | `motion-reduce:transition-none` |
 
 ## Tokens
 

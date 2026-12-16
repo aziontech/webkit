@@ -8,6 +8,16 @@
       "file": "default.vue"
     },
     {
+      "name": "FieldSet",
+      "summary": "`Field.Set` + `Field.Legend` group related fields under one caption (a native `fieldset` named by its legend); a nested set with `type=\"label\"` groups a radio choice. `Field.Group` stacks the fields and `Field.Separator` divides them.",
+      "file": "field-set.vue"
+    },
+    {
+      "name": "CollapsibleFieldSet",
+      "summary": "`<Field.Set collapsible v-model:open>` folds rarely changed settings under Advanced settings: the `Field.Legend` becomes the disclosure button (a chevron that turns 90°, `aria-expanded` and `aria-controls`), and the `Field.Group` grows from a `0fr` grid row, the same inline disclosure as `Reasoning`. The `Field.Description` under the legend stays visible and states the values in effect, so a reader who never opens it still knows what will happen.",
+      "file": "collapsible-field-set.vue"
+    },
+    {
       "name": "DescriptionAndError",
       "summary": "State lives on the `Field`: `required` shows the label's Required marker and sets `required` on the input; `invalid` sets `aria-invalid`. `Field.Error` is announced through `aria-describedby` next to the description.",
       "file": "description-and-error.vue"
@@ -21,11 +31,6 @@
       "name": "ChoiceCard",
       "summary": "A `Field.Label` wrapping a horizontal `Field` becomes a selectable card: the whole card toggles the control and takes the selected tokens while it is checked. Replaces the v5 `field-checkbox-block`, `field-radio-block` and `field-switch-block`.",
       "file": "choice-card.vue"
-    },
-    {
-      "name": "Fieldset",
-      "summary": "`Field.Set` + `Field.Legend` group related fields; a nested set with `type=\"label\"` groups a radio choice. `Field.Group` stacks the fields and `Field.Separator` divides them.",
-      "file": "fieldset.vue"
     },
     {
       "name": "InputGroup",

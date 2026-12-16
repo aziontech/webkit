@@ -32,6 +32,8 @@
     invalid?: boolean
     /** Shows a clear button after the stars that resets the score to 0 and moves focus to the first star. Not shown while readonly. */
     clearable?: boolean
+    /** Text for each score, in order from 1 star: shown after the stars for the picked or hovered score and read with each star (`Good` after `4 stars`). Not shown while readonly. */
+    scoreLabels?: string[]
   }
 
   const props = withDefaults(defineProps<RatingProps>(), {
@@ -42,7 +44,8 @@
     disabled: false,
     required: false,
     invalid: false,
-    clearable: false
+    clearable: false,
+    scoreLabels: () => []
   })
 
   const emit = defineEmits<{
@@ -91,6 +94,11 @@
     const value = props.readonly ? halfScore.value : (hovered.value ?? score.value)
     return Math.min(count.value, Math.max(0, value))
   })
+
+  const labelOf = (n: number): string => props.scoreLabels[n - 1] ?? ''
+  const labelIdOf = (n: number): string | undefined =>
+    labelOf(n) ? `${uid}-label-${n}` : undefined
+  const hasLabels = computed(() => isInput.value && stars.value.some((n) => labelOf(n)))
 
   const fillOf = (n: number): 'full' | 'half' | 'empty' => {
     if (shown.value >= n) return 'full'
@@ -168,6 +176,10 @@
     'has-[:focus-visible]:ring-(--ring-color) has-[:focus-visible]:ring-offset-1 has-[:focus-visible]:ring-offset-(--bg-canvas) ' +
     'group-data-[disabled]/rating:cursor-not-allowed group-data-[disabled]/rating:hover:bg-transparent'
 
+  const LABEL_CLASS =
+    'grid min-w-0 ps-(--spacing-2xs) text-(--text-default) group-data-[size=small]/rating:text-label-sm ' +
+    'group-data-[size=medium]/rating:text-label-md group-data-[size=large]/rating:text-label-lg'
+
   const GLYPH_CLASS =
     'leading-none transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'group-data-[size=small]/rating:text-[1rem] group-data-[size=medium]/rating:text-[1.25rem] group-data-[size=large]/rating:text-[1.5rem] ' +
@@ -239,6 +251,7 @@
             :disabled="field.disabled.value"
             :required="isRequired || undefined"
             :aria-label="t('rating.star', { count: n })"
+            :aria-describedby="labelIdOf(n)"
             :data-testid="`${testId}__control`"
             class="absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed"
             @change="onChange(n)"
@@ -251,6 +264,22 @@
             :class="[glyphOf(n), GLYPH_CLASS]"
           />
         </label>
+      </span>
+      <span
+        v-if="hasLabels"
+        aria-hidden="true"
+        data-slot="rating-label"
+        :data-testid="`${testId}__label`"
+        :class="LABEL_CLASS"
+      >
+        <span
+          v-for="n in stars"
+          :id="labelIdOf(n)"
+          :key="n"
+          :data-active="(labelOf(n) && n === shown) || null"
+          class="invisible col-start-1 row-start-1 truncate data-[active]:visible"
+          >{{ labelOf(n) }}</span
+        >
       </span>
       <IconButton
         v-if="clearable"

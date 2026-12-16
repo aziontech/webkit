@@ -8,6 +8,7 @@ import DisabledExample from '../../../../examples/markdown-editor/disabled.vue'
 import InvalidExample from '../../../../examples/markdown-editor/invalid.vue'
 import ReadonlyExample from '../../../../examples/markdown-editor/readonly.vue'
 import WithFooterExample from '../../../../examples/markdown-editor/with-footer.vue'
+import janeDoeAvatar from '../../../assets/placeholders/placeholder-avatar-1.jpg'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeToolbarPattern } from '../../../test/patterns'
 import { formatMarkdown } from './lib/markdown-format'
@@ -42,6 +43,10 @@ function mountEditor(props: Record<string, unknown> = {}, attrs: Record<string, 
   return { ...utils, value, field, onMention }
 }
 
+function mountReadonly(modelValue: string) {
+  return render(MarkdownEditor, { props: { modelValue, readonly: true } })
+}
+
 function select(field: HTMLTextAreaElement, start: number, end: number) {
   field.focus()
   field.setSelectionRange(start, end)
@@ -49,10 +54,14 @@ function select(field: HTMLTextAreaElement, start: number, end: number) {
 
 describe('MarkdownEditor', () => {
   describe('render', () => {
-    it('renders the root with its own test id, the Write tab open and an empty field', () => {
-      const { getByTestId, field } = mountEditor({ placeholder: 'Write a reply' })
+    it('renders the root with its own test id, one box and an empty field', () => {
+      const { getByTestId, field, queryByRole } = mountEditor({ placeholder: 'Write a reply' })
       const root = getByTestId('markdown-editor')
-      expect(root).toHaveAttribute('data-tab', 'write')
+      expect(queryByRole('tablist')).toBeNull()
+      expect(getByTestId('markdown-editor__box')).toContainElement(field)
+      expect(getByTestId('markdown-editor__box')).toContainElement(
+        getByTestId('markdown-editor__toolbar')
+      )
       expect(root).toHaveAttribute('data-slot', 'markdown-editor')
       expect(root).toHaveAttribute('data-mention-state', 'closed')
       expect(field.tagName).toBe('TEXTAREA')
@@ -78,9 +87,12 @@ describe('MarkdownEditor', () => {
       const empty = render(MarkdownEditor)
       expect(empty.queryByTestId('markdown-editor__footer')).toBeNull()
       empty.unmount()
-      const { getByTestId, getByRole } = render(WithFooterExample)
+      const { getByTestId, getByText } = render(WithFooterExample)
       expect(getByTestId('markdown-editor__footer')).toContainElement(
-        getByRole('button', { name: 'Send reply' })
+        getByText('Only your team sees internal notes')
+      )
+      expect(getByTestId('markdown-editor__actions')).toContainElement(
+        getByTestId('markdown-editor__footer')
       )
     })
   })
@@ -98,7 +110,7 @@ describe('MarkdownEditor', () => {
 
     it('is named by the wrapping Field label, with no built-in label', () => {
       const { getByRole } = render(DefaultExample)
-      const field = getByRole('textbox', { name: 'Reply' })
+      const field = getByRole('textbox', { name: 'Reply to Acme Inc.' })
       expect(field).not.toHaveAttribute('aria-label')
     })
   })
@@ -109,7 +121,7 @@ describe('MarkdownEditor', () => {
       const toolbar = getByRole('toolbar', { name: 'Formatting' })
       expect(toolbar).toHaveAttribute('aria-controls', field.id)
       const buttons = toolbar.querySelectorAll('button')
-      expect(buttons).toHaveLength(7)
+      expect(buttons).toHaveLength(10)
       expect([...buttons].filter((button) => button.tabIndex === 0)).toHaveLength(1)
     })
 
@@ -122,7 +134,10 @@ describe('MarkdownEditor', () => {
         'Bulleted list',
         'Numbered list',
         'Quote',
-        'Code'
+        'Code',
+        'Code block',
+        'Divider',
+        'Show formatting'
       ])
         expect(getByRole('button', { name })).toBeInTheDocument()
       expect(getByRole('button', { name: 'Bold' })).toHaveAttribute(
@@ -166,16 +181,58 @@ describe('MarkdownEditor', () => {
 
     it('moves focus with the arrow keys, Home and End', async () => {
       const { getByRole } = mountEditor()
-      const bold = getByRole('button', { name: 'Bold' })
-      bold.focus()
+      const toggle = getByRole('button', { name: 'Show formatting' })
+      getByRole('button', { name: 'Bold' }).focus()
       await userEvent.keyboard('{ArrowRight}')
       expect(document.activeElement).toBe(getByRole('button', { name: 'Italic' }))
       await userEvent.keyboard('{End}')
-      expect(document.activeElement).toBe(getByRole('button', { name: 'Code' }))
+      expect(document.activeElement).toBe(getByRole('button', { name: 'Divider' }))
       await userEvent.keyboard('{Home}')
-      expect(document.activeElement).toBe(bold)
+      expect(document.activeElement).toBe(toggle)
       await userEvent.keyboard('{ArrowLeft}')
-      expect(document.activeElement).toBe(getByRole('button', { name: 'Code' }))
+      expect(document.activeElement).toBe(getByRole('button', { name: 'Divider' }))
+    })
+
+    it('hides and shows the formatting buttons with the Show formatting toggle', async () => {
+      const { getByRole, queryByRole, getByTestId } = mountEditor()
+      const toggle = getByRole('button', { name: 'Show formatting' })
+      expect(toggle).toHaveAttribute('aria-pressed', 'true')
+      await userEvent.click(toggle)
+      expect(toggle).toHaveAttribute('aria-pressed', 'false')
+      expect(getByTestId('markdown-editor__toolbar')).toHaveAttribute('data-state', 'closed')
+      expect(queryByRole('button', { name: 'Bold' })).toBeNull()
+      await userEvent.click(toggle)
+      expect(getByTestId('markdown-editor__toolbar')).toHaveAttribute('data-state', 'open')
+      expect(getByRole('button', { name: 'Bold' })).toBeInTheDocument()
+    })
+
+    it('frames the formatting buttons in three contained groups', () => {
+      const { getAllByTestId } = mountEditor()
+      const groups = getAllByTestId('markdown-editor__toolbar-group')
+      expect(groups.map((group) => group.querySelectorAll('[data-tool=format]').length)).toEqual([
+        2, 3, 4
+      ])
+      expect(groups[0]).toHaveAttribute('data-slot', 'toolbar-group')
+    })
+
+    it('inserts a fenced code block and a divider', async () => {
+      const { getByRole, field, value } = mountEditor({ modelValue: 'npm run build' })
+      select(field, 0, 13)
+      await userEvent.click(getByRole('button', { name: 'Code block' }))
+      expect(value.value).toBe('```\nnpm run build\n```')
+      select(field, field.value.length, field.value.length)
+      await userEvent.click(getByRole('button', { name: 'Divider' }))
+      expect(value.value).toBe('```\nnpm run build\n```\n\n---\n')
+    })
+
+    it('expands the field and collapses it back', async () => {
+      const { getByRole, field } = mountEditor()
+      await userEvent.click(getByRole('button', { name: 'Expand' }))
+      expect(field).not.toHaveAttribute('data-max-rows')
+      expect(field.style.getPropertyValue('--textarea-min-rows')).toBe('12')
+      await userEvent.click(getByRole('button', { name: 'Collapse' }))
+      expect(field.style.getPropertyValue('--textarea-min-rows')).toBe('4')
+      expect(field).toHaveAttribute('data-max-rows', '12')
     })
 
     it('swaps the arrow keys under dir="rtl"', async () => {
@@ -208,26 +265,26 @@ describe('MarkdownEditor', () => {
   })
 
   describe('suppression', () => {
-    it('disables the field, the toolbar and the tabs when disabled', () => {
+    it('disables the field and the toolbar when disabled', () => {
       const { getByRole, getByTestId } = render(DisabledExample)
       expect(getByTestId('markdown-editor')).toHaveAttribute('data-disabled')
+      expect(getByTestId('markdown-editor__box')).toHaveAttribute('data-disabled')
       expect(getByRole('textbox')).toBeDisabled()
       expect(getByRole('button', { name: 'Bold' })).toBeDisabled()
-      expect(getByRole('tab', { name: 'Preview' })).toBeDisabled()
+      expect(getByRole('button', { name: 'Show formatting' })).toBeDisabled()
     })
 
-    it('opens a readonly editor on Preview, with no toolbar', async () => {
-      const { getByRole, queryByRole, getByTestId } = render(MarkdownEditor, {
+    it('renders a readonly value as Markdown, with no field and no toolbar', async () => {
+      const { queryByRole, getByTestId, queryByTestId } = render(MarkdownEditor, {
         props: { modelValue: '**Jane**', readonly: true }
       })
-      expect(getByRole('tab', { name: 'Preview' })).toHaveAttribute('aria-selected', 'true')
-      expect(queryByRole('button', { name: 'Bold' })).toBeNull()
-      await fireEvent.click(getByRole('tab', { name: 'Write' }))
-      expect(getByTestId('markdown-editor__field')).toHaveAttribute('readonly')
-      expect(queryByRole('button', { name: 'Bold' })).toBeNull()
+      expect(queryByTestId('markdown-editor__field')).toBeNull()
+      expect(queryByRole('toolbar')).toBeNull()
+      expect(getByTestId('markdown-editor__preview-box')).toBeInTheDocument()
+      expect(queryByTestId('markdown-editor__actions')).toBeNull()
     })
 
-    it('keeps the value unchanged on shortcuts and the menu closed when readonly', async () => {
+    it('keeps the value unchanged and the menu closed when readonly', async () => {
       const value = ref('hello')
       const Host = defineComponent({
         setup: () => () =>
@@ -240,15 +297,14 @@ describe('MarkdownEditor', () => {
             }
           })
       })
-      const { getByRole, getByTestId } = render(Host)
+      const { getByTestId } = render(Host)
       expect(getByTestId('markdown-editor')).toHaveAttribute('data-readonly')
-      await fireEvent.click(getByRole('tab', { name: 'Write' }))
-      const field = getByTestId('markdown-editor__field') as HTMLTextAreaElement
-      select(field, 0, 5)
-      await fireEvent.keyDown(field, { key: 'b', code: 'KeyB', ...MOD })
+      await fireEvent.keyDown(getByTestId('markdown-editor__preview-box'), {
+        key: 'b',
+        code: 'KeyB',
+        ...MOD
+      })
       expect(value.value).toBe('hello')
-      field.setSelectionRange(5, 5)
-      await fireEvent.click(field)
       expect(getByTestId('markdown-editor')).toHaveAttribute('data-mention-state', 'closed')
     })
   })
@@ -322,6 +378,17 @@ describe('MarkdownEditor', () => {
       expect(onParentKeydown).not.toHaveBeenCalled()
     })
 
+    it('shows each person with an avatar, the image when given and initials otherwise', async () => {
+      const people = [{ ...PEOPLE[0]!, avatar: janeDoeAvatar }, PEOPLE[1]!]
+      const { field, findAllByTestId } = mountEditor({ mentions: people })
+      await userEvent.click(field)
+      await userEvent.keyboard('@j')
+      const avatars = await findAllByTestId('markdown-editor__menu-avatar')
+      expect(avatars).toHaveLength(2)
+      expect(avatars[0]!.querySelector('img')).toHaveAttribute('src', janeDoeAvatar)
+      expect(avatars[1]!).toHaveTextContent('JS')
+    })
+
     it('renders the option text with dir="auto"', async () => {
       const { field, getByRole } = mountEditor({ mentions: PEOPLE })
       await userEvent.click(field)
@@ -331,18 +398,14 @@ describe('MarkdownEditor', () => {
     })
   })
 
-  describe('preview', () => {
-    it('shows the empty text when there is nothing to preview', async () => {
-      const { getByRole, getByTestId } = mountEditor()
-      await userEvent.click(getByRole('tab', { name: 'Preview' }))
-      expect(getByTestId('markdown-editor')).toHaveAttribute('data-tab', 'preview')
+  describe('readonly preview', () => {
+    it('shows the empty text when there is nothing to show', () => {
+      const { getByTestId } = mountReadonly('')
       expect(getByTestId('markdown-editor__empty')).toMatchTextContent('Nothing to preview')
-      expect(() => getByRole('toolbar')).toThrow()
     })
 
     it('renders the Markdown with the field typography in a focusable box', async () => {
-      const { getByRole, getByTestId } = mountEditor({ modelValue: 'Hi **Jane**' })
-      await userEvent.click(getByRole('tab', { name: 'Preview' }))
+      const { getByTestId } = mountReadonly('Hi **Jane**')
       const box = getByTestId('markdown-editor__preview-box')
       expect(box).toHaveAttribute('tabindex', '0')
       expect(box).toHaveAttribute('dir', 'auto')
@@ -351,15 +414,12 @@ describe('MarkdownEditor', () => {
       })
       expect(rendered.querySelector('strong')).toMatchTextContent('Jane')
       expect(rendered).toHaveClass('text-body-xs')
-      expect(rendered).not.toHaveClass('text-body-lg')
       await waitFor(() => expect(box).not.toHaveAttribute('aria-busy'), { timeout: 5000 })
-      expect(getByTestId('markdown-editor__preview-panel')).toHaveAttribute('tabindex', '-1')
     })
 
-    it('marks the invalid state on the preview box', async () => {
-      const { getByRole, getByTestId } = render(InvalidExample)
-      await userEvent.click(getByRole('tab', { name: 'Preview' }))
-      expect(getByTestId('markdown-editor__preview-box')).toHaveAttribute('data-invalid')
+    it('marks the invalid state on the editor box', () => {
+      const { getByTestId } = render(MarkdownEditor, { props: { readonly: true, invalid: true } })
+      expect(getByTestId('markdown-editor__box')).toHaveAttribute('data-invalid')
     })
   })
 
@@ -372,13 +432,12 @@ describe('MarkdownEditor', () => {
       expect(getByTestId('markdown-editor')).toHaveAttribute('data-invalid')
     })
 
-    it('exposes focus(), which returns to the Write tab', async () => {
+    it('exposes focus(), which moves focus to the field', async () => {
       const editor = ref<InstanceType<typeof MarkdownEditor> | null>(null)
       const Host = defineComponent({
         setup: () => () => h(MarkdownEditor, { ref: editor })
       })
       const { getByRole } = render(Host)
-      await userEvent.click(getByRole('tab', { name: 'Preview' }))
       editor.value?.focus()
       await nextTick()
       await nextTick()
@@ -446,17 +505,6 @@ describe('MarkdownEditor', () => {
       expect(document.activeElement).toBe(field)
     })
 
-    it('switches from Preview back to Write and inserts at the remembered caret', async () => {
-      const { editor, value, field, getByRole, getByTestId } = mountWithRef({ modelValue: 'Hi' })
-      select(field, 0, 0)
-      await userEvent.click(getByRole('tab', { name: 'Preview' }))
-      expect(getByTestId('markdown-editor')).toHaveAttribute('data-tab', 'preview')
-      await editor.value?.insert('Oh, ')
-      expect(getByTestId('markdown-editor')).toHaveAttribute('data-tab', 'write')
-      expect(value.value).toBe('Oh, Hi')
-      expect(document.activeElement).toBe(getByTestId('markdown-editor__field'))
-    })
-
     it('inserts at the end of the value when the field never had focus', async () => {
       const { editor, value } = mountWithRef({ modelValue: 'Thanks, ' })
       await editor.value?.insert('{{agent.name}}')
@@ -491,13 +539,13 @@ describe('MarkdownEditor', () => {
       await expectNoA11yViolations(container)
     })
 
-    it('has no axe violations with the mention menu open and on the Preview tab', async () => {
+    it('has no axe violations with the mention menu open and the formatting hidden', async () => {
       const { container, getByRole } = render(DefaultExample)
       await userEvent.click(getByRole('textbox'))
       await userEvent.keyboard('@')
       await expectNoA11yViolations(container)
       await userEvent.keyboard('{Escape}')
-      await userEvent.click(getByRole('tab', { name: 'Preview' }))
+      await userEvent.click(getByRole('button', { name: 'Show formatting' }))
       await expectNoA11yViolations(container)
     })
   })

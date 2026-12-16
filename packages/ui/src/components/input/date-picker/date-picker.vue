@@ -198,7 +198,7 @@
   const FOOTER_CLASS =
     'flex flex-col gap-(--spacing-sm) border-t border-(--border-default) p-(--spacing-sm) ' +
     'data-[size=small]:max-w-[calc(7*var(--size-8)_+_2*var(--spacing-sm))] data-[size=medium]:max-w-[calc(7*var(--size-9)_+_2*var(--spacing-sm))] ' +
-    'data-[size=large]:max-w-[calc(7*var(--size-10)_+_2*var(--spacing-sm))] ' +
+    'data-[size=large]:max-w-[calc(7*var(--size-10)_+_2*var(--spacing-sm))] max-sm:data-[size]:max-w-none ' +
     'data-[horizontal]:sm:min-w-(--container-3xs) data-[horizontal]:sm:max-w-none data-[horizontal]:sm:border-t-0 data-[horizontal]:sm:border-s'
 
   defineExpose({
@@ -294,7 +294,7 @@
       :open="panelOpen"
       :anchor="triggerEl"
       :aria-label="t('datePicker.chooseDate')"
-      class="max-w-[min(calc(100vw-2*var(--spacing-sm)),44rem)] overflow-x-hidden overflow-y-auto overscroll-contain max-sm:items-center"
+      class="max-w-[min(calc(100vw-2*var(--spacing-sm)),44rem)] overflow-x-hidden overflow-y-auto overscroll-contain"
       @close="onPopoverClose"
     >
       <div
@@ -311,26 +311,37 @@
           :data-horizontal="isHorizontal || null"
           :class="FOOTER_CLASS"
         >
-          <component
-            :is="panel.fields"
-            v-if="showFields"
-          />
-
-          <span
-            v-if="$slots['footer']"
-            class="inline-flex items-center gap-(--spacing-xs)"
+          <div
+            v-if="showFields || $slots['footer']"
+            :data-testid="`${testId}__field-row`"
+            class="flex flex-wrap items-end gap-(--spacing-xs)"
           >
-            <slot name="footer" />
-          </span>
+            <div
+              v-if="showFields"
+              :data-time="showTime || null"
+              class="min-w-0 flex-[1_1_10rem] data-[time]:flex-[1_1_14rem]"
+            >
+              <component :is="panel.fields" />
+            </div>
+
+            <span
+              v-if="$slots['footer']"
+              :data-testid="`${testId}__footer`"
+              class="inline-flex shrink-0 items-center gap-(--spacing-xs)"
+            >
+              <slot name="footer" />
+            </span>
+          </div>
 
           <div
             v-if="showApply"
-            class="flex items-center justify-end gap-(--spacing-xs)"
+            class="flex items-center justify-end gap-(--spacing-xs) max-sm:flex-col max-sm:items-stretch"
           >
             <Button
               :label="t('datePicker.cancel')"
               variant="ghost"
               :size="size"
+              class="max-sm:order-last max-sm:w-full"
               :data-testid="`${testId}__cancel`"
               @click="cancelSelection"
             />
@@ -339,6 +350,7 @@
               variant="primary"
               :size="size"
               :disabled="isDisabled"
+              class="max-sm:w-full"
               :data-testid="`${testId}__apply`"
               @click="applySelection"
             />

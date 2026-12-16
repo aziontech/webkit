@@ -10,6 +10,7 @@
   import Spinner from '../../feedback/spinner/spinner.vue'
   import Input from '../input/input.vue'
   import { useComboboxCommit } from './composables/use-combobox-commit'
+  import { provideComboboxContext } from './composables/use-combobox-context'
   import { useComboboxKeyboard } from './composables/use-combobox-keyboard'
   import { useComboboxPanel } from './composables/use-combobox-panel'
   import { useComboboxRows } from './composables/use-combobox-rows'
@@ -43,10 +44,6 @@
     loading?: boolean
     /** Message of a failed load. Non-empty shows it in the list with a Try again button that emits `retry`. */
     error?: string
-    /** More options exist after the last one: a Load more button under the list emits `load-more`. */
-    moreRows?: boolean
-    /** The next options are loading: the Load more button shows its loading state. */
-    loadingMore?: boolean
     /** Title shown when there are no options and no typed text narrows them. Set it to open the list on a field with no options. */
     emptyTitle?: string
     /** Supporting line under the empty title. */
@@ -75,8 +72,6 @@
     clearable: false,
     loading: false,
     error: '',
-    moreRows: false,
-    loadingMore: false,
     emptyTitle: '',
     emptyDescription: '',
     noMatch: '',
@@ -95,12 +90,13 @@
     search: [text: string]
     create: [event: MouseEvent | KeyboardEvent | FocusEvent, value: string]
     retry: [event: MouseEvent]
-    'load-more': [event: MouseEvent]
   }>()
 
   const slots = defineSlots<{
     /** Replaces the content of one option row. */
     option(props: { option: ComboboxOption; active: boolean; selected: boolean }): unknown
+    /** After the list and its list state, inside the panel: ComboboxLoadMore. */
+    'load-more'(): unknown
   }>()
 
   const attrs = useAttrs()
@@ -160,6 +156,11 @@
 
   const expanded = computed(
     () => open.value && (rows.value.length > 0 || filtered.value || hasListState(props))
+  )
+
+  const { loadingMore } = provideComboboxContext(
+    () => rows.value.length,
+    () => !props.loading && !props.error && rows.value.length > 0
   )
 
   const activeId = computed(() =>
@@ -374,15 +375,16 @@
             :loading="loading"
             :loading-label="t('combobox.loading')"
             :error="error"
-            :more-rows="moreRows"
-            :loading-more="loadingMore"
             :empty-title="emptyTitle"
             :empty-description="emptyDescription"
             :no-match="noMatch || t('combobox.noMatch')"
             :count="rows.length"
             :filtered="filtered"
             @retry="emit('retry', $event)"
-            @load-more="emit('load-more', $event)"
+          />
+          <slot
+            v-if="open"
+            name="load-more"
           />
         </div>
       </Transition>

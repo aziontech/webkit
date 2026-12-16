@@ -3,13 +3,13 @@ name: switch
 category: input
 structure: monolithic
 status: implemented
+checksum: dea6277d3c2cd2442cf4a24ad16ab45a30f9de5c4aeda6acdc9cb3bd74772587
 spec_version: 20
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2027-1247
   node_id: 2027:1247
-checksum: 27b169adf82cec01a974b719fa045a49449bcc539315d7905e9130e1dfc2473a
 created: 2026-05-22
-last_updated: 2026-12-04
+last_updated: 2026-12-16
 ---
 
 # Switch — Component Spec
@@ -94,7 +94,7 @@ _none_
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `checked`, `disabled`, `readonly`
 - `data-checked` mirrors the `modelValue` prop (toggled-on state)
 - `data-variant` mirrors the `variant` prop (`default` | `privacy`)
-- `data-disabled` mirrors the `disabled` prop; the root is also natively `<button disabled>`, so it leaves the tab order and neither click nor `Space`/`Enter` emits `update:modelValue`. The disabled treatment is the `--bg-disabled` track + `--text-disabled` handle + `cursor-not-allowed`: token surfaces, never an opacity wash. It wins over the checked tokens, so a disabled switch reads locked in both the off and on positions. The treatment keys on the native `:disabled` state, so a switch inside a disabled `fieldset` reads disabled too. Locked on keeps a muted accent track (`--accent-mask`) inside the `--border-input` frame, with the handle in `--text-muted` on the on side, so a switch that is on and cannot be turned off never reads as an off one, in either theme; locked off keeps the `--bg-disabled` track and the `--text-disabled` handle. Where a setting is locked rather than unavailable, use `readonly` and say so in its description ("Always on for this plan.").
+- `data-disabled` mirrors the `disabled` prop; the root is also natively `<button disabled>`, so it leaves the tab order and neither click nor `Space`/`Enter` emits `update:modelValue`. The disabled treatment is the `--bg-disabled` track + `--text-disabled` handle + `cursor-not-allowed`: token surfaces, never an opacity wash. It wins over the checked tokens, so a disabled switch reads locked in both the off and on positions. The treatment keys on the native `:disabled` state, so a switch inside a disabled `fieldset` reads disabled too. Locked on and locked off share one disabled look: the `--bg-disabled` track inside the `--border-input` frame and the `--text-disabled` handle, with no accent colour, as the other disabled controls; only the handle position tells them apart. Where a setting is locked rather than unavailable, use `readonly` and say so in its description ("Always on for this plan.").
 - `data-readonly` and `aria-readonly` mirror the `readonly` prop. A read-only switch keeps the enabled tokens of its position (the `--accent` track when on), stays in the tab order (so a tooltip or description explaining the lock is reachable), drops the hover wash, shows `cursor-default`, and neither click nor `Space`/`Enter` emits `update:modelValue`. Its hidden form value still submits, like a native read-only field.
 - `data-invalid` mirrors `invalid` (own prop or the enclosing `Field`); with `aria-invalid` on the control, it paints the danger border while unchecked
 - Hover applies an inset `var(--bg-hover)` overlay on both off and on tracks; disabled suppresses that overlay (`disabled:hover:shadow-none`) while keeping the element hit-testable so `cursor-not-allowed` is what the pointer shows
@@ -122,9 +122,9 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 | lock icon (on)                | `var(--accent)` (the track colour cut into the knob)                                                 |
 | lock icon (disabled, on)      | `var(--bg-surface)`, as the off lock, so a locked-on switch never shows an active accent              |
 | track (hover) — overlay       | `var(--bg-hover)` (applies to both off and on tracks)                                                |
-| track (disabled) — background | `var(--bg-disabled)` off; `var(--accent-mask)` on, so a locked-on switch keeps its on reading        |
+| track (disabled) — background | `var(--bg-disabled)`, off and on, as a disabled `Checkbox`                                           |
 | track (disabled) — border     | `var(--border-input)`, off and on, so a locked-on track keeps its frame on a dark surface            |
-| handle (disabled) — fill      | `var(--text-disabled)` off; `var(--text-muted)` on                                                   |
+| handle (disabled) — fill      | `var(--text-disabled)`, off and on                                                                   |
 | disabled — cursor             | `cursor-not-allowed`                                                                                 |
 | focus-visible ring            | `var(--ring-color)`                                                                                  |
 | shape — track                 | `rounded-(--shape-control)` (6px)                                                                    |
@@ -152,7 +152,7 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 
 - Default
 - Types: composite story rendering `type='default'` and `type='privacy'` side-by-side, each in both off and on states.
-- Disabled: the mutually-exclusive `disabled` state, rendered in both the off and on positions (locked on keeps a muted accent track, so on and off stay apart).
+- Disabled: the mutually-exclusive `disabled` state, rendered in both the off and on positions (locked on and locked off share the disabled tokens; only the handle position differs).
 
 <!-- Sizes is omitted: the component has no `size` prop (Figma documents a single 36×20 size). -->
 <!-- `disabled` was added in spec_version 9. It was previously omitted on the grounds that "the v5 field wrapper owns the disabled visual", but a switch is also used bare wherever the label lives outside it (an ItemGroup row, where `Item.Title` is the label) — there the consumer had no wrapper to own the visual, so `:disabled` blocked interaction natively while the control still looked live. Owning `disabled` here is what makes the lock visible at every call site instead of only inside a wrapper. -->

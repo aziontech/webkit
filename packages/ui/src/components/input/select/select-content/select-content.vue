@@ -6,6 +6,8 @@
   import ListState from '../../../feedback/list-state/list-state.vue'
   import { SelectInjectionKey, type SelectOptionItem } from '../injection-key'
   import { groupOptions } from '../lib/group-options'
+  import { LIST_CONTENT_DEFAULTS } from '../lib/list-content-defaults'
+  import SelectActionRow from '../parts/select-action-row.vue'
   import SelectPanel from '../parts/select-panel.vue'
   import SelectGroup from '../select-group/select-group.vue'
   import SelectItem from '../select-item/select-item.vue'
@@ -24,26 +26,28 @@
     moreRows?: boolean
     /** The next options are loading: a loading row replaces the Load more button. */
     loadingMore?: boolean
+    /** Options the next load brings. Above zero Load more reads Load N more. */
+    moreCount?: number
     /** Text shown when there are no options. Empty uses the locale catalog. */
     emptyTitle?: string
     /** Supporting line under the empty title. */
     emptyDescription?: string
     /** Text shown when a search leaves no options. Empty uses the locale catalog. */
     noMatch?: string
+    /** Text of the footer action row, such as Create domain; non-empty renders the row, which emits action. */
+    actionLabel?: string
+    /** Azion icon class drawn in the action row's leading column. */
+    actionIcon?: string
+    /** Why the footer action is unavailable; non-empty disables the row and shows the reason as its title. */
+    actionDisabledReason?: string
   }
-  const props = withDefaults(defineProps<SelectContentProps>(), {
-    loading: false,
-    error: '',
-    moreRows: false,
-    loadingMore: false,
-    emptyTitle: '',
-    emptyDescription: '',
-    noMatch: ''
-  })
+
+  const props = withDefaults(defineProps<SelectContentProps>(), LIST_CONTENT_DEFAULTS)
 
   const emit = defineEmits<{
     retry: [event: MouseEvent]
     'load-more': [event: MouseEvent]
+    action: [event: MouseEvent | KeyboardEvent]
   }>()
 
   const ctx = inject(SelectInjectionKey)
@@ -56,7 +60,7 @@
     default(): unknown
     /** Pinned above the list, for a search field. */
     search(): unknown
-    /** Pinned below the list, for an action such as Create. */
+    /** Pinned below the list, above the action row, for content such as a hint. */
     footer(): unknown
   }>()
 
@@ -104,6 +108,8 @@
     return hasRenderedContent([slots.default()] as VNodeArrayChildren) ? 1 : 0
   }
 
+  const listEmpty = () => !showOptions.value || !hasOptions() || rowCount() === 0
+
   const listState = () => {
     const count = rowCount()
     return h(ListState, {
@@ -112,22 +118,44 @@
       error: props.error,
       moreRows: props.moreRows,
       loadingMore: props.loadingMore,
+      moreCount: props.moreCount,
       emptyTitle: props.emptyTitle,
       emptyDescription: props.emptyDescription,
       noMatch: props.noMatch,
       count,
       filtered: Boolean(slots.search) && count === 0,
-      class: 'px-(--spacing-2xs) pb-(--spacing-2xs)',
+      'data-alone': listEmpty() || undefined,
+      class:
+        'px-(--spacing-2xs) pb-(--spacing-2xs) data-[alone]:pt-(--spacing-2xs) data-[type=load-more]:px-0 data-[type=load-more]:pb-0',
       'data-testid': `${testId.value}__list-state`,
       onRetry: (event: MouseEvent) => emit('retry', event),
       onLoadMore: (event: MouseEvent) => emit('load-more', event)
     })
   }
 
+  const onAction = (event: MouseEvent | KeyboardEvent) => {
+    ctx.setOpen(false)
+    ctx.triggerEl.value?.focus()
+    emit('action', event)
+  }
+
+  const actionRow = () =>
+    props.actionLabel
+      ? h(SelectActionRow, {
+          testId: `${testId.value}__action`,
+          label: props.actionLabel,
+          icon: props.actionIcon,
+          disabledReason: props.actionDisabledReason,
+          onActivate: onAction
+        })
+      : null
+
+  const footer = () => [slots.footer?.(), actionRow()]
+
   const panelSlots = () => ({
     ...(showOptions.value && hasOptions() ? { default: options } : {}),
     ...(slots.search ? { search: slots.search } : {}),
-    ...(slots.footer ? { footer: slots.footer } : {}),
+    ...(Boolean(slots.footer) || props.actionLabel ? { footer } : {}),
     state: listState
   })
 
@@ -143,7 +171,11 @@
         listbox: {
           textFieldSelector: 'input:not([type="checkbox"]):not([type="radio"]), textarea'
         },
-        listAttrs: { 'aria-busy': props.loading || props.loadingMore || undefined },
+        listAttrs: {
+          'aria-busy': props.loading || props.loadingMore || undefined,
+          'data-empty': listEmpty() || undefined,
+          class: 'data-[empty]:py-0'
+        },
         'data-slot': 'select-content',
         'data-variant': ctx.variant.value,
         class: ['data-[variant=ghost]:min-w-(--container-3xs)', attrs.class]

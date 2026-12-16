@@ -19,7 +19,7 @@
     },
     {
       "name": "Card",
-      "summary": "`variant=\"card\"` with `options`: each option is a bordered card with an icon and a description, the `tag` slot adds a price, and the cards share a row that wraps.",
+      "summary": "`variant=\"card\"` with `options`: each option is a bordered card with a description, and the `tag` slot adds a `CurrencyAmount` price that sits at the foot of the card, so every price lines up across the row whatever the description length. The cards share a row that wraps.",
       "file": "card.vue"
     },
     {

@@ -3,13 +3,13 @@ name: password-input
 category: input
 structure: monolithic
 status: implemented
+checksum: eca4db413a021d56142afb05a5892d967a42380d8cc22665f41d4581e310203f
 spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10788&m=dev
   node_id: 3714:10788
-checksum: 104e567df1da2fc917c2ed27200e084461f37567524f1282fbfec249826a9b9f
 created: 2026-06-16
-last_updated: 2026-12-11
+last_updated: 2026-12-16
 ---
 
 # Input Password — Component Spec
@@ -118,6 +118,7 @@ _none_
 - `data-monospace` mirrors the `monospace` prop: the value (masked or revealed) and the placeholder render in `.text-label-code-sm` instead of `.text-label-sm`.
 - `data-revealed` on the root mirrors the internal visibility state (`true` when the password is revealed as plain text)
 - `filled` is detected via the native `:not(:placeholder-shown)` selector — no JS state
+- Inside an `InputGroup` (a direct child of `[data-slot=input-group]`) the frame drops its own border, so the group draws the one outline and the seam to the next child (a `CopyButton`, an addon)
 
 ## Motion & Animations
 
@@ -183,7 +184,8 @@ _none_
 - Filled — justification: pre-populated `modelValue` shows the filled visual state and the masked rendering; not visible from the Default story.
 - Invalid — justification: documents the `invalid` visual treatment, which is a top-level prop with distinct token bindings.
 - MaxLength — justification: documents `maxLength` as a hard character cap; behavior is invisible from props alone and only observable while typing.
-- Monospace — justification: the code face is only visible once the value is revealed; shows an API token field (`monospace`, `autocomplete="off"`) whose toggle reveals the token.
+- Monospace — justification: the code face is only visible once the value is revealed; shows an API token field (`monospace`, `autocomplete="off"`, a `key` icon in `leading`) in an `InputGroup` with a `CopyButton` joined at its end, whose toggle reveals the token.
+- WithRequirements — justification: the new-password pattern, `PasswordRequirements` under the field in the same `Field`, checked live as the value is typed.
 - Sizes — justification: per `size`; a `medium` field beside a `medium` `Input` in one row, and the default `large`.
 - Disabled
 

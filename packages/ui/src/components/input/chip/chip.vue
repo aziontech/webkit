@@ -101,7 +101,8 @@
     "before:content-[''] before:transition-opacity before:duration-fast-02 before:ease-productive-entrance motion-reduce:before:transition-none " +
     'data-[variant=filled]:bg-(--bg-selected) data-[variant=filled]:shadow-(--shadow-sm) data-[variant=dashed]:border-dashed ' +
     'data-[size=small]:h-6 data-[size=small]:px-(--spacing-xs) data-[size=medium]:h-8 data-[size=medium]:px-(--spacing-sm) data-[size=small]:data-[removable]:pe-(--spacing-2xs) ' +
-    'data-[size=medium]:data-[removable]:pe-(--spacing-2xs) ' +
+    'data-[size=medium]:data-[removable]:pe-(--spacing-2xs) data-[size=medium]:has-[[data-slot=avatar]]:ps-(--spacing-2xs) ' +
+    'data-[size=small]:has-[[data-slot=avatar]]:ps-(--spacing-2xs) data-[size=small]:**:data-[slot=avatar]:size-4 ' +
     'data-[clickable]:cursor-pointer data-[clickable]:hover:border-(--border-strong) data-[clickable]:hover:before:opacity-100 data-[clickable]:active:before:opacity-100 ' +
     'data-[clickable]:active:border-(--border-strong) data-[clickable]:focus-ring-offset ' +
     'has-[[data-slot=chip-body]:focus-visible]:ring-2 has-[[data-slot=chip-body]:focus-visible]:ring-(--ring-color) has-[[data-slot=chip-body]:focus-visible]:ring-offset-2 ' +
@@ -111,8 +112,8 @@
 
   const REMOVE_CLASS =
     'relative inline-flex shrink-0 items-center justify-center rounded-full text-(--text-muted) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none hover:bg-(--bg-hover) hover:text-(--text-default) focus-ring-offset ' +
-    'disabled:pointer-events-none disabled:text-(--text-disabled) ' +
+    'motion-reduce:transition-none enabled:hover:bg-(--bg-hover) enabled:hover:text-(--text-default) focus-ring-offset ' +
+    'disabled:cursor-not-allowed disabled:text-(--text-disabled) ' +
     'data-[size=medium]:size-6 data-[size=small]:size-4'
 </script>
 
@@ -193,7 +194,7 @@
             class="absolute inset-[min(0rem,calc(50%-12px))] pointer-coarse:inset-[min(0rem,calc(50%-22px))]"
           />
           <i
-            class="az az-x flex shrink-0 items-center size-[14px] data-[size=small]:size-[10px]"
+            class="az az-x flex size-3 shrink-0 items-center justify-center scale-83 data-[size=small]:scale-67"
             :data-size="size"
             aria-hidden="true"
             :data-testid="`${testId}__remove-icon`"

@@ -959,6 +959,7 @@ describe('MultiSelect', () => {
       noMatch: { type: String, default: '' },
       moreRows: { type: Boolean, default: false },
       loadingMore: { type: Boolean, default: false },
+      moreCount: { type: Number, default: 0 },
       disabled: { type: Boolean, default: false },
       count: { type: Number, default: 4 },
       initial: { type: Array as () => string[], default: () => ['a', 'b'] }
@@ -1009,6 +1010,7 @@ describe('MultiSelect', () => {
                 noMatch: this.noMatch,
                 moreRows: this.moreRows,
                 loadingMore: this.loadingMore,
+                moreCount: this.moreCount,
                 onRetry: (event: MouseEvent) => this.$emit('retry', event),
                 onLoadMore: (event: MouseEvent) => this.$emit('load-more', event)
               },
@@ -1113,9 +1115,14 @@ describe('MultiSelect', () => {
       expect(container.querySelectorAll('[data-testid="multi-select-trigger__chip"]')).toHaveLength(
         1
       )
+      const more = container.querySelector('[data-testid="multi-select-trigger__more"]')
+      expect(more?.textContent).toContain('+2 more')
+      expect(more?.hasAttribute('data-overflow')).toBe(false)
       expect(
-        container.querySelector('[data-testid="multi-select-trigger__more"]')?.textContent
-      ).toContain('+2 more')
+        container
+          .querySelector('[data-slot="multi-select-trigger-flow"]')
+          ?.hasAttribute('data-chip-limit')
+      ).toBe(true)
       cleanupTeleported()
     })
 
@@ -1178,6 +1185,8 @@ describe('MultiSelect', () => {
       expect(state?.getAttribute('data-type')).toBe('empty')
       expect(state?.textContent).toContain('No letters yet')
       expect(state?.closest('[role="listbox"]')).toBeNull()
+      expect(state?.hasAttribute('data-alone')).toBe(true)
+      expect(document.body.querySelector('[role="listbox"]')?.hasAttribute('data-empty')).toBe(true)
       cleanupTeleported()
     })
 
@@ -1191,12 +1200,19 @@ describe('MultiSelect', () => {
         document.body.querySelector('[data-testid="multi-select-content__list-state__retry"]')!
       )
       expect(emitted<unknown[]>('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
-      await rerender({ error: '', moreRows: true })
+      await rerender({ error: '', moreRows: true, moreCount: 20 })
       await nextTick()
       expect(visibleOptions()).toHaveLength(4)
-      await fireEvent.click(
-        document.body.querySelector('[data-testid="multi-select-content__list-state__load-more"]')!
-      )
+      const loadMore = document.body.querySelector<HTMLElement>(
+        '[data-testid="multi-select-content__list-state__load-more"]'
+      )!
+      expect(loadMore.textContent).toContain('Load 20 more')
+      const state = document.body.querySelector<HTMLElement>(
+        '[data-testid="multi-select-content__list-state"]'
+      )!
+      expect(state.classList.contains('data-[type=load-more]:px-0')).toBe(true)
+      expect(state.classList.contains('data-[type=load-more]:pb-0')).toBe(true)
+      await fireEvent.click(loadMore)
       expect(emitted<unknown[]>('load-more')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
       await rerender({ loadingMore: true })
       await nextTick()
@@ -1356,6 +1372,144 @@ describe('MultiSelect', () => {
         'multi-select-trigger'
       )
       cleanupTeleported()
+    })
+  })
+
+  describe('footer action', () => {
+    const ActionHost = defineComponent({
+      emits: ['action'],
+      setup(_, { emit }) {
+        const value = ref<string[]>([])
+        return () =>
+          h('div', [
+            h('div', { style: 'height: 200px' }),
+            h(
+              MultiSelect,
+              {
+                modelValue: value.value,
+                'onUpdate:modelValue': (next: string[]) => (value.value = next),
+                defaultOpen: true,
+                'aria-label': 'Domains'
+              },
+              {
+                default: () => [
+                  h(MultiSelectTrigger),
+                  h(
+                    MultiSelectContent,
+                    {
+                      actionLabel: 'Create domain',
+                      onAction: (event: Event) => emit('action', event)
+                    },
+                    {
+                      default: () => [
+                        h(MultiSelectItem, { value: 'www' }, () => 'www.example.com'),
+                        h(MultiSelectItem, { value: 'api' }, () => 'api.example.com')
+                      ]
+                    }
+                  )
+                ]
+              }
+            ),
+            h('div', { style: 'height: 3000px' })
+          ])
+      }
+    })
+
+    const action = () =>
+      document.body.querySelector<HTMLElement>('[data-testid="multi-select-content__action"]')
+
+    it('emits action from the row in the checkbox column, after the options, without counting it', async () => {
+      const { emitted, getByTestId } = render(ActionHost)
+      await vi.waitFor(() => expect(action()).not.toBeNull())
+      expect(action()!.getAttribute('data-column')).toBe('indicator')
+      expect(action()!.textContent?.trim()).toBe('Create domain')
+      expect(listbox()!.contains(action())).toBe(false)
+      expect(action()!.tagName).toBe('BUTTON')
+      expect(action()!.getAttribute('role')).toBeNull()
+      await expectNoA11yViolations(
+        document.body.querySelector<HTMLElement>('[data-testid="multi-select-content"]')!
+      )
+      const items = document.body.querySelectorAll<HTMLElement>('[data-slot="multi-select-item"]')
+      items[1]!.focus()
+      await userEvent.keyboard('{ArrowDown}')
+      expect(document.activeElement).toBe(action())
+      await userEvent.keyboard('{ArrowDown}')
+      expect(document.activeElement).toBe(items[0])
+      await userEvent.keyboard('{ArrowUp}')
+      expect(document.activeElement).toBe(action())
+      await userEvent.keyboard('{Enter}')
+      await vi.waitFor(() => expect(action()).toBeNull())
+      expect(emitted('action')).toHaveLength(1)
+      expect(emitted<[Event]>('action')![0]![0]).toBeInstanceOf(KeyboardEvent)
+      expect(getByTestId('multi-select-trigger').contains(document.activeElement)).toBe(true)
+    })
+
+    it('renders an item placed in the footer as a toggle button outside the listbox', async () => {
+      const value = ref<string[]>([])
+      render(
+        defineComponent({
+          render: () =>
+            h(
+              MultiSelect,
+              {
+                modelValue: value.value,
+                'onUpdate:modelValue': (next: string[]) => (value.value = next),
+                defaultOpen: true,
+                'aria-label': 'Domains'
+              },
+              {
+                default: () => [
+                  h(MultiSelectTrigger),
+                  h(MultiSelectContent, null, {
+                    default: () => [h(MultiSelectItem, { value: 'www' }, () => 'www.example.com')],
+                    footer: () => h(MultiSelectItem, { value: 'all' }, () => 'All domains')
+                  })
+                ]
+              }
+            )
+        })
+      )
+      await nextTick()
+      await nextTick()
+      const footerItem = () =>
+        document.body.querySelector<HTMLElement>(
+          '[data-testid="multi-select-content__footer"] [data-slot="multi-select-item"]'
+        )!
+      expect(footerItem().tagName).toBe('BUTTON')
+      expect(footerItem().getAttribute('role')).toBeNull()
+      expect(footerItem().getAttribute('aria-pressed')).toBe('false')
+      expect(listbox()!.contains(footerItem())).toBe(false)
+      await expectNoA11yViolations(
+        document.body.querySelector<HTMLElement>('[data-testid="multi-select-content"]')!
+      )
+      const option = document.body.querySelector<HTMLElement>('[role="option"]')!
+      option.focus()
+      await userEvent.keyboard('{ArrowDown}')
+      expect(document.activeElement).toBe(footerItem())
+      await userEvent.keyboard('{Enter}')
+      await vi.waitFor(() => expect(value.value).toEqual(['all']))
+      await vi.waitFor(() => expect(footerItem().getAttribute('aria-pressed')).toBe('true'))
+      cleanupTeleported()
+    })
+
+    it('activates the action row with Space', async () => {
+      const { emitted } = render(ActionHost)
+      await vi.waitFor(() => expect(action()).not.toBeNull())
+      action()!.focus()
+      await userEvent.keyboard(' ')
+      await vi.waitFor(() => expect(action()).toBeNull())
+      expect(emitted('action')).toHaveLength(1)
+      expect(emitted<[Event]>('action')![0]![0]).toBeInstanceOf(KeyboardEvent)
+    })
+
+    it('closes, as Popover does, when a page scroll moves the trigger', async () => {
+      render(ActionHost)
+      await vi.waitFor(() => expect(action()).not.toBeNull())
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      window.scrollTo(0, 120)
+      document.dispatchEvent(new Event('scroll'))
+      await vi.waitFor(() => expect(action()).toBeNull())
+      window.scrollTo(0, 0)
     })
   })
 })

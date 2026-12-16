@@ -76,6 +76,12 @@
     }
   )
 
+  const dismissOnScroll = () => {
+    const focusInside = rootEl.value?.contains(globalThis.document?.activeElement ?? null)
+    props.ctx.setOpen(false)
+    if (focusInside) (props.listbox.focusTarget ?? props.ctx.triggerEl).value?.focus()
+  }
+
   const { resolvedSide, resolvedAlign, panelStyle } = usePlacement({
     triggerRef: props.ctx.triggerEl,
     panelRef: rootEl,
@@ -83,6 +89,7 @@
     side: 'bottom',
     align: 'start',
     sideOffset: 4,
+    onDismiss: dismissOnScroll,
     ...props.positioning
   })
 
@@ -105,7 +112,8 @@
   })
 
   const ROOT_CLASS =
-    'fixed z-(--z-control-overlay) flex max-h-[20rem] flex-col overflow-hidden rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) shadow-(--shadow-xs)'
+    'group/select-panel fixed z-(--z-control-overlay) flex max-h-[20rem] flex-col overflow-hidden rounded-(--shape-control) border ' +
+    'border-(--border-default) bg-(--bg-surface-raised) shadow-(--shadow-xs)'
 
   const teleportReady = useTeleportReady()
 </script>
@@ -136,7 +144,7 @@
       >
         <div
           v-if="$slots['search']"
-          class="flex shrink-0 items-center justify-center p-(--spacing-2xs)"
+          class="flex shrink-0 items-center justify-center px-(--spacing-2xs) pt-(--spacing-2xs)"
           :data-testid="`${testId}__search`"
         >
           <slot name="search" />
@@ -169,7 +177,7 @@
         <StateOutlet :render="$slots['state']" />
         <div
           v-if="$slots['footer']"
-          class="group/options flex shrink-0 items-center justify-center p-(--spacing-2xs)"
+          class="group/options flex shrink-0 flex-col items-stretch px-(--spacing-2xs) pb-(--spacing-2xs)"
           :data-testid="`${testId}__footer`"
         >
           <FooterScope>

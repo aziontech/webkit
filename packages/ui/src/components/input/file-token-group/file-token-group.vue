@@ -235,7 +235,7 @@
           v-if="uploading(item)"
           :value="item.progress ?? 0"
           :indeterminate="typeof item.progress !== 'number'"
-          size="small"
+          size="tiny"
           variant="rounded"
           :aria-label="t('fileTokenGroup.uploading', { name: relativePathOf(item.file) })"
         />

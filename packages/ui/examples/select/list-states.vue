@@ -51,6 +51,7 @@
         :loading="state === 'loading'"
         :error="error"
         :more-rows="moreRows"
+        :more-count="3"
         empty-title="No domains yet"
         empty-description="Add a domain to pick it here."
         @retry="onRetry"

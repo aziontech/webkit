@@ -3,10 +3,10 @@ name: checkbox
 category: input
 structure: monolithic
 status: implemented
+checksum: 087e68fdff19c2b0316e04457cfa409639776b569fc8eb0af23752f7444769fe
 spec_version: 9
-checksum: a90b65087e018be9e83f440595847819d0a686b923f5ba892980b67a33a7defb
 created: 2026-05-22
-last_updated: 2026-12-04
+last_updated: 2026-12-16
 ---
 
 # Checkbox — Component Spec
@@ -105,7 +105,12 @@ The checkbox is a leaf primitive: no slots. Label/description live in the enclos
 
 | Trigger                            | Animation / Transition                                            | Token                    | Reduced-motion fallback         |
 | ---------------------------------- | ----------------------------------------------------------------- | ------------------------ | ------------------------------- |
-| state change (border / bg / color) | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog) | `motion-reduce:transition-none` |
+| check / indeterminate on (fill, border, mark colour) | `transition-[background-color,border-color,color] duration-fast-02 ease-productive-entrance` on the root | `duration-fast-02`, `ease-productive-entrance` | `motion-reduce:transition-none` |
+| check / indeterminate off (fill, border, mark colour) | same transition, `duration-fast-01 ease-productive-exit` | `duration-fast-01`, `ease-productive-exit` | `motion-reduce:transition-none` |
+| mark appears (check or bar) | `transition-[scale,opacity]` from `scale-50 opacity-0` to `scale-100 opacity-100`, `duration-fast-02 ease-productive-entrance` | `duration-fast-02`, `ease-productive-entrance` | `motion-reduce:transition-none` |
+| mark disappears (check or bar) | same transition back to `scale-50 opacity-0`, `duration-fast-01 ease-productive-exit` | `duration-fast-01`, `ease-productive-exit` | `motion-reduce:transition-none` |
+
+Both marks stay in the DOM, stacked in the box, and switch on `data-state`, so a toggle that is interrupted reverses from where it is. Only the visible mark carries the `__icon` test id.
 
 ## Tokens
 
