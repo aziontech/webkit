@@ -1,6 +1,6 @@
 import { createHash, createHmac } from 'node:crypto'
 
-export const STORAGE_ENDPOINT = 'https://s3.us-east-005.azionstorage.net'
+const STORAGE_ENDPOINT = 'https://s3.us-east-005.azionstorage.net'
 const REGION = 'us-east'
 const ATTEMPTS = 6
 const REQUEST_TIMEOUT = 60_000

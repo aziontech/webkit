@@ -5,7 +5,7 @@ import { join, relative, sep } from 'node:path'
 import { contentType } from './content-types.mjs'
 import { inParallel } from './storage.mjs'
 
-export const KEEP_PER_MAJOR = 10
+const KEEP_PER_MAJOR = 10
 const PARALLEL = 64
 const RECORDS = 'versions/'
 const VERSION = /^v(\d+)-(\d{14})$/

@@ -1,4 +1,4 @@
-export const en = {
+const en = {
   components: 'Components',
   blocks: 'Blocks',
   foundations: 'Foundations',
