@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import { useMediaQuery, useMounted } from '@vueuse/core'
   import { computed, onMounted, ref, useAttrs } from 'vue'
 
   import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useLazyChunks } from '../../../composables/use-lazy-chunks'
+  import { useMediaQuery } from '../../../composables/use-media-query'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { followRowLink } from '../../../utils/follow-row-link'
@@ -166,9 +166,7 @@
     Object.fromEntries(props.facets.map((facet) => [facet.id, '']))
   )
 
-  const wideQuery = useMediaQuery('(min-width: 64rem)')
-  const mounted = useMounted()
-  const wide = computed(() => mounted.value && wideQuery.value)
+  const wide = useMediaQuery('(min-width: 64rem)')
 
   const { prepare: prepareAnnouncer } = useAnnouncer()
 

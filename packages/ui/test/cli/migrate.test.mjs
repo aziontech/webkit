@@ -686,19 +686,21 @@ test('type renames apply at once, so a swap does not chain', () => {
 test('every type in the shipped types map is exported under its new name and not its old one', () => {
   const { types } = loadMigration(6)
   assert.ok(Object.keys(types).length >= 28)
-  const exported = (name) =>
-    execFileSync('git', ['grep', '-lE', `export (type|interface) ${name}\\b`, '--', 'src'], {
-      cwd: PKG,
-      encoding: 'utf8'
-    }).trim()
-  const missing = (name) => {
-    try {
-      exported(name)
-      return false
-    } catch {
-      return true
-    }
-  }
+  const declared = new Set(
+    execFileSync(
+      'git',
+      ['grep', '-hoE', 'export (type|interface) [A-Za-z_$][A-Za-z0-9_$]*', '--', 'src'],
+      {
+        cwd: PKG,
+        encoding: 'utf8',
+        maxBuffer: 64 * 1024 * 1024
+      }
+    )
+      .split('\n')
+      .map((line) => line.split(' ').at(-1))
+      .filter(Boolean)
+  )
+  const missing = (name) => !declared.has(name)
   for (const [from, to] of Object.entries(types)) {
     assert.ok(!missing(to), `${to} (from ${from}) is not exported`)
     assert.ok(missing(from), `${from} is still exported`)

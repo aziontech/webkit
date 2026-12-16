@@ -5,7 +5,12 @@
   "times": {
     "docs-build": { "goal": 32.3, "limit": 38.7, "checkedBy": "apps/docs/scripts/build.mjs" },
     "docs-bundles": { "goal": 24.5, "limit": 29.4, "checkedBy": "apps/docs/scripts/build.mjs" },
-    "docs-pages": { "goal": 4, "limit": 4.8, "checkedBy": "apps/docs/scripts/build.mjs" },
+    "docs-pages": {
+      "goal": 5,
+      "limit": 6,
+      "measuredOn": "the GitHub runner, 2026-12-16",
+      "checkedBy": "apps/docs/scripts/build.mjs"
+    },
     "demos-build": {
       "goal": 13.7,
       "limit": 16.4,
@@ -14,7 +19,7 @@
     "gates-total": {
       "goal": 192,
       "limit": 230,
-      "checkedBy": "packages/ui/scripts/run-gates.mjs, a full uncached run"
+      "checkedBy": "packages/ui/scripts/run-gates.mjs, a full uncached run of the gates side by side; the browser gate runs alone after them and is not counted"
     },
     "docs-deploy": {
       "goal": 528,

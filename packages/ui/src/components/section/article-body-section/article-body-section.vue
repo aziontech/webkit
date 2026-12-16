@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { useEventListener } from '@vueuse/core'
-  import { computed, onMounted, ref, useAttrs } from 'vue'
+  import { computed, onBeforeUnmount, onMounted, ref, useAttrs } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -210,9 +209,12 @@
     spiedId.value = item.id
   }
 
-  useEventListener(globalThis.window, 'scroll', spy, { passive: true })
+  onMounted(() => {
+    spy()
+    window.addEventListener('scroll', spy, { passive: true })
+  })
 
-  onMounted(spy)
+  onBeforeUnmount(() => window.removeEventListener('scroll', spy))
 
   const BACK_LINK_CLASS =
     'inline-flex min-h-10 items-center gap-(--spacing-2xs) self-start rounded-(--shape-control) text-body-sm text-(--text-muted) no-underline ' +

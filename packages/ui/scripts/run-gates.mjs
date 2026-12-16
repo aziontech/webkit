@@ -210,8 +210,18 @@ export const GATES = [
   },
   {
     id: 'toolkit',
-    label: 'Toolkit tests',
-    steps: [['node', '--test', 'test/**/*.test.mjs']]
+    label: 'Toolkit tests: catalog, ESLint plugin, standards, styles',
+    steps: [['node', 'scripts/test-toolkit.mjs', '--part', 'checks']]
+  },
+  {
+    id: 'toolkit-cli',
+    label: 'Toolkit tests: CLI',
+    steps: [['node', 'scripts/test-toolkit.mjs', '--part', 'cli']]
+  },
+  {
+    id: 'toolkit-types',
+    label: 'Toolkit tests: blocks, examples and docs snippets type-check in a consumer app',
+    steps: [['node', 'scripts/test-toolkit.mjs', '--part', 'types']]
   },
   {
     id: 'packages',
@@ -310,15 +320,32 @@ export const GATES = [
     label: 'Workflow linters (actionlint, zizmor)',
     root: true,
     steps: [['npm', 'run', 'check:workflows']]
+  },
+  {
+    id: 'browser',
+    inputs: PACKAGE_INPUTS,
+    label: 'Vitest browser suite (Chromium), then the load-sensitive suites one at a time',
+    alone: true,
+    env: { VITEST_SKIP_LOAD_SENSITIVE: '1' },
+    steps: [
+      ['pnpm', 'exec', 'vitest', 'run'],
+      ['node', 'scripts/test-load-sensitive.mjs']
+    ]
   }
 ]
+
+export const BROWSER_HINT =
+  'The browser gate needs Chromium: run `pnpm --filter @aziontech/ui exec playwright install chromium`, or skip it with --no-browser.'
 
 export const GATE_MEMORY_GB = {
   'types-tests': 4,
   typecheck: 4,
   lint: 3,
   'quality-lint': 3,
-  toolkit: 3,
+  toolkit: 2,
+  'toolkit-cli': 2,
+  'toolkit-types': 4,
+  browser: 6,
   'type-coverage': 3,
   'sfc-type-coverage': 3,
   ssr: 2,
@@ -331,7 +358,10 @@ export const GATE_MEMORY_GB = {
 
 export const GATE_SECONDS = {
   'types-tests': 282,
-  toolkit: 142,
+  'toolkit-types': 142,
+  'toolkit-cli': 40,
+  toolkit: 60,
+  browser: 600,
   ssr: 78,
   size: 65,
   typecheck: 64,
@@ -425,7 +455,15 @@ export async function runPool(gates, { jobs, memory, start, memoryOf = () => 1, 
 }
 
 export function parseGateArgs(argv) {
-  const opts = { only: null, bail: false, json: false, full: false, noCache: false, jobs: null }
+  const opts = {
+    only: null,
+    bail: false,
+    json: false,
+    full: false,
+    noCache: false,
+    jobs: null,
+    browser: true
+  }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--') continue
@@ -433,6 +471,7 @@ export function parseGateArgs(argv) {
     else if (arg === '--full') opts.full = true
     else if (arg === '--json') opts.json = true
     else if (arg === '--no-cache') opts.noCache = true
+    else if (arg === '--no-browser') opts.browser = false
     else if (arg === '--serial') opts.jobs = 1
     else if (arg === '--jobs' || arg.startsWith('--jobs=')) {
       const value = arg === '--jobs' ? argv[++i] : arg.slice(7)
@@ -444,6 +483,8 @@ export function parseGateArgs(argv) {
   }
   const unknown = (opts.only ?? []).filter((id) => !GATES.some((g) => g.id === id))
   if (unknown.length) throw new Error(`unknown gate(s): ${unknown.join(', ')}`)
+  if (!opts.browser && opts.only?.includes('browser'))
+    throw new Error('--no-browser and --only browser contradict each other')
   return opts
 }
 
@@ -492,7 +533,7 @@ function runGateSteps(gate, env) {
   for (const [cmd, ...args] of gate.steps) {
     const res = spawnSync(cmd, args, {
       cwd: gate.root ? ROOT : PKG,
-      env,
+      env: gate.env ? { ...env, ...gate.env } : env,
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024
     })
@@ -572,7 +613,7 @@ export function startGate(gate, env) {
     new Promise((resolveStep) => {
       child = spawn(cmd, args, {
         cwd: gate.root ? ROOT : PKG,
-        env,
+        env: gate.env ? { ...env, ...gate.env } : env,
         detached: process.platform !== 'win32',
         stdio: ['ignore', 'pipe', 'pipe']
       })
@@ -615,7 +656,7 @@ export async function runGates(opts) {
   const env = pr.title ? { ...process.env, PR_TITLE: pr.title } : process.env
   const say = (line) => opts.json || process.stderr.write(line)
   say(`PR title (${pr.source}): ${pr.title || '(none)'}\n`)
-  const selected = GATES.filter((g) => !opts.only || opts.only.includes(g.id))
+  const selected = selectGates(opts)
   const cache = cacheEnabled({ noCache: opts.noCache }) ? gateCache(env) : null
   const keys = cache ? cache.keys(selected) : new Map()
   const done = new Map()
@@ -628,22 +669,35 @@ export async function runGates(opts) {
   }
   const limits = defaultConcurrency({ env })
   const jobs = opts.jobs ?? limits.jobs
-  say(`Running ${toRun.length} gate(s), ${jobs} at a time within ${limits.memory} GB\n`)
-  const ran = await runPool(scheduleOrder(toRun, readTimings()), {
+  const pooled = toRun.filter((g) => !g.alone)
+  const alone = toRun.filter((g) => g.alone)
+  say(`Running ${pooled.length} gate(s), ${jobs} at a time within ${limits.memory} GB\n`)
+  const announce = (gate) => {
+    say(`… ${gate.label}\n`)
+    const task = startGate(gate, env)
+    task.promise.then(
+      (r) => r.cancelled || say(`${r.pass ? '✓' : '✖'} ${gate.label} (${r.seconds.toFixed(1)} s)\n`)
+    )
+    return task
+  }
+  const poolStarted = performance.now()
+  const ran = await runPool(scheduleOrder(pooled, readTimings()), {
     jobs,
     memory: limits.memory,
     bail: opts.bail,
     memoryOf: (gate) => gateMemory(gate, env),
-    start(gate) {
-      say(`… ${gate.label}\n`)
-      const task = startGate(gate, env)
-      task.promise.then(
-        (r) =>
-          r.cancelled || say(`${r.pass ? '✓' : '✖'} ${gate.label} (${r.seconds.toFixed(1)} s)\n`)
-      )
-      return task
-    }
+    start: announce
   })
+  const poolSeconds = (performance.now() - poolStarted) / 1000
+  for (const gate of alone) {
+    if (opts.bail && [...ran.values()].some((r) => !r.pass)) break
+    say(`Running ${gate.id} alone, after the other gates\n`)
+    const result = await announce(gate).promise
+    if (!result.pass && /Executable doesn't exist|playwright install/i.test(result.output)) {
+      result.output += `\n${BROWSER_HINT}\n`
+    }
+    ran.set(gate.id, result)
+  }
   for (const [id, result] of ran) {
     if (result.cancelled) continue
     writeGateLog(result, result.output)
@@ -652,8 +706,17 @@ export async function runGates(opts) {
   const results = selected.filter((g) => done.has(g.id)).map((g) => done.get(g.id))
   cache?.settle(results, keys)
   writeTimings(results)
-  return results
+  return { results, poolSeconds }
 }
+
+export function selectGates(opts) {
+  return GATES.filter(
+    (g) =>
+      (!opts.only || opts.only.includes(g.id)) && (opts.browser !== false || g.id !== 'browser')
+  )
+}
+
+export const POOLED_GATES = GATES.filter((g) => !g.alone)
 
 function announcedRun(gate, env, opts, note = '') {
   if (!opts.json) process.stderr.write(`… ${gate.label}${note}\n`)
@@ -700,25 +763,30 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     opts = parseGateArgs(process.argv.slice(2))
   } catch (e) {
     process.stderr.write(
-      `gates: ${e.message}\nusage: run-gates.mjs [--only id,id] [--bail] [--full] [--json] [--no-cache] [--jobs n | --serial]\n`
+      `gates: ${e.message}\nusage: run-gates.mjs [--only id,id] [--no-browser] [--bail] [--full] [--json] [--no-cache] [--jobs n | --serial]\n`
     )
     process.exit(2)
   }
   const startFactor = hostFactor()
-  const started = performance.now()
-  const results = await runGates(opts)
-  const totalSeconds = (performance.now() - started) / 1000
-  const fullRun = !opts.only && !opts.bail && opts.jobs === null && results.every((r) => !r.cached)
-  const totalProblem =
-    fullRun && results.length === GATES.length
-      ? timeProblem('gates-total', totalSeconds, {
-          factor: Math.max(startFactor, hostFactor())
-        })
-      : null
+  const { results, poolSeconds } = await runGates(opts)
+  const pooledResults = results.filter((r) => !r.alone)
+  const fullRun =
+    !opts.only &&
+    !opts.bail &&
+    opts.jobs === null &&
+    pooledResults.length === POOLED_GATES.length &&
+    pooledResults.every((r) => !r.cached)
+  const totalProblem = fullRun
+    ? timeProblem('gates-total', poolSeconds, { factor: Math.max(startFactor, hostFactor()) })
+    : null
   if (totalProblem) process.stderr.write(`\n[budget] ${totalProblem}\n`)
   else if (fullRun)
     process.stderr.write(
-      `\n[budget] the gates took ${totalSeconds.toFixed(0)} s, within ${budget('times', 'gates-total').limit} s\n`
+      `\n[budget] the gates took ${poolSeconds.toFixed(0)} s, within ${budget('times', 'gates-total').limit} s\n`
+    )
+  for (const r of results.filter((r) => r.alone && !r.cached))
+    process.stderr.write(
+      `[budget] ${r.id} ran alone after them in ${r.seconds.toFixed(0)} s, outside gates-total\n`
     )
   const failed = results.filter((r) => !r.pass)
   if (opts.json) {

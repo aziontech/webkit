@@ -203,14 +203,23 @@ consumer lint, cited names, the spec status, integrity and template, the authori
 ratchets, Do / Don't docs Markdown, a test per component, the bundle budget, `complete` (with the
 size ratchet), look-alikes, duplication, maintainability, type assertions, `lint:quality`, the hook
 and toolkit tests (`test:toolkit` also builds the icon font and fails when an official Azion product
-or Solution has no `az az-<name>` icon, and checks that every locale catalog has every key). From the
+or Solution has no `az az-<name>` icon, and checks that every locale catalog has every key). The
+toolkit tests run as three gates side by side, one per part of `scripts/test-toolkit.mjs`:
+`toolkit` (`test:toolkit:checks`), `toolkit-cli` (`test:toolkit:cli`) and `toolkit-types`
+(`test:toolkit:types`, the consumer type checks of every block, example and docs snippet);
+`test:toolkit` alone still runs them all. From the
 repository root, with the same commands as CI, it also runs the MCP, theme and icons package tests and
 the icons manifest, `test:docs`, Stylelint, the lint canaries, the tests TypeScript check
 (`typecheck:ui:tests`), the Oxfmt check over every workspace (`check:format`), knip (`check:unused`),
 `check:versions`, `check:spelling` and the workflow linters. The gates run side by side, longest
 first (the order comes from the last run's times in `node_modules/.cache/gates/timings.json`), up to
 half the CPU cores and half the memory at once; `--jobs <n>` or `GATES_JOBS` sets the count,
-`--serial` runs one at a time, and `--bail` stops the running gates at the first failure. The two
+`--serial` runs one at a time, and `--bail` stops the running gates at the first failure. The
+`browser` gate, the Vitest browser suite in Chromium and then the load-sensitive suites one file at a
+time, runs alone once the others finish, so a dependency update cannot break it unseen; it needs
+Chromium (`pnpm --filter @aziontech/ui exec playwright install chromium`), takes minutes, is
+cached like the others when `packages/` did not change, and is skipped only with `--no-browser`.
+Its time is printed on its own line and is not part of the `gates-total` budget. The two
 TypeScript checks keep an incremental cache in `node_modules/.cache`, so a second run checks only
 what changed. The Husky `pre-push` hook runs the gates with `--bail`, so a push cannot skip them (a
 push that only deletes branches skips them); set `AZION_UI_GATES_DONE=1` for one push when you have
@@ -223,7 +232,8 @@ runs in the `build` job; the lint, type, size, Vitest browser (including
 
 What runs only in CI is listed, with the reason, in `CI_ONLY` in
 `packages/ui/test/standards/run-gates.test.mjs`: the docs type check, `check:pack`, the audit, the docs and
-demos builds, the consumer-app checks, and the browser and visual suites. That test fails when CI
+demos builds, the consumer-app checks, the four browser-suite shards (the `browser` gate runs the same
+suite whole) and the visual suites. That test fails when CI
 gains a step that is neither a gate nor listed there.
 
 ### Usage check
@@ -355,25 +365,47 @@ The `complete` gate (`pnpm --filter @aziontech/ui run check:complete`) fails whe
 Azion UI ships a co-located `*.test.ts` per component, run in **Vitest browser mode** (real Chromium — never jsdom). See [`contributing/rules/testing.md`](./contributing/rules/testing.md).
 
 ```bash
-pnpm test:browser-webkit                              # whole suite (headless Chromium)
+pnpm test:ui                              # whole suite (headless Chromium)
 pnpm --filter @aziontech/ui test:ui       # interactive UI (headed browser)
 pnpm --filter @aziontech/ui test:coverage # v8 coverage report
 ```
 
 The first run installs the browser: `pnpm --filter @aziontech/ui exec playwright install chromium`.
 
-Every engine runs in CI too ([`cross-browser.yml`](./.github/workflows/cross-browser.yml), every PR that touches `packages/ui`, `packages/theme`, `packages/icons` or `apps/`, and every night): the component suite on Firefox and WebKit, and a page suite that opens every example and every block state on Chromium, Edge, Firefox, WebKit and on a phone and a tablet of each mobile engine with touch. Locally, inside the Playwright image (WebKit does not install on every host):
+The `browser` gate of `pnpm --filter @aziontech/ui run gates` runs this suite on Chromium too
+(skip it with `--no-browser`).
+
+Every engine runs in CI too ([`cross-browser.yml`](./.github/workflows/cross-browser.yml), every PR that touches `packages/ui`, `packages/theme`, `packages/icons` or `apps/`, and every night): the component suite on Firefox and WebKit, and a page suite that opens every example and every block state on Chromium, Edge, Firefox, WebKit and on a phone and a tablet of each mobile engine with touch. `pnpm test:engines` runs the same locally, one engine at a time so memory stays low, and prints a summary:
 
 ```bash
-pnpm --filter @aziontech/ui test:browser-firefox   # component suite on Firefox
-pnpm --filter @aziontech/ui test:browser-webkit    # component suite on WebKit
-pnpm build:docs && pnpm --filter @aziontech/ui-visual exec playwright test -c playwright.engines.config.ts --project=phone-webkit
+pnpm test:engines --dry-run                            # what would run, which browsers are missing
+pnpm test:engines --install --build                    # install the missing browsers, build the docs site, run everything
+pnpm test:engines --engine webkit                      # the WebKit component suite and the three WebKit page projects
+pnpm test:engines --engine firefox --suite components  # one suite on one engine
+pnpm test:engines --engine chromium,edge --suite pages --scope first   # first example of each component only
 ```
+
+`--engine` takes `chromium`, `edge`, `firefox` and `webkit` (all by default); `--suite` takes
+`components` (Vitest with `vitest.matrix.config.ts`, then its load-sensitive suites one file at a
+time; Firefox and WebKit, as in CI, plus Chromium when you name it) and `pages`
+(`apps/visual/tests/engines.spec.ts` against `apps/docs/dist`). A missing browser is reported with
+the command that installs it (`--install` runs it; on Linux the browsers also need
+`sudo pnpm --filter @aziontech/ui exec playwright install-deps`, and Edge installs system-wide), and
+its runs show as not run. WebKit does not run on every Linux host; there, run the command inside the
+Playwright image:
+
+```bash
+docker run --rm --ipc=host -v "$PWD":/w -w /w mcr.microsoft.com/playwright:v1.65.2-noble \
+  node scripts/test-engines.mjs --engine webkit
+```
+
+The single-engine scripts stay: `pnpm --filter @aziontech/ui test:browser-firefox` and
+`test:browser-webkit` run the component suite on one engine.
 
 If pnpm aborts with a deps-verify error (common when `node_modules` is symlinked, e.g. a git worktree), prefix the command:
 
 ```bash
-PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm test:browser-webkit
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm test:ui
 ```
 
 Tests never ship to npm — `packages/ui/package.json#files` excludes them, asserted in CI by `pnpm check:pack`.

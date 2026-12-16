@@ -39,6 +39,7 @@
     "build:demos:docs": "pnpm build:icons && pnpm --filter @aziontech/ui-mcp run build && pnpm --filter @aziontech/ui-demos run build:docs",
     "preview:demos": "pnpm --filter @aziontech/ui-demos run preview",
     "test:visual": "pnpm --filter @aziontech/ui-visual run test",
+    "test:engines": "node scripts/test-engines.mjs",
     "typecheck:visual": "pnpm --filter @aziontech/ui-visual run typecheck",
     "update:visual": "pnpm --filter @aziontech/ui-visual run update",
     "update:baselines": "gh workflow run visual-baselines.yml -r $(git branch --show-current) -f update_baselines=true",

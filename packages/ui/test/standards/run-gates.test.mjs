@@ -7,12 +7,20 @@ import { fileURLToPath } from 'node:url'
 
 import {
   GATES,
+  POOLED_GATES,
   SIX_ZERO_TITLE,
   failureReport,
   formatTable,
   parseGateArgs,
-  resolvePrTitle
+  resolvePrTitle,
+  selectGates
 } from '../../scripts/run-gates.mjs'
+import {
+  TOOLKIT_PARTS,
+  parseToolkitArgs,
+  partFiles,
+  toolkitFiles
+} from '../../scripts/test-toolkit.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const workflow = readFileSync(resolve(ROOT, '.github/workflows/governance.yml'), 'utf8')
@@ -31,14 +39,14 @@ const ciRuns = [...workflow.matchAll(/^\s+run: (?!\|)(.+)$/gm)].map((m) => m[1].
 const ciCovers = (gate, step) => {
   if (gate.root) return ciRuns.includes(step.join(' '))
   if (step[0] === 'git') return true
+  if (step.join(' ') === 'pnpm exec vitest run') {
+    return ciRuns.some((line) => line.startsWith('pnpm exec vitest run --shard='))
+  }
   const scripts = scriptsFor(step)
-  return (
-    (step.includes('--test') && workflow.includes('test:toolkit')) ||
-    scripts.some(
-      (name) =>
-        new RegExp(`ui (run )?${name}\\n`).test(workflow) ||
-        new RegExp(`pnpm run ${name}\\n\\s+working-directory: packages/ui\\n`).test(workflow)
-    )
+  return scripts.some(
+    (name) =>
+      new RegExp(`ui (run )?${name}\\n`).test(workflow) ||
+      new RegExp(`pnpm run ${name}\\n\\s+working-directory: packages/ui\\n`).test(workflow)
   )
 }
 
@@ -77,9 +85,8 @@ const CI_ONLY = {
   'pnpm --filter @aziontech/ui run check:package-lint':
     'packs theme, icons and ui and downloads publint and arethetypeswrong (about 40 s)',
   'pnpm --filter @aziontech/ui run check:consumer-types': 'packs and builds a consumer app',
-  'pnpm exec vitest run --shard=${{ matrix.shard }}/4': 'the browser suite, minutes long',
-  'pnpm run test:load-sensitive':
-    'the load-sensitive styled suites one file at a time, part of the browser suite',
+  'pnpm exec vitest run --shard=${{ matrix.shard }}/4':
+    'the browser suite in four shards; locally the browser gate runs it whole',
   'pnpm --filter @aziontech/ui-visual exec playwright test --shard=${{ matrix.shard }}/4':
     'the styled visual suite, needs the built sites',
   'node apps/visual/scripts/changed-scope.mjs --base HEAD^1 --out "$RUNNER_TEMP/probe-scope.json" || rm -f "$RUNNER_TEMP/probe-scope.json"':
@@ -93,10 +100,7 @@ const gateCommand = (line) => {
   const name = filtered?.[1] ?? local?.[1]
   return GATES.some((gate) =>
     gate.steps.some((step) =>
-      gate.root
-        ? step.join(' ') === line
-        : (name && scriptsFor(step).includes(name)) ||
-          (step.includes('--test') && name === 'test:toolkit')
+      gate.root ? step.join(' ') === line : name && scriptsFor(step).includes(name)
     )
   )
 }
@@ -325,4 +329,42 @@ test('the pre-push hook still runs the gates when a push updates a branch', asyn
   })
   assert.notEqual(res.status, 0, 'the hook reached the gates command')
   assert.match(res.stderr, /pnpm/)
+})
+
+test('the browser suite is a gate that runs alone and only --no-browser skips it', () => {
+  const browser = GATES.find((g) => g.id === 'browser')
+  assert.ok(browser?.alone, 'the browser gate runs alone, after the pool')
+  assert.equal(browser.env.VITEST_SKIP_LOAD_SENSITIVE, '1')
+  assert.ok(!POOLED_GATES.includes(browser), 'gates-total measures the pooled gates only')
+  assert.equal(parseGateArgs([]).browser, true)
+  assert.equal(parseGateArgs(['--no-browser']).browser, false)
+  assert.ok(selectGates(parseGateArgs([])).includes(browser))
+  assert.ok(!selectGates(parseGateArgs(['--no-browser'])).includes(browser))
+  assert.deepEqual(
+    selectGates(parseGateArgs(['--only', 'browser'])).map((g) => g.id),
+    ['browser']
+  )
+  assert.throws(() => parseGateArgs(['--no-browser', '--only', 'browser']), /contradict/)
+})
+
+test('the toolkit parts cover every toolkit test file exactly once', () => {
+  const files = toolkitFiles()
+  assert.ok(files.length > 100, `expected the toolkit tests, found ${files.length}`)
+  const parts = [...Object.keys(TOOLKIT_PARTS), 'checks'].map((part) => partFiles(part, files))
+  assert.ok(
+    parts.every((list) => list.length > 0),
+    'every part holds tests'
+  )
+  assert.deepEqual(parts.flat().sort(), files)
+  assert.deepEqual(partFiles('all', files), files)
+  for (const part of [...Object.keys(TOOLKIT_PARTS), 'checks']) {
+    const gate = GATES.find((g) =>
+      g.steps.some((step) => step.includes('scripts/test-toolkit.mjs') && step.includes(part))
+    )
+    assert.ok(gate, `no gate runs the toolkit part ${part}`)
+    assert.ok(workflow.includes(`@aziontech/ui test:toolkit:${part}\n`), `CI runs ${part}`)
+  }
+  assert.equal(parseToolkitArgs(['--part', 'cli']).part, 'cli')
+  assert.deepEqual(parseToolkitArgs(['--test-reporter', 'dot']).rest, ['--test-reporter', 'dot'])
+  assert.throws(() => parseToolkitArgs(['--part', 'nope']), /--part takes one of/)
 })
