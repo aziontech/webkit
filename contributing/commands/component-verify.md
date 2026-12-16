@@ -23,4 +23,4 @@ You are running `/component-verify <name>`. **You do not write anything.** You r
 
 - **Read-only.** This command writes nothing — no specs, no `.vue`, no logs (other than a one-line summary in `contributing/logs/<run-id>.jsonl`).
 - **No retries on failure.** Surface and exit. The user fixes the divergence (in the spec or in the `.vue`) and re-runs.
-- **No sub-agent spawned that writes.** Forbidden: `component-scaffolder`, `code-connect-writer`, `spec-creator`, `spec-validator` (which writes the checksum — exception: run it in dry-mode where it returns the verdict without flipping `status`).
+- **No sub-agent spawned that writes.** Forbidden: `component-scaffolder` (`contributing/agents/component-scaffolder.md`), `code-connect-writer` (`contributing/agents/code-connect-writer.md`), `spec-creator` (`contributing/agents/spec-creator.md`), `spec-validator` (which writes the checksum — exception: run it in dry-mode where it returns the verdict without flipping `status`).

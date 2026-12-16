@@ -293,7 +293,7 @@ real components in a device-sized viewport in docs, `BrowserFrame`.
 - A component made of parts (Dialog, Table, Tabs): import the root once and use its parts with a dot
   (`<Dialog.Header>`). Import `@aziontech/ui/<name>-root` when you only need the root.
 - Never guess a path: get it from `get_import` or `get_component`. Never import from `@aziontech/ui`
-  alone, from a category path (`@aziontech/ui/action/button`) or from `src/`.
+  alone, from a path that carries the category folder (`action/button`) or from `src/`.
 - Icons are `<i class="az az-<name>" />`. Colours, spacing and type come from `@aziontech/theme`
   tokens only: no hex values, no Tailwind colour names.
 
