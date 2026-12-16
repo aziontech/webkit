@@ -31708,6 +31708,10 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 ## States
 
 - Visual states: `default`, `empty`, `at limit` (Add disabled, and Undo unavailable with `tagEditor.limitReached` as its `disabledReason`, so it stays focusable and says why), `invalid` (per cell), `marked for removal`…
+- `data-disabled` mirrors `disabled` (the prop or the surrounding field's); `data-invalid` mirrors the field's `invalid`.
+- `empty`: no rows; the `tagEditor.emptyTitle` line (part `tag-editor__editor__empty`, rendered by `attribute-editor`) shows above Add, and Add stays available.
+- `disabled` drops the tags-left line (part `tag-editor__editor__limit`) and, with it, the `aria-describedby` of Add that points at it.
+- States it cannot be in: `loading` (no prop; the tags come from the consumer), a component-level `error` (server errors are per cell through `errors` and show as the `invalid` cell state) and `readonly` (no prop; only a saved tag's key is read-only).
 - Saved tags (`existing`) render the key read-only.
 
 ## Accessibility

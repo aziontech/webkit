@@ -171,6 +171,26 @@ describe('TagEditor', () => {
     )
   })
 
+  it('drops the tags-left line and its description of Add while disabled', async () => {
+    const tags = [{ key: 'team', value: 'payments' }]
+    const view = render(Harness(tags, { limit: 3 }))
+    const limit = view.getByTestId('tag-editor__editor__limit')
+    expect(limit.textContent).toContain('You can add 2 more tags.')
+    expect(view.getByRole('button', { name: 'Add new tag' }).getAttribute('aria-describedby')).toBe(
+      limit.id
+    )
+    view.unmount()
+
+    const disabled = render(Harness(tags, { limit: 3, disabled: true }))
+    expect(disabled.getByTestId('tag-editor').getAttribute('data-disabled')).toBe('true')
+    expect(disabled.queryByTestId('tag-editor__editor__limit')).toBeNull()
+    expect(disabled.container.textContent).not.toMatch(/You can add|reached the limit/)
+    const add = disabled.getByRole('button', { name: 'Add new tag' }) as HTMLButtonElement
+    expect(add.disabled).toBe(true)
+    expect(add.hasAttribute('aria-describedby')).toBe(false)
+    await expectNoA11yViolations(disabled.container)
+  })
+
   it('keeps Undo focusable with the reason when the limit is reached', () => {
     const view = render(
       Harness(
@@ -215,6 +235,8 @@ describe('TagEditor', () => {
     const group = view.getByRole('group', { name: 'Resource tags' })
     expect(group.getAttribute('data-testid')).toBe('tag-editor')
     expect(group.getAttribute('aria-invalid')).toBe('true')
+    expect(group.getAttribute('data-invalid')).toBe('true')
+    expect(group.getAttribute('data-disabled')).toBe('true')
     expect(errorOf(group)).toContain('Tags help you find resources.')
     expect(keys(view)[0]?.disabled).toBe(true)
     await expectNoA11yViolations(view.container)

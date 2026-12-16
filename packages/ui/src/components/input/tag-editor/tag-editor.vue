@@ -193,7 +193,7 @@
       :definition="definition"
       :errors="rowErrors"
       :new-item="newTag"
-      :limit="limit + marked"
+      :limit="isDisabled ? undefined : limit + marked"
       :disabled="isDisabled"
       :add-button-label="t('tagEditor.add')"
       :remove-button-label="t('tagEditor.remove')"
