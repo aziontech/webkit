@@ -4,8 +4,10 @@ import { userEvent } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/tooltip/default.vue'
+import { supportsAnchoredPopover } from '../../../composables/use-anchored-popover'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeTooltipPattern } from '../../../test/patterns'
+import { isInTopLayer, isPlaced } from '../../../test/placement'
 import { LazyTooltip } from './lib/lazy-tooltip'
 import Tooltip from './tooltip.vue'
 
@@ -720,5 +722,20 @@ describe('Tooltip', () => {
     })
   })
 })
+
+describe('Tooltip in the top layer', () => {
+  it('shows its panel as a manual popover anchored to the trigger by CSS', async () => {
+    if (!supportsAnchoredPopover()) return
+    const { container, getByRole } = render(composed())
+    await fireEvent.focusIn(getByRole('button'))
+    await vi.waitFor(() => expect(isPlaced(panel())).toBe(true))
+    const el = panel()!
+    expect(isInTopLayer(el)).toBe(true)
+    const name = el.style.getPropertyValue('position-anchor')
+    const anchor = container.querySelector<HTMLElement>('[style*="anchor-name"]')
+    expect(anchor?.style.getPropertyValue('anchor-name')).toContain(name)
+  })
+})
+
 
 describeTooltipPattern(Default)

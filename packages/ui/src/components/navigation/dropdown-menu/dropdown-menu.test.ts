@@ -14,8 +14,10 @@ import SubMenus from '../../../../examples/dropdown-menu/sub-menus.vue'
 import WithHeaderAndFooter from '../../../../examples/dropdown-menu/with-header-and-footer.vue'
 import WithItems from '../../../../examples/dropdown-menu/with-items.vue'
 import WithLinks from '../../../../examples/dropdown-menu/with-links.vue'
+import { supportsAnchoredPopover } from '../../../composables/use-anchored-popover'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeMenuPattern } from '../../../test/patterns'
+import { isInTopLayer, isPlaced } from '../../../test/placement'
 import DropdownMenu, {
   type DropdownMenuAlign,
   type DropdownMenuContext,
@@ -520,7 +522,7 @@ describe('DropdownMenu', () => {
 
       it('keeps side=start under rtl when the trigger sits on the left edge', async () => {
         render(EdgeHost('rtl', 'left'))
-        await waitFor(() => expect(getPanel()?.style.translate ?? '').not.toMatch(/-9999|^$/))
+        await waitFor(() => expect(isPlaced(getPanel())).toBe(true))
         expect(getPanel()!.getAttribute('data-side')).toBe('start')
         expect(getPanel()!.getAttribute('data-align')).toBe('start')
       })
@@ -1612,6 +1614,31 @@ describe('DropdownMenu', () => {
       expect(seen).not.toBeNull()
       expect((seen as DropdownMenuContext | null)?.isOpen.value).toBe(false)
     })
+  })
+})
+
+describe('DropdownMenu in the top layer', () => {
+  it('opens the menu and a sub-menu as manual popovers, the sub-menu above its parent', async () => {
+    if (!supportsAnchoredPopover()) return
+    const view = render(SubMenus)
+    await openFromTrigger(view.container)
+    await waitFor(() => expect(isPlaced(getPanel())).toBe(true))
+    expect(isInTopLayer(getPanel())).toBe(true)
+    const subTrigger = document.body.querySelector<HTMLElement>(
+      '[data-testid="dropdown-menu-sub-trigger"]'
+    )
+    if (!subTrigger) return
+    subTrigger.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    const sub = () =>
+      document.body.querySelector<HTMLElement>('[data-slot="dropdown-menu-sub-content"]')
+    await waitFor(() => expect(sub()).not.toBeNull())
+    if (sub()!.hasAttribute('data-inline')) return
+    await waitFor(() => expect(isPlaced(sub())).toBe(true))
+    expect(isInTopLayer(sub())).toBe(true)
+    const box = sub()!.getBoundingClientRect()
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+    expect(sub()!.contains(hit)).toBe(true)
   })
 })
 

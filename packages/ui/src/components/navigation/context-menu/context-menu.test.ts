@@ -8,6 +8,7 @@ import Disabled from '../../../../examples/context-menu/disabled.vue'
 import WithSubMenu from '../../../../examples/context-menu/with-sub-menu.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeMenuPattern } from '../../../test/patterns'
+import { isPlaced } from '../../../test/placement'
 import ContextMenu from './index'
 
 const panel = () => document.body.querySelector<HTMLElement>('[data-testid="context-menu__panel"]')
@@ -171,7 +172,7 @@ describe('ContextMenu', () => {
           clientY: rect.top + 5
         })
       )
-      await waitFor(() => expect(panel()?.style.translate ?? '').not.toMatch(/-9999|^$/))
+      await waitFor(() => expect(isPlaced(panel())).toBe(true))
       expect(panel()?.dataset['side']).toBe('bottom')
       expect(panel()?.dataset['align']).toBe('start')
       view.unmount()

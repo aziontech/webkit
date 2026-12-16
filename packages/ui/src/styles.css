@@ -38,4 +38,14 @@
   :root:has([data-slot='drawer-content'] [data-slot='panel-footer']) {
     --bottom-bar-height: 4rem;
   }
+
+  :where([data-anchored-popover]) {
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    overflow: visible;
+    color: inherit;
+    background-color: transparent;
+  }
 }

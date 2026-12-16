@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, type Ref, ref, useId, watch } from 'vue'
 
+  import { useAnchoredPopover } from '../../../../composables/use-anchored-popover'
   import { useControllable } from '../../../../composables/use-controllable'
   import { useElementListener } from '../../../../composables/use-element-listener'
   import { useOverlayLayer } from '../../../../composables/use-overlay-layer'
-  import { usePlacement } from '../../../../composables/use-placement'
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
   import { triggerControl } from '../../../../utils/trigger-control'
@@ -94,7 +94,7 @@
   })
 
   const isOpenRef = computed(() => isOpen.value)
-  const { resolvedSide, resolvedAlign, panelStyle, anchored, updatePosition } = usePlacement({
+  const { resolvedSide, resolvedAlign, panelStyle, anchored, updatePosition } = useAnchoredPopover({
     triggerRef: triggerEl,
     panelRef: panelEl,
     isOpen: isOpenRef,

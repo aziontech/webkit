@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import { computed, nextTick, onBeforeUnmount, provide, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useAnchoredPopover } from '../../../composables/use-anchored-popover'
   import { useOpenState } from '../../../composables/use-open-state'
   import { useOverlayLayer } from '../../../composables/use-overlay-layer'
-  import { usePlacement } from '../../../composables/use-placement'
   import { tabbableIn } from '../../../utils/tabbable'
   import { usePopoverSides } from './composables/use-popover-sides'
   import type { PopoverAlign, PopoverSide, PopoverSize } from './injection-key'
@@ -84,7 +84,7 @@
   const hasDescription = ref(false)
 
   const sides = usePopoverSides(() => props.side)
-  const { resolvedSide, resolvedAlign, panelStyle } = usePlacement({
+  const { resolvedSide, resolvedAlign, panelStyle } = useAnchoredPopover({
     triggerRef: triggerEl,
     panelRef: panelEl,
     isOpen: isOpenRef,

@@ -5,8 +5,11 @@ import { defineComponent, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/popover/default.vue'
 import FilterBuilder from '../../../../examples/popover/filter-builder.vue'
+import { supportsAnchoredPopover } from '../../../composables/use-anchored-popover'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describePopoverPattern } from '../../../test/patterns'
+import { isInTopLayer, isPlaced } from '../../../test/placement'
+import Dialog, { DialogContent } from '../dialog'
 import Popover, {
   PopoverClose,
   PopoverContent,
@@ -615,8 +618,9 @@ describe('Popover', () => {
       expect(p.scrollHeight).toBeGreaterThan(p.clientHeight)
     })
 
-    it('stays inside the nearest scrolling ancestor instead of the window', async () => {
-      // The trigger sits in a short scroll container; the panel must not extend past it.
+    it('stays inside the nearest scrolling ancestor (script fallback) or the viewport (top layer)', async () => {
+      // The trigger sits in a short scroll container. The script fallback keeps the panel inside
+      // it; a top-layer panel is never clipped by it, so it stays inside the viewport instead.
       render(
         placedHost(
           ['bottom', 'start'],
@@ -638,6 +642,11 @@ describe('Popover', () => {
 
       const pr = (panel() as HTMLElement).getBoundingClientRect()
       const wr = wrapper.getBoundingClientRect()
+      if (isInTopLayer(panel())) {
+        expect(pr.top).toBeGreaterThanOrEqual(0)
+        expect(pr.bottom).toBeLessThanOrEqual(window.innerHeight)
+        return
+      }
       expect(pr.bottom).toBeLessThanOrEqual(wr.top + wrapper.clientHeight + 1)
       expect((panel() as HTMLElement).style.maxHeight).not.toBe('')
     })
@@ -1147,7 +1156,7 @@ describe('Popover', () => {
 
     const openPanel = async () => {
       await fireEvent.click(control())
-      await waitFor(() => expect(panel()?.style.translate ?? '').not.toMatch(/-9999px|^$/))
+      await waitFor(() => expect(isPlaced(panel())).toBe(true))
       return panel()!
     }
 
@@ -1183,3 +1192,46 @@ describe('Popover', () => {
 })
 
 describePopoverPattern(Default)
+
+describe('Popover in the top layer', () => {
+  it('opens its panel as a manual popover, anchored to the trigger by CSS', async () => {
+    if (!supportsAnchoredPopover()) return
+    render(host())
+    await fireEvent.click(control())
+    await waitFor(() => expect(isPlaced(panel())).toBe(true))
+    const el = panel()!
+    expect(isInTopLayer(el)).toBe(true)
+    expect(el.getAttribute('popover')).toBe('manual')
+    const name = el.style.getPropertyValue('position-anchor')
+    expect(name).toMatch(/^--anchored-popover-/)
+    expect(control().style.getPropertyValue('anchor-name')).toContain(name)
+    expect(el.style.zIndex).toBe('')
+  })
+
+  it('stacks above the Dialog it opens from, and Esc closes it first', async () => {
+    if (!supportsAnchoredPopover()) return
+    const InDialog = defineComponent({
+      components: { Dialog, DialogContent, Popover, PopoverTrigger, PopoverContent },
+      template: `
+        <Dialog :open="true">
+          <DialogContent aria-label="Settings">
+            <Popover>
+              <PopoverTrigger><button type="button">Open</button></PopoverTrigger>
+              <PopoverContent aria-label="Details"><p style="width: 200px; height: 80px">Details</p></PopoverContent>
+            </Popover>
+          </DialogContent>
+        </Dialog>
+      `
+    })
+    render(InDialog)
+    await waitFor(() => expect(control()).not.toBeNull())
+    await fireEvent.click(control())
+    await waitFor(() => expect(isPlaced(panel())).toBe(true))
+    const box = panel()!.getBoundingClientRect()
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+    expect(panel()!.contains(hit)).toBe(true)
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(panel()).toBeNull())
+    expect(document.body.querySelector('[role="dialog"][aria-modal="true"]')).not.toBeNull()
+  })
+})

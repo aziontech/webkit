@@ -8,6 +8,7 @@ import Disabled from '../../../../examples/hover-card/disabled.vue'
 import ResourcePreview from '../../../../examples/hover-card/resource-preview.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeHoverCardPattern } from '../../../test/patterns'
+import { isPlaced } from '../../../test/placement'
 import Dialog from '../dialog'
 import HoverCard from './index'
 
@@ -111,7 +112,7 @@ describe('HoverCard', () => {
 
   it('keeps side=start under rtl when the trigger sits on the left edge', async () => {
     render(EdgeHost('rtl', 'left'))
-    await waitFor(() => expect(card()?.style.translate ?? '').not.toMatch(/-9999|^$/))
+    await waitFor(() => expect(isPlaced(card())).toBe(true))
     expect(card()?.dataset['side']).toBe('start')
     expect(card()?.dataset['align']).toBe('start')
   })

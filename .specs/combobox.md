@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 10
 template: 2
-checksum: 7f0defb518c85d5bbb6371dfe4fe1d6f7ff638c2ed56973093de7dcccb59509b
+checksum: 1010bfbf8b08f13c1e82a4dc999a8fd226a1421fff1be39849c4259a18f418ba
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-16
 ---
 
 # Combobox — Component Spec
@@ -81,7 +81,7 @@ A text field with a list of suggestions under it: typing filters the options, pi
 
 ## Sub-components
 
-_none_: one public `.vue` file. The list is rendered by the component itself (teleported to `body`, positioned with `usePlacement`); options are data, rendered through the optional `option` slot. The option rows live in a private part (`parts/combobox-sections.vue`), and the list states are the shared `ListState` part, placed in the panel after the listbox.
+_none_: one public `.vue` file. The list is rendered by the component itself (teleported to `body`, positioned with the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback); options are data, rendered through the optional `option` slot. The option rows live in a private part (`parts/combobox-sections.vue`), and the list states are the shared `ListState` part, placed in the panel after the listbox.
 
 ## Props
 
@@ -218,7 +218,7 @@ _none_: one public `.vue` file. The list is rendered by the component itself (te
 
 ## Performance
 
-- Bundle budget: see `.size-limit.json` entry `combobox` (Input, Spinner and usePlacement included).
+- Bundle budget: see `.size-limit.json` entry `combobox` (Input, Spinner and useAnchoredPopover with its usePlacement fallback included).
 - Runtime budget: `combobox-1k` in `perf-budgets.json` (focus to open a 1,000-option list, then type). The list renders only the matches, and above 300 rows a section mounts in chunks of 100 as they scroll near view (`LazyNodes`, 34 px per row); moving the active option by keyboard mounts every chunk first, so `aria-activedescendant` always points at a rendered option.
 - Heavy parts: none; long server lists should be paged by the server (`search`).
 
