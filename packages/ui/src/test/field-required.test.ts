@@ -78,12 +78,10 @@ describe('Field required reaches every control', () => {
     }
   )
 
-  it('marks the label with a Required tag that screen readers skip', () => {
+  it('marks the label with a lone asterisk that screen readers skip (REQ-1)', () => {
     const { getByTestId } = inField(Input)
     const marker = getByTestId('field-label__required')
-    expect(marker.getAttribute('data-slot')).toBe('tag')
-    expect(marker.getAttribute('data-severity')).toBe('neutral')
-    expect(marker.textContent?.trim()).toBe('Required')
+    expect(marker.textContent?.trim()).toBe('*')
     expect(marker.getAttribute('aria-hidden')).toBe('true')
   })
 })

@@ -105,12 +105,13 @@ describe('Tabs', () => {
       it('keeps the first panel still and plays content-enter only on a tab switch', async () => {
         const { getByText } = render(Tree, { global: { stubs: { transition: false } } })
         const first = getByText('Content one') as HTMLElement
-        expect(first.className).not.toContain('animate-content-enter')
+        expect(first).not.toHaveAttribute('data-entering')
 
         await fireEvent.click(getByText('Second'))
         await nextTick()
         const second = getByText('Content two') as HTMLElement
-        expect(second.className).toContain('animate-content-enter')
+        expect(second).toHaveAttribute('data-entering')
+        expect(second.className).toContain('data-[entering]:not-data-[enter-from]:animate-content-enter')
         expect(second.className).toContain('motion-reduce:animate-none')
         expect(second).not.toHaveAttribute('data-slide')
       })

@@ -1005,9 +1005,9 @@ describe('LogViewer', () => {
           { ...STEPS[1]!, status: 'error', description: 'Origin not found' },
           { id: 'publish', title: 'Publish', status: 'skipped', lines: [] }
         ]
-        const { getByText, queryByText } = render(LogViewerSteps, { props: { steps: failed } })
-        expect(getByText('Configuring rules')).toBeTruthy()
-        expect(queryByText('Running build')).toBeNull()
+        const { getByText } = render(LogViewerSteps, { props: { steps: failed } })
+        expect(getByText('Configuring rules')).toBeVisible()
+        expect(getByText('Running build')).not.toBeVisible()
       })
 
       it('round-trips v-model:open-step when a step trigger is pressed', async () => {
