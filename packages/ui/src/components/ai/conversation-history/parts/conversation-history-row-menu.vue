@@ -71,7 +71,7 @@
     <DropdownMenuTrigger>
       <IconButton
         icon="az az-ellipsis"
-        :ariaLabel="ctx.t('conversationHistory.moreActions', { title: item.title })"
+        :aria-label="ctx.t('conversationHistory.moreActions', { title: item.title })"
         variant="outline"
         size="small"
         :data-testid="testId"

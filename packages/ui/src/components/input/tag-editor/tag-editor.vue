@@ -284,7 +284,7 @@
             icon="az az-trash"
             variant="outline"
             size="medium"
-            :ariaLabel="removeLabel"
+            :aria-label="removeLabel"
             :data-testid="`${testId}__remove`"
             @click="(event) => (item.existing ? setRemoval(index, true, event) : remove(event))"
           />

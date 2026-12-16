@@ -37,7 +37,7 @@
     <DropdownMenuTrigger>
       <IconButton
         icon="az az-sliders-horizontal"
-        :ariaLabel="t('conversationHistory.organizeProjects')"
+        :aria-label="t('conversationHistory.organizeProjects')"
         variant="ghost"
         size="small"
         :data-testid="testId"

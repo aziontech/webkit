@@ -117,7 +117,7 @@
     >
       <IconButton
         :icon="icon"
-        :ariaLabel="label"
+        :aria-label="label"
         :variant="variant"
         :size="size"
         :disabled="disabled"

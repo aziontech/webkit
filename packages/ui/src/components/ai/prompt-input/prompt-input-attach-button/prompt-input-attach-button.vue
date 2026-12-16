@@ -171,7 +171,7 @@
     :icon="icon || 'az az-plus'"
     variant="ghost"
     size="medium"
-    :ariaLabel="ariaLabel || t('promptInput.attach')"
+    :aria-label="ariaLabel || t('promptInput.attach')"
     :disabled="disabled"
     :data-testid="testId"
     @click="pick"

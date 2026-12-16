@@ -183,7 +183,7 @@
         <DropdownMenuTrigger :data-testid="`${testId}__toggle`">
           <IconButton
             icon="az az-chevron-down"
-            :ariaLabel="toggleAriaLabel"
+            :aria-label="toggleAriaLabel"
             :variant="variant"
             :size="size"
             :disabled="disabled || loading"

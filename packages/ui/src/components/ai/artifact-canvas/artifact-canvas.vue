@@ -153,7 +153,7 @@
         icon="az az-x"
         variant="ghost"
         size="small"
-        :ariaLabel="t('artifactCanvas.close', { title })"
+        :aria-label="t('artifactCanvas.close', { title })"
         :data-testid="`${testId}__close`"
         @click="(event: MouseEvent) => emit('close', event)"
       />

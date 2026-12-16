@@ -81,7 +81,7 @@
         >
           <IconButton
             icon="az az-ellipsis-vertical"
-            :ariaLabel="menuLabel"
+            :aria-label="menuLabel"
             variant="outline"
             size="small"
           />

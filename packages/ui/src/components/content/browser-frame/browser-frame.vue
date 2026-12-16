@@ -274,7 +274,7 @@
               :value="address"
               variant="ghost"
               size="small"
-              :ariaLabel="copyAriaLabel || t('browserFrame.copyAddress')"
+              :aria-label="copyAriaLabel || t('browserFrame.copyAddress')"
               :data-testid="`${testId}__copy`"
             />
           </span>

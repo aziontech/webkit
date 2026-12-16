@@ -282,7 +282,7 @@
           icon="az az-menu"
           variant="outline"
           size="small"
-          :ariaLabel="t('consoleMockupShell.openNavigation')"
+          :aria-label="t('consoleMockupShell.openNavigation')"
         />
         <Brand
           variant="default"
@@ -312,13 +312,13 @@
             icon="az az-circle-help"
             variant="outline"
             size="small"
-            :ariaLabel="t('consoleMockupShell.help')"
+            :aria-label="t('consoleMockupShell.help')"
           />
           <IconButton
             icon="az az-user"
             variant="outline"
             size="small"
-            :ariaLabel="t('consoleMockupShell.account')"
+            :aria-label="t('consoleMockupShell.account')"
           />
         </div>
       </div>

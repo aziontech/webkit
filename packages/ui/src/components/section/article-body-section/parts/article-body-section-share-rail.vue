@@ -127,7 +127,7 @@
               variant="outline"
               size="medium"
               icon="az az-link"
-              :ariaLabel="share.copyLink"
+              :aria-label="share.copyLink"
               @click="copyLink"
             />
           </LazyTooltip>
@@ -139,7 +139,7 @@
               variant="outline"
               size="medium"
               icon="az az-rss"
-              :ariaLabel="share.copyFeed ?? ''"
+              :aria-label="share.copyFeed ?? ''"
               @click="copyFeed"
             />
           </LazyTooltip>
@@ -148,7 +148,7 @@
               variant="outline"
               size="medium"
               icon="az az-x-brand"
-              :ariaLabel="`${share.shareX} ${t('common.newTab')}`"
+              :aria-label="`${share.shareX} ${t('common.newTab')}`"
               :href="shareX"
               target="_blank"
             />
@@ -158,7 +158,7 @@
               variant="outline"
               size="medium"
               icon="az az-linkedin"
-              :ariaLabel="`${share.shareLinkedIn} ${t('common.newTab')}`"
+              :aria-label="`${share.shareLinkedIn} ${t('common.newTab')}`"
               :href="shareLinkedIn"
               target="_blank"
             />

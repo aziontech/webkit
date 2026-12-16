@@ -107,7 +107,7 @@
       <IconButton
         v-if="side || !compact"
         :icon="side ? 'az az-window-minimize' : 'az az-app-window'"
-        :ariaLabel="side ? t('appLayout.showAtBottom') : t('appLayout.showAtSide')"
+        :aria-label="side ? t('appLayout.showAtBottom') : t('appLayout.showAtSide')"
         variant="ghost"
         size="small"
         :data-testid="`${layoutTestId}__split-position`"
@@ -115,7 +115,7 @@
       />
       <IconButton
         icon="az az-x"
-        :ariaLabel="t('appLayout.closeSplitPanel')"
+        :aria-label="t('appLayout.closeSplitPanel')"
         variant="ghost"
         size="small"
         :data-testid="`${layoutTestId}__split-close`"

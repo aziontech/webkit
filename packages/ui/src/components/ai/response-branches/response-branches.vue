@@ -94,7 +94,7 @@
     >
       <IconButton
         icon="az az-chevron-left"
-        :ariaLabel="t('responseBranches.previous')"
+        :aria-label="t('responseBranches.previous')"
         variant="ghost"
         size="small"
         :disabled="disabled || index === 0"
@@ -115,7 +115,7 @@
       >
       <IconButton
         icon="az az-chevron-right"
-        :ariaLabel="t('responseBranches.next')"
+        :aria-label="t('responseBranches.next')"
         variant="ghost"
         size="small"
         :disabled="disabled || index === last"

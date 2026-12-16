@@ -368,7 +368,7 @@
             </h2>
             <IconButton
               icon="az az-x"
-              :ariaLabel="t('appLayout.closeTools')"
+              :aria-label="t('appLayout.closeTools')"
               variant="ghost"
               size="small"
               :data-testid="`${testId}__tools-close`"
