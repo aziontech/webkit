@@ -143,6 +143,22 @@ describe('detail/detail-resource', () => {
     expect(open.getAttribute('href')).toBe('/resources/acme-store/build')
   })
 
+  it('links a tab with no content through tabHref and renders the content a tab slot gives', async () => {
+    const view = render(DetailsPage, {
+      props: { tab: 'build', tabHref: (tab: string) => `/console/apps/analytics-app/${tab}` },
+      slots: {
+        versions: ({ resource }: { resource: { name: string } }) =>
+          h('p', { 'data-testid': 'app-versions' }, `Versions of ${resource.name}`)
+      }
+    })
+    const open = await waitFor(() => view.getByRole('link', { name: 'Open Build' }))
+    expect(open.getAttribute('href')).toBe('/console/apps/analytics-app/build')
+    await view.rerender({ tab: 'versions' })
+    const own = await waitFor(() => view.getByTestId('app-versions'))
+    expect(own.textContent).toBe('Versions of analytics-app')
+    expect(view.queryByRole('link', { name: 'Open Versions' })).toBeNull()
+  })
+
   it('names the page with an h1 and shows a resource that was never deployed', () => {
     const view = render(DetailsPage, {
       props: {
