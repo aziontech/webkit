@@ -10,11 +10,16 @@ on:
   workflow_dispatch:
     inputs:
       update_baselines:
-        description: 'Regenerate every baseline and upload them as an artifact (commit them by hand after review)'
+        description: 'Regenerate the screenshot baselines that changed and upload the whole folder as an artifact (commit it by hand after review)'
         type: boolean
         default: false
+      shards:
+        description: 'How many runners share the suite'
+        type: choice
+        options: ['6', '4', '8', '1']
+        default: '6'
       grep:
-        description: 'Only (re)generate the tests whose title matches this pattern (empty = the whole suite)'
+        description: 'Only (re)generate the tests whose title matches this pattern (empty = every @screenshot test when regenerating, the whole suite when comparing)'
         type: string
         default: ''
 
@@ -26,13 +31,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  baselines:
-    name: Generate visual baselines
+  sites:
+    name: Build the docs site and the demos once
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    container:
-      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
-      options: --ipc=host
+    timeout-minutes: 30
+    outputs:
+      shards: ${{ steps.matrix.outputs.shards }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,69 +60,101 @@ jobs:
       - name: Build the demos
         run: pnpm build:demos
 
+      - name: Upload the built sites for the shards
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: baseline-sites
+          path: |
+            apps/docs/dist/
+            apps/demos/dist/
+          retention-days: 1
+
+      - name: List the shards
+        id: matrix
+        env:
+          SHARDS: ${{ github.event.inputs.shards || '6' }}
+        run: echo "shards=$(seq -s, 1 "$SHARDS" | sed 's/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
+
+  baselines:
+    name: Visual baselines (shard ${{ matrix.shard }}/${{ github.event.inputs.shards || '6' }})
+    runs-on: ubuntu-latest
+    needs: sites
+    timeout-minutes: 60
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      options: --ipc=host
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.sites.outputs.shards) }}
+    env:
+      SHARD: ${{ matrix.shard }}/${{ github.event.inputs.shards || '6' }}
+      GREP: ${{ github.event.inputs.grep }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download the built sites
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: baseline-sites
+          path: apps
+
       - name: Keep a copy of the committed baselines
         if: ${{ github.event.inputs.update_baselines == 'true' }}
         run: |
           mkdir -p "$RUNNER_TEMP/before"
           cp -R apps/visual/baselines "$RUNNER_TEMP/before/baselines"
 
-      - name: Regenerate baselines
+      - name: Regenerate the baselines that changed
         if: ${{ github.event.inputs.update_baselines == 'true' }}
-        run: pnpm --filter @aziontech/ui-visual exec playwright test --update-snapshots=all ${GREP:+--grep "$GREP"}
-        env:
-          GREP: ${{ github.event.inputs.grep }}
+        run: pnpm --filter @aziontech/ui-visual exec playwright test --update-snapshots=changed --shard="$SHARD" --grep "${GREP:-@screenshot}"
 
       - name: Compare against the committed baselines
         if: ${{ github.event.inputs.update_baselines != 'true' }}
-        run: pnpm --filter @aziontech/ui-visual exec playwright test ${GREP:+--grep "$GREP"}
-        env:
-          GREP: ${{ github.event.inputs.grep }}
+        run: pnpm --filter @aziontech/ui-visual exec playwright test --shard="$SHARD" ${GREP:+--grep "$GREP"}
 
-      - name: Upload regenerated baselines
-        if: ${{ github.event.inputs.update_baselines == 'true' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: visual-baselines
-          path: apps/visual/baselines/
-          retention-days: 7
-
-      - name: Build the before/after page
-        if: ${{ github.event.inputs.update_baselines == 'true' }}
-        run: >-
-          node apps/visual/scripts/review-baselines.mjs
-          --before "$RUNNER_TEMP/before/baselines"
-          --after apps/visual/baselines
-          --out "$RUNNER_TEMP/review"
-          --title "Regenerated visual baselines"
-
-      - name: Upload the review page
-        id: review
-        if: ${{ github.event.inputs.update_baselines == 'true' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: visual-baseline-review
-          path: ${{ runner.temp }}/review/
-          retention-days: 7
-
-      - name: Link the review page in the job summary
-        if: ${{ github.event.inputs.update_baselines == 'true' }}
-        env:
-          REVIEW_URL: ${{ steps.review.outputs.artifact-url }}
+      - name: Keep only the baselines this shard wrote
+        if: ${{ !cancelled() && github.event.inputs.update_baselines == 'true' }}
         run: |
-          {
-            echo "### Regenerated visual baselines"
-            echo ""
-            echo "Review page (committed and regenerated, side by side): [visual-baseline-review](${REVIEW_URL}). Download it, unzip, and open \`index.html\`. The baselines to commit are in the \`visual-baselines\` artifact."
-            echo ""
-            cat "$RUNNER_TEMP/review/summary.md"
-          } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/written"
+          cd apps/visual/baselines
+          find . -type f -name '*.png' | while read -r file; do
+            if ! cmp -s "$file" "$RUNNER_TEMP/before/baselines/$file"; then
+              mkdir -p "$RUNNER_TEMP/written/$(dirname "$file")"
+              cp "$file" "$RUNNER_TEMP/written/$file"
+            fi
+          done
+          echo "$(find "$RUNNER_TEMP/written" -type f | wc -l) baselines written"
+
+      - name: Upload the baselines this shard wrote
+        if: ${{ !cancelled() && github.event.inputs.update_baselines == 'true' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: visual-baselines-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/written/
+          retention-days: 1
+          if-no-files-found: ignore
 
       - name: Upload the report on failure
         id: report
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: visual-report
+          name: visual-report-shard-${{ matrix.shard }}
           path: |
             apps/visual/playwright-report/
             apps/visual/test-results/
@@ -131,7 +167,70 @@ jobs:
           REPORT_URL: ${{ steps.report.outputs.artifact-url }}
         run: |
           {
-            echo "### Visual diffs"
+            echo "### Visual diffs, shard $SHARD"
             echo ""
             echo "Playwright report with the expected, actual and diff images: [visual-report](${REPORT_URL}). Download it, unzip, and run \`npx playwright show-report playwright-report\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  merge:
+    name: Merge the regenerated baselines
+    runs-on: ubuntu-latest
+    needs: baselines
+    if: ${{ !cancelled() && github.event.inputs.update_baselines == 'true' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Keep a copy of the committed baselines
+        run: |
+          mkdir -p "$RUNNER_TEMP/before"
+          cp -R apps/visual/baselines "$RUNNER_TEMP/before/baselines"
+
+      - name: Download what every shard wrote
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: visual-baselines-shard-*
+          merge-multiple: true
+          path: apps/visual/baselines
+
+      - name: Upload the regenerated baselines (the whole folder)
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: visual-baselines
+          path: apps/visual/baselines/
+          retention-days: 7
+
+      - name: Build the before/after page
+        run: >-
+          node apps/visual/scripts/review-baselines.mjs
+          --before "$RUNNER_TEMP/before/baselines"
+          --after apps/visual/baselines
+          --out "$RUNNER_TEMP/review"
+          --title "Regenerated visual baselines"
+
+      - name: Upload the review page
+        id: review
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: visual-baseline-review
+          path: ${{ runner.temp }}/review/
+          retention-days: 7
+
+      - name: Link the review page in the job summary
+        env:
+          REVIEW_URL: ${{ steps.review.outputs.artifact-url }}
+        run: |
+          {
+            echo "### Regenerated visual baselines"
+            echo ""
+            echo "Review page (committed and regenerated, side by side): [visual-baseline-review](${REVIEW_URL}). Download it, unzip, and open \`index.html\`. The baselines to commit are in the \`visual-baselines\` artifact."
+            echo ""
+            cat "$RUNNER_TEMP/review/summary.md"
           } >> "$GITHUB_STEP_SUMMARY"

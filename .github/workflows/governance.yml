@@ -3,6 +3,8 @@ name: Governance
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [feat/webkit-ai-ready]
 
 permissions:
   contents: read
@@ -11,7 +13,7 @@ permissions:
 # Cancel superseded runs on the same PR (a new push obsoletes the old run's
 # 8 Playwright-sharded jobs).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -35,7 +37,7 @@ jobs:
         id: filter
         with:
           token: ''
-          base: ${{ github.event.pull_request.base.sha }}
+          base: ${{ github.event.pull_request.base.sha || github.event.before }}
           filters: |
             ui:
               - 'packages/ui/**'
@@ -145,7 +147,7 @@ jobs:
   code-scanning:
     name: Publish the Semgrep findings to code scanning
     needs: security-suite
-    if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -350,7 +352,7 @@ jobs:
 
       - name: Build the docs site (every route prerendered)
         env:
-          DOCS_SOURCE_REF: ${{ github.event.pull_request.head.sha }}
+          DOCS_SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
         run: pnpm build:docs
 
       - name: Cache Playwright browsers
@@ -437,6 +439,21 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Read the pull request of a pushed branch
+        id: pr
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base main --state open --json title,body --jq '.[0] // {}' > "$RUNNER_TEMP/pr.json"
+          {
+            echo "title=$(jq -r '.title // ""' "$RUNNER_TEMP/pr.json")"
+            echo "body<<PR_BODY_END"
+            jq -r '.body // ""' "$RUNNER_TEMP/pr.json"
+            echo "PR_BODY_END"
+          } >> "$GITHUB_OUTPUT"
+
       - name: PR title is a valid Conventional Commit (the squash commit release-please reads)
         if: github.event_name == 'pull_request'
         env:
@@ -490,7 +507,7 @@ jobs:
 
       - name: Public API diff against the base branch — breaking needs "!" in the PR title and a migration, any change bumps spec_version
         env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_TITLE: ${{ github.event.pull_request.title || steps.pr.outputs.title }}
         run: pnpm --filter @aziontech/ui run check:api-diff
 
       - name: Hook tests (spec, authoring and reference hooks)
@@ -568,7 +585,7 @@ jobs:
       - name: Size budgets only ratchet down (each raised entry needs its own Budget-raise line)
         run: pnpm --filter @aziontech/ui run check:size-ratchet
         env:
-          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BODY: ${{ github.event.pull_request.body || steps.pr.outputs.body }}
 
       - name: Authoring docs ratchet (no new out-of-standard skill or agent docs)
         run: pnpm --filter @aziontech/ui run check:authoring-docs
@@ -694,7 +711,7 @@ jobs:
   visual:
     name: Visual tests, styled (shard ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
-    needs: [changes, security, lint-canaries, lint, types, build, site, tests]
+    needs: [changes, security, lint-canaries, lint, types, build, site]
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.visual == 'true' }}
     timeout-minutes: 30
     container:
@@ -729,6 +746,7 @@ jobs:
           path: apps
 
       - name: Scope the probes to the changed components and blocks
+        if: github.event_name == 'pull_request'
         run: node apps/visual/scripts/changed-scope.mjs --base HEAD^1 --out "$RUNNER_TEMP/probe-scope.json" || rm -f "$RUNNER_TEMP/probe-scope.json"
 
       - name: Run visual tests (shard ${{ matrix.shard }}/4)
@@ -785,7 +803,7 @@ jobs:
 
       - name: Build the before/after page
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           REVIEW_DIR: ${{ runner.temp }}/review
         run: |
           base="$(git merge-base "$BASE_SHA" HEAD)"
