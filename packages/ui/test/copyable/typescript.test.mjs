@@ -7,7 +7,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -62,27 +62,53 @@ test('the TypeScript folders hold only TypeScript SFCs', () => {
 
 let typeErrors = []
 
-test('every TypeScript block, variant and example type-checks in a strict consumer app', () => {
-  assert.ok(typed.length > 0, 'expected TypeScript blocks')
-  const dir = mkdtempSync(join(tmpdir(), 'azion-ui-copyable-ts-'))
-  try {
-    const tsconfig = join(dir, 'tsconfig.json')
-    writeFileSync(
-      tsconfig,
-      JSON.stringify({
-        compilerOptions: { ...CONSUMER_COMPILER_OPTIONS, noUncheckedIndexedAccess: true },
-        files: [...CONSUMER_ENV_FILES, ...typed.map((file) => join(PKG_DIR, file))]
-      })
-    )
-    const vueTsc = join(dirname(require.resolve('vue-tsc/package.json')), 'bin/vue-tsc.js')
-    const run = spawnSync(process.execPath, [vueTsc, '-p', tsconfig, '--pretty', 'false'], {
+// vue-tsc runs once per group, the groups side by side: one run over every file was the longest
+// toolkit test, and the blocks and the examples share no file.
+function vueTscErrors(files, dir, name) {
+  const tsconfig = join(dir, `tsconfig.${name}.json`)
+  writeFileSync(
+    tsconfig,
+    JSON.stringify({
+      compilerOptions: { ...CONSUMER_COMPILER_OPTIONS, noUncheckedIndexedAccess: true },
+      files: [...CONSUMER_ENV_FILES, ...files.map((file) => join(PKG_DIR, file))]
+    })
+  )
+  const vueTsc = join(dirname(require.resolve('vue-tsc/package.json')), 'bin/vue-tsc.js')
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [vueTsc, '-p', tsconfig, '--pretty', 'false'], {
       cwd: PKG_DIR,
-      encoding: 'utf8',
       timeout: 240_000
     })
-    assert.equal(run.error, undefined, String(run.error))
-    const output = `${run.stdout}${run.stderr}`
-    typeErrors = output
+    let output = ''
+    child.stdout.setEncoding('utf8').on('data', (chunk) => (output += chunk))
+    child.stderr.setEncoding('utf8').on('data', (chunk) => (output += chunk))
+    child.on('error', reject)
+    child.on('close', (code, signal) => {
+      if (signal) reject(new Error(`vue-tsc (${name}) was stopped by ${signal}`))
+      else resolve(output)
+    })
+  })
+}
+
+const TYPECHECK_GROUPS = {
+  blocks: (file) => file.startsWith('blocks/'),
+  examples: (file) => file.startsWith('examples/')
+}
+
+test('every TypeScript block, variant and example type-checks in a strict consumer app', async () => {
+  assert.ok(typed.length > 0, 'expected TypeScript blocks')
+  const grouped = Object.values(TYPECHECK_GROUPS).flatMap((inGroup) => typed.filter(inGroup))
+  assert.deepEqual(grouped.sort(), [...typed].sort(), 'every typed file is in one group')
+  const dir = mkdtempSync(join(tmpdir(), 'azion-ui-copyable-ts-'))
+  try {
+    const outputs = await Promise.all(
+      Object.entries(TYPECHECK_GROUPS)
+        .map(([name, inGroup]) => [name, typed.filter(inGroup)])
+        .filter(([, files]) => files.length > 0)
+        .map(([name, files]) => vueTscErrors(files, dir, name))
+    )
+    typeErrors = outputs
+      .join('\n')
       .split('\n')
       .filter((line) => /error TS\d+/.test(line))
       .map((line) => line.replace(PKG_DIR, ''))

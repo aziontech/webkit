@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url'
 
 import { buildDeclarations } from '../../scripts/build-js-dts.mjs'
 import { exportTarget } from '../../scripts/lib/exports.mjs'
-import { consumerTypeErrors } from '../copyable/consumer-app.mjs'
+import { consumerTypeErrorsAsync } from '../copyable/consumer-app.mjs'
 
 const PKG_DIR = fileURLToPath(new URL('../..', import.meta.url))
 const REPO_ROOT = join(PKG_DIR, '..', '..')
@@ -285,7 +285,7 @@ function writeAppStubs(group, dir) {
   }
 }
 
-function runGroup(group, dir, prefix) {
+async function runGroup(group, dir, prefix) {
   writeAppStubs(group, dir)
   const where = new Map()
   const files = group.map((entry, index) => {
@@ -294,7 +294,7 @@ function runGroup(group, dir, prefix) {
     where.set(name, entry)
     return join(dir, name)
   })
-  const errors = consumerTypeErrors([...files, ...APP_ENV], {
+  const errors = await consumerTypeErrorsAsync([...files, ...APP_ENV], {
     noUnusedLocals: false,
     noUnusedParameters: false,
     paths: { ...JS_ENTRY_PATHS, 'vue-router': [VUE_ROUTER], '@/*': [join(dir, 'app', '*')] }
@@ -311,12 +311,12 @@ const declareFree = (source, names) =>
     (open) => `${open}${[...names].map((name) => `declare const ${name}: any`).join('\n')}\n`
   )
 
-function typeErrors(group, dir, loose) {
+async function typeErrors(group, dir, loose) {
   if (!group.length) return []
   const prefix = loose ? 'fragment' : 'snippet'
   const free = group.map(() => new Set())
   let current = group
-  let results = runGroup(current, dir, prefix)
+  let results = await runGroup(current, dir, prefix)
   for (let pass = 0; loose && pass < 3; pass++) {
     let added = 0
     for (const { line, entry } of results) {
@@ -331,14 +331,14 @@ function typeErrors(group, dir, loose) {
       ...entry,
       fixture: { ...entry.fixture, source: declareFree(entry.fixture.source, free[index]) }
     }))
-    results = runGroup(current, dir, prefix)
+    results = await runGroup(current, dir, prefix)
   }
   return results.map(({ line, name, entry }) =>
     entry ? `${entry.snippet.where} ${line.slice(line.indexOf(name))}` : line
   )
 }
 
-test('every Vue and TypeScript snippet in the shipped docs type-checks in a consumer app', () => {
+test('every Vue and TypeScript snippet in the shipped docs type-checks in a consumer app', async () => {
   const checked = all
     .filter((snippet) => !snippet.partial)
     .map((snippet) => ({ snippet, fixture: asFixture(snippet) }))
@@ -353,18 +353,19 @@ test('every Vue and TypeScript snippet in the shipped docs type-checks in a cons
     const looseDir = join(dir, 'loose')
     mkdirSync(strictDir)
     mkdirSync(looseDir)
-    const errors = [
-      ...typeErrors(
+    const groups = await Promise.all([
+      typeErrors(
         checked.filter(({ fixture }) => !fixture.loose),
         strictDir,
         false
       ),
-      ...typeErrors(
+      typeErrors(
         checked.filter(({ fixture }) => fixture.loose),
         looseDir,
         true
       )
-    ]
+    ])
+    const errors = groups.flat()
     assert.deepEqual(
       errors,
       [],
