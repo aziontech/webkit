@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { budget, hostFactor, timeProblem } from '../../../scripts/lib/build-budgets.mjs'
 import {
   cacheEnabled,
   fingerprintFiles,
@@ -352,7 +353,22 @@ export function resolvePrTitle({ env = process.env, prTitle = openPrTitle, pkg }
   return { title: '', source: 'none' }
 }
 
+function writeGateLog(gate, output) {
+  try {
+    mkdirSync(GATE_LOG_DIR, { recursive: true })
+    writeFileSync(resolve(GATE_LOG_DIR, `${gate.id}.log`), output)
+  } catch {
+    return
+  }
+}
+
 function runGate(gate, env) {
+  const result = runGateSteps(gate, env)
+  writeGateLog(gate, result.output)
+  return result
+}
+
+function runGateSteps(gate, env) {
   const started = Date.now()
   let output = ''
   for (const [cmd, ...args] of gate.steps) {
@@ -476,7 +492,22 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     )
     process.exit(2)
   }
+  const startFactor = hostFactor()
+  const started = performance.now()
   const results = runGates(opts)
+  const totalSeconds = (performance.now() - started) / 1000
+  const fullRun = !opts.only && !opts.bail && results.every((r) => !r.cached)
+  const totalProblem =
+    fullRun && results.length === GATES.length
+      ? timeProblem('gates-total', totalSeconds, {
+          factor: Math.max(startFactor, hostFactor())
+        })
+      : null
+  if (totalProblem) process.stderr.write(`\n[budget] ${totalProblem}\n`)
+  else if (fullRun)
+    process.stderr.write(
+      `\n[budget] the gates took ${totalSeconds.toFixed(0)} s, within ${budget('times', 'gates-total').limit} s\n`
+    )
   const failed = results.filter((r) => !r.pass)
   if (opts.json) {
     process.stdout.write(
@@ -486,7 +517,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
           label,
           pass,
           cached: Boolean(cached),
-          seconds
+          seconds,
+          log: cached ? null : resolve(GATE_LOG_DIR, `${id}.log`)
         })),
         null,
         2
@@ -498,5 +530,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     }
     process.stdout.write(`\n${formatTable(results)}\n`)
   }
-  process.exit(failed.length ? 1 : 0)
+  process.exit(failed.length || totalProblem ? 1 : 0)
 }

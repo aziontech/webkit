@@ -96,11 +96,12 @@ test('page seeds are the module script and the module preloads', () => {
 })
 
 test('the build leaves no .vite manifests in dist and keeps the chunk graph beside it', async () => {
-  const { mkdtempSync, mkdirSync, writeFileSync, existsSync } = await import('node:fs')
+  const { mkdtempSync, rmSync, mkdirSync, writeFileSync, existsSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
   const { join } = await import('node:path')
   const { moveBuildManifests } = await import('../plugins/chunk-graph.ts')
   const root = mkdtempSync(join(tmpdir(), 'docs-build-'))
+  process.on('exit', () => rmSync(root, { recursive: true, force: true }))
   const dist = join(root, 'dist')
   mkdirSync(join(dist, '.vite'), { recursive: true })
   writeFileSync(join(dist, '.vite/ssr-manifest.json'), '{}')

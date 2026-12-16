@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { type Page, test } from '@playwright/test'
 
 export const DOCS = process.env.VISUAL_DOCS_URL ?? 'http://localhost:4173'
-export const DEMOS = process.env.VISUAL_DEMOS_URL ?? 'http://localhost:4174'
+export const DEMOS = (process.env.VISUAL_DEMOS_URL ?? 'http://localhost:4174').replace(/\/+$/, '')
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const AZION_UI = join(ROOT, 'packages/ui')

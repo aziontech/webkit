@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -62,6 +62,7 @@ function fixture() {
     }
   }
   const dir = mkdtempSync(join(tmpdir(), 'azion-ui-search-'))
+  process.on('exit', () => rmSync(dir, { recursive: true, force: true }))
   const path = join(dir, 'catalog.json')
   writeFileSync(path, JSON.stringify(json))
   return loadCatalogFrom(path)

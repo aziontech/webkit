@@ -1,0 +1,63 @@
+{
+  "note": "Build time and build size budgets (decision BB-1). goal is what was measured on the shared development host on 2026-12-16 (idle, median of the runs); limit is at most headroom x goal, so nothing gets more than 20% slower or larger unnoticed. Times are seconds and relative to the machine: each check first times a fixed reference workload (scripts/lib/build-budgets.mjs, calibration.hostMs on the host) and multiplies the limit by that time over hostMs, never by less than 1 and never by more than calibration.maxFactor, so a slow or busy machine moves the limit with it. A limit only goes up with a Budget-raise line in the PR that names what grew, and a DECISIONS row; when something gets faster or smaller, lower its goal and limit in the same PR.",
+  "headroom": 1.2,
+  "calibration": { "hostMs": 82, "maxFactor": 4 },
+  "times": {
+    "docs-build": { "goal": 32.3, "limit": 38.7, "checkedBy": "apps/docs/scripts/build.mjs" },
+    "docs-bundles": { "goal": 24.5, "limit": 29.4, "checkedBy": "apps/docs/scripts/build.mjs" },
+    "docs-pages": { "goal": 4, "limit": 4.8, "checkedBy": "apps/docs/scripts/build.mjs" },
+    "demos-build": {
+      "goal": 13.7,
+      "limit": 16.4,
+      "checkedBy": "scripts/timed.mjs (apps/demos build)"
+    },
+    "gates-total": {
+      "goal": 1100,
+      "limit": 1320,
+      "checkedBy": "packages/ui/scripts/run-gates.mjs, a full uncached run"
+    },
+    "docs-deploy": {
+      "goal": 528,
+      "limit": 633,
+      "checkedBy": "apps/docs/scripts/deploy.mjs (reported: the network sets it)"
+    }
+  },
+  "sizes": {
+    "docs-dist-mb": {
+      "goal": 283.2,
+      "limit": 339.8,
+      "unit": "MB",
+      "checkedBy": "apps/docs/scripts/check-dist.mjs"
+    },
+    "docs-dist-files": {
+      "goal": 9594,
+      "limit": 11512,
+      "unit": "files",
+      "checkedBy": "apps/docs/scripts/check-dist.mjs"
+    },
+    "docs-pages": {
+      "goal": 502,
+      "limit": 602,
+      "unit": "pages",
+      "checkedBy": "apps/docs/scripts/check-dist.mjs"
+    },
+    "docs-first-paint-css-kb": {
+      "goal": 46.9,
+      "limit": 56.2,
+      "unit": "KB gzip",
+      "checkedBy": "apps/docs/scripts/check-dist.mjs"
+    },
+    "docs-full-css-kb": {
+      "goal": 188.6,
+      "limit": 226.3,
+      "unit": "KB gzip",
+      "checkedBy": "apps/docs/scripts/check-dist.mjs"
+    },
+    "docs-largest-script-kb": {
+      "goal": 1462,
+      "limit": 1754.4,
+      "unit": "KB gzip",
+      "checkedBy": "apps/docs/scripts/check-dist.mjs"
+    }
+  }
+}

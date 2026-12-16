@@ -1,6 +1,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gzipSync } from 'node:zlib'
+
+import { sizeProblem } from '../../../scripts/lib/build-budgets.mjs'
+import { FIRST_PAINT_SHEET, FULL_SHEET } from './lib/first-paint.mjs'
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = resolve(APP, '../..')
@@ -48,15 +52,58 @@ export function distProblems(dist, { repo = REPO, pageBudget = PAGE_BUDGET } = {
   return problems
 }
 
+const gzipKb = (path) =>
+  existsSync(path) ? Math.round(gzipSync(readFileSync(path)).length / 102.4) / 10 : 0
+
+function distMetrics(dist) {
+  let bytes = 0
+  let count = 0
+  let pages = 0
+  let largestScriptKb = 0
+  for (const path of files(dist)) {
+    const stat = statSync(path)
+    if (stat.isDirectory()) continue
+    count += 1
+    bytes += stat.size
+    if (path.endsWith('.html')) pages += 1
+    if (path.endsWith('.js')) largestScriptKb = Math.max(largestScriptKb, gzipKb(path))
+  }
+  return {
+    'docs-dist-mb': Math.round(bytes / 1e5) / 10,
+    'docs-dist-files': count,
+    'docs-pages': pages,
+    'docs-first-paint-css-kb': gzipKb(join(dist, FIRST_PAINT_SHEET)),
+    'docs-full-css-kb': gzipKb(join(dist, FULL_SHEET)),
+    'docs-largest-script-kb': largestScriptKb
+  }
+}
+
+function distSizeProblems(metrics) {
+  return Object.entries(metrics)
+    .map(([key, value]) => sizeProblem(key, value))
+    .filter(Boolean)
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const dists = process.argv.slice(2).length
-    ? process.argv.slice(2).map((dir) => resolve(dir))
+  const dists = process.argv.slice(2).filter((arg) => !arg.startsWith('--')).length
+    ? process.argv
+        .slice(2)
+        .filter((arg) => !arg.startsWith('--'))
+        .map((dir) => resolve(dir))
     : [join(APP, 'dist'), join(REPO, 'apps/demos/dist')].filter((dir) => existsSync(dir))
   let failed = 0
   for (const dist of dists) {
     const problems = distProblems(dist)
     failed += problems.length
     for (const problem of problems) console.error(`[dist] ${relative(REPO, dist)}/${problem}`)
+  }
+  const docsDist = join(APP, 'dist')
+  if (dists.includes(docsDist) && existsSync(join(docsDist, 'index.html'))) {
+    const metrics = distMetrics(docsDist)
+    const problems = distSizeProblems(metrics)
+    failed += problems.length
+    for (const problem of problems) console.error(`[budget] ${problem}`)
+    if (process.argv.includes('--metrics')) console.log(JSON.stringify(metrics, null, 2))
   }
   if (failed) {
     console.error(`check-dist: ${failed} problem(s) in ${dists.length} build(s).`)

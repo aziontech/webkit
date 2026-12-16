@@ -79,10 +79,11 @@ test('two components that copy the same job are a copy; one built on the other i
 })
 
 test('two components that import the same private part reuse it, unless the part is shared infrastructure', async () => {
-  const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs')
+  const { mkdtempSync, rmSync, mkdirSync, writeFileSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
   const { join } = await import('node:path')
   const root = mkdtempSync(join(tmpdir(), 'look-alikes-'))
+  process.on('exit', () => rmSync(root, { recursive: true, force: true }))
   const parts = join(root, 'src/components/action/button/parts')
   mkdirSync(parts, { recursive: true })
   writeFileSync(join(parts, 'button-frame.vue'), '<template><slot /></template>')
