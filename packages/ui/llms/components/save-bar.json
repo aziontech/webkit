@@ -17,14 +17,14 @@
   "A create page (Create Team, Create Zone, Create Function): Cancel and Create in a raised card centred at the bottom of the form, over the content, at every width (`centered`). This is the design sample's create-page footer; use it instead of a full-width `floating` bar there."
  ],
  "avoidWhen": [
-  "A card that saves on its own → put the actions in the card footer.",
-  "A drawer or dialog form → use the `PanelFooter` of `drawer` or `dialog`.",
-  "A one-off confirmation → use `confirm-dialog`."
+  "A card that saves on its own: put the actions in the card footer.",
+  "A drawer or dialog form: use the `PanelFooter` of `drawer` or `dialog`.",
+  "A one-off confirmation: use `confirm-dialog`."
  ],
  "related": [
-  "`button` — the actions: an outlined Discard or Cancel, then a primary Save with `loading` while it runs.",
-  "`settings-group` — the bands the bar saves.",
-  "`confirm-dialog` — the guard shown when someone leaves with unsaved changes."
+  "`button`: the actions: an outlined Discard or Cancel, then a primary Save with `loading` while it runs.",
+  "`settings-group`: the bands the bar saves.",
+  "`confirm-dialog`: the guard shown when someone leaves with unsaved changes."
  ],
  "bestPractices": [
   "Render the floating bar with `v-if=\"dirty || saving\"` inside a `Transition`, so it slides in when the first change is made.",

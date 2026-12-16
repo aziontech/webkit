@@ -19,7 +19,7 @@
 
 ## Don’t
 
-- For more than five stages or stages with art — use `FeatureScrollSection`.
+- For more than five stages or stages with art: use `FeatureScrollSection`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related

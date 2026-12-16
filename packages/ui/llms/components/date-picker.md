@@ -1,6 +1,6 @@
 # Date Picker
 
-> DatePicker picks **one date**, optionally with a time, in a form field. A trigger button opens a popover that holds a month grid, a typed date field (and a time field with `showTime`), an optional footer and a Cancel / Apply pair. The selection is staged in a draft inside the popover and committed to `v-model` only on Apply (or immediately when `show-apply` is false); Cancel closes, drops the draft and refocuses the trigger, as in `date-range-picker`. Date math uses the native `Date` API only — no date library; the trigger formats the value with `Intl` in `v-model:time-zone` (the local zone when empty), and the panel shows and edits it in that zone too: the grid, the date and time fields and the `min` / `max` bounds are wall-clock time there, and `v-model` stays the instant. Before 6.0 this component was `Calendar` and also picked ranges, periods and presets; every range — relative or absolute, with or without times — now belongs to `date-range-picker`, which reuses this component's month grid and fields as internal parts. The name follows Cloudscape DatePicker and the shadcn "Date Picker".
+> DatePicker picks **one date**, optionally with a time, in a form field. A trigger button opens a popover that holds a month grid, a typed date field (and a time field with `showTime`), an optional footer and a Cancel / Apply pair. The selection is staged in a draft inside the popover and committed to `v-model` only on Apply (or immediately when `show-apply` is false); Cancel closes, drops the draft and refocuses the trigger, as in `date-range-picker`. Date math uses the native `Date` API only: no date library; the trigger formats the value with `Intl` in `v-model:time-zone` (the local zone when empty), and the panel shows and edits it in that zone too: the grid, the date and time fields and the `min` / `max` bounds are wall-clock time there, and `v-model` stays the instant. Before 6.0 this component was `Calendar` and also picked ranges, periods and presets; every range (relative or absolute, with or without times) now belongs to `date-range-picker`, which reuses this component's month grid and fields as internal parts. The name follows Cloudscape DatePicker and the shadcn "Date Picker".
 
 - Import: `import DatePickerRoot from '@aziontech/ui/date-picker-root'`
 - Compound import (dot notation, not tree-shakeable): `import DatePicker from '@aziontech/ui/date-picker'`
@@ -22,19 +22,19 @@
 
 ## Don’t
 
-- A start and an end, whole days or with times, relative or absolute → use `date-range-picker`.
-- Displaying a date the person does not edit → use `timestamp`.
-- A duration or count (retention days, TTL) rather than a date → use `number-input`.
+- A start and an end, whole days or with times, relative or absolute: use `date-range-picker`.
+- Displaying a date the person does not edit: use `timestamp`.
+- A duration or count (retention days, TTL) rather than a date: use `number-input`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [date-range-picker](date-range-picker.md) — every range: relative windows (`last 15 minutes`) kept relative, absolute ranges down to the minute, and whole days with `:show-time="false"`. It is built on this component's grid, fields and time zone selector.
-- [timestamp](timestamp.md) — shows a moment in time in the app's time zone.
-- [field](field.md) — inside a `Field`, the trigger takes the field's label (`for` points at it), description, `invalid` and `disabled`.
-- [select](select.md) — the Month and Year selects in the calendar caption (`variant="ghost"`, `size="small"`).
-- [combobox](combobox.md) — the time field: a typed time or a pick from the 30-minute list, which opens under the field so the panel stays as thin as the grid.
-- [input](input.md) — the trigger and the date field share its heights, hover, and disabled treatment, so they align side by side.
+- [date-range-picker](date-range-picker.md): every range: relative windows (`last 15 minutes`) kept relative, absolute ranges down to the minute, and whole days with `:show-time="false"`. It is built on this component's grid, fields and time zone selector.
+- [timestamp](timestamp.md): shows a moment in time in the app's time zone.
+- [field](field.md): inside a `Field`, the trigger takes the field's label (`for` points at it), description, `invalid` and `disabled`.
+- [select](select.md): the Month and Year selects in the calendar caption (`variant="ghost"`, `size="small"`).
+- [combobox](combobox.md): the time field: a typed time or a pick from the 30-minute list, which opens under the field so the panel stays as thin as the grid.
+- [input](input.md): the trigger and the date field share its heights, hover, and disabled treatment, so they align side by side.
 
 ## Props
 
@@ -78,9 +78,9 @@
 
 ## Sub-components
 
-- `date-picker-clear/date-picker-clear.vue` — context-aware button that clears the draft selection through injected context; disabled when there is no selection. Placed in the `footer` slot.
+- `date-picker-clear/date-picker-clear.vue`: context-aware button that clears the draft selection through injected context; disabled when there is no selection. Placed in the `footer` slot.
 
-Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `parts/date-picker-grid.vue` (the month grid; its caption reads `‹ Month ⌄ Year ⌄ ›`: the previous and next month arrows, and between them two ghost `Select`s, Month (the twelve month names, a month fully outside `min`/`max` disabled) and Year (from `min`'s year to `max`'s year, or ten years either side of today when unbounded, always including the shown year); picking a month or a year moves the grid there and emits `month-change`, a year that would land outside `min`/`max` keeps the month inside them), `parts/date-picker-fields.vue` (the date and time fields, a Start/End pair for a range; each time field is a `Combobox` with `allow-custom` that lists the day in 30-minute steps under the field — plus the current time when it is between two steps, so the list opens on it — shows a clock icon and takes any typed time), `parts/date-picker-timezone.vue` (the time zone selector `date-range-picker` shows, a `Combobox` with `allow-custom` off that filters the zones by city, zone id or offset as the person types), and the trigger shell both pickers render: `parts/date-picker-control.vue` (the bordered control box), `parts/date-picker-trigger.vue` (the trigger button: icon, value, chevron), `parts/date-picker-control-button.vue` (a button inside the control box, such as the clear and split buttons here and the Previous and Next buttons of `date-range-picker`) and `parts/date-picker-popover.vue` (the panel: placement, backdrop on small screens, focus trap, Escape and outside click close it). No part renders a native `select`. A private part lives in `parts/`, so it is not mistaken for a public `date-picker-<part>`.
+Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `parts/date-picker-grid.vue` (the month grid; its caption reads `‹ Month ⌄ Year ⌄ ›`: the previous and next month arrows, and between them two ghost `Select`s, Month (the twelve month names, a month fully outside `min`/`max` disabled) and Year (from `min`'s year to `max`'s year, or ten years either side of today when unbounded, always including the shown year); picking a month or a year moves the grid there and emits `month-change`, a year that would land outside `min`/`max` keeps the month inside them), `parts/date-picker-fields.vue` (the date and time fields, a Start/End pair for a range; each time field is a `Combobox` with `allow-custom` that lists the day in 30-minute steps under the field (plus the current time when it is between two steps, so the list opens on it) shows a clock icon and takes any typed time), `parts/date-picker-timezone.vue` (the time zone selector `date-range-picker` shows, a `Combobox` with `allow-custom` off that filters the zones by city, zone id or offset as the person types), and the trigger shell both pickers render: `parts/date-picker-control.vue` (the bordered control box), `parts/date-picker-trigger.vue` (the trigger button: icon, value, chevron), `parts/date-picker-control-button.vue` (a button inside the control box, such as the clear and split buttons here and the Previous and Next buttons of `date-range-picker`) and `parts/date-picker-popover.vue` (the panel: placement, backdrop on small screens, focus trap, Escape and outside click close it). No part renders a native `select`. A private part lives in `parts/`, so it is not mistaken for a public `date-picker-<part>`.
 
 **Context export.** `./date-picker` also exports `useDatePickerContext` and the `DatePickerContext` type (`composables/use-date-picker-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<DatePicker>`.
 
@@ -97,8 +97,8 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `selected`, `disabled`, `today`, `outside` (adjacent-month), popover `open` / `closed`
-- **Field contract parity.** Every field-shaped surface — the trigger and the date + time fields — follows the shared `inputs` field contract used by `input`, `number-input`, `select-trigger` and `textarea`, so a DatePicker reads identically to a text field placed beside it: heights are `small=28px` / `medium=32px` / `large=40px`, the value renders at `.text-label-sm`, and `disabled` applies `var(--bg-disabled)` + `var(--text-disabled)` + `cursor-not-allowed` rather than an opacity wash.
-- **Hover is identical to `input`.** The whole trigger is one field with one border, so hover raises **only** that border to `var(--border-strong)` — no background wash on any segment. It is suppressed while the control is focused and while `disabled`, via the same selector `input` uses: `[&:not(:focus-within):not([data-disabled])]:hover:border-(--border-strong)`. Hovering any segment — the date, clear, or split — raises the single shared border.
+- **Field contract parity.** Every field-shaped surface (the trigger and the date + time fields) follows the shared `inputs` field contract used by `input`, `number-input`, `select-trigger` and `textarea`, so a DatePicker reads identically to a text field placed beside it: heights are `small=28px` / `medium=32px` / `large=40px`, the value renders at `.text-label-sm`, and `disabled` applies `var(--bg-disabled)` + `var(--text-disabled)` + `cursor-not-allowed` rather than an opacity wash.
+- **Hover is identical to `input`.** The whole trigger is one field with one border, so hover raises **only** that border to `var(--border-strong)`: no background wash on any segment. It is suppressed while the control is focused and while `disabled`, via the same selector `input` uses: `[&:not(:focus-within):not([data-disabled])]:hover:border-(--border-strong)`. Hovering any segment: the date, clear, or split: raises the single shared border.
 - `data-state` on the root and trigger mirrors the popover open state (`open` | `closed`)
 - `data-size` mirrors the `size` prop on the root, trigger, and each day cell (`small` | `medium` | `large`)
 - `data-selected` mirrors the selected day cell
@@ -141,7 +141,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 ## Responsive
 
 - The root is capped at its container (`max-w-full`), so the trigger never overflows a 320 px box. The trigger never cuts its value off: a value longer than the trigger wraps to a second line and the trigger grows (its height is a minimum, not a fixed size).
-- Narrow (below 640 px, `max-sm:`): the panel opens as a sheet — full width, attached to the bottom of the screen, at most 85 % of the viewport high, scrolling inside, over a `--bg-backdrop` layer that closes it on tap; the content is centred. From 640 px it is the anchored popover, capped at `min(100vw − 2 × --spacing-sm, 44rem)`.
+- Narrow (below 640 px, `max-sm:`): the panel opens as a sheet, full width, attached to the bottom of the screen, at most 85 % of the viewport high, scrolling inside, over a `--bg-backdrop` layer that closes it on tap; the content is centred. From 640 px it is the anchored popover, capped at `min(100vw − 2 × --spacing-sm, 44rem)`.
 - `orientation="horizontal"` needs room for the grid and the fields side by side; on narrow screens keep the default vertical layout.
 - Touch: day cells are 32 / 36 / 40 px by `size`; use `size="large"` on touch-first surfaces. The trigger, clear and split buttons each carry an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` that extends the hit area to at least 44 px tall.
 

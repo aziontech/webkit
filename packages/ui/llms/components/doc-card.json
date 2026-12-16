@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "One cell of the grid a documentation page scans across: a leading glyph, an optional eyebrow, the title, the copy, and an optional call-to-action row at the foot. It renders as an anchor when it has an `href` and as a plain block when it does not, so a card is either a destination or a statement — never a dead link.",
+ "purpose": "One cell of the grid a documentation page scans across: a leading glyph, an optional eyebrow, the title, the copy, and an optional call-to-action row at the foot. It renders as an anchor when it has an `href` and as a plain block when it does not, so a card is either a destination or a statement: never a dead link.",
  "setup": null,
  "useWhen": [
   "Use DocCard only inside DocCardGroup on documentation pages; product UI uses Card.",
@@ -16,13 +16,13 @@
   "A set of short, scannable entries whose titles carry most of the meaning."
  ],
  "avoidWhen": [
-  "When each entry needs a sentence to be understood — use `DocItem` rows, one column, so every description is read at the page's own measure instead of squeezed into a cell.",
-  "For a single call to action at the end of a page — that is a button, not a card.",
-  "For an application surface — use `Card`, which is the console's carded surface."
+  "When each entry needs a sentence to be understood: use `DocItem` rows, one column, so every description is read at the page's own measure instead of squeezed into a cell.",
+  "For a single call to action at the end of a page: that is a button, not a card.",
+  "For an application surface: use `Card`, which is the console's carded surface."
  ],
  "related": [
-  "`DocCardGroup` — the frame and grid this is a cell of; a card outside one has no cell ring.",
-  "`DocItem` — the row counterpart. A card claims a whole tile; a row claims one line."
+  "`DocCardGroup`: the frame and grid this is a cell of; a card outside one has no cell ring.",
+  "`DocItem`: the row counterpart. A card claims a whole tile; a row claims one line."
  ],
  "bestPractices": [
   "Keep the title to a noun phrase and let the copy carry the verb.",

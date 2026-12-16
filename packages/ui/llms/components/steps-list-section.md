@@ -10,7 +10,7 @@
 ## When to use
 
 - Use StepsListSection to list the stages of a process in order, such as a hiring process, an onboarding path or a migration plan, placed from page JSON.
-- Rendering page JSON, or you need a whole band with no custom content → the section (`steps-list-section`). Building an SFC by hand → compose `Module`, `ModuleHeader` and `RegistrationFrame` yourself.
+- Rendering page JSON, or you need a whole band with no custom content: the section (`steps-list-section`). Building an SFC by hand: compose `Module`, `ModuleHeader` and `RegistrationFrame` yourself.
 - Three to six stages that each fit one sentence, with an optional scene filling the other half.
 
 ## Do
@@ -22,16 +22,16 @@
 
 ## Don’t
 
-- For stages that each carry a picture or a long text and should scroll sideways as tall cards → use `process-scroll-section`.
-- For steps a reader follows in a document, with code under each step → use `doc-steps`.
-- For unordered capabilities or benefits → use `capability-grid-section`.
+- For stages that each carry a picture or a long text and should scroll sideways as tall cards: use `process-scroll-section`.
+- For steps a reader follows in a document, with code under each step: use `doc-steps`.
+- For unordered capabilities or benefits: use `capability-grid-section`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [process-scroll-section](process-scroll-section.md) — the stages as tall cards on a horizontal track.
-- [capability-grid-section](capability-grid-section.md) — a grid of capabilities with no order.
-- [doc-steps](doc-steps.md) — numbered steps in a documentation page.
+- [process-scroll-section](process-scroll-section.md): the stages as tall cards on a horizontal track.
+- [capability-grid-section](capability-grid-section.md): a grid of capabilities with no order.
+- [doc-steps](doc-steps.md): numbered steps in a documentation page.
 
 ## Props
 
@@ -64,8 +64,8 @@
 - Keyboard map: none.
 - ARIA: the root `<section>` (from `SectionBand`) is the band's one region, named by `title` through `SectionBand`'s `label`; the stages are an `<ol>` (named by `ariaLabel` when set), each stage an `<li>` with its name as an `h3`. The two-digit number is `aria-hidden`, since the list already announces the position.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): muted text on canvas and default text on canvas meet AA in both themes.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
-- Touch target ≥40×40 px — not applicable, nothing is interactive.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion.
+- Touch target ≥40×40 px, not applicable, nothing is interactive.
 
 ## Right-to-left
 

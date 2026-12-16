@@ -7,14 +7,14 @@ spec_version: 7
 template: 2
 created: 2026-11-05
 last_updated: 2026-11-24
-checksum: 2b4b01df42dc798002125f1a53b7abddda8e6d1da18aacbc4d9c791148d2c9ad
+checksum: 98f243f3b81d2860d60fc0dcdc5ec282f8e801ed624b6c1f12c27e4424f5daa8
 ---
 
 # ArticleCardsSection — Component Spec
 
 ## Purpose
 
-A titled row of three linked article cards on one hairline frame grid with no gutter, stacking to one column on mobile. Each card is a single link: a 16:9 media cell holding the article's cover (or, when it has none, the client's mark in one flat ink that follows the theme) then the headline, the deck and a `meta` overline pinned to the foot. It is a page section (the site places it from a `{ _id: 'article-cards-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `registration-frame` and `card-grid`. `variant` places the heading only: `start` at the start (an article's closing row), `center` centred over the cards under an overline (a landing-page band); the cards keep the same shape in both.
+A titled row of three linked article cards on one hairline frame grid with no gutter, stacking to one column on mobile. Each card is a single link: a 16:9 media cell holding the article's cover (or, when it has none, the client's mark in one flat ink that follows the theme) then the headline, the deck and a `meta` overline pinned to the foot. It is a page section: the site places it from a `{ _id: 'article-cards-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame` and `card-grid`. `variant` places the heading only: `start` at the start (an article's closing row), `center` centred over the cards under an overline (a landing-page band); the cards keep the same shape in both.
 
 ## When to use
 

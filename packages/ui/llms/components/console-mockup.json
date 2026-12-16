@@ -18,14 +18,14 @@
   "Every widget plays on its own by default (`motion=\"play\"`): a fragment loops its beat while it is in view, on touch screens too. A grid cell that should play only under the pointer sets `motion=\"hover\"` and drives `hovered` from the host. Print, PDF and slide exports set `motion=\"still\"`, which holds every widget on its last beat."
  ],
  "avoidWhen": [
-  "The screen you need is not in the registry → add it to the registry inside Azion UI (drawn in the internal `ConsoleMockupShell` frame). Do not approximate it at the call site.",
-  "A live, working screen at a device size → use `browser-frame`.",
-  "A static product concept drawing → use `illustration`.",
-  "A screenshot or clip in documentation → use `doc-frame`."
+  "The screen you need is not in the registry: add it to the registry inside Azion UI (drawn in the internal `ConsoleMockupShell` frame). Do not approximate it at the call site.",
+  "A live, working screen at a device size: use `browser-frame`.",
+  "A static product concept drawing: use `illustration`.",
+  "A screenshot or clip in documentation: use `doc-frame`."
  ],
  "related": [
-  "`illustration` — the same closed-registry pattern for static scenes.",
-  "`texture` — the texture a full-screen widget grounds itself with through `texture`."
+  "`illustration`: the same closed-registry pattern for static scenes.",
+  "`texture`: the texture a full-screen widget grounds itself with through `texture`."
  ],
  "bestPractices": [
   "Give the host a size (a height or an aspect ratio). A widget fills its host and scales its design width to fit.",

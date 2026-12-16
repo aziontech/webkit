@@ -3,7 +3,7 @@ name: settings-row
 category: layout
 structure: monolithic
 status: implemented
-checksum: ddde7b52aa747cefb29692ea7af87cfe992b134de98bee6dfd61481a41c32328
+checksum: 284233b23178b2d0762cfbbc025e5c9e856ea5dc41285891823649135f8ad3c7
 spec_version: 11
 created: 2026-11-10
 last_updated: 2026-12-12
@@ -22,15 +22,15 @@ One setting inside a flush `Card`: an `Item` whose content carries the title and
 
 ## When NOT to use
 
-- A stand-alone form field with a visible label above it → use `field` around the control (`Field`, `FieldLabel`, `FieldDescription`).
-- A read-only list of label and value pairs → use `key-value-list`.
-- A navigable list row → use `item` directly.
+- A stand-alone form field with a visible label above it: use `field` around the control (`Field`, `FieldLabel`, `FieldDescription`).
+- A read-only list of label and value pairs: use `key-value-list`.
+- A navigable list row: use `item` directly.
 
 ## Related
 
-- `settings-group` — the band the card of rows sits in.
-- `item` — the row primitive it renders; place rows in an `Item.List` inside the card.
-- `field` — wraps a validated control and its `Field.Error` message under it.
+- `settings-group`: the band the card of rows sits in.
+- `item`: the row primitive it renders; place rows in an `Item.List` inside the card.
+- `field`: wraps a validated control and its `Field.Error` message under it.
 
 ## Best practices
 
@@ -150,12 +150,12 @@ _none_
 
 ## Examples
 
-- SettingsCard — field and stacked rows.
-- CompactRows — switches and a button; justified because `compact` changes where the control sits. The button row sets `stackable`, so on a phone the button drops under the copy while the switches stay at the end side.
-- WithMessage — a field with its required message; justified because the message placement is part of the contract.
-- Nested — `depth` 1 and 2; justified because the indent rule is a distinct rendered state.
-- WithHint — a row whose one-sentence description is backed by a longer `hint` beside the title; justified because the Hint glyph is a distinct rendered state.
-- Stackable — a drawer-width card whose Origin URL row sets `stackable` beside a default row; justified because the earlier stacking point is a distinct rendered state.
+- SettingsCard: field and stacked rows.
+- CompactRows: switches and a button; justified because `compact` changes where the control sits. The button row sets `stackable`, so on a phone the button drops under the copy while the switches stay at the end side.
+- WithMessage: a field with its required message; justified because the message placement is part of the contract.
+- Nested: `depth` 1 and 2; justified because the indent rule is a distinct rendered state.
+- WithHint: a row whose one-sentence description is backed by a longer `hint` beside the title; justified because the Hint glyph is a distinct rendered state.
+- Stackable: a drawer-width card whose Origin URL row sets `stackable` beside a default row; justified because the earlier stacking point is a distinct rendered state.
 
 ## Constraints — DO NOT
 

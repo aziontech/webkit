@@ -1,6 +1,6 @@
 # Recognition Marquee Section
 
-> The analyst-recognition band: a section title over a framed strip of signed quotes — one per report, marked by the firm's logo — that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section — the site places it from a `{ _id: 'recognition-marquee-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `quote`, `tag` and `button`.
+> The analyst-recognition band: a section title over a framed strip of signed quotes (one per report, marked by the firm's logo) that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section: the site places it from a `{ _id: 'recognition-marquee-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `quote`, `tag` and `button`.
 
 - Import: `import RecognitionMarqueeSection from '@aziontech/ui/recognition-marquee-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -20,14 +20,14 @@
 
 ## Don’t
 
-- For office photos → use `photo-marquee-section`.
-- For customer quotes → use `client-quotes-section`.
+- For office photos: use `photo-marquee-section`.
+- For customer quotes: use `client-quotes-section`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [quote](quote.md) — the signed card each recognition renders with.
-- [photo-marquee-section](photo-marquee-section.md) — the sibling strip of pictures with the same loop.
+- [quote](quote.md): the signed card each recognition renders with.
+- [photo-marquee-section](photo-marquee-section.md): the sibling strip of pictures with the same loop.
 
 ## Props
 
@@ -54,7 +54,7 @@
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; the second copy of the list is `inert`, so assistive technology skips it and none of its action links takes focus; an action with `target: '_blank'` says it opens a new tab in its accessible name; each firm mark carries `firmName` as `alt`; each recognition is a `blockquote` signed by its report and date.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `quote` on `var(--bg-surface)`.
 - `motion-reduce:animate-none` on the strip; the duplicate list is hidden so nothing moves and nothing repeats.
-- Touch target ≥40×40 px — not applicable beyond the focusable region.
+- Touch target ≥40×40 px, not applicable beyond the focusable region.
 
 ## Right-to-left
 

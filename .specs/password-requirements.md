@@ -4,7 +4,7 @@ category: input
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: af6dcfef32ec91214b531d131c98d2c79dec3092114ccf17bc9bc91e2f133036
+checksum: 5c7da9afb10130c784aa2759fb7de4bd671c93debadfad361295114586e4f932
 created: 2026-11-10
 last_updated: 2026-12-11
 ---
@@ -21,13 +21,13 @@ Live checklist of password rules shown under a `PasswordInput`: a caption follow
 
 ## When NOT to use
 
-- A sign-in password field → render `password-input` alone; the rules do not apply to an existing password.
-- A free-form strength meter → not provided; compose your own.
+- A sign-in password field: render `password-input` alone; the rules do not apply to an existing password.
+- A free-form strength meter: not provided; compose your own.
 
 ## Related
 
-- `password-input` — the control whose value this checklist evaluates.
-- `field` — place both inside one `Field` so the label and description stay together.
+- `password-input`: the control whose value this checklist evaluates.
+- `field`: place both inside one `Field` so the label and description stay together.
 
 ## Best practices
 
@@ -128,7 +128,7 @@ Live checklist of password rules shown under a `PasswordInput`: a caption follow
 
 The examples in `packages/ui/examples/password-requirements/` render on the docs site (`/components/<name>`):
 
-- Default — inside a `Field` under a `PasswordInput`.
+- Default: inside a `Field` under a `PasswordInput`.
 
 ## Constraints — DO NOT
 

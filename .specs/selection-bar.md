@@ -3,7 +3,7 @@ name: selection-bar
 category: data
 structure: monolithic
 status: implemented
-checksum: 66c357d8f44f9b7a781a016abc48c52eeb0b6e7a39f7f26e312c05e669d7ac6f
+checksum: 0c04b83ecde965d704239c2052d63e7062069c5d64a201457886a64a824b1c70
 stability: preview
 spec_version: 1
 template: 2
@@ -181,8 +181,8 @@ The bar that holds the bulk actions of a multiple selection in a list, a table o
 
 ## Examples
 
-- Default — the bar with Move and Delete for three selected files, file `default.vue`.
-- With select all — Select all N items in the `start` slot, with Assign, Change status and Close actions; justified because the `start` slot changes the content of the bar's leading region, file `with-select-all.vue`.
+- Default: the bar with Move and Delete for three selected files, file `default.vue`.
+- With select all: Select all N items in the `start` slot, with Assign, Change status and Close actions; justified because the `start` slot changes the content of the bar's leading region, file `with-select-all.vue`.
 
 ## Constraints — DO NOT
 

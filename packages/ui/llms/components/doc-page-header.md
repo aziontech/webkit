@@ -1,6 +1,6 @@
 # Doc Page Header
 
-> The masthead of a documentation page: where the reader is (the breadcrumb), what the page is (the title), what they can do with it (a Copy Page control that hands the page to an AI tool — or, through the `actions` slot, the consumer's own menu; the trail is likewise slottable, for an application whose crumbs route rather than navigate), the deck that says what they will have by the end, and when the content last changed. It closes on a rule spanning the column, which is what gives every `h2` below it something to be subordinate to.
+> The masthead of a documentation page: where the reader is (the breadcrumb), what the page is (the title), what they can do with it (a Copy Page control that hands the page to an AI tool: or, through the `actions` slot, the consumer's own menu; the trail is likewise slottable, for an application whose crumbs route rather than navigate), the deck that says what they will have by the end, and when the content last changed. It closes on a rule spanning the column, which is what gives every `h2` below it something to be subordinate to.
 
 - Import: `import DocPageHeader from '@aziontech/ui/doc-page-header'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -14,7 +14,7 @@
 ## Do
 
 - Give every `metaActions` entry a `tip`: two or three words name a control, and only a sentence says what it does.
-- Give an entry an `href` when it has a destination, so it is a real link — then prevent the default in `action-click` if the app routes in-page.
+- Give an entry an `href` when it has a destination, so it is a real link: then prevent the default in `action-click` if the app routes in-page.
 - Let `lastUpdated` come from the page's own frontmatter. It is the author's claim that the content changed, not the file's mtime.
 - Put the current page last in `breadcrumbs`; it is marked `active` for you.
 - Use `title` and `details` for a page ABOUT something (a tool, a product): its mark and maker are a title, and its facts belong between the deck and the meta line.
@@ -22,16 +22,16 @@
 
 ## Don’t
 
-- For an application screen's title — that is `PageHeader`, which carries console actions rather than a Copy Page control.
-- For a section heading inside a page — the content's own `h2` does that, and the masthead's `h1` is chrome.
-- The documentation home → use `DocHero` (display title, `Get started` and `CopyPromptButton`), then `DocAgentCard`.
+- For an application screen's title: that is `PageHeader`, which carries console actions rather than a Copy Page control.
+- For a section heading inside a page: the content's own `h2` does that, and the masthead's `h1` is chrome.
+- The documentation home: use `DocHero` (display title, `Get started` and `CopyPromptButton`), then `DocAgentCard`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `DocProse` — the body below it. The masthead's `h1` is chrome, so authored content starts at `h2`.
-- `DocTableOfContents` — the rail beside the body, which lists those `h2`s.
-- `Button` / `Tooltip` / `Separator` — the meta line's entries: a quiet `text` button (an anchor when the entry has an `href`), the sentence its label has no room for, and the rule between two of them.
+- `DocProse`: the body below it. The masthead's `h1` is chrome, so authored content starts at `h2`.
+- `DocTableOfContents`: the rail beside the body, which lists those `h2`s.
+- `Button` / `Tooltip` / `Separator`: the meta line's entries: a quiet `text` button (an anchor when the entry has an `href`), the sentence its label has no room for, and the rule between two of them.
 
 ## Props
 
@@ -71,7 +71,7 @@
 ## Accessibility
 
 - Visible focus: inherited from `Breadcrumb`, `Button` and `Tooltip`; the masthead adds no focusable element of its own.
-- Keyboard map: `Tab` reaches the breadcrumb links and then each meta-line entry in reading order; a `tip` opens on focus, not on hover alone, so a definition is never pointer-only. The separators are `aria-hidden` — three announced separators on the way to three controls is noise.
+- Keyboard map: `Tab` reaches the breadcrumb links and then each meta-line entry in reading order; a `tip` opens on focus, not on hover alone, so a definition is never pointer-only. The separators are `aria-hidden`: three announced separators on the way to three controls is noise.
 - ARIA: the root is a `header`. The title is the page's single `h1`, so authored content must start at `h2`. The "last updated" glyph is decorative (`aria-hidden`) because the words "Last updated" sit beside it, and an ISO date is wrapped in `<time datetime>` after the words "Last updated" so the machine-readable value survives formatting; a ready-made string ("Updated this morning") renders alone, with neither the prefix nor a `time` element.
 - The ISO date is parsed and rendered in **UTC** on purpose: read as local time, a bare `2026-06-30` becomes the 29th for every reader west of Greenwich.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).

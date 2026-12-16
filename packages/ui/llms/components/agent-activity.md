@@ -23,19 +23,19 @@
 
 ## Don’t
 
-- Nothing to report but that an answer is coming → `response-loading`.
-- The model's free-text thinking trace → `reasoning`.
-- A call with side effects, its input and output → `tool-call`; one asking for approval → `tool-approval`.
-- A build or deploy run with log lines per step → `log-viewer-steps`.
-- Moving through the pages of a form or wizard → `stepper`.
+- Nothing to report but that an answer is coming: `response-loading`.
+- The model's free-text thinking trace: `reasoning`.
+- A call with side effects, its input and output: `tool-call`; one asking for approval: `tool-approval`.
+- A build or deploy run with log lines per step: `log-viewer-steps`.
+- Moving through the pages of a form or wizard: `stepper`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [response-loading](response-loading.md) — the waiting state before the first step arrives.
-- [reasoning](reasoning.md) — thinking, not doing.
-- [tool-call](tool-call.md) — one call in detail; an activity step can summarize it.
-- [chat-message](chat-message.md) — the bubble the activity sits in.
+- [response-loading](response-loading.md): the waiting state before the first step arrives.
+- [reasoning](reasoning.md): thinking, not doing.
+- [tool-call](tool-call.md): one call in detail; an activity step can summarize it.
+- [chat-message](chat-message.md): the bubble the activity sits in.
 
 ## Props
 
@@ -100,7 +100,7 @@
 
 ## Responsive
 
-- Container queries: none — a single column whose rows wrap, the same at every container width.
+- Container queries: none: a single column whose rows wrap, the same at every container width.
 - Hover: only the toggle's colour changes on hover; nothing is hover-only.
 - Narrow: titles and descriptions wrap; nothing truncates.
 - Touch: the toggle is text-sized with a 24 px minimum height (44 px on coarse pointers).

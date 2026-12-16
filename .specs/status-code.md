@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 8b0adfc6f1bbcfdbb2765765758a960d8c724a7d436273d50b99de9c147370d4
+checksum: e876a07bac436fc6f50431781152779feb624368e2820fcd04509fc133d44241
 created: 2026-11-14
 last_updated: 2026-12-10
 ---
@@ -25,15 +25,15 @@ StatusCode shows the HTTP status of a request, optionally preceded by its method
 
 ## When NOT to use
 
-- The status is a resource lifecycle (`Active`, `Pending`, `Failed`) → use `status-indicator`, or `TableCellStatus` in a table cell.
-- The value is a security or incident level → use `severity-tag`.
-- A dot that says whether a service is up → use `status-indicator`.
+- The status is a resource lifecycle (`Active`, `Pending`, `Failed`): use `status-indicator`, or `TableCellStatus` in a table cell.
+- The value is a security or incident level: use `severity-tag`.
+- A dot that says whether a service is up: use `status-indicator`.
 
 ## Related
 
-- `tag` — the surface StatusCode composes; use it directly for statuses that are not HTTP codes.
-- `table` — place StatusCode inside a `#cell-<id>` slot of a request log.
-- `severity-tag` — ordered severity levels with a bar glyph.
+- `tag`: the surface StatusCode composes; use it directly for statuses that are not HTTP codes.
+- `table`: place StatusCode inside a `#cell-<id>` slot of a request log.
+- `severity-tag`: ordered severity levels with a bar glyph.
 
 ## Best practices
 
@@ -104,16 +104,16 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: not applicable — StatusCode is non-interactive.
+- Visible focus: not applicable: StatusCode is non-interactive.
 - Keyboard map: none.
 - ARIA: plain text inside a `span`; the status number carries the meaning, so the colour is never the only cue (WCAG 1.4.1). Screen readers read `POST 503`.
 - Contrast ≥4.5:1: the `Tag` severity pairs (`--warning` / `--warning-foreground`, `--danger` / `--danger-foreground`, `--text-default` on `--bg-canvas`) and `--text-muted` on `--bg-canvas` are theme-guaranteed in light and dark.
-- `motion-reduce:*`: not applicable — no motion.
-- Touch target: not applicable — non-interactive.
+- `motion-reduce:*`: not applicable: no motion.
+- Touch target: not applicable: non-interactive.
 
 ## Internationalization
 
-_none_ — the method and the code are data and are never translated; the component has no built-in strings.
+_none_: the method and the code are data and are never translated; the component has no built-in strings.
 
 ## Right-to-left
 
@@ -137,9 +137,9 @@ _none_ — the method and the code are data and are never translated; the compon
 
 ## Examples
 
-- Default — the five status classes side by side, with and without a method.
-- Sizes — both sizes side by side.
-- Request log — StatusCode in the `#cell-status` slot of a data-driven `Table` of requests, the column it is built for. Justified addition: the component exists for logs tables, and only the composed table shows how the neutral 2xx rows let the 4xx and 5xx rows stand out.
+- Default: the five status classes side by side, with and without a method.
+- Sizes: both sizes side by side.
+- Request log: StatusCode in the `#cell-status` slot of a data-driven `Table` of requests, the column it is built for. Justified addition: the component exists for logs tables, and only the composed table shows how the neutral 2xx rows let the 4xx and 5xx rows stand out.
 
 ## Constraints — DO NOT
 

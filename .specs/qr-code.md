@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: ab109708ec8cc5bc2270c57f00a5045c978dec6f04e6630cdb6ab2c16f1e1d6d
+checksum: af17c7bb6911cf5e5036d4d59583300d5901e57a2040515e911cc4eaf065633f
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -23,14 +23,14 @@ A QR code drawn as SVG from a string, with no image request and no dependency: A
 
 ## When NOT to use
 
-- The value is only for reading or copying on the same device → show it as text with `CopyButton`.
-- A brand or partner logo → use `Brand` or the partner's asset.
-- A long payload (over a few hundred characters) → link to it; a dense code is hard to scan from a screen.
+- The value is only for reading or copying on the same device: show it as text with `CopyButton`.
+- A brand or partner logo: use `Brand` or the partner's asset.
+- A long payload (over a few hundred characters): link to it; a dense code is hard to scan from a screen.
 
 ## Related
 
-- `copy-button` — the typed alternative beside the code.
-- `otp-input` — the 6-digit code the app shows after the scan.
+- `copy-button`: the typed alternative beside the code.
+- `otp-input`: the 6-digit code the app shows after the scan.
 
 ## Best practices
 
@@ -134,8 +134,8 @@ _none_
 
 ## Examples
 
-- Default — an authenticator URI with its label.
-- Sizes — `small`, `medium`, `large`.
+- Default: an authenticator URI with its label.
+- Sizes: `small`, `medium`, `large`.
 
 ## Constraints — DO NOT
 

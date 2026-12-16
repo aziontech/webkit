@@ -25,21 +25,21 @@
 
 ## Don’t
 
-- A tool whose result the app already knows how to show → draw the app's own component in the AiChat `tool` slot (the controlled level); no tree needed.
-- HTML or a remote app a tool returns → `mcp-app-frame`.
-- A marketing page stored as page JSON → `site-page`.
-- Plain or Markdown text from a model → `streaming-response`.
-- The record of a tool call (name, input, output, status) → `tool-call`; the generated view sits after it.
-- A screen authored by a person or a coding agent → write the Vue with the components themselves.
+- A tool whose result the app already knows how to show: draw the app's own component in the AiChat `tool` slot (the controlled level); no tree needed.
+- HTML or a remote app a tool returns: `mcp-app-frame`.
+- A marketing page stored as page JSON: `site-page`.
+- Plain or Markdown text from a model: `streaming-response`.
+- The record of a tool call (name, input, output, status): `tool-call`; the generated view sits after it.
+- A screen authored by a person or a coding agent: write the Vue with the components themselves.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [tool-call](tool-call.md) — the row that records the `render_ui` call; the generated view sits right after it.
-- [tool-approval](tool-approval.md) — ask the reader before the app runs a sensitive action the view emitted.
-- [mcp-app-frame](mcp-app-frame.md) — the open-ended counterpart for HTML widgets.
-- [site-page](site-page.md) — the author-written page renderer; both resolve components through the scene registry.
-- [streaming-response](streaming-response.md) — the model's text, beside or before the view.
+- [tool-call](tool-call.md): the row that records the `render_ui` call; the generated view sits right after it.
+- [tool-approval](tool-approval.md): ask the reader before the app runs a sensitive action the view emitted.
+- [mcp-app-frame](mcp-app-frame.md): the open-ended counterpart for HTML widgets.
+- [site-page](site-page.md): the author-written page renderer; both resolve components through the scene registry.
+- [streaming-response](streaming-response.md): the model's text, beside or before the view.
 
 ## Props
 
@@ -66,19 +66,19 @@
 
 ## States
 
-- **Root** — a `div` with `v-bind="$attrs"`, the consumer `class` merged with `cn`, `data-slot="generative-view"` and the `data-testid` fallback `generative-view`; notices and placeholders carry their own `data-slot` and `${testId}__<part>` ids.
-- **Valid** — a node renders as its catalog component with its props, its string children as text and its node children in its default slot, recursively and without wrappers. It keys on a unique `key`, otherwise on its index.
-- **Pending** (`streaming` true) — the engine runs with `{ partial: true }`. A node that passes the partial check but not the full one, and the last node in reading order whatever its issue, render a `Skeleton` sized per component in the view's `lib/` (2.5rem full width by default; `data-slot="generative-view-pending"`, `${testId}__pending`). The root carries `data-streaming` and `aria-busy="true"`. Any other issue shows its notice. When `streaming` turns false every node is valid or a notice.
-- **Loading the catalog** — without `catalog`, every top-level node is pending until the shipped catalog loads, once per page.
-- **Catalog load failure** — one notice for the view (`generativeView.catalogErrorTitle`, `generativeView.catalogErrorIssue`), no node drawn; not cached, so the next mount or `tree` change retries.
-- **Invalid node** — an `Alert` in its place (`severity="warning"`, `size="small"`, `role="status"`, `data-slot="generative-view-issue"`, `${testId}__issue`) titled `{component} can't be shown`, with `generativeView.invalidIssue` (`Check {path}.`, the last prop segment of the issue's path; no text when there is none). The engine's English message goes on `data-issue` and, in development, to the console. Its children are not drawn; siblings render.
-- **Unknown component** — the same notice, titled `{component} isn't available here`, text `generativeView.unknownIssue`.
-- **Load failure** — a loader that rejects: titled `{component} couldn't be loaded`, text `generativeView.loadErrorIssue`.
-- **Render failure** — a component that throws: its node's boundary shows `{component} can't be shown` with `generativeView.renderErrorIssue`; the error does not propagate.
-- **Held media** — a valid node with a media source shows the held `Alert` (`severity="info"`, `size="small"`, `role="status"`) titled `generativeView.remoteTitle` with `generativeView.remoteIssue` and the `generativeView.remoteLoad` action, until the reader loads it (see Remote media). Nothing is fetched while it is held.
-- **Too large** — one notice for the view, `This view is too large to show`, no node drawn.
-- **Empty** — an empty tree renders the root with `data-empty`, no content and no role (the message text carries the answer; an app that needs an `EmptyState` checks `tree.length`). While `streaming`, one pending block.
-- **Actions** — a valid node keeps its component's `disabled` and `loading`; a pending node's control is not drawn, so a half-written node fires nothing.
+- **Root**: a `div` with `v-bind="$attrs"`, the consumer `class` merged with `cn`, `data-slot="generative-view"` and the `data-testid` fallback `generative-view`; notices and placeholders carry their own `data-slot` and `${testId}__<part>` ids.
+- **Valid**: a node renders as its catalog component with its props, its string children as text and its node children in its default slot, recursively and without wrappers. It keys on a unique `key`, otherwise on its index.
+- **Pending** (`streaming` true): the engine runs with `{ partial: true }`. A node that passes the partial check but not the full one, and the last node in reading order whatever its issue, render a `Skeleton` sized per component in the view's `lib/` (2.5rem full width by default; `data-slot="generative-view-pending"`, `${testId}__pending`). The root carries `data-streaming` and `aria-busy="true"`. Any other issue shows its notice. When `streaming` turns false every node is valid or a notice.
+- **Loading the catalog**, without `catalog`, every top-level node is pending until the shipped catalog loads, once per page.
+- **Catalog load failure**: one notice for the view (`generativeView.catalogErrorTitle`, `generativeView.catalogErrorIssue`), no node drawn; not cached, so the next mount or `tree` change retries.
+- **Invalid node**: an `Alert` in its place (`severity="warning"`, `size="small"`, `role="status"`, `data-slot="generative-view-issue"`, `${testId}__issue`) titled `{component} can't be shown`, with `generativeView.invalidIssue` (`Check {path}.`, the last prop segment of the issue's path; no text when there is none). The engine's English message goes on `data-issue` and, in development, to the console. Its children are not drawn; siblings render.
+- **Unknown component**: the same notice, titled `{component} isn't available here`, text `generativeView.unknownIssue`.
+- **Load failure**: a loader that rejects: titled `{component} couldn't be loaded`, text `generativeView.loadErrorIssue`.
+- **Render failure**: a component that throws: its node's boundary shows `{component} can't be shown` with `generativeView.renderErrorIssue`; the error does not propagate.
+- **Held media**: a valid node with a media source shows the held `Alert` (`severity="info"`, `size="small"`, `role="status"`) titled `generativeView.remoteTitle` with `generativeView.remoteIssue` and the `generativeView.remoteLoad` action, until the reader loads it (see Remote media). Nothing is fetched while it is held.
+- **Too large**: one notice for the view, `This view is too large to show`, no node drawn.
+- **Empty**: an empty tree renders the root with `data-empty`, no content and no role (the message text carries the answer; an app that needs an `EmptyState` checks `tree.length`). While `streaming`, one pending block.
+- **Actions**: a valid node keeps its component's `disabled` and `loading`; a pending node's control is not drawn, so a half-written node fires nothing.
 - The view has no `disabled`, `readonly`, `invalid`, `loading` or open state of its own; `streaming` is its loading state.
 
 ## Accessibility

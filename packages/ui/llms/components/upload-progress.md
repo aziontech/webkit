@@ -21,16 +21,16 @@
 
 ## Don’t
 
-- The files picked in a form before it is submitted → use `file-token-group`.
-- A single action with no per-file parts (a deploy, a build) → use the async-submit toast (`toast` with Edit and Redeploy).
-- Progress of a page load or a determinate step inside a form → use `progress`.
+- The files picked in a form before it is submitted: use `file-token-group`.
+- A single action with no per-file parts (a deploy, a build): use the async-submit toast (`toast` with Edit and Redeploy).
+- Progress of a page load or a determinate step inside a form: use `progress`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [file-token-group](file-token-group.md) — the files picked for upload, before the transfer starts.
-- [progress](progress.md) — the bar used for the overall and per-file progress.
-- [toast](toast.md) — reports the outcome of a single async action.
+- [file-token-group](file-token-group.md): the files picked for upload, before the transfer starts.
+- [progress](progress.md): the bar used for the overall and per-file progress.
+- [toast](toast.md): reports the outcome of a single async action.
 
 ## Props
 

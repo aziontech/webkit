@@ -3,7 +3,7 @@ name: page-header
 category: layout
 structure: monolithic
 status: implemented
-checksum: 928f4dc685f2648b39162f3d4bbf3b6b3ac14f5faf4c53f6023898fdc073a1ba
+checksum: 441eaa57a9b6042e874cf8457ec0074d45d2f69395ab4b3d80e59197152b324e
 spec_version: 12
 template: 2
 created: 2026-11-10
@@ -26,18 +26,18 @@ The heading that opens a console page: an h1 (an h2 with `headingLevel` 2, on a 
 
 ## When NOT to use
 
-- The heading of one band inside a page → use `subheader`.
-- A settings band with a Hint and a card of rows → use `settings-group`.
-- A documentation page heading → use `doc-page-header`.
+- The heading of one band inside a page: use `subheader`.
+- A settings band with a Hint and a card of rows: use `settings-group`.
+- A documentation page heading: use `doc-page-header`.
 
 ## Related
 
-- `subheader` — the h2 band heading inside a page.
-- `page-tabs` — the second-level navigation strip that opens a tabbed resource page in the console; a tab's own heading under it is a PageHeader with `heading-level="2"`.
-- `breadcrumb` — the usual content of the `breadcrumbs` slot.
-- `tag` — the usual content of the `meta` slot (a status, an environment, a version).
-- `console-layout` — `ConsoleLayout.ToolsTrigger`, the page's `Info` link, goes first in the `meta` slot and opens the page's `HelpPanel` in the layout's tools region.
-- `button` — the usual content of the `actions` slot (`size="medium"`; the create action primary, the others outlined).
+- `subheader`: the h2 band heading inside a page.
+- `page-tabs`: the second-level navigation strip that opens a tabbed resource page in the console; a tab's own heading under it is a PageHeader with `heading-level="2"`.
+- `breadcrumb`: the usual content of the `breadcrumbs` slot.
+- `tag`: the usual content of the `meta` slot (a status, an environment, a version).
+- `console-layout`: `ConsoleLayout.ToolsTrigger`, the page's `Info` link, goes first in the `meta` slot and opens the page's `HelpPanel` in the layout's tools region.
+- `button`: the usual content of the `actions` slot (`size="medium"`; the create action primary, the others outlined).
 
 ## Best practices
 
@@ -218,12 +218,12 @@ No built-in strings: the title, description and every region come from the consu
 
 ## Examples
 
-- ListPage — medium title with the Documentation and create actions.
-- SettingsPage — small title, no actions; the tab heading of a tabbed resource page, so its title is an h2 (`heading-level="2"`).
-- Sizes — every `size` value stacked.
-- DetailPage — justified: the `breadcrumbs`, `icon`, `meta` and `tabs` regions only appear together on a detail header outside `ConsoleLayout`, which none of the other examples shows.
-- RichDescription — the `description` slot with inline buttons; justified because a hub description carries inline controls.
-- WithInfo — `ConsoleLayout.ToolsTrigger` first in `meta`, the `Info` link right after the title; justified because page help is placed through this slot and no other example shows it.
+- ListPage: medium title with the Documentation and create actions.
+- SettingsPage: small title, no actions; the tab heading of a tabbed resource page, so its title is an h2 (`heading-level="2"`).
+- Sizes: every `size` value stacked.
+- DetailPage: justified: the `breadcrumbs`, `icon`, `meta` and `tabs` regions only appear together on a detail header outside `ConsoleLayout`, which none of the other examples shows.
+- RichDescription: the `description` slot with inline buttons; justified because a hub description carries inline controls.
+- WithInfo: `ConsoleLayout.ToolsTrigger` first in `meta`, the `Info` link right after the title; justified because page help is placed through this slot and no other example shows it.
 
 ## Constraints — DO NOT
 

@@ -4,7 +4,7 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: addc0406ab61fbfedf025608f1e13115d9bfa3515668a7d3d5b03c888ff37018
+checksum: 0a5baa77d2117cd26ddcd35f575a0a771c8bbec89895f9bdb838ab87ce2a2296
 created: 2026-09-26
 last_updated: 2026-12-09
 ---
@@ -24,15 +24,15 @@ A decorative, full-bleed layer that draws the dotted world with Azion's network 
 
 ## When NOT to use
 
-- For a real node/edge diagram driven by data → use `flow-diagram`.
-- For values by country or by point → use `map-chart`.
+- For a real node/edge diagram driven by data: use `flow-diagram`.
+- For values by country or by point: use `map-chart`.
 - As a wrapper around content. The layer is absolutely positioned and paints only itself; content is a sibling above it.
 
 ## Related
 
-- `registration-frame` — the ruled box a network band usually sits in; it supplies the positioned, clipping ancestor.
-- `map-chart` — the chart for data by location, on the same continents.
-- `backdrop` — the site's ready-made band backdrops, two of which are a NetworkMap.
+- `registration-frame`: the ruled box a network band usually sits in; it supplies the positioned, clipping ancestor.
+- `map-chart`: the chart for data by location, on the same continents.
+- `backdrop`: the site's ready-made band backdrops, two of which are a NetworkMap.
 
 ## Best practices
 
@@ -143,7 +143,7 @@ The canvas reads these from the computed colour of the root and the canvas, so i
 ## Accessibility (WCAG 2.1 AA)
 
 - Decorative: the root is `aria-hidden="true"` and `pointer-events-none`; the network's claims, and the names of any labelled city, are carried by the band's copy, never by the artwork
-- Keyboard map: none — the layer is not focusable and has no interactive parts
+- Keyboard map: none: the layer is not focusable and has no interactive parts
 - Visible focus: not applicable (nothing receives focus)
 - Contrast: not applicable to the artwork (decorative); the copy above it keeps its own ≥4.5:1 against the band, which the low default `opacity` protects
 - Reduced motion: no motion plays; the settled frame is drawn at once, and motion stops at once if the preference turns on mid-play
@@ -155,14 +155,14 @@ The canvas reads these from the computed colour of the root and the canvas, so i
 `projection`, `region`, `density` and `fade` are this component's multi-option axes, its equivalent of `kind`, so each gets one composite story in place of Types / Sizes. `cities` (with `replaceCities` and `labels`) gets one story because a custom list is the main way a consumer changes the content. `animated` is the one state prop, so it gets the one state story, and `traffic` gets one because it only shows its packets in motion. `position`, `scale`, `offsetX`, `offsetY`, `opacity` and `duration` are left to the Default story's controls, since they are continuous ranges or placements.
 
 - Default
-- Projections — composite story rendering `map` and `globe` side by side on the same region, with hubs named and traffic on.
-- Regions — composite story rendering every named `region` on the globe.
-- Densities — composite story rendering every `density` value side by side.
-- Cities — a custom city list with `replaceCities` and `labels="all"` over the Atlantic.
-- Fades — composite story rendering every `fade` value side by side.
-- Animated — state story; the globe turning into place.
-- Traffic — `traffic` with `animated` over the Atlantic at high density.
-- Markdown — a `<NetworkMap />` tag in its frame rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
+- Projections: composite story rendering `map` and `globe` side by side on the same region, with hubs named and traffic on.
+- Regions: composite story rendering every named `region` on the globe.
+- Densities: composite story rendering every `density` value side by side.
+- Cities: a custom city list with `replaceCities` and `labels="all"` over the Atlantic.
+- Fades: composite story rendering every `fade` value side by side.
+- Animated: state story; the globe turning into place.
+- Traffic: `traffic` with `animated` over the Atlantic at high density.
+- Markdown: a `<NetworkMap />` tag in its frame rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 ## Constraints — DO NOT
 

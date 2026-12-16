@@ -19,16 +19,16 @@
   "A choice inside a `Field` that needs the group label, description and error wired to it."
  ],
  "avoidWhen": [
-  "More than about seven options, or options loaded on demand → use `Select`.",
-  "A single on/off setting → use `Switch` or `Checkbox`.",
-  "Several options that may all be on at once → use `Checkbox` items in a `Field.Set`.",
-  "A compact segmented control that switches a view → use `ToggleGroup`."
+  "More than about seven options, or options loaded on demand: use `Select`.",
+  "A single on/off setting: use `Switch` or `Checkbox`.",
+  "Several options that may all be on at once: use `Checkbox` items in a `Field.Set`.",
+  "A compact segmented control that switches a view: use `ToggleGroup`."
  ],
  "related": [
-  "`toggle-group` — a segmented button group for switching views or filters.",
-  "`theme-switcher` — the system / light / dark choice in app chrome.",
-  "`select` — one value from a longer list.",
-  "`field` — wraps the group with its title, description and error; in a `Field.Set` with no `Field` around it, the `radiogroup` takes `aria-labelledby` from the `Field.Legend` and `aria-describedby` from the set's `Field.Description` and `Field.Error`."
+  "`toggle-group`: a segmented button group for switching views or filters.",
+  "`theme-switcher`: the system / light / dark choice in app chrome.",
+  "`select`: one value from a longer list.",
+  "`field`: wraps the group with its title, description and error; in a `Field.Set` with no `Field` around it, the `radiogroup` takes `aria-labelledby` from the `Field.Legend` and `aria-describedby` from the set's `Field.Description` and `Field.Error`."
  ],
  "bestPractices": [
   "Name the group: put it in a `Field.Set` with a `Field.Legend`, give the `Field` a `Field.Title`, or set `aria-label` on the root.",

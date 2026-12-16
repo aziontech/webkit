@@ -1,6 +1,6 @@
 # Photo Marquee Section
 
-> The office band of the careers page: a horizontal section title over a framed strip of photographs of varied aspect ratios that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section (the site places it from a `{ _id: 'photo-marquee-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header` and `registration-frame`.
+> The office band of the careers page: a horizontal section title over a framed strip of photographs of varied aspect ratios that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section: the site places it from a `{ _id: 'photo-marquee-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header` and `registration-frame`.
 
 - Import: `import PhotoMarqueeSection from '@aziontech/ui/photo-marquee-section'`
 - Category: section · Surface: site · Structure: monolithic

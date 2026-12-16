@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: fef21d616ab0fb107b026ed99c9daae06ed9501c1769c7573e42bdf58a8a91f7
+checksum: db51e4a2057a9ad220c72e3b222ca7bb25012a3c615e5cc1d08cc097384f0f30
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -26,15 +26,15 @@ A card that follows a file transfer to its end while the person keeps working: u
 
 ## When NOT to use
 
-- The files picked in a form before it is submitted → use `file-token-group`.
-- A single action with no per-file parts (a deploy, a build) → use the async-submit toast (`toast` with Edit and Redeploy).
-- Progress of a page load or a determinate step inside a form → use `progress`.
+- The files picked in a form before it is submitted: use `file-token-group`.
+- A single action with no per-file parts (a deploy, a build): use the async-submit toast (`toast` with Edit and Redeploy).
+- Progress of a page load or a determinate step inside a form: use `progress`.
 
 ## Related
 
-- `file-token-group` — the files picked for upload, before the transfer starts.
-- `progress` — the bar used for the overall and per-file progress.
-- `toast` — reports the outcome of a single async action.
+- `file-token-group`: the files picked for upload, before the transfer starts.
+- `progress`: the bar used for the overall and per-file progress.
+- `toast`: reports the outcome of a single async action.
 
 ## Best practices
 
@@ -182,9 +182,9 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 
 ## Examples
 
-- Default — an upload in progress: one done, one running, one waiting.
-- Finished — justified: the failed outcome with Retry failed and an `actions` slot button.
-- Move — justified: a move operation rendered in the flow (`floating=false`), collapsed.
+- Default: an upload in progress: one done, one running, one waiting.
+- Finished: justified: the failed outcome with Retry failed and an `actions` slot button.
+- Move: justified: a move operation rendered in the flow (`floating=false`), collapsed.
 
 ## Constraints — DO NOT
 

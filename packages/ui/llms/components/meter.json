@@ -16,14 +16,14 @@
   "A reading in a table cell or a list row, where a dial is too big."
  ],
  "avoidWhen": [
-  "The progress of a task that ends (an upload, a build) → use `progress`.",
-  "A reading that leads a dashboard card, with loading, empty and error states → use `gauge-chart`.",
-  "Shares of a whole across several rows → use `bar-list`."
+  "The progress of a task that ends (an upload, a build): use `progress`.",
+  "A reading that leads a dashboard card, with loading, empty and error states: use `gauge-chart`.",
+  "Shares of a whole across several rows: use `bar-list`."
  ],
  "related": [
-  "`progress` — the state of work toward completion, announced as a progress bar.",
-  "`gauge-chart` — the same reading and bands drawn as a dial in the chart family.",
-  "`bar-list` — ranked shares of a total."
+  "`progress`: the state of work toward completion, announced as a progress bar.",
+  "`gauge-chart`: the same reading and bands drawn as a dial in the chart family.",
+  "`bar-list`: ranked shares of a total."
  ],
  "bestPractices": [
   "Pass the reading and the limit on the same scale (`:value=\"7.2e9\" :max=\"10e9\"`) and format both with `formatValue`; don't convert to a percentage yourself.",

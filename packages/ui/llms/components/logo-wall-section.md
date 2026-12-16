@@ -1,6 +1,6 @@
 # Logo Wall Section
 
-> The customers band: a section title over a framed logo wall of linked client marks with one signed quote in its aside, closed by a call to action. It is a page section (the site places it from a `{ _id: 'logo-wall-section', props }` entry and binds `props` straight onto it) and it composes `module`, `module-header`, `registration-frame`, `logo-wall`, `quote` and `button`.
+> The customers band: a section title over a framed logo wall of linked client marks with one signed quote in its aside, closed by a call to action. It is a page section: the site places it from a `{ _id: 'logo-wall-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `logo-wall`, `quote` and `button`.
 
 - Import: `import LogoWallSection from '@aziontech/ui/logo-wall-section'`
 - Category: section · Surface: site · Structure: monolithic

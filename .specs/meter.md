@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: c823277126b99185431cfe0caba6a65c73875a2e50b6ad48a43e54271ba07458
+checksum: 1aba58d2aa89145e3fc2c3a92ad48da4b813edc8cade59200e8bb03358b6883f
 created: 2026-12-07
 last_updated: 2026-12-10
 ---
@@ -25,15 +25,15 @@ Use Meter for one reading inside a known range: storage used against a limit, a 
 
 ## When NOT to use
 
-- The progress of a task that ends (an upload, a build) → use `progress`.
-- A reading that leads a dashboard card, with loading, empty and error states → use `gauge-chart`.
-- Shares of a whole across several rows → use `bar-list`.
+- The progress of a task that ends (an upload, a build): use `progress`.
+- A reading that leads a dashboard card, with loading, empty and error states: use `gauge-chart`.
+- Shares of a whole across several rows: use `bar-list`.
 
 ## Related
 
-- `progress` — the state of work toward completion, announced as a progress bar.
-- `gauge-chart` — the same reading and bands drawn as a dial in the chart family.
-- `bar-list` — ranked shares of a total.
+- `progress`: the state of work toward completion, announced as a progress bar.
+- `gauge-chart`: the same reading and bands drawn as a dial in the chart family.
+- `bar-list`: ranked shares of a total.
 
 ## Best practices
 
@@ -137,9 +137,9 @@ Use Meter for one reading inside a known range: storage used against a limit, a 
 ## Examples
 
 - Default
-- Thresholds — composite story with four quotas under the same bands, one past its limit (the state story for `thresholds` and `data-over`).
-- Sizes — composite story rendering `small`, `medium`, `large`.
-- In table — a small meter named by `aria-label` in each row of a bucket list. Justified because the table cell without a visible label is one of the two main uses and changes how the meter is named.
+- Thresholds: composite story with four quotas under the same bands, one past its limit (the state story for `thresholds` and `data-over`).
+- Sizes: composite story rendering `small`, `medium`, `large`.
+- In table: a small meter named by `aria-label` in each row of a bucket list. Justified because the table cell without a visible label is one of the two main uses and changes how the meter is named.
 
 ## Constraints — DO NOT
 

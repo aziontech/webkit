@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2904-5892
   node_id: 2904:5892
-checksum: 5d424ff5765e41480115d503df63b1d63063d842c304a19ac268693170965db9
+checksum: 57d2446f310c6ceeb410b6a6f5d495fe7be3bf9653ef83357bd8763c569c958b
 created: 2026-11-09
 last_updated: 2026-12-11
 ---
@@ -28,19 +28,19 @@ ToggleGroup is a connected group of buttons that picks exactly one value out of 
 
 ## When NOT to use
 
-- The choice switches between content panels that belong to the control → use `tabs`.
-- The choice is a form field with a label, helper text or validation → use `radio-group` (`variant="card"` when each option needs a description).
-- The value is a binary on/off setting → use `switch` (in a horizontal `field` inside a form).
-- The user can pick more than one option → use `checkbox` (in a horizontal `field`).
-- The control triggers an action instead of holding a value → use `button` or `split-button`.
+- The choice switches between content panels that belong to the control: use `tabs`.
+- The choice is a form field with a label, helper text or validation: use `radio-group` (`variant="card"` when each option needs a description).
+- The value is a binary on/off setting: use `switch` (in a horizontal `field` inside a form).
+- The user can pick more than one option: use `checkbox` (in a horizontal `field`).
+- The control triggers an action instead of holding a value: use `button` or `split-button`.
 
 ## Related
 
-- `tabs` — tabs that own their panels; reach for it when each option reveals its own content region.
-- `radio-group` — the form-field single choice; `variant="card"` when each option carries a description.
-- `theme-switcher` — the system / light / dark choice in app chrome.
-- `switch` — a single boolean toggle.
-- `button` — a lone action; the segments here hold a value instead of firing one.
+- `tabs`: tabs that own their panels; reach for it when each option reveals its own content region.
+- `radio-group`: the form-field single choice; `variant="card"` when each option carries a description.
+- `theme-switcher`: the system / light / dark choice in app chrome.
+- `switch`: a single boolean toggle.
+- `button`: a lone action; the segments here hold a value instead of firing one.
 - Naming: Radix and shadcn `ToggleGroup` is a group of `aria-pressed` toggles with `type="single" | "multiple"`. This component is the single-select segmented control (Cloudscape and Geist call it a segmented control): one value is always selected and the segments are radios. There is no multiple mode; for several independent toggles use `checkbox`es or `ButtonGroup` toggles.
 
 ## Best practices
@@ -195,10 +195,10 @@ ToggleGroup is a connected group of buttons that picks exactly one value out of 
 ## Examples
 
 - Default
-- WithDisabledOption — a group with one disabled option, showing the lock affordance and that arrow navigation skips it. Justified: disabled is per option; the root `disabled` prop disables the whole group the same way.
-- Sizes — composite story rendering every `size` value side-by-side.
-- Icons — options with an `icon`: one group shows icon and label, one is icon-only (`showLabels` false). Justified: the icon-only form changes how each option is named and cannot be shown in the Default frame.
-- Fluid — the group with `fluid` inside a wider container. Justified: `fluid` changes the layout of the whole group and cannot be shown in the Default frame.
+- WithDisabledOption: a group with one disabled option, showing the lock affordance and that arrow navigation skips it. Justified: disabled is per option; the root `disabled` prop disables the whole group the same way.
+- Sizes: composite story rendering every `size` value side-by-side.
+- Icons: options with an `icon`: one group shows icon and label, one is icon-only (`showLabels` false). Justified: the icon-only form changes how each option is named and cannot be shown in the Default frame.
+- Fluid: the group with `fluid` inside a wider container. Justified: `fluid` changes the layout of the whole group and cannot be shown in the Default frame.
 
 ## Constraints — DO NOT
 

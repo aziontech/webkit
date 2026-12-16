@@ -23,18 +23,18 @@
 
 ## Don’t
 
-- People read, sort, filter, select and act on records but do not edit cells → use `data-table` (or a hand-composed `table`).
-- A short list of same-field rows added and removed inside a form (environment variables, headers) → use `attribute-editor`.
-- One record edited field by field → use a form with `field` controls.
-- Key and value pairs shown for reading → use `key-value-list`.
+- People read, sort, filter, select and act on records but do not edit cells: use `data-table` (or a hand-composed `table`).
+- A short list of same-field rows added and removed inside a form (environment variables, headers): use `attribute-editor`.
+- One record edited field by field: use a form with `field` controls.
+- Key and value pairs shown for reading: use `key-value-list`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [data-table](data-table.md) — the read-and-act table (sorting, filters, paging, toolbar parts); DataGrid is its editable counterpart.
-- [table](table.md) — the parts and tokens DataGrid shares its look with.
-- [attribute-editor](attribute-editor.md) — a few rows of the same fields inside a form.
-- [collection-preferences](collection-preferences.md) — the display preferences of a list; DataGrid's column widths are dragged in place instead.
+- [data-table](data-table.md): the read-and-act table (sorting, filters, paging, toolbar parts); DataGrid is its editable counterpart.
+- [table](table.md): the parts and tokens DataGrid shares its look with.
+- [attribute-editor](attribute-editor.md): a few rows of the same fields inside a form.
+- [collection-preferences](collection-preferences.md): the display preferences of a list; DataGrid's column widths are dragged in place instead.
 
 ## Props
 

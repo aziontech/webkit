@@ -21,16 +21,16 @@
 
 ## Don’t
 
-- The page title → use `page-header`.
-- A settings band whose guidance sits in a Hint and whose body is a card of setting rows → use `settings-group`.
+- The page title: use `page-header`.
+- A settings band whose guidance sits in a Hint and whose body is a card of setting rows: use `settings-group`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [page-header](page-header.md) — the page's h1.
-- [settings-group](settings-group.md) — the settings band with a Hint, a gutter copy-link and an optional disclosure; use it, not this, for a band of `SettingsRow`s.
-- [module-header](module-header.md) — the marketing section heading (centred, left or horizontal); use it on site pages, this one in the console.
-- [copy-button](copy-button.md) — the copy-link affordance it renders, with the `az az-link` glyph that `settings-group` uses for the same action.
+- [page-header](page-header.md): the page's h1.
+- [settings-group](settings-group.md): the settings band with a Hint, a gutter copy-link and an optional disclosure; use it, not this, for a band of `SettingsRow`s.
+- [module-header](module-header.md): the marketing section heading (centred, left or horizontal); use it on site pages, this one in the console.
+- [copy-button](copy-button.md): the copy-link affordance it renders, with the `az az-link` glyph that `settings-group` uses for the same action.
 
 ## Props
 

@@ -16,19 +16,19 @@
   "Any screen that receives a component tree from an agent, an MCP server or a workflow at run time and must draw it with the app's own design system, safely."
  ],
  "avoidWhen": [
-  "A tool whose result the app already knows how to show → draw the app's own component in the AiChat `tool` slot (the controlled level); no tree needed.",
-  "HTML or a remote app a tool returns → `mcp-app-frame`.",
-  "A marketing page stored as page JSON → `site-page`.",
-  "Plain or Markdown text from a model → `streaming-response`.",
-  "The record of a tool call (name, input, output, status) → `tool-call`; the generated view sits after it.",
-  "A screen authored by a person or a coding agent → write the Vue with the components themselves."
+  "A tool whose result the app already knows how to show: draw the app's own component in the AiChat `tool` slot (the controlled level); no tree needed.",
+  "HTML or a remote app a tool returns: `mcp-app-frame`.",
+  "A marketing page stored as page JSON: `site-page`.",
+  "Plain or Markdown text from a model: `streaming-response`.",
+  "The record of a tool call (name, input, output, status): `tool-call`; the generated view sits after it.",
+  "A screen authored by a person or a coding agent: write the Vue with the components themselves."
  ],
  "related": [
-  "`tool-call` — the row that records the `render_ui` call; the generated view sits right after it.",
-  "`tool-approval` — ask the reader before the app runs a sensitive action the view emitted.",
-  "`mcp-app-frame` — the open-ended counterpart for HTML widgets.",
-  "`site-page` — the author-written page renderer; both resolve components through the scene registry.",
-  "`streaming-response` — the model's text, beside or before the view."
+  "`tool-call`: the row that records the `render_ui` call; the generated view sits right after it.",
+  "`tool-approval`: ask the reader before the app runs a sensitive action the view emitted.",
+  "`mcp-app-frame`: the open-ended counterpart for HTML widgets.",
+  "`site-page`: the author-written page renderer; both resolve components through the scene registry.",
+  "`streaming-response`: the model's text, beside or before the view."
  ],
  "bestPractices": [
   "Pass the app's allow-list to the model too: tell it which actions exist (the MCP `get_generative_catalog` tool describes the catalog and how to write a tree), and check every emitted `action.name` against the same list before running anything.",

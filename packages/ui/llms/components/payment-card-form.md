@@ -24,20 +24,20 @@
 
 ## Don’t
 
-- Your payment partner requires its own hosted card fields (Stripe Elements, Adyen secured fields, Braintree hosted fields) → render the partner's fields; keep `Field` for their labels and layout.
-- Showing the card on file (brand and last four digits) → `PaymentBrand` beside the text, in a row with a Change button.
-- A billing address → `Input`, `Select` and `Field` in the form's own fieldset.
-- A one-time code or a PIN → `OtpInput`.
-- A phone number → `PhoneInput`.
+- Your payment partner requires its own hosted card fields (Stripe Elements, Adyen secured fields, Braintree hosted fields): render the partner's fields; keep `Field` for their labels and layout.
+- Showing the card on file (brand and last four digits): `PaymentBrand` beside the text, in a row with a Change button.
+- A billing address: `Input`, `Select` and `Field` in the form's own fieldset.
+- A one-time code or a PIN: `OtpInput`.
+- A phone number: `PhoneInput`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [payment-brand](payment-brand.md) — the network plate the number field shows; reach for it alone to show a saved card.
-- [field](field.md) — label, description and error of each field; the form builds every field on it.
-- [input](input.md) — the text field behind the number, date, code and name.
-- [select](select.md) — the searchable country list.
-- [phone-input](phone-input.md) — the other formatted input; the form reads its digit-mask helpers and its region list.
+- [payment-brand](payment-brand.md): the network plate the number field shows; reach for it alone to show a saved card.
+- [field](field.md): label, description and error of each field; the form builds every field on it.
+- [input](input.md): the text field behind the number, date, code and name.
+- [select](select.md): the searchable country list.
+- [phone-input](phone-input.md): the other formatted input; the form reads its digit-mask helpers and its region list.
 
 ## Props
 

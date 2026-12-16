@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 16
 template: 2
-checksum: 8f9e69179714862a5be80f123cc159e0a9ffd721373d3c01e5d499a8b6d98255
+checksum: 65b67a3203252ad97f25c8e836d9a178a41031d63a767c1196692e30b5e5f3ad
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -23,14 +23,14 @@ The chat list of an assistant, in a side panel or a `Drawer` on phones: rows gro
 
 ## When NOT to use
 
-- Messages of the open conversation → `Conversation`.
-- Navigation between product areas → `Sidebar` or `NavigationMenu`.
-- A searchable table of records → `TableRoot`.
+- Messages of the open conversation: `Conversation`.
+- Navigation between product areas: `Sidebar` or `NavigationMenu`.
+- A searchable table of records: `TableRoot`.
 
 ## Related
 
-- `conversation` — shows the conversation the history selects.
-- `drawer` — holds the history on narrow screens.
+- `conversation`: shows the conversation the history selects.
+- `drawer`: holds the history on narrow screens.
 
 ## Best practices
 
@@ -264,12 +264,12 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 
 ## Examples
 
-- Default — a chat page: the history beside the conversation, in a start-side `Drawer` on phones, with New chat, search, all five date groups and Delete that asks in a `ConfirmDialog`.
-- States — Empty and Loading.
-- Error — `error` set after a failed load, with search on: the danger line with the message and a Try again button bound to `@retry`, which clears the error and shows the loading rows; justified because a failed load is never shown as empty and is distinct from no match (roadmap 1.11).
-- Projects — three projects (one expanded), New project, Organize and Recents; adds a project on `project-create`.
-- RichRows — the toolbar (Search, New project, New chat), Pinned, rows with a tag, a description, the age and a running status, and every row and project action applied to the data, Rename inline.
-- StatusGroups — `groupBy="status"`: Working with two running chats, Settled with finished and archived chats, collapsed.
+- Default: a chat page: the history beside the conversation, in a start-side `Drawer` on phones, with New chat, search, all five date groups and Delete that asks in a `ConfirmDialog`.
+- States: Empty and Loading.
+- Error: `error` set after a failed load, with search on: the danger line with the message and a Try again button bound to `@retry`, which clears the error and shows the loading rows; justified because a failed load is never shown as empty and is distinct from no match (roadmap 1.11).
+- Projects: three projects (one expanded), New project, Organize and Recents; adds a project on `project-create`.
+- RichRows: the toolbar (Search, New project, New chat), Pinned, rows with a tag, a description, the age and a running status, and every row and project action applied to the data, Rename inline.
+- StatusGroups: `groupBy="status"`: Working with two running chats, Settled with finished and archived chats, collapsed.
 
 ## Constraints — DO NOT
 

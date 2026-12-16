@@ -22,19 +22,19 @@
   "A single \"Ask about this page\" box that opens a conversation."
  ],
  "avoidWhen": [
-  "A text field in a form → `textarea` inside `field`.",
-  "Search over a list → `input` with a search icon or `property-filter`.",
-  "A command palette → `command`.",
-  "A file upload form → `file-dropzone` with `file-token-group` in a `field`."
+  "A text field in a form: `textarea` inside `field`.",
+  "Search over a list: `input` with a search icon or `property-filter`.",
+  "A command palette: `command`.",
+  "A file upload form: `file-dropzone` with `file-token-group` in a `field`."
  ],
  "related": [
-  "`textarea` — the form control; this one has no visible label and submits on Enter.",
-  "`conversation` — the log above it; only the log scrolls.",
-  "`suggestion-group` — prompts the reader can send without typing.",
-  "`file-token-group` — what the attached files render as (horizontal, removable).",
-  "`file-dropzone` — the drop target for a page-wide drop; the composer box is its own drop target.",
-  "`dropdown-menu` — what the model, context and tools pickers open.",
-  "`select` (`variant=\"ghost\"`) — a plain single choice the app adds to the toolbar itself."
+  "`textarea`: the form control; this one has no visible label and submits on Enter.",
+  "`conversation`: the log above it; only the log scrolls.",
+  "`suggestion-group`: prompts the reader can send without typing.",
+  "`file-token-group`: what the attached files render as (horizontal, removable).",
+  "`file-dropzone`: the drop target for a page-wide drop; the composer box is its own drop target.",
+  "`dropdown-menu`: what the model, context and tools pickers open.",
+  "`select` (`variant=\"ghost\"`): a plain single choice the app adds to the toolbar itself."
  ],
  "bestPractices": [
   "Placeholder is a suggested question with no end punctuation (`Ask a question`); never the only instruction.",
@@ -43,7 +43,7 @@
   "Set `queueable` only when the owner queues what is sent while a response runs, and shows the",
   "Clear `v-model` and `v-model:files` in the `submit` handler and keep focus in the input.",
   "Use `maxLength` only when the backend has a limit; the counter is the warning, and it stays hidden",
-  "Default to the full composer in blocks and new AI surfaces (`PromptInput.AttachButton` in `actions`, `PromptInput.ModelPicker` and `PromptInput.DictateButton` in `end`, `voice`, `PromptInput.ContextPicker` in `footer`, the tools in one place only — the \"+\" menu (`PromptInput.AttachButton` with `tools`) or `PromptInput.Tools` in `footer`, never both, since each lists the enabled tools as chips — and the disclaimer in `hint`); omit a control only when the product explicitly does not offer that capability. Attach goes first at the inline start; model, dictate and Submit at the inline end, in that order; the secondary row holds what is not about this prompt (where the chat lives, the tools, a link to the desktop app).",
+  "Default to the full composer in blocks and new AI surfaces (`PromptInput.AttachButton` in `actions`, `PromptInput.ModelPicker` and `PromptInput.DictateButton` in `end`, `voice`, `PromptInput.ContextPicker` in `footer`, the tools in one place only, the \"+\" menu (`PromptInput.AttachButton` with `tools`) or `PromptInput.Tools` in `footer`, never both, since each lists the enabled tools as chips, and the disclaimer in `hint`); omit a control only when the product explicitly does not offer that capability. Attach goes first at the inline start; model, dictate and Submit at the inline end, in that order; the secondary row holds what is not about this prompt (where the chat lives, the tools, a link to the desktop app).",
   "Show the upload state on each file (`loading`, `progress`, `error`); Submit waits for them.",
   "Set `voice` only when the product has a voice conversation; Submit replaces it as soon as there is"
  ],

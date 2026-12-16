@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: 6a0e4ad514b7ac4e2c51c3ed76aa0dc90ba606a1e46091d3a22344f36a13bc37
+checksum: 60f556801922fdba283a9c0e7441c49ed11f87660633426588fdc40490217ad7
 created: 2026-11-16
 last_updated: 2026-12-11
 ---
@@ -23,18 +23,18 @@ CopyText shows one code value (a CSS custom property, a utility class, a CNAME, 
 
 ## When NOT to use
 
-- The value is not shown, only copied → use `copy-button`.
-- An identifier inside a data table cell → use `table-cell-id`.
-- A multi-line snippet or a block of code → use `code-block`.
-- A keyboard shortcut → use `kbd`.
-- A secret that must stay masked until revealed → use `password-input` (`readonly`) with a `copy-button`.
+- The value is not shown, only copied: use `copy-button`.
+- An identifier inside a data table cell: use `table-cell-id`.
+- A multi-line snippet or a block of code: use `code-block`.
+- A keyboard shortcut: use `kbd`.
+- A secret that must stay masked until revealed: use `password-input` (`readonly`) with a `copy-button`.
 
 ## Related
 
-- `copy-button` — the control CopyText composes; use it alone when the value is not displayed.
-- `table-cell-id` — the same idea laid out for a table cell (fills the cell, outline button).
-- `code-block` — multi-line code with its own copy control.
-- `kbd` — keycaps for shortcuts, not copyable values.
+- `copy-button`: the control CopyText composes; use it alone when the value is not displayed.
+- `table-cell-id`: the same idea laid out for a table cell (fills the cell, outline button).
+- `code-block`: multi-line code with its own copy control.
+- `kbd`: keycaps for shortcuts, not copyable values.
 
 ## Best practices
 
@@ -84,7 +84,7 @@ CopyText shows one code value (a CSS custom property, a utility class, a CNAME, 
 - The composed `CopyButton` carries `data-state` (`idle` | `copied`).
 - Clipboard blocked: the composed `CopyButton` opens its manual-copy popover (see `.specs/copy-button.md`); CopyText adds nothing.
 - Empty `value`: the box renders empty and the copy click is a no-op (CopyButton ignores an empty value).
-- `loading`, `error`, `disabled`, `readonly`, `invalid`, `open`/`closed`: not states of this component — it is a static value with one action.
+- `loading`, `error`, `disabled`, `readonly`, `invalid`, `open`/`closed`: not states of this component, it is a static value with one action.
 
 ## Motion & Animations
 
@@ -146,7 +146,7 @@ CopyText shows one code value (a CSS custom property, a utility class, a CNAME, 
 - Narrow (≤ 640 px or a narrow container): the value never wraps (`whitespace-nowrap`, no break at hyphens) and truncates in the middle, keeping its last characters; the copy button never shrinks. With `wrapLines` the value breaks anywhere onto more lines instead, and resets `white-space` so it still wraps inside a `nowrap` ancestor such as a table cell.
 - The truncating value keeps 2 px of block padding (`py-0.5`) inside its clip, because the code typography sets a line height of 1: without it the clip cuts descenders (`g` in `--bg-canvas` reads as `q`).
 - Touch: the copy button is always visible (no hover-only affordance); 28 / 32 px with a 44 px hit area on `pointer: coarse`.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom — the value truncates instead.
+- Reflow: no horizontal scroll at 320 px and 200 % zoom, the value truncates instead.
 
 ## Performance
 
@@ -157,8 +157,8 @@ CopyText shows one code value (a CSS custom property, a utility class, a CNAME, 
 ## Examples
 
 - Default
-- Sizes — composite example rendering `small` and `medium` side by side.
-- Long value — a long CNAME in a narrow container, to show truncation without wrapping. Justified: truncation is the main layout behaviour of the component and the reason it replaces the hand-rolled chip.
+- Sizes: composite example rendering `small` and `medium` side by side.
+- Long value: a long CNAME in a narrow container, to show truncation without wrapping. Justified: truncation is the main layout behaviour of the component and the reason it replaces the hand-rolled chip.
 
 ## Constraints — DO NOT
 

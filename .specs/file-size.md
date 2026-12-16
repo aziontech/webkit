@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 stability: preview
 spec_version: 4
-checksum: 11bb4f57d4827170160accf5bfb4148407b0ad28e1f3559ee07704ff91b85adb
+checksum: f4c8efe8e1c172e34078886fe249eb734ff8fa4ccd1ee363f41a83c2872485c5
 template: 2
 created: 2026-12-10
 last_updated: 2026-12-10
@@ -24,16 +24,16 @@ Shows a byte count as a short, readable size (`1.2 MB`) in the reader's locale, 
 
 ## When NOT to use
 
-- A size measured against a limit or a quota → use `meter`.
-- A file shown as a card with its name, type and preview → use `file-preview`, which already prints the size.
-- A size that is a headline metric with a trend → use `stat-tile`.
+- A size measured against a limit or a quota: use `meter`.
+- A file shown as a card with its name, type and preview: use `file-preview`, which already prints the size.
+- A size that is a headline metric with a trend: use `stat-tile`.
 
 ## Related
 
-- `file-preview` — a whole file card; prints its size the same way.
-- `meter` — a reading against a known limit (storage used of the plan).
-- `currency-amount` — the same idea for money.
-- `useLocale().formatFileSize` — the formatter this component wraps; call it directly only where a string is needed (an `aria-label`, a message parameter).
+- `file-preview`: a whole file card; prints its size the same way.
+- `meter`: a reading against a known limit (storage used of the plan).
+- `currency-amount`: the same idea for money.
+- `useLocale().formatFileSize`: the formatter this component wraps; call it directly only where a string is needed (an `aria-label`, a message parameter).
 
 ## Best practices
 
@@ -124,8 +124,8 @@ None.
 
 ## Examples
 
-- Default — the first example, file `default.vue`: a few sizes from bytes to gigabytes.
-- Unknown — the unknown-size placeholder, file `unknown.vue`: the one state the component owns, so a reader sees the placeholder before meeting it in a table.
+- Default: the first example, file `default.vue`: a few sizes from bytes to gigabytes.
+- Unknown: the unknown-size placeholder, file `unknown.vue`: the one state the component owns, so a reader sees the placeholder before meeting it in a table.
 
 ## Constraints — DO NOT
 

@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 6
 template: 2
-checksum: 2e149bb68d0b0487cd8683b35624c468d04cb678404d16decaa333109cf505ae
+checksum: f1485f5d071a70c1ea4146910cd1775136c937212004284291218e14e021094b
 created: 2026-11-14
 last_updated: 2026-12-11
 ---
@@ -25,15 +25,15 @@ Menu of actions that opens at the pointer when the user right-clicks an area, pr
 ## When NOT to use
 
 - The only way to reach an action. Right-click is invisible; every action in a context menu must also be reachable from a visible control (a row-actions `DropdownMenu`, a toolbar button).
-- A menu opened from a button → use `dropdown-menu`.
-- A searchable palette of commands → use `command`.
-- Free-form content such as forms → use `popover`.
+- A menu opened from a button: use `dropdown-menu`.
+- A searchable palette of commands: use `command`.
+- Free-form content such as forms: use `popover`.
 
 ## Related
 
-- `dropdown-menu` — same panel, items and keyboard model, opened from a trigger button; `ContextMenu` reuses its item parts.
-- `popover` — free-form floating content on the same `usePlacement` positioning.
-- `table` — row actions usually pair a visible `DropdownMenu` with a `ContextMenu` around the rows.
+- `dropdown-menu`: same panel, items and keyboard model, opened from a trigger button; `ContextMenu` reuses its item parts.
+- `popover`: free-form floating content on the same `usePlacement` positioning.
+- `table`: row actions usually pair a visible `DropdownMenu` with a `ContextMenu` around the rows.
 
 ## Best practices
 
@@ -96,7 +96,7 @@ Menu of actions that opens at the pointer when the user right-clicks an area, pr
 </template>
 ```
 
-Tree-shaking alternative — the root and trigger as standalone imports, with the item parts from `dropdown-menu`:
+Tree-shaking alternative: the root and trigger as standalone imports, with the item parts from `dropdown-menu`:
 
 ```vue
 <script setup>
@@ -109,10 +109,10 @@ Tree-shaking alternative — the root and trigger as standalone imports, with th
 
 ## Sub-components
 
-- `context-menu-trigger/context-menu-trigger.vue` — the area that opens the menu. Renders a block `div` that carries `data-testid` (`context-menu-trigger`), `data-state` and `data-disabled` and receives the consumer's attributes. It is not focusable itself and has no role; the focusable content inside it (rows, buttons, links) keeps its own semantics. It listens for `contextmenu` (opens at the pointer and prevents the native menu), `keydown` `Shift+F10` and the `ContextMenu` key from any focused descendant (opens at the inline-start bottom corner of the focused element), and a 500 ms touch long-press that does not move more than 10 px (opens at the touch point). When the root is disabled it does nothing and the native menu appears.
+- `context-menu-trigger/context-menu-trigger.vue`: the area that opens the menu. Renders a block `div` that carries `data-testid` (`context-menu-trigger`), `data-state` and `data-disabled` and receives the consumer's attributes. It is not focusable itself and has no role; the focusable content inside it (rows, buttons, links) keeps its own semantics. It listens for `contextmenu` (opens at the pointer and prevents the native menu), `keydown` `Shift+F10` and the `ContextMenu` key from any focused descendant (opens at the inline-start bottom corner of the focused element), and a 500 ms touch long-press that does not move more than 10 px (opens at the touch point). When the root is disabled it does nothing and the native menu appears.
   - Props: _none_.
   - Events: _none_ (the root handles `update:open`).
-  - Slots: `default` with scope `{ isOpen: boolean }` — the area's content.
+  - Slots: `default` with scope `{ isOpen: boolean }`, the area's content.
 - Item parts, shared with `DropdownMenu` and attached to the compound under the same names: `ContextMenu.Group` (`dropdown-menu-group`), `ContextMenu.Item` (`dropdown-menu-item`, including `type="checkbox"` / `type="radio"` and `command`), `ContextMenu.Sub`, `ContextMenu.SubTrigger` and `ContextMenu.SubContent` (`dropdown-menu-sub*`). Their props, slots and behaviour are specified in `.specs/dropdown-menu.md`; inside a `ContextMenu` they emit through this root's `select`.
 
 The compound `./context-menu` also exports `useContextMenuContext` and the `ContextMenuContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside `<ContextMenu>`.
@@ -172,7 +172,7 @@ The compound `./context-menu` also exports `useContextMenuContext` and the `Cont
 
 ## Theme gaps
 
-_none_ — the panel uses the same tokens as `dropdown-menu`.
+_none_: the panel uses the same tokens as `dropdown-menu`.
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -216,11 +216,11 @@ No built-in strings: item labels and the panel's `aria-label` come from the cons
 
 ## Examples
 
-Canonical layout — composite examples (`types.vue`, `sizes.vue`) render every variant of one axis side-by-side in a single frame; state examples (`loading.vue`, `disabled.vue`) change only the prop they demonstrate.
+Canonical layout: composite examples (`types.vue`, `sizes.vue`) render every variant of one axis side-by-side in a single frame; state examples (`loading.vue`, `disabled.vue`) change only the prop they demonstrate.
 
-- Default — a list of resources inside `ContextMenu.Trigger`; right-click, `Shift+F10` or long-press a row to open the menu.
-- WithSubMenu — a panel the reader opens with a right-click or `Shift+F10`, showing groups, a `command` hint, checkbox items and a sub-menu that opens with it (`default-open`). Required because the shared sub-menu and checkable parts need coverage inside this root. A floating panel never starts open on page load.
-- Disabled — the same area with `disabled`; the browser's native menu appears.
+- Default: a list of resources inside `ContextMenu.Trigger`; right-click, `Shift+F10` or long-press a row to open the menu.
+- WithSubMenu: a panel the reader opens with a right-click or `Shift+F10`, showing groups, a `command` hint, checkbox items and a sub-menu that opens with it (`default-open`). Required because the shared sub-menu and checkable parts need coverage inside this root. A floating panel never starts open on page load.
+- Disabled: the same area with `disabled`; the browser's native menu appears.
 
 ## Constraints — DO NOT
 

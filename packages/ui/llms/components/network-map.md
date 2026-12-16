@@ -27,16 +27,16 @@
 
 ## Don’t
 
-- For a real node/edge diagram driven by data → use `flow-diagram`.
-- For values by country or by point → use `map-chart`.
+- For a real node/edge diagram driven by data: use `flow-diagram`.
+- For values by country or by point: use `map-chart`.
 - As a wrapper around content. The layer is absolutely positioned and paints only itself; content is a sibling above it.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [registration-frame](registration-frame.md) — the ruled box a network band usually sits in; it supplies the positioned, clipping ancestor.
-- [map-chart](map-chart.md) — the chart for data by location, on the same continents.
-- [backdrop](backdrop.md) — the site's ready-made band backdrops, two of which are a NetworkMap.
+- [registration-frame](registration-frame.md): the ruled box a network band usually sits in; it supplies the positioned, clipping ancestor.
+- [map-chart](map-chart.md): the chart for data by location, on the same continents.
+- [backdrop](backdrop.md): the site's ready-made band backdrops, two of which are a NetworkMap.
 
 ## Props
 
@@ -78,7 +78,7 @@
 ## Accessibility
 
 - Decorative: the root is `aria-hidden="true"` and `pointer-events-none`; the network's claims, and the names of any labelled city, are carried by the band's copy, never by the artwork
-- Keyboard map: none — the layer is not focusable and has no interactive parts
+- Keyboard map: none: the layer is not focusable and has no interactive parts
 - Visible focus: not applicable (nothing receives focus)
 - Contrast: not applicable to the artwork (decorative); the copy above it keeps its own ≥4.5:1 against the band, which the low default `opacity` protects
 - Reduced motion: no motion plays; the settled frame is drawn at once, and motion stops at once if the preference turns on mid-play

@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 6
 template: 2
-checksum: d7c655c671b2faf98bb4cee4af71dd6797ad2e152c2e311af082cd09c9e0f20f
+checksum: abaaf6eb383eac01426a4d21b5fcb6ad10c4b2842e366c2bae345a09194bbcf1
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -15,11 +15,11 @@ last_updated: 2026-12-11
 
 ## Purpose
 
-A card for something the assistant generated — a file, a code snippet, a table, a configuration
+A card for something the assistant generated: a file, a code snippet, a table, a configuration
 (Cloudscape artifact previews, AI Elements Artifact). The header names it (title, description,
 metadata such as size or format, a file-type icon) and carries its actions: Copy (when `copyValue` is
 set), Download (when `downloadHref` is set) and Open (when `openable`, emitting `open` so the owner
-shows the full artifact in a side panel — Cloudscape's canvas preview). The body holds a short inline
+shows the full artifact in a side panel: Cloudscape's canvas preview). The body holds a short inline
 preview (Cloudscape's inline preview): the first lines of code, the first rows of a table.
 
 ## When to use
@@ -28,15 +28,15 @@ preview (Cloudscape's inline preview): the first lines of code, the first rows o
 
 ## When NOT to use
 
-- Short code inside the prose of a response → fenced code in `StreamingResponse` (rendered as `CodeBlock`).
-- A resource that already exists in the product → link to its page; this card is for generated content.
-- Uploads the reader attached → `file-dropzone` items or chips in `PromptInput`'s attachments.
+- Short code inside the prose of a response: fenced code in `StreamingResponse` (rendered as `CodeBlock`).
+- A resource that already exists in the product: link to its page; this card is for generated content.
+- Uploads the reader attached: `file-dropzone` items or chips in `PromptInput`'s attachments.
 
 ## Related
 
-- `code-block` — the usual inline preview body.
-- `drawer` — where an `open` artifact is shown in full.
-- `chat-message` — artifacts stack under the response, not inside its bubble.
+- `code-block`: the usual inline preview body.
+- `drawer`: where an `open` artifact is shown in full.
+- `chat-message`: artifacts stack under the response, not inside its bubble.
 
 ## Best practices
 

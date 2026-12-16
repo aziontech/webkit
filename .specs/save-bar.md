@@ -3,11 +3,11 @@ name: save-bar
 category: layout
 structure: monolithic
 status: implemented
-checksum: b2e0de069e75194db5c9b0553b643b678ca532da2475227e5b5afd00e3dd4b5b
-spec_version: 10
+checksum: 23ec0247e3a2d4988a15ead859f0cf7f21be1f9a32cbe2f3ac8347ebdd70fe85
+spec_version: 11
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # SaveBar — Component Spec
@@ -25,15 +25,15 @@ The bar at the bottom of a settings or create page that holds the status of unsa
 
 ## When NOT to use
 
-- A card that saves on its own → put the actions in the card footer.
-- A drawer or dialog form → use the `PanelFooter` of `drawer` or `dialog`.
-- A one-off confirmation → use `confirm-dialog`.
+- A card that saves on its own: put the actions in the card footer.
+- A drawer or dialog form: use the `PanelFooter` of `drawer` or `dialog`.
+- A one-off confirmation: use `confirm-dialog`.
 
 ## Related
 
-- `button` — the actions: an outlined Discard or Cancel, then a primary Save with `loading` while it runs.
-- `settings-group` — the bands the bar saves.
-- `confirm-dialog` — the guard shown when someone leaves with unsaved changes.
+- `button`: the actions: an outlined Discard or Cancel, then a primary Save with `loading` while it runs.
+- `settings-group`: the bands the bar saves.
+- `confirm-dialog`: the guard shown when someone leaves with unsaved changes.
 
 ## Best practices
 
@@ -86,11 +86,11 @@ The bar at the bottom of a settings or create page that holds the status of unsa
 
 ## Props
 
-| Prop       | Type                                                        | Default      | Required | JSDoc                                                                                                                                                                                                                            |
-| ---------- | ----------------------------------------------------------- | ------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant`  | `'floating' \| 'docked' \| 'plain' \| 'fade' \| 'centered'` | `'floating'` | false    | How the bar sits at the bottom of its scroll region. See the variant table below.                                                                                                                                                |
-| `column`   | `'full' \| 'form' \| 'focused' \| 'form-single'`              | `'full'`     | false    | Lines the content of a `floating` or `docked` bar up with the page column above it (`layout-column-form` / `layout-column-focused` / `layout-column-form-single`); the bar's border and fill still span the region. `plain` and `fade` always close a form column: `form-single` narrows it to the single-column create form measure, any other value keeps `layout-column-form`. Ignored by `centered`, which centres itself. |
-| `shortcut` | `string`                                                    | `''`         | false    | Keys that emit `save` while the bar is shown, in the `useShortcuts` syntax (`meta+s` is `⌘ S`, `Ctrl S` off Apple). Empty binds no key.                                                                                          |
+| Prop       | Type                                                        | Default      | Required | JSDoc                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------- | ----------------------------------------------------------- | ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `variant`  | `'floating' \| 'docked' \| 'plain' \| 'fade' \| 'centered'` | `'floating'` | false    | How the bar sits at the bottom of its scroll region. See the variant table below.                                                                                                                                                                                                                                                                                                                                              |
+| `column`   | `'full' \| 'form' \| 'focused' \| 'form-single'`            | `'full'`     | false    | Lines the content of a `floating` or `docked` bar up with the page column above it (`layout-column-form` / `layout-column-focused` / `layout-column-form-single`); the bar's border and fill still span the region. `plain` and `fade` always close a form column: `form-single` narrows it to the single-column create form measure, any other value keeps `layout-column-form`. Ignored by `centered`, which centres itself. |
+| `shortcut` | `string`                                                    | `''`         | false    | Keys that emit `save` while the bar is shown, in the `useShortcuts` syntax (`meta+s` is `⌘ S`, `Ctrl S` off Apple). Empty binds no key.                                                                                                                                                                                                                                                                                        |
 
 Each `variant` is one placement plus one surface, named for what a reader sees:
 
@@ -125,20 +125,20 @@ Each `variant` is one placement plus one surface, named for what a reader sees:
 
 ## Motion & Animations
 
-_none_ — the consumer wraps the bar in a `Transition` when it appears with the dirty state.
+_none_: the consumer wraps the bar in a `Transition` when it appears with the dirty state.
 
 ## Tokens
 
-| Region                  | Token (TOKENS.md)                                                                                      |
-| ----------------------- | ------------------------------------------------------------------------------------------------------ |
-| floating/docked surface | `var(--bg-canvas)` · border `var(--border-default)`                                                    |
-| plain surface           | `var(--bg-surface)` · border `var(--border-muted)`                                                     |
-| fade surface            | gradient `transparent` to `var(--bg-canvas)`, no border                                                |
+| Region                  | Token (TOKENS.md)                                                                                                                                                                   |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| floating/docked surface | `var(--bg-canvas)` · border `var(--border-default)`                                                                                                                                 |
+| plain surface           | `var(--bg-surface)` · border `var(--border-muted)`                                                                                                                                  |
+| fade surface            | gradient `transparent` to `var(--bg-canvas)`, no border                                                                                                                             |
 | centered card           | `var(--bg-surface-raised)` · border `var(--border-default)` · `var(--shape-card)` · `var(--shadow-lg)`; docked below `@md`: `var(--bg-canvas)` · top border `var(--border-default)` |
-| status text             | `.text-body-sm` · `var(--text-default)`                                                                |
-| status glyph            | `var(--text-muted)`                                                                                    |
-| gaps                    | `var(--spacing-xs)` · `var(--spacing-sm)` · `var(--spacing-xl)`                                        |
-| padding                 | `var(--spacing-sm)` · `var(--spacing-md)` · `var(--spacing-lg)` · `var(--spacing-xl)`                  |
+| status text             | `.text-body-sm` · `var(--text-default)`                                                                                                                                             |
+| status glyph            | `var(--text-muted)`                                                                                                                                                                 |
+| gaps                    | `var(--spacing-xs)` · `var(--spacing-sm)` · `var(--spacing-xl)`                                                                                                                     |
+| padding                 | `var(--spacing-sm)` · `var(--spacing-md)` · `var(--spacing-lg)` · `var(--spacing-xl)`                                                                                               |
 
 ## Theme gaps
 
@@ -148,7 +148,7 @@ _none_
 
 - Visible focus: owned by the action buttons.
 - Keyboard map: `Tab` reaches Discard, then Save, in reading order; on a phone the actions stack in the same order, Save last at the bottom nearest the thumb, so the screen order matches the focus order. With `shortcut="meta+s"`, `⌘ S` (`Ctrl S` off Apple) emits `save` from anywhere on the page, also while typing in a field (a shortcut with a modifier), and the browser's Save page dialog never opens; inside an open modal layer it fires only for a bar inside that layer (registered through `useShortcuts` with the bar as its element). Tests: `save-bar.test.ts` › save shortcut.
-- ARIA: the root is a `footer`; the status glyph is `aria-hidden`. The status sentence (`__message`, the `leading` / default slot) is spoken through the page's one persistent polite live region (the shared `useAnnouncer`), not through a `role="status"` on the message, since a live region mounted together with its text is often not announced: a `floating`, `docked` or `centered` bar speaks its sentence shortly after it appears (shown when the form turns dirty), and every variant speaks it again whenever it changes; an always-shown `plain` or `fade` bar is silent at mount (WCAG 4.1.3 Status Messages), all without moving focus.
+- ARIA: the root is a `footer`; the status glyph is `aria-hidden`. The status sentence (`__message`, the `leading` / default slot) is spoken through the page's one persistent polite live region (the shared `useAnnouncer`), not through a `role="status"` on the message, since a live region mounted together with its text is often not announced: a `floating`, `docked` or `centered` bar speaks its sentence shortly after it appears (shown when the form turns dirty), and every variant speaks it again whenever it changes; an always-shown `plain` or `fade` bar is silent at mount (WCAG 4.1.3 Status Messages), all without moving focus. When the bar unmounts, its last sentence leaves the live region (a `Saving changes…` that ended is never read again).
 - Contrast ≥4.5:1 for the status sentence.
 
 ## Internationalization
@@ -183,11 +183,11 @@ The status sentence and the action labels come from the consumer's slots. One bu
 
 ## Examples
 
-- Floating — the dirty-state bar over a scroll region.
-- Docked — the bar on its own row; justified because `variant` changes the layout.
-- Plain — the form footer; justified because `variant` changes the surface and width.
-- Fade — the wizard step footer with Back in `leading`; justified because `variant` changes the surface and keeps one row.
-- Centered — the create page footer, Cancel and Create in a raised card centred under the form; justified because `variant` changes the surface, the width and the placement.
+- Floating: the dirty-state bar over a scroll region.
+- Docked: the bar on its own row; justified because `variant` changes the layout.
+- Plain: the form footer; justified because `variant` changes the surface and width.
+- Fade: the wizard step footer with Back in `leading`; justified because `variant` changes the surface and keeps one row.
+- Centered: the create page footer, Cancel and Create in a raised card centred under the form; justified because `variant` changes the surface, the width and the placement.
 
 ## Constraints — DO NOT
 

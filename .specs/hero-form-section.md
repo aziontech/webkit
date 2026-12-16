@@ -6,7 +6,7 @@ status: implemented
 spec_version: 14
 created: 2026-11-05
 last_updated: 2026-12-05
-checksum: 93f0cbc9613c7bfcc542e62abb821905e7f82dcefc47566621321e856e930716
+checksum: a01636fb3c5c8beb4606c9bd6acce2e589bbdd845c0978502ca1a7f65e5c441b
 template: 2
 ---
 
@@ -14,7 +14,7 @@ template: 2
 
 ## Purpose
 
-The opening band of a lead-capture page, where the form is the reason for the page: the hero copy and a list of highlights on one side, the form on the other, above the fold, with the client strip on the floor. It is a page section (the site places it from a `{ _id: 'hero-form-section', props }` entry and binds `props` straight onto it) and it composes `hero`, `hero-title`, `feature-item`, `field`, `input`, `select`, `phone-input`, `textarea`, `button` and `alert`. The fields are data: each entry of `fields` picks its control by `type`, so the Contact page and the Under attack page are the same block with different `fields`. The block never sends: it validates the fields locally (required fields and the email format, with the messages from `messages`) and on a valid submit emits `submit` with the event and the values keyed by field `name`; the site posts them and reports the outcome back through `loading`, `submitted` and `failed`.
+The opening band of a lead-capture page, where the form is the reason for the page: the hero copy and a list of highlights on one side, the form on the other, above the fold, with the client strip on the floor. It is a page section: the site places it from a `{ _id: 'hero-form-section', props }` entry and binds `props` straight onto it, and it composes `hero`, `hero-title`, `feature-item`, `field`, `input`, `select`, `phone-input`, `textarea`, `button` and `alert`. The fields are data: each entry of `fields` picks its control by `type`, so the Contact page and the Under attack page are the same block with different `fields`. The block never sends: it validates the fields locally (required fields and the email format, with the messages from `messages`) and on a valid submit emits `submit` with the event and the values keyed by field `name`; the site posts them and reports the outcome back through `loading`, `submitted` and `failed`.
 
 ## When to use
 
@@ -213,7 +213,7 @@ No built-in strings: every label, placeholder, message and action is a prop from
 - Loading
 - Submitted
 - Error
-- Contact line — justification: `descriptionLink`, `descriptionAfter` and the two actions are parts no other example shows (a phone line inline in the description, actions under the copy, no highlights so the copy stays sticky); it also carries `paragraphs` and `messages.formTitle`, the sample's contact-landing copy.
+- Contact line: justification: `descriptionLink`, `descriptionAfter` and the two actions are parts no other example shows (a phone line inline in the description, actions under the copy, no highlights so the copy stays sticky); it also carries `paragraphs` and `messages.formTitle`, the sample's contact-landing copy.
 
 ## Constraints — DO NOT
 

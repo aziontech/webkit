@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 2
 template: 2
-checksum: e522e38526ffc0fa6e2fd62a40fcac2f2426fa74d067f17736cea6c53e1d69a8
+checksum: a34c5fe1ea37d592c95b4b8634d5994925432cd3b479bd00e34b0fe90d854bba
 created: 2026-11-14
 last_updated: 2026-12-11
 ---
@@ -23,16 +23,16 @@ Shows the people behind one thing as a row of overlapping avatars: the members o
 
 ## When NOT to use
 
-- One person → use `avatar` beside their name.
-- The people are the content of the page (a members list you edit) → use a `table` or an `item` list.
-- A count with no people behind it → use `badge`.
-- A long list of things that are not people → use `overflow-count`.
+- One person: use `avatar` beside their name.
+- The people are the content of the page (a members list you edit): use a `table` or an `item` list.
+- A count with no people behind it: use `badge`.
+- A long list of things that are not people: use `overflow-count`.
 
 ## Related
 
-- `avatar` — one person; the group draws each entry with the same shape, sizes and tokens.
-- `overflow-count` — a `+N` chip for any list, with search and paging; the group's own `+N` list is lighter and names people only.
-- `tooltip` — a styled hint; the group names each avatar with the native `title` instead, so it carries no overlay code.
+- `avatar`: one person; the group draws each entry with the same shape, sizes and tokens.
+- `overflow-count`: a `+N` chip for any list, with search and paging; the group's own `+N` list is lighter and names people only.
+- `tooltip`: a styled hint; the group names each avatar with the native `title` instead, so it carries no overlay code.
 
 ## Best practices
 
@@ -163,10 +163,10 @@ _No slots._
 
 ## Examples
 
-- Default — five people, three shown and a `+2` button.
-- Sizes — every `size` side by side.
-- Overflow — a 40-person team: four avatars and a `+36` button whose list scrolls; justified because the list is the group's second half and only shows at scale.
-- Vertical — `orientation="vertical"` in a narrow rail; justified because the vertical stack is a distinct layout of the same prop.
+- Default: five people, three shown and a `+2` button.
+- Sizes: every `size` side by side.
+- Overflow: a 40-person team: four avatars and a `+36` button whose list scrolls; justified because the list is the group's second half and only shows at scale.
+- Vertical: `orientation="vertical"` in a narrow rail; justified because the vertical stack is a distinct layout of the same prop.
 
 ## Constraints — DO NOT
 

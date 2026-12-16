@@ -23,19 +23,19 @@
 
 ## Don’t
 
-- To show the prompt text itself on the page → use `DocPrompt` (it renders the text with its own copy control).
-- To copy a value, a token or a code snippet → use `CopyButton`.
-- As a generic dark button → use `Button variant="secondary"`.
+- To show the prompt text itself on the page: use `DocPrompt` (it renders the text with its own copy control).
+- To copy a value, a token or a code snippet: use `CopyButton`.
+- As a generic dark button: use `Button variant="secondary"`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `DocPrompt` — the prompt rendered in full, with a copy control.
-- `DocAgentCard` — the docs-home card that places this button in its left column.
-- `DocHero` — the docs-home masthead whose `actions` slot holds `Get started` and this button.
-- `CopyButton` — the icon-only copy control; this button shares its clipboard fallback.
-- `HighlightButton` — the AI-flow button whose glow, gradient and scrim this chip shares.
-- `ThirdPartyLogo` — draws an agent mark from its asset file in the chip's ink.
+- `DocPrompt`: the prompt rendered in full, with a copy control.
+- `DocAgentCard`: the docs-home card that places this button in its left column.
+- `DocHero`: the docs-home masthead whose `actions` slot holds `Get started` and this button.
+- `CopyButton`: the icon-only copy control; this button shares its clipboard fallback.
+- `HighlightButton`: the AI-flow button whose glow, gradient and scrim this chip shares.
+- `ThirdPartyLogo`: draws an agent mark from its asset file in the chip's ink.
 
 ## Props
 

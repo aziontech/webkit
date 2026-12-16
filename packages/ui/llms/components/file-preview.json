@@ -17,17 +17,17 @@
   "Any screen that shows one file and needs a type-aware fallback for files it cannot draw."
  ],
  "avoidWhen": [
-  "Editing a file — use `CodeEditor`.",
-  "Highlighted source code with tabs and copy — use `CodeBlock`.",
-  "A list of files with upload progress — use `FileTokenGroup` or `UploadProgress`.",
-  "A log stream — use `LogViewer`.",
-  "Playing audio or video — this component shows those files as a card with Download, not a player."
+  "Editing a file: use `CodeEditor`.",
+  "Highlighted source code with tabs and copy: use `CodeBlock`.",
+  "A list of files with upload progress: use `FileTokenGroup` or `UploadProgress`.",
+  "A log stream: use `LogViewer`.",
+  "Playing audio or video: this component shows those files as a card with Download, not a player."
  ],
  "related": [
-  "`CodeBlock` — syntax-highlighted code; heavier, for a code sample rather than a stored object.",
-  "`EmptyState` — the no-preview and error states inside this component.",
-  "`Skeleton` — the loading placeholder inside this component.",
-  "`DataTable` — the file list a preview opens from."
+  "`CodeBlock`: syntax-highlighted code; heavier, for a code sample rather than a stored object.",
+  "`EmptyState`: the no-preview and error states inside this component.",
+  "`Skeleton`: the loading placeholder inside this component.",
+  "`DataTable`: the file list a preview opens from."
  ],
  "bestPractices": [
   "Pass `mimeType` from the object's `Content-Type`; leave it empty and the file name's extension decides.",

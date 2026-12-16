@@ -15,14 +15,14 @@
   "A dashboard card where the total is the headline and the split is the context."
  ],
  "avoidWhen": [
-  "Comparing close values or more than six slices → use `chart` with horizontal bars; angles are hard to compare.",
-  "Two slices → use `stat-tile` with the ratio; a two-slice pie says less than the number.",
-  "Change over time → use `chart`."
+  "Comparing close values or more than six slices: use `chart` with horizontal bars; angles are hard to compare.",
+  "Two slices: use `stat-tile` with the ratio; a two-slice pie says less than the number.",
+  "Change over time: use `chart`."
  ],
  "related": [
-  "`chart` — the cartesian sibling; same series model, so a dataset moves between them without reshaping.",
-  "`chart-card` — the box a dashboard donut sits in.",
-  "`stat-tile` — the total alone, with a delta."
+  "`chart`: the cartesian sibling; same series model, so a dataset moves between them without reshaping.",
+  "`chart-card`: the box a dashboard donut sits in.",
+  "`stat-tile`: the total alone, with a delta."
  ],
  "bestPractices": [
   "Keep it to six slices or fewer; the seventh and beyond fold into Other automatically.",

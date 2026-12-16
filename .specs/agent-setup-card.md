@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 98520c9b109049f5a8f0923b05f192268d220789d2df05899f617879abdcd9cd
+checksum: b648a3c432632945814c410f18f9ca04a94630974e158f855005ec082e65461b
 created: 2026-12-09
 last_updated: 2026-12-15
 ---
@@ -24,16 +24,16 @@ The console card that connects the coding agent a person already uses (Claude Co
 
 ## When NOT to use
 
-- A documentation home that hands the agent the docs → use `DocAgentCard`.
-- Only a prompt to copy, with no setup → use `CopyPromptButton`.
-- Every flag and troubleshooting step for each agent → link the Agent setup article of the docs.
+- A documentation home that hands the agent the docs: use `DocAgentCard`.
+- Only a prompt to copy, with no setup: use `CopyPromptButton`.
+- Every flag and troubleshooting step for each agent: link the Agent setup article of the docs.
 
 ## Related
 
-- `CopyPromptButton` — the Copy first prompt action.
-- `CodeBlock` — the setup command or config file for the picked agent.
-- `RadioGroup` — the agent picker (`variant="card"`).
-- `DocAgentCard` — the docs counterpart, a prompt with no setup steps.
+- `CopyPromptButton`: the Copy first prompt action.
+- `CodeBlock`: the setup command or config file for the picked agent.
+- `RadioGroup`: the agent picker (`variant="card"`).
+- `DocAgentCard`: the docs counterpart, a prompt with no setup steps.
 
 ## Best practices
 
@@ -157,9 +157,9 @@ Agent names, commands, file paths and the first-task prompt are not translated: 
 
 ## Examples
 
-- Default — the catalog card on Claude Code with Dismiss.
-- Dismissible — waiting for the first call, with a way back after Dismiss. Justified: shows the `v-model:open` persistence contract.
-- Connected — Cursor picked and connected, not closable. Justified: the `connection` state.
+- Default: the catalog card on Claude Code with Dismiss.
+- Dismissible: waiting for the first call, with a way back after Dismiss. Justified: shows the `v-model:open` persistence contract.
+- Connected: Cursor picked and connected, not closable. Justified: the `connection` state.
 
 ## Constraints — DO NOT
 

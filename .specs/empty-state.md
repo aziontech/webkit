@@ -7,7 +7,7 @@ spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=446-864
   node_id: 446:864
-checksum: 7eb96861c6066447dd4e6c47eab763edd4b4c4eb745b30b68839bc3ce0328e7b
+checksum: fcbba460302a2dec392c3b51ada2efeefcce8bc88a4ddaa450f238f03c0d6818
 created: 2026-06-25
 last_updated: 2026-12-12
 ---
@@ -25,16 +25,16 @@ Centered placeholder shown when a resource list or section has no content yet. S
 
 ## When NOT to use
 
-- The data is still loading → use `skeleton`.
-- An inline warning or error about content that is present → use `alert`.
-- The empty body of a data-driven `table` → use the `table` `empty` slot, which already renders this block by default.
+- The data is still loading: use `skeleton`.
+- An inline warning or error about content that is present: use `alert`.
+- The empty body of a data-driven `table`: use the `table` `empty` slot, which already renders this block by default.
 
 ## Related
 
-- `skeleton` — the loading placeholder shown before the empty state is known.
-- `alert` — inline severity banner, not a zero-data block.
-- `table` — renders an empty-state block in its `empty` slot.
-- `button` — the usual content of the `actions` slot.
+- `skeleton`: the loading placeholder shown before the empty state is known.
+- `alert`: inline severity banner, not a zero-data block.
+- `table`: renders an empty-state block in its `empty` slot.
+- `button`: the usual content of the `actions` slot.
 
 ## Best practices
 
@@ -137,7 +137,7 @@ _none_
 
 ### Harmonic scale (per `size`)
 
-Type and the adornment step up one rung per size on a single harmonic ramp; padding and gap follow the semantic spacing steps below. The title climbs the **heading** scale (`heading` tokens only — never `body`); the description climbs the **body** scale one rung below it, so the pair stays in proportion at every size.
+Type and the adornment step up one rung per size on a single harmonic ramp; padding and gap follow the semantic spacing steps below. The title climbs the **heading** scale (`heading` tokens only, never `body`); the description climbs the **body** scale one rung below it, so the pair stays in proportion at every size.
 
 | Axis                   | `small`                                                         | `medium`                                                            |
 | ---------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -155,7 +155,7 @@ of its own.
 
 ## Theme gaps
 
-_none_ — the title now uses `heading` tokens at every size (`.text-heading-2xs` is 14px regular, matching the Figma `Typography/Heading/xss` title), so the previous body-token workaround is retired.
+_none_: the title now uses `heading` tokens at every size (`.text-heading-2xs` is 14px regular, matching the Figma `Typography/Heading/xss` title), so the previous body-token workaround is retired.
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -169,12 +169,12 @@ _none_ — the title now uses `heading` tokens at every size (`.text-heading-2xs
 
 ## Examples
 
-- Default — renders the standardized featured-icon tile via the `icon` prop.
-- Sizes — composite story rendering every `size` value side by side (adornment scales with `size`).
-- Icon — the standardized featured-icon tile adornment driven by the `icon` prop; justified because the tile is the primary adornment path and must be documented distinctly from custom slot content.
-- NoAdornment — omits both the `icon` prop and the `icon` slot; justified because "no adornment" is a distinct rendered state (the adornment container does not render) that the default illustration previously masked.
-- Error — `severity="danger"` with the error mark, the cause and a Try again action; justified because the failed tone is a distinct rendered state (roadmap 1.11) that tables and lists reuse.
-- Bordered — state story (args delta `bordered: true`); justified because the bordered surface card is a distinct top-level Figma frame (446:864) that materially changes the rendered container.
+- Default: renders the standardized featured-icon tile via the `icon` prop.
+- Sizes: composite story rendering every `size` value side by side (adornment scales with `size`).
+- Icon: the standardized featured-icon tile adornment driven by the `icon` prop; justified because the tile is the primary adornment path and must be documented distinctly from custom slot content.
+- NoAdornment: omits both the `icon` prop and the `icon` slot; justified because "no adornment" is a distinct rendered state (the adornment container does not render) that the default illustration previously masked.
+- Error: `severity="danger"` with the error mark, the cause and a Try again action; justified because the failed tone is a distinct rendered state (roadmap 1.11) that tables and lists reuse.
+- Bordered: state story (args delta `bordered: true`); justified because the bordered surface card is a distinct top-level Figma frame (446:864) that materially changes the rendered container.
 
 ## Constraints — DO NOT
 

@@ -22,15 +22,15 @@
 
 ## Don’t
 
-- Messages of the open conversation → `Conversation`.
-- Navigation between product areas → `Sidebar` or `NavigationMenu`.
-- A searchable table of records → `TableRoot`.
+- Messages of the open conversation: `Conversation`.
+- Navigation between product areas: `Sidebar` or `NavigationMenu`.
+- A searchable table of records: `TableRoot`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [conversation](conversation.md) — shows the conversation the history selects.
-- [drawer](drawer.md) — holds the history on narrow screens.
+- [conversation](conversation.md): shows the conversation the history selects.
+- [drawer](drawer.md): holds the history on narrow screens.
 
 ## Props
 

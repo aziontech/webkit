@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: 014dd254dcde34d831637f7d6b1ed4eeb7ade90783e4c30c6c58628da1351bed
+checksum: a7d2128c323f038068d12b00934c4165bf9af16c026d2ffa921685ca6ea11dbb
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -24,17 +24,17 @@ Key and value tags of one resource, after Cloudscape's tag editor, built on `Att
 
 ## When NOT to use
 
-- Environment variables, headers or any pairs without tag rules → use `attribute-editor`.
-- Showing tags read-only → use `tag` (or `key-value-list`).
-- Picking from a fixed list of labels → use `multi-select`.
+- Environment variables, headers or any pairs without tag rules: use `attribute-editor`.
+- Showing tags read-only: use `tag` (or `key-value-list`).
+- Picking from a fixed list of labels: use `multi-select`.
 
 ## Related
 
-- `attribute-editor` — the rows, Add, Remove, limit text, focus and announcements underneath.
-- `input` — key and value controls when there is nothing to suggest.
-- `combobox` — key and value controls when `keySuggestions` or the row key's `valueSuggestions` are set: free text, suggestions as options.
-- `tag` — how the saved tags read outside the editor.
-- `state/state-form-validation` (SectionRejected) — the rule for server errors passed through `errors`.
+- `attribute-editor`: the rows, Add, Remove, limit text, focus and announcements underneath.
+- `input`: key and value controls when there is nothing to suggest.
+- `combobox`: key and value controls when `keySuggestions` or the row key's `valueSuggestions` are set: free text, suggestions as options.
+- `tag`: how the saved tags read outside the editor.
+- `state/state-form-validation` (SectionRejected): the rule for server errors passed through `errors`.
 
 ## Best practices
 
@@ -130,7 +130,7 @@ _none_
 - ARIA: rows, labels, errors and announcements come from `attribute-editor`; Remove and Undo are named by the tag key ("Remove tag env", "Undo removal of tag env"), by position only while the key is empty; a marked tag keeps a visible note ("This tag will be removed when you save.").
 - Contrast ≥4.5:1 from the semantic text tokens.
 - Touch target: Remove and Undo are 32 px buttons (`medium`).
-- Inside a `Field`: the root is a `role="group"` that reads the field through `useFieldControl` — `id` from the field, `aria-labelledby` from `Field.Title`, `aria-describedby` from `Field.Description` / `Field.Error` (plus `requiredTextId` when required and a `Field.Label` renders the hidden "Required" text), `aria-invalid` + `data-invalid` from the field's `invalid`, and the field's `disabled` disables every row. Each cell keeps its own inner field from `attribute-editor`, so the row inputs never take the outer field's id.
+- Inside a `Field`: the root is a `role="group"` that reads the field through `useFieldControl`: `id` from the field, `aria-labelledby` from `Field.Title`, `aria-describedby` from `Field.Description` / `Field.Error` (plus `requiredTextId` when required and a `Field.Label` renders the hidden "Required" text), `aria-invalid` + `data-invalid` from the field's `invalid`, and the field's `disabled` disables every row. Each cell keeps its own inner field from `attribute-editor`, so the row inputs never take the outer field's id.
 
 ## Internationalization
 
@@ -179,8 +179,8 @@ _none_
 
 ## Examples
 
-- Default — saved and new tags with key and value suggestions.
-- Validation — reserved prefix, duplicated key and a tag marked for removal, with `validate()` on Save; justified because the built-in checks are the component's reason to exist.
+- Default: saved and new tags with key and value suggestions.
+- Validation: reserved prefix, duplicated key and a tag marked for removal, with `validate()` on Save; justified because the built-in checks are the component's reason to exist.
 
 ## Decisions and open questions
 

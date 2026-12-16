@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: 4140d4416b4446e2c530571023c61b7e150a3dafc69f059168d0528028d96610
+checksum: 6d831389cb3955b794b5ccb411d52a7a29e318f0aff2e8b86748a0bb0056a584
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -26,15 +26,15 @@ The files a person picked for upload, shown as removable tokens before or while 
 
 ## When NOT to use
 
-- A running transfer that should follow the person around the console → use `upload-progress`.
-- Files already stored in a bucket or a repository → use `table` (the file browser block).
-- Free-text tags or labels → use `tag-editor` or `chip`.
+- A running transfer that should follow the person around the console: use `upload-progress`.
+- Files already stored in a bucket or a repository: use `table` (the file browser block).
+- Free-text tags or labels: use `tag-editor` or `chip`.
 
 ## Related
 
-- `file-dropzone` — receives dropped files; the group lists them.
-- `upload-progress` — the floating card for transfers that keep running after the dialog closes. Split: FileTokenGroup lists the files picked in a form, before and while they are sent, and dies with the form; UploadProgress tracks transfers that outlive the dialog, with Cancel and Retry. Both draw a file row with a progress bar; when a transfer must survive navigation, hand it to UploadProgress instead of keeping the token.
-- `chip` — a removable label without file details.
+- `file-dropzone`: receives dropped files; the group lists them.
+- `upload-progress`: the floating card for transfers that keep running after the dialog closes. Split: FileTokenGroup lists the files picked in a form, before and while they are sent, and dies with the form; UploadProgress tracks transfers that outlive the dialog, with Cancel and Retry. Both draw a file row with a progress bar; when a transfer must survive navigation, hand it to UploadProgress instead of keeping the token.
+- `chip`: a removable label without file details.
 
 ## Best practices
 
@@ -162,10 +162,10 @@ _none_
 
 ## Examples
 
-- Default — four files, one refused with its error and one with a warning.
-- Uploading — justified: tokens with determinate and indeterminate progress.
-- Horizontal — justified: the wrapping layout with `limit`.
-- ReadOnly — `readonly` with no remove buttons (state example for the `readonly` prop).
+- Default: four files, one refused with its error and one with a warning.
+- Uploading: justified: tokens with determinate and indeterminate progress.
+- Horizontal: justified: the wrapping layout with `limit`.
+- ReadOnly: `readonly` with no remove buttons (state example for the `readonly` prop).
 
 ## Constraints — DO NOT
 

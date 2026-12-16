@@ -15,15 +15,15 @@
   "Data transferred or stored, stated as one figure inside a sentence or a key-value list."
  ],
  "avoidWhen": [
-  "A size measured against a limit or a quota → use `meter`.",
-  "A file shown as a card with its name, type and preview → use `file-preview`, which already prints the size.",
-  "A size that is a headline metric with a trend → use `stat-tile`."
+  "A size measured against a limit or a quota: use `meter`.",
+  "A file shown as a card with its name, type and preview: use `file-preview`, which already prints the size.",
+  "A size that is a headline metric with a trend: use `stat-tile`."
  ],
  "related": [
-  "`file-preview` — a whole file card; prints its size the same way.",
-  "`meter` — a reading against a known limit (storage used of the plan).",
-  "`currency-amount` — the same idea for money.",
-  "`useLocale().formatFileSize` — the formatter this component wraps; call it directly only where a string is needed (an `aria-label`, a message parameter)."
+  "`file-preview`: a whole file card; prints its size the same way.",
+  "`meter`: a reading against a known limit (storage used of the plan).",
+  "`currency-amount`: the same idea for money.",
+  "`useLocale().formatFileSize`: the formatter this component wraps; call it directly only where a string is needed (an `aria-label`, a message parameter)."
  ],
  "bestPractices": [
   "Use it in an app (`app` channel) only. It is an inline text atom: a docs page writes a size as text and a site band states sizes in its copy, so it is not registered as a content component (`rules/azion-ui-content-channels.md`).",

@@ -18,16 +18,16 @@
 
 ## Don’t
 
-- A status word (Active, Failed, Deploying) → use `status-indicator`.
-- A category or outcome word (Production, Beta, Allowed) → use `tag`.
-- The label is user-removable or selectable → use `chip`.
-- The "+N" that opens the hidden items of a truncated list → use `overflow-count`.
+- A status word (Active, Failed, Deploying): use `status-indicator`.
+- A category or outcome word (Production, Beta, Allowed): use `tag`.
+- The label is user-removable or selectable: use `chip`.
+- The "+N" that opens the hidden items of a truncated list: use `overflow-count`.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [tag](tag.md) — labelled status/category chip with optional icon and pill shape; use when the label is descriptive, not a count.
-- [chip](chip.md) — interactive/removable token; use when the user can select or dismiss it.
+- [tag](tag.md): labelled status/category chip with optional icon and pill shape; use when the label is descriptive, not a count.
+- [chip](chip.md): interactive/removable token; use when the user can select or dismiss it.
 
 ## Props
 
@@ -54,12 +54,12 @@ Badge is non-interactive: it has no hover, focus, active, or disabled states and
 
 ## Accessibility
 
-- Visible focus: not applicable — Badge is non-interactive (no focus, no keyboard, no tab stop).
-- Keyboard map: none — Badge is not focusable and exposes no interactive affordance.
+- Visible focus: not applicable: Badge is non-interactive (no focus, no keyboard, no tab stop).
+- Keyboard map: none: Badge is not focusable and exposes no interactive affordance.
 - ARIA: the root is a presentational `<span>`; consumers that use the badge as a live count should label the host control (e.g. `aria-label="3 unread"`) since the visual label alone is not announced as status.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): every severity pairs a surface token with its matching `-foreground` (or `--text-default` for `neutral`), which the theme guarantees in both light and dark.
-- `motion-reduce:*`: not applicable — Badge is static (no motion).
-- Touch target: not applicable — Badge is non-interactive.
+- `motion-reduce:*`: not applicable: Badge is static (no motion).
+- Touch target: not applicable: Badge is non-interactive.
 
 ## Right-to-left
 

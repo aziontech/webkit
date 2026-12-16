@@ -7,7 +7,7 @@ spec_version: 4
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=476-909
   node_id: 476:909
-checksum: 62f4af6af16cd74eb91dd7bb538a667a1099ccde4ea99fd90362581b7c576688
+checksum: 237175fae3be1ecd75955fa7adeded8f13b95ceecb60d75166db4452f8161aef
 created: 2026-06-23
 last_updated: 2026-12-11
 ---
@@ -27,15 +27,15 @@ Badge is a compact, non-interactive count with severity-based color coding, comm
 
 ## When NOT to use
 
-- A status word (Active, Failed, Deploying) → use `status-indicator`.
-- A category or outcome word (Production, Beta, Allowed) → use `tag`.
-- The label is user-removable or selectable → use `chip`.
-- The "+N" that opens the hidden items of a truncated list → use `overflow-count`.
+- A status word (Active, Failed, Deploying): use `status-indicator`.
+- A category or outcome word (Production, Beta, Allowed): use `tag`.
+- The label is user-removable or selectable: use `chip`.
+- The "+N" that opens the hidden items of a truncated list: use `overflow-count`.
 
 ## Related
 
-- `tag` — labelled status/category chip with optional icon and pill shape; use when the label is descriptive, not a count.
-- `chip` — interactive/removable token; use when the user can select or dismiss it.
+- `tag`: labelled status/category chip with optional icon and pill shape; use when the label is descriptive, not a count.
+- `chip`: interactive/removable token; use when the user can select or dismiss it.
 
 ## Best practices
 
@@ -112,12 +112,12 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: not applicable — Badge is non-interactive (no focus, no keyboard, no tab stop).
-- Keyboard map: none — Badge is not focusable and exposes no interactive affordance.
+- Visible focus: not applicable: Badge is non-interactive (no focus, no keyboard, no tab stop).
+- Keyboard map: none: Badge is not focusable and exposes no interactive affordance.
 - ARIA: the root is a presentational `<span>`; consumers that use the badge as a live count should label the host control (e.g. `aria-label="3 unread"`) since the visual label alone is not announced as status.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): every severity pairs a surface token with its matching `-foreground` (or `--text-default` for `neutral`), which the theme guarantees in both light and dark.
-- `motion-reduce:*`: not applicable — Badge is static (no motion).
-- Touch target: not applicable — Badge is non-interactive.
+- `motion-reduce:*`: not applicable: Badge is static (no motion).
+- Touch target: not applicable: Badge is non-interactive.
 
 ## Right-to-left
 
@@ -129,8 +129,8 @@ _none_
 ## Examples
 
 - Default
-- Types — composite story rendering every `variant` and `severity` side-by-side.
-- Sizes — composite story rendering every `size` label side-by-side.
+- Types: composite story rendering every `variant` and `severity` side-by-side.
+- Sizes: composite story rendering every `size` label side-by-side.
 
 <!-- Loading/Disabled stories are omitted: Badge declares neither prop and is non-interactive, so there are no such states to demonstrate (consistent with the canonical layout, which gates those stories on the props existing). -->
 

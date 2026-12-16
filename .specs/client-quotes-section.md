@@ -6,29 +6,29 @@ status: implemented
 spec_version: 9
 created: 2026-11-04
 last_updated: 2026-12-11
-checksum: 303d0ee07d7a22a4d65f003e7ed1b09d2fbb0bedfc42d519923555475a45b98b
+checksum: ba0ffb081d15d578c713560a82592022da2b068bb35c680596a40c67f1ba54bf
 ---
 
 # ClientQuotesSection — Component Spec
 
 ## Purpose
 
-The client-stories band: a framed `quote-tabs` carousel of customer quotes, each signed by its author and marked by the client's logo, with one call to action under it. It is a page section — the site places it from a `{ _id: 'client-quotes-section', props }` entry and binds `props` straight onto it — and it composes `module`, `registration-frame`, `quote-tabs` and `button`.
+The client-stories band: a framed `quote-tabs` carousel of customer quotes, each signed by its author and marked by the client's logo, with one call to action under it. It is a page section: the site places it from a `{ _id: 'client-quotes-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame`, `quote-tabs` and `button`.
 
 ## When to use
 
-- Rendering page JSON, or you need a whole band with no custom content → the section (`client-quotes-section`). Building an SFC by hand, needing slots, or nesting inside another band → the primitive (`quote-tabs`).
+- Rendering page JSON, or you need a whole band with no custom content: the section (`client-quotes-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`quote-tabs`).
 - Use ClientQuotesSection for a band of customer quotes the reader browses by client.
 - To let several customers speak in turn, one at a time, near the end of a page's argument.
 
 ## When NOT to use
 
-- For one quote beside a logo wall → use `logo-wall-section`.
-- For a scrolling strip of analyst recognitions → use `recognition-marquee-section`.
+- For one quote beside a logo wall: use `logo-wall-section`.
+- For a scrolling strip of analyst recognitions: use `recognition-marquee-section`.
 
 ## Related
 
-- `quote-tabs` — the tabbed quote carousel this band frames.
+- `quote-tabs`: the tabbed quote carousel this band frames.
 
 ## Best practices
 
@@ -126,14 +126,14 @@ _none_
 - Visible focus: owned by the composed components.
 - Keyboard map: `Tab` reaches each link or button; `Enter` follows it.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
-- Touch target ≥40×40 px — every affordance is a large `button` or spans its cell.
+- Touch target ≥40×40 px: every affordance is a large `button` or spans its cell.
 - ARIA: without a title the band is an unnamed `section`; `ariaLabel` names `quote-tabs`' tablist, which is not a landmark. With a `title` the band root is a region named by it (`SectionBand` `label`), its one landmark, with the headline as its `h2`. An action whose `target` is `_blank` opens a new tab (the button adds `rel="noopener noreferrer"`) and is named by its label followed by the locale's `common.newTab` words.
-- `motion-reduce:transition-none motion-reduce:transform-none` — the tab transition belongs to `quote-tabs`; this band adds no motion.
+- `motion-reduce:transition-none motion-reduce:transform-none`: the tab transition belongs to `quote-tabs`; this band adds no motion.
 
 ## Examples
 
 - Default
-- Still — `autoplay` off, opening on the second quote through `v-model`.
+- Still: `autoplay` off, opening on the second quote through `v-model`.
 - Site JSON `site-default.json` carries the optional header (`eyebrow`, `title`).
 
 ## Constraints — DO NOT
