@@ -564,7 +564,7 @@ describe('DropdownMenu', () => {
       await waitForOpen(2)
       const [external, internal] = getOptions() as [HTMLElement, HTMLElement]
       expect(external).toHaveAttribute('target', '_blank')
-      expect(external).toHaveAccessibleDescription('docs.example.com · Mar 2, 2026')
+      expect(external).toHaveAccessibleName(/ docs\.example\.com · Mar 2, 2026$/)
       expect(internal).not.toHaveAttribute('target')
       await expectNoA11yViolations(getPanel()!)
     })
@@ -963,7 +963,7 @@ describe('DropdownMenu', () => {
       expect(plain).toHaveAccessibleName('Plain')
     })
 
-    it('draws a description as a second line that describes the item', async () => {
+    it('draws a description as a second line that the item reads after its label', async () => {
       render(
         menu(
           () => [
@@ -984,8 +984,10 @@ describe('DropdownMenu', () => {
       await waitForOpen(2)
       const [described, plain] = getOptions() as [HTMLElement, HTMLElement]
       expect(described).toHaveAttribute('data-description')
-      expect(described).toHaveAccessibleName('Real-Time Purge (opens in a new tab)')
-      expect(described).toHaveAccessibleDescription('Azion · Mar 2, 2026')
+      expect(described).toHaveAccessibleName(
+        'Real-Time Purge (opens in a new tab) Azion · Mar 2, 2026'
+      )
+      expect(described).not.toHaveAttribute('aria-describedby')
       expect(
         described.querySelector('[data-testid="dropdown-menu-item__description"]')
       ).toMatchTextContent('Azion · Mar 2, 2026')
@@ -1553,10 +1555,8 @@ describe('DropdownMenu', () => {
       expect(deleteItem.hasAttribute('disabled')).toBe(false)
       expect(deleteItem.getAttribute('title')).toBe('Only owners can delete a workspace.')
       expect(deleteItem.hasAttribute('data-disabled-reason')).toBe(true)
-      const ids = (deleteItem.getAttribute('aria-describedby') ?? '').split(' ')
-      expect(ids).toHaveLength(2)
-      const described = ids.map((id) => document.getElementById(id)?.textContent?.trim())
-      expect(described).toEqual(['Removes the workspace.', 'Only owners can delete a workspace.'])
+      expect(deleteItem).toHaveAccessibleName('Delete Removes the workspace.')
+      expect(deleteItem).toHaveAccessibleDescription('Only owners can delete a workspace.')
       await fireEvent.click(deleteItem)
       deleteItem.focus()
       await userEvent.keyboard('{Enter}')

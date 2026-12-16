@@ -43,8 +43,10 @@ const node = (container: Element, id: string) => {
 }
 
 const rowOf = (container: Element, id: string) =>
-  container.querySelector<HTMLElement>(`[role="row"][data-item-id="${id}"]`) ??
-  (node(container, id).firstElementChild as HTMLElement)
+  container.querySelector<HTMLElement>(`[data-slot="tree-row"][data-item-id="${id}"]`)!
+
+const ownedGroup = (treeitem: HTMLElement) =>
+  document.getElementById(treeitem.getAttribute('aria-owns') ?? '')
 
 const gridRow = (container: Element, id: string) => {
   const found = container.querySelector<HTMLElement>(`[role="row"][data-item-id="${id}"]`)
@@ -133,7 +135,7 @@ describe('Tree', () => {
     expect(hero.getAttribute('aria-level')).toBe('2')
     expect(hero.getAttribute('aria-posinset')).toBe('2')
     expect(node(view.container, 'assets').getAttribute('aria-expanded')).toBe('true')
-    expect(node(view.container, 'assets').contains(logo)).toBe(true)
+    expect(ownedGroup(node(view.container, 'assets'))?.contains(logo)).toBe(true)
     expect(view.container.querySelector(`[data-item-id="${INDEX.id}"]`)).toBeNull()
   })
 
@@ -610,7 +612,8 @@ describe('Tree', () => {
       const view = mount({ items: [lazy, CONFIG], openKeys: ['logs'] })
       const logs = node(view.container, 'logs')
       expect(logs.getAttribute('aria-expanded')).toBe('true')
-      const group = logs.querySelector('[role="group"]') as HTMLElement
+      const group = ownedGroup(logs)!
+      expect(group.getAttribute('role')).toBe('group')
       expect(group.getAttribute('aria-busy')).toBe('true')
       expect(view.getByTestId('tree__loading')).toBeTruthy()
       expect(view.getByTestId('tree__loading').textContent?.trim()).toBe('Loading')
@@ -777,10 +780,10 @@ describe('Tree', () => {
     it('draws the focus indicator inside the row, so it never covers a neighbour', async () => {
       const view = render(MultiSelect)
       const first = view.container.querySelector<HTMLElement>(
-        '[data-item-id="assets/hero.webp"] [data-slot="tree-row"]'
+        '[data-item-id="assets/hero.webp"][data-slot="tree-row"]'
       )!
       const second = view.container.querySelector<HTMLElement>(
-        '[data-item-id="assets/logo.svg"] [data-slot="tree-row"]'
+        '[data-item-id="assets/logo.svg"][data-slot="tree-row"]'
       )!
       await browserUser.click(second)
       await browserUser.keyboard('{ArrowUp}')

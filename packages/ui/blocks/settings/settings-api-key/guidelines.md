@@ -169,7 +169,7 @@ For browser-only AI bring-your-own-key (BYOK) with TanStack AI, wire the same ev
 ## Accessibility
 
 - No `main` of its own (the layout's is the only one); the `PageHeader` title is the only `h1`, each section's `Subheader` is an `h2`, and each list is named by its section title.
-- Every row control names its provider: `Add OpenAI key`, `OpenAI key options`.
+- Every row control names its provider: `Add key for OpenAI`, `OpenAI key options`.
 - Each saved key's status sits in a `role="status"` region, so a test result is announced.
 - The key drawer is named by its title and described by its sentence; the field carries the storage note through `aria-describedby`, and an empty submit sets `aria-invalid`, adds `Enter an API key.` to it and keeps focus in the field.
 - `⌘ Enter` (`Ctrl Enter`) submits the key drawer from its field; the primary button carries `aria-keyshortcuts` while shortcuts are on, and its `Kbd` hint is hidden from screen readers.

@@ -123,12 +123,7 @@
   const newTab = computed(() => isLink.value && props.target === '_blank')
   const hasDescription = computed(() => props.description.length > 0)
   const reason = computed(() => (props.disabled ? props.disabledReason : ''))
-  const describedBy = computed(
-    () =>
-      [hasDescription.value ? descriptionId : '', reason.value ? reasonId : '']
-        .filter(Boolean)
-        .join(' ') || undefined
-  )
+  const describedBy = computed(() => (reason.value ? reasonId : undefined))
   const hasLeading = () => Boolean(slots['leading'])
   const hasTrailing = () => Boolean(slots['trailing'])
 
@@ -236,7 +231,6 @@
       tabindex="-1"
       :aria-checked="ariaChecked"
       :aria-disabled="disabled || undefined"
-      :aria-labelledby="hasDescription ? labelId : undefined"
       :aria-describedby="describedBy"
       :aria-keyshortcuts="ariaKeyshortcuts"
       :title="reason || undefined"
@@ -291,6 +285,7 @@
             >{{ ' ' }}{{ t('common.newTab') }}</span
           ></span
         >
+        <template v-if="hasDescription">{{ ' ' }}</template>
         <span
           v-if="hasDescription"
           :id="descriptionId"
@@ -302,7 +297,7 @@
           v-if="reason"
           :id="reasonId"
           :data-testid="`${testId}__reason`"
-          class="sr-only"
+          hidden
           >{{ reason }}</span
         >
       </span>

@@ -770,7 +770,7 @@ describe('ConversationHistory', () => {
       expect(view.queryByText('Charlie')).toBeNull()
     })
 
-    it('renders a rich row: tag, description, age, lock and status describe the button', () => {
+    it('renders a rich row: tag, title, description, lock, status and age name the button in reading order', () => {
       const view = render(ConversationHistory, {
         props: {
           now,
@@ -789,12 +789,10 @@ describe('ConversationHistory', () => {
           ]
         }
       })
-      const rich = view.getByRole('button', { name: 'Rich' })
+      const rich = view.getByRole('button', { name: 'Bug Rich fix/branch Locked Working 10m' })
       expect(rich).toHaveAttribute('data-description')
-      expect(rich).toHaveAccessibleDescription('Bug fix/branch Locked Working 10m')
-      expect(view.getByRole('button', { name: 'Failed one' })).toHaveAccessibleDescription(
-        'Failed 15h'
-      )
+      expect(rich).not.toHaveAttribute('aria-labelledby')
+      expect(view.getByRole('button', { name: 'Failed one Failed 15h' })).toBeTruthy()
       expect(rich.querySelector('time')).toHaveAttribute(
         'datetime',
         new Date('2026-11-11T14:50:00').toISOString()
@@ -809,8 +807,7 @@ describe('ConversationHistory', () => {
           'item-meta': () => h('span', 'meta')
         }
       })
-      const row = view.getByRole('button', { name: 'Custom Charlie' })
-      expect(row).toHaveAccessibleDescription('meta')
+      const row = view.getByRole('button', { name: 'Custom Charlie meta' })
       expect(row.querySelector('strong')).toMatchTextContent('Custom Charlie')
     })
 

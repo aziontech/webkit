@@ -6,7 +6,7 @@ status: implemented
 spec_version: 7
 created: 2026-11-04
 last_updated: 2026-12-11
-checksum: 9fb8517839b4bcef3134b4d9c528401b324be48672f797e485368a9b8065eec3
+checksum: 501edd0d89f291cd873b6d57c1666454636c583c2bee56d90a197f4d33f35b3b
 ---
 
 # ClientStoryColumnsSection — Component Spec
@@ -128,7 +128,7 @@ Three featured success stories side by side: each column is a client's mark on a
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the link line ink follows `brand.ink`; the story text is `var(--text-default)` on `var(--bg-canvas)`.
 - `motion-reduce:before:transition-none` on the hover fill.
 - Touch target ≥40×40 px: each mark face spans its column.
-- `reveal="hover"`: the list carries the one accessible name (`ariaLabel`, else the built-in "Customer stories"); each card is one link named "<client>: <story>, <link label>", which holds the words the card shows in their order (the story, then the cue), so speech input reaches it by what it reads; its logo is decorative (`alt=""`); focus opens the card the same way hover does and the ring is drawn inside the card; `az-arrow-up-right` mirrors under right-to-left.
+- `reveal="hover"`: the list carries the one accessible name (`ariaLabel`, else the built-in "Customer stories"); each card is one link named by its content, "<client>: <story> <link label>": a visually hidden "<client>: " before the words the card shows in their order (the story, then the cue), so speech input reaches it by what it reads and the name holds the visible text; its logo is decorative (`alt=""`); focus opens the card the same way hover does and the ring is drawn inside the card; `az-arrow-up-right` mirrors under right-to-left.
 
 ## Internationalization
 
