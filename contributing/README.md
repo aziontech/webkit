@@ -106,6 +106,7 @@ packages/ui/           # the parts of the system that live in the package
 | Creation pipeline                 | [`skills/`](./skills/) · [`agents/`](./agents/) · [`commands/`](./commands/) |
 | Tokens (source of truth)          | [`docs/TOKENS.md`](./docs/TOKENS.md)                                         |
 | Consumer styleguide               | `packages/ui/docs/GUIDELINES.md`                                             |
+| The 6.0 release (owner steps)     | [`docs/RELEASE_RUNBOOK.md`](./docs/RELEASE_RUNBOOK.md)                       |
 
 ## The standards flow (single source, no drift)
 
