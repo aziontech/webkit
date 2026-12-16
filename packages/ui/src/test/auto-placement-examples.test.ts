@@ -2,22 +2,26 @@ import './reflow.css'
 
 import { cleanup, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 
 import PopoverAutoPlacement from '../../examples/popover/auto-placement.vue'
 import TooltipAutoPlacement from '../../examples/tooltip/auto-placement.vue'
 
-afterEach(() => cleanup())
+afterEach(async () => {
+  cleanup()
+  await page.viewport(414, 896)
+})
 
 const sideOf = (selector: string) =>
   document.body.querySelector<HTMLElement>(selector)?.getAttribute('data-side')
 
 describe('side="auto" examples resolve differently inside their scrolling list', () => {
-  it('Popover: the first row opens below, a row at the bottom edge of the list opens above', async () => {
+  it('Popover: the first row opens below, a row at the bottom edge of the screen opens above', async () => {
     const { getAllByRole } = render(PopoverAutoPlacement)
     const list = getAllByRole('list')[0]!
     const triggers = getAllByRole('button', { name: 'Details' })
     const listBottom = list.getBoundingClientRect().bottom
+    await page.viewport(414, Math.ceil(listBottom) + 8)
     const lastVisible = triggers
       .filter((t) => t.getBoundingClientRect().bottom <= listBottom)
       .at(-1)!

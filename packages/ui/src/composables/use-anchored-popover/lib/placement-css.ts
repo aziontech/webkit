@@ -67,24 +67,15 @@ export function popupOrigin({ side, align }: PhysicalPlacement): string {
 }
 
 export function positionArea({ side, align }: PhysicalPlacement): string {
-  const vertical = isVerticalSide(side)
-  const span =
-    align === 'center'
-      ? 'span-all'
-      : vertical
-        ? align === 'start'
-          ? 'span-right'
-          : 'span-left'
-        : align === 'start'
-          ? 'span-bottom'
-          : 'span-top'
-  return `${side} ${span}`
+  if (align === 'center') return side
+  if (isVerticalSide(side)) return `${align === 'start' ? 'span-right' : 'span-left'} ${side}`
+  return `${side} ${align === 'start' ? 'span-bottom' : 'span-top'}`
 }
 
 const px = (value: number): string => (value === 0 ? '0' : `${value}px`)
 
-const cap = (variable: string, offset: number): string =>
-  offset === 0 ? `min(var(${variable}), 100%)` : `min(var(${variable}), calc(100% - ${offset}px))`
+const cap = (variable: string, used: number): string =>
+  used === 0 ? `min(var(${variable}), 100%)` : `min(var(${variable}), calc(100% - ${used}px))`
 
 export function placementDeclarations(
   placement: PhysicalPlacement,
@@ -95,39 +86,40 @@ export function placementDeclarations(
   const far = placement.side as Edge
   const near = OPPOSITE_EDGE[far]
   const [crossStart, crossEnd]: [Edge, Edge] = vertical ? ['left', 'right'] : ['top', 'bottom']
-  const mainPadding = px(vertical ? geometry.padding.y : geometry.padding.x)
-  const crossPadding = px(vertical ? geometry.padding.x : geometry.padding.y)
-  const inset: Record<Edge, string> = { top: '0', right: '0', bottom: '0', left: '0' }
-  const margin: Record<Edge, string> = { top: '0', right: '0', bottom: '0', left: '0' }
+  const mainPadding = vertical ? geometry.padding.y : geometry.padding.x
+  const crossPadding = vertical ? geometry.padding.x : geometry.padding.y
+  const inset: Record<Edge, number> = { top: 0, right: 0, bottom: 0, left: 0 }
+  const margin: Record<Edge, number> = { top: 0, right: 0, bottom: 0, left: 0 }
   inset[far] = mainPadding
-  margin[near] = px(geometry.sideOffset)
+  margin[near] = geometry.sideOffset
   const crossOffset = placement.align === 'center' ? 0 : geometry.alignOffset
   if (placement.align === 'start') {
     inset[crossEnd] = crossPadding
-    margin[crossStart] = px(crossOffset)
+    margin[crossStart] = crossOffset
   } else if (placement.align === 'end') {
     inset[crossStart] = crossPadding
-    margin[crossEnd] = px(crossOffset)
+    margin[crossEnd] = crossOffset
   } else {
     inset[crossStart] = crossPadding
     inset[crossEnd] = crossPadding
   }
   const declarations: CssDeclarations = {
     'position-area': positionArea(placement),
-    top: inset.top,
-    right: inset.right,
-    bottom: inset.bottom,
-    left: inset.left,
-    'margin-top': margin.top,
-    'margin-right': margin.right,
-    'margin-bottom': margin.bottom,
-    'margin-left': margin.left
+    top: px(inset.top),
+    right: px(inset.right),
+    bottom: px(inset.bottom),
+    left: px(inset.left),
+    'margin-top': px(margin.top),
+    'margin-right': px(margin.right),
+    'margin-bottom': px(margin.bottom),
+    'margin-left': px(margin.left)
   }
   if (!capped) return declarations
+  const used = (a: Edge, b: Edge): number => inset[a] + inset[b] + margin[a] + margin[b]
   return {
     ...declarations,
-    'max-height': cap(MAX_HEIGHT_VARIABLE, vertical ? geometry.sideOffset : crossOffset),
-    'max-width': cap(MAX_WIDTH_VARIABLE, vertical ? crossOffset : geometry.sideOffset)
+    'max-height': cap(MAX_HEIGHT_VARIABLE, used('top', 'bottom')),
+    'max-width': cap(MAX_WIDTH_VARIABLE, used('left', 'right'))
   }
 }
 
@@ -148,6 +140,13 @@ function withMirrors(placements: PhysicalPlacement[]): PhysicalPlacement[] {
   return [...placements, ...placements.map((item) => ({ ...item, align: MIRRORED_ALIGN[item.align] }))]
 }
 
+function candidateSides(side: Side | 'auto', autoSides: readonly Side[], flip: boolean): Side[] {
+  if (side === 'auto') return [...autoSides]
+  if (!flip) return [side]
+  if (side === 'top' || side === 'bottom') return [side, OPPOSITE_SIDE[side]]
+  return [side, OPPOSITE_SIDE[side], 'bottom', 'top']
+}
+
 export function candidatePlacements(
   side: Side | 'auto',
   align: Align,
@@ -155,21 +154,11 @@ export function candidatePlacements(
   flip: boolean,
   dir: Direction
 ): PhysicalPlacement[] {
-  const toPlacements = (sides: readonly Side[]) =>
-    sides.map((item) => toPhysicalPlacement(item, align, dir))
-  const groups: PhysicalPlacement[][] =
-    side === 'auto'
-      ? [withMirrors(toPlacements(autoSides))]
-      : !flip
-        ? [withMirrors(toPlacements([side]))]
-        : side === 'top' || side === 'bottom'
-          ? [withMirrors(toPlacements([side, OPPOSITE_SIDE[side]]))]
-          : [
-              withMirrors(toPlacements([side, OPPOSITE_SIDE[side]])),
-              withMirrors(toPlacements(['bottom', 'top']))
-            ]
+  const placements = candidateSides(side, autoSides, flip).map((item) =>
+    toPhysicalPlacement(item, align, dir)
+  )
   const seen = new Set<string>()
-  return groups.flat().filter((item) => {
+  return withMirrors(placements).filter((item) => {
     const key = positionArea(item)
     if (seen.has(key)) return false
     seen.add(key)

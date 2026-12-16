@@ -44,8 +44,8 @@
             <PopoverClose />
           </PopoverHeader>
           <p class="p-(--spacing-md) text-body-sm text-(--text-default)">
-            Serves {{ workload.domain }}. This panel opens below its row, and above it when the list
-            has no room below.
+            Serves {{ workload.domain }}. This panel opens below its row, and above it when there is
+            no room below.
           </p>
         </PopoverContent>
       </PopoverRoot>

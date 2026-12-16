@@ -8,7 +8,7 @@ import FilterBuilder from '../../../../examples/popover/filter-builder.vue'
 import { supportsAnchoredPopover } from '../../../composables/use-anchored-popover'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describePopoverPattern } from '../../../test/patterns'
-import { isInTopLayer, isPlaced } from '../../../test/placement'
+import { isCapped, isInTopLayer, isPlaced } from '../../../test/placement'
 import Dialog, { DialogContent } from '../dialog'
 import Popover, {
   PopoverClose,
@@ -575,16 +575,14 @@ describe('Popover', () => {
       render(placedHost(['top', 'start'], 0))
 
       await fireEvent.click(byTestId('popover-trigger') as HTMLElement)
-      await waitFor(() => expect(panel()).not.toBeNull())
-      expect(landed()).toEqual(['bottom', 'start'])
+      await waitFor(() => expect(landed()).toEqual(['bottom', 'start']))
     })
 
     it('resolves side=start to the right under rtl, so a trigger on the right edge flips to end', async () => {
       render(placedHost(['start', 'start'], 0, 1, 'position:fixed;top:200px;right:0', 'rtl'))
 
       await fireEvent.click(byTestId('popover-trigger') as HTMLElement)
-      await waitFor(() => expect(panel()).not.toBeNull())
-      expect(landed()).toEqual(['end', 'start'])
+      await waitFor(() => expect(landed()).toEqual(['end', 'start']))
     })
 
     it('keeps side=start under rtl when the trigger sits on the left edge', async () => {
@@ -601,20 +599,14 @@ describe('Popover', () => {
       render(placedHost(['bottom', 'start'], 0, 60, 'position:fixed;top:8px;left:8px'))
 
       await fireEvent.click(byTestId('popover-trigger') as HTMLElement)
-      await waitFor(() => expect(panel()).not.toBeNull())
-      await nextTick()
-      await nextTick()
+      await waitFor(() => expect(landed()).toEqual(['bottom', 'start']))
 
       const p = panel() as HTMLElement
       const pr = p.getBoundingClientRect()
       const tr = (byTestId('popover-trigger') as HTMLElement).getBoundingClientRect()
-      expect([p.getAttribute('data-side'), p.getAttribute('data-align')]).toEqual([
-        'bottom',
-        'start'
-      ])
       expect(pr.top).toBeGreaterThanOrEqual(tr.bottom)
       expect(pr.bottom).toBeLessThanOrEqual(window.innerHeight)
-      expect(p.style.maxHeight).not.toBe('')
+      expect(isCapped(p)).toBe(true)
       expect(p.scrollHeight).toBeGreaterThan(p.clientHeight)
     })
 

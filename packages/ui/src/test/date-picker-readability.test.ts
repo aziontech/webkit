@@ -62,6 +62,15 @@ const outside = (root: Element, width: number): string[] =>
     })
     .map((el) => el.dataset['testid'] ?? el.tagName.toLowerCase())
 
+const fixedWidth = (): number => {
+  const probe = document.createElement('div')
+  probe.style.cssText = 'position: fixed; inset-inline: 0; top: 0; height: 0'
+  document.body.append(probe)
+  const measured = Math.round(probe.getBoundingClientRect().width)
+  probe.remove()
+  return measured
+}
+
 const openPanel = async (view: ReturnType<typeof render>, testId: string) => {
   await fireEvent.click(view.getByTestId(`${testId}__trigger`))
   const panel = await waitFor(() => {
@@ -113,11 +122,12 @@ describe('date pickers stay readable at every width', () => {
       const rect = panel.getBoundingClientRect()
       const backdrop = document.body.querySelector('[data-testid="date-range-picker__backdrop"]')
       if (width < 640) {
+        const pageWidth = fixedWidth()
         expect(Math.round(rect.left)).toBe(0)
-        expect(Math.round(rect.right)).toBe(width)
+        expect(Math.round(rect.right)).toBe(pageWidth)
         for (const part of ['relative', 'absolute']) {
           const body = panel.querySelector(`[data-testid="date-range-picker__${part}"]`)
-          if (body) expect(Math.round(body.getBoundingClientRect().width)).toBe(width)
+          if (body) expect(Math.round(body.getBoundingClientRect().width)).toBe(pageWidth)
         }
         expect(Math.round(rect.bottom)).toBe(window.innerHeight)
         expect(rect.height).toBeLessThanOrEqual(window.innerHeight * 0.85 + 1)
