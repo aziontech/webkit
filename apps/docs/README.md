@@ -346,7 +346,11 @@ anywhere. `test/deploy.test.ts` runs it against a storage server in memory.
 times on the docs home, `/components/button`, `/foundations/color` (mobile profile), the demos
 `/resources`, `/components/data-table` and the dashboard-analytics block frame (desktop profile),
 and one example frame (mobile profile). The median must have LCP at most 2.5 s, CLS at most 0.1 and TBT at most
-200 ms, and the accessibility score must be 100; a failing node counts only when no entry of
+200 ms, and the accessibility score must be 100. On the four docs pages each run also measures the
+interaction delay (INP), which Lighthouse's navigation mode cannot: Playwright loads the page with the
+same profile and CPU slowdown, opens the search with a click, types `table` and closes it with
+`Escape`, and the slowest interaction the browser's Event Timing API reports (the page's INP for
+those three) must be at most 200 ms, the "good" threshold of Core Web Vitals; a failing node counts only when no entry of
 `packages/ui/src/test/a11y-accepted.json` covers its rule, theme and selector.
 The mobile profile's CPU slowdown is calibrated to the machine: 4x on a machine whose Lighthouse
 `benchmarkIndex` is 4200 (the CI runner the budget was set on), scaled by the measured index on
