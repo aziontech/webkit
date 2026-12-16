@@ -7799,3 +7799,77 @@ Budget-raise: prompt-input-access-picker 26.75 KB → 27.45 KB (measured 27.41 K
 Budget-raise: console-layout-root 104.55 KB → 105.3 KB (measured 105.23 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
 
 Budget-raise: site-layout 97.2 KB → 97.95 KB (measured 97.89 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+## The 2026-12-16 batch, components outside the anchored overlays (2026-12-16)
+
+Measured once with `check-size.mjs` after the fix lanes; each limit is the measurement plus about 0.03 KB, rounded up to 0.05 KB. The entries that grew through `useAnchoredPopover` (Tooltip, Popover, HoverCard, DropdownMenu, ContextMenu, Select, MultiSelect, Combobox, PropertyFilter and the date pickers, and everything that imports them) are left to the overlay lane.
+
+Budget-raise: accordion 3.75 KB → 4.25 KB (measured 4.22 KB): AccordionContent keeps a closed panel in the DOM with `hidden="until-found"`, opens it on `beforematch` (find in page) and moves its enter animation to data attributes.
+
+Budget-raise: accordion-content 1.57 KB → 2.05 KB (measured 2.00 KB): AccordionContent keeps a closed panel in the DOM with `hidden="until-found"`, opens it on `beforematch` (find in page) and moves its enter animation to data attributes.
+
+Budget-raise: doc-accordion 3.1 KB → 3.55 KB (measured 3.50 KB): AccordionContent keeps a closed panel in the DOM with `hidden="until-found"`, opens it on `beforematch` (find in page) and moves its enter animation to data attributes.
+
+Budget-raise: log-viewer 38.15 KB → 39 KB (measured 38.93 KB): AccordionContent keeps a closed panel in the DOM with `hidden="until-found"`, opens it on `beforematch` (find in page) and moves its enter animation to data attributes (the step groups are accordions).
+
+Budget-raise: log-viewer-steps 34.1 KB → 34.85 KB (measured 34.79 KB): AccordionContent keeps a closed panel in the DOM with `hidden="until-found"`, opens it on `beforematch` (find in page) and moves its enter animation to data attributes (the step groups are accordions).
+
+Budget-raise: faq 5.2 KB → 5.95 KB (measured 5.90 KB): AccordionContent keeps a closed panel in the DOM with `hidden="until-found"`, opens it on `beforematch` (find in page) and moves its enter animation to data attributes, and the 5.14 FAQ hover fix.
+
+Budget-raise: faq-section 8.9 KB → 9.6 KB (measured 9.54 KB): AccordionContent keeps a closed panel in the DOM with `hidden="until-found"`, opens it on `beforematch` (find in page) and moves its enter animation to data attributes, and the 5.14 FAQ hover fix.
+
+Budget-raise: tabs 17.9 KB → 18.5 KB (measured 18.47 KB): Tabs keeps an inactive panel in the DOM with `hidden="until-found"` and selects it on `beforematch` (find in page), with the enter animation on data attributes.
+
+Budget-raise: tabs-content 12.35 KB → 12.95 KB (measured 12.90 KB): Tabs keeps an inactive panel in the DOM with `hidden="until-found"` and selects it on `beforematch` (find in page), with the enter animation on data attributes.
+
+Budget-raise: dialog 25.4 KB → 25.6 KB (measured 25.53 KB): Dialog and Drawer lock the page scroll through the new `usePageScrollLock`, which keeps the `scrollbar-gutter: stable` page from shifting and restores the scroll position.
+
+Budget-raise: dialog-content 19.5 KB → 19.7 KB (measured 19.64 KB): Dialog and Drawer lock the page scroll through the new `usePageScrollLock`, which keeps the `scrollbar-gutter: stable` page from shifting and restores the scroll position.
+
+Budget-raise: drawer 25.65 KB → 25.85 KB (measured 25.81 KB): Dialog and Drawer lock the page scroll through the new `usePageScrollLock`, which keeps the `scrollbar-gutter: stable` page from shifting and restores the scroll position.
+
+Budget-raise: drawer-content 19.75 KB → 19.95 KB (measured 19.90 KB): Dialog and Drawer lock the page scroll through the new `usePageScrollLock`, which keeps the `scrollbar-gutter: stable` page from shifting and restores the scroll position.
+
+Budget-raise: confirm-dialog 33.95 KB → 34.15 KB (measured 34.11 KB): Dialog and Drawer lock the page scroll through the new `usePageScrollLock`, which keeps the `scrollbar-gutter: stable` page from shifting and restores the scroll position.
+
+Budget-raise: shortcuts-dialog 29.75 KB → 29.95 KB (measured 29.90 KB): Dialog and Drawer lock the page scroll through the new `usePageScrollLock`, which keeps the `scrollbar-gutter: stable` page from shifting and restores the scroll position.
+
+Budget-raise: command 36.25 KB → 36.45 KB (measured 36.38 KB): Dialog and Drawer lock the page scroll through the new `usePageScrollLock`, which keeps the `scrollbar-gutter: stable` page from shifting and restores the scroll position (CommandDialog).
+
+Budget-raise: command-root 28.55 KB → 28.75 KB (measured 28.68 KB): Dialog and Drawer lock the page scroll through the new `usePageScrollLock`, which keeps the `scrollbar-gutter: stable` page from shifting and restores the scroll position (CommandDialog).
+
+Budget-raise: image-gallery 30.05 KB → 30.25 KB (measured 30.22 KB): Dialog and Drawer lock the page scroll through the new `usePageScrollLock`, which keeps the `scrollbar-gutter: stable` page from shifting and restores the scroll position (the lightbox).
+
+Budget-raise: app-layout 27.1 KB → 27.3 KB (measured 27.23 KB): Dialog and Drawer lock the page scroll through the new `usePageScrollLock`, which keeps the `scrollbar-gutter: stable` page from shifting and restores the scroll position (the mobile drawer).
+
+Budget-raise: doc-frame 10.15 KB → 10.45 KB (measured 10.38 KB): Dialog and Drawer lock the page scroll through the new `usePageScrollLock`, which keeps the `scrollbar-gutter: stable` page from shifting and restores the scroll position (the full-screen view), and DocFrame gains the `fetchPriority` prop.
+
+Budget-raise: collection-preferences 35.95 KB → 36.25 KB (measured 36.20 KB): Dialog and Drawer lock the page scroll through the new `usePageScrollLock`, which keeps the `scrollbar-gutter: stable` page from shifting and restores the scroll position, and `useOpenState` returns a writable `open` that replaces the dialog wiring CollectionPreferences and FeedbackReasonDialog duplicated.
+
+Budget-raise: feedback-reason-dialog 36.8 KB → 37.1 KB (measured 37.06 KB): Dialog and Drawer lock the page scroll through the new `usePageScrollLock`, which keeps the `scrollbar-gutter: stable` page from shifting and restores the scroll position, and `useOpenState` returns a writable `open` that replaces the dialog wiring CollectionPreferences and FeedbackReasonDialog duplicated.
+
+Budget-raise: media-split 6.05 KB → 6.2 KB (measured 6.14 KB): MediaSplit gains the `fetchPriority` prop, centered actions and the large media button of the 5.14 port.
+
+Budget-raise: media-split-section 17.55 KB → 17.7 KB (measured 17.66 KB): MediaSplit gains the `fetchPriority` prop, centered actions and the large media button of the 5.14 port.
+
+Budget-raise: template-gallery-section 33.05 KB → 33.15 KB (measured 33.10 KB): MediaSplit gains the `fetchPriority` prop, centered actions and the large media button of the 5.14 port.
+
+Budget-raise: compliance-logos-section 10.15 KB → 10.3 KB (measured 10.24 KB): MediaSplit gains the `fetchPriority` prop, centered actions and the large media button of the 5.14 port.
+
+Budget-raise: media-tile 2.4 KB → 2.45 KB (measured 2.42 KB): MediaTile gains the `fetchPriority` prop for the first image of a band.
+
+Budget-raise: feature-scroll-section 25.05 KB → 25.1 KB (measured 25.06 KB): MediaTile gains the `fetchPriority` prop for the first image of a band.
+
+Budget-raise: feature-tiles-section 7.7 KB → 7.8 KB (measured 7.74 KB): MediaTile gains the `fetchPriority` prop for the first image of a band.
+
+Budget-raise: site-page 11.2 KB → 11.35 KB (measured 11.30 KB): the section registry adds ConnectorsSection and the legacy `connectors-band` and `step-grid` entries of the 5.14 port.
+
+Budget-raise: prompt-input 17.2 KB → 17.4 KB (measured 17.34 KB): the text area sizes itself with `field-sizing: content` and keeps the script height only where the browser lacks it.
+
+Budget-raise: prompt-input-root 13.05 KB → 13.25 KB (measured 13.18 KB): the text area sizes itself with `field-sizing: content` and keeps the script height only where the browser lacks it.
+
+Budget-raise: stats-section 9.65 KB → 9.7 KB (measured 9.65 KB): the 5.14 port adds the description, `titleAlign` and `size` props and the four corner marks.
+
+Budget-raise: steps-list-section 4.6 KB → 9.55 KB (measured 9.52 KB): the card variant (the 5.x step-grid band) adds numbered cards, the header button through `primaryAction` (SectionActions and Button) and the rule that fills in on scroll (`useIntersectionObserver`).
+
+Budget-raise: connectors-section 11 KB → 12.3 KB (measured 12.23 KB): the budget came from the 5.14 port, measured on main; on ai the section builds against 6.0 SectionBand, Button and tailwind-merge 3.7.
