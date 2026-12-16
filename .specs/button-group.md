@@ -3,11 +3,11 @@ name: button-group
 category: action
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 13
 template: 2
-checksum: f492c7bbc1fd9b83b9fb21a637f86e94a92fa94a6aca5ba6b3b6501c58eb36cc
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-15
+checksum: 0a47abaa0d0ad036c964093d7d9a4ca7791065fee61746cd43173af9dec42e40
 ---
 
 # ButtonGroup — Component Spec
@@ -48,7 +48,7 @@ A toolbar of icon actions that belong to one surface (a code panel, a table head
 - Keep the most used actions first; `visibleCount` moves the tail into More actions, never the head.
 - Use a toggle only for a state the user can see change (wrapped lines); flip `pressed` in your `@toggle` handler — the component never stores it.
 - Set `loading` on an action while its request runs instead of disabling the whole group.
-- Use `variant="ghost"` on a surface that already has a border (a panel header) and `outline` on the canvas.
+- Use `variant="ghost"` on a surface that already has a border (a panel header) and `outline` on the canvas; use `contained` to set the buttons in one framed box, with a divider between each pair.
 - Do not mix text buttons into the group; a text action belongs beside it as its own `Button`.
 
 ## Usage
@@ -92,20 +92,18 @@ A toolbar of icon actions that belong to one surface (a code panel, a table head
 </template>
 ```
 
-## Sub-components
-
-_none_ — items are data (`items`), because every item has the same anatomy (icon, label, state) and the overflow menu must re-render the same items as menu options.
-
 ## Props
 
 | Prop            | Type                             | Default     | Required | JSDoc                                                                                                                                                     |
 | --------------- | -------------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `items`         | `ButtonGroupItem[]`              | `[]`        | false    | Actions, toggles and menus, in reading order.                                                                                                             |
 | `ariaLabel`     | `string`                         | `''`        | false    | Accessible name of the toolbar, written as the `aria-label` attribute. Empty only when `aria-labelledby` names the toolbar; then no `aria-label` renders. |
-| `variant`       | `'ghost' \| 'outline'`           | `'ghost'`   | false    | Visual variant of every button.                                                                                                                           |
-| `size`          | `'small' \| 'medium' \| 'large'` | `'large'`   | false    | Size token of every button.                                                                                                                               |
+| `variant`       | `ButtonGroupVariant` | `'ghost'`   | false    | Visual variant: `ghost` or `outline` buttons, or `contained`, one framed box with dividers between the buttons.                                         |
+| `size`          | `ButtonGroupSize` | `'large'`   | false    | Size token of every button.                                                                                                                               |
 | `visibleCount`  | `number`                         | `undefined` | false    | Items shown as buttons; the rest go into the More actions menu. Unset shows every item.                                                                   |
 | `overflowLabel` | `string`                         | `''`        | false    | Label of the overflow button. Empty uses the locale catalog (`More actions`).                                                                             |
+
+`contained` is a public value of `variant` (decision CR-ACT-3), added in a minor release: no existing value changes, and a consumer that passes `ghost` or `outline` is unaffected.
 
 Item shapes: `{ id, label, icon, disabled?, loading? }` (action, `type` omitted or `'icon-button'`), `{ type: 'toggle', id, label, icon, pressedIcon?, pressed?, disabled? }`, `{ type: 'menu', id, label, icon, options: { id, label, disabled? }[], disabled? }`.
 
@@ -113,17 +111,19 @@ Item shapes: `{ id, label, icon, disabled?, loading? }` (action, `type` omitted 
 
 | Event    | Payload                                                                          | Notes                                                                 |
 | -------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `click`  | `(event: MouseEvent \| KeyboardEvent, id: string)`                               | An action or a menu option was chosen (from the bar or the overflow). |
-| `toggle` | `(event: MouseEvent \| KeyboardEvent, detail: { id: string; pressed: boolean })` | A toggle was activated; `pressed` is the new state to store.          |
+| `click`  | `(event: UIEvent, id: string)`                               | An action or a menu option was chosen (from the bar or the overflow). |
+| `toggle` | `(event: UIEvent, detail: { id: string; pressed: boolean })` | A toggle was activated; `pressed` is the new state to store.          |
 
 ## Slots
 
-| _none_ | — | — |
+_No slots._ Items are data (`items`); the root has no slots.
 
 ## States
 
 - Visual states per item: `default`, `hover`, `focus-visible`, `pressed` (toggle, `data-pressed`, `--bg-selected`), `loading` (action), `disabled`.
 - Root data attributes: `data-variant`, `data-size`; each item `data-slot="button-group-item"` with `data-id="<id>"`.
+- `contained`: the root draws the frame (`--border-default` border, `--bg-surface`, `--shape-button` corners) at the button height of `size`, border included (28, 32 or 40 px), with no gap; every child but the last draws one `--border-default` divider on its end side, so no line is doubled. The buttons inside render as `ghost`, take the inner height, and only the first and last keep rounded outer corners; the group does not wrap.
+- Not applicable: group-level `disabled` and `loading` (set per item: an action takes `disabled` and `loading`, a toggle and a menu take `disabled`), `readonly`, `invalid`, `error`; with `items` empty the toolbar renders no buttons.
 - Overflow: a toggle moved into the More actions menu is a `DropdownMenuItem type="checkbox"` (`menuitemcheckbox` with `aria-checked` from `pressed`, its check drawn by the menu), so its toggle role and its off state survive; choosing it keeps the menu open. A menu item becomes a labelled group of its options.
 
 ## Motion & Animations
@@ -134,9 +134,10 @@ _none_ — tooltips, menus and the loading spinner bring their own motion with `
 
 | Region              | Token (TOKENS.md)                            |
 | ------------------- | -------------------------------------------- |
-| gap between buttons | `var(--spacing-2xs)`                         |
+| gap between buttons | `var(--spacing-2xs)`   |
+| contained frame     | `var(--border-default)`, `var(--bg-surface)`, `var(--shape-button)` |
+| contained divider   | `var(--border-default)`                      |
 | pressed fill / text | `var(--bg-selected)` / `var(--text-default)` |
-| buttons             | `IconButton` tokens per `variant` and `size` |
 | overflow check      | `var(--text-default)`                        |
 
 ## Theme gaps
@@ -152,7 +153,10 @@ _none_ — tooltips, menus and the loading spinner bring their own motion with `
 - Each icon button's accessible name is its `label`; the tooltip shows the same text on hover and focus.
 - Toggles expose `aria-pressed`; the pressed fill is backed by an outline in forced colors. In the overflow menu they are `menuitemcheckbox` items with `aria-checked`.
 - Disabled items leave the roving order; loading actions keep focus and announce through the button's busy state.
-- Contrast: icon buttons follow `IconButton` (≥ 3:1 for the glyph, ≥ 4.5:1 for focus ring and labels).
+- Visible focus: each button draws the `focus-ring-offset` ring of `IconButton` (2 px `--ring-color`, 2 px clear). The ring and its offset must not be clipped or covered by a neighbour inside the frame: the root sets no `overflow` clip, so `contained` draws its frame without hiding the ring.
+- Contrast: icon buttons follow `IconButton` (≥ 3:1 for the glyph) and the focus ring needs ≥ 3:1 (non-text); documented pairs only: `--text-default` on `--bg-selected` for a pressed toggle, `--border-default` for the contained frame and dividers on `--bg-surface`.
+- Touch target: 44 px minimum hit area on coarse pointers (see Responsive).
+- Extension points: the root carries `data-slot="button-group"` and the `data-testid` fallback `button-group` (the consumer's `data-testid` wins; inner ids are `button-group__item`, `__menu`, `__overflow` and `__overflow-trigger`); each button carries `data-slot="button-group-item"` and `data-id`. A consumer `class` is merged onto the root. The typed surface is the exported `ButtonGroupProps`, `ButtonGroupVariant`, `ButtonGroupSize`, `ButtonGroupItem` and the item shapes (`ButtonGroupActionItem`, `ButtonGroupToggleItem`, `ButtonGroupMenuItem`, `ButtonGroupMenuOption`).
 - WAI-ARIA patterns: `toolbar`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
@@ -171,21 +175,23 @@ _none_ — tooltips, menus and the loading spinner bring their own motion with `
 
 ## Responsive
 
-- The row wraps (`flex-wrap`) instead of overflowing a narrow container; use `visibleCount` to keep one line on small screens.
-- Touch: targets follow `IconButton` sizes; prefer `size="large"` on touch-first surfaces. Inside the group each button's touch-target span grows only vertically (44px tall on a coarse pointer), so a tap never lands on the neighbouring button; instead each button is at least 44px wide on a coarse pointer (`pointer-coarse:min-w-11`), so the row widens and every target is 44 × 44.
+- `ghost` and `outline` wrap (`flex-wrap`) instead of overflowing a narrow container.
+- `contained` does not wrap (`flex-nowrap`): the frame is one box with dividers, so a second line would break it. In a container narrower than its buttons it overflows its column instead of wrapping; set `visibleCount` to keep it, like the other variants, on one line that fits.
+- Touch: targets follow `IconButton` sizes; prefer `size="large"` on touch-first surfaces. The hit area is 44 px minimum on coarse pointers: inside the group each button's touch-target span grows only vertically (44 px tall), so a tap never lands on the neighbouring button, and each button is at least 44 px wide (`pointer-coarse:min-w-11`), so the row widens and every target is 44 × 44.
 - No hover-only affordance: every label is the accessible name and is reachable by focus.
 
 ## Performance
 
-- Bundle budget: see `.size-limit.json` entry `button-group` (DropdownMenu and Tooltip included).
+- Bundle budget: 23.95 KB gzip (`.size-limit.json` entry `button-group`; DropdownMenu and Tooltip included).
 - Runtime: renders `items.length` buttons; no observers or measurements.
 
 ## Examples
 
 - Default — an editor toolbar: two actions, a toggle and a menu.
+- Contained — `variant="contained"`: the actions in one framed box with dividers between them.
 - WithOverflow — `visibleCount` with the rest in More actions, including a disabled action and a pressed toggle.
 
-Justification: `variant` and `size` are shown through Default's controls; the overflow is a distinct anatomy the consumer must see.
+Justification: each example is the only one that shows its anatomy. Default is the `ghost` variant at `large`, WithOverflow is `outline` at `small`, so Contained is the only place `contained` appears: it changes the group's own frame (one box, dividers, no gap, no wrapping), which no button variant shows, and it is drawn at `medium`, so the three examples together cover the three variants and the three sizes. The overflow is a distinct anatomy the consumer must see.
 
 ## Decisions and open questions
 

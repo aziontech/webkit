@@ -58,8 +58,8 @@
 
   export type ButtonGroupItem = ButtonGroupActionItem | ButtonGroupToggleItem | ButtonGroupMenuItem
 
-  /** Visual variant of every button in the group. */
-  export type ButtonGroupVariant = 'ghost' | 'outline'
+  /** Visual variant of the group: `ghost` and `outline` style every button, `contained` frames them in one box with dividers between them. */
+  export type ButtonGroupVariant = 'ghost' | 'outline' | 'contained'
   /** Size token of every button in the group. */
   export type ButtonGroupSize = 'small' | 'medium' | 'large'
 
@@ -73,7 +73,7 @@
     items?: ButtonGroupItem[]
     /** Accessible name of the toolbar; write it as the aria-label attribute. Leave it empty only when aria-labelledby names the toolbar. */
     ariaLabel?: string
-    /** Visual variant of every button. */
+    /** Visual variant: `ghost` or `outline` buttons, or `contained`, one framed box with dividers between the buttons. */
     variant?: ButtonGroupVariant
     /** Size token of every button. */
     size?: ButtonGroupSize
@@ -132,6 +132,8 @@
     }
     return sections
   })
+
+  const itemVariant = computed(() => (props.variant === 'contained' ? 'ghost' : props.variant))
 
   const overflowName = computed(() => props.overflowLabel || t('buttonGroup.moreActions'))
 
@@ -207,7 +209,15 @@
 
   const ROOT_CLASS =
     'inline-flex max-w-full min-w-0 flex-wrap items-center gap-(--spacing-2xs) ' +
-    '[&_[data-slot=button-group-item]>[data-slot=touch-target]]:inset-x-0 pointer-coarse:[&_[data-slot=button-group-item]]:min-w-11'
+    '[&_[data-slot=button-group-item]>[data-slot=touch-target]]:inset-x-0 pointer-coarse:[&_[data-slot=button-group-item]]:min-w-11 ' +
+    'data-[variant=contained]:flex-nowrap data-[variant=contained]:gap-0 data-[variant=contained]:rounded-(--shape-button) ' +
+    'data-[variant=contained]:border data-[variant=contained]:border-(--border-default) data-[variant=contained]:bg-(--bg-surface) ' +
+    'data-[variant=contained]:data-[size=large]:h-10 data-[variant=contained]:data-[size=medium]:h-8 data-[variant=contained]:data-[size=small]:h-7 ' +
+    'data-[variant=contained]:[&>*]:h-full data-[variant=contained]:[&>*]:rounded-none ' +
+    'data-[variant=contained]:[&>*:not(:last-child)]:border-e data-[variant=contained]:[&>*:not(:last-child)]:border-(--border-default) ' +
+    'data-[variant=contained]:[&>*:first-child]:rounded-s-[inherit] data-[variant=contained]:[&>*:last-child]:rounded-e-[inherit] ' +
+    'data-[variant=contained]:[&_:where(:has([data-slot=button-group-item]))]:rounded-[inherit] ' +
+    'data-[variant=contained]:[&_[data-slot=button-group-item]]:h-full data-[variant=contained]:[&_[data-slot=button-group-item]]:rounded-[inherit]'
 </script>
 
 <template>
@@ -241,7 +251,7 @@
             <IconButton
               :icon="item.icon"
               :ariaLabel="item.label"
-              :variant="variant"
+              :variant="itemVariant"
               :size="size"
               :disabled="item.disabled"
               :tabindex="tabStopId === item.id ? 0 : -1"
@@ -269,7 +279,7 @@
           :icon="iconOf(item)"
           :ariaLabel="item.label"
           :aria-pressed="isToggle(item) ? Boolean(item.pressed) : undefined"
-          :variant="variant"
+          :variant="itemVariant"
           :size="size"
           :disabled="item.disabled"
           :loading="!isToggle(item) && Boolean(item.loading)"
@@ -296,7 +306,7 @@
           <IconButton
             icon="az az-ellipsis"
             :ariaLabel="overflowName"
-            :variant="variant"
+            :variant="itemVariant"
             :size="size"
             :tabindex="tabStopId === OVERFLOW_ID ? 0 : -1"
             data-slot="button-group-item"

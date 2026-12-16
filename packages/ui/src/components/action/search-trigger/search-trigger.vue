@@ -85,12 +85,19 @@
   })
 
   const ROOT_CLASS =
-    'group/search-trigger relative inline-flex h-8 w-56 min-w-0 shrink cursor-pointer items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) ' +
-    'bg-(--bg-surface) px-(--spacing-sm) text-start text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance ' +
+    'group/search-trigger relative inline-flex h-8 w-56 min-w-0 shrink cursor-pointer items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-input) ' +
+    'bg-(--bg-surface) px-(--spacing-sm) text-start text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none not-data-[disabled]:[&:not(:focus-visible)]:hover:border-(--border-strong) focus-ring-offset ' +
-    'data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) ' +
-    'data-[collapsible=true]:w-8 data-[collapsible=true]:shrink-0 data-[collapsible=true]:justify-center data-[collapsible=true]:px-0 data-[collapsible=true]:@2xl:w-56 ' +
+    'data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) ' +
+    'data-[collapsible=true]:border-(--border-default) data-[collapsible=true]:@2xl:border-(--border-input) ' +
+    'data-[collapsible=true]:w-8 data-[collapsible=true]:shrink-0 data-[collapsible=true]:justify-center ' +
+    'data-[collapsible=true]:px-0 data-[collapsible=true]:@2xl:w-56 ' +
     'data-[collapsible=true]:@2xl:shrink data-[collapsible=true]:@2xl:justify-start data-[collapsible=true]:@2xl:px-(--spacing-sm)'
+
+  const ICON_CLASS =
+    'inline-flex shrink-0 items-center justify-center text-label-sm text-(--text-muted) ' +
+    'group-data-[disabled]/search-trigger:text-(--text-disabled) group-data-[collapsible=true]/search-trigger:text-button-md ' +
+    'group-data-[collapsible=true]/search-trigger:@2xl:text-label-sm'
 
   const LABEL_CLASS =
     'min-w-0 flex-1 truncate text-label-sm text-(--text-muted) group-data-[disabled]/search-trigger:text-(--text-disabled) ' +
@@ -128,7 +135,7 @@
       @click="onClick"
     >
       <span
-        class="inline-flex shrink-0 items-center justify-center text-button-md text-(--text-muted) group-data-[disabled]/search-trigger:text-(--text-disabled)"
+        :class="ICON_CLASS"
         aria-hidden="true"
         :data-testid="`${testId}__icon`"
       >

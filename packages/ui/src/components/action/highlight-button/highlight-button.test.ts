@@ -87,18 +87,14 @@ describe('HighlightButton', () => {
       expect(emitted().click).toBeUndefined()
     })
 
-    it('takes the label out of the dark theme while disabled or loading (A7-R1-33)', () => {
+    it('keeps the label in the page theme in every state (CR-ACT-4)', () => {
       const { getByText, unmount } = render(HighlightButton, {
         props: { label: 'Ask Azion', disabled: true }
       })
-      expect(getByText('Ask Azion').closest('[data-theme]')?.getAttribute('data-theme')).not.toBe(
-        'dark'
-      )
+      expect(getByText('Ask Azion').closest('[data-theme]')).toBeNull()
       unmount()
       const idle = render(HighlightButton, { props: { label: 'Ask Azion' } })
-      expect(idle.getByText('Ask Azion').closest('[data-theme]')?.getAttribute('data-theme')).toBe(
-        'dark'
-      )
+      expect(idle.getByText('Ask Azion').closest('[data-theme]')).toBeNull()
     })
 
     it('marks a disabled anchor inactive (aria-disabled + tabindex=-1) and suppresses click', async () => {

@@ -8,6 +8,11 @@
       "file": "default.vue"
     },
     {
+      "name": "Contained",
+      "summary": "`variant=\"contained\"` sets the buttons in one framed box, with a divider between each pair and no outline doubled: the frame belongs to the group and the buttons inside stay ghost.",
+      "file": "contained.vue"
+    },
+    {
       "name": "WithOverflow",
       "summary": "Outlined, small buttons with `visible-count=\"3\"`: the first three items stay in the bar and the rest, a disabled action and a menu among them, move into the More actions menu, where the pressed toggle shows its check.",
       "file": "with-overflow.vue"

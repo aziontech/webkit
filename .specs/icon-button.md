@@ -3,11 +3,11 @@ name: icon-button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 8
+checksum: b0f76f2d53428dff15d336e78a8c8b44fa984304fbe100e831d936904857eea6
+spec_version: 11
 template: 2
-checksum: 0314894d5c698f08439cb51c891894a0150dbbcef2372ff4c5a2ab770ef92fa9
 created: 2026-05-22
-last_updated: 2026-12-11
+last_updated: 2026-12-16
 ---
 
 # Icon Button — Component Spec
@@ -30,7 +30,7 @@ A square control that triggers an action with a glyph and no visible text: close
 
 ## Related
 
-- `button` — labelled counterpart; sizes line up and its `text` variant matches `ghost` here.
+- `button` — labelled counterpart; sizes line up and its `ghost` variant matches this one.
 - `copy-button` — IconButton plus Tooltip with the clipboard write built in.
 - `tooltip` — wrap an IconButton to show its name on hover and focus.
 - `split-button` — uses an IconButton as its chevron menu toggle.
@@ -75,10 +75,10 @@ A square control that triggers an action with a glyph and no visible text: close
 
 | Prop             | Type                                                           | Default     | Required | JSDoc                                                                                                                                                                       |
 | ---------------- | -------------------------------------------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `icon`           | `string`                                                       | `—`         | true     | Azion icon class for the leading/trailing icon.                                                                                                                             |
+| `icon`           | `string`                                                       | `—`         | true     | Azion icon class for the glyph.                                                                                                                                             |
 | `ariaLabel`      | `string`                                                       | `''`        | false    | Accessible name for the icon-only control, written as the `aria-label` attribute. Empty only when `aria-labelledby` names the button; then no `aria-label` renders.         |
 | `variant`        | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger'` | `'primary'` | false    | Visual variant.                                                                                                                                                             |
-| `size`           | `'small' \| 'medium' \| 'large'`                               | `'large'`   | false    | Size token; affects height, padding, and typography.                                                                                                                        |
+| `size`           | `'small' \| 'medium' \| 'large'`                               | `'large'`   | false    | Size token; affects height and typography.                                                                                                                                  |
 | `disabled`       | `boolean`                                                      | `false`     | false    | Disables interaction and applies disabled tokens.                                                                                                                           |
 | `loading`        | `boolean`                                                      | `false`     | false    | Shows loading state and disables activation.                                                                                                                                |
 | `href`           | `string`                                                       | `''`        | false    | When set to a safe URL, renders as a link (`<a>`); an unsafe URL is ignored, and a `download` attribute keeps `blob:` / `data:` (see Accessibility).                        |
@@ -100,7 +100,8 @@ A square control that triggers an action with a glyph and no visible text: close
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`, `hover`, `focus-visible`, `active` (pressed), `disabled`
+- Hover and pressed are two stacked state layers, as on `Button`: hover fades in `::before`, pressed (`:active`) adds `::after`, one step darker. `primary` and `danger` use `--bg-hover` for both; `outline` and `ghost` hover with `--bg-mask` and press with `--bg-hover`; `secondary` draws both in `--secondary-foreground` at 12 %, so the hover shows on its dark fill in light and its light fill in dark.
 - `data-disabled` mirrors the `disabled` prop (or a focusable-disabled `aria-disabled`); `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
 - An inert link (an `href` while disabled or loading) renders `<a>` without its `href`, with `role="link"`, `aria-disabled="true"` and `tabindex="-1"`, so a middle click, the context menu, Copy link or a drag never follow it; the `href` comes back when it is active again.
 - While inert, the glyph takes `--text-disabled` and the shape stays: an `outline` button keeps its frame in `--border-muted` on `--bg-surface`, a `ghost` button stays transparent, and `primary`, `secondary` and `danger` take `--bg-disabled`. `Button` uses the same treatment, so a toolbar shows one disabled look and an unavailable control is never louder than the enabled controls beside it
@@ -108,25 +109,28 @@ A square control that triggers an action with a glyph and no visible text: close
 - With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. It imports no overlay for this (`CODE_QUALITY.md` 3.9); a styled `Tooltip` around it is the consumer's choice.
 - `data-variant` mirrors `variant` and `data-size` mirrors `size` on the root; the variant utilities switch on them (no class presets)
 - `IconButtonType` is exported beside `IconButtonVariant`, `IconButtonSize` and `IconButtonTarget`
-- Touch: the drawn size is unchanged (28/32/40 px); on a coarse pointer an invisible `[data-slot=touch-target]` span extends the hit area to at least 44 × 44 px.
+- Touch: the drawn size is unchanged (28/32/40 px); on a coarse pointer an invisible `[data-slot=touch-target]` span extends the hit area to 44 px minimum on both axes.
 
 ## Motion & Animations
 
 | Trigger                           | Animation / Transition                                                                                                                      | Token                                        | Reduced-motion fallback                |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------- |
-| hover / active (state layer fade) | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance`                                                         | `@aziontech/theme` semantic duration + curve | `motion-reduce:before:transition-none` |
-| icon swap (enter / leave)         | `transition-[scale,opacity] duration-moderate-01` / `transition-opacity duration-fast-02 ease-productive-exit` (inline on the `Transition`) | `@aziontech/theme` semantic duration + curve | `motion-reduce:transition-none`        |
+| hover (state layer fade, `::before`) | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance`                                                      | `--duration-fast-02`, `--ease-productive-entrance` | `motion-reduce:before:transition-none` |
+| active, pressed (state layer fade, `::after`) | `after:transition-opacity after:duration-fast-02 after:ease-productive-entrance`                                                | `--duration-fast-02`, `--ease-productive-entrance` | `motion-reduce:after:transition-none` |
+| icon swap (enter / leave)         | the two glyphs cross-fade in place with a blur: the new one from `scale-50 opacity-0 blur-xs` to rest (`transition duration-moderate-02 ease-productive-entrance`), the old one to `scale-50 opacity-0 blur-xs` (`duration-moderate-01 ease-productive-exit`), inline on the `Transition` | `@aziontech/theme` semantic duration + curve | `motion-reduce:transition-none` (the glyph swaps at once, unblurred) |
 
 ## Tokens
 
 | Region     | Token (TOKENS.md)     |
 | ---------- | --------------------- |
-| typography | .text-button-lg       |
+| typography | `.text-button-lg` (large); `.text-button-md` (medium and small) |
 | surface    | `var(--bg-surface)`   |
 | text       | `var(--text-default)` |
-| spacing    | `var(--spacing-3)`    |
+| spacing    | none: a square box per `size` (28, 32 or 40 px) |
 | shape      | `var(--shape-button)` |
 | ring       | `var(--ring-color)`   |
+| hover layer | `var(--bg-hover)`, `var(--bg-mask)` (outline, ghost), `var(--secondary-foreground)` (secondary) |
+| pressed layer | `var(--bg-hover)`, `var(--secondary-foreground)` (secondary) |
 
 ## Theme gaps
 
@@ -136,14 +140,17 @@ A square control that triggers an action with a glyph and no visible text: close
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
-- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
-- ARIA: root uses appropriate roles (`button`, `dialog`, `status`, etc.) per sub-component.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
-- `motion-reduce:transition-none` on animated states; the icon swap also starts from `scale-100` under reduced motion.
+- Pattern: the WAI-ARIA APG button pattern; with `href` set it is the link pattern (an `<a>`).
+- Role and name: a native `<button>` (or `<a>` with `href`); the glyph is `aria-hidden`. `aria-busy` is set while `loading`; `aria-disabled` while inert; an inert link takes `role="link"`.
 - Accessible name: `aria-label` (static or bound) or `aria-labelledby` is mandatory; `azion-ui/require-accessible-name` flags an IconButton with neither, and an empty name renders no `aria-label` attribute.
-- Touch target ≥40×40 px where the control is interactive.
+- Keyboard map: `Tab` focuses; `Enter` and `Space` activate a button, `Enter` follows a link; an inert control does not activate.
+- Visible focus: the theme utility `focus-ring-offset` (a 2 px `--ring-color` ring, 2 px clear of the button, on `--bg-canvas`).
+- Contrast: glyph 3:1 (icon) and the focus ring 3:1 (non-text), on documented pairs only: `--primary-foreground` on `--primary` (accepted exception, Lc 46.6, WCAG 6.71:1), `--secondary-foreground` on `--secondary`, `--danger-foreground` on `--danger`, `--text-default` on `--bg-surface` (outline) and on the canvas (ghost), `--text-disabled` on `--bg-disabled` for the inert state.
+- Motion: every transition pairs with `motion-reduce:*`; the icon swap also starts from `scale-100` under reduced motion.
+- Touch target: 44 px minimum hit area on coarse pointers, through the `[data-slot=touch-target]` span (see States and Responsive).
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): stays a native button (with `download`, `blob:` and `data:` are kept).
+- Extension points: the root carries `data-slot="icon-button"` and `data-testid="icon-button"` (the consumer's `data-testid` wins), plus a `touch-target` part. A consumer `class` is merged onto the root, `iconClass` reaches the glyph, and the typed surface is the exported `IconButtonProps`, `IconButtonVariant`, `IconButtonSize`, `IconButtonTarget` and `IconButtonType`.
+- Not applicable: `readonly`, `invalid`, `empty` and `error` (an IconButton holds no value, no data and no validation); `loading` and `disabled` apply and are covered in States.
 
 ## Right-to-left
 
@@ -158,12 +165,12 @@ A square control that triggers an action with a glyph and no visible text: close
 
 ## Responsive
 
-- The drawn size is fixed by `size` (28 / 32 / 40 px); on a coarse pointer the touch-target span grows the hit area to 44 px.
+- The drawn size is fixed by `size` (28 / 32 / 40 px); on a coarse pointer the touch-target span grows the hit area to 44 px minimum on coarse pointers.
 - No hover-only affordance: the accessible name is the label, and a tooltip, when used, opens on focus too.
 
 ## Performance
 
-- Bundle budget: see `.size-limit.json` entry `icon-button`.
+- Bundle budget: 2.9 KB gzip (`.size-limit.json` entry `icon-button`).
 - Runtime: one element, no observers; the icon swap uses Vue `Transition` only when `iconTransition` is set.
 
 ## Examples
@@ -171,7 +178,7 @@ A square control that triggers an action with a glyph and no visible text: close
 - Default
 - Variants — composite story rendering every `variant` value side by side: primary, secondary, outline, ghost and danger.
 - Sizes — composite story rendering every `size` value side by side.
-- Icon transition (`iconTransition`) — a show and hide toggle that swaps its icon in place.
+- Icon transition (`iconTransition`) — a show and hide toggle that swaps its icon in place. Justified: the swap is a prop of its own, driven by a runtime change of `icon`, so no static example shows it.
 - Loading
 - Disabled
 - DisabledReason — `disabledReason` on a disabled control, with the reason also written beside it.

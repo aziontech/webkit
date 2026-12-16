@@ -283,7 +283,7 @@
     'enabled:data-[state=active]:text-(--text-default) enabled:data-[state=inactive]:text-(--text-muted) ' +
     'data-[locked]:pe-(--spacing-xs) group-not-data-[measured]/toggle-group:data-[state=active]:bg-(--bg-selected) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none focus-ring ' +
-    'disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-(--text-disabled)'
+    'disabled:cursor-not-allowed disabled:text-(--text-disabled)'
 
   /**
    * One segment, typed with the model's union. A number value becomes its string; `locked` draws a lock

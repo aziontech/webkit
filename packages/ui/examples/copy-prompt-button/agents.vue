@@ -3,21 +3,17 @@
 
   const prompt = 'Deploy this repository to Azion with the Azion CLI.'
   const agents = [
-    { name: 'Claude', icon: 'az az-claude' },
-    { name: 'GitHub Copilot', icon: 'az az-microsoft-copilot' },
-    { name: 'Devin Desktop', icon: 'az az-terminal' }
+    { name: 'Claude', icon: 'az-color az-claude' },
+    { name: 'GitHub Copilot', icon: 'az-color az-github-copilot' },
+    { name: 'Codex', icon: 'az-color az-codex' }
   ]
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-(--spacing-sm)">
-    <CopyPromptButton
-      :value="prompt"
-      :agents="agents"
-    />
-    <CopyPromptButton
-      :value="prompt"
-      :agents="[]"
-    />
-  </div>
+  <CopyPromptButton
+    :value="prompt"
+    :agents="agents"
+    label="Set up your coding agent"
+    copied-label="Prompt copied"
+  />
 </template>
