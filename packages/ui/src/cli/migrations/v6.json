@@ -821,6 +821,7 @@
     "customer-spotlight": "ClientStoryColumnsSection from @aziontech/ui/client-story-columns-section with reveal=\"hover\"; items become cells and each card's description becomes story",
     "sticky-carousel": "ProcessScrollSection from @aziontech/ui/process-scroll-section with pinned and title-variant=\"centered\"; items become steps",
     "quote-carousel": "ClientQuotesSection from @aziontech/ui/client-quotes-section, or Quote cards in a CardCarouselSection",
+    "step-grid": "StepsListSection from @aziontech/ui/steps-list-section with variant=\"card\" and title-align=\"split\"; items become steps",
     "compare-support-tiers": "PlanComparisonSection from @aziontech/ui/plan-comparison-section; pass the tiers as plans",
     "article-index-blog": "ArticleIndexSection from @aziontech/ui/article-index-section (filters defaults to category-search)",
     "article-index-resource-hub": "ArticleIndexSection from @aziontech/ui/article-index-section with filters=\"facets\"",

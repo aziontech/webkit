@@ -425,6 +425,7 @@
   "sections-site-footer": "site-footer-section",
   "sections-site-nav": "site-header-section",
   "sections-connectors-band": "connectors-section",
+  "sections-step-grid": "steps-list-section",
   "sections-stats-band": "stats-section",
   "sections-story-library": "story-index-section",
   "sections-subject-library": "subject-grid-section",

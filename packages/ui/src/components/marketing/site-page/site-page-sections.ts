@@ -176,6 +176,15 @@ export const sitePageSectionAliases: Record<string, SitePageSectionAlias> = {
             )
           }
   },
+  'step-grid': {
+    target: 'steps-list-section',
+    props: (p) => ({
+      titleAlign: 'split',
+      ...without(p, 'items'),
+      variant: 'card',
+      steps: records(p['items'])
+    })
+  },
   'sticky-carousel': {
     target: 'process-scroll-section',
     props: (p) => ({

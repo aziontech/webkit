@@ -2040,6 +2040,7 @@ lists it as manual work); page JSON that still names the old `_id` keeps renderi
 | `banner`                              | `call-to-action` with `variant="announcement"`; the `aside` slot is the default slot             |
 | `customer-spotlight`                  | `client-story-columns-section` with `reveal="hover"`; `items` → `cells`, `description` → `story` |
 | `sticky-carousel`                     | `process-scroll-section` with `pinned` and `title-variant="centered"`; `items` → `steps`         |
+| `step-grid`                           | `steps-list-section` with `variant="card"` and `title-align="split"`; `items` → `steps`          |
 | `quote-carousel`                      | `client-quotes-section`, or `Quote` cards in a `CardCarouselSection`                             |
 | `compare-support-tiers`               | `plan-comparison-section`; `tiers` → `plans`                                                     |
 | `article-index-blog`                  | `article-index-section` (`filters="category-search"`, the default)                               |
