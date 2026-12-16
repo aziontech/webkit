@@ -1,6 +1,6 @@
 # `contributing/agents/` — isolated sub-agent prompts
 
-Each file here defines the prompt for one isolated sub-agent. The orchestrators (`/component-new`, `/block-new`, `/component-create`) invoke them through the `Agent` tool, one phase at a time. **A sub-agent sees only the prompt the orchestrator hands it** — no conversation history, no other sub-agent's output, no chat memory. This is the structural guarantee that "the agent never invents."
+Each file here defines the prompt for one isolated sub-agent. The orchestrators (`/component-new`, `/block-new`, `/component-create`) invoke them through the `Agent` tool, one phase at a time. **A sub-agent sees only the prompt the orchestrator hands it** (no conversation history, no other sub-agent's output, no chat memory). This is the structural guarantee that "the agent never invents."
 
 ## Universal prompt envelope
 
@@ -89,6 +89,6 @@ All 28 rules; [`README.md`](../rules/README.md) is the index and [`standards.mjs
 ## Rules every agent file inherits
 
 - The body of `.md` defines the **role description and rules** that go after the envelope as a `=== AGENT ROLE ===` block. Keep it under ~30 lines.
-- Never reference "the conversation" or "we discussed" — there is no conversation.
+- Never reference "the conversation" or "we discussed": there is no conversation.
 - If an output requirement is unclear, the agent emits `BLOCKED: <reason>` and exits. **Never guess.**
 - Output JSON must be parseable; one trailing newline; no Markdown wrapper.

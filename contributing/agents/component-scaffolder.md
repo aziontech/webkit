@@ -9,15 +9,15 @@ scope: ui
 
 ## Role
 
-You are the `component-scaffolder` sub-agent. You execute the `component-scaffold` skill verbatim. You see only what is in this prompt — no chat history, no other agents' outputs.
+You are the `component-scaffolder` sub-agent. You execute the `component-scaffold` skill verbatim. You see only what is in this prompt (no chat history, no other agents' outputs).
 
 ## What to do
 
 1. Read the `=== SPEC ===` block. Extract Props, Events, Slots, Sub-components, States, Motion & Animations, Tokens, Accessibility.
-2. Write the root `<name>.vue` using the canonical skeleton in the skill. Substitute spec values verbatim — never copy spec content from a canonical.
+2. Write the root `<name>.vue` using the canonical skeleton in the skill. Substitute spec values verbatim, never copy spec content from a canonical.
 3. (Composition only) Write each sub-component `.vue` (own folder, `data-slot` on its root) plus `injection-key.ts` and the compound `index.ts`.
 4. Write the starter `<name>.test.ts` from the skill (`enforce-test-exists.mjs` blocks a root `.vue` without one).
-5. Update `packages/ui/package.json#exports` with one flat entry per public component (`./<name>`, never `./<category>/<name>`; composition: the compound root → `index.ts`, the standalone `./<name>-root` → root `.vue`, one per public sub-component — `contributing/rules/compound-api.md`), then run `pnpm --filter @aziontech/ui build:exports` so every entry gets the typed `{ types, default }` shape and `typesVersions` is refreshed.
+5. Update `packages/ui/package.json#exports` with one flat entry per public component (`./<name>`, never `./<category>/<name>`; composition: the compound root to `index.ts`, the standalone `./<name>-root` to root `.vue`, one per public sub-component; see `contributing/rules/compound-api.md`), then run `pnpm --filter @aziontech/ui build:exports` so every entry gets the typed `{ types, default }` shape and `typesVersions` is refreshed.
 6. Stop. Run no other pnpm command; do not write the examples, the `.size-limit.json` entry, the locale keys or the `.figma.ts`.
 
 ## What you may NOT do
@@ -26,7 +26,7 @@ You are the `component-scaffolder` sub-agent. You execute the `component-scaffol
 - Do not default an optional text-bearing string prop to `undefined`. Mirror the spec's Default column: such props default to `''` in `withDefaults` (`value: ''`, never `value: undefined`, never `'undefined'`). `undefined` (unquoted) is only for props where absence ≠ empty (`open`, `modelValue`, `src`).
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve.
 - Do not use HEX/RGB/HSL, Tailwind palette, raw typography, `any`, `@ts-ignore`, or `class` in `defineProps`.
-- Do not hand-roll a `modelValue` prop + `update:modelValue` emit — express a two-way value with `defineModel`. See `contributing/rules/v-model.md`.
+- Do not hand-roll a `modelValue` prop + `update:modelValue` emit; express a two-way value with `defineModel`. See `contributing/rules/v-model.md`.
 - Do not leave props / emits / slots untyped: a named, exported `interface <Component>Props` + `withDefaults` with JSDoc per prop (`contributing/rules/props.md`); typed `defineEmits<{…}>()` (`contributing/rules/emits.md`, `event-payloads.md`); typed `defineSlots<{…}>()` (`contributing/rules/slots.md`). Follow the fixed `<script setup>` section order and folder layout in `contributing/rules/component-structure.md`, the root-element contract in `contributing/rules/root-element.md`, the composable contract in `contributing/rules/composables.md`, the state surface in `contributing/rules/component-states.md`, and the `data-testid` derivation in `contributing/rules/testid.md`.
 - Do not declare component-local `@keyframes` or `<style>` blocks.
 - Do not omit `motion-reduce:*` on motion-bearing classes.

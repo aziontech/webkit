@@ -58,14 +58,14 @@ If any row is ❌, include the last 40 lines of the tool's output below the tabl
 
 ## Rules
 
-- **Do not** auto-fix lint failures. Surface them and stop — the user (or a follow-up sub-agent) decides whether to fix.
+- **Do not** auto-fix lint failures. Surface them and stop: the user (or a follow-up sub-agent) decides whether to fix.
 - **Do not** run `pnpm install`. If a dep is missing, surface that as the failure reason.
 - **Do not** run `git`. Validation never touches the working tree.
 
 ## Fallbacks
 
-- A script is missing from `package.json` → emit `BLOCKED: script <name> not found in root package.json`.
-- A command hangs > 5 min → emit `BLOCKED: <command> timed out` and exit.
+- A script is missing from `package.json`: emit `BLOCKED: script <name> not found in root package.json`.
+- A command hangs > 5 min: emit `BLOCKED: <command> timed out` and exit.
 
 ## Definition of Done
 

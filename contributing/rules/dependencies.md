@@ -18,13 +18,13 @@ The Azion UI layer **must not** depend on external libraries for positioning, an
 
 ## Allowed (already installed, used as building blocks)
 
-- **Vue 3** primitives — `<Teleport>`, `<Transition>`, `<TransitionGroup>`, `defineModel`, `provide`/`inject`.
-- **`clsx` + `tailwind-merge`** via [`@aziontech/ui/utils/cn`](../../packages/ui/src/utils/cn.ts) — class merging only.
-- **`@vueuse/core`** — small reactive utilities (e.g. `useElementVisibility`). **Not** `@vueuse/motion`.
-- **VeeValidate** — only inside `core/form/*` per existing pattern.
-- **`@tanstack/ai`** — TanStack AI's message, part, interrupt-error and source **types**, imported type-only (`import type`) **only** in `utils/ai-chat` (`@aziontech/ui/utils/ai-chat`), so the AI blocks bind `useChat` output with TanStack's own interface. An optional peer (`^1.5.0`) and a dev dependency pinned to `1.5.0`; no runtime import anywhere in `src/` or `blocks/`. Granted via the **Exceptions** process below.
-- **`@tanstack/vue-table`** — headless table state engine (sorting, pagination, row selection, column models) **only** inside the `data/data-table` component (the data-driven table, `data` + `columns`). The hand-composed `data/table` root and its parts never import it, so a composed table does not bundle it. Granted via the **Exceptions** process below. This is `@tanstack/vue-table` / `@tanstack/table-core` (headless logic) — **not** `@tanstack/virtual` (scroll virtualization), which remains forbidden in the table above.
-- **`katex`** — maths typesetting (`$…$`, `$$…$$`, `\(…\)`, `\[…\]`) **only** in `src/components/ai/lib/katex-renderer.ts`, reached **only** through the dynamic `import('./katex-renderer')` of `MathFormula` (`ai/lib/math-formula.ts`), so it loads the first time a formula mounts in `StreamingResponse`, `DocMarkdown` or `ArticleBodySection` and is never in any other bundle. Granted via the **Exceptions** process below.
+- **Vue 3** primitives: `<Teleport>`, `<Transition>`, `<TransitionGroup>`, `defineModel`, `provide`/`inject`.
+- **`clsx` + `tailwind-merge`** via [`@aziontech/ui/utils/cn`](../../packages/ui/src/utils/cn.ts): class merging only.
+- **`@vueuse/core`**: small reactive utilities (e.g. `useElementVisibility`). **Not** `@vueuse/motion`.
+- **VeeValidate**: only inside `core/form/*` per existing pattern.
+- **`@tanstack/ai`**: TanStack AI's message, part, interrupt-error and source **types**, imported type-only (`import type`) **only** in `utils/ai-chat` (`@aziontech/ui/utils/ai-chat`), so the AI blocks bind `useChat` output with TanStack's own interface. An optional peer (`^1.5.0`) and a dev dependency pinned to `1.5.0`; no runtime import anywhere in `src/` or `blocks/`. Granted via the **Exceptions** process below.
+- **`@tanstack/vue-table`**: headless table state engine (sorting, pagination, row selection, column models) **only** inside the `data/data-table` component (the data-driven table, `data` + `columns`). The hand-composed `data/table` root and its parts never import it, so a composed table does not bundle it. Granted via the **Exceptions** process below. This is `@tanstack/vue-table` / `@tanstack/table-core` (headless logic), **not** `@tanstack/virtual` (scroll virtualization), which remains forbidden in the table above.
+- **`katex`**: maths typesetting (`$…$`, `$$…$$`, `\(…\)`, `\[…\]`) **only** in `src/components/ai/lib/katex-renderer.ts`, reached **only** through the dynamic `import('./katex-renderer')` of `MathFormula` (`ai/lib/math-formula.ts`), so it loads the first time a formula mounts in `StreamingResponse`, `DocMarkdown` or `ArticleBodySection` and is never in any other bundle. Granted via the **Exceptions** process below.
 
 ## How to anchor / position without a lib
 

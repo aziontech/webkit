@@ -17,10 +17,10 @@ names.
 Every banned name or value is in one of two stages:
 
 - **Enforced** (`aliases`, `VALUES`, the `enforced` `VALUE_PATTERNS`, `PATTERNS`, `SLOTS`,
-  `EVENT_WORDS`) — blocked today by `validate-spec-compliance` (write time) and the
+  `EVENT_WORDS`): blocked today by `validate-spec-compliance` (write time) and the
   `check-authoring` ratchet (CI). The naming check reports them too.
 - **Staged** (`staged`, `STAGED_VALUES`, the other `VALUE_PATTERNS`, `GROUP_LABEL`,
-  `DATA_ATTRIBUTES`) — the rest of the 6.0 standard, still being applied by the rename lanes.
+  `DATA_ATTRIBUTES`): the rest of the 6.0 standard, still being applied by the rename lanes.
   The naming check (`check:naming`, rules `prop-name`, `prop-value`, `event-name`,
   `slot-name`, `data-attribute`) reports them now and blocks them once the lead sets
   `NAMING_STAGED_BLOCKS` to `true` in `packages/ui/scripts/lib/naming-rules.mjs`.
@@ -75,10 +75,10 @@ In the tables below, staged entries are marked _(staged)_.
 | Accessible name                              | `ariaLabel` (+ `xAriaLabel`)                                           | `string`, `''` default                                     | `aria-label` as a prop (see [`accessibility.md`](./accessibility.md))                             |
 
 **Group header text.** On a part whose name ends in `-group`, the header text is `label`
-(like `DropdownMenu.Group`, `Select.Group`) — _(staged)_ `title`, `heading`, `header`,
+(like `DropdownMenu.Group`, `Select.Group`); _(staged)_ `title`, `heading`, `header`,
 `groupLabel` are banned there (`GROUP_LABEL`).
 
-**Accessible name — the attribute the consumer writes.** The prop is `ariaLabel`, but
+**Accessible name: the attribute the consumer writes.** The prop is `ariaLabel`, but
 templates pass `aria-label="…"`. vue-tsc does not camelize `aria-*` attributes onto props, so
 an `ariaLabel` prop is always optional with a `''` default; `azion-ui/require-accessible-name` enforces a
 mandatory name.
@@ -125,19 +125,19 @@ machine source (`VARIANT_EXTRAS`, `SEVERITY_EXTRAS`, `STATUS_EXTRAS`, `ORIENTATI
 `lib/prop-vocabulary.mjs`, keyed by the component, its root, or `<component>.<prop>`). The
 axis is the prop name or its `*<Axis>` suffix (`titleVariant`, `tagSeverity`).
 
-| Axis          | Shared set                                                             | Documented extras (component → values)                                                                                                    |
-| ------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant`     | `primary · secondary · outline · ghost · danger · link`                | the component's own looks, e.g. `avatar` circle·square, `chip` filled·dashed, `tag` accent·contrast·highlight, `texture` dots·grid·lines… |
-| `severity`    | `neutral · info · success · warning · danger`                          | `severity-tag` critical·high·medium·low (a security level); `chart` the `severity-*` palette                                              |
-| `status`      | `pending · running · success · error · canceled · skipped · streaming` | `prompt-input` ready; `tool-approval` approved·denied·expired; `tool-call` denied                                                         |
-| `priority`    | `urgent · high · medium · low · none`                                  | none (`priority-tag`, decision SUP-PT-1)                                                                                                  |
-| `orientation` | `horizontal · vertical`                                                | `field`, `flow-diagram` responsive; `scroll-area` both                                                                                    |
-| `size`        | `tiny · small · medium · large · xlarge`, ordered subset (see Size)    | none                                                                                                                                      |
+| Axis          | Shared set                                                             | Documented extras (component → values)                                                                                                                                                                              |
+| ------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant`     | `primary · secondary · outline · ghost · danger · link`                | the component's own looks, e.g. `avatar` circle·square, `chip` filled·dashed, `tag` accent·contrast·highlight, `doc-prose` page·answer, `texture` dots·grid·lines, `network-section` outcomes·benefits·stats·globe… |
+| `severity`    | `neutral · info · success · warning · danger`                          | `severity-tag` critical·high·medium·low (a security level); `chart` the `severity-*` palette                                                                                                                        |
+| `status`      | `pending · running · success · error · canceled · skipped · streaming` | `prompt-input` ready; `tool-approval` approved·denied·expired; `tool-call` denied                                                                                                                                   |
+| `priority`    | `urgent · high · medium · low · none`                                  | none (`priority-tag`, decision SUP-PT-1)                                                                                                                                                                            |
+| `orientation` | `horizontal · vertical`                                                | `field`, `flow-diagram` responsive; `scroll-area` both                                                                                                                                                              |
+| `size`        | `tiny · small · medium · large · xlarge`, ordered subset (see Size)    | none                                                                                                                                                                                                                |
 
 - **A `variant` union made only of alignment words** (`start`, `center`, `end`, `split`) is
   the `align` axis, never a look: `module-header` is `align="start|center|split"`.
-- **An exported `*Severity` type derives from `Severity`** (`packages/ui/src/utils/severity.ts`)
-  — `Severity`, `Exclude<Severity, …>` or `Extract<Severity, …>` — instead of re-listing the
+- **An exported `*Severity` type derives from `Severity`** (`packages/ui/src/utils/severity.ts`):
+  `Severity`, `Exclude<Severity, …>` or `Extract<Severity, …>`, instead of re-listing the
   values. An exported `*Status` / `*Orientation` type stays inside its set too.
 - **A union a file declares for an axis prop is named `<Component><Axis>`**
   (`DateRangePickerSize`, `ModuleHeaderAlign`); reusing another component's exported union is
@@ -229,17 +229,17 @@ sides of a bar are `start` / `end`.
 
 ## Not banned — legitimate uses
 
-- **`type`** — native pass-throughs (`<input type>`, `<button type>`) **and** the sort of part
+- **`type`**: native pass-throughs (`<input type>`, `<button type>`) **and** the sort of part
   (`<Table.Cell type="checkbox">`, `<Pagination.Button type="next">`). Only a _look_ named
   `type` is wrong (that is `variant`).
-- **`value`** — identity, the `v-model` payload, clipboard or display text. As a model name
+- **`value`**: identity, the `v-model` payload, clipboard or display text. As a model name
   it is blocked: the primary value is the default model.
-- **`error`** — a message string, or a send-failed state on a form band, is a different concept
+- **`error`**: a message string, or a send-failed state on a form band, is a different concept
   from the `invalid` flag.
-- **`level`** — on `doc-heading`, which _is_ a heading; everywhere else a heading level is
+- **`level`**: on `doc-heading`, which _is_ a heading; everywhere else a heading level is
   `headingLevel`.
-- **`label`** — the header text of a group part, and slot-fallback display text.
-- **`state`** — only as the `data-state` attribute for open/closed, checked/unchecked; as a
+- **`label`**: the header text of a group part, and slot-fallback display text.
+- **`state`**: only as the `data-state` attribute for open/closed, checked/unchecked; as a
   prop for a job it is `status`.
 
 ## Migration
@@ -282,4 +282,4 @@ old → new map, with value renames, is `packages/ui/src/cli/migrations/v6-props
   0-based page, a string `selected`).
 - Do not let the spec's Default column disagree with `withDefaults`.
 - Do not edit `prop-vocabulary.md` without editing `lib/prop-vocabulary.mjs` in the same PR
-  (and vice-versa) — they are one source in two forms.
+  (and vice-versa); they are one source in two forms.

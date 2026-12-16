@@ -2,11 +2,11 @@
 
 The 28 construction standards, each a single `.md` in this folder. `scope: general` ships to
 consuming projects; `scope: ui` is internal to the design system. The **machine-readable
-source of truth** for rule → enforcement is
+source of truth** for rule-to-enforcement pairing is
 [`../hooks/lib/standards.mjs`](../hooks/lib/standards.mjs), whose pairing with the rule
 files is checked in CI by
 [`packages/ui/test/standards/invariant.test.mjs`](../../packages/ui/test/standards/invariant.test.mjs).
-This table is the human-readable summary of that registry — when in doubt, the registry wins.
+This table is the human-readable summary of that registry; when in doubt, the registry wins.
 
 ## Foundational (10)
 
@@ -46,4 +46,4 @@ This table is the human-readable summary of that registry — when in doubt, the
 | [example-data](./example-data.md)               | general | `example.com` domains, Acme, fictional US data, no national formats                                         | check-authoring · review                                                  |
 | [authoring-docs](./authoring-docs.md)           | ui      | Skills/agents carry conforming frontmatter; no file-as-example; rendered docs use Do / Don't, no task lists | authoring-docs · check:authoring-docs · check:docs-markdown (CI) · visual |
 
-**Split:** 17 `general` (ship to projects — see [`packages/ui/docs/GUIDELINES.md`](../../packages/ui/docs/GUIDELINES.md)) · 11 `ui` (internal). Nothing is advisory — every rule blocks the merge, automatically or by mandatory review. The full process map (creation → release, adoption → enforcement) is [`contributing/docs/PROCESS.md`](../docs/PROCESS.md).
+**Split:** 17 `general` (ship to projects; see [`packages/ui/docs/GUIDELINES.md`](../../packages/ui/docs/GUIDELINES.md)) · 11 `ui` (internal). Nothing is advisory: every rule blocks the merge, automatically or by mandatory review. The full process map (creation to release, adoption to enforcement) is [`contributing/docs/PROCESS.md`](../docs/PROCESS.md).

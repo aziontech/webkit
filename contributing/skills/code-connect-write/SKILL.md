@@ -13,7 +13,7 @@ Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 5 (build
 
 ## Purpose
 
-Map Figma variants (variant / size / state) → Vue props, Figma slots → Vue children, and emit the snippet Dev Mode shows in the Figma file. The file lives next to the `.vue` at `packages/ui/src/components/<category>/<name>/<name>.figma.ts`.
+Map Figma variants (variant / size / state) to Vue props and Figma slots to Vue children, and emit the snippet Dev Mode shows in the Figma file. The file lives next to the `.vue` at `packages/ui/src/components/<category>/<name>/<name>.figma.ts`.
 
 ## When to invoke
 
@@ -29,8 +29,8 @@ Map Figma variants (variant / size / state) → Vue props, Figma slots → Vue c
 
 1. **Pre-flight.** If `@figma/code-connect` is not in `packages/ui/package.json` devDependencies, emit `SKIPPED: @figma/code-connect not installed` and exit. The orchestrator records this as a pending item.
 2. **Load prerequisite skill.** Invoke `figma:figma-code-connect` (mandatory before any Code Connect tool call).
-3. **Read the Figma properties.** Call `get_context_for_code_connect` on the spec's `figma.node_id`. It must be a COMPONENT or COMPONENT_SET; a frame id is a spec defect → `BLOCKED: figma.node_id is not a component`. Property names are case-sensitive and are copied verbatim. Azion UI Figma properties mirror the code: names are lowerCamelCase (`showIcon`, `state`, `modelValue`) and variant options are lowercase (`size=large`, `disabled=true`). A capitalized or spaced name in Figma is a library defect to report, not a name to copy.
-4. **Write `<name>.figma.ts`** as a **parserless template** — never `figma.connect()`, never `@figma/code-connect/html`, never a `.vue` import:
+3. **Read the Figma properties.** Call `get_context_for_code_connect` on the spec's `figma.node_id`. It must be a COMPONENT or COMPONENT_SET; a frame id is a spec defect (`BLOCKED: figma.node_id is not a component`). Property names are case-sensitive and are copied verbatim. Azion UI Figma properties mirror the code: names are lowerCamelCase (`showIcon`, `state`, `modelValue`) and variant options are lowercase (`size=large`, `disabled=true`). A capitalized or spaced name in Figma is a library defect to report, not a name to copy.
+4. **Write `<name>.figma.ts`** as a **parserless template**, never `figma.connect()`, never `@figma/code-connect/html`, never a `.vue` import:
 
    ```ts
    // url=https://www.figma.com/design/<fileKey>/<FileName>?node-id=<X-Y>
@@ -84,8 +84,8 @@ Map Figma variants (variant / size / state) → Vue props, Figma slots → Vue c
 
 ## Fallbacks
 
-- `@figma/code-connect` missing → emit `SKIPPED: dep missing`.
-- Figma file lacks the variants the spec lists → emit `BLOCKED: figma variants mismatch spec: <list>`.
+- `@figma/code-connect` missing: emit `SKIPPED: dep missing`.
+- Figma file lacks the variants the spec lists: emit `BLOCKED: figma variants mismatch spec: <list>`.
 
 ## Definition of Done
 

@@ -25,7 +25,7 @@ Before scaffolding, prove whatever logic the new component needs does not alread
 - Read-only access to:
   - `packages/ui/src/composables/` (shared composables: `use-announcer`, `use-button-root`, `use-controllable`, `use-focus-trap`, …)
   - `packages/ui/src/components/<category>/` (siblings of the new component)
-  - `packages/ui/package.json#exports` and `packages/ui/catalog.json` (export names, `aliases`) — through the Azion UI MCP (`search_components`, `suggest_component`, `get_component`) first
+  - `packages/ui/package.json#exports` and `packages/ui/catalog.json` (export names, `aliases`), through the Azion UI MCP (`search_components`, `suggest_component`, `get_component`) first
   - `packages/theme/src/` (animations, transitions)
 
 ## Workflow
@@ -34,9 +34,9 @@ Before scaffolding, prove whatever logic the new component needs does not alread
 2. **Match by intent.** For each props/events/state in the spec, search for keywords:
    - `loading` / `spinner` → `@aziontech/ui/spinner`
    - `toast` / `notification` → `@aziontech/ui/toast`
-   - dialog open/close from a trigger → `use-dialog-trigger`
-   - screen-reader announcements → `use-announcer` (`CODE_QUALITY.md` § 3.8)
-   - option lists and listbox keyboard → `use-listbox-content`, `use-listbox-trigger`, `use-select-root`; take the list as an `options` / `items` prop, never by reading slot vnodes (§ 3.6)
+   - dialog open/close from a trigger: `use-dialog-trigger`
+   - screen-reader announcements: `use-announcer` (`CODE_QUALITY.md` § 3.8)
+   - option lists and listbox keyboard: `use-listbox-content`, `use-listbox-trigger`, `use-select-root`; take the list as an `options` / `items` prop, never by reading slot vnodes (§ 3.6)
    - `currency-amount` / `price` → `@aziontech/ui/currency-amount`
    - `tag` → `@aziontech/ui/tag`
    - and so on.
@@ -60,12 +60,12 @@ Before scaffolding, prove whatever logic the new component needs does not alread
 ## Rules
 
 - **Do not** suggest a path that does not exist. If a composable folder or export key is not in the filesystem, do not name it.
-- **Do not** invent new utility locations. If a need cannot be satisfied by what exists, omit the row — the component-scaffolder will write the logic inline, and a follow-up PR can extract it.
+- **Do not** invent new utility locations. If a need cannot be satisfied by what exists, omit the row; the component-scaffolder will write the logic inline, and a follow-up PR can extract it.
 - **Do not** edit any file. This is read-only.
 
 ## Fallbacks
 
-- A target directory does not exist → silently skip it (do not emit an error).
+- A target directory does not exist: silently skip it (do not emit an error).
 
 ## Definition of Done
 

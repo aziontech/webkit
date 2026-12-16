@@ -31,31 +31,31 @@ Two parsers agreeing is the precision boost.
 
 1. **Re-read** every `<name>.vue`, every sub-component `.vue`, the `examples/<name>/examples.json` with its `.vue` files, and (if present) `<name>.figma.ts`.
 2. **Independent parsing.** Do **not** call into `lib/spec.mjs`. Parse with a hand-rolled regex/AST pass:
-   - `defineProps<{...}>()` block → list of `{ name, type, optional, default }`.
-   - `defineEmits<{ name: [args] }>()` → list of `{ name, payload }`.
-   - `defineSlots<{ name(...): unknown }>()` → list of `{ name }`.
-   - `defineOptions({ name: '...' })` → component name.
-   - `provide(<Key>InjectionKey, ...)` / `inject(<Key>InjectionKey)` → composition marker.
+   - `defineProps<{...}>()` block: list of `{ name, type, optional, default }`.
+   - `defineEmits<{ name: [args] }>()`: list of `{ name, payload }`.
+   - `defineSlots<{ name(...): unknown }>()`: list of `{ name }`.
+   - `defineOptions({ name: '...' })`: component name.
+   - `provide(<Key>InjectionKey, ...)` / `inject(<Key>InjectionKey)`: composition marker.
    - Examples: the `examples[]` names in `examples.json` and the props each `.vue` passes.
    - `.figma.ts`: `figma.connect(<Component>, '...', { props: {...} })` keys.
 3. **Diff against spec.**
-   - Props in `.vue` ≠ spec.Props → block.
-   - Events in `.vue` ≠ spec.Events → block.
-   - Slots in `.vue` ≠ spec.Slots → block.
+   - Props in `.vue` ≠ spec.Props: block.
+   - Events in `.vue` ≠ spec.Events: block.
+   - Slots in `.vue` ≠ spec.Slots: block.
    - Sub-components: every `<name>-<part>.vue` matches spec.Sub-components.
-   - Example names ≠ spec.Examples → block. `examples.json` ships at least as many examples as the spec lists (`check-complete` fails otherwise), the first is `default.vue`, and no file uses a banned example name (`naming.md` § 4).
-   - `.figma.ts` enum keys ≠ spec.Props values → block.
+   - Example names ≠ spec.Examples: block. `examples.json` ships at least as many examples as the spec lists (`check-complete` fails otherwise), the first is `default.vue`, and no file uses a banned example name (`naming.md` § 4).
+   - `.figma.ts` enum keys ≠ spec.Props values: block.
 4. **Animations cross-check.** The spec's `## Motion & Animations` section lists the expected `animate-*` / `transition-*` classes per state. Grep the `.vue` files:
    - Every animation class in the spec must appear at least once in the `.vue`.
    - Every animation class in the `.vue` must appear in the spec.
-   - Each `animate-*` class on a transformable element must be paired with `motion-reduce:animate-none` or `motion-reduce:transition-none` (or have a same-line escape). Spec says `_none_` → zero `animate-*` / `transition-*` classes allowed.
-5. **Cross-check with the hook.** Compare your diff with the `validate-spec-compliance.mjs` output. Same verdict → run continues. Different verdict → mark the run `degraded` and ask the user to investigate.
+   - Each `animate-*` class on a transformable element must be paired with `motion-reduce:animate-none` or `motion-reduce:transition-none` (or have a same-line escape). When the spec says `_none_`, zero `animate-*` / `transition-*` classes allowed.
+5. **Cross-check with the hook.** Compare your diff with the `validate-spec-compliance.mjs` output. Same verdict: run continues. Different verdict: mark the run `degraded` and ask the user to investigate.
 6. **Emit the final report** with these sections, in order: Summary, Files created, Exports added, Tokens mapped, Theme gaps, Reused utilities, Pending items, Validation, Accessibility checklist, Usability checklist, Suggested next steps.
 
 ## Outputs
 
 - A Markdown report.
-- An exit code: `0` (parity), `1` (mismatch — blocks the run), `2` (parser disagreement — degraded run, asks human).
+- An exit code: `0` (parity), `1` (mismatch, blocks the run), `2` (parser disagreement, degraded run, asks human).
 
 ## Rules
 
@@ -65,8 +65,8 @@ Two parsers agreeing is the precision boost.
 
 ## Fallbacks
 
-- A file the orchestrator says was written is missing on disk → emit `BLOCKED: file <path> missing`.
-- A parser disagrees with the hook on a single field → mark `degraded` and ask for review; do not flip the verdict silently.
+- A file the orchestrator says was written is missing on disk: emit `BLOCKED: file <path> missing`.
+- A parser disagrees with the hook on a single field: mark `degraded` and ask for review; do not flip the verdict silently.
 
 ## Definition of Done
 

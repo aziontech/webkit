@@ -1,6 +1,6 @@
 # Azion UI Stylelint config — `@aziontech/ui/stylelint-config`
 
-Shareable [Stylelint](https://stylelint.io/) config that forbids hardcoded colors in CSS/SCSS and Vue `<style>` blocks, steering authors to design tokens from [`@aziontech/theme`](https://www.npmjs.com/package/@aziontech/theme) referenced as `var(--*)`. It ships **inside** `@aziontech/ui` as a subpath export — there is no separate config package.
+Shareable [Stylelint](https://stylelint.io/) config that forbids hardcoded colors in CSS/SCSS and Vue `<style>` blocks, steering authors to design tokens from [`@aziontech/theme`](https://www.npmjs.com/package/@aziontech/theme) referenced as `var(--*)`. It ships **inside** `@aziontech/ui` as a subpath export; there is no separate config package.
 
 It is the styles-side complement to the [Azion UI ESLint plugin](./ESLINT_PLUGIN.md), which owns JS/TS and Vue `<template>` class strings. Together they keep every color in your codebase pointing at a token instead of a literal.
 
@@ -38,7 +38,7 @@ That is all you need for plain `.css`.
 
 ### Linting `.vue` and `.scss`
 
-This config ships **only rules** — it does not depend on any custom syntax. To lint Vue `<style>` blocks and SCSS you install the matching PostCSS syntaxes and wire them with `overrides`:
+This config ships **only rules**: it does not depend on any custom syntax. To lint Vue `<style>` blocks and SCSS you install the matching PostCSS syntaxes and wire them with `overrides`:
 
 ```sh
 npm install --save-dev postcss-html postcss-scss

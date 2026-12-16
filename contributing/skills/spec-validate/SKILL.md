@@ -13,7 +13,7 @@ Part of [Build a component or a block](../../docs/BUILD_GUIDE.md), step 4 (revie
 
 ## Purpose
 
-Decide whether a spec is good enough to drive code generation. The `spec-validator` sub-agent runs this skill at step 4 of `/component-new` (after `spec-reviewer` approves) and at Step 1 of `/component-create`. Validation must be **deterministic** — same spec, same verdict.
+Decide whether a spec is good enough to drive code generation. The `spec-validator` sub-agent runs this skill at step 4 of `/component-new` (after `spec-reviewer` approves) and at Step 1 of `/component-create`. Validation must be **deterministic**: same spec, same verdict.
 
 ## When to invoke
 
@@ -30,7 +30,7 @@ Decide whether a spec is good enough to drive code generation. The `spec-validat
 
 ## Workflow
 
-1. **Parse frontmatter.** Run `validateFrontmatter` from `contributing/hooks/lib/spec.mjs` (the check the hooks and `check:spec-integrity` use; Ajv is not a dependency of the repo). Any violation → fail with its message.
+1. **Parse frontmatter.** Run `validateFrontmatter` from `contributing/hooks/lib/spec.mjs` (the check the hooks and `check:spec-integrity` use; Ajv is not a dependency of the repo). Any violation: fail with its message.
 2. **Parse body sections.** Use `contributing/hooks/lib/spec.mjs` to extract the Props / Events / Slots / Sub-components / Tokens tables. Fail if any mandatory section is absent or contains only `TBD`.
 3. **Check Props table.** Each row must have all five cells filled. Boolean prop names must not start with `is`/`has`. Visual variant prop must be named `variant` (a sort of part is `type`). Size prop must be named `size`. Every name and value follows [`prop-vocabulary.md`](../../rules/prop-vocabulary.md) (`validate-spec-compliance` and `check:naming` apply the same vocabulary later). JSDoc cell must not be empty. The Default cell must NOT be the string literal `'undefined'` or `'null'` (the quoted text, not the JS value `undefined`): for an optional text prop use `''`, for a genuinely absence-meaningful prop (`open`, `modelValue`, `src`) use unquoted `undefined`. Fail with `FAIL: prop <name> Default is the string 'undefined'; use '' or unquoted undefined` (helper: `defaultCellIsStringUndefined` in `contributing/hooks/lib/spec.mjs`).
 4. **Check Events table.** Event names must be kebab-case OR `update:<prop>`. Payloads must be a TypeScript type (no `any`, no empty). An activation event's payload puts the DOM event first, `(event: MouseEvent, item?)` ([`event-payloads.md`](../../rules/event-payloads.md)); a model or value event carries the value only.
@@ -53,8 +53,8 @@ Decide whether a spec is good enough to drive code generation. The `spec-validat
 ## Rules
 
 - **Do not** alter the spec body. Only frontmatter (`status`, `checksum`, `last_updated`) may change, and only when all checks pass.
-- **Do not** approve a spec whose status is already `approved`, `implemented`, or `locked` — leave it alone, return `OK` (or `FAIL` if body diverges from checksum).
-- **Do not** echo TOKENS.md back to the user — just verify references.
+- **Do not** approve a spec whose status is already `approved`, `implemented`, or `locked`; leave it alone, return `OK` (or `FAIL` if body diverges from checksum).
+- **Do not** echo TOKENS.md back to the user; just verify references.
 
 ## Fallbacks
 

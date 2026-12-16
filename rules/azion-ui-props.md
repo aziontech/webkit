@@ -1,6 +1,6 @@
 # Rule: type props with a named `interface Props`, `withDefaults`, and JSDoc
 
-Props are the **data + scalar configuration** surface of a component — anatomy (where
+Props are the **data + scalar configuration** surface of a component: anatomy (where
 things go) is slots and sub-components, never props. Declare props with a named
 `interface Props` consumed by `defineProps<Props>()`, wrapped in `withDefaults`, with a
 one-line JSDoc on every public prop and named, exported variant unions. The
@@ -11,9 +11,9 @@ checked in review.
 ## Do
 
 - Declare a **named `interface Props`** and consume it with `defineProps<Props>()`.
-- Put every default in **`withDefaults`** — one place, not scattered `??` fallbacks in
+- Put every default in **`withDefaults`**: one place, not scattered `??` fallbacks in
   the template.
-- Give every public prop a **one-line JSDoc** (`/** ... */`) — it feeds the editor hover
+- Give every public prop a **one-line JSDoc** (`/** ... */`): it feeds the editor hover
   and generated prop tables. Keep it a plain sentence with **no angle brackets** in
   script comments (they break downstream SFC parsing).
 - **Export every variant union** as a named type (`ButtonVariant`, `ButtonSize`) so a
@@ -27,13 +27,13 @@ checked in review.
 
 ## Don't
 
-- Never use the runtime object form `defineProps({ variant: { type: String } })` — blocked
+- Never use the runtime object form `defineProps({ variant: { type: String } })`: blocked
   by `azion-ui/require-authoring-standards`. Same for runtime `defineEmits([...])`.
-- Never use `any` or `@ts-ignore` in a prop type — use precise unions or generics.
-- Never declare `class` or `style` in `defineProps` — consumer classes flow through
+- Never use `any` or `@ts-ignore` in a prop type: use precise unions or generics.
+- Never declare `class` or `style` in `defineProps`: consumer classes flow through
   attribute fallthrough (`useAttrs()`), not a prop.
-- Never inline an unnamed variant union — name it and export it.
-- Never repeat the literal set of a union in JSDoc and in the type — derive it from one
+- Never inline an unnamed variant union: name it and export it.
+- Never repeat the literal set of a union in JSDoc and in the type: derive it from one
   place.
 - Never turn a slot-shaped concern into a prop (config arrays of UI). Props are data and
   scalar config; UI structure is composed in slots.
@@ -42,7 +42,7 @@ checked in review.
 
 ### Do
 
-```vue
+```vue action-button.vue
 <script setup lang="ts">
   /** Visual variant. */
   export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost'
@@ -71,7 +71,7 @@ checked in review.
 
 ### Don't
 
-```vue
+```vue action-button.vue
 <script setup lang="ts">
   // Runtime object form — blocked by azion-ui/require-authoring-standards.
   const props = defineProps({

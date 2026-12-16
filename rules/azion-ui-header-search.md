@@ -1,6 +1,6 @@
 # Rule: every app header has a SearchTrigger
 
-Every header that navigates — the console and demo top bar, the docs header, the site header —
+Every header that navigates: the console and demo top bar, the docs header, the site header:
 offers search the same way: one `SearchTrigger` (`@aziontech/ui/search-trigger`) first in
 `AppHeader.End`, opening a `Command` palette, with `⌘K` on macOS and `Ctrl K` elsewhere.
 A header without it is incomplete, even when nobody asked for search.
@@ -14,7 +14,7 @@ groups go in their `search` slot; a page opens the console palette with
 
 - Put the trigger first in `AppHeader.End` and wire it to the palette:
 
-  ```vue
+  ```vue console-header.vue
   <script setup>
     import Command from '@aziontech/ui/command'
     import AppHeader from '@aziontech/ui/app-header'

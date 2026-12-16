@@ -70,13 +70,13 @@ category.
 
 Ask what the picture shows.
 
-- **A screen, or part of one** → a **product visual**. Never draw console UI as an illustration: a
+- **A screen, or part of one**: a **product visual**. Never draw console UI as an illustration: a
   drawing of a screen goes out of date and cannot move. If the product visual does not exist yet,
   add it.
-- **A concept with no screen** (speed, reach, isolation, how the pieces connect) → a **diagram**, or
+- **A concept with no screen** (speed, reach, isolation, how the pieces connect): a **diagram**, or
   the product visual of the screen where the customer sees that outcome (a score, a chart).
-- **A whole workflow played out**, as the main picture of a band or a hero → a **scene**.
-- **Nothing in particular, just depth behind words** → a **backdrop**.
+- **A whole workflow played out**, as the main picture of a band or a hero: a **scene**.
+- **Nothing in particular, just depth behind words**: a **backdrop**.
 
 ## The shared standard
 

@@ -4,7 +4,7 @@ When importing a component, pattern, or any artifact from **outside** this codeb
 
 ## The rule
 
-> **NEVER create anything outside the standard.** Every artifact you produce — spec, `.vue`, `package.json`, `.figma.ts`, examples, rule update — must conform to our patterns. No exceptions, no "temporary" deviations, no "to make migration easier."
+> **NEVER create anything outside the standard.** Every artifact you produce (spec, `.vue`, `package.json`, `.figma.ts`, examples, rule update) must conform to our patterns. No exceptions, no "temporary" deviations, no "to make migration easier."
 
 ## What this means in practice
 
@@ -29,17 +29,17 @@ The spec is **driven by Figma behavior**, not by Figma node names. The `figma-ex
 - Figma "Primary / Secondary / Outlined / Text" → `variant: 'primary' | 'secondary' | 'outline' | 'ghost'`.
 - Figma "Size Large / Medium / Small" → `size: 'large' | 'medium' | 'small'`.
 - Figma states (`hover`, `focus`, `active`, `disabled`) → CSS pseudo-classes (`hover:`, `focus-visible:`, `active:`, `data-disabled:`).
-- Figma animation specs (`scale-in 150ms cubic-bezier(...)`) → match the existing semantic utility (`animate-popup-scale-in`); if no match exists, record a theme gap and use the closest primitive temporarily.
+- Figma animation specs (`scale-in 150ms cubic-bezier(...)`): match the existing semantic utility (`animate-popup-scale-in`); if no match exists, record a theme gap and use the closest primitive temporarily.
 - Figma component names (`HeaderNavigationMenuItem`) → our naming (`navigation-menu-item.vue`, `NavigationMenuItem`).
 
-When the Figma frame contradicts our conventions (e.g. uses a hex color not present in TOKENS.md), **the spec is the contract** — record the theme gap, ship the closest primitive, and propose the token addition in a follow-up PR. **Never** introduce a hex literal "to match the Figma exactly."
+When the Figma frame contradicts our conventions (e.g. uses a hex color not present in TOKENS.md), **the spec is the contract**: record the theme gap, ship the closest primitive, and propose the token addition in a follow-up PR. **Never** introduce a hex literal "to match the Figma exactly."
 
 ### When migrating a pre-existing `.vue` (e.g. legacy component on the whitelist)
 
 If you are asked to bring a legacy component (whitelisted in `lib/legacy-components.json`) under spec enforcement:
 
 1. **Write the spec from scratch.** Do not paste the legacy file's docstring or any CONTRACT.md. Read the `.vue` and infer the contract; restate it in our format using `.specs/_template.md` as the only template.
-2. **Rename props/events** to our conventions. If the legacy file has `kind`, the new spec has `variant` (or `type` when it picks a sort of part). Updating the legacy `.vue` to match the new spec is part of the same migration PR — the spec is the source of truth.
+2. **Rename props/events** to our conventions. If the legacy file has `kind`, the new spec has `variant` (or `type` when it picks a sort of part). Updating the legacy `.vue` to match the new spec is part of the same migration PR; the spec is the source of truth.
 3. **Replace external positioning/animation libs.** If the legacy `.vue` imports `@floating-ui/vue` or similar, that import has to go. See [`dependencies.md`](./dependencies.md) for CSS-only alternatives.
 4. **Remove the entry from `legacy-components.json`** only after `/component-verify <name>` passes end-to-end.
 

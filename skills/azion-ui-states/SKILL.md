@@ -11,7 +11,7 @@ enforced_by: [azion-ui-component-states, azion-ui-prefer-over-custom, ui-verify]
 
 ## Purpose
 
-Most "unfinished" UI is not a styling problem — it is a missing state or a mishandled async moment.
+Most "unfinished" UI is not a styling problem: it is a missing state or a mishandled async moment.
 A view that fetches renders beautifully with data and breaks with none: a spinner that never
 resolves, a blank panel where an empty result should explain itself, a red toast where an inline
 field error belongs. And the async moments leak just as badly: a submit that stays clickable fires
@@ -20,18 +20,18 @@ request that fails silently leaves the user staring at a spinner that never clea
 
 This pattern fixes **both halves** of a trustworthy data-backed view:
 
-1. **The state surface** every view owns — loading, empty, partial, error, success — each mapped to
+1. **The state surface** every view owns (loading, empty, partial, error, success), each mapped to
    the `@aziontech/ui` component that renders it, so the loading/empty/error of every screen
    looks the same.
-2. **The async behavior** — what happens **while** an action is in flight (lock the scope off one
-   flag) and **when it fails** (report the failure where the user is looking, via toast) — so the
+2. **The async behavior**: what happens **while** an action is in flight (lock the scope off one
+   flag) and **when it fails** (report the failure where the user is looking, via toast), so the
    screen behaves the same everywhere too.
 
 ## How to use
 
-- [Loading, empty and error states](../azion-ui-states/SKILL.md) — apply the state matrix **and** the async-behavior contract to any view you
+- [Loading, empty and error states](../azion-ui-states/SKILL.md): apply the state matrix **and** the async-behavior contract to any view you
   build in this conversation.
-- `/azion-ui-states <file>` — review the file's views and async flows and report, per gap: the
+- `/azion-ui-states <file>`: review the file's views and async flows and report, per gap: the
   quoted line, which state or behavior is missing or mis-handled, and the concrete fix naming the
   Azion UI component.
 
@@ -45,12 +45,12 @@ This pattern fixes **both halves** of a trustworthy data-backed view:
 
 Never guess an import path. Resolve it the same way for every component below:
 
-- Ask the **Azion UI MCP** — `suggest_component` in plain words ("empty state", "loading placeholder",
+- Ask the **Azion UI MCP**: `suggest_component` in plain words ("empty state", "loading placeholder",
   "toast").
-- Or read **`node_modules/@aziontech/ui/catalog.json`** — every key under `imports` is a real
+- Or read **`node_modules/@aziontech/ui/catalog.json`**: every key under `imports` is a real
   published subpath. If a subpath is not a key there, it does not exist.
 
-Do **not** rely on a path you saw in another repo file — files move; the catalog and MCP are the
+Do **not** rely on a path you saw in another repo file: files move; the catalog and MCP are the
 contract.
 
 ## The state matrix — every data-backed view
@@ -59,17 +59,31 @@ A view that fetches, filters, submits, or paginates owns **all** of these. Decla
 missing any is not done.
 
 | State                                    | When                                            | Render with                                                                               |
-| ---------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| ---------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | **Loading** (first paint / route enter)  | data is arriving, nothing actionable yet        | `Skeleton` in the shape of the arriving content — reserve the layout so it doesn't reflow |
 | **Loading** (inline / a control is busy) | a button/section is working, the rest is usable | `Spinner` inside the control (or the button's own `loading` prop)                         |
-| **Empty** (no data at all)               | the collection is genuinely empty (first run)   | `EmptyState` — a one-line reason + one clear next action                                  |
+| **Empty** (no data at all)               | the collection is genuinely empty (first run)   | `EmptyState` — a one-line reason + one clear next action, filling the space the rows would |
 | **Empty** (no results for a filter)      | data exists, the current filter matches nothing | `EmptyState` with a "clear filters" action — distinct copy from first-run empty           |
 | **Partial**                              | some rows loaded, more paging in                | render what arrived + an inline `Spinner`/"load more"; never blank the list               |
 | **Error** (request failed)               | network / 5xx / 4xx not tied to one field       | a `Alert` in the view (or a `toast` for a transient action) with what failed + a retry    |
 | **Missing** (the page's own subject)     | unknown route, record 404, 403, a failed page   | a whole-page state, not an `Alert` with Retry (Whole-page states, below)                  |
 | **Success** (transient)                  | a mutation completed                            | optional toast; don't leave the user guessing whether it worked                           |
 
-Field-level validation is **not** in this matrix — a bad email or a required value stays inline next
+**An empty state takes the height its content would.** On a list page or a tab whose main content is a
+table, the empty and no-match states fill the frame down to the bottom of the page, the state centred
+in it, instead of a short card over a blank half page. `DataTable` grows into the height its parent
+gives it while a state replaces the rows; the page passes the height down as a chain of flex columns
+([List pages](../azion-ui-lists/SKILL.md), an empty table fills the page). Loading keeps the skeleton
+rows; a list with rows is as tall as its rows.
+
+The same holds for every state that stands in for a page's main content and is its last region: the
+first-use card, an idle page (`state/state-async-submit` before a run), a dashboard whose data is
+empty (the tiles stay, the empty card below them reaches the bottom), a file browser's empty folder, a
+catalog with no match or that failed to load. Only a state that sits inside a smaller region (one
+panel of a dashboard among others, a pane of an editor, a dialog) keeps its own height. A whole-page
+state (not found, no access) centres in the page as its block draws it.
+
+Field-level validation is **not** in this matrix: a bad email or a required value stays inline next
 to the field (see [Forms](../azion-ui-form/SKILL.md) and the toast-vs-field boundary below). This pattern is about the
 **view's** data states, not a single input's.
 
@@ -126,13 +140,13 @@ One surface per answer, everywhere (decisions F12-P12-1 and F12-P12-2):
 ## Loading: pick by the direction of the flow
 
 The loading affordances answer different questions and are **not** interchangeable. Pick by the
-**direction** of the flow — data coming _in_ vs. an action going _out_:
+**direction** of the flow: data coming _in_ vs. an action going _out_:
 
-- **Reading data _into_ a view → `Skeleton`.** There is nothing for the user to act on yet; the
+- **Reading data _into_ a view: `Skeleton`.** There is nothing for the user to act on yet; the
   screen is arriving. Reserve the layout with skeletons so it doesn't reflow when the data lands, and
-  do **not** render disabled-but-empty fields as a "loading" state — a disabled empty input reads as
+  do **not** render disabled-but-empty fields as a "loading" state: a disabled empty input reads as
   broken, not loading.
-- **Committing an action _out_ of a view → the trigger's `loading` + every field `:disabled`.** The
+- **Committing an action _out_ of a view: the trigger's `loading` + every field `:disabled`.** The
   screen is already here and the user has committed a payload; lock the scope off one flag (see the
   next section). Only the busy control shows motion.
 
@@ -141,7 +155,7 @@ Rules of thumb:
 - **Never a Skeleton on a form the user is filling.** Filling ≠ loading; a Skeleton over live inputs
   hides the fields the user is trying to use.
 - **Never a Button spinner while a view is still loading its data.** There's no committed action to
-  reflect — use Skeletons for the content and only show a `:loading` trigger once the user submits.
+  reflect: use Skeletons for the content and only show a `:loading` trigger once the user submits.
 - **A view can do both in sequence:** Skeletons while the initial data loads, then Button `:loading`
   - `:disabled` fields when the user submits the now-populated form. Two different flags, two
     different affordances.
@@ -149,18 +163,18 @@ Rules of thumb:
 For **ongoing activity** that is neither first paint nor a committed submit, pick by whether you can
 count the work:
 
-- **Indeterminate / streaming → `Spinner`, low emphasis, always with a label.** "Preparing
-  repository…", "Provisioning… 12s", or the running step in a multi-step list — a `Spinner` beside
+- **Indeterminate / streaming: `Spinner`, low emphasis, always with a label.** "Preparing
+  repository…", "Provisioning… 12s", or the running step in a multi-step list: a `Spinner` beside
   text, never a bare spinner with no label. Remove it the instant the process settles.
-- **A measurable whole → `Progress` (`:value` / `:max`).** When you can compute "N of M done"
+- **A measurable whole: `Progress` (`:value` / `:max`).** When you can compute "N of M done"
   (an upload, a deploy with countable phases), show forward motion, not a spinner. Remove it on
   completion.
 - **Both together only** when you have per-unit liveness _and_ a countable whole (a per-step `Spinner`
   over an overall `Progress`). Every ongoing affordance clears the moment the flow finishes.
 
-The state-matrix render — Skeleton (data in), then Alert / EmptyState / data:
+The state-matrix render: Skeleton (data in), then Alert / EmptyState / data:
 
-```vue
+```vue list-page.vue
 <script setup lang="ts">
   import { ref, onMounted } from 'vue'
   import Skeleton from '@aziontech/ui/skeleton'
@@ -270,7 +284,7 @@ app owns them (a `ref`, a store, a query result), and route them to the componen
 ## Lock the scope while an action is in flight
 
 While an async action runs, **one boolean drives the whole scope**: the trigger shows `:loading`, and
-**every field the action reads is `:disabled` off that same flag**. Not the button alone — a loading
+**every field the action reads is `:disabled` off that same flag**. Not the button alone: a loading
 button next to editable fields still lets the user change the payload after they committed it.
 
 Why both, off one flag:
@@ -281,7 +295,7 @@ Why both, off one flag:
 - **One source of truth.** A single `ref` flips on entry and off on settle (success _or_ failure), so
   the button and the fields can never disagree.
 
-```vue
+```vue deploy-page.vue
 <script setup>
   import { ref } from 'vue'
   import Button from '@aziontech/ui/button'
@@ -330,7 +344,7 @@ Rules:
 
 - **Bind `:loading` and every field's `:disabled` to the same flag.** Never a loading button over
   live fields.
-- **Guard the handler on the flag** (`if (submitting.value) return`) — `:loading` disabling the
+- **Guard the handler on the flag** (`if (submitting.value) return`): `:loading` disabling the
   button is the visual lock, the guard is the logical one.
 - **Release in `finally`.** The flag must clear on failure too, or a failed request bricks the form.
 - **`:disabled` is not `:loading`.** Only the trigger takes `:loading` (spinner); the fields take
@@ -339,10 +353,10 @@ Rules:
 ## Report request/API errors via toast
 
 A request-level failure (network down, 4xx/5xx not tied to one field, "Deploy failed") is a
-**transient, screen-level event** — it surfaces through `@aziontech/ui/toast`, not by mutating the
+**transient, screen-level event**: it surfaces through `@aziontech/ui/toast`, not by mutating the
 form and not by a silent `console.error`. Mount the region once; raise from anywhere.
 
-```js
+```js main.js
 // main.js — mount the region once for the whole app.
 import { ToastPlugin } from '@aziontech/ui/toast'
 createApp(App).use(router).use(ToastPlugin).mount('#app')
@@ -350,7 +364,7 @@ createApp(App).use(router).use(ToastPlugin).mount('#app')
 // <Toaster /> at the app root and import { toast } directly.)
 ```
 
-```vue
+```vue settings-page.vue
 <script setup>
   import { ref } from 'vue'
   import { toast } from '@aziontech/ui/toast'
@@ -376,10 +390,10 @@ createApp(App).use(router).use(ToastPlugin).mount('#app')
 </script>
 ```
 
-Prefer `toast.promise` when the whole lifecycle maps to one request — it raises a loading toast and
+Prefer `toast.promise` when the whole lifecycle maps to one request: it raises a loading toast and
 settles it to success/error in place:
 
-```js
+```js reports-page.vue
 toast.promise(exportReport(), {
   loading: 'Exporting the report…',
   success: 'Report exported.',
@@ -409,7 +423,7 @@ Rules:
 
 `toast` is for **request / system** errors. **Field validation is not.** A bad email, a missing
 required value, an out-of-range number stays **next to the field** with `Field` and `Field.Error`
-([Forms](../azion-ui-form/SKILL.md), and `/azion-ui-ux-heuristics` for error placement) — validating before submit is error
+([Forms](../azion-ui-form/SKILL.md), and `/azion-ui-ux-heuristics` for error placement): validating before submit is error
 prevention, and it never fires a global toast.
 
 | Failure                                                  | Where it goes                                     |
@@ -419,9 +433,9 @@ prevention, and it never fires a global toast.
 | Long request succeeded / started                         | `toast.success` (optional)                        |
 
 Two more rows exist, and both are places a toast is **wrong**: a server rejection **scoped to one
-field** (→ a `Alert` in that field's own section + the field's `invalid` state) and anything on a
-**signed-out** screen (→ one `Alert` in the card; **auth never toasts**). The inverse case — a
-failure that arrives **after** the user left the screen — is the one that _must_ be a toast, and a
+field** (an `Alert` in that field's own section + the field's `invalid` state) and anything on a
+**signed-out** screen (one `Alert` in the card; **auth never toasts**). The inverse case, a
+failure that arrives **after** the user left the screen, is the one that _must_ be a toast, and a
 permanent, closable one. The full table lives in **[Errors](../azion-ui-errors/SKILL.md)**.
 
 ## Async actions — the run that outlives its screen (`state/state-async-submit`)
@@ -430,8 +444,11 @@ The design sample's `/forms/async-deployment` screen is the standard for every b
 redeploy, import or provisioning screen: an action that runs on its own for tens of seconds starts,
 frees the user, and reports back wherever they are, on success and on failure.
 
-- **The run lives outside the page** (a module-scope store with its timer and toast id). Leaving the
-  page never cancels it or loses its outcome.
+- **The run lives outside the page**, in the package run store: `useAsyncRun()` from
+  `@aziontech/ui/use-async-run` (`startRun({ id, kind: 'deploy', label, href }, work)`), with the
+  app's router given once to `installAsyncRuns(router)` so **Edit** opens `href`. Leaving the page
+  never cancels the run, loses its outcome or dismisses its toast. Never hand-roll the store, its
+  toasts or a `toast.dismiss` on unmount.
 - **On the page that started it:** the run status as a `Tag` in the page heading (`Idle` `neutral`,
   `Deploying` `info`, `Failed` `danger`, `Deployed` `success`); an `EmptyState` while idle; the logs
   while it runs; when it ends, the outcome `Alert`: danger with the reason over the stopped logs, or
@@ -441,8 +458,9 @@ frees the user, and reports back wherever they are, on success and on failure.
   Progress is `toast.loading('Deploying web-app…', { id, description: 'acme/web-app. It keeps running
 if you leave.' })`, not closable, no action. The failure is `toast.error` with `duration: 0` and
   `closable: true`; the success is `toast.success`, closable, default duration.
-- **Both outcome toasts carry exactly two actions, Edit and Redeploy:**
-  `actions: [{ label: 'Edit', onClick: openItem }, { label: 'Redeploy', onClick: redeploy }]`.
+- **Both outcome toasts carry exactly two actions, Edit and Redeploy** (`Retry` for a run that is
+  not a deploy); the run store raises them: `href` or `onEdit` gives Edit, the `work` function (or
+  `onRestart`) gives Redeploy.
   **Edit** opens the item the run is about; **Redeploy** starts the run again from the same source and
   turns the toast back into progress. Never _View deployments_, never a link to a list of runs. The
   outcome `Alert` on the page carries the same two (plus, on success, the link to the live item).
@@ -450,17 +468,17 @@ if you leave.' })`, not closable, no action. The failure is `toast.error` with `
 
 ## Hard rules
 
-- Every fetch/filter/submit/paginate view renders loading **and** empty **and** error — not just the
+- Every fetch/filter/submit/paginate view renders loading **and** empty **and** error, not just the
   happy path; plus partial where it paginates.
 - First-run empty and no-filter-results empty are **different copy** and different actions.
 - Skeleton for data arriving; the control's own loading for an action leaving. Never a full-page
   spinner for content that has a shape, and never a Skeleton over a form the user is filling.
-- Every async action locks its scope off **one** flag — trigger `:loading`, every field `:disabled`;
+- Every async action locks its scope off **one** flag: trigger `:loading`, every field `:disabled`;
   the handler guards on the flag and releases it in `finally` (success **and** failure).
 - Request/API errors raise `toast.error` / `toast.promise` with what failed + how to recover;
   `<Toaster>` is mounted once, at the app root, never in a page. Never a silent `console.error`.
 - Hand-rolled "Nothing here" strings or bespoke spinners are forbidden when `EmptyState` / `Skeleton`
-  / `Spinner` exist — resolve them via the MCP/catalog.
+  / `Spinner` exist: resolve them via the MCP/catalog.
 - Field validation is inline (`Field` + `Field.Error`), never in this matrix and never a toast.
 - A page whose subject is missing (unknown route, missing record, 403, 429, 5xx) renders
   `state/state-error-page` inside the shell, never an `Alert` over an empty frame and never the
@@ -494,12 +512,12 @@ End with: `states + async sound` or `N gaps — fix before polish`.
 
 ## How to check it works
 
-- Every data-backed view renders loading, empty, and error — plus partial where it paginates.
+- Every data-backed view renders loading, empty, and error, plus partial where it paginates.
 - Skeleton reserves the arriving layout; controls show their own loading; no blank async panels.
 - First-run empty ≠ no-results empty (distinct copy + action).
 - An unknown address and a detail route with a deleted record each render `state/state-error-page` inside the shell, with the rail still usable and no tabs or actions of the missing record.
 - Every async action locks its scope off **one** flag: trigger `:loading`, every field `:disabled`.
 - The handler guards on the flag and releases it in `finally` (success **and** failure).
 - `<Toaster>` is mounted once, at the app root, and no page or view renders one; request/API errors raise `toast.error` / `toast.promise` with what failed + how to recover (Retry where it applies).
-- Field validation stays inline (`Field` + `Field.Error`) — never a toast.
+- Field validation stays inline (`Field` + `Field.Error`): never a toast.
 - Every state component came from the MCP/catalog, not a guessed or borrowed path.

@@ -21,7 +21,7 @@ Build against the API v6 REST paths (`/v6/workspace/…`); the GraphQL metrics k
 
 `https://api.azion.com` does not send `Access-Control-Allow-Origin` for your app's origin, so the browser refuses to hand the response to your code. A `fetch('https://api.azion.com/v6/workspace/…')` from `http://localhost:5173` or `https://app.example.com` fails with a CORS error before your code sees a status, even though the same request works in `curl`. You cannot fix that from the page (`mode: 'no-cors'` gives an empty, unreadable response). Send every API call to **your own origin** and let a proxy forward it:
 
-```ts
+```ts azion-api.ts
 const API = '/azion-api'
 
 export async function azion(path: string, token: string, init: RequestInit = {}) {
@@ -41,7 +41,7 @@ export async function azion(path: string, token: string, init: RequestInit = {})
 
 The dev server forwards `/azion-api/*` to the API. The browser only ever talks to `localhost`, so there is no CORS check.
 
-```ts
+```ts vite.config.ts
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
@@ -65,7 +65,7 @@ export default defineConfig({
 
 Serve the app and the proxy from the same host (`app.example.com` and `app.example.com/azion-api/*`): an Azion Function on the same application, or any edge or server route you already run. It forwards the person's own `Authorization` header and adds nothing of its own.
 
-```ts
+```ts azion-api-proxy.ts
 const UPSTREAM = 'https://api.azion.com'
 const ALLOWED = /^\/(v6\/workspace|v4\/metrics)\//
 

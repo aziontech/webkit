@@ -1,8 +1,8 @@
 # Azion UI ESLint plugin — `@aziontech/ui/eslint-plugin`
 
-ESLint rules that make **correct and performant** usage of the [`@aziontech/ui`](https://github.com/aziontech/webkit) design system the default — enforced at lint time, in the editor, on commit, and in CI. The plugin ships **inside** `@aziontech/ui` as a subpath export — there is no separate plugin package.
+ESLint rules that make **correct and performant** usage of the [`@aziontech/ui`](https://github.com/aziontech/webkit) design system the default, enforced at lint time, in the editor, on commit, and in CI. The plugin ships **inside** `@aziontech/ui` as a subpath export; there is no separate plugin package.
 
-The catalog-backed rules read the **installed** Azion UI `catalog.json` (the version-locked manifest of allowed imports + token rules that ships inside the Azion UI package), so what the linter enforces always matches the Azion UI version the project actually has. If no Azion UI catalog can be resolved, the catalog-backed rules disable themselves and print a one-line warning — they never crash an unrelated repo, but they never fail _silently_ either. The construction-standard rules (`require-authoring-standards`, `prefer-define-model`, `no-style-override`) are catalog-independent and always run.
+The catalog-backed rules read the **installed** Azion UI `catalog.json` (the version-locked manifest of allowed imports + token rules that ships inside the Azion UI package), so what the linter enforces always matches the Azion UI version the project actually has. If no Azion UI catalog can be resolved, the catalog-backed rules disable themselves and print a one-line warning: they never crash an unrelated repo, but they never fail _silently_ either. The construction-standard rules (`require-authoring-standards`, `prefer-define-model`, `no-style-override`) are catalog-independent and always run.
 
 The import prefix the rules match is read from the resolved catalog, so it always matches the installed name.
 
@@ -12,7 +12,7 @@ The import prefix the rules match is read from the resolved catalog, so it alway
 npm i -D eslint vue-eslint-parser @typescript-eslint/parser
 ```
 
-The plugin itself comes with `@aziontech/ui`. `eslint` 9 or 10 (flat config, peer range `^9.0.0 || ^10.0.0`) is a peer dependency: `init` adds ESLint 10 to a new app and keeps an app that is already on ESLint 9, and the rules and presets give the same findings on both. `vue-eslint-parser` (+ `@typescript-eslint/parser` for `<script setup lang="ts">`) lints `<template>` blocks in `.vue` files — the config `npx @aziontech/ui init` generates wires both.
+The plugin itself comes with `@aziontech/ui`. `eslint` 9 or 10 (flat config, peer range `^9.0.0 || ^10.0.0`) is a peer dependency: `init` adds ESLint 10 to a new app and keeps an app that is already on ESLint 9, and the rules and presets give the same findings on both. `vue-eslint-parser` (+ `@typescript-eslint/parser` for `<script setup lang="ts">`) lints `<template>` blocks in `.vue` files; the config `npx @aziontech/ui init` generates wires both.
 
 ## Usage (flat config)
 
@@ -28,7 +28,7 @@ export default [
 
 ## Presets
 
-Nothing out of standard is ever a warning — **every rule in every preset is `error`**, except the heuristics (`HEURISTIC_RULES`: `require-container-width`, which reads only the template and cannot see the rendered layout, `no-output-in-command`, which reads intent from comments, `no-page-navigation-menu`, which guesses a page body from its path and imports and reads only the template, `prefer-date-picker` and `no-raw-id-input`, which read what a text field holds from its key, label and placeholder, and the five rules of the console review, which guess a page form, a status cell, a derived noun or a destructive handler from names and paths: `no-schema-form-page`, `no-tabs-in-page-header`, `no-case-in-label`, `require-tag-severity`, `require-confirm-destructive`), so they `warn` in every preset. `prefer-href-in-menu-node` started as a warning (it recognises a navigation node by its shape) and is an `error` now that no block or example names a node's destination `path`, `to`, `url` or `route`.
+Nothing out of standard is ever a warning: **every rule in every preset is `error`**, except the heuristics (`HEURISTIC_RULES`: `require-container-width`, which reads only the template and cannot see the rendered layout, `no-output-in-command`, which reads intent from comments, `no-page-navigation-menu`, which guesses a page body from its path and imports and reads only the template, `prefer-date-picker` and `no-raw-id-input`, which read what a text field holds from its key, label and placeholder, and the five rules of the console review, which guess a page form, a status cell, a derived noun or a destructive handler from names and paths: `no-schema-form-page`, `no-tabs-in-page-header`, `no-case-in-label`, `require-tag-severity`, `require-confirm-destructive`), so they `warn` in every preset. `prefer-href-in-menu-node` started as a warning (it recognises a navigation node by its shape) and is an `error` now that no block or example names a node's destination `path`, `to`, `url` or `route`.
 
 | Preset        | Rule set                                                                                                                                            |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -39,17 +39,17 @@ Nothing out of standard is ever a warning — **every rule in every preset is `e
 ### File coverage
 
 Every preset's `files` glob covers `**/*.vue`, `**/*.astro`, `**/*.js`, `**/*.jsx`, `**/*.ts`,
-`**/*.tsx`, `**/*.mjs`, and `**/*.cjs` — `.astro` files are linted by the presets like any other
+`**/*.tsx`, `**/*.mjs`, and `**/*.cjs`, so `.astro` files are linted by the presets like any other
 source file, no extra config required. Import/token/authoring-standard rules run on `.astro`
 files exactly as they do elsewhere. The one exception is `no-style-override`: it needs
 `vue-eslint-parser`'s template-body visitor to inspect class/style attributes on component tags
 in a template, which `astro-eslint-parser` does not provide, so it is a **no-op** on `.astro`
 files (it still runs its script-level checks, and it never throws). If your project hand-declared
 its own `**/*.astro` override block re-listing rules to work around the previous gap, you can
-remove it — the shipped presets now cover `.astro` on their own.
+remove it: the shipped presets now cover `.astro` on their own.
 
 Consumers upgrading past this change will see new findings in `.astro` files that were
-previously unmeasured by these presets — that's the fix working, not a regression.
+previously unmeasured by these presets; that's the fix working, not a regression.
 
 ## Rules
 

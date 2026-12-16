@@ -18,7 +18,7 @@ Every Azion UI component is published under a **flat, single-segment public name
 ## Why
 
 - **Stable public surface.** Consumers import `@aziontech/ui/skeleton`; moving a component between categories (e.g. `content` → `data`) is then an internal folder move, not a breaking import change.
-- **One name per component.** A flat export key can't collide with a category segment and reads the same everywhere — export key, import, Code Connect.
+- **One name per component.** A flat export key can't collide with a category segment and reads the same everywhere: export key, import, Code Connect.
 - **Folder/tree still carry the category.** The source path (`src/components/<category>/<name>/`) and the examples `title` (`Components/<Category>/<Name>`) keep the taxonomy visible without leaking it into the import.
 
 ## What this means in practice
@@ -31,7 +31,7 @@ When adding or migrating a component named `<name>` in category `<category>`:
    "./<name>": "./src/components/<category>/<name>/<name>.vue"
    ```
 3. **Examples** live at `packages/ui/examples/<name>/` (one `.vue` per example plus `examples.json` with `component: '<name>'` and `title: 'Components/<Category>/<PascalName>'`); the docs site and the visual suite pick them up from there.
-4. **Every import** — in the examples, the spec's `## Usage` block, and any consumer — is `@aziontech/ui/<name>`.
+4. **Every import** (in the examples, the spec's `## Usage` block, and any consumer) is `@aziontech/ui/<name>`.
 
 If the flat name is already taken by another component, that is a **naming** problem: rename the new component, do not fall back to a category-prefixed export. Emit `BLOCKED: export key "./<name>" already in use` and resolve the name before shipping.
 
@@ -57,6 +57,6 @@ Components authored before this convention (or branched from an older layout) ma
 
 ## Enforcement
 
-- `validate-references.mjs` already rejects imports of any `@aziontech/ui/*` path absent from `packages/ui/package.json#exports` — a category-prefixed import therefore fails once the export key is flat.
+- `validate-references.mjs` already rejects imports of any `@aziontech/ui/*` path absent from `packages/ui/package.json#exports`; a category-prefixed import therefore fails once the export key is flat.
 - `catalog.json` is built from the exports and the examples (`node scripts/build-catalog.mjs`); the catalog drift gate fails when they disagree.
 - Keep the export list and the examples consistent with this rule; a prefixed export key (`"./feedback/skeleton"`, `"./sections/customer-use-cases-section"`) is a review-blocking deviation.

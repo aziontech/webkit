@@ -1,29 +1,29 @@
 # Guidelines — building and using `@aziontech/ui`
 
-> This is the one-page digest. The **complete styleguide** — every code standard in full
-> detail, with the gate that blocks each one — is [`STYLEGUIDE.md`](./STYLEGUIDE.md). The
-> **end-to-end process map** (creation → release, adoption → enforcement) is
+> This is the one-page digest. The **complete styleguide** (every code standard in full
+> detail, with the gate that blocks each one) is [`STYLEGUIDE.md`](./STYLEGUIDE.md). The
+> **end-to-end process map** (creation to release, adoption to enforcement) is
 > [`PROCESS.md`](https://github.com/aziontech/webkit/blob/main/contributing/docs/PROCESS.md) (in the repository).
 
 One page to **see every pattern** you need, whether you are:
 
-- **A — building a component by hand** (in the design system or in your own project) → follow
+- **A. Building a component by hand** (in the design system or in your own project): follow
   the **general construction patterns** below; or
-- **B — using an Azion UI component in your project** → follow the **consumer rules** below.
+- **B. Using an Azion UI component in your project**: follow the **consumer rules** below.
 
-Everything here is **enforced** — automatically (lint / CI) or by mandatory review — so the
+Everything here is **enforced** (automatically, by lint / CI, or by mandatory review), so the
 pattern is the path of least resistance, not a checklist you have to remember. The machine-
 readable source of these standards (and their `scope`) is
 [`contributing/hooks/lib/standards.mjs`](../../../contributing/hooks/lib/standards.mjs); each rule
 lives in [`contributing/rules/`](../../../contributing/rules/).
 
-> **General vs. Azion UI.** The patterns in **Part A** are `scope: general` — they ship to your
+> **General vs. Azion UI.** The patterns in **Part A** are `scope: general`: they ship to your
 > project and apply to any Vue component. The rules that are `scope: ui` (spec-first
 > pipeline, the exports map, examples and visual baselines, releases) live only inside the design
 > system and are **not** on this page.
 
 New to the design system? Start with the [Getting started](../README.md#getting-started)
-(install, theme CSS, first component, playground) — this page is the pattern reference you
+(install, theme CSS, first component, playground); this page is the pattern reference you
 come back to.
 
 ---
@@ -75,7 +75,7 @@ the repository's main branch: the package is what the project runs.
 ## Foundations — the tokens everything is built from
 
 Every visual decision comes from a token. Raw values (hex, Tailwind palette names, raw
-typography) are **blocked** by lint and hooks — the token is always the answer.
+typography) are **blocked** by lint and hooks; the token is always the answer.
 
 | Foundation     | Use                                                                                                                                         | Never                                                     |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
@@ -86,7 +86,7 @@ typography) are **blocked** by lint and hooks — the token is always the answer
 | **Shadow**     | `shadow-(--shadow-md)`                                                                                                                      | bare `shadow-md` · hex/rgb elevation                      |
 | **Motion**     | catalogued `animate-*` utilities + `transition-*` with token durations; **every** motion class pairs with `motion-reduce:`                  | local `@keyframes` · `duration-[…]` · animation libraries |
 
-Tokens are light/dark aware — using them is what makes a component theme correctly for free.
+Tokens are light/dark aware: using them is what makes a component theme correctly for free.
 The full catalog lives in the theme package (`@aziontech/theme`) and renders on the docs
 site's **Foundations** pages (`pnpm dev:docs`).
 
@@ -114,7 +114,7 @@ Each is a `scope: general` standard. Follow ✅, avoid ❌.
 | **Deprecation**         | remove/rename silently                                               | `@deprecated` (name the replacement + version) → one major → remove                     |
 
 Each links to its full rule in [`contributing/rules/`](../../../contributing/rules/) (e.g. `v-model.md`,
-`props.md`, `composables.md`) — the index is [`rules/README.md`](../../../contributing/rules/README.md).
+`props.md`, `composables.md`); the index is [`rules/README.md`](../../../contributing/rules/README.md).
 
 ### Folder structure — one component, one folder
 
@@ -136,15 +136,15 @@ what they do, never in how their files are arranged:
   only when a second component needs it.
 - **One component per `.vue` file**; the kebab file name is the canonical name everywhere
   (PascalCase in `defineOptions`, the kebab name itself in the testid).
-- The **`<script setup>` order is fixed** too: imports → `defineOptions` → types → props →
-  emits → models → slots → inject/composables → state → computed → watchers → functions →
+- The **`<script setup>` order is fixed** too: imports, `defineOptions`, types, props,
+  emits, models, slots, inject/composables, state, computed, watchers, functions, then
   `defineExpose`.
 
 ---
 
 ## Part B — using an Azion UI component in your project
 
-Install the ESLint plugin and enable the `recommended` preset — **every rule is `error`**, so
+Install the ESLint plugin and enable the `recommended` preset: **every rule is `error`**, so
 off-pattern usage fails your lint.
 
 ```js
@@ -166,7 +166,7 @@ export default [...ui.configs.recommended]
 **Discover the API before you write it:** the Azion UI MCP server (`npx -y @aziontech/ui-mcp@^6`, wired
 into `.mcp.json` by `init`) answers
 `list_components`, `get_component`, `list_tokens`, `suggest_component`, `get_best_practices`,
-and `validate_usage` — so an AI (or you) gets the right import / token / prop _before_ the lint
+and `validate_usage`, so an AI (or you) gets the right import / token / prop _before_ the lint
 has to reject the wrong one.
 
 ---
@@ -174,7 +174,7 @@ has to reject the wrong one.
 ## How the standards are enforced
 
 The lint blocks the wrong thing; the MCP + this guideline show the right thing. Nothing is a
-suggestion — every pattern blocks the merge, automatically or by mandatory review.
+suggestion: every pattern blocks the merge, automatically or by mandatory review.
 
 ```mermaid
 flowchart TD
@@ -195,17 +195,17 @@ flowchart TD
 
 **What happens at each step**
 
-1. **Write-time** — as the component is written (by the AI pipeline or an editor with the
+1. **Write-time**: as the component is written (by the AI pipeline or an editor with the
    hooks), a wrong pattern is blocked on save (`exit 2`): manual `v-model`, runtime
    `defineProps`, `<slot>` without `defineSlots`, off-token styling, phantom imports.
-2. **Your app's lint** — the `@aziontech/ui` ESLint plugin (all rules `error`) blocks
+2. **Your app's lint**: the `@aziontech/ui` ESLint plugin (all rules `error`) blocks
    wrong _usage_: barrel imports, deep imports, style overrides, deprecated components.
-3. **CI** — the authoring **ratchet** re-runs the write-time checks over the changed source and
+3. **CI**: the authoring **ratchet** re-runs the write-time checks over the changed source and
    fails the PR on any new violation; `lint` / `types` / `a11y` / `security` run alongside.
-4. **Mandatory review** — the parts a regex cannot verify (behavioural a11y, `defineExpose`
+4. **Mandatory review**: the parts a regex cannot verify (behavioural a11y, `defineExpose`
    minimality, state-matrix completeness) are gated by the 2 required approvals; the PR cannot
    merge without them.
 
 The result: the standard is applied by construction, checked independently, and blocked when
-violated — so a component reaches review already on-pattern, and a consumer stays on-pattern
+violated, so a component reaches review already on-pattern, and a consumer stays on-pattern
 in their own build.

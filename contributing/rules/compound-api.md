@@ -1,10 +1,10 @@
 # Rule: compound API — composition first, props for data, names from anatomy
 
-Composition (`structure: composition`) components in the Azion UI layer expose a **compound API**: every structural sub-component is importable on its own **and** attached to the root for dot-notation (`<Table.Row>`, `<Pagination.Button>`). The root itself stays importable two ways — as the **compound** (`@aziontech/ui/table`, every structural sub-component attached; companion parts are imported on their own, see below) and as a **standalone, tree-shakeable root** (`@aziontech/ui/table-root`, nothing attached). This rule fixes how that API is shaped, named, and typed so every composition component reads the same way.
+Composition (`structure: composition`) components in the Azion UI layer expose a **compound API**: every structural sub-component is importable on its own **and** attached to the root for dot-notation (`<Table.Row>`, `<Pagination.Button>`). The root itself stays importable two ways: as the **compound** (`@aziontech/ui/table`, every structural sub-component attached; companion parts are imported on their own, see below) and as a **standalone, tree-shakeable root** (`@aziontech/ui/table-root`, nothing attached). This rule fixes how that API is shaped, named, and typed so every composition component reads the same way.
 
 It rests on three decisions, in priority order:
 
-1. **Anatomy is elements, not props.** The structural parts of a component (where things go) are sub-components the consumer composes by hand. Props are for **bulk data** (the data-driven `data` + `columns` model) and **scalar configuration** (`maxHeight`, `paginated`, `pageSize`) — never for things that have the shape of a slot.
+1. **Anatomy is elements, not props.** The structural parts of a component (where things go) are sub-components the consumer composes by hand. Props are for **bulk data** (the data-driven `data` + `columns` model) and **scalar configuration** (`maxHeight`, `paginated`, `pageSize`), never for things that have the shape of a slot.
 2. **Shared state flows through `provide`/`inject`,** surfaced as **context-aware sub-components** so the consumer wires nothing. `<TableSearch>` reads and drives the table's global filter through the injected context; it takes no `model-value` / `@update`.
 3. **Names come from the component's own anatomy,** not from a convention copied between components. `<Table.SortButton>`, not `<Table.Trigger>`.
 
@@ -26,7 +26,7 @@ export default Object.assign(Table, {
 })
 ```
 
-`Object.assign` returns `typeof Table & { Row: ..., Cell: ... }`, so the generated `index.d.ts` types `<Table.Row>` / `<Table.Cell>` with no manual annotation. **Do not hand-write `index.d.ts`** — `.d.ts` is gitignored (a build artifact); a hand-written one is never committed, and a consumer's `vue-tsc` reads no types from a plain `index.js` unless the consumer enables `allowJs`, which a create-vue app does not (this repo's `tsconfig.base.json` enabling it does not reach the consumer). The index must be `.ts`.
+`Object.assign` returns `typeof Table & { Row: ..., Cell: ... }`, so the generated `index.d.ts` types `<Table.Row>` / `<Table.Cell>` with no manual annotation. **Do not hand-write `index.d.ts`**: `.d.ts` is gitignored (a build artifact); a hand-written one is never committed, and a consumer's `vue-tsc` reads no types from a plain `index.js` unless the consumer enables `allowJs`, which a create-vue app does not (this repo's `tsconfig.base.json` enabling it does not reach the consumer). The index must be `.ts`.
 
 All forms stay available to the consumer:
 
@@ -55,13 +55,13 @@ The dot-notation **must** use a PascalCase root binding (`Table`). `table` (lowe
   ```json
   "./table": "./src/components/data/table/index.ts"
   ```
-- **Standalone root export (tree-shaking)** — alongside the compound, add a flat `<name>-root` key pointing **directly at the root `.vue`**, bypassing `index.ts`:
+- **Standalone root export (tree-shaking).** Alongside the compound, add a flat `<name>-root` key pointing **directly at the root `.vue`**, bypassing `index.ts`:
   ```json
   "./table-root": "./src/components/data/table/table.vue"
   ```
-  The compound path cannot be tree-shaken: `Object.assign(Table, { Row, Cell, ... })` in `index.ts` references every sub-component, so a bundler retains them all even when the consumer only renders `<Table>`. The `-root` key resolves straight to the root `.vue`, so a root-only import pulls in nothing else. Sub-components are already individually importable; this gives the **root** the same tree-shakeable path. The compound (`./table` → `index.ts`) still leads the docs — the `-root` key is the opt-in for consumers who want only the root.
-- **Sub-component exports stay flat and unchanged** — one entry per public sub-component pointing at its `.vue` (`"./table-row": ".../table-row/table-row.vue"`); keys are flat, the category stays in the source path only (see [`imports.md`](./imports.md)).
-- **The package ships source and is consumed as source** (the exports map points at `./src/...`, and `.vue` files already import `.ts` such as `injection-key.ts`). A `.ts` index is therefore safe — the consumer's build transpiles it the same way it transpiles every `.vue` and the shared `injection-key.ts`. `.d.ts` files are gitignored and generated at publish time by the publish workflow ([`publish-ui.yml`](../../.github/workflows/publish-ui.yml) runs `vue-tsc --declaration --emitDeclarationOnly` right before `npm publish`, on release-please's `release: published`), not in dev or CI.
+  The compound path cannot be tree-shaken: `Object.assign(Table, { Row, Cell, ... })` in `index.ts` references every sub-component, so a bundler retains them all even when the consumer only renders `<Table>`. The `-root` key resolves straight to the root `.vue`, so a root-only import pulls in nothing else. Sub-components are already individually importable; this gives the **root** the same tree-shakeable path. The compound (`./table` → `index.ts`) still leads the docs; the `-root` key is the opt-in for consumers who want only the root.
+- **Sub-component exports stay flat and unchanged**: one entry per public sub-component pointing at its `.vue` (`"./table-row": ".../table-row/table-row.vue"`); keys are flat, the category stays in the source path only (see [`imports.md`](./imports.md)).
+- **The package ships source and is consumed as source** (the exports map points at `./src/...`, and `.vue` files already import `.ts` such as `injection-key.ts`). A `.ts` index is therefore safe: the consumer's build transpiles it the same way it transpiles every `.vue` and the shared `injection-key.ts`. `.d.ts` files are gitignored and generated at publish time by the publish workflow ([`publish-ui.yml`](../../.github/workflows/publish-ui.yml) runs `vue-tsc --declaration --emitDeclarationOnly` right before `npm publish`, on release-please's `release: published`), not in dev or CI.
 
 ## Naming — anatomy, not generic convention
 
@@ -73,7 +73,7 @@ The members of the compound mirror **that component's** real anatomy. Do not cop
 | A control that toggles state but opens nothing                            | `SortButton` (says what it does) | `Trigger` (it opens no `Content`)         |
 | A part that opens a paired overlay with `open`/`closed` + `aria-expanded` | `Trigger` + `Content`            | naming it after the table/list it sits in |
 
-`Trigger` / `Content` belong to **overlay / disclosure** components (dropdown, dialog, popover) — anything with `data-state="open|closed"`. A component with no open/close state has **no** `Trigger`. When a non-overlay component needs an overlay (row-action menu, filter popover), it **composes** the overlay component; the trigger comes from that overlay, not from the host's compound.
+`Trigger` / `Content` belong to **overlay / disclosure** components (dropdown, dialog, popover): anything with `data-state="open|closed"`. A component with no open/close state has **no** `Trigger`. When a non-overlay component needs an overlay (row-action menu, filter popover), it **composes** the overlay component; the trigger comes from that overlay, not from the host's compound.
 
 ## Elements vs props — the anti-pattern
 
@@ -90,7 +90,7 @@ Anything slot-shaped stays a slot/sub-component; do not collapse it into a confi
 <Table :toolbar-actions="[{ icon: 'az az-filter' }, { type: 'search' }]" />
 ```
 
-Repeated **data** is the one thing that earns props (`:data` + `:columns`) — hand-authoring N rows as elements is the wrong trade. That data-driven mode renders through the same sub-components (our markup / tokens / a11y); it does not bypass them.
+Repeated **data** is the one thing that earns props (`:data` + `:columns`); hand-authoring N rows as elements is the wrong trade. That data-driven mode renders through the same sub-components (our markup / tokens / a11y); it does not bypass them.
 
 ## Companion parts — heavy features stay out of the compound
 
@@ -124,8 +124,8 @@ export type { TimelineContext } from './injection-key'
 - Do not export composition sub-components without also attaching them to the root compound (`index.ts` via `Object.assign`). The one exception is a companion part (above): it is exported and never attached.
 - Do not attach a part that composes an overlay or input component to the compound; make it a companion part, so the compound import stays as light as its structural parts.
 - Do not ship the compound `index.ts` root export without **also** adding the standalone `<name>-root` export pointing at the root `.vue`. The compound path retains every sub-component (`Object.assign`), so a root-only consumer has no tree-shakeable way in without the `-root` key.
-- Do not make the index a plain `index.js` — a consumer's `vue-tsc` derives no types from it without `allowJs` (off in a create-vue app), so `<Root.Part>` ends up untyped. It must be `index.ts`.
-- Do not hand-write `index.d.ts` — it is gitignored and generated at publish time (by the publish workflow's `vue-tsc --declaration --emitDeclarationOnly` step) from `index.ts`, not committed or built in dev.
+- Do not make the index a plain `index.js`: a consumer's `vue-tsc` derives no types from it without `allowJs` (off in a create-vue app), so `<Root.Part>` ends up untyped. It must be `index.ts`.
+- Do not hand-write `index.d.ts`: it is gitignored and generated at publish time (by the publish workflow's `vue-tsc --declaration --emitDeclarationOnly` step) from `index.ts`, not committed or built in dev.
 - Do not invent a `Trigger` (or any overlay part name) on a component that has no `data-state="open|closed"`.
 - Do not turn a slot-shaped concern into a prop (config arrays of UI). Anatomy is elements; props are data + scalar config.
 - Do not require the consumer to wire shared state by hand when a context-aware sub-component can read it from `inject`.
