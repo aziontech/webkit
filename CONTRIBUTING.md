@@ -596,7 +596,7 @@ Each of them calls one shared workflow, [`release-package.yml`](./.github/workfl
 
 [`security.yml`](./.github/workflows/security.yml) runs the Azion security scan on every pull request to `main`, on `main` and every week: Gitleaks over the full history, osv-scanner over the lockfiles and Semgrep. A reviewed Gitleaks finding goes in `.gitleaksignore`, which `@aziontech/security-office` owns. The repository follows the Azion Engineering Playbook compliance checks. The one waiver, in `.azion-compliance.yml`, covers the per-package tags made before the switch to one version (`@aziontech/ui@5.13.0` and older), which stay as they are; every new tag is `vX.Y.Z`. `release-please-config.json` sets `last-release-sha` to the 5.13.0 release commit so the first shared changelog starts there: move it to the last 5.x release commit if `main` releases again before 6.0 merges, and delete it once `v6.0.0` is out. Report a vulnerability as described in [`SECURITY.md`](./SECURITY.md).
 
-There is no manual release step. If you need a merge that does not produce a release, use `chore:` or `docs:` (no version bump).
+The 6.0 launch is the exception: its one-time settings, approvals and first publish are listed in order in [`contributing/docs/RELEASE_RUNBOOK.md`](./contributing/docs/RELEASE_RUNBOOK.md). Otherwise there is no manual release step. If you need a merge that does not produce a release, use `chore:` or `docs:` (no version bump).
 
 ## Questions
 

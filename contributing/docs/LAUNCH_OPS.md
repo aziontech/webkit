@@ -1,6 +1,7 @@
 # Launch operations — publication and infrastructure handoff
 
-Status: **open** (owner, 2026-12-04). This is the one list of what the person who takes over
+Status: **open** (owner, 2026-12-04). Since 2026-12-16 the order of the launch steps lives in
+[`RELEASE_RUNBOOK.md`](./RELEASE_RUNBOOK.md); this page keeps the details it links (hosting, headers). It lists what the person who takes over
 publication and infrastructure has to do for the Azion UI 6.0 launch. Every engineering item of
 "Plan to launch" step 1 is done on `feat/webkit-ai-ready`; what is left needs an account, a repo
 setting, a budget or a third party, so it is listed here instead of in code. Each step names who
