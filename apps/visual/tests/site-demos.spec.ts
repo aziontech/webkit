@@ -85,6 +85,35 @@ test.describe('site demo journeys', () => {
     await expect(page.getByText('Thanks for subscribing to the Azion newsletter')).toBeVisible()
   })
 
+  test('pricing → the Enterprise plan leads to the contact page', async ({ page }) => {
+    await page.goto(`${DEMOS}/site/pricing`)
+    await settle(page)
+    await page.getByRole('main').getByRole('link', { name: 'Talk to sales' }).first().click()
+    await expect(page).toHaveURL(/\/site\/contact$/)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Talk to our sales team')
+  })
+
+  test('home → contact from the site bar', async ({ page }) => {
+    await page.goto(`${DEMOS}/site`)
+    await settle(page)
+    await page.getByRole('banner').getByRole('link', { name: 'Contact', exact: true }).click()
+    await expect(page).toHaveURL(/\/site\/contact$/)
+    await expect(page.getByRole('button', { name: 'Contact sales' })).toBeVisible()
+  })
+
+  test('home → a product page from the footer', async ({ page }) => {
+    await page.goto(`${DEMOS}/site`)
+    await settle(page)
+    await page
+      .getByRole('contentinfo')
+      .getByRole('link', { name: 'SQL Database', exact: true })
+      .click()
+    await expect(page).toHaveURL(/\/site\/products\/sql-database$/)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Relational data, next to every user'
+    )
+  })
+
   test('contact → an empty form asks for the required fields and sends nothing', async ({
     page
   }) => {
