@@ -6,7 +6,7 @@ import { contentType } from './content-types.mjs'
 import { inParallel } from './storage.mjs'
 
 const KEEP_PER_MAJOR = 10
-const PARALLEL = 64
+const PARALLEL = 16
 const RECORDS = 'versions/'
 const VERSION = /^v(\d+)-(\d{14})$/
 const HASHED_ASSET = /^_app\//

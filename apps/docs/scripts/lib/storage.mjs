@@ -2,7 +2,7 @@ import { createHash, createHmac } from 'node:crypto'
 
 const STORAGE_ENDPOINT = 'https://s3.us-east-005.azionstorage.net'
 const REGION = 'us-east'
-const ATTEMPTS = 6
+const ATTEMPTS = 8
 const REQUEST_TIMEOUT = 60_000
 
 const sha256 = (data) => createHash('sha256').update(data).digest('hex')
@@ -70,6 +70,7 @@ export function createStorage({
     const hash = sha256(body)
     for (let attempt = 1; ; attempt += 1) {
       let problem
+      let pause = 0
       try {
         const response = await fetch(url, {
           method,
@@ -90,13 +91,14 @@ export function createStorage({
         const failedCopy = headers['x-amz-copy-source'] && data.includes('<Error>')
         if (response.ok && !failedCopy) return data
         problem = `${response.status} ${textsOf(data.toString(), 'Code')[0] ?? ''}`.trim()
+        pause = Number(response.headers.get('retry-after')) * 1000 || 0
         if (response.status < 500 && response.status !== 429 && response.status !== 408)
           attempt = ATTEMPTS
       } catch (error) {
         problem = error.cause?.code ?? error.name
       }
       if (attempt >= ATTEMPTS) throw new Error(`${method} ${key || bucket}: ${problem}`)
-      await wait(retryDelay * 2 ** (attempt - 1) * (0.5 + Math.random()))
+      await wait(Math.max(pause, retryDelay * 2 ** (attempt - 1) * (0.5 + Math.random())))
     }
   }
 
