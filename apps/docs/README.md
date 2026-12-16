@@ -276,7 +276,9 @@ same time, then worker threads render every route of `plugins/routes.ts` to
 - **Two pages serve every preview**: `frame/example/index.html` and `frame/block/index.html` read the
   address and load the example or the block. A host rewrites every path under `/frame/example/` and
   `/frame/block/` to them, as `scripts/serve.mjs` and `azion.config.cjs` do.
-- `docs.js` and `docs.css` keep their names and need a short cache; every file under `/_app/` has a
+- The build writes `first-paint.css`: the rules of `docs.css` the prerendered pages can match. A page
+  links it, and `src/lib/full-sheet.ts` swaps in `docs.css` after the first paint, before the app mounts.
+- `docs.js`, `docs.css` and `first-paint.css` keep their names and need a short cache; every file under `/_app/` has a
   hash in its name and can be cached for a year.
 - The site is in English only. `LanguageSelect`, `ConfigProvider`, the Languages page and `?lang=` on
   a preview still show Portuguese and Spanish. `check:dist` fails on a link to `/pt-BR` or `/es`.

@@ -6,12 +6,15 @@ import '@aziontech/icons'
 import '@aziontech/ui/styles/country-flags'
 import './styles/utilities.css'
 
+import { loadFullSheet } from './lib/full-sheet'
+
 let started = false
 
 function start() {
   if (started) return
   started = true
-  void import('./main')
+  const styled = loadFullSheet()
+  void import('./main').then(({ mount }) => styled.then(mount))
 }
 
 function afterFirstPaint() {

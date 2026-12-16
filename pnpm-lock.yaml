@@ -194,6 +194,12 @@ importers:
       playwright:
         specifier: 1.65.2
         version: 1.65.2
+      postcss:
+        specifier: ^8.5.34
+        version: 8.5.34
+      postcss-selector-parser:
+        specifier: ^7.1.6
+        version: 7.1.6
       shiki:
         specifier: ^4.6.0
         version: 4.6.0

@@ -47,7 +47,14 @@ test('a docs page loads its own index.html', () => {
 })
 
 test('files that keep their name are checked on each visit, hashed ones are kept a year', () => {
-  for (const uri of ['/docs.js', '/docs.css', '/', '/components/button', '/demos/app'])
+  for (const uri of [
+    '/docs.js',
+    '/docs.css',
+    '/first-paint.css',
+    '/',
+    '/components/button',
+    '/demos/app'
+  ])
     assert.equal(browserSeconds(uri), 0, uri)
   assert.equal(browserSeconds('/_app/vue-AbCd1234.js'), 31536000)
 })

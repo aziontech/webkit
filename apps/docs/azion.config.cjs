@@ -110,14 +110,14 @@ module.exports = {
           {
             name: 'Deliver the Entry Files with a Short Cache',
             description:
-              'docs.js and docs.css keep their names across versions, so a browser checks them on each visit',
+              'docs.js, docs.css and first-paint.css keep their names across versions, so a browser checks them on each visit',
             criteria: [
               [
                 {
                   variable: '${uri}',
                   conditional: 'if',
                   operator: 'matches',
-                  argument: '^/docs\\.(js|css)$'
+                  argument: '^/(docs\\.(js|css)|first-paint\\.css)$'
                 }
               ]
             ],

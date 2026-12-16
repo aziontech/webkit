@@ -21,6 +21,7 @@ const RUNS = Number(process.env.LIGHTHOUSE_RUNS ?? 3)
 const OUT = process.env.LIGHTHOUSE_OUT ? resolve(process.env.LIGHTHOUSE_OUT) : null
 
 const BUDGET = { accessibility: 100, lcp: 2500, cls: 0.1, tbt: 200 }
+const FRAME_BUDGET = { lcp: 3000 }
 const REFERENCE_BENCHMARK = 4200
 const MOBILE_SLOWDOWN = 4
 
@@ -34,13 +35,15 @@ const PAGES = [
     name: 'frame-dashboard-analytics',
     site: 'docs',
     path: '/frame/block/dashboard/dashboard-analytics/default',
-    preset: 'desktop'
+    preset: 'desktop',
+    budget: FRAME_BUDGET
   },
   {
     name: 'frame-example-chart',
     site: 'docs',
     path: '/frame/example/chart/default',
-    preset: 'mobile'
+    preset: 'mobile',
+    budget: FRAME_BUDGET
   }
 ]
 

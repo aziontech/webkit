@@ -1,9 +1,11 @@
 import { spawn } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Worker } from 'node:worker_threads'
+
+import { classesOf, FIRST_PAINT_SHEET, firstPaintCss, FULL_SHEET } from './lib/first-paint.mjs'
 
 process.env.NODE_ENV = 'production'
 
@@ -63,6 +65,16 @@ function renderPages(routes) {
   })
 }
 
+function writeFirstPaintSheet(routes) {
+  const pages = routes.filter((route) => !route.startsWith('/frame/'))
+  const classes = new Set()
+  for (const route of pages)
+    for (const name of classesOf(readFileSync(join(APP, 'dist', route, 'index.html'), 'utf8')))
+      classes.add(name)
+  const css = readFileSync(join(APP, 'dist', FULL_SHEET), 'utf8')
+  writeFileSync(join(APP, 'dist', FIRST_PAINT_SHEET), firstPaintCss(css, classes))
+}
+
 await Promise.all([
   bundle('client', ['--logLevel', 'warn']),
   bundle('server', ['--logLevel', 'warn', '--ssr', SERVER_ENTRY])
@@ -79,6 +91,8 @@ const only = process.env.DOCS_ROUTES?.split(',').filter(Boolean)
 const routes = only?.length ? only : [...new Set(pageRoutes())]
 await renderPages(routes)
 log(`${routes.length} pages written`)
+writeFirstPaintSheet(routes)
+log('first-paint stylesheet written')
 
 moveBuildManifests()
 if (copyDemos()) log('demos copied')
