@@ -32,10 +32,10 @@
 <template>
   <div
     data-block="dashboard/dashboard-home"
-    class="layout-boundary"
+    class="@container/dashboard layout-boundary"
   >
     <div
-      class="layout-column flex min-w-0 flex-col gap-(--layout-section-gap) xl:flex-row xl:items-start"
+      class="layout-column flex min-w-0 flex-col gap-(--layout-section-gap) @min-[80rem]/dashboard:flex-row @min-[80rem]/dashboard:items-start"
     >
       <div class="flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
         <SummaryMetrics
@@ -51,7 +51,7 @@
 
       <aside
         :aria-label="HOME_COPY.summaryAside"
-        class="flex w-full min-w-0 flex-col gap-(--layout-section-gap) xl:max-w-(--container-xs) xl:shrink-0"
+        class="flex w-full min-w-0 flex-col gap-(--layout-section-gap) @min-[80rem]/dashboard:max-w-(--container-xs) @min-[80rem]/dashboard:shrink-0"
       >
         <SummaryUsageCard :usage="sampleSummaryUsage" />
         <SummaryMarketplace :templates="sampleSummaryTemplates" />

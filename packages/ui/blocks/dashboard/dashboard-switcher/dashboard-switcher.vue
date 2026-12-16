@@ -149,7 +149,7 @@
 <template>
   <div
     data-block="dashboard/dashboard-switcher"
-    class="layout-boundary"
+    class="@container/dashboard layout-boundary"
   >
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PageHeader

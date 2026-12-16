@@ -57,7 +57,7 @@
         <li
           v-for="index in 4"
           :key="index"
-          class="grid grid-cols-1 items-center gap-(--spacing-xs) md:grid-cols-[minmax(0,9rem)_1fr_4rem] md:gap-(--spacing-md)"
+          class="grid grid-cols-1 items-center gap-(--spacing-xs) @min-[48rem]/dashboard:grid-cols-[minmax(0,9rem)_1fr_4rem] @min-[48rem]/dashboard:gap-(--spacing-md)"
         >
           <Skeleton
             width="70%"
@@ -80,14 +80,14 @@
         <li
           v-for="application in hourly"
           :key="application.id"
-          class="grid grid-cols-1 items-center gap-(--spacing-xs) md:grid-cols-[minmax(0,9rem)_1fr_4rem] md:gap-(--spacing-md)"
+          class="grid grid-cols-1 items-center gap-(--spacing-xs) @min-[48rem]/dashboard:grid-cols-[minmax(0,9rem)_1fr_4rem] @min-[48rem]/dashboard:gap-(--spacing-md)"
         >
           <span class="truncate text-label-md text-(--text-default)">{{ application.name }}</span>
           <Tracker
             :items="application.blocks"
             :aria-label="copy.scorePerHour(application.name)"
           />
-          <span class="flex md:justify-end">
+          <span class="flex @min-[48rem]/dashboard:justify-end">
             <Tag
               :label="application.band.label"
               :severity="application.band.severity"
@@ -98,10 +98,10 @@
         <li
           v-if="firstHour"
           aria-hidden="true"
-          class="grid grid-cols-1 gap-(--spacing-xs) md:grid-cols-[minmax(0,9rem)_1fr_4rem] md:gap-(--spacing-md)"
+          class="grid grid-cols-1 gap-(--spacing-xs) @min-[48rem]/dashboard:grid-cols-[minmax(0,9rem)_1fr_4rem] @min-[48rem]/dashboard:gap-(--spacing-md)"
           data-testid="dashboard-health-score__hours"
         >
-          <span class="hidden md:block" />
+          <span class="hidden @min-[48rem]/dashboard:block" />
           <span class="flex justify-between text-label-sm text-(--text-muted) tabular-nums">
             <span>{{ firstHour }}</span>
             <span>{{ lastHour }}</span>

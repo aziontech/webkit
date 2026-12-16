@@ -124,7 +124,7 @@
 <template>
   <div
     data-block="dashboard/dashboard-analytics"
-    class="layout-boundary"
+    class="@container/dashboard layout-boundary"
   >
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PeriodHeader
@@ -150,7 +150,7 @@
         />
 
         <div
-          class="grid grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] lg:grid-cols-12 lg:[--chart-grid-columns:12]"
+          class="grid grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] @min-[64rem]/dashboard:grid-cols-12 @min-[64rem]/dashboard:[--chart-grid-columns:12]"
         >
           <MetricCard
             v-for="card in cards"
