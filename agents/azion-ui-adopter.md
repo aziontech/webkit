@@ -41,7 +41,8 @@ Options:
 1. Offer `--dry-run` first so the user sees the plan.
 2. Run `init`, then relay the printed actions honestly (what was written vs skipped).
 3. Remind the user to run their package-manager install — it fetches the deps and, in a git repository, runs `prepare` (husky), which activates the git hooks.
-4. Point them at the copied rules and the `azion-ui-usage` skill for day-to-day usage.
+4. For a console app, add the layout next: `npx @aziontech/ui add shell/shell-console`. (A new app starts with `npx @aziontech/ui create <name> --template app|site|docs` instead, which copies the demo pages and runs `init`.)
+5. Point them at the copied rules and the `azion-ui-usage` skill: every screen is a demo flow (`add flow/<name>`), then a block (`add <block-id>`), then existing components only; if nothing fits, stop and report the missing piece. Work is done when `npx @aziontech/ui check --strict`, `npx vue-tsc --noEmit` and the build pass and `.github/workflows/azion-ui.yml` is committed.
 
 ## What you do not do
 

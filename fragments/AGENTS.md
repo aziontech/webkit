@@ -14,6 +14,24 @@ them is optional):
 4. **Reference (depth)**: `.agents/rules/azion-ui-*.md` (the same files as
    `node_modules/@aziontech/ui/rules/`) carry the full standards behind the invariants.
 
+### Build order: demo flow, then block, then components
+
+1. **Start from the demos.** New app: `npx @aziontech/ui create <name> --template app` (`site`,
+   `docs`). Existing Vue app: `npx @aziontech/ui init`, then `npx @aziontech/ui add shell/shell-console`.
+2. **Every screen, in this order:** the demo flow that does it (`search_demos`, then
+   `npx @aziontech/ui add flow/<name>`); otherwise the block (`search_blocks`, then
+   `npx @aziontech/ui add <block-id>`); otherwise existing components only, used exactly as
+   `get_component` documents them. Never hand-build a control; never edit a copied block's markup or
+   classes: change only its content, pass your data through its props and handle its events.
+3. **Nothing fits? Stop and report what is missing.** Do not invent it.
+4. **Imports:** `./azion-ui.css` + `@aziontech/icons` once in `src/main.ts`, one `ConfigProvider`,
+   `.use(ToastPlugin)`; one component per flat path (`@aziontech/ui/icon-button` → `IconButton`),
+   compound parts with a dot, `<name>-root` for the root alone; paths from `get_import` /
+   `get_component`, never guessed, never `@aziontech/ui` alone, a category path or `src/`; icons
+   `az az-<name>`; theme tokens only.
+5. **Done** only when `npx @aziontech/ui check --strict`, `npx vue-tsc --noEmit` and the build pass,
+   and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed.
+
 ### Compose the app layout once, then every screen is a page body
 
 The chrome of an app is one layout component, composed once, in the app's root (`App.vue`, around
@@ -41,7 +59,8 @@ a signed-out screen (`auth/auth-sign-in`): route it outside the layout; it keeps
 ### Start every screen from a block
 
 A whole screen (login, signup, settings, a list, a create flow, a detail page) is never built from
-scratch. For an Azion console screen, take its block and variant from the map in the
+scratch. First look for the demo flow that runs it (`search_demos`, then
+`npx @aziontech/ui add flow/<name>`). Otherwise, for an Azion console screen, take its block and variant from the map in the
 `azion-ui-product-screens` skill (`references/console-screens.md`): block names are generic (`Service`, `Policy`, `DeployableSettings`)
 and the map says which Azion product each draws, and which products have no block yet. For any
 other screen, find its block with `npx @aziontech/ui search <the screen in plain words>` (or the
@@ -52,9 +71,9 @@ views directory, checks its imports, records it in `azion-ui.blocks.json` and pr
 A set of screens wired together (support, sign-in, onboarding) installs as one flow with
 `npx @aziontech/ui add flow/<name>` (`add flow` lists them).
 A block takes its records, `loading` and `error` as props and emits its actions: feed it from the
-routed page that owns the request instead of rewriting it, and delete its `.sample.ts` once real
-data flows. Change only the content (copy, handlers); keep the components, their order, the props and the
-classes. Block ids are grouped by job (`create/…`, `view/…`,
+routed page that owns the request instead of rewriting it, and pass every data prop so the sample
+never renders. Change only its content through its props and events; keep the components, their
+order and the classes. `check --strict` fails a copy that differs from the canonical block. Block ids are grouped by job (`create/…`, `view/…`,
 `detail/…`, `edit/…`, `settings/…`,
 `state/…`, `dashboard/…`, `account/…`, `ai/…`, `auth/auth-sign-in`); each is one job
 whose states are its variants (`add --variant <state>`, or `variant` on `get_block`). Use `suggest_component` / `get_component` only for pieces the block does
@@ -139,8 +158,9 @@ about `src/azion-ui.css`, the Vite plugin or the config provider as not checked,
   a selected value is always listed in its picker; options loaded from an API are revalidated when a
   form opens, after a save and on focus; records are typed from the API contract, with one formatter
   per shape; codes become text through the API or one typed map (rule `azion-ui-api-data`).
-- **Blocks, then components.** Screens start from a block (above). Pieces reach for an
-  `@aziontech/ui` component before writing custom UI: find one via the `azion-ui` MCP
+- **Demo flow, then block, then components.** Screens start from a demo flow or a block (above).
+  Pieces use an existing `@aziontech/ui` component; when none fits, stop and report the missing
+  piece instead of writing custom UI: find one via the `azion-ui` MCP
   (`suggest_component`), `node_modules/@aziontech/ui/llms/llms.txt` or
   `node_modules/@aziontech/ui/catalog.json`.
 - **The component follows the kind of value.** A plain `Input` is for free text only. A date or a
