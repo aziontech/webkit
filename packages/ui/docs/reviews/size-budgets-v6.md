@@ -7531,3 +7531,9 @@ Budget-raise: console-application-scene 135.3 KB → 135.4 KB (measured 135.31 K
 Budget-raise: date-range-picker 62.4 KB → 62.5 KB (measured 62.42 KB): the picker control and its step buttons draw the toolbar border inside a header or toolbar (F14-C-3).
 
 Budget-raise: css-console 27.95 KB → 28 KB (measured 27.98 KB): the console fixture's stylesheet holds the toolbar outline variant of Select and the date picker control (`in-[header,[role=toolbar]]:border-(--border-default)`), and the CollectionControls column group headings (F14-C-1 to F14-C-3).
+
+## TagEditor limit message in the singular (2026-12-16, role prompts follow-ups)
+
+Budget-raise: tag-editor 26.75 KB → 26.8 KB (measured 26.76 KB): the tag limit message is a one/other plural, so a limit of one reads "limit of 1 tag", and TagEditor passes the limit as its count.
+
+Budget-raise: schema-form 75.2 KB → 75.25 KB (measured 75.20 KB): its tag field is TagEditor, which gained the one/other limit message.

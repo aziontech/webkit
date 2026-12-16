@@ -1503,13 +1503,13 @@
   {
     "name": "tag-editor",
     "path": "src/components/input/tag-editor/tag-editor.vue",
-    "limit": "26.75 KB",
+    "limit": "26.8 KB",
     "entryOnly": true
   },
   {
     "name": "schema-form",
     "path": "src/components/input/schema-form/schema-form.vue",
-    "limit": "75.2 KB",
+    "limit": "75.25 KB",
     "entryOnly": true
   },
   {
