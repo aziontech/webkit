@@ -96,6 +96,14 @@ describe('MediaSplitStackSection', () => {
       })
   })
 
+  it('sets every band action as a large button', () => {
+    const { getAllByRole } = run()
+
+    const [first] = bands.filter((band) => band.action)
+    const [link] = getAllByRole('link', { name: `${first?.action?.label}, ${first?.title}` })
+    expect(link).toHaveAttribute('data-size', 'large')
+  })
+
   it('names each action with its band title and leaves one tab stop per destination', async () => {
     const { getAllByRole, getByRole } = run()
     await nextTick()

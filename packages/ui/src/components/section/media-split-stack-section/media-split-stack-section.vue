@@ -216,7 +216,7 @@
               }) ?? `${band.action.label}, ${band.title}`
             "
             variant="outline"
-            size="medium"
+            size="large"
             icon="az az-chevron-right"
             icon-position="trailing"
             animated

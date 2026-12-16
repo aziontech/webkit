@@ -3,18 +3,18 @@ name: media-split-stack-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
 created: 2026-11-05
-last_updated: 2026-12-15
-checksum: 1cd35d26eea65f30afe619b20990cd8baf1985c0e280942021aa8dd45a480b83
+last_updated: 2026-12-16
+checksum: a309149872e7279152a7c3a96e9ad6049c97b1fc0e9cface378ad7e07a9eeb9f
 ---
 
 # MediaSplitStackSection — Component Spec
 
 ## Purpose
 
-A run of large media-split bands that pile up under the site header as the page scrolls, each a centered claim with an outlined "learn more" button beside its picture, the whole band linking through. An optional centered section title at the medium size opens the run, as the run headers of the live product pages do. It is a page section: the site places it from a `{ _id: 'media-split-stack-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `split-stack`, `media-split`, `illustration`, `console-mockup` and `button`. Every band has a picture, and it is a drawn asset: a registered `scene`, a `ConsoleMockup` console mock (`widget`, itself a registered scene), or a registry `illustration`. The band type is a union that requires one of them; request-flow diagrams and code do not go in a media band. Every band sets its picture at the closing end, so the run reads down one edge.
+A run of large media-split bands that pile up under the site header as the page scrolls, each a centered claim with a large, outlined "learn more" button beside its picture, the whole band linking through. An optional centered section title at the medium size opens the run, as the run headers of the live product pages do. It is a page section: the site places it from a `{ _id: 'media-split-stack-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `split-stack`, `media-split`, `illustration`, `console-mockup` and `button`. Every band has a picture, and it is a drawn asset: a registered `scene`, a `ConsoleMockup` console mock (`widget`, itself a registered scene), or a registry `illustration`. The band type is a union that requires one of them; request-flow diagrams and code do not go in a media band. Every band sets its picture at the closing end, so the run reads down one edge.
 
 ## When to use
 
@@ -113,7 +113,7 @@ _none_
 - ARIA: the run is a `<section>` named by its title (`aria-label`) when one is set; each band is `media-split`'s own section named by the band's title, with its headline as an `h3` under the run's `h2` (an `h2` when the run has no title); each band's action is named by its label and the band's title (`Learn more, Functions`), so five "Learn more" links read apart, and the band's media link, which repeats the action's destination, leaves the tab order; illustrations are named by `illustrationLabel`, or decorative when empty; a widget is an inert, `aria-hidden` picture of the console, so the band's copy carries its meaning.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`, `media-split` and `button`.
 - `motion-reduce:transition-none motion-reduce:transform-none`: the run adds no motion.
-- Touch target ≥40×40 px: the medium buttons and the band links.
+- Touch target ≥40×40 px: the large buttons and the band links.
 
 ## Internationalization
 
