@@ -234,6 +234,15 @@ node src/cli/cli.js page http://localhost:4174/app/resources \
 
 When a flow changes, change its task in the same commit; a new flow gets a task.
 
+## Add or change a flow
+
+A demo flow goes from a request to a pull request like a block. Open an issue from **New demo
+flow** (`.github/ISSUE_TEMPLATE/new-demo-flow.yml`), then follow the "Demo flow" section of
+[`contributing/docs/BUILD_GUIDE.md`](../../contributing/docs/BUILD_GUIDE.md#demo-flow): pages
+from block copies only, the route in `flows.json`, a task in `agent-tasks.json`, a missing piece
+built as a block first with `block-new`, and `pnpm --filter @aziontech/ui check:demos` before the
+pull request.
+
 ## How it was built
 
 ```bash
