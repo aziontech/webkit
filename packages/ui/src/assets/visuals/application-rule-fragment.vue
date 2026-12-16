@@ -149,7 +149,7 @@
       <ConsoleMockupShellItem :order="0">
         <div class="flex flex-col gap-(--spacing-sm)">
           <span class="flex items-center gap-(--spacing-sm)">
-            <span class="text-body-sm text-(--text-default) capitalize">if</span>
+            <span class="text-body-sm text-(--text-default)">{{ t('consoleMockup.if') }}</span>
             <span class="h-0 flex-1 border-t border-dashed border-(--border-default)" />
           </span>
           <span class="grid min-w-0 grid-cols-[5fr_4fr_3fr] gap-(--spacing-xs)">

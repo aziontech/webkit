@@ -70,8 +70,9 @@ const isDataWord = (word) =>
 const isDataToken = (token) =>
   isDataWord(token.replace(/^[("'“]+/, '').replace(/[)"'”.,:;!?…]+$/, '') || token)
 
-const readsAsProse = (value) => {
-  const text = value.trim()
+const JOINED = /\s+[·•|–—]\s+/
+
+const pieceReadsAsProse = (text, loneWords) => {
   if (!/[A-Za-z]{2,}/.test(text)) return false
   if (PROPER_NOUNS.has(text)) return false
   if (/^(pi|ai|az|az-color) /.test(text)) return false
@@ -79,12 +80,16 @@ const readsAsProse = (value) => {
   const tokens = text.split(/\s+/)
   if (tokens.every(isDataToken)) return false
   const lower = tokens.every((token) => !/^[A-Z]/.test(token))
-  if (
-    lower &&
-    (tokens.length === 1 || tokens.some((token) => /[a-z]-[a-z]|[^\w'’,.!?-]/.test(token)))
-  )
-    return false
+  if (lower && tokens.length === 1) return loneWords
+  if (lower && tokens.some((token) => /[a-z]-[a-z]|[^\w'’,.!?-]/.test(token))) return false
   return true
+}
+
+const readsAsProse = (value, element = false) => {
+  const text = value.trim()
+  if (JOINED.test(text))
+    return text.split(JOINED).some((piece) => pieceReadsAsProse(piece.trim(), true))
+  return pieceReadsAsProse(text, element)
 }
 
 function readString(src, i) {
@@ -201,12 +206,12 @@ function closeTag(name, stack) {
   if (at !== -1) stack.length = at
 }
 
-function openTag(raw, stack, texts, expressions) {
+function openTag(raw, stack, values, expressions) {
   const name = (raw.match(/^<\/?\s*([A-Za-z][\w.-]*)/) ?? [])[1] ?? ''
   if (raw.startsWith('</')) return closeTag(name, stack)
   for (const m of raw.matchAll(BOUND_ATTRIBUTE)) expressions.push(m[1] ?? m[2] ?? '')
   if (!stack.some((entry) => entry.literal))
-    for (const m of raw.matchAll(VALUE_ATTRIBUTE)) texts.push(m[1])
+    for (const m of raw.matchAll(VALUE_ATTRIBUTE)) values.push(m[1])
   if (raw.endsWith('/>') || VOID_TAGS.has(name.toLowerCase())) return
   stack.push({
     name,
@@ -217,6 +222,7 @@ function openTag(raw, stack, texts, expressions) {
 function templateTexts(content) {
   const src = templateSource(content).replace(/<!--[\s\S]*?-->/g, '')
   const texts = []
+  const values = []
   const expressions = []
   const stack = []
   let i = 0
@@ -240,18 +246,19 @@ function templateTexts(content) {
     flush()
     const { raw, end } = readTag(src, i)
     i = end
-    openTag(raw, stack, texts, expressions)
+    openTag(raw, stack, values, expressions)
   }
   flush()
-  return { texts, expressions }
+  return { texts, values, expressions }
 }
 
 function scanConsoleText(content, rel) {
   const found = []
   const scripts = rel.endsWith('.vue') ? scriptsOf(content) : [content]
   if (rel.endsWith('.vue')) {
-    const { texts, expressions } = templateTexts(content)
-    for (const text of texts) if (readsAsProse(text)) found.push('hardcoded-element-text')
+    const { texts, values, expressions } = templateTexts(content)
+    for (const text of texts) if (readsAsProse(text, true)) found.push('hardcoded-element-text')
+    for (const value of values) if (readsAsProse(value)) found.push('hardcoded-element-text')
     for (const expr of expressions)
       for (const s of scriptStrings(expr))
         if (readsAsProse(s)) found.push('hardcoded-script-string')

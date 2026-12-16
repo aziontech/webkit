@@ -112,7 +112,11 @@
               class="az az-table shrink-0 text-(--text-muted)"
               aria-hidden="true"
             />
-            <span class="truncate text-heading-2xs text-(--text-default)">users</span>
+            <span
+              translate="no"
+              class="truncate text-heading-2xs text-(--text-default)"
+              >users</span
+            >
           </span>
           <ToggleGroup
             model-value="data"

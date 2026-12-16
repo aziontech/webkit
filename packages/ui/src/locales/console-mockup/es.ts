@@ -726,6 +726,7 @@ export const consoleMockupEs: Required<Pick<Messages, 'consoleMockupShell' | 'co
     rootRecordHint: 'Usa @ para crear un registro para el dominio raíz.',
     ttlSecondsLabel: 'TTL (segundos)',
     trafficLiveShare: '{version} en vivo · {share}%',
-    trafficCanaryShare: '{version} canary · {share}%'
+    trafficCanaryShare: '{version} canary · {share}%',
+    ruleCount: '{count} reglas'
   }
 }
