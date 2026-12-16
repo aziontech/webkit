@@ -16,6 +16,8 @@ export function findMixedToolbarOutlines(): MixedOutline[] {
     'button, a[href], [role="button"], [role="combobox"], [role="radiogroup"], [role="tablist"], input, textarea, select, [contenteditable=""], [contenteditable="true"]'
   const TEXT_ENTRY =
     'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="range"]):not([type="color"]):not([type="file"]), textarea, [contenteditable=""], [contenteditable="true"], [role="textbox"], [role="searchbox"]'
+  const SEARCH_TRIGGER = '[data-slot="search-trigger"]'
+  const FOLDED_SEARCH_TRIGGER_WIDTH = 40
   const MIN_HEIGHT = 20
   const MAX_HEIGHT = 56
   const ROW_TOLERANCE = 2
@@ -90,6 +92,7 @@ export function findMixedToolbarOutlines(): MixedOutline[] {
       if (box.matches(TEXT_ENTRY) || box.querySelector(TEXT_ENTRY)) continue
       if (disabled(box)) continue
       const rect = box.getBoundingClientRect()
+      if (box.matches(SEARCH_TRIGGER) && rect.width > FOLDED_SEARCH_TRIGGER_WIDTH) continue
       if (rect.height < MIN_HEIGHT || rect.height > MAX_HEIGHT) continue
       if (rect.width > toolbar.getBoundingClientRect().width * 0.6) continue
       outlined.push({ element: box, box: rect, color: outlineOf(box) ?? '' })

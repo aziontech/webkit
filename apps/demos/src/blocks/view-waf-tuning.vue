@@ -3,10 +3,10 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import DataTable, { type TableColumn, type TableExposed } from '@aziontech/ui/data-table'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Field from '@aziontech/ui/field'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
+  import ListState from '@aziontech/ui/list-state'
   import NumberInput from '@aziontech/ui/number-input'
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
@@ -309,24 +309,26 @@
           :padded="false"
         >
           <template #default>
-            <EmptyState
+            <ListState
               v-if="noMatches"
-              icon="az az-shield"
-              :title="copy.noMatchesTitle(rangeNoun(range))"
-              :description="copy.noMatchesDescription(rangeNoun(range))"
+              size="medium"
+              :count="0"
+              filtered
+              :no-match="copy.noMatchesTitle(rangeNoun(range))"
+              :no-match-description="copy.noMatchesDescription(rangeNoun(range))"
             >
               <template
                 v-if="range !== WIDEST_RANGE"
-                #actions
+                #no-match-actions
               >
                 <Button
                   :label="copy.showRange(rangeNoun(WIDEST_RANGE))"
-                  variant="outline"
+                  variant="secondary"
                   size="small"
                   @click="range = WIDEST_RANGE"
                 />
               </template>
-            </EmptyState>
+            </ListState>
             <DataTable
               v-else
               ref="tuningTableEl"
@@ -366,32 +368,29 @@
                 />
               </template>
               <template #empty>
-                <EmptyState
-                  key="empty-state-1"
-                  v-if="search.trim()"
-                  size="small"
-                  icon="az az-search"
-                  :title="copy.noMatchingRulesTitle"
-                  :description="copy.noMatchingRulesDescription(search.trim())"
+                <ListState
+                  size="medium"
+                  :count="matchingRows.length"
+                  filtered
+                  :no-match="search.trim() ? copy.noMatchingRulesTitle : copy.belowMinimumTitle"
+                  :no-match-description="
+                    search.trim()
+                      ? copy.noMatchingRulesDescription(search.trim())
+                      : copy.belowMinimumDescription(formatHits(minimumHits), rangeNoun(range))
+                  "
                 >
-                  <template #actions>
+                  <template
+                    v-if="search.trim()"
+                    #no-match-actions
+                  >
                     <Button
                       :label="copy.clearSearch"
-                      variant="outline"
+                      variant="secondary"
                       size="small"
                       @click="search = ''"
                     />
                   </template>
-                </EmptyState>
-                <EmptyState
-                  key="empty-state-2"
-                  v-else
-                  size="small"
-                  :title="copy.belowMinimumTitle"
-                  :description="
-                    copy.belowMinimumDescription(formatHits(minimumHits), rangeNoun(range))
-                  "
-                />
+                </ListState>
               </template>
             </DataTable>
           </template>

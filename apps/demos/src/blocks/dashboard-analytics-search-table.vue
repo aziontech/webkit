@@ -2,8 +2,8 @@
   import Button from '@aziontech/ui/button'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
+  import ListState from '@aziontech/ui/list-state'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import { matchesText } from '@aziontech/ui/use-collection'
   import { computed } from 'vue'
@@ -107,34 +107,28 @@
         :loading="loading"
       >
         <template #empty>
-          <EmptyState
-            key="empty-state-1"
-            v-if="emptyTitle && !rows.length"
-            size="small"
-            icon="az az-chart-line"
-            :title="emptyTitle"
-            :description="emptyDescription"
-          />
-          <EmptyState
-            key="empty-state-2"
-            v-else
-            size="small"
-            icon="az az-search"
-            :title="copy.noMatchingRows"
-            :description="noMatch()"
+          <ListState
+            size="medium"
+            :count="matchingRows.length"
+            :filtered="!(emptyTitle && !rows.length)"
+            empty-icon="az az-chart-line"
+            :empty-title="emptyTitle"
+            :empty-description="emptyDescription"
+            :no-match="copy.noMatchingRows"
+            :no-match-description="noMatch()"
           >
             <template
               v-if="search"
-              #actions
+              #no-match-actions
             >
               <Button
                 :label="copy.clearSearch"
-                variant="outline"
+                variant="secondary"
                 size="small"
                 @click="search = ''"
               />
             </template>
-          </EmptyState>
+          </ListState>
         </template>
 
         <template #cell-requests="{ row }">

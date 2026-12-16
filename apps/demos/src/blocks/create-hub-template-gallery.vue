@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
   import IntegrationCard from '@aziontech/ui/integration-card'
+  import ListState from '@aziontech/ui/list-state'
   import ScrollArea from '@aziontech/ui/scroll-area'
   import { computed, ref } from 'vue'
 
@@ -82,22 +82,23 @@
           class="w-full"
         >
           <div class="pb-(--spacing-2xs) pe-(--spacing-2xs)">
-            <EmptyState
+            <ListState
               v-if="!filteredSections.length"
-              size="small"
-              icon="az az-search"
-              :title="copy.noTemplates"
-              :description="copy.noTemplatesDescription(templateSearch)"
+              size="medium"
+              :count="filteredSections.length"
+              :filtered="templateSearch.trim() !== ''"
+              :no-match="copy.noTemplates"
+              :no-match-description="copy.noTemplatesDescription(templateSearch)"
             >
-              <template #actions>
+              <template #no-match-actions>
                 <Button
                   :label="copy.clearSearch"
-                  variant="outline"
+                  variant="secondary"
                   size="small"
                   @click="clear"
                 />
               </template>
-            </EmptyState>
+            </ListState>
             <div
               v-else
               class="flex flex-col gap-(--layout-section-gap)"

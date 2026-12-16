@@ -7,7 +7,7 @@
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
@@ -78,15 +78,21 @@
     { key: 'method', label: copy.value.method, options: [{ value: 'Authenticator app' }] }
   ])
 
-  const { paginationProps, tableProps, propertyFilterProps, preferencesProps, clearFilters } =
-    useCollection({
-      items: rows,
-      columns,
-      filtering: { fields: ['name', 'email', 'status', 'method'] },
-      propertyFiltering: { properties },
-      pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
-      preferences: { storageKey: 'account-mfa' }
-    })
+  const {
+    paginationProps,
+    tableProps,
+    propertyFilterProps,
+    preferencesProps,
+    clearFilters,
+    filtersActive
+  } = useCollection({
+    items: rows,
+    columns,
+    filtering: { fields: ['name', 'email', 'status', 'method'] },
+    propertyFiltering: { properties },
+    pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
+    preferences: { storageKey: 'account-mfa' }
+  })
 
   const membersTableEl = ref<TableExposed<MemberRow> | null>(null)
   const exportCsv = () => membersTableEl.value?.exportCsv({ filename: 'mfa-status.csv' })
@@ -206,21 +212,22 @@
             </TableCellActions>
           </template>
           <template #empty>
-            <EmptyState
-              size="small"
-              icon="az az-search"
-              :title="copy.noMatchTitle"
-              :description="copy.noMatchDescription"
+            <ListState
+              size="medium"
+              :count="tableProps.data.length"
+              :filtered="filtersActive"
+              :no-match="copy.noMatchTitle"
+              :no-match-description="copy.noMatchDescription"
             >
-              <template #actions>
+              <template #no-match-actions>
                 <Button
                   :label="copy.clearFilters"
-                  variant="outline"
+                  variant="secondary"
                   size="small"
                   @click="clearFilters"
                 />
               </template>
-            </EmptyState>
+            </ListState>
           </template>
           <template #pagination>
             <DataTablePagination

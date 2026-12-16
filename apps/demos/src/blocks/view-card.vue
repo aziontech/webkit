@@ -6,6 +6,7 @@
   import CollectionPreferences from '@aziontech/ui/collection-preferences'
   import EmptyState from '@aziontech/ui/empty-state'
   import Link from '@aziontech/ui/link'
+  import ListState from '@aziontech/ui/list-state'
   import PageHeader from '@aziontech/ui/page-header'
   import Pagination from '@aziontech/ui/pagination-root'
   import PropertyFilter from '@aziontech/ui/property-filter'
@@ -81,6 +82,7 @@
     status,
     totalCount,
     selectedItems,
+    filtersActive,
     clearFilters
   } = collection
 
@@ -204,21 +206,22 @@
                 />
               </template>
               <template #empty>
-                <EmptyState
+                <ListState
                   size="medium"
-                  icon="az az-filter-off"
-                  :title="copy.noMatchTitle"
-                  :description="copy.noMatchDescription"
+                  :count="totalCount"
+                  :filtered="filtersActive"
+                  :no-match="copy.noMatchTitle"
+                  :no-match-description="copy.noMatchDescription"
                 >
-                  <template #actions>
+                  <template #no-match-actions>
                     <Button
                       :label="copy.clearFilters"
-                      variant="outline"
+                      variant="secondary"
                       size="small"
                       @click="clearFilters"
                     />
                   </template>
-                </EmptyState>
+                </ListState>
               </template>
             </CardList>
             <Pagination

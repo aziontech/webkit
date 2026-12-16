@@ -6,6 +6,7 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
+  import ListState from '@aziontech/ui/list-state'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, ref } from 'vue'
@@ -274,23 +275,24 @@
               </div>
             </template>
           </EmptyState>
-          <EmptyState
+          <ListState
             key="empty-state-2"
             v-else
-            size="small"
-            icon="az az-search"
-            :title="copy.noRowsMatch(rowFilter)"
-            :description="copy.noRowsMatchDescription"
+            size="medium"
+            :count="filteredRows.length"
+            :filtered="rowFilter.trim() !== ''"
+            :no-match="copy.noRowsMatch(rowFilter)"
+            :no-match-description="copy.noRowsMatchDescription"
           >
-            <template #actions>
+            <template #no-match-actions>
               <Button
                 :label="copy.clearFilter"
-                variant="outline"
+                variant="secondary"
                 size="small"
                 @click="rowFilter = ''"
               />
             </template>
-          </EmptyState>
+          </ListState>
         </template>
         <template #pagination>
           <DataTablePagination

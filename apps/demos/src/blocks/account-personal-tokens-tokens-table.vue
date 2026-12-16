@@ -4,7 +4,7 @@
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
@@ -153,21 +153,22 @@
           </TableCellActions>
         </template>
         <template #empty>
-          <EmptyState
-            size="small"
-            icon="az az-search"
-            :title="copy.noMatchTitle"
-            :description="copy.noMatchDescription"
+          <ListState
+            size="medium"
+            :count="tableProps.data.length"
+            filtered
+            :no-match="copy.noMatchTitle"
+            :no-match-description="copy.noMatchDescription"
           >
-            <template #actions>
+            <template #no-match-actions>
               <Button
                 :label="copy.clearFilters"
-                variant="outline"
+                variant="secondary"
                 size="small"
                 @click="emit('clear')"
               />
             </template>
-          </EmptyState>
+          </ListState>
         </template>
         <template #pagination>
           <DataTablePagination
