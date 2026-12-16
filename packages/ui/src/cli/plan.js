@@ -1,5 +1,6 @@
 import { appLayout } from './app-layout.js'
 import { LEGACY_MARKER, listBundle } from './bundle.js'
+import { ciAction } from './init/ci.js'
 import {
   eslintFlatConfig,
   lintConfigActions,
@@ -44,6 +45,7 @@ export function planInit(projectDir, opts = {}) {
   const severity = opts.recommended ? 'recommended' : 'strict'
   const icons = opts.icons !== false
   const wireEntry = opts.wireEntry !== false
+  const ci = opts.ci !== false
 
   const pkg = readPackage(projectDir)
   const git = gitState(projectDir)
@@ -61,6 +63,7 @@ export function planInit(projectDir, opts = {}) {
     ...lintConfigActions(projectDir, severity),
     mcpAction(projectDir),
     ...gitHookActions(projectDir, pkg, git, gitHooks),
+    ...(ci ? [ciAction(projectDir, pkg, git)] : []),
     ...starterActions(projectDir, entry, { wireEntry, gitHooks }),
     ...planSync(projectDir, opts.claude ? { claude: true } : {}).actions,
     ...entryActions(projectDir, entry, { icons, wireEntry })
@@ -73,6 +76,7 @@ export {
   huskyBin,
   LEGACY_HUSKY_HOOK_MARKER
 } from './init/git-hooks.js'
+export { CI_WORKFLOW_PATH } from './init/ci.js'
 export { MCP_SERVER_NAME } from './init/mcp.js'
 export {
   BUILD_OUTPUT_DIRS,

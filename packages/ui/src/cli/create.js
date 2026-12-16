@@ -256,7 +256,11 @@ export function validName(name) {
   return /^[a-z0-9][a-z0-9._-]*$/.test(name ?? '')
 }
 
-export function createStarter(target, template, { source = starterSource(), init = true } = {}) {
+export function createStarter(
+  target,
+  template,
+  { source = starterSource(), init = true, ci = true } = {}
+) {
   if (!TEMPLATES[template]) {
     throw new Error(`Unknown template "${template}": use ${Object.keys(TEMPLATES).join(', ')}.`)
   }
@@ -278,6 +282,8 @@ export function createStarter(target, template, { source = starterSource(), init
   write('.gitignore', GITIGNORE)
   const manifest = starterManifest(source, files)
   if (manifest) write('azion-ui.blocks.json', `${JSON.stringify(manifest, null, 2)}\n`)
-  const results = init ? applyPlan(target, planInit(target, { icons: true, wireEntry: true })) : []
+  const results = init
+    ? applyPlan(target, planInit(target, { icons: true, wireEntry: true, ci }))
+    : []
   return { name, template, files: written.sort(), results }
 }

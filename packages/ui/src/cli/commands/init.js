@@ -31,6 +31,7 @@ async function resolveInitOptions(parsed) {
     recommended: parsed.recommended,
     icons: !parsed.noIcons,
     wireEntry: !parsed.noEntry,
+    ci: !parsed.noCi,
     claude: parsed.claude
   }
   const interactive = process.stdin.isTTY && process.stdout.isTTY && !parsed.yes && !parsed.dryRun
@@ -43,6 +44,7 @@ const RESULT_LABELS = {
   merged: 'MERGE ',
   appended: 'APPEND',
   skipped: 'SKIP  ',
+  kept: 'KEEP  ',
   advised: 'NOTE  ',
   error: 'ERROR '
 }
@@ -75,7 +77,10 @@ const PLAN_LINES = {
   'remove-starter': (action) =>
     `PLAN   remove the starter ${action.files.join(', ')} and its import in ${action.path}\n`,
   fence: (action) => `PLAN   fence ${action.path}\n`,
-  report: (action) => `PLAN   report ${action.state}: ${action.path}\n`,
+  report: (action) =>
+    action.state === 'kept'
+      ? `PLAN   keep ${action.path}\n`
+      : `PLAN   report ${action.state}: ${action.path}\n`,
   'activate-hooks': () => 'PLAN   activate git hooks (npx husky)\n',
   write: (action) => (action.diff ? editLine(action) : otherLine(action))
 }
