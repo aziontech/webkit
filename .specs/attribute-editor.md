@@ -3,11 +3,11 @@ name: attribute-editor
 category: input
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: 319261ec4eb29847a16ff597688806b262fb259b0a0b77ed82219d99911e8269
+checksum: 1f048d06894f9b718aa3bb5828bcc30f9cecedd75714b7248bfc0608cf9d6283
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-16
 ---
 
 # AttributeEditor — Component Spec
@@ -135,8 +135,9 @@ Dynamic slot `cell-<key>` (scope `AttributeEditorCellScope<TItem, TItem[key]>`: 
 
 ## States
 
-- Visual states: `default`, `empty`, `at limit` (Add disabled), `invalid` (per cell), `disabled`
+- Visual states: `default`, `empty`, `at limit` (Add disabled), `invalid` (per cell), `disabled` (every control disabled, Add included, and no limit line, since no row can be added)
 - `data-size` mirrors `size`; `data-disabled` mirrors `disabled`; `data-mode` is `list` or `grouped`; `data-fit` is the container width (`md`, `xl` or `3xl`) from which the row layout applies (see Responsive)
+- `disabled` drops the limit line (part `attribute-editor__limit` in list mode, the line beside each group's Add in grouped mode) and, with it, the `aria-describedby` of Add that points at it.
 - Each row carries `data-row` with its index (and `data-group` in grouped mode)
 - With `reorderable`: the row or group being dragged carries `data-dragging` (dimmed, dashed `var(--accent)` outline) and the one under the pointer carries `data-drop` (`before` or `after`, a 2 px `var(--accent)` line on that edge); Move up is disabled on the first row of a group and Move down on the last; every reorder control is disabled with `disabled`
 
