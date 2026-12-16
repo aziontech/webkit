@@ -2,7 +2,7 @@
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import { toast } from '@aziontech/ui/toast'
   import { copyText } from '@aziontech/ui/utils/clipboard'
-  import { computed, ref, watch } from 'vue'
+  import { computed } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
   import { sampleResource } from '../blocks/detail-resource.sample'
@@ -13,20 +13,22 @@
   import ResourceNotFound from '../blocks/detail-resource-resource-not-found.vue'
   import { findWorkload } from '../lib/certificates'
   import { ensureResource, findResource } from '../lib/store'
+  import { useTabRoute } from '../lib/tab-routes'
 
   const route = useRoute()
   const router = useRouter()
+  const isWorkload = computed(() => route.path.startsWith('/console/workloads/'))
   const record = computed(
     () =>
       findResource(route.params.id) ??
-      (route.name === 'workload-detail' ? findWorkload(route.params.id) : undefined)
+      (isWorkload.value ? findWorkload(route.params.id) : undefined)
   )
-  const TABS: ResourceDetailTab[] = ['overview', 'versions', 'build', 'deployments', 'settings']
-  const tabOf = (value: unknown): ResourceDetailTab => {
-    const asked = String(value ?? '') as ResourceDetailTab
-    return TABS.includes(asked) && asked !== 'settings' ? asked : 'overview'
-  }
-  const shownTab = ref<ResourceDetailTab>(tabOf(route.query.tab ?? globalThis.history?.state?.tab))
+  const routeTab = useTabRoute(isWorkload.value ? 'workload-detail' : 'resource', [
+    'overview',
+    'versions',
+    'build',
+    'deployments'
+  ] as const)
 
   const resource = computed<ResourceDetailResource | undefined>(() => {
     const found = record.value
@@ -45,7 +47,6 @@
     }
   })
 
-  const isWorkload = computed(() => route.name === 'workload-detail')
   const listHref = computed(() => (isWorkload.value ? '/console/workloads' : '/console/resources'))
 
   const breadcrumb = computed(() => [
@@ -53,27 +54,17 @@
     { label: resource.value?.name ?? 'Not found' }
   ])
 
-  const openSettings = (replace = false) => {
+  const openSettings = () => {
     if (!record.value) return
     const { id } = ensureResource(record.value)
-    const to = `/console/resources/${id}/edit`
-    void (replace ? router.replace(to) : router.push(to))
+    void router.push(`/console/resources/${id}/settings`)
   }
 
-  watch(
-    () => route.query.tab,
-    (next) => {
-      if (next === 'settings') openSettings(true)
-      else if (next) shownTab.value = tabOf(next)
-    },
-    { immediate: true }
-  )
-
   const tab = computed<ResourceDetailTab>({
-    get: () => shownTab.value,
+    get: () => routeTab.value,
     set: (value) => {
       if (value === 'settings') openSettings()
-      else shownTab.value = value
+      else routeTab.value = value
     }
   })
 

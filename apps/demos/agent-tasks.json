@@ -28,7 +28,7 @@
     {
       "id": "resource-edit",
       "flow": "detail → edit → save",
-      "path": "/console/resources/1020655/edit",
+      "path": "/console/resources/1020655/settings",
       "steps": [
         "type textbox \"Name\" \"resource-01-renamed\"",
         "click button \"Save\"",

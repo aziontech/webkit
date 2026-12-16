@@ -31,7 +31,7 @@
     get: (): EditResourceTab => 'settings',
     set: (value: EditResourceTab) => {
       if (value === 'settings' || !record) return
-      router.push({ path: `/console/resources/${record.id}`, state: { tab: value } })
+      router.push(`/console/resources/${record.id}${value === 'overview' ? '' : `/${value}`}`)
     }
   })
 

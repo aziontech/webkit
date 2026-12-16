@@ -10,7 +10,7 @@ const ROUTES = [
   { name: 'resources', path: '/console/resources' },
   { name: 'resource-create', path: '/console/resources/new' },
   { name: 'resource-detail', path: `/console/resources/${FIRST}` },
-  { name: 'resource-edit', path: `/console/resources/${FIRST}/edit` },
+  { name: 'resource-edit', path: `/console/resources/${FIRST}/settings` },
   { name: 'resource-delete', path: `/console/resources/${FIRST}/delete` },
   { name: 'resource-deploy', path: `/console/resources/${FIRST}/deploy` },
   { name: 'settings', path: '/console/settings' },
@@ -74,7 +74,7 @@ test.describe('demo flows', () => {
   })
 
   test('detail → edit → save', async ({ page }) => {
-    await page.goto(`${DEMOS}/console/resources/${FIRST}/edit`)
+    await page.goto(`${DEMOS}/console/resources/${FIRST}/settings`)
     const name = page.getByRole('textbox', { name: 'Name', exact: true })
     await name.fill('resource-01-renamed')
     await page.getByRole('button', { name: 'Save', exact: true }).click()
@@ -100,12 +100,12 @@ test.describe('demo flows', () => {
   test('detail and edit are headed by the resource name', async ({ page }) => {
     await page.goto(`${DEMOS}/console/resources/${FIRST}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('resource-01')
-    await page.goto(`${DEMOS}/console/resources/${FIRST}/edit`)
+    await page.goto(`${DEMOS}/console/resources/${FIRST}/settings`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('resource-01')
   })
 
   test('edit saves with Control+S', async ({ page }) => {
-    await page.goto(`${DEMOS}/console/resources/${FIRST}/edit`)
+    await page.goto(`${DEMOS}/console/resources/${FIRST}/settings`)
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('resource-01-keyboard')
     await page.keyboard.press('Control+S')
     await expect(page).toHaveURL(new RegExp(`/resources/${FIRST}$`))
@@ -297,7 +297,7 @@ test.describe('demo flows', () => {
     const toast = page.locator('[data-severity="success"]', { hasText: 'resource-01 is live.' })
     await expect(toast.getByRole('button', { name: 'Redeploy' })).toBeVisible()
     await toast.getByRole('button', { name: 'Edit' }).click()
-    await expect(page).toHaveURL(new RegExp(`/resources/${FIRST}/edit$`))
+    await expect(page).toHaveURL(new RegExp(`/resources/${FIRST}/settings$`))
   })
 
   test('inbox → ticket → send reply', async ({ page }) => {

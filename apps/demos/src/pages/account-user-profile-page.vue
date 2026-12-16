@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
-  import { ref, watch } from 'vue'
-  import { useRoute } from 'vue-router'
+  import { ref } from 'vue'
 
   import {
     sampleNotifications,
@@ -21,6 +20,7 @@
   import AccountUserProfile from '../blocks/account-user-profile.vue'
   import { settings } from '../lib/settings'
   import { account } from '../lib/store'
+  import { useTabRoute } from '../lib/tab-routes'
 
   const [firstName = '', ...rest] = account.name.split(' ')
   const handle = account.email.split('@')[0] ?? ''
@@ -39,18 +39,7 @@
     reduceMotion: settings.reduceMotion
   })
   const securityPolicy = ref<UserProfileSecurityPolicy>({ ...sampleSecurityPolicy })
-  const route = useRoute()
-  const tabFromQuery = (): UserProfileTab => {
-    const tab = route.query.tab
-    return USER_PROFILE_TABS.find((value) => value === tab) ?? 'overview'
-  }
-  const activeTab = ref<UserProfileTab>(tabFromQuery())
-  watch(
-    () => route.query.tab,
-    () => {
-      activeTab.value = tabFromQuery()
-    }
-  )
+  const activeTab = useTabRoute<UserProfileTab>('profile', USER_PROFILE_TABS)
 
   const onSave = (payload: UserProfileSavePayload) => {
     profile.value = { ...payload.profile }

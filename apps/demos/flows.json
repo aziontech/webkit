@@ -5,7 +5,13 @@
       "name": "home",
       "title": "Console home",
       "description": "The console home: usage, projects, resources, domains and recents, and a project's page.",
-      "routes": ["/console", "/console/projects/:id"],
+      "routes": [
+        "/console",
+        "/console/projects/:id",
+        "/console/projects/:id/versions",
+        "/console/projects/:id/build",
+        "/console/projects/:id/deployments"
+      ],
       "labels": {
         "/console/projects/:id": "A project"
       }
@@ -41,14 +47,17 @@
         "/console/resources",
         "/console/resources/new",
         "/console/resources/:id",
-        "/console/resources/:id/edit",
+        "/console/resources/:id/versions",
+        "/console/resources/:id/build",
+        "/console/resources/:id/deployments",
+        "/console/resources/:id/settings",
         "/console/resources/:id/deploy",
         "/console/resources/:id/delete",
         "/console/services/:id"
       ],
       "labels": {
         "/console/resources/:id": "Resource detail",
-        "/console/resources/:id/edit": "Edit a resource",
+        "/console/resources/:id/settings": "Edit a resource",
         "/console/resources/:id/deploy": "Deploy with a toast",
         "/console/resources/:id/delete": "Delete a resource",
         "/console/services/:id": "The service of a resource"
@@ -97,7 +106,13 @@
       "name": "profile",
       "title": "Profile",
       "description": "The signed-in person's profile, security and notifications.",
-      "routes": ["/console/profile"]
+      "routes": [
+        "/console/profile",
+        "/console/profile/profile",
+        "/console/profile/security",
+        "/console/profile/notifications",
+        "/console/profile/preferences"
+      ]
     },
     {
       "name": "assistant",
@@ -138,6 +153,8 @@
         "/console/support/tickets/new",
         "/console/support/tickets/:id",
         "/console/support/customers/:id",
+        "/console/support/customers/:id/activity",
+        "/console/support/customers/:id/notes",
         "/console/support/settings/canned-responses"
       ],
       "labels": {
@@ -252,6 +269,10 @@
       "routes": [
         "/console/workloads",
         "/console/workloads/:id",
+        "/console/workloads/:id/versions",
+        "/console/workloads/:id/build",
+        "/console/workloads/:id/deployments",
+        "/console/workloads/:id/settings",
         "/console/domains",
         "/console/domains/create",
         "/console/workloads/new",

@@ -17,6 +17,7 @@ declare module 'vue-router' {
     example?: string
     activeKey?: string
     breadcrumbs?: PageBreadcrumbs
+    tab?: string
   }
 }
 
@@ -63,7 +64,16 @@ function pageOf(route: RouteLocationNormalized) {
   return route.matched.at(-1)?.components
 }
 
+function sameTabbedPage(to: RouteLocationNormalized, from: RouteLocationNormalized): boolean {
+  if (to.meta.tab === undefined || from.meta.tab === undefined) return false
+  return (
+    to.matched.at(-2) === from.matched.at(-2) &&
+    JSON.stringify(to.params) === JSON.stringify(from.params)
+  )
+}
+
 function samePage(to: RouteLocationNormalized, from: RouteLocationNormalized): boolean {
+  if (sameTabbedPage(to, from)) return true
   const next = pageOf(to)?.default
   return next !== undefined && next === pageOf(from)?.default
 }

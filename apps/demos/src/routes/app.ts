@@ -1,13 +1,17 @@
 import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 
+import { USER_PROFILE_TABS } from '../blocks/account-user-profile.user-profile-model'
 import { copilotChats } from '../lib/copilot-chats'
 import { hubTemplate } from '../lib/create'
 import { findDomain } from '../lib/domains'
 import { findApplication, findConnector, findCustomPage, findSolution } from '../lib/products'
-import { findResource, findService } from '../lib/store'
+import { ensureResource, findResource, findService } from '../lib/store'
+import { tabQueryRedirect } from '../lib/tab-routes'
 import { openGroupCreate, openWorkspaceCreate } from '../lib/workspaces'
 
 const RESOURCES = 'Resources'
+const RESOURCE_TABS = ['overview', 'versions', 'build', 'deployments'] as const
+const CUSTOMER_TABS = ['tickets', 'activity', 'notes'] as const
 const SUPPORT = 'Support'
 const ACCOUNT_SETTINGS = 'Account settings'
 const FIRST_RESOURCE = '/console/resources/1020655'
@@ -334,23 +338,68 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'resources/:id',
-        name: 'resource',
         component: () => import('../pages/details-page.vue'),
+        beforeEnter: tabQueryRedirect(RESOURCE_TABS, ['settings']),
+        children: [
+          {
+            path: '',
+            name: 'resource',
+            component: () => import('../pages/details-page.vue'),
+            meta: {
+              tab: 'overview',
+              title: resourceTitle(''),
+              indexTitle: `Resource details - ${RESOURCES}`,
+              example: FIRST_RESOURCE
+            }
+          },
+          {
+            path: 'versions',
+            name: 'resource-versions',
+            component: () => import('../pages/details-page.vue'),
+            meta: {
+              tab: 'versions',
+              title: resourceTitle('Versions'),
+              indexTitle: `Resource versions - ${RESOURCES}`,
+              example: `${FIRST_RESOURCE}/versions`
+            }
+          },
+          {
+            path: 'build',
+            name: 'resource-build',
+            component: () => import('../pages/details-page.vue'),
+            meta: {
+              tab: 'build',
+              title: resourceTitle('Build'),
+              indexTitle: `Resource build - ${RESOURCES}`,
+              example: `${FIRST_RESOURCE}/build`
+            }
+          },
+          {
+            path: 'deployments',
+            name: 'resource-deployments',
+            component: () => import('../pages/details-page.vue'),
+            meta: {
+              tab: 'deployments',
+              title: resourceTitle('Deployments'),
+              indexTitle: `Resource deployments - ${RESOURCES}`,
+              example: `${FIRST_RESOURCE}/deployments`
+            }
+          }
+        ]
+      },
+      {
+        path: 'resources/:id/settings',
+        name: 'resource-edit',
+        component: () => import('../pages/edit-resource-page.vue'),
         meta: {
-          title: resourceTitle(''),
-          indexTitle: `Resource details - ${RESOURCES}`,
-          example: FIRST_RESOURCE
+          title: resourceTitle('Settings'),
+          indexTitle: `Resource settings - ${RESOURCES}`,
+          example: `${FIRST_RESOURCE}/settings`
         }
       },
       {
         path: 'resources/:id/edit',
-        name: 'resource-edit',
-        component: () => import('../pages/edit-resource-page.vue'),
-        meta: {
-          title: resourceTitle('Edit'),
-          indexTitle: `Edit resource - ${RESOURCES}`,
-          example: `${FIRST_RESOURCE}/edit`
-        }
+        redirect: (to) => ({ path: `/console/resources/${String(to.params.id)}/settings` })
       },
       {
         path: 'resources/:id/deploy',
@@ -382,9 +431,70 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'profile',
-        name: 'profile',
         component: () => import('../pages/account-user-profile-page.vue'),
-        meta: { title: 'Profile', breadcrumbs: [{ label: 'Profile' }] }
+        beforeEnter: tabQueryRedirect(USER_PROFILE_TABS),
+        children: [
+          {
+            path: '',
+            name: 'profile',
+            component: () => import('../pages/account-user-profile-page.vue'),
+            meta: {
+              tab: 'overview',
+              title: 'Profile',
+              indexTitle: 'Profile',
+              breadcrumbs: [{ label: 'Profile' }],
+              example: '/console/profile'
+            }
+          },
+          {
+            path: 'profile',
+            name: 'profile-profile',
+            component: () => import('../pages/account-user-profile-page.vue'),
+            meta: {
+              tab: 'profile',
+              title: 'Profile - Profile',
+              indexTitle: 'Profile profile',
+              breadcrumbs: [{ label: 'Profile' }],
+              example: '/console/profile/profile'
+            }
+          },
+          {
+            path: 'security',
+            name: 'profile-security',
+            component: () => import('../pages/account-user-profile-page.vue'),
+            meta: {
+              tab: 'security',
+              title: 'Security - Profile',
+              indexTitle: 'Profile security',
+              breadcrumbs: [{ label: 'Profile' }],
+              example: '/console/profile/security'
+            }
+          },
+          {
+            path: 'notifications',
+            name: 'profile-notifications',
+            component: () => import('../pages/account-user-profile-page.vue'),
+            meta: {
+              tab: 'notifications',
+              title: 'Notifications - Profile',
+              indexTitle: 'Profile notifications',
+              breadcrumbs: [{ label: 'Profile' }],
+              example: '/console/profile/notifications'
+            }
+          },
+          {
+            path: 'preferences',
+            name: 'profile-preferences',
+            component: () => import('../pages/account-user-profile-page.vue'),
+            meta: {
+              tab: 'preferences',
+              title: 'Preferences - Profile',
+              indexTitle: 'Profile preferences',
+              breadcrumbs: [{ label: 'Profile' }],
+              example: '/console/profile/preferences'
+            }
+          }
+        ]
       },
       {
         path: 'assistant',
@@ -540,13 +650,43 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'support/customers/:id',
-        name: 'support-customer',
         component: () => import('../pages/support-customer-page.vue'),
-        meta: {
-          title: customerTitle,
-          indexTitle: `Customer details - ${SUPPORT}`,
-          example: '/console/support/customers/cus_1042'
-        }
+        beforeEnter: tabQueryRedirect(CUSTOMER_TABS),
+        children: [
+          {
+            path: '',
+            name: 'support-customer',
+            component: () => import('../pages/support-customer-page.vue'),
+            meta: {
+              tab: 'tickets',
+              title: customerTitle,
+              indexTitle: `Customer details - ${SUPPORT}`,
+              example: '/console/support/customers/cus_1042'
+            }
+          },
+          {
+            path: 'activity',
+            name: 'support-customer-activity',
+            component: () => import('../pages/support-customer-page.vue'),
+            meta: {
+              tab: 'activity',
+              title: customerTitle,
+              indexTitle: `Customer activity - ${SUPPORT}`,
+              example: '/console/support/customers/cus_1042/activity'
+            }
+          },
+          {
+            path: 'notes',
+            name: 'support-customer-notes',
+            component: () => import('../pages/support-customer-page.vue'),
+            meta: {
+              tab: 'notes',
+              title: customerTitle,
+              indexTitle: `Customer notes - ${SUPPORT}`,
+              example: '/console/support/customers/cus_1042/notes'
+            }
+          }
+        ]
       },
       {
         path: 'support/settings/canned-responses',
@@ -664,13 +804,54 @@ const routes: RouteRecordRaw[] = [
       { path: 'projects', redirect: '/console/resources' },
       {
         path: 'projects/:id',
-        name: 'project',
         component: () => import('../pages/project-page.vue'),
-        meta: {
-          title: projectTitle,
-          indexTitle: 'Project details - Projects',
-          example: '/console/projects/4410203040'
-        }
+        beforeEnter: tabQueryRedirect(RESOURCE_TABS),
+        children: [
+          {
+            path: '',
+            name: 'project',
+            component: () => import('../pages/project-page.vue'),
+            meta: {
+              tab: 'overview',
+              title: projectTitle,
+              indexTitle: 'Project details - Projects',
+              example: '/console/projects/4410203040'
+            }
+          },
+          {
+            path: 'versions',
+            name: 'project-versions',
+            component: () => import('../pages/project-page.vue'),
+            meta: {
+              tab: 'versions',
+              title: projectTitle,
+              indexTitle: 'Project versions - Projects',
+              example: '/console/projects/4410203040/versions'
+            }
+          },
+          {
+            path: 'build',
+            name: 'project-build',
+            component: () => import('../pages/project-page.vue'),
+            meta: {
+              tab: 'build',
+              title: projectTitle,
+              indexTitle: 'Project build - Projects',
+              example: '/console/projects/4410203040/build'
+            }
+          },
+          {
+            path: 'deployments',
+            name: 'project-deployments',
+            component: () => import('../pages/project-page.vue'),
+            meta: {
+              tab: 'deployments',
+              title: projectTitle,
+              indexTitle: 'Project deployments - Projects',
+              example: '/console/projects/4410203040/deployments'
+            }
+          }
+        ]
       },
       {
         path: 'workloads',
@@ -679,14 +860,67 @@ const routes: RouteRecordRaw[] = [
         meta: { title: 'Workloads', breadcrumbs: [{ label: 'Workloads' }] }
       },
       {
-        path: 'workloads/:id',
-        name: 'workload-detail',
+        path: 'workloads/:id/settings',
         component: () => import('../pages/details-page.vue'),
-        meta: {
-          title: workloadTitle,
-          indexTitle: 'Workload details - Workloads',
-          example: '/console/workloads/1020655'
+        meta: { title: workloadTitle, indexTitle: 'Workload settings - Workloads' },
+        beforeEnter: async (to) => {
+          const { findWorkload } = await import('../lib/certificates')
+          const id = String(to.params.id ?? '')
+          const found = findResource(id) ?? findWorkload(id)
+          if (!found) return `/console/workloads/${id}`
+          return `/console/resources/${ensureResource(found).id}/settings`
         }
+      },
+      {
+        path: 'workloads/:id',
+        component: () => import('../pages/details-page.vue'),
+        beforeEnter: tabQueryRedirect(RESOURCE_TABS, ['settings']),
+        children: [
+          {
+            path: '',
+            name: 'workload-detail',
+            component: () => import('../pages/details-page.vue'),
+            meta: {
+              tab: 'overview',
+              title: workloadTitle,
+              indexTitle: 'Workload details - Workloads',
+              example: '/console/workloads/1020655'
+            }
+          },
+          {
+            path: 'versions',
+            name: 'workload-detail-versions',
+            component: () => import('../pages/details-page.vue'),
+            meta: {
+              tab: 'versions',
+              title: workloadTitle,
+              indexTitle: 'Workload versions - Workloads',
+              example: '/console/workloads/1020655/versions'
+            }
+          },
+          {
+            path: 'build',
+            name: 'workload-detail-build',
+            component: () => import('../pages/details-page.vue'),
+            meta: {
+              tab: 'build',
+              title: workloadTitle,
+              indexTitle: 'Workload build - Workloads',
+              example: '/console/workloads/1020655/build'
+            }
+          },
+          {
+            path: 'deployments',
+            name: 'workload-detail-deployments',
+            component: () => import('../pages/details-page.vue'),
+            meta: {
+              tab: 'deployments',
+              title: workloadTitle,
+              indexTitle: 'Workload deployments - Workloads',
+              example: '/console/workloads/1020655/deployments'
+            }
+          }
+        ]
       },
       {
         path: 'domains',

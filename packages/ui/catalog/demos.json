@@ -338,7 +338,7 @@
    "name": "resource",
    "title": "Resource details - Resources",
    "url": "/console/resources/1020655",
-   "files": ["src/pages/console-shell-page.vue","src/pages/details-page.vue"],
+   "files": ["src/pages/console-shell-page.vue","src/pages/details-page.vue","src/pages/details-page.vue"],
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
     {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
@@ -353,10 +353,58 @@
   {
    "area": "app",
    "surface": "app",
-   "path": "/console/resources/:id/edit",
+   "path": "/console/resources/:id/versions",
+   "name": "resource-versions",
+   "title": "Resource versions - Resources",
+   "url": "/console/resources/1020655/versions",
+   "files": ["src/pages/console-shell-page.vue","src/pages/details-page.vue","src/pages/details-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
+   "flow": "resources"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/resources/:id/build",
+   "name": "resource-build",
+   "title": "Resource build - Resources",
+   "url": "/console/resources/1020655/build",
+   "files": ["src/pages/console-shell-page.vue","src/pages/details-page.vue","src/pages/details-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
+   "flow": "resources"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/resources/:id/deployments",
+   "name": "resource-deployments",
+   "title": "Resource deployments - Resources",
+   "url": "/console/resources/1020655/deployments",
+   "files": ["src/pages/console-shell-page.vue","src/pages/details-page.vue","src/pages/details-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
+   "flow": "resources"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/resources/:id/settings",
    "name": "resource-edit",
-   "title": "Edit resource - Resources",
-   "url": "/console/resources/1020655/edit",
+   "title": "Resource settings - Resources",
+   "url": "/console/resources/1020655/settings",
    "files": ["src/pages/console-shell-page.vue","src/pages/edit-resource-page.vue"],
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
@@ -434,7 +482,7 @@
    "name": "profile",
    "title": "Profile",
    "url": "/console/profile",
-   "files": ["src/pages/console-shell-page.vue","src/pages/account-user-profile-page.vue"],
+   "files": ["src/pages/console-shell-page.vue","src/pages/account-user-profile-page.vue","src/pages/account-user-profile-page.vue"],
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
     {"id":"account/account-user-profile","docs":"/blocks/account/account-user-profile"},
@@ -443,6 +491,70 @@
    "tests": [
     {"kind":"visual","file":"apps/visual/tests/keyboard.ts"}
    ],
+   "flow": "profile"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/profile/profile",
+   "name": "profile-profile",
+   "title": "Profile profile",
+   "url": "/console/profile/profile",
+   "files": ["src/pages/console-shell-page.vue","src/pages/account-user-profile-page.vue","src/pages/account-user-profile-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"account/account-user-profile","docs":"/blocks/account/account-user-profile"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
+   "flow": "profile"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/profile/security",
+   "name": "profile-security",
+   "title": "Profile security",
+   "url": "/console/profile/security",
+   "files": ["src/pages/console-shell-page.vue","src/pages/account-user-profile-page.vue","src/pages/account-user-profile-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"account/account-user-profile","docs":"/blocks/account/account-user-profile"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
+   "flow": "profile"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/profile/notifications",
+   "name": "profile-notifications",
+   "title": "Profile notifications",
+   "url": "/console/profile/notifications",
+   "files": ["src/pages/console-shell-page.vue","src/pages/account-user-profile-page.vue","src/pages/account-user-profile-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"account/account-user-profile","docs":"/blocks/account/account-user-profile"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
+   "flow": "profile"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/profile/preferences",
+   "name": "profile-preferences",
+   "title": "Profile preferences",
+   "url": "/console/profile/preferences",
+   "files": ["src/pages/console-shell-page.vue","src/pages/account-user-profile-page.vue","src/pages/account-user-profile-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"account/account-user-profile","docs":"/blocks/account/account-user-profile"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
    "flow": "profile"
   },
   {
@@ -748,7 +860,7 @@
    "name": "support-customer",
    "title": "Customer details - Support",
    "url": "/console/support/customers/cus_1042",
-   "files": ["src/pages/console-shell-page.vue","src/pages/support-customer-page.vue"],
+   "files": ["src/pages/console-shell-page.vue","src/pages/support-customer-page.vue","src/pages/support-customer-page.vue"],
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
     {"id":"detail/detail-customer","docs":"/blocks/detail/detail-customer"},
@@ -758,6 +870,40 @@
    "tests": [
     {"kind":"visual","file":"apps/visual/tests/demos.spec.ts"}
    ],
+   "flow": "support"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/support/customers/:id/activity",
+   "name": "support-customer-activity",
+   "title": "Customer activity - Support",
+   "url": "/console/support/customers/cus_1042/activity",
+   "files": ["src/pages/console-shell-page.vue","src/pages/support-customer-page.vue","src/pages/support-customer-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-customer","docs":"/blocks/detail/detail-customer"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
+   ],
+   "tests": [],
+   "flow": "support"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/support/customers/:id/notes",
+   "name": "support-customer-notes",
+   "title": "Customer notes - Support",
+   "url": "/console/support/customers/cus_1042/notes",
+   "files": ["src/pages/console-shell-page.vue","src/pages/support-customer-page.vue","src/pages/support-customer-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-customer","docs":"/blocks/detail/detail-customer"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
+   ],
+   "tests": [],
    "flow": "support"
   },
   {
@@ -980,7 +1126,55 @@
    "name": "project",
    "title": "Project details - Projects",
    "url": "/console/projects/4410203040",
-   "files": ["src/pages/console-shell-page.vue","src/pages/project-page.vue"],
+   "files": ["src/pages/console-shell-page.vue","src/pages/project-page.vue","src/pages/project-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
+   "flow": "home"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/projects/:id/versions",
+   "name": "project-versions",
+   "title": "Project versions - Projects",
+   "url": "/console/projects/4410203040/versions",
+   "files": ["src/pages/console-shell-page.vue","src/pages/project-page.vue","src/pages/project-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
+   "flow": "home"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/projects/:id/build",
+   "name": "project-build",
+   "title": "Project build - Projects",
+   "url": "/console/projects/4410203040/build",
+   "files": ["src/pages/console-shell-page.vue","src/pages/project-page.vue","src/pages/project-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
+   "flow": "home"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/projects/:id/deployments",
+   "name": "project-deployments",
+   "title": "Project deployments - Projects",
+   "url": "/console/projects/4410203040/deployments",
+   "files": ["src/pages/console-shell-page.vue","src/pages/project-page.vue","src/pages/project-page.vue"],
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
     {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
@@ -1010,11 +1204,26 @@
   {
    "area": "app",
    "surface": "app",
+   "path": "/console/workloads/:id/settings",
+   "title": "Workload settings - Workloads",
+   "url": null,
+   "files": ["src/pages/console-shell-page.vue","src/pages/details-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
+   "flow": "workloads"
+  },
+  {
+   "area": "app",
+   "surface": "app",
    "path": "/console/workloads/:id",
    "name": "workload-detail",
    "title": "Workload details - Workloads",
    "url": "/console/workloads/1020655",
-   "files": ["src/pages/console-shell-page.vue","src/pages/details-page.vue"],
+   "files": ["src/pages/console-shell-page.vue","src/pages/details-page.vue","src/pages/details-page.vue"],
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
     {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
@@ -1025,6 +1234,54 @@
     {"kind":"visual","file":"apps/visual/tests/demos.spec.ts"},
     {"kind":"visual","file":"apps/visual/tests/keyboard.ts"}
    ],
+   "flow": "workloads"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/workloads/:id/versions",
+   "name": "workload-detail-versions",
+   "title": "Workload versions - Workloads",
+   "url": "/console/workloads/1020655/versions",
+   "files": ["src/pages/console-shell-page.vue","src/pages/details-page.vue","src/pages/details-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
+   "flow": "workloads"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/workloads/:id/build",
+   "name": "workload-detail-build",
+   "title": "Workload build - Workloads",
+   "url": "/console/workloads/1020655/build",
+   "files": ["src/pages/console-shell-page.vue","src/pages/details-page.vue","src/pages/details-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
+   "flow": "workloads"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/workloads/:id/deployments",
+   "name": "workload-detail-deployments",
+   "title": "Workload deployments - Workloads",
+   "url": "/console/workloads/1020655/deployments",
+   "files": ["src/pages/console-shell-page.vue","src/pages/details-page.vue","src/pages/details-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+   ],
+   "tests": [],
    "flow": "workloads"
   },
   {
@@ -2214,10 +2471,13 @@
    "name": "home",
    "title": "Console home",
    "description": "The console home: usage, projects, resources, domains and recents, and a project's page.",
-   "routes": ["/console","/console/projects/:id"],
+   "routes": ["/console","/console/projects/:id","/console/projects/:id/versions","/console/projects/:id/build","/console/projects/:id/deployments"],
    "items": [
     {"url":"/console","label":"Home"},
-    {"url":"/console/projects/4410203040","label":"A project"}
+    {"url":"/console/projects/4410203040","label":"A project"},
+    {"url":"/console/projects/4410203040/versions","label":"Project versions"},
+    {"url":"/console/projects/4410203040/build","label":"Project build"},
+    {"url":"/console/projects/4410203040/deployments","label":"Project deployments"}
    ],
    "pages": ["src/pages/console-home-page.vue","src/pages/console-shell-page.vue","src/pages/project-page.vue"],
    "blocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-deploy-template","create/create-hub","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"]
@@ -2255,12 +2515,15 @@
    "name": "resources",
    "title": "Resources",
    "description": "List, create, view, edit, deploy and delete a resource, and open the service it runs behind.",
-   "routes": ["/console/resources","/console/resources/new","/console/resources/:id","/console/resources/:id/edit","/console/resources/:id/deploy","/console/resources/:id/delete","/console/services/:id"],
+   "routes": ["/console/resources","/console/resources/new","/console/resources/:id","/console/resources/:id/versions","/console/resources/:id/build","/console/resources/:id/deployments","/console/resources/:id/settings","/console/resources/:id/deploy","/console/resources/:id/delete","/console/services/:id"],
    "items": [
     {"url":"/console/resources","label":"Resources"},
     {"url":"/console/resources/new","label":"Create resource"},
     {"url":"/console/resources/1020655","label":"Resource detail"},
-    {"url":"/console/resources/1020655/edit","label":"Edit a resource"},
+    {"url":"/console/resources/1020655/versions","label":"Resource versions"},
+    {"url":"/console/resources/1020655/build","label":"Resource build"},
+    {"url":"/console/resources/1020655/deployments","label":"Resource deployments"},
+    {"url":"/console/resources/1020655/settings","label":"Edit a resource"},
     {"url":"/console/resources/1020655/deploy","label":"Deploy with a toast"},
     {"url":"/console/resources/1020655/delete","label":"Delete a resource"},
     {"url":"/console/services/1020655","label":"The service of a resource"}
@@ -2311,9 +2574,13 @@
    "name": "profile",
    "title": "Profile",
    "description": "The signed-in person's profile, security and notifications.",
-   "routes": ["/console/profile"],
+   "routes": ["/console/profile","/console/profile/profile","/console/profile/security","/console/profile/notifications","/console/profile/preferences"],
    "items": [
-    {"url":"/console/profile","label":"Profile"}
+    {"url":"/console/profile","label":"Profile"},
+    {"url":"/console/profile/profile","label":"Profile profile"},
+    {"url":"/console/profile/security","label":"Profile security"},
+    {"url":"/console/profile/notifications","label":"Profile notifications"},
+    {"url":"/console/profile/preferences","label":"Profile preferences"}
    ],
    "pages": ["src/pages/account-user-profile-page.vue","src/pages/console-shell-page.vue"],
    "blocks": ["account/account-hierarchy","account/account-onboarding-form","account/account-user-profile","ai/ai-chat","dashboard/dashboard-home","detail/detail-resource","shell/shell-console","view/view-table"]
@@ -2359,12 +2626,14 @@
    "name": "support",
    "title": "Support",
    "description": "Ticket inbox, ticket, customer, new ticket and canned responses.",
-   "routes": ["/console/support","/console/support/tickets/new","/console/support/tickets/:id","/console/support/customers/:id","/console/support/settings/canned-responses"],
+   "routes": ["/console/support","/console/support/tickets/new","/console/support/tickets/:id","/console/support/customers/:id","/console/support/customers/:id/activity","/console/support/customers/:id/notes","/console/support/settings/canned-responses"],
    "items": [
     {"url":"/console/support","label":"Tickets"},
     {"url":"/console/support/tickets/new","label":"Create ticket"},
     {"url":"/console/support/tickets/4812","label":"Ticket"},
     {"url":"/console/support/customers/cus_1042","label":"Customer"},
+    {"url":"/console/support/customers/cus_1042/activity","label":"Customer activity"},
+    {"url":"/console/support/customers/cus_1042/notes","label":"Customer notes"},
     {"url":"/console/support/settings/canned-responses","label":"Canned responses"}
    ],
    "pages": ["src/pages/console-shell-page.vue","src/pages/support-canned-responses-page.vue","src/pages/support-create-ticket-page.vue","src/pages/support-customer-page.vue","src/pages/support-inbox-page.vue","src/pages/support-ticket-page.vue"],
@@ -2481,10 +2750,13 @@
    "name": "workloads",
    "title": "Workloads and domains",
    "description": "The workloads list, one workload, the domains they answer on and the page that adds a domain.",
-   "routes": ["/console/workloads","/console/workloads/:id","/console/domains","/console/domains/create","/console/workloads/new","/console/workloads/:id/deploy","/console/workloads/:id/checklist","/console/domains/:id"],
+   "routes": ["/console/workloads","/console/workloads/:id","/console/workloads/:id/versions","/console/workloads/:id/build","/console/workloads/:id/deployments","/console/workloads/:id/settings","/console/domains","/console/domains/create","/console/workloads/new","/console/workloads/:id/deploy","/console/workloads/:id/checklist","/console/domains/:id"],
    "items": [
     {"url":"/console/workloads","label":"Workloads"},
     {"url":"/console/workloads/1020655","label":"A workload"},
+    {"url":"/console/workloads/1020655/versions","label":"Workload versions"},
+    {"url":"/console/workloads/1020655/build","label":"Workload build"},
+    {"url":"/console/workloads/1020655/deployments","label":"Workload deployments"},
     {"url":"/console/domains","label":"Domains"},
     {"url":"/console/domains/create","label":"Create domain"},
     {"url":"/console/workloads/new","label":"Add domain"},

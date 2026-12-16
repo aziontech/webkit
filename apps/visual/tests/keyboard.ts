@@ -54,7 +54,7 @@ export const DEMO_ROUTES: { name: string; path: string; target: KeyboardTarget }
     target: { entry: 'field', escape: 'cancel', navigates: true }
   },
   { name: 'resource-detail', path: '/console/resources/1020655', target: { entry: 'page' } },
-  { name: 'resource-edit', path: '/console/resources/1020655/edit', target: { entry: 'page' } },
+  { name: 'resource-edit', path: '/console/resources/1020655/settings', target: { entry: 'page' } },
   {
     name: 'resource-delete',
     path: '/console/resources/1020655/delete',

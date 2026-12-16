@@ -19,6 +19,7 @@
     satisfactionOf,
     SUPPORT_NOW
   } from '../lib/support'
+  import { useTabRoute } from '../lib/tab-routes'
 
   const route = useRoute()
   const router = useRouter()
@@ -28,14 +29,13 @@
     const { notes: _notes, ...rest } = record.value
     return rest
   })
-  const tab = ref<DetailCustomerTab>('tickets')
+  const tab = useTabRoute<DetailCustomerTab>('support-customer', ['tickets', 'activity', 'notes'])
   const draft = ref('')
   const saving = ref(false)
 
   watch(
     () => String(route.params.id),
     () => {
-      tab.value = 'tickets'
       draft.value = ''
     }
   )
