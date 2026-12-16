@@ -73,6 +73,10 @@
   {
    "name": "Open",
    "file": "examples/sources/open.vue"
+  },
+  {
+   "name": "WithTitle",
+   "file": "examples/sources/with-title.vue"
   }
  ],
  "docs": "components/sources.md"

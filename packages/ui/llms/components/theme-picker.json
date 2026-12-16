@@ -8,14 +8,15 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "ThemePicker is the appearance choice of a settings page: three cards, Light, Dark and System, each showing a small drawing of the console in that theme, so the person sees what they pick before they pick it (GitHub's \"Theme preferences\", Vercel's and Linear's \"Interface theme\"). The Light card draws its preview under `data-theme=\"light\"` and the Dark card under `data-theme=\"dark\"`, whatever the page theme; the System card draws the light drawing with the dark one over its inline-end half. It renders a `RadioGroup` root with `orientation=\"horizontal\"` and `variant=\"card\"` (the card spacing and stretched row; no `RadioGroup.Item` is rendered, so the variant only sets the layout), which owns the group role, the shared form `name`, the Field wiring and the `disabled` state, and draws each card as a private part that reads the group through `useRadioGroupContext` (the context RadioGroup exports for custom items), with a native radio covering the card. `RadioGroup.Item` with `variant=\"card\"` cannot hold the preview: its label row sizes to its text, so a full-width drawing collapses. ThemePicker reflects and emits the mode through `v-model` and applies no global side effect, as ThemeSwitcher does, which stays the compact control of app chrome (the account menu, a site header); its value type is ThemeSwitcher's, so one app value binds both.",
+ "purpose": "ThemePicker is the appearance choice of a settings page: three cards, Light, Dark and System, each showing a small drawing of the console in that theme, so the person sees what they pick before they pick it (GitHub's \"Theme preferences\", Vercel's and Linear's \"Interface theme\"). The Light card draws its preview under `data-theme=\"light\"` and the Dark card under `data-theme=\"dark\"`, whatever the page theme; the System card draws the light drawing with the dark one over its inline-end half. It renders a `RadioGroup` root with `orientation=\"horizontal\"` and `variant=\"card\"` (the card spacing and stretched row; no `RadioGroup.Item` is rendered, so the variant only sets the layout), which owns the group role, the shared form `name`, the Field wiring and the `disabled` state, and draws each card as a private part that reads the group through `useRadioGroupContext` (the context RadioGroup exports for custom items), with a native radio covering the card. `RadioGroup.Item` with `variant=\"card\"` cannot hold the preview: its label row sizes to its text, so a full-width drawing collapses. ThemePicker reflects and emits the mode through `v-model` and applies no global side effect, as ThemeSwitcher does. It is used only in settings, always inside a settings section (a `SettingsRow` of an Appearance or Preferences page); the quick theme shortcut of the account menu is ThemeSwitcher. Its value type is ThemeSwitcher's, so one app value binds both.",
  "setup": null,
  "useWhen": [
-  "Use ThemePicker for the theme choice on a settings or onboarding page, where the person decides once and reads the result; in app chrome (an account menu, a header) use ThemeSwitcher.",
-  "An Appearance section of account, organization or onboarding settings."
+  "Use ThemePicker only in settings, inside a settings section: the Theme row of an Appearance or Preferences page, where the person decides once and reads the result. In the account menu use ThemeSwitcher.",
+  "A stacked `SettingsRow` titled Theme in account or organization settings."
  ],
  "avoidWhen": [
-  "The quick theme toggle in a header, footer or account menu: use `theme-switcher`.",
+  "The quick theme shortcut of the account or profile menu: use `theme-switcher`.",
+  "Anywhere outside a settings section (a header, a dialog, a page body on its own): the theme is chosen in settings or switched from the account menu.",
   "Any other choice of one among a few options: use `radio-group` (with `variant=\"card\"` for cards).",
   "A colour choice: use `color-swatch-picker`."
  ],
@@ -29,7 +30,9 @@
   "Bind with `v-model` and apply the mode in the app (a `data-theme` attribute on the document, resolving `system` from `prefers-color-scheme`), and persist it on the app side.",
   "Keep one theme control per screen: a settings page uses ThemePicker, the account menu keeps its ThemeSwitcher shortcut, and both bind the same app value.",
   "Inside a `SettingsRow`, pass `aria-label` equal to the row title; inside a `Field`, the `Field.Label` names the group through `aria-labelledby`.",
-  "Set `name` when the form posts natively."
+  "Set `name` when the form posts natively.",
+  "**Do:** place it in a stacked `SettingsRow` titled Theme, with a description that says where the choice applies, and `aria-label` equal to the row title.",
+  "**Don't:** use it in the account menu, a header or outside settings; the account menu keeps the compact ThemeSwitcher shortcut."
  ],
  "props": [
   {
@@ -70,10 +73,6 @@
   {
    "name": "Default",
    "file": "examples/theme-picker/default.vue"
-  },
-  {
-   "name": "WithSettingsRow",
-   "file": "examples/theme-picker/with-settings-row.vue"
   },
   {
    "name": "Disabled",

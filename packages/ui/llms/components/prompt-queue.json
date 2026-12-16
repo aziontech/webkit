@@ -19,6 +19,7 @@
   "Messages already sent: `chat-message`."
  ],
  "related": [
+  "`timeline`: dated history of events; the queue is waiting work with no dates, so the rail here is drawn in the component and is not `Timeline`.",
   "`prompt-input`: the composer it sits above.",
   "`suggestion-group`: prompts to send, not prompts waiting."
  ],

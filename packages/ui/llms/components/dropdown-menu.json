@@ -120,6 +120,13 @@
    "doc": "The next actions are loading: a loading-more row replaces the Load more button."
   },
   {
+   "name": "moreCount",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Actions the next load brings. Above zero Load more reads Load N more."
+  },
+  {
    "name": "emptyTitle",
    "type": "string",
    "default": "''",
@@ -190,12 +197,12 @@
    "file": "examples/dropdown-menu/default.vue"
   },
   {
-   "name": "Groups",
-   "file": "examples/dropdown-menu/groups.vue"
+   "name": "Profile",
+   "file": "examples/dropdown-menu/profile.vue"
   },
   {
-   "name": "States",
-   "file": "examples/dropdown-menu/states.vue"
+   "name": "Groups",
+   "file": "examples/dropdown-menu/groups.vue"
   }
  ],
  "docs": "components/dropdown-menu.md"

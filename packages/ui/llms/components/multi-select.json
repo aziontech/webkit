@@ -43,8 +43,9 @@
   "`modelValue` is always an array; start it as `[]`, never `null`.",
   "Pass `displayValue` to summarise long selections (e.g. \"3 regions\") instead of a list that overflows the trigger.",
   "Keep each option's `value` stable and unique; selection is matched by value.",
-  "Put a search input in the `search` slot and a create action in the `footer` slot of `MultiSelect.Content` — or set `searchable` (and `allowCustom`) to type in the trigger itself; do not combine the two.",
-  "With `variant=\"chips\"`, set `chipLimit` when the field sits in a dense row; leave it `0` in a form so every chip wraps and stays removable.",
+  "Put a search input in the `search` slot and a create action as `actionLabel` with `@action` on `MultiSelect.Content` — or set `searchable` (and `allowCustom`) to type in the trigger itself; do not combine the two.",
+  "With `variant=\"chips\"`, set `chipLimit` when the field sits in a dense row: the chips stay on one line and fold into `+N more`. Leave it `0` in a form so every chip wraps and stays removable; past three lines the chips scroll inside the field.",
+  "For a Select all control, compose a `Checkbox` (with `indeterminate` while some options are selected) in the `#search` slot of `MultiSelect.Content`; to create a missing option from the panel, set `actionLabel` and open a drawer from `@action` (a nested drawer when the field already sits in one) and select the new value when it is saved.",
   "`create` only reports the typed value: add the new option to your list and its value to the model in the handler.",
   "For a server-side search, set `:filter=\"false\"`, fetch on `search`, and drive `loading`, `error`, `moreRows` and `loadingMore` on `MultiSelect.Content` from the request; fetch again on `retry` and `load-more`.",
   "Pass a plain list as `:options` (with `group` for headed sections) and leave `MultiSelect.Content` empty; write `MultiSelect.Item` children by hand only when a row needs the `#leading` or `#tag` slot."
@@ -125,7 +126,7 @@
    "type": "number",
    "default": "0",
    "required": "false",
-   "doc": "With `variant=\"chips\"`, the most chips shown before a `+N more` chip; `0` shows every chip and wraps."
+   "doc": "With `variant=\"chips\"`, the most chips shown on one line before a `+N more` chip; fewer show when the width does not fit them; `0` shows every chip and wraps. A ceiling with a width fit below it joins Ant Design's `maxTagCount` number and `'responsive'` modes (shadcn-style `maxCount`, MUI `limitTags`), so a dense row never wraps or clips."
   },
   {
    "name": "searchable",

@@ -74,6 +74,10 @@
   {
    "name": "Default",
    "file": "examples/response-branches/default.vue"
+  },
+  {
+   "name": "ActionRow",
+   "file": "examples/response-branches/action-row.vue"
   }
  ],
  "docs": "components/response-branches.md"

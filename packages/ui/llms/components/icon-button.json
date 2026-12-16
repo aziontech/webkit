@@ -21,7 +21,7 @@
   "Choosing one of a few mutually exclusive options → use `toggle-group`."
  ],
  "related": [
-  "`button` — labelled counterpart; sizes line up and its `text` variant matches `ghost` here.",
+  "`button` — labelled counterpart; sizes line up and its `ghost` variant matches this one.",
   "`copy-button` — IconButton plus Tooltip with the clipboard write built in.",
   "`tooltip` — wrap an IconButton to show its name on hover and focus.",
   "`split-button` — uses an IconButton as its chevron menu toggle."
@@ -40,7 +40,7 @@
    "type": "string",
    "default": "—",
    "required": "true",
-   "doc": "Azion icon class for the leading/trailing icon."
+   "doc": "Azion icon class for the glyph."
   },
   {
    "name": "ariaLabel",
@@ -61,7 +61,7 @@
    "type": "'small' | 'medium' | 'large'",
    "default": "'large'",
    "required": "false",
-   "doc": "Size token; affects height, padding, and typography."
+   "doc": "Size token; affects height and typography."
   },
   {
    "name": "disabled",

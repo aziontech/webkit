@@ -3,7 +3,7 @@
  "props": [
   {
    "name": "reasons",
-   "type": "{ value: string; label: string }[]",
+   "type": "FeedbackReasonDialogReason[]",
    "default": "[]",
    "required": "false",
    "doc": "Reasons offered, in order. Empty uses the catalog's five: inaccurate, not helpful, did not follow the request, unsafe or harmful, other."

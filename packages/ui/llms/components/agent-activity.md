@@ -70,13 +70,14 @@
 - Keyboard map: `Tab` to the toggle, `Enter` / `Space` expands or collapses the step list. The steps are not focusable.
 - ARIA: the root is a `role="group"` named by `ariaLabel`; the steps are an ordered list (`ol`); the current step has `aria-current="step"`; each glyph is `aria-hidden` and a visually hidden status word (`Done`, `Failed`, …) follows each title; the toggle is a `button` with `aria-expanded` and `aria-controls`, which always targets the step list `ol` (rendered in both states).
 - Announcements: through the page's one polite live region (`useAnnouncer`), outside the list. It announces a running step's title once it has stayed current for one second (fast ticks are never read), then the outcome once: `Finished {count} steps` when the run becomes finished, `Stopped after {count} steps` when it becomes stopped ({count} is the number of `success` steps in both), or `Failed: {title}` when a step errors. A stopped run is never announced as finished. An outcome is announced only when it changes after mount: an instance mounted with a finished or failed run (a chat history re-render) announces nothing; a step already running at mount is live work and is announced after the same one-second dwell. The one-second timer is cleared on every step change and on unmount (`onScopeDispose`). The list itself is not live.
+- Extension points: the root carries `data-slot="agent-activity"` and the `data-testid` fallback `agent-activity` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `AgentActivityProps` is exported; the parts carry `data-slot` (`agent-activity-list`, `agent-activity-item`, `agent-activity-media`, `agent-activity-content`).
 - Contrast ≥4.5:1 on titles and the muted text; every glyph colour (`--success-mark`, `--danger-mark`, `--text-muted`) meets 3:1 and APCA Lc 45 for icons.
 - Reduced motion: the spinner and the chevron stop moving; the status words carry the state.
 
 ## Right-to-left
 
 - Layout: logical utilities only (`ms-`, `ps-`, `text-start`); the glyph column sits on the inline start. The list has no guide rule.
-- Icons: chevron-down and the status circles are not mirrored.
+- Icons: the chevron points to the inline end when closed and turns 90° open, so it turns the other way in right-to-left; the status circles are not mirrored.
 - Keyboard: none beyond the toggle.
 - User data: titles and descriptions render with `dir="auto"`, so a file name or identifier keeps its own direction.
 
@@ -103,7 +104,7 @@
 - Container queries: none — a single column whose rows wrap, the same at every container width.
 - Hover: only the toggle's colour changes on hover; nothing is hover-only.
 - Narrow: titles and descriptions wrap; nothing truncates.
-- Touch: the toggle is text-sized with a 24 px minimum height (44 px on coarse pointers).
+- Touch: the toggle is text-sized with a 32 px minimum height (44 px on coarse pointers), the same as `Reasoning`.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Examples

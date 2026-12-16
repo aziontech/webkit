@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "Bare range control `Slider`: one thumb on a horizontal track that picks a single number between `min` and `max` in `step` increments, with the portion from `min` to the value filled. It is built on a native `<input type=\"range\">`, so the keyboard model, the `slider` role and the value announcements come from the platform; the component only styles the track, fill and thumb with tokens and adds optional tick marks and labelled reference values under the track. It renders no label, value readout or helper text — a field composes it with `Field.Label` and `Field.Description`, the same way `switch` and `number-input` are composed.",
+ "purpose": "Range control `Slider`: one thumb that picks a number between `min` and `max` in `step` increments, or two thumbs that pick a range (from–to), on a horizontal or vertical track. The fill runs from the track start to the thumb (one value) or between the two thumbs (a range). Each thumb holds a visually hidden native `<input type=\"range\">`, so the `slider` role, the value, the form value and the label association come from the platform; the component draws the track, fill and thumbs with tokens, owns the pointer and keyboard model, and adds optional tick marks and labelled reference values beside the track. It renders no label, value readout or helper text — a field composes it with `Field.Label` and `Field.Description`, the same way `switch` and `number-input` are composed.",
  "setup": null,
  "useWhen": [
   "Picking an approximate value inside a known, bounded range where the position matters more than the exact digit (a spend or usage limit, a percentage threshold, a sampling rate).",
@@ -20,7 +20,7 @@
   "The choice is between a handful of named options (1h / 24h / 7d) → use `toggle-group`.",
   "An on/off setting → use `switch`.",
   "Showing progress or a read-only quantity the user cannot change → use `progress`.",
-  "Selecting a range with two thumbs (from–to) — not supported by this component."
+  "A range whose two ends must be typed exactly (a date range, a port range) → use two `number-input`s or `date-range-picker`."
  ],
  "related": [
   "`number-input` — exact numeric entry; pair it next to a slider when the user needs both coarse dragging and an exact value.",
@@ -35,6 +35,8 @@
   "Turn on `ticks` only when every step is meaningful and the range has at most 21 positions; above that the ticks are not rendered.",
   "Use `referenceValues` for a few landmarks (`[0, 50, 100]`), not for every step — labels need horizontal room.",
   "Set `unit` when the number alone is ambiguous; it is appended verbatim to the locale-formatted number in the reference labels and the announced value, so include a leading space for word units (`' GB'`) and none for symbols (`'%'`).",
+  "Bind a two-number tuple (`ref([20, 80])`) to get a range; the model shape picks the mode, so there is no `range` prop.",
+  "Use `orientation=\"vertical\"` only where the value reads as a height (a level, a volume); give the root a height when 160 px does not fit.",
   "Listen to `change` for expensive side effects (saving a limit to the API); `v-model` updates on every movement.",
   "Use `readonly` to show a value the current user may not change but should still be able to focus and hear; use `disabled` when the control does not apply at all."
  ],
@@ -44,14 +46,14 @@
    "type": "number",
    "default": "0",
    "required": "false",
-   "doc": "Lowest selectable value; the left end of the track."
+   "doc": "Lowest selectable value; the start end of the track (left in LTR, right in RTL, bottom when vertical)."
   },
   {
    "name": "max",
    "type": "number",
    "default": "100",
    "required": "false",
-   "doc": "Highest selectable value; the right end of the track."
+   "doc": "Highest selectable value; the end of the track (right in LTR, left in RTL, top when vertical)."
   },
   {
    "name": "step",
@@ -110,9 +112,30 @@
    "doc": "Text appended verbatim to the reference labels and to the announced value."
   },
   {
+   "name": "orientation",
+   "type": "SliderOrientation",
+   "default": "'horizontal'",
+   "required": "false",
+   "doc": "Direction of the track: horizontal, or vertical with the minimum at the bottom."
+  },
+  {
+   "name": "startAriaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the start thumb of a range; defaults to the slider name plus Minimum."
+  },
+  {
+   "name": "endAriaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the end thumb of a range; defaults to the slider name plus Maximum."
+  },
+  {
    "name": "modelValue",
-   "type": "number",
-   "default": "0",
+   "type": "TValue",
+   "default": "undefined",
    "required": "false",
    "doc": "Two-way value (`v-model`)."
   }
@@ -120,8 +143,8 @@
  "events": [
   {
    "name": "change",
-   "payload": "number",
-   "notes": "Commit signal: emitted from the native `change` event — on pointer release after a drag, and after each keyboard step — with the committed value. Lets the consumer persist once per interaction instead of once per drag frame (`update:modelValue` fires continuously). A value event, so no DOM event in the payload (see `contributing/rules/event-payloads.md`). Not emitted while `disabled` or `readonly`."
+   "payload": "TValue",
+   "notes": "Commit signal: emitted on pointer release after a drag or a track press that changed the value, and after each keyboard step, with the committed value (a tuple for a range). Lets the consumer persist once per interaction instead of once per drag frame (`update:modelValue` fires continuously). A value event, so no DOM event in the payload (see `contributing/rules/event-payloads.md`). Not emitted while `disabled` or `readonly`."
   }
  ],
  "slots": [],
@@ -133,12 +156,12 @@
    "file": "examples/slider/default.vue"
   },
   {
-   "name": "Ticks",
-   "file": "examples/slider/ticks.vue"
+   "name": "WithTooltip",
+   "file": "examples/slider/with-tooltip.vue"
   },
   {
-   "name": "ReferenceValues",
-   "file": "examples/slider/reference-values.vue"
+   "name": "Ticks",
+   "file": "examples/slider/ticks.vue"
   }
  ],
  "docs": "components/slider.md"

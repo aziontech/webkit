@@ -18,7 +18,7 @@
   "Footnotes in documentation: `doc-prose` conventions."
  ],
  "related": [
-  "`sources`: the pill and panel that list every source of the response.",
+  "`sources`: the toggle and in-place list of every source of the response.",
   "`streaming-response`: renders citations from `[n]` in Markdown.",
   "`hover-card`: the card a chip opens."
  ],
@@ -52,6 +52,10 @@
   {
    "name": "Default",
    "file": "examples/citation/default.vue"
+  },
+  {
+   "name": "WithoutSource",
+   "file": "examples/citation/without-source.vue"
   }
  ],
  "docs": "components/citation.md"

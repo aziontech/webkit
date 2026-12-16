@@ -30,7 +30,7 @@
  "props": [
   {
    "name": "reasons",
-   "type": "{ value: string; label: string }[]",
+   "type": "FeedbackReasonDialogReason[]",
    "default": "[]",
    "required": "false",
    "doc": "Reasons offered, in order. Empty uses the catalog's five: inaccurate, not helpful, did not follow the request, unsafe or harmful, other."
@@ -79,6 +79,10 @@
   {
    "name": "Default",
    "file": "examples/feedback-reason-dialog/default.vue"
+  },
+  {
+   "name": "CustomReasons",
+   "file": "examples/feedback-reason-dialog/custom-reasons.vue"
   }
  ],
  "docs": "components/feedback-reason-dialog.md"

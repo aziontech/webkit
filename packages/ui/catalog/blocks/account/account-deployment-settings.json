@@ -7,7 +7,7 @@
   },
   {
    "name": "Empty",
-   "summary": "An account with no service yet: All services shows a small EmptyState and the Deployment Settings table holds only Default.",
+   "summary": "An account with no service yet: All services shows a `ListState` no-data state and the Deployment Settings table holds only Default.",
    "file": "blocks/account/account-deployment-settings/variants/empty.vue"
   },
   {

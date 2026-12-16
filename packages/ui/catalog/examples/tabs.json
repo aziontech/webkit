@@ -12,7 +12,7 @@
   },
   {
    "name": "Scrollable",
-   "summary": "More tabs than fit the container: on narrow (mobile) widths the tab bar scrolls horizontally instead of overflowing or wrapping, the scrollbar is hidden, and the active indicator stays aligned while scrolling.",
+   "summary": "More tabs than fit the container: on narrow (mobile) widths the tab bar scrolls horizontally instead of overflowing or wrapping, the scrollbar is hidden, and the active indicator stays aligned while scrolling. While the row overflows, a previous button at its start and a next button at its end scroll it by a page; each is enabled only while there is more to see on its side.",
    "file": "examples/tabs/scrollable.vue"
   }
  ]

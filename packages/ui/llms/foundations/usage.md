@@ -102,7 +102,7 @@ props, so it imports the primary instead of copying it. A marketing band is a pa
   binds the shortcut. `ConsoleLayout`, `SiteLayout` and `DocLayout` already carry it, wired to
   their palette (rule `azion-ui-header-search`, lint `azion-ui/require-header-search`).
 - **A docs home is `shell/shell-docs --variant Landing`.** It opens on `DocHero` (display
-  title with air above it, deck, `Get started` then `CopyPromptButton` — the dark "Copy prompt"
+  title with air above it, deck, `Get started` then `CopyPromptButton` — the outline "Copy prompt"
   chip carrying the Claude, ChatGPT, Gemini and Cursor marks — and a note), then the first section
   opens on `DocAgentCard` ("Your AI agent, fluent in Azion" with the inline Copy prompt; "Prefer the
   guided route?" with the orange Agent setup over a halftone) above the Console, CLI and API
@@ -217,6 +217,7 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | `Skeleton` / `Spinner`                | content is loading and its shape is known                                                             | a short action is running inside a control                                                                          |
 | `Progress` / `UploadProgress`         | one measured value against a total                                                                    | file transfers keep running while the person works elsewhere                                                        |
 | `EmptyState` / `ErrorBoundary`        | there is no data, or a load failed and you render the message                                         | a region may throw while rendering and must not take the page down                                                  |
+| `ListState` / `EmptyState`           | a list is loading, failed, empty or matches nothing (it picks the state and announces it)             | a whole page or a region that is not a list has nothing yet                                                         |
 | `Timestamp` / `DatePicker`            | the person reads a date                                                                               | the person picks a date                                                                                             |
 | `Select` / `Combobox`                 | the value must be one of the options                                                                  | the list only suggests and a typed value is valid                                                                   |
 | `Card` / `IntegrationCard`            | any framed content                                                                                    | a catalog tile for an integration: logo, vendor, installed state, one action                                        |

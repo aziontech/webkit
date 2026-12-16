@@ -70,7 +70,7 @@
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `trigger` | { open, value, displayValue } | Replaces the default trigger button; scope exposes the open state, raw value, and formatted label. |
-| `footer` | — | Custom footer/action-bar content (e.g. `<DatePicker.Clear>`) alongside Apply. |
+| `footer` | — | Custom footer content (e.g. `<DatePicker.Clear>`), on the date field's row at its trailing end, bottom-aligned with the field; it wraps below when the row has no room (with `showTime`). |
 
 ## Sub-component imports
 
@@ -78,9 +78,9 @@
 
 ## Sub-components
 
-- `date-picker-clear/date-picker-clear.vue` — context-aware button that clears the draft selection through injected context; disabled when there is no selection. Placed in the `footer` slot.
+- `date-picker-clear/date-picker-clear.vue` — context-aware ghost button, at the picker's `size`, that clears the draft selection through injected context; disabled when there is no selection. Placed in the `footer` slot, which sits on the date field's row, bottom-aligned with the field, so Clear has the field's height and lines up with Apply below it.
 
-Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `parts/date-picker-grid.vue` (the month grid; its caption reads `‹ Month ⌄ Year ⌄ ›`: the previous and next month arrows, and between them two ghost `Select`s, Month (the twelve month names, a month fully outside `min`/`max` disabled) and Year (from `min`'s year to `max`'s year, or ten years either side of today when unbounded, always including the shown year); picking a month or a year moves the grid there and emits `month-change`, a year that would land outside `min`/`max` keeps the month inside them), `parts/date-picker-fields.vue` (the date and time fields, a Start/End pair for a range; each time field is a `Combobox` with `allow-custom` that lists the day in 30-minute steps under the field — plus the current time when it is between two steps, so the list opens on it — shows a clock icon and takes any typed time), `parts/date-picker-timezone.vue` (the time zone selector `date-range-picker` shows, a `Combobox` with `allow-custom` off that filters the zones by city, zone id or offset as the person types), and the trigger shell both pickers render: `parts/date-picker-control.vue` (the bordered control box), `parts/date-picker-trigger.vue` (the trigger button: icon, value, chevron), `parts/date-picker-control-button.vue` (a button inside the control box, such as the clear and split buttons here and the Previous and Next buttons of `date-range-picker`) and `parts/date-picker-popover.vue` (the panel: placement, backdrop on small screens, focus trap, Escape and outside click close it). No part renders a native `select`. A private part lives in `parts/`, so it is not mistaken for a public `date-picker-<part>`.
+Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `parts/date-picker-grid.vue` (the month grid; its caption reads `‹ Month ⌄ Year ⌄ ›`: the previous and next month arrows, and between them two ghost `Select`s, Month (the twelve month names, a month fully outside `min`/`max` disabled) and Year (from `min`'s year to `max`'s year, or ten years either side of today when unbounded, always including the shown year); picking a month or a year moves the grid there and emits `month-change`, a year that would land outside `min`/`max` keeps the month inside them), `parts/date-picker-fields.vue` (the date and time fields, a Start/End pair for a range; each time field is a `Combobox` with `allow-custom` that lists the day in 30-minute steps under the field — plus the current time when it is between two steps, so the list opens on it — shows a clock icon and takes any typed time), and the trigger shell both pickers render: `parts/date-picker-control.vue` (the bordered control box), `parts/date-picker-trigger.vue` (the trigger button: icon, value, chevron), `parts/date-picker-control-button.vue` (a button inside the control box, such as the clear and split buttons here and the Previous and Next buttons of `date-range-picker`) and `parts/date-picker-popover.vue` (the panel: placement, backdrop on small screens, focus trap, Escape and outside click close it). No part renders a native `select`. A private part lives in `parts/`, so it is not mistaken for a public `date-picker-<part>`.
 
 **Context export.** `./date-picker` also exports `useDatePickerContext` and the `DatePickerContext` type (`composables/use-date-picker-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<DatePicker>`.
 
@@ -118,7 +118,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 - In a required `Field`, the trigger's `aria-describedby` adds the Field's `requiredTextId` (the hidden "Required" text, only while a `Field.Label` renders it).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:animate-none` on the popover and `motion-reduce:transition-none` on animated states.
-- Touch target ≥40×40 px (or justified deviation): day cells use a 32×32 px (`small`), 36×36 px (`medium`), or 40×40 px (`large`) hit area; `small`/`medium` are a justified deviation for dense month-grid layouts, `large` meets the 40 px target.
+- Touch target ≥40×40 px (or justified deviation): day cells use at least a 32×32 px (`small`), 36×36 px (`medium`), or 40×40 px (`large`) hit area, and widen when the grid's container is wider (the seven columns share its width); `small`/`medium` are a justified deviation for dense month-grid layouts, `large` meets the 40 px target.
 - WAI-ARIA patterns: `grid`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
@@ -141,9 +141,9 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 ## Responsive
 
 - The root is capped at its container (`max-w-full`), so the trigger never overflows a 320 px box. The trigger never cuts its value off: a value longer than the trigger wraps to a second line and the trigger grows (its height is a minimum, not a fixed size).
-- Narrow (below 640 px, `max-sm:`): the panel opens as a sheet — full width, attached to the bottom of the screen, at most 85 % of the viewport high, scrolling inside, over a `--bg-backdrop` layer that closes it on tap; the content is centred. From 640 px it is the anchored popover, capped at `min(100vw − 2 × --spacing-sm, 44rem)`.
+- Narrow (below 640 px, `max-sm:`): the panel opens as a sheet — full width, attached to the bottom of the screen, at most 85 % of the viewport high, scrolling inside, over a `--bg-backdrop` layer that closes it on tap; the calendar and the footer fill the sheet's width inside the panel's `--spacing-sm` inset, the day cells widening to fill it. Apply and Cancel stack, each the full width, Cancel last. While the on-screen keyboard is up, the sheet rests on its top edge and its 85 % is of the visible area (the visual viewport, written to `--date-picker-keyboard-inset` and `--date-picker-viewport-height`), and the focused field scrolls into view, so the field being typed in and the footer stay visible. From 640 px it is the anchored popover, capped at `min(100vw − 2 × --spacing-sm, 44rem)`.
 - `orientation="horizontal"` needs room for the grid and the fields side by side; on narrow screens keep the default vertical layout.
-- Touch: day cells are 32 / 36 / 40 px by `size`; use `size="large"` on touch-first surfaces. The trigger, clear and split buttons each carry an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` that extends the hit area to at least 44 px tall.
+- Touch: day cells are 32 / 36 / 40 px tall by `size` and at least as wide; the month grid fills its container, so in DatePicker's own panel (sized to the calendar) they stay square, and in a wider host such as the DateRangePicker panel they widen to fill it; use `size="large"` on touch-first surfaces. The trigger, clear and split buttons each carry an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` that extends the hit area to at least 44 px tall.
 
 ## Examples
 

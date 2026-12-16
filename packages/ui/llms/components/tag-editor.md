@@ -1,6 +1,6 @@
 # Tag Editor
 
-> Key and value tags of one resource, after Cloudscape's tag editor, built on `AttributeEditor`. It adds what tags need on top of the rows: key and value suggestions while typing, a tag limit (50 by default) that ignores tags marked for removal, the built-in key checks (required when the row has a value, unique, length, allowed characters, no key starting with a `reservedPrefix` the product reserves), and a removal that only marks a saved tag, with Undo, until the form is saved.
+> Key and value tags of one resource, after Cloudscape's tag editor, built on `AttributeEditor` (see its Purpose): the same rows, with the tag rules built in. It adds what tags need on top of the rows: key and value suggestions while typing, a tag limit (50 by default) that ignores tags marked for removal, the built-in key checks (required when the row has a value, unique, length, allowed characters, no key starting with a `reservedPrefix` the product reserves), and a removal that only marks a saved tag, with Undo, until the form is saved.
 
 - Import: `import TagEditor from '@aziontech/ui/tag-editor'`
 - Category: input · Surface: app · Structure: monolithic

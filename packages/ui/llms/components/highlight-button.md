@@ -1,6 +1,6 @@
 # Highlight Button
 
-> Visually emphasized action trigger built on a brand-accent gradient with a continuously rotating multicolor glow rim behind the surface (ported from the `azion-console-kit` Copilot button). Use it to draw attention to a primary AI / highlight flow that needs to stand out from a regular `Button`. One visual treatment (the gradient + glow); same prop surface as `Button` minus the `variant` axis.
+> Visually emphasized action trigger built on a violet gradient with a multicolor glow behind the surface that turns once on mount and then rests (`spin-settle`, about 4.2 s) (ported from the `azion-console-kit` Copilot button). Use it to draw attention to a primary AI / highlight flow that needs to stand out from a regular `Button`. One visual treatment (the gradient + glow); same prop surface as `Button` minus the `variant` axis.
 
 - Import: `import HighlightButton from '@aziontech/ui/highlight-button'`
 - Category: action · Surface: app · Structure: monolithic
@@ -57,22 +57,26 @@
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`, `loading`
+- Visual states: `default`, `hover`, `pressed`, `focus-visible`, `disabled`, `loading`
+- Pressed: a `--bg-hover` layer over the surface fades in while the pointer is down, so the press reads one step darker, like the rest of the Button family (decision CR-ACT-4).
+- Hover: a soft band of `--chart-series-3` (20 % in light mode, 45 % in dark mode) sweeps once across the surface, from the start edge to the end edge (left to right; right to left under `dir="rtl"`); leaving resets it at once. Under reduced motion there is no sweep: the scrim goes from full to 75 % opacity, so more of the violet shows through (see Contrast).
+- The glow shows through the surface: the violet base is at 50 % and the `--bg-surface` scrim at 70 %, so the blurred glow tints the background and moves with it while it turns. The border is only the `--secondary-mask` hairline; the glow draws no rim of its own.
 - `data-disabled` mirrors the `disabled` prop
 - With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. It imports no overlay for this (`CODE_QUALITY.md` 3.9); a styled `Tooltip` around it is the consumer's choice.
 - `data-loading` mirrors the `loading` prop
 - `data-size` mirrors the `size` prop
+- Not applicable: `empty`, `error`, `readonly` and `invalid` (the button holds no data, value or validation); `loading` and `disabled` apply and are covered above.
 
 ## Accessibility
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
+- Visible focus: the `focus-ring-offset` theme utility (a 2px `--ring-color` ring, offset on `--bg-canvas`).
 - Keyboard map: `Tab` focuses; `Enter` / `Space` activates.
 - ARIA: `<button>` role by default; renders `<a>` when `href` is set with `aria-disabled` / `aria-busy` mirroring `disabled` / `loading`. An inert link (disabled or loading) drops its `href` and takes `role="link"` and `tabindex="-1"`, so a middle click, the context menu or a drag never follow it.
-- While disabled or loading the label leaves `data-theme="dark"` (the surface already takes the page theme's `--bg-disabled`), so `--text-disabled` resolves in the page theme too, as in `CopyPromptButton`.
-- Contrast: gradient passes ≥4.5:1 for the `--color-base-white` foreground due to the `--bg-backdrop` overlay; disabled state pairs `--bg-disabled` with `--text-disabled`.
+- Contrast: the label is `--text-default` in the page theme on the violet base (50 %) and the turning glow under the `--bg-surface` scrim at 70 %. Measured in the browser on the docs frame, against the background beside the label, sampled through the whole turn: at rest and while the glow turns 11.1:1 (light) and 12.9:1 (dark); on hover, sweep included, 8.9:1 and 7.9:1 (8.0:1 and 9.2:1 under reduced motion, where the scrim goes to 75 %); pressed 9.4:1 and 10.2:1 (6.8:1 and 7.4:1 under reduced motion). Disabled pairs `--text-disabled` with `--bg-disabled`.
 - `motion-reduce:transition-none` on every transition class.
 - Pause, Stop, Hide (WCAG 2.2.2): the glow turns once and stops by itself after 4.2 seconds, resting on the static glow; `motion-reduce:animate-none` keeps it still from the start.
 - Touch target: on a coarse pointer an invisible `[data-slot=touch-target]` span grows the hit area of every size to at least 44 × 44 px, as on `Button`.
+- Extension points: the root carries `data-slot="highlight-button"` and the `data-testid` fallback `highlight-button` (the consumer's `data-testid` wins); the hit-area span carries `data-slot="touch-target"`. Consumer attributes and `class` land on the root (`class` is not merged with tailwind-merge). The typed surface is the exported `HighlightButtonProps`, `HighlightButtonSize` and `HighlightButtonTarget`.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): stays a native button.
 
 ## Right-to-left
@@ -88,7 +92,7 @@
 
 ## Responsive
 
-- The control never wraps its label; drawn heights are 28 / 32 / 40 px. The glow is clipped by an inner layer, not the root, so the `[data-slot=touch-target]` span can extend the hit area to 44 px on a coarse pointer.
+- The control never wraps or truncates its label: it grows with it (`whitespace-nowrap`, no maximum width), so a label wider than its container overflows the container, at 320 px and at 200 % zoom alike. Keep the label to a few words; a long one is the page's to shorten. Drawn heights are 28 / 32 / 40 px. The glow is clipped by an inner layer, not the root, so the `[data-slot=touch-target]` span can extend the hit area to 44 px on a coarse pointer.
 - Consumer attributes (`id`, `aria-*`, `name`, `form`, `class`) land on the anchor or button (`v-bind="$attrs"`); the class is not merged with tailwind-merge, which keeps the entry near the Button budget.
 
 ## Examples

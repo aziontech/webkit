@@ -1907,6 +1907,15 @@
    "keywords": ["halt","end"]
   },
   {
+   "name": "az-stop-fill",
+   "class": "az az-stop-fill",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "media",
+   "label": "Stop a running task (generation, playback)",
+   "keywords": ["halt","end"]
+  },
+  {
    "name": "az-video",
    "class": "az az-video",
    "set": "azionicons",
@@ -6241,6 +6250,15 @@
    "category": "developer-tool",
    "label": "GitHub (developer tool)",
    "keywords": ["brand","logo"]
+  },
+  {
+   "name": "az-npm",
+   "class": "az-color az-npm",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "npm (package registry)",
+   "keywords": ["developer tool"]
   },
   {
    "name": "az-github-actions",

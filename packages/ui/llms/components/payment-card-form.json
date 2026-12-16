@@ -105,12 +105,12 @@
    "file": "examples/payment-card-form/default.vue"
   },
   {
-   "name": "Sizes",
-   "file": "examples/payment-card-form/sizes.vue"
+   "name": "Filled",
+   "file": "examples/payment-card-form/filled.vue"
   },
   {
-   "name": "Disabled",
-   "file": "examples/payment-card-form/disabled.vue"
+   "name": "Sizes",
+   "file": "examples/payment-card-form/sizes.vue"
   }
  ],
  "docs": "components/payment-card-form.md"

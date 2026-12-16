@@ -26,7 +26,7 @@
   "`field` — the wrapper every generated field uses; SchemaForm adds no field chrome of its own.",
   "`input`, `select`, `switch`, `textarea`, `password-input` — the controls it renders per type and format.",
   "`combobox`, `multi-select` — the controls of a field whose choices come from `ui[path].options`.",
-  "`accordion` — folds a collapsed section.",
+  "`field` — a collapsed section is a `Field.Set` whose `Field.Legend` holds the inline disclosure (the `Reasoning` pattern), not an `Accordion`.",
   "`attribute-editor` — user-defined key/value rows; SchemaForm uses it for string maps and for the Add and Remove of a repeat.",
   "`code-editor` — the JSON view of the same value, when the user prefers to type it."
  ],

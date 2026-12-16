@@ -109,16 +109,16 @@ The five dot looks, and what each one renders:
 | Look                    | When                                | Dot                                                         | Connector below      |
 | ----------------------- | ----------------------------------- | ----------------------------------------------------------- | -------------------- |
 | `data-status="pending"` | not reached, nothing known          | outlined, muted, shows its number                           | muted track          |
-| `data-active`           | `value` equals the root's `v-model` | outlined in `--secondary` with a filled inner disc          | muted track          |
+| `data-active`           | `value` equals the root's `v-model` | outlined in `--secondary` with a filled inner disc and a soft `--primary` ring that radiates out and fades, one pulse every 2.4s | muted track          |
 | `data-completed`        | the owner set `status="success"`    | filled `--secondary`, `az az-check` glyph                   | filled `--secondary` |
-| `data-status="error"`   | the owner set `status="error"`      | filled `--danger`, `az az-triangle-alert` glyph             | muted track          |
-| `data-status="running"` | the owner set `status="running"`    | outlined in `--secondary`, `Spinner` in place of the number | muted track          |
+| `data-status="error"`   | the owner set `status="error"`      | filled `--danger`, `az az-x` glyph                          | muted track          |
+| `data-status="running"` | the owner set `status="running"`    | outlined in `--border-default`, `Spinner` in place of the number | muted track          |
 
 `error` and `running` outrank active: a step that is both on screen and wrong must say it is wrong.
 Active outranks `success`, so returning to an answered step shows where the reader is rather than
 what they already did.
 
-Two fixed measures hold the rail together. The title sits in a band the height of the dot, so a step
+The dot is 28px (`size-7`) and every glyph in it is 16px (`text-label-lg`, the `Spinner` `size-4`), so the glyph keeps 6px of air on every side. Two fixed measures hold the rail together. The title sits in a band the height of the dot, so a step
 with no description reads as centred against its dot rather than hanging above it; and the connector
 keeps a minimum segment the height of a dot, so the fill a completed step draws is always visible
 even when the row carries nothing but its title. The connector stops `--spacing-xs` short of both

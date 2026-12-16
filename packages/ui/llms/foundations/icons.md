@@ -4,9 +4,9 @@
 
 yout, objects, git) and External (frameworks, AI models, developer tools, languages, online services). A monochrome icon is `az az-<name>`, coloured by the text colour; a colour logo is `az-color az-<name>`. Pick an icon by what it stands for: a product icon names only that product. Import `@aziontech/icons` once at the app entry (the font); the colour logos come with the Azion UI stylesheet, compiled only for the classes written whole in your sources. An `icon` prop takes the class string.
 
-769 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
+771 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
 
-Used by: [Alert](../components/alert.md), [ArtifactPreview](../components/artifact-preview.md), [Avatar](../components/avatar.md), [Button](../components/button.md), [Combobox](../components/combobox.md), [CopyButton](../components/copy-button.md), [DocCard](../components/doc-card.md), [DocItem](../components/doc-item.md), [DocPrompt](../components/doc-prompt.md), [EmptyState](../components/empty-state.md), [FeatureItem](../components/feature-item.md), [FileDropzone](../components/file-dropzone.md), [HighlightButton](../components/highlight-button.md), [IconButton](../components/icon-button.md), [Link](../components/link.md), [SettingsGroup](../components/settings-group.md), [SplitButton](../components/split-button.md), [Tag](../components/tag.md).
+Used by: [Alert](../components/alert.md), [ArtifactPreview](../components/artifact-preview.md), [Avatar](../components/avatar.md), [Button](../components/button.md), [Combobox](../components/combobox.md), [CopyButton](../components/copy-button.md), [DocCard](../components/doc-card.md), [DocItem](../components/doc-item.md), [DocPrompt](../components/doc-prompt.md), [EmptyState](../components/empty-state.md), [FeatureItem](../components/feature-item.md), [FileDropzone](../components/file-dropzone.md), [HighlightButton](../components/highlight-button.md), [IconButton](../components/icon-button.md), [Link](../components/link.md), [ListState](../components/list-state.md), [SettingsGroup](../components/settings-group.md), [SplitButton](../components/split-button.md), [Tag](../components/tag.md).
 
 ## Usage
 
@@ -303,6 +303,7 @@ Generic glyphs for the interface. They name an action, an object or a state, nev
 | `az az-step-back` | Skip back or previous | step backward |
 | `az az-step-forward` | Skip forward or next | media |
 | `az az-stop` | Stop playback | halt, end |
+| `az az-stop-fill` | Stop a running task (generation, playback) | halt, end |
 | `az az-video` | Video | movie, media |
 | `az az-volume-down` | Lower the volume | sound, audio |
 | `az az-volume-off` | Mute | sound, audio |
@@ -701,6 +702,7 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-amazon-ecr` | Amazon Elastic Container Registry (container images) | aws, brand, logo |
 | `az-color az-azure-container-registry` | Azure Container Registry (container images) | brand, logo |
 | `az-color az-github` | GitHub (developer tool) | brand, logo |
+| `az-color az-npm` | npm (package registry) | developer tool |
 | `az-color az-github-actions` | GitHub Actions (developer tool) | brand, logo |
 | `az-color az-visual-studio-code` | Visual Studio Code (developer tool) | source, snippet |
 | `az-color az-nginx` | NGINX (web server and proxy) | developer tool |

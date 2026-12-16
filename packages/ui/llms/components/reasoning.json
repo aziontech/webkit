@@ -91,6 +91,10 @@
   {
    "name": "Streaming",
    "file": "examples/reasoning/streaming.vue"
+  },
+  {
+   "name": "Open",
+   "file": "examples/reasoning/open.vue"
   }
  ],
  "docs": "components/reasoning.md"

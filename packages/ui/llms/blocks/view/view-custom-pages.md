@@ -6,7 +6,7 @@
 - Source: `blocks/view/view-custom-pages/view-custom-pages.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-custom-pages")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, [Tag](../../components/tag.md), `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
+- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, [Tag](../../components/tag.md), `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -48,9 +48,9 @@ Name links to `/custom-pages/:id`. Status reads its label and severity from the 
 
 `parts/custom-page-row-actions.vue` draws Edit and Clone, then Delete alone in the last group, in danger. Delete opens a `ConfirmDialog` with the definition's sentence of consequence and the page name as the confirmation phrase; `deleting` keeps it open, `deleteError` replaces the warning.
 
-### F. List states — `Alert`, `Card`, `EmptyState`, `Button` (required)
+### F. List states — `Alert`, `Card`, `EmptyState`, `ListState`, `Button` (required)
 
-Loading keeps the heading and shows skeleton rows. A failed load swaps the table for a danger `Alert` with Retry. No match shows No matching custom pages and Clear filters. No custom pages at all shows a flush `Card` with one medium `EmptyState` (the custom pages glyph) and Create custom page.
+Loading keeps the heading and shows skeleton rows. A failed load swaps the table for a danger `Alert` with Retry. No match fills the table's empty slot with a no-match `ListState` (No matching custom pages) and Clear filters. No custom pages at all shows a flush `Card` with one medium `EmptyState` (the custom pages glyph) and Create custom page.
 
 ### G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar` (required)
 

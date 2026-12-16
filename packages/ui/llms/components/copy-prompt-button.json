@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "The \"Copy prompt\" button of a docs or product home: one dark chip that copies a ready-made prompt for a coding agent and, after its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default). The chip carries the design system's AI treatment, the same three layers as `HighlightButton`: a blurred gradient glow that turns once behind it and rests, the brand-accent gradient over the glow, and a dark scrim over both that holds the white label at contrast; on hover the gradient and the scrim fade to a quarter and the glow blooms through. It is dark in both themes (its layers and label render under `data-theme=\"dark\"`, while the button itself, with its border and focus ring, stays in the page theme so the ring offset takes the page canvas as on `HighlightButton`; a disabled chip drops the dark theme and takes the page theme's disabled fill, like every other disabled button), so it reads as the AI entry point next to a primary button, and a tooltip says what it does. The marks are single-colour and decorative, drawn in the chip's own ink; their names reach screen readers as the button's description (\"Works with Claude, ChatGPT, Gemini, and Cursor\", the names joined as a list in the locale with `Intl.ListFormat`). With `closable` a dismiss button sits beside the chip, and dismissing removes both from the layout.",
+ "purpose": "The \"Copy prompt\" button of a docs or product home: one outline chip that copies a ready-made prompt for a coding agent and, before its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default), each in a small framed tile, the tiles overlapping. It has the look of the copy prompt in the console sidebar: the page's surface with a `--border-default` frame, the hover and pressed state layers of an outline `Button`, a press that shrinks the content slightly, and a copied state that blurs the label out and the check with `Copied` in, in the same place. It follows the page theme, so it sits beside a primary button as the quieter second action, and a tooltip says what it does. The marks are decorative: an agent given as an `az-color` icon glyph keeps its brand colours, and an agent given as a `logo` file is drawn by `ThirdPartyLogo` flattened to the label's ink; their names reach screen readers as the button's description (\"Works with Claude, ChatGPT, Gemini, and Cursor\", the names joined as a list in the locale with `Intl.ListFormat`). With `closable` a dismiss button sits inside the chip's end edge, shown on hover and focus, and dismissing removes the chip from the layout.",
  "setup": null,
  "useWhen": [
   "Use CopyPromptButton to copy a ready-made agent prompt without showing its text; a visible value gets a CopyButton.",
@@ -25,15 +25,15 @@
   "`DocAgentCard` — the docs-home card that places this button in its left column.",
   "`DocHero` — the docs-home masthead whose `actions` slot holds `Get started` and this button.",
   "`CopyButton` — the icon-only copy control; this button shares its clipboard fallback.",
-  "`HighlightButton` — the AI-flow button whose glow, gradient and scrim this chip shares.",
+  "`HighlightButton` — the AI-flow button with the glow and gradient; this chip stays an outline control so the two do not repeat each other.",
   "`ThirdPartyLogo` — draws an agent mark from its asset file in the chip's ink."
  ],
  "bestPractices": [
+  "Match `size` to the row: `large` beside a large primary `Button` in a hero, `medium` inside a console card or beside other 32px controls; never mix two heights in one row.",
   "Put it second, after the primary `Button` (`Get started`), and explain what the prompt does in one line below the row (`DocHero`'s `note` slot).",
-  "Keep the default agents unless the product supports a different set; pass `:agents=\"[]\"` to draw the label alone.",
+  "Keep the default agents unless the product supports a different set; the chip is designed with its marks, so do not empty the list.",
   "Pass the exact prompt in `value`; the button copies it as it stands.",
-  "Do not recolour the marks: they are single-colour by design and follow the chip's ink.",
-  "To draw a mark from the agent's asset file instead of the icon font, give the agent a `logo` (`@aziontech/ui/assets/claude-symbol-color.svg`); `ThirdPartyLogo` flattens it to the chip's ink.",
+  "One rule for the marks: an `icon` agent (`az-color az-claude`) keeps its brand colours; a `logo` agent (`@aziontech/ui/assets/claude-symbol-color.svg`) goes through `ThirdPartyLogo`, which flattens it to the label's ink, so pick `icon` for colour and `logo` for a single-colour mark.",
   "Set `closable` where the chip is guidance the reader can put away (a first-use overview), not where it is part of a page's composition (a hero). Bind `v-model:open` to remember or restore the choice (`close` still fires with the click)."
  ],
  "props": [
@@ -63,7 +63,14 @@
    "type": "CopyPromptButtonAgent[]",
    "default": "Claude, ChatGPT, Gemini, Cursor",
    "required": "false",
-   "doc": "The agents whose marks follow the label, in order; each is `{ name, icon?, logo? }`, drawn from `logo` through `ThirdPartyLogo` when set and from the `icon` glyph otherwise; an empty list draws no marks."
+   "doc": "The agents whose marks lead the label, in order; each is `{ name, icon?, logo? }`, drawn from `logo` through `ThirdPartyLogo` when set and from the `icon` glyph otherwise (the default marks are `az` glyphs; `az-color` icons keep their brand colour); an empty list draws no marks."
+  },
+  {
+   "name": "size",
+   "type": "`CopyPromptButtonSize` | `'large'` | false",
+   "default": "Size token, the steps of `Button`: `large` (40px) beside a large primary action, `medium` (32px) in a console card or toolbar, `small` (28px) in a dense row. `CopyPromptButtonSize` is `'small'",
+   "required": "'medium'",
+   "doc": "'large'`."
   },
   {
    "name": "disabled",
@@ -84,7 +91,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Shows a dismiss button beside the chip; activating it removes both from the layout and emits `close`."
+   "doc": "Shows a dismiss button inside the chip's end edge, on hover and focus; activating it removes the chip from the layout and emits `close`."
   },
   {
    "name": "open",
@@ -115,12 +122,12 @@
    "file": "examples/copy-prompt-button/default.vue"
   },
   {
-   "name": "Agents",
-   "file": "examples/copy-prompt-button/agents.vue"
+   "name": "Sizes",
+   "file": "examples/copy-prompt-button/sizes.vue"
   },
   {
-   "name": "Disabled",
-   "file": "examples/copy-prompt-button/disabled.vue"
+   "name": "Agents",
+   "file": "examples/copy-prompt-button/agents.vue"
   }
  ],
  "docs": "components/copy-prompt-button.md"

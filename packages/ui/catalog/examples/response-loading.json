@@ -2,7 +2,7 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Processing: three pulsing dots beside `Generating a response`, shown only after the default one-second delay so a fast response never flickers.",
+   "summary": "Processing: a spinner beside the shimmering text `Generating a response`, shown only after the default one-second delay so a fast response never flickers.",
    "file": "examples/response-loading/default.vue"
   },
   {

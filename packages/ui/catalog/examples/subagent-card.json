@@ -9,6 +9,11 @@
    "name": "WithMessages",
    "summary": "A running helper opened to its task and its own messages, with Stop and a nested helper inside it, and a failed helper whose error is the summary line.",
    "file": "examples/subagent-card/with-messages.vue"
+  },
+  {
+   "name": "Controlled",
+   "summary": "The page owns the open state with v-model:open, and the card counts its own running time because no duration is passed. Stop freezes the clock and the status becomes Stopped; Run again sets the helper running again, and the clock goes on from where it stopped.",
+   "file": "examples/subagent-card/controlled.vue"
   }
  ]
 }

@@ -6,13 +6,13 @@
    "file": "examples/progress/default.vue"
   },
   {
-   "name": "Shapes",
+   "name": "Variants",
    "summary": "Both corner-radius variants stacked: `rounded` and `flat`.",
-   "file": "examples/progress/shapes.vue"
+   "file": "examples/progress/variants.vue"
   },
   {
    "name": "Sizes",
-   "summary": "All height tokens stacked: `small`, `medium`, `large`.",
+   "summary": "All height tokens stacked: `tiny`, `small`, `medium`, `large`.",
    "file": "examples/progress/sizes.vue"
   }
  ]

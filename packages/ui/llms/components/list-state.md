@@ -10,7 +10,8 @@
 ## When to use
 
 - Inside a component that shows a list, below or in place of its rows, to render the list's
-- In an app's own list (a custom picker, a feed of cards) that wants the same states, words and
+- In an app's own list (a custom picker, a feed of cards, a sidebar of chats) that wants the same
+- Whenever the code around a list would otherwise branch on `loading`, `error`, `items.length === 0`
 
 ## Do
 
@@ -24,14 +25,14 @@
 
 ## Don’t
 
-- A whole page or section with nothing in it yet and a first action → use `empty-state`.
+- A page or region with nothing in it that is not a list (a chart box, a chat before its first
 - An inline warning about content that is present → use `alert`.
-- Placeholder rows that keep the list's shape while it loads → use `skeleton` (a table puts them in
+- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList,
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- [empty-state](empty-state.md) — the block the `medium` size renders for no data, no match and failed loads.
+- [empty-state](empty-state.md) — the block the `medium` size renders for no data, no match and failed loads; used
 - [spinner](spinner.md) — the loading and loading-more indicator.
 - [button](button.md) — Try again and Load more.
 - [skeleton](skeleton.md) — placeholder rows a table passes in the `loading` slot.
@@ -43,14 +44,18 @@
 | `loading` | `boolean` | `false` | false | The list is loading: the loading row (or the `loading` slot) stands in for every other state. |
 | `loadingLabel` | `string` | `''` | false | Text of the loading row and of its announcement. Empty uses the locale catalog. |
 | `error` | `string` | `''` | false | Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`. |
+| `errorTitle` | `string` | `''` | false | Title of the failed state at `medium`, such as what failed to load. Empty uses the locale catalog. |
 | `moreRows` | `boolean` | `false` | false | More rows exist after the last one: a Load more button emits `load-more`. |
 | `loadingMore` | `boolean` | `false` | false | The next rows are loading: a loading-more row replaces the Load more button. |
+| `moreCount` | `number` | `0` | false | Rows the next load brings. Above zero the button reads Load N more; zero reads Load more. |
 | `emptyTitle` | `string` | `''` | false | Title shown when the list has no rows and no search narrows it. Empty uses the locale catalog. |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title. |
+| `emptyIcon` | `string` | `''` | false | Azion icon class of the empty state at `medium`, such as `az az-comments`. Empty shows no adornment. |
 | `noMatch` | `string` | `''` | false | Text shown when a search or filter leaves no rows. Empty uses the locale catalog. |
 | `noMatchDescription` | `string` | `''` | false | Supporting line under the no-match text, such as how to widen the search. |
 | `count` | `number` | `0` | false | Rows the list shows now. Zero shows the empty or no-match state; a change while filtered is announced as a result count. |
 | `filtered` | `boolean` | `false` | false | A search or filter narrows the list, so zero rows reads as no match and a new count is announced. |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | false | Heading level of the state titles at `medium`: 2 under the page heading, 3 inside a section or card with its own h2. |
 | `size` | `'small' \| 'medium'` | `'medium'` | false | Size token: `small` is one line per state for a picker panel, `medium` the centred `EmptyState` block for a table or tree. |
 
 ## Events
@@ -69,6 +74,10 @@
 | `empty` | — | Replaces the no-data state (not the no-match state); the default is `emptyTitle` and `emptyDescription`. |
 | `no-match-actions` | — | The no-match state's action, such as Clear search or Clear filters, after the text (`small`) or in the block's actions row (`medium`). Not rendered in any other state. |
 
+## Assets
+
+- Icons: every valid name is in [icons.md](../foundations/icons.md) (MCP `list_assets({ kind: "icons" })`). An unknown class renders nothing.
+
 ## States
 
 - Root: `data-testid` fallback `list-state`, `data-slot="list-state"`, `data-size` mirrors `size`,
@@ -77,13 +86,16 @@
   has no more rows. `data-state` is not used: it stays reserved for open and closed.
 - Order: `loading` wins; then a non-empty `error`; then `count` zero (`no-match` when `filtered`,
   else `empty`); then `moreRows` or `loadingMore`.
-- Load more: while `loadingMore` the same button stays in place in its loading state
+- Load more: the row opens with a divider over the rows and holds one full-width button, `Load N
+  more` when `moreCount` gives the size of the next page, else `Load more`. A host lays the row
+  edge to edge in its panel, so the divider spans the panel and the button's inset matches above and
+  below. While `loadingMore` the same button stays in place in its loading state
   (`Button` `loading`, `aria-busy`), so focus stays on it; it ignores clicks until the rows arrive.
 - Inner test ids and slots: `__loading`, `__error`, `__retry`, `__empty`, `__no-match`,
   `__load-more`; the four state wrappers and the load-more row carry `data-slot`
   (`list-state-loading`, `list-state-error`, `list-state-empty`, `list-state-no-match`,
   `list-state-load-more`).
-- Exported types: `ListStateProps`, `ListStateSize`, `ListStateType`.
+- Exported types: `ListStateProps`, `ListStateSize`, `ListStateType`, `ListStateHeadingLevel`.
 - Announcements (through `useAnnouncer`, never a live region of its own): the loading label when
   loading starts; the error message when a load fails; the empty title or the no-match text when
   the list turns empty; the result count when loading ends with rows, when the count changes while
@@ -122,9 +134,10 @@
 | ----------------------- | -------------------------------------------------------------------------------------------------------- | -------------- |
 | `listState.loading`     | `Loading`                                                                                                | `loadingLabel` |
 | `listState.loadingMore` | `Loading more` (spoken by the Load more button when `loadingMore` turns on)                              | —              |
-| `listState.errorTitle`  | `Could not load the list` (the `medium` title over the `error` message; `small` shows the message alone) | `error` slot   |
+| `listState.errorTitle`  | `Could not load the list` (the `medium` title over the `error` message; `small` shows the message alone) | `errorTitle`   |
 | `listState.retry`       | `Try again`                                                                                              | `error` slot   |
 | `listState.loadMore`    | `Load more`                                                                                              | —              |
+| `listState.loadMoreCount` | `Load {count} more` (when `moreCount` is above zero)                                                   | `moreCount`    |
 | `listState.emptyTitle`  | `No items`                                                                                               | `emptyTitle`   |
 | `listState.noMatch`     | `No matches`                                                                                             | `noMatch`      |
 | `listState.count`       | `{ one: '{count} result', other: '{count} results' }`                                                    | —              |

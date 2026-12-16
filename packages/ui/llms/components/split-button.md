@@ -82,15 +82,19 @@
 - The menu opens below the whole control, its start edge lined up with the primary segment's start (the segments' wrapper is the `dropdown-menu-anchor`); where that would overflow the viewport it is clamped inside it
 - When `loading`, the control takes the disabled status: the primary button shows the spinner over the disabled tokens and blocks activation (owned by `Button`), the menu toggle is natively disabled with the disabled tokens, and the composed `DropdownMenu` is disabled so the menu cannot open. No `click` or `item-click` is emitted while loading.
 - With `disabledReason` set while `disabled`, both segments keep their place in the tab order (`aria-disabled`, not `disabled`) and carry the reason as their `title`, which assistive technology reads as their description; `click` is suppressed and the menu still cannot open. While `loading` the toggle stays natively disabled.
+- Empty `items`: the toggle stays enabled and the menu still opens, showing the empty state of the composed `DropdownMenu` (its catalog text, since SplitButton passes no `emptyTitle`); the primary segment is unaffected. Disable the control with `disabled` when there is nothing to offer.
+- Not applicable: `readonly`, `invalid` and `error` (a SplitButton holds no value and no validation, and its menu holds no failed load); `disabled` and `loading` apply.
+- Disabled or loading, both segments take one look: the same disabled fill and text, and the seam between them drops from `--border-default` to `--border-muted`, the tone of a disabled frame, so the menu toggle does not read as a separate box.
 
 ## Accessibility
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on both segments; the focused segment raises its z-index so the ring is not clipped by its neighbor.
+- Visible focus: the theme utility `focus-ring-offset` (a 2 px `--ring-color` ring, 2 px clear, on `--bg-canvas`) on both segments; the focused segment raises its z-index (`focus-visible:z-1`) so the ring is not clipped by its neighbor.
 - Keyboard map: `Tab` focuses each segment; `Enter`/`Space` activates the primary button; on the toggle `Enter`/`Space`/`Down` open the menu, arrows navigate items, `Esc` closes and returns focus to the toggle (behavior owned by `DropdownMenu`).
 - ARIA: the primary button is a native `button`; the toggle exposes `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` via `DropdownMenu.Trigger` and carries an `aria-label`; the chevron icon is `aria-hidden`; `aria-busy` reflects the loading state. An `aria-describedby` passed to `SplitButton` lands on both segments (the primary button and the toggle), the elements that take focus; an `aria-keyshortcuts` lands on the primary button only, the control the shortcut runs; every other attribute stays on the wrapper. While `loading`, the toggle is a natively disabled button, so the menu cannot be opened by pointer or keyboard and assistive tech perceives the whole control as non-interactive.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
-- `motion-reduce:transition-none` on animated states.
-- Touch target ≥40×40 px at the large size.
+- Contrast: text 4.5:1, icons and the focus ring 3:1 (non-text), on documented pairs only: `--primary-foreground` on `--primary` (accepted exception, Lc 46.6, WCAG 6.71:1), `--secondary-foreground` on `--secondary`, `--text-default` on `--bg-surface` (outline), `--border-default` for the seam, and `--text-disabled` on `--bg-disabled` for the inert state.
+- Motion: every transition pairs with `motion-reduce:*` (see Motion & Animations).
+- Touch target: 44 px minimum hit area on coarse pointers, on both segments (see Responsive).
+- Extension points: the wrapper carries `data-slot="split-button"` and the `data-testid` fallback `split-button` (the consumer's `data-testid` wins; inner ids are `split-button__primary`, `__toggle`, `__more`, `__menu` and `__item-<index>`); the segments' wrapper carries `data-slot="dropdown-menu-anchor"`. A consumer `class` and the other attributes land on the wrapper. The typed surface is the exported `SplitButtonProps`, `SplitButtonItem`, `SplitButtonVariant` and `SplitButtonSize`.
 - WAI-ARIA patterns: `menu-button`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
@@ -107,12 +111,13 @@
 | `splitButton.moreActions`    | `More actions`             | —             |
 | `splitButton.moreActionsFor` | `More actions for {label}` | —             |
 
+- Both toggle `aria-label` strings have no override prop: `More actions` (no label) and `More actions for {label}` change only through the locale catalog.
 - The primary label and the action labels are consumer copy.
 
 ## Responsive
 
 - The control never wraps; on narrow screens keep the label short or move the actions into a `DropdownMenu` behind an `IconButton`.
-- Touch: both segments use the Button and IconButton touch-target spans (44 px tall on a coarse pointer); the spans grow only vertically, so a tap on the edge of one segment never opens or fires the other. The menu segment is at least 44px wide on a coarse pointer (`pointer-coarse:min-w-11`), so its target is 44 × 44 at every size.
+- Touch: the hit area is 44 px minimum on coarse pointers. Both segments use the Button and IconButton touch-target spans (44 px tall); the spans grow only vertically, so a tap on the edge of one segment never opens or fires the other. The menu segment is at least 44 px wide (`pointer-coarse:min-w-11`), so its target is 44 × 44 at every size.
 
 ## Examples
 

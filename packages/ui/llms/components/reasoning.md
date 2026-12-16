@@ -66,7 +66,7 @@
 
 ## Accessibility
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the trigger.
+- Visible focus: the `focus-ring` utility on the trigger.
 - Keyboard map: `Tab` to the trigger, `Enter` / `Space` toggles; `Tab` to Skip thinking.
 - ARIA: a `button` with `aria-expanded` and `aria-controls` the trace; glyphs `aria-hidden`; the completed label (`Thought for 14 seconds`) is announced through the page's one polite live region (`useAnnouncer`) when thinking ends. The trace is not live.
 - Contrast ≥4.5:1 on the muted label and trace.
@@ -94,7 +94,7 @@
 
 - Container queries: none.
 - Narrow: the trigger and Skip wrap.
-- Touch: the trigger is at least 24 px tall, 44 px on coarse pointers; Skip is a small `Button` (44 px on coarse pointers).
+- Touch: the trigger is at least 32 px tall, 44 px on coarse pointers; Skip is a small `Button` (44 px on coarse pointers).
 - Reflow: no horizontal scroll.
 
 ## Examples
@@ -103,3 +103,4 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 - Default: `examples/reasoning/default.vue`
 - Streaming: `examples/reasoning/streaming.vue`
+- Open: `examples/reasoning/open.vue`

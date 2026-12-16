@@ -7,12 +7,12 @@
   },
   {
    "name": "Groups",
-   "summary": "Rule criteria: conditions inside a group are joined by and, groups by or. Each group has its own Add condition; removing the last condition removes the group.",
+   "summary": "Request rule criteria built as one control strip per condition (variable, operator, argument): as the Azion Rules Engine builds a rule's criteria: with `join-key`, every condition after the first joins the one before by its own and or or, switched with its connector, and each group's And and Or buttons add a condition with that join; groups are joined by or. Removing the last condition removes the group.",
    "file": "examples/attribute-editor/groups.vue"
   },
   {
    "name": "CustomCells",
-   "summary": "A `Select` and a `Switch` replace the default inputs through the `cell-<key>` slots; each control still sits inside the cell's `Field` with its label.",
+   "summary": "Environment variables drawn through the `row` slot, as the edit-variables block draws them: a Key and a Value `InputGroup` with the label as an addon, Remove on the Key row, a Secret `Checkbox` and a show-value button on the Value row, and Add variable disabled until the last pair is filled.",
    "file": "examples/attribute-editor/custom-cells.vue"
   }
  ]

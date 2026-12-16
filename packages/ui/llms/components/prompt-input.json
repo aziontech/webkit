@@ -31,9 +31,10 @@
   "`textarea` — the form control; this one has no visible label and submits on Enter.",
   "`conversation` — the log above it; only the log scrolls.",
   "`suggestion-group` — prompts the reader can send without typing.",
-  "`file-token-group` — what the attached files render as (horizontal, removable).",
+  "`file-token-group` — the list of files in a form or a dropzone; the composer does not render through it (its own one-line files part, see Decisions), but takes its item type (`FileTokenGroupItem`) and its `fileTokenGroup` messages.",
   "`file-dropzone` — the drop target for a page-wide drop; the composer box is its own drop target.",
-  "`dropdown-menu` — what the model, context and tools pickers open.",
+  "`dropdown-menu` — what the context picker, the tools and the \"+\" menu open.",
+  "`popover` — what the model picker and the access picker open (a `dialog` on a narrow composer for the model picker).",
   "`select` (`variant=\"ghost\"`) — a plain single choice the app adds to the toolbar itself."
  ],
  "bestPractices": [
@@ -221,7 +222,7 @@
   {
    "name": "footer",
    "scope": "—",
-   "notes": "A secondary row under the bar (`PromptInput.ContextPicker`, `PromptInput.Tools`, links); wraps on narrow screens; disabled with the input. Optional: for the single-bar look, place the pickers in `actions` / `end` instead."
+   "notes": "A secondary row under the bar (`PromptInput.ContextPicker`, `PromptInput.Tools`, links); one line that never wraps and scrolls sideways with faded edges when its controls do not fit; disabled with the input. Optional: for the single-bar look, place the pickers in `actions` / `end` instead."
   },
   {
    "name": "hint",

@@ -41,15 +41,6 @@
 | `defaultOpen` | `boolean` | `false` | false | Initial open state when uncontrolled. |
 | `open` | `boolean` | `undefined` | false | Two-way value (`v-model:open`). |
 
-## Sub-components
-
-_None. Data-driven: a source list is a record set the response already holds, like table rows.
-Exports: `"./sources"`; exported type `SourcesItem` (`title`, `href?`, `description?`, `site?`,
-`image?`, `icon?`, `publisher?`, `publishedAt?`, `cited?`) from `sources/types.ts`, shared with
-`StreamingResponse` and `Citation`. Private parts: `parts/sources-mark.vue` draws one round mark
-(stacked in the toggle and leading each row), `parts/sources-link.vue` one row of the list, and `parts/sources-item.vue` the `Citation` card row.
-Composed DS components: none._
-
 ## v-model
 
 | Model          | Type      | Default     | Emits         | Notes                                                                                                    |
@@ -59,22 +50,24 @@ Composed DS components: none._
 ## States
 
 - `data-state="open|closed"` on the root, the toggle and its chevron; renders nothing when `items` is empty.
+- Not applicable: `disabled`, `readonly`, `invalid`, `loading`, `error` (the list is data the response already holds) and `empty` (it renders nothing).
 - The root is a full-width column: the toggle, then the list.
-- Toggle: the marks of the first three cited items (all items when none is cited), overlapping by 8 px; `+N` (`sources.extra`) when more items follow; `title` or `Sources`; a chevron that points to the inline end and turns down when open. The marks stay in place while the list is open. A mark is the site's favicon (`image`), else its logo (`icon`; the Azion glyph takes `text-(--primary)`), else its first letter on a colour of its own.
+- Toggle: the marks of the first three cited items (all items when none is cited), overlapping by 8 px; `+N` (`sources.extra`) when more items follow; `title` or `Sources`; a chevron in a 16 px box that points to the inline end and turns down when open. The marks stay in place while the list is open. A mark is the site's favicon (`image`), else its logo (`icon`; the Azion glyph takes `text-(--primary)`), else its first letter on a colour of its own.
 - List: the cited group, then More (`cited: false`) with a label over each when both exist; otherwise one unlabelled list. One `li` per source.
 - Row: a link to `href` (a safe URL; `target="_blank"` for an external URL) holding the 20 px mark on the title's first line, the title on one line and one muted line under it: the `description` snippet, else `site · publisher · date` (medium date in the reader's locale; parts it lacks are left out; none, a one-line row). Both lines cut with an ellipsis. Hover fills the row; the fill is inset 1 px top and bottom so two filled rows never touch. An unsafe `href` draws the row as plain text with no hover.
 - Mark: favicon (`image`, a safe URL), else `icon`, else the first letter of the site on one of seven `--chart-series-*` colours picked by a stable hash of the host; a favicon that fails to load falls back to the letter.
 
 ## Accessibility
 
-- Visible focus: the toggle shows `focus-visible:ring-2 focus-visible:ring-(--ring-color)`; rows show an inset ring.
+- Visible focus: the toggle shows the `focus-ring` theme utility; the rows show `focus-ring-inset`, so the ring is not clipped by the list's `overflow-hidden` reveal. Both draw the ring token `--ring-color`.
 - Keyboard map: `Tab` reaches the toggle, `Enter` / `Space` opens or closes the list; `Tab` then walks the links in order.
 - ARIA: the toggle is a `button` with `aria-expanded` and `aria-controls` on the list, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks and `+N` are `aria-hidden`; each group is a `ul`, labelled Citations or More when both exist; each source is a link named by its title and its line.
 - WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 - Touch: the toggle grows to 44 px on coarse pointers.
 - External links open in a new tab (`target="_blank"`, `rel`, and the `common.newTab` hint for screen readers).
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): a plain row; an unsafe `image` is dropped.
-- Contrast: the letter is `--text-default` on a 30% tint; the series ring is a solid mark (Lc 30).
+- Contrast, documented pairs only: the toggle is `--text-muted` on the message surface (`--text-default` on hover); the title is `--text-default` and the line `--text-muted` on `--bg-surface` or `--bg-canvas`, with the row's `--bg-hover` fill; the letter is `--text-default` on a 30% tint; the series ring is a solid mark (Lc 30).
+- Extension points (`CODE_QUALITY.md` § 3.5): the root carries `data-slot="sources"` and the `data-testid` fallback `sources` (a consumer `data-testid` wins; the toggle is `__trigger`); a consumer `class` and every attribute reach the root through `$attrs`. `SourcesProps` and `SourcesItem` are exported from `./sources`.
 
 ## Right-to-left
 
@@ -92,7 +85,9 @@ Composed DS components: none._
 | `sources.extra` | `+{count}`                   | —             |
 | `sources.label` | `Sources`                    | `title`       |
 | `sources.more`  | `More`                       | —             |
+| `common.newTab` | `(opens in a new tab)`       | —             |
 
+- `common.newTab` is the one shared string: it is read (visually hidden) after the title of a row that opens in a new tab; there is no override prop.
 - Formatting: `Intl.PluralRules` and `Intl.NumberFormat` through `t()`; `publishedAt` with `Intl.DateTimeFormat` (`dateStyle: 'medium'`), a date-only string kept on its day.
 
 ## Responsive
@@ -108,3 +103,4 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 - Default: `examples/sources/default.vue`
 - Open: `examples/sources/open.vue`
+- WithTitle: `examples/sources/with-title.vue`

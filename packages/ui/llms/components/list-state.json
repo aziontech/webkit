@@ -12,15 +12,16 @@
  "setup": null,
  "useWhen": [
   "Inside a component that shows a list, below or in place of its rows, to render the list's",
-  "In an app's own list (a custom picker, a feed of cards) that wants the same states, words and"
+  "In an app's own list (a custom picker, a feed of cards, a sidebar of chats) that wants the same",
+  "Whenever the code around a list would otherwise branch on `loading`, `error`, `items.length === 0`"
  ],
  "avoidWhen": [
-  "A whole page or section with nothing in it yet and a first action → use `empty-state`.",
+  "A page or region with nothing in it that is not a list (a chart box, a chat before its first",
   "An inline warning about content that is present → use `alert`.",
-  "Placeholder rows that keep the list's shape while it loads → use `skeleton` (a table puts them in"
+  "A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList,"
  ],
  "related": [
-  "`empty-state` — the block the `medium` size renders for no data, no match and failed loads.",
+  "`empty-state` — the block the `medium` size renders for no data, no match and failed loads; used",
   "`spinner` — the loading and loading-more indicator.",
   "`button` — Try again and Load more.",
   "`skeleton` — placeholder rows a table passes in the `loading` slot."
@@ -57,6 +58,13 @@
    "doc": "Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`."
   },
   {
+   "name": "errorTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Title of the failed state at `medium`, such as what failed to load. Empty uses the locale catalog."
+  },
+  {
    "name": "moreRows",
    "type": "boolean",
    "default": "false",
@@ -71,6 +79,13 @@
    "doc": "The next rows are loading: a loading-more row replaces the Load more button."
   },
   {
+   "name": "moreCount",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Rows the next load brings. Above zero the button reads Load N more; zero reads Load more."
+  },
+  {
    "name": "emptyTitle",
    "type": "string",
    "default": "''",
@@ -83,6 +98,13 @@
    "default": "''",
    "required": "false",
    "doc": "Supporting line under the empty title."
+  },
+  {
+   "name": "emptyIcon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class of the empty state at `medium`, such as `az az-comments`. Empty shows no adornment."
   },
   {
    "name": "noMatch",
@@ -111,6 +133,13 @@
    "default": "false",
    "required": "false",
    "doc": "A search or filter narrows the list, so zero rows reads as no match and a new count is announced."
+  },
+  {
+   "name": "headingLevel",
+   "type": "1 | 2 | 3 | 4 | 5 | 6",
+   "default": "2",
+   "required": "false",
+   "doc": "Heading level of the state titles at `medium`: 2 under the page heading, 3 inside a section or card with its own h2."
   },
   {
    "name": "size",
@@ -156,7 +185,12 @@
  ],
  "styleSeam": false,
  "stability": "preview",
- "assets": [],
+ "assets": [
+  {
+   "kind": "icons",
+   "page": "foundations/icons.md"
+  }
+ ],
  "examples": [
   {
    "name": "Default",

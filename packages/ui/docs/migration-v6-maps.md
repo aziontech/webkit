@@ -980,7 +980,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Props, values, slots and events
 
-`v6-props.json`, 695 entries.
+`v6-props.json`, 698 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -1285,6 +1285,9 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | backdrop | `art` | `variant` |
 | backdrop | `kind` | `variant` |
 | combobox | `emptyText` | `noMatch` |
+| combobox | `moreRows` | (removed) |
+| combobox | `loadingMore` | (removed) |
+| combobox | `@load-more` | (removed) |
 | console-layout | `navigationExpanded` | `navigationOpen` |
 | console-layout | `#header-start` | `header-leading` |
 | console-layout | `activeId` | `activeKey` |

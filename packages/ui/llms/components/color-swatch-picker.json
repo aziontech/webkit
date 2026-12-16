@@ -93,12 +93,12 @@
    "file": "examples/color-swatch-picker/default.vue"
   },
   {
-   "name": "WithSettingsRow",
-   "file": "examples/color-swatch-picker/with-settings-row.vue"
+   "name": "ThemeColors",
+   "file": "examples/color-swatch-picker/theme-colors.vue"
   },
   {
-   "name": "Disabled",
-   "file": "examples/color-swatch-picker/disabled.vue"
+   "name": "InFieldSet",
+   "file": "examples/color-swatch-picker/in-field-set.vue"
   }
  ],
  "docs": "components/color-swatch-picker.md"

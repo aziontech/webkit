@@ -178,7 +178,7 @@
   {
    "name": "footer",
    "scope": "—",
-   "notes": "Custom footer/action-bar content (e.g. `<DatePicker.Clear>`) alongside Apply."
+   "notes": "Custom footer content (e.g. `<DatePicker.Clear>`), on the date field's row at its trailing end, bottom-aligned with the field; it wraps below when the row has no room (with `showTime`)."
   }
  ],
  "styleSeam": false,

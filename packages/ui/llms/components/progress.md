@@ -17,7 +17,7 @@
 - Switch to `indeterminate` when progress is unknown. `value` is then ignored and `aria-valuenow` is dropped.
 - There is no label prop. Give the bar an accessible name with an `aria-label` or `aria-labelledby` attribute, and show the percentage in text next to it if users need the number.
 - Set `severity` when the bar reports a status that is good or bad, such as a goal that is on track (`success`), at risk (`warning`) or off track (`danger`), so the fill agrees with the status tag next to it. Without it the fill is the brand orange, which is not a status colour.
-- The default is the `medium` bar with `flat` corners. Set `size="small"` for a thin inline strip (table rows, upload rows, the top of a region); use `variant="rounded"` and a larger `size` only when the bar stands alone.
+- The default is the `medium` bar with `flat` corners. Set `size="small"` for a thin inline strip (table rows, upload rows, the top of a region) and `size="tiny"` for a 4px hairline beside a status line (the `ResponseLoading` bar); use `variant="rounded"` and a larger `size` only when the bar stands alone.
 
 ## Don’t
 
@@ -39,15 +39,16 @@
 | `value` | `number` | `0` | false | Current progress, relative to `max`. |
 | `max` | `number` | `100` | false | Upper bound; percentage = `value / max * 100`. |
 | `variant` | ``ProgressVariant` (`'rounded' \| 'flat'`)` | `'flat'` | false | Track and fill corner-radius variant. |
-| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Bar height token. |
+| `size` | `'tiny' \| 'small' \| 'medium' \| 'large'` | `'medium'` | false | Bar height token. |
 | `indeterminate` | `boolean` | `false` | false | Loading state; animates a sliding segment and ignores `value`. |
 | `severity` | ``ProgressSeverity` (`'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'`)` | `—` | false | Status colour of the fill; unset keeps the brand fill. The values are the shared `Severity` scale. |
 
 ## States
 
 - Visual states: `default`, `indeterminate`
+- Not applicable: `disabled`, `readonly`, `invalid`, `empty` and `error`. The bar takes no input, holds no value to validate and has no data to be empty; `indeterminate` is its loading state, and a failed task is the owner's to show (a `severity="danger"` fill beside an error message).
 - `data-variant` mirrors `variant`: `rounded` | `flat`.
-- `data-size` mirrors the `size` prop: `small` | `medium` | `large`
+- `data-size` mirrors the `size` prop: `tiny` | `small` | `medium` | `large`
 - `data-indeterminate` is present while `indeterminate` is `true`
 - `data-severity` mirrors the `severity` prop when it is set (`neutral` | `info` | `success` | `warning` | `danger`), on the root and the fill.
 
@@ -56,13 +57,37 @@
 - Non-interactive: the bar is not focusable and takes no keyboard input.
 - Name: the bar takes `aria-label` or `aria-labelledby` from the consumer; with neither it is named by the locale catalog (`progress.label`, "Progress"), so a bare bar never fails `aria-progressbar-name`.
 - ARIA: root uses `role="progressbar"`. Determinate sets `aria-valuemin="0"`, `aria-valuemax="<max>"`, `aria-valuenow="<value>"`; indeterminate omits `aria-valuenow` and sets `aria-busy="true"`.
-- Contrast ≥3:1 between the fill (`var(--primary)`) and the track (`var(--bg-placeholder)`). The track is an alpha overlay, not an opaque surface, so it keeps that contrast on any background the bar is placed over (canvas, surface, raised, overlay).
+- Contrast, documented pairs only (`rules/azion-ui-tokens.md` § Contrast): the track is `--bg-placeholder`, an alpha overlay that composites over any surface (`contributing/docs/TOKENS.md` § Loading placeholders). The `-mark` severity fills (`--success-mark`, `--warning-mark`, `--danger-mark`, `--info-mark`) and the neutral `--text-muted` fill measure 3.4:1 to 8.2:1 against that track on `--bg-canvas` and `--bg-surface`, light and dark, so they meet the 3:1 non-text target. The default brand fill (`--primary`, the logo orange, a solid mark) measures 2.4:1 to 2.6:1 against the track in light and 5.0:1 to 5.6:1 in dark; that light pair is under 3:1 and is not on the documented list, so it waits for a design-owner decision. The value is also exposed as `aria-valuenow` and, where it matters, as text beside the bar.
 - `motion-reduce:transition-none` on the determinate fill slide and `motion-reduce:animate-none` on the indeterminate animation (under reduced motion it holds a still segment over the middle third of the track, never a full bar, so an unfinished task never reads as done).
+
+## Right-to-left
+
+- Layout: the fill grows from the inline start. The full-width fill slides with `translate-x`, and under `dir="rtl"` the `rtl:` variant negates the offset, so it fills from the right.
+- Indeterminate: the two sweeping segments animate `inset-inline-start` / `inset-inline-end`, so they sweep from the inline start on either direction.
+- Icons: none.
+- Keyboard: none.
+- User data: none; the bar renders no user text.
+
+## Internationalization
+
+| Key              | English source | Override prop                          |
+| ---------------- | -------------- | -------------------------------------- |
+| `progress.label` | `Progress`     | `aria-label` or `aria-labelledby` attr |
+
+- The default name is `progress.label`, used only when the consumer passes neither `aria-label` nor `aria-labelledby`; the consumer's own name is its own text, in its own language.
+- Formatting: none. The bar draws no number; an app that shows the percentage formats it with `Intl.NumberFormat` beside the bar, and the bar's `aria-valuenow` and `aria-valuemax` stay plain numbers.
+
+## Responsive
+
+- Container queries: none; the bar is `w-full` of its container.
+- Narrow: the width follows the container; the height is fixed per `size` (`tiny` 4 px, `small` 8 px, `medium` 12 px, `large` 16 px) and does not change with the viewport.
+- Touch: nothing interactive, so there is no touch target.
+- Reflow: at 320 px and 200 % zoom the bar shrinks with its container and causes no horizontal scroll.
 
 ## Examples
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
 - Default: `examples/progress/default.vue`
-- Shapes: `examples/progress/shapes.vue`
+- Variants: `examples/progress/variants.vue`
 - Sizes: `examples/progress/sizes.vue`

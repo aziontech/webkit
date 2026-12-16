@@ -95,6 +95,13 @@
    "doc": "Shows a clear button after the stars that resets the score to 0 and moves focus to the first star. Not shown while `readonly`."
   },
   {
+   "name": "scoreLabels",
+   "type": "string[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Text for each score, in order from 1 star: shown after the stars for the picked or hovered score and read with each star (`Good` after `4 stars`). Not shown while `readonly`."
+  },
+  {
    "name": "modelValue",
    "type": "number",
    "default": "0",

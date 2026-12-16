@@ -2,12 +2,12 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Controlled theme switcher; defaults to the system mode. Click a segment and the highlight slides to it.",
+   "summary": "ThemeSwitcher where it belongs: a Theme row in the account menu, a shortcut to switch the theme without leaving the page. Open the menu from the avatar; `size=\"small\"` fits the 32 px menu row. On a settings page use ThemePicker instead.",
    "file": "examples/theme-switcher/default.vue"
   },
   {
    "name": "Sizes",
-   "summary": "Small, medium and large, each beside an outline IconButton of the same size: the heights, radius and border match, so the switcher sits in a row of header controls.",
+   "summary": "Small, medium and large, each beside an outline IconButton of the same size: the heights, radius and border match. `small` fits an account menu row.",
    "file": "examples/theme-switcher/sizes.vue"
   },
   {

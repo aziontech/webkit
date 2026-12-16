@@ -17,7 +17,7 @@
   },
   {
    "name": "HostsNoMatch",
-   "summary": "A Top hosts search that matches no host or service: every other card keeps its figures, and the table keeps its header and search over No matching rows.",
+   "summary": "A Top hosts search that matches no host or service: every other card keeps its figures, and the table keeps its header and search over a ListState, No matching rows.",
    "file": "blocks/dashboard/dashboard-analytics/variants/hosts-no-match.vue"
   },
   {

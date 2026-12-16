@@ -2,7 +2,7 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "A four-step flow that creates a generic resource. Next advances, Previous goes back, and the rail jumps to any step already reached, back or forward; on Review the primary action reads the submit label.",
+   "summary": "A four-step flow that creates a generic resource, in a box with a set height: the page title in the header slot sits above the steps, in the same column as the fields and the bar, and Previous and Next live in the bar fixed at the bottom, never over the step. Next advances, Previous goes back, and the rail jumps to any step already reached, back or forward; on Review the primary action reads the submit label.",
    "file": "examples/wizard/default.vue"
   },
   {

@@ -62,19 +62,21 @@
 - `data-state` mirrors `idle` or `copied`
 - `data-disabled` mirrors the `disabled` prop
 - The composed `Tooltip` carries its own `data-state` (`open` | `closed`) and is disabled with the button
-- Fallback: the button first writes with `navigator.clipboard.writeText`; when that API is missing (a page served over plain `http`) or rejects, it copies silently through a hidden selected field, the browser's older copy path, and confirms as usual. Only when both fail (permission denied, unfocused document) does the button load a small `Popover` anchored to itself (lazily, through `defineAsyncComponent`, so entries that copy do not grow): the title `Copy manually`, the value in a read-only small `Input` labelled `Value to copy`, focused and selected, and `Press Ctrl+C to copy.` (`⌘C` on macOS); on a coarse pointer (a phone or tablet, which has neither key) the hint is `Touch and hold the text, then choose Copy.` instead. The field is focused through its own component ref, never a document query, so two buttons that share a `data-testid` focus their own field. `copy` is not emitted and the state stays `default`. `Esc` or a click outside closes it and returns focus to the button. Strings come from `copyButton.fallbackTitle`, `fallbackField`, `fallbackHint` and `fallbackHintTouch`.
+- Not applicable: `loading`, `empty`, `readonly` and `invalid` (the button holds no data, value or validation); a refused clipboard write opens the manual-copy popover below, it is not an error state.
+- Fallback: the button first writes with `navigator.clipboard.writeText`; when that API is missing (a page served over plain `http`) or rejects, it copies silently through a hidden selected field, the browser's older copy path, and confirms as usual. Only when both fail (permission denied, unfocused document) does the button load a small `Popover` anchored to itself (lazily, through `defineAsyncComponent`, so entries that copy do not grow): the title `Copy manually`, the value in a read-only small `Input` labelled `Value to copy`, focused and selected, and `Press Ctrl+C to copy.` (`⌘C` on macOS); on a coarse pointer (a phone or tablet, which has neither key) the hint is `Touch and hold the text, then choose Copy.` instead. The field is focused through its own component ref, never a document query, so two buttons that share a `data-testid` focus their own field. `copy` is not emitted and the state stays `idle`. `Esc` or a click outside closes it and returns focus to the button. Strings come from `copyButton.fallbackTitle`, `fallbackField`, `fallbackHint` and `fallbackHintTouch`.
 
 ## Accessibility
 
-- Visible focus: inherited from `IconButton` (`focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`)
+- Visible focus: inherited from `IconButton`, the `focus-ring-offset` theme utility (a 2px `--ring-color` ring, offset on `--bg-canvas`).
 - Keyboard map: `Tab` focuses; `Enter`/`Space` activates copy.
 - Disabled with a reason: with `disabledReason` on a `disabled` button, the `IconButton` carries `aria-disabled` instead of the native `disabled` attribute, keeps its tab stop and shows the reason as its `title`; nothing is copied and `copy` is not emitted.
 - ARIA: `aria-label` toggles between `ariaLabel` and `copiedLabel` when copied, and the copied label is announced through the shared `useAnnouncer` region (one polite live region per page, `CODE_QUALITY.md` 3.8), since a name change on the focused button is not announced by most screen readers. The button renders no live region of its own.
 - Attributes: consumer `class`, `id`, `aria-describedby` and listeners land on the root `span` (`inheritAttrs: false` + `v-bind="$attrs"`).
 - Fallback popover: `role="dialog"` named by its title and described by the key hint; focus moves into the selected read-only field and returns to the button on close.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
+- Contrast on documented pairs only: the glyph is `--text-default` on the page surface (ghost) or on `--bg-surface` (outline), `--text-disabled` on the same surface when disabled; the tooltip is `--text-contrast` on `--bg-contrast`.
 - `motion-reduce:transition-none` on animated states (the icon swap comes from IconButton).
-- Touch target ≥40×40 px where the control is interactive.
+- Touch target: 28 / 32 / 40 px drawn by `size`, and 44 × 44 px on a coarse pointer through `IconButton`'s `[data-slot=touch-target]` span.
+- Extension points: the root `span` carries `data-slot="copy-button"` and the `data-testid` fallback `copy-button` (the consumer's `data-testid` wins; the tooltip and fallback popover derive `copy-button__tooltip` and `copy-button__fallback` from it); consumer `class` and attributes land on the root `span`, not on the inner button. The typed surface is the exported `CopyButtonProps`.
 
 ## Right-to-left
 
@@ -88,6 +90,10 @@
 | --------------- | -------------- | ------------- |
 | `common.copy`   | `Copy`         | `ariaLabel`   |
 | `common.copied` | `Copied`       | `copiedLabel` |
+| `copyButton.fallbackTitle` | `Copy manually` | — (provider messages) |
+| `copyButton.fallbackField` | `Value to copy` | — (provider messages) |
+| `copyButton.fallbackHint` | `Press Ctrl+C to copy.` (`Press ⌘C to copy.` on macOS) | — (provider messages) |
+| `copyButton.fallbackHintTouch` | `Touch and hold the text, then choose Copy.` | — (provider messages) |
 
 ## Responsive
 

@@ -1,6 +1,6 @@
 # Language Select
 
-> A picker for the interface language, built like the country picker inside `phone-input`: every option is a BCP 47 language tag (`en`, `pt-BR`, `es`, `en-GB`), shown with its country's round flag and the language named in itself (`English`, `Português (Brasil)`, `Español`), and, past 7 options, a search box at the top of the list filters by name, tag or country. `v-model` holds the BCP 47 tag of the picked option, ready to hand to `ConfigProvider`'s `locale`. It comes in two forms: the full field (`variant="outline"`, round flag and name, field-sized) for a form or a settings page, and the compact switcher (`variant="ghost"`, round flag and the tag in capitals such as `EN` or `PT-BR`, no border until hover) for a header, a toolbar or a footer. It offers the languages Azion UI ships catalogs for and takes the consumer's own list through `options`.
+> A picker for the interface language, built like the country picker inside `phone-input`: every option is a BCP 47 language tag (`en`, `pt-BR`, `es`, `en-GB`), shown with its country's flag (the same flag PhoneInput draws) and the language named in itself (`English`, `Português (Brasil)`, `Español`), and, past 7 options, a search box at the top of the list filters by name, tag or country. `v-model` holds the BCP 47 tag of the picked option, ready to hand to `ConfigProvider`'s `locale`. It comes in two forms: the full field (`variant="outline"`, flag and name, field-sized) for a form or a settings page, and the compact switcher (`variant="ghost"`, flag and the tag in capitals such as `EN` or `PT-BR`, no border until hover) for a header, a toolbar or a footer. It offers the languages Azion UI ships catalogs for and takes the consumer's own list through `options`.
 
 - Import: `import LanguageSelect from '@aziontech/ui/language-select'`
 - Category: input · Surface: app · Structure: monolithic
@@ -8,7 +8,7 @@
 
 ## When to use
 
-- A language switch in a header, a toolbar or a footer: `variant="ghost"`, the compact round flag and short code, beside the search and the icon buttons.
+- A language switch in a header, a toolbar or a footer: `variant="ghost"`, the compact flag and short code, beside the search and the icon buttons.
 - A language setting on a settings page or a form field that asks which language a user, a page or a notification is written in: the default `variant="outline"` inside a `Field` or a `SettingsRow`.
 
 ## Do
@@ -32,7 +32,7 @@
 
 - [config-provider](config-provider.md) — takes the picked tag as `locale` and translates everything below it.
 - [select](select.md) — the picker this component is built on; use it directly for any other list of choices.
-- [phone-input](phone-input.md) — the same flag sprite and searchable list, for the dial code of a phone number; LanguageSelect draws the flags round.
+- [phone-input](phone-input.md) — the same flag sprite and searchable list, for the dial code of a phone number; LanguageSelect draws them exactly as PhoneInput does.
 - [field](field.md) — wraps the picker with a label and a description when it sits in a form.
 
 ## Props
@@ -40,7 +40,7 @@
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `options` | `LanguageSelectOption[]` | `(the languages Azion UI ships — see Notes)` | false | Languages offered, in order: `{ value, label?, country? }` where `value` is a BCP 47 tag, `label` the language named in itself (derived from the tag when omitted), and `country` the ISO 3166-1 alpha-2 code of the flag (taken from the tag's region, else its likely region, when omitted). |
-| `variant` | `'outline' \| 'ghost'` | `'outline'` | false | Trigger look: `outline` is the full field (round flag and name) for forms and settings; `ghost` is the compact switcher (round flag and the BCP 47 tag in capitals, such as EN or PT-BR, no border until hover) for a header, a toolbar or a footer. |
+| `variant` | `'outline' \| 'ghost'` | `'outline'` | false | Trigger look: `outline` is the full field (flag and name) for forms and settings; `ghost` is the compact switcher (flag and the BCP 47 tag in capitals, such as EN or PT-BR, no border until hover) for a header, a toolbar or a footer. |
 | `placeholder` | `string` | `''` | false | Trigger text while no language is picked. Empty uses the locale catalog (`Language`). |
 | `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Size token forwarded to the Select trigger. Heights: small=28px, medium=32px, large=40px. |
 | `disabled` | `boolean` | `false` | false | Disables the trigger and keeps the list closed. |
@@ -59,13 +59,13 @@
 
 - Visual states delegated to `Select`: `default`, `hover`, `focus-visible`, `open`, `disabled`, and the `invalid` / `required` / `disabled` of an enclosing `Field`.
 - `data-state="open|closed"` lives on the `Select` trigger; `data-disabled` mirrors `disabled`; `data-variant` on the root, the trigger and the panel mirrors `variant`.
-- `variant="outline"`: the trigger is the field (`--border-input` outline, fills its container's width) and shows the picked option's round flag in its `#leading` slot and its name as the value; with nothing picked it shows the placeholder and no flag.
-- `variant="ghost"`: the trigger is Select's `ghost` trigger (no border or fill until hover, sized to its content) and shows the round flag and a short code, both `aria-hidden`; the name stays in the value as visually hidden text, so the combobox still announces `Português (Brasil)`. The short code is the option's BCP 47 tag in capitals, exactly as the option names it: `EN` for `en`, `PT-BR` for `pt-BR`, `EN-GB` for `en-GB` (an underscore reads as a hyphen). With nothing picked the placeholder shows.
-- Flags are round: the sprite flag cropped to a 16 px circle with a 1 px inset `--border-muted` ring, so a white flag keeps its edge on a white panel.
+- `variant="outline"`: the trigger is the field (`--border-input` outline, fills its container's width) and shows the picked option's flag in its `#leading` slot and its name as the value; with nothing picked it shows the placeholder and no flag.
+- `variant="ghost"`: the trigger is Select's `ghost` trigger (no border or fill until hover, sized to its content) and shows the flag and a short code, both `aria-hidden`; the name stays in the value as visually hidden text, so the combobox still announces `Português (Brasil)`. The short code is the option's BCP 47 tag in capitals, exactly as the option names it: `EN` for `en`, `PT-BR` for `pt-BR`, `EN-GB` for `en-GB` (an underscore reads as a hyphen). With nothing picked the placeholder shows.
+- Flags are identical to PhoneInput's: the rectangular sprite flag, 16 px wide at its 22:15 ratio, no radius and no ring, at the inline start of the row.
 - `invalid` and `required` have no prop of their own: they come only from an enclosing `Field`, which `Select` reads, and show as the trigger's `data-invalid` / `aria-invalid` and `aria-required`.
 - States that cannot occur: `loading` and `error` (the options are static data, never fetched), and `readonly` (no prop; a fixed language is shown as text, or with `select` and its `readonly`).
 - An empty `options` array: the trigger still opens, and the list shows only the empty line (`No language found.`).
-- Each row shows the round flag and the language name; the picked row carries the Select's check mark. The tag is not shown; the search still matches it.
+- Each row shows the flag and the language name; the picked row carries the Select's check mark. The tag is not shown; the search still matches it.
 - Search shows only past 7 options (F12-PV-5, rule 3 of `azion-ui-ux-heuristics`: more than 7 options turns search on, 7 or fewer hides it). With 7 or fewer the list is a plain `Select` list: no search box, the selected option (else the first) takes focus on open, and typing jumps to the option whose name starts with the typed text, as in `Select`. The built-in three languages open without search.
 - Search (more than 7 options): typing in the open list filters by the language name, its tag, its country code, and its name in English and in the active locale (`Intl.DisplayNames`), accent-insensitive. No match shows the `noMatch` line through `SelectContent`'s list state (`ListState`), announced by the page's one announcer, never by an own `role="status"` node.
 - The flag sprite (`src/images/country-flags.webp`, shared with `phone-input`) loads with a dynamic `import()` after mount in the browser; until it arrives the flag boxes stay blank.

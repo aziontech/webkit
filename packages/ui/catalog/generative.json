@@ -1207,7 +1207,7 @@
      },
      "size": {
       "type": "string",
-      "enum": ["small","medium","large"]
+      "enum": ["tiny","small","medium","large"]
      },
      "severity": {
       "type": "string",

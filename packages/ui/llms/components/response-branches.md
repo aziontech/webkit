@@ -58,12 +58,17 @@
 - First version: Previous is disabled; last version: Next is disabled.
 - `disabled`: both buttons are disabled and the counter is muted.
 - `count` ≤ 1: only the slot renders.
+- No default slot: only the pager renders (the pager-only state, shown by ActionRow).
+- Not applicable: `loading`, `error`, `empty`, `readonly` and `invalid`. The owner keeps the versions and the content, so the component only counts and pages; a version still being written is `disabled`, and fewer than two versions draws no pager, which is its empty state.
 
 ## Accessibility
 
 - The pager is `role="group"` named by `ariaLabel` (`Response versions`); Previous and Next are `IconButton`s named `Previous version` / `Next version`.
 - The visible counter (`2/3`, `__position`) is `aria-hidden`; a visually hidden copy (`__status`, `Version 2 of 3`) names the position, and a change is announced once through the page's one polite live region (`useAnnouncer`); the slot is not live.
+- Visible focus: the `IconButton` ring on Previous and Next.
 - Keyboard: `Tab` reaches Previous and Next; `Enter`/`Space` move; a disabled end button leaves the tab order. When the focused arrow reaches an end and turns disabled, focus moves to the other arrow instead of falling to the page.
+- Touch target: 44 px on coarse pointers.
+- Extension points (`CODE_QUALITY.md` § 3.5): `data-slot="response-branches"` and the `data-testid` fallback `response-branches` on the root, the exported `ResponseBranchesProps`, and a consumer `class` reaches the root through `$attrs`.
 
 ## Right-to-left
 
@@ -88,7 +93,7 @@
 
 - Container queries: none.
 - Narrow: the pager stays one row (two 28 px buttons and a short `2/3` counter, written left to right in every direction).
-- Touch: buttons are `IconButton` small, with the 40 px touch target from `IconButton`.
+- Touch: buttons are `IconButton` small, with the invisible hit area of `IconButton` that makes the target 44 px on coarse pointers.
 - Reflow: no horizontal scroll at 320 px.
 
 ## Examples
@@ -96,3 +101,4 @@
 Each example ships in `@aziontech/ui`: open its file for the code.
 
 - Default: `examples/response-branches/default.vue`
+- ActionRow: `examples/response-branches/action-row.vue`

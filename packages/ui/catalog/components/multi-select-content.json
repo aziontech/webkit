@@ -29,6 +29,13 @@
    "doc": "The next options are loading: a loading row replaces the Load more button."
   },
   {
+   "name": "moreCount",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Options the next load brings. Above zero Load more reads Load N more."
+  },
+  {
    "name": "emptyTitle",
    "type": "string",
    "default": "''",
@@ -48,6 +55,27 @@
    "default": "''",
    "required": "false",
    "doc": "Text shown when typed text leaves no options. Empty uses the locale catalog."
+  },
+  {
+   "name": "actionLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text of the footer action row, such as Create domain; non-empty renders the row, which emits action."
+  },
+  {
+   "name": "actionIcon",
+   "type": "string",
+   "default": "'az az-circle-plus'",
+   "required": "false",
+   "doc": "Azion icon class drawn in the action row's leading column."
+  },
+  {
+   "name": "actionDisabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the footer action is unavailable; non-empty disables the row and shows the reason as its title."
   }
  ]
 }

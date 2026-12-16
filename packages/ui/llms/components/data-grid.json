@@ -25,7 +25,8 @@
   "`data-table` — the read-and-act table (sorting, filters, paging, toolbar parts); DataGrid is its editable counterpart.",
   "`table` — the parts and tokens DataGrid shares its look with.",
   "`attribute-editor` — a few rows of the same fields inside a form.",
-  "`collection-preferences` — the display preferences of a list; DataGrid's column widths are dragged in place instead."
+  "`collection-preferences` — the display preferences of a list; DataGrid's column widths are dragged in place instead.",
+  "`list-state` — the shared part that draws and announces the grid's empty state."
  ],
  "bestPractices": [
   "Give every row a stable id under `row-key` (default `'id'`): the cursor, the selection and the edits follow it.",
@@ -131,7 +132,7 @@
   {
    "name": "empty",
    "scope": "—",
-   "notes": "Shown in place of the rows when there are none. Defaults to a small `EmptyState`."
+   "notes": "Shown in place of the rows when there are none. Replaces `ListState`'s empty state."
   }
  ],
  "styleSeam": false,

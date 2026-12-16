@@ -120,6 +120,10 @@
   {
    "name": "WithMessages",
    "file": "examples/subagent-card/with-messages.vue"
+  },
+  {
+   "name": "Controlled",
+   "file": "examples/subagent-card/controlled.vue"
   }
  ],
  "docs": "components/subagent-card.md"

@@ -6,14 +6,14 @@
    "file": "examples/payment-card-form/default.vue"
   },
   {
+   "name": "Filled",
+   "summary": "A card already typed: the network detected from the number draws its mark in the addon at the end of the card number field, here Mastercard. Type a number that starts with 4 for Visa or 34 for American Express to see the mark change.",
+   "file": "examples/payment-card-form/filled.vue"
+  },
+  {
    "name": "Sizes",
    "summary": "`size` sets the height of every field: small, medium and large, stacked. `show-country` is off here, for a form that collects the billing country elsewhere.",
    "file": "examples/payment-card-form/sizes.vue"
-  },
-  {
-   "name": "Disabled",
-   "summary": "`disabled` locks every field, as while the card is being saved.",
-   "file": "examples/payment-card-form/disabled.vue"
   }
  ]
 }

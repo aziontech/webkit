@@ -90,6 +90,10 @@
   {
    "name": "WithDetails",
    "file": "examples/tool-call/with-details.vue"
+  },
+  {
+   "name": "Controlled",
+   "file": "examples/tool-call/controlled.vue"
   }
  ],
  "docs": "components/tool-call.md"

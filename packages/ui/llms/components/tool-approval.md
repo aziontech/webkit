@@ -67,12 +67,6 @@
 | --- | --- | --- |
 | `default` | — | What exactly will run: a `CodeBlock`, or `KeyValueList` with parameters. |
 
-## Sub-components
-
-_None. Exports: `"./tool-approval"`; types `ToolApprovalStatus`, `ToolApprovalVariant`.
-Composed DS components: `button`, `status-indicator`; for `editable`, `field-root`, `textarea` and `field-error` under a plain `<label>` (no `field-label`, to keep its `Hint` out of the bundle); the title and description reuse
-`StreamingResponse`'s inline renderer so backticks render as code (no HTML). Exposes `focus()`._
-
 ## v-model
 
 | Model     | Type     | Default | Emits               | Notes                                                                                                         |
@@ -82,22 +76,29 @@ Composed DS components: `button`, `status-indicator`; for `editable`, `field-roo
 ## States
 
 - `data-status` mirrors `status`; `data-variant`.
+- Anatomy, top to bottom: a header (the tool glyph in a 32 px box, then the title, its status at the inline end of the title's first line, and the description); a Details disclosure (when there is a body: the default slot or `editable`) holding what will run and the arguments field; the phrase field (`pending` with `confirmationPhrase`); a footer, separated by one hairline, with Deny and Approve at the inline end (`pending` only).
+- Status: `pending` shows `Needs approval` (`toolApproval.pending`, info); `approved` (success), `denied` (warning) and `expired` (neutral) show the outcome in the same place, and the footer is removed.
+- Details: a text button with a chevron (the `Reasoning` disclosure) toggles the region below it (`aria-expanded`, `aria-controls`, `data-state="open|closed"`). It is open while `pending`, folds when the status leaves `pending`, and opens again when the card returns to `pending`; the reader can toggle it in any status.
 - `pending`: phrase field (when `confirmationPhrase`; the phrase in its label is inline code), Deny (outlined) and Approve (primary, or danger with `variant="danger"`); Approve disabled until the phrase matches. Once the typed text is as long as the phrase and still differs, the field is `aria-invalid` with a `FieldError` (`toolApproval.phraseMismatch`).
-- `editable` + `pending`: a monospace `Textarea` labelled `Arguments` under the body, growing to 12 lines, then scrolling; disabled while `loading`.
+- `editable` + `pending`: a monospace `Textarea` labelled `Arguments` under the body, inside Details, growing to 12 lines, then scrolling; disabled while `loading`.
 - `invalid` (with `editable` + `pending`): the field is `aria-invalid` with its `FieldError`; Approve is disabled (with `confirmationPhrase`, it also needs the phrase).
 - `editable` once resolved: the field stays `readonly` as the record of the arguments that ran.
-- `approved` (success), `denied` (warning), `expired` (neutral): a `StatusIndicator` with the outcome; the typed phrase resets when the card returns to `pending`. When the status leaves `pending` while focus was inside the card (or on the page body), focus moves to the heading so it never falls to the page.
+- `disabled`, `readonly`, `empty` and `error` do not apply: `status` carries the decision lifecycle (`pending`, `approved`, `denied`, `expired`) and `loading` the decision being sent; an `invalid` arguments field is the only validation state.
+- `approved` (success), `denied` (warning), `expired` (neutral): the header's `StatusIndicator` names the outcome; the typed phrase resets when the card returns to `pending`. When the status leaves `pending` while focus was inside the card (or on the page body), focus moves to the heading so it never falls to the page.
 
 ## Accessibility
 
-- Visible focus: buttons and the phrase input show `focus-visible:ring-2 focus-visible:ring-(--ring-color)`; the heading shows a ring when `focus()` moves focus to it.
-- Keyboard map: `Tab` through the body, the arguments field (with `editable`), the phrase field, Deny, Approve; in the arguments field `Enter` adds a line and `Tab` leaves it; `Enter` / `Space` activate Deny and Approve. No focus trap, no initial focus (Cloudscape: the one-time decision card is not a dialog).
-- ARIA: `role="group"` labelled by its `h3` title and described by the description; both fields have visible `<label>`s; the invalid arguments field and a mismatched phrase field are `aria-invalid` and described by their `FieldError` (`role="alert"`); the phrase field sets `autocapitalize="off"`; the outcome is announced through the page's one polite live region (`useAnnouncer`); outcomes are text, never color alone.
+- Visible focus: buttons, the Details toggle and the phrase input show the theme focus ring (`focus-ring`, the ring token); the heading shows a ring when `focus()` moves focus to it.
+- Keyboard map: `Tab` through the Details toggle (`Enter` / `Space` open and close it), the body, the arguments field (with `editable`), the phrase field, Deny, Approve; in the arguments field `Enter` adds a line and `Tab` leaves it; `Enter` / `Space` activate Deny and Approve. No focus trap, no initial focus (Cloudscape: the one-time decision card is not a dialog).
+- ARIA: the Details toggle is a `button` with `aria-expanded` and `aria-controls` on its region; the tool glyph is `aria-hidden`; `role="group"` labelled by its `h3` title and described by the description; both fields have visible `<label>`s; the invalid arguments field and a mismatched phrase field are `aria-invalid` and described by their `FieldError` (`role="alert"`); the phrase field sets `autocapitalize="off"`; the outcome is announced through the page's one polite live region (`useAnnouncer`); outcomes are text, never color alone.
+- WAI-ARIA patterns: `disclosure`. The Details toggle and its region follow it, checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- Contrast: documented token pairs only. `--text-default` and `--text-muted` on `--bg-surface` (title, description, Details toggle) and `--text-muted` on `--bg-surface-raised` (the glyph box) pass WCAG 2.1 AA and their APCA targets; the shield in a pending danger request is `--danger-mark` on `--bg-surface-raised` (3:1 and APCA Lc 45 for an icon); the disabled Approve takes the `Button` disabled pair, exempt from contrast as an inactive control, and its state is also in the card's text (`Type {phrase} to confirm`). The outcome is always text.
+- Extension points: the root carries `data-slot="tool-approval"` and the `data-testid` fallback `tool-approval` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `ToolApprovalProps`, `ToolApprovalStatus` and `ToolApprovalVariant` are exported.
 
 ## Right-to-left
 
 - Layout: logical utilities; buttons align to the inline end.
-- Icons: the shield is not mirrored.
+- Icons: the shield is not mirrored; the Details chevron is (it points to the inline end and turns down when open).
 - Keyboard: none.
 - User data: code in the title and body is `dir="ltr"`; the arguments field is `dir="ltr"` (arguments are code).
 
@@ -110,6 +111,8 @@ Composed DS components: `button`, `status-indicator`; for `editable`, `field-roo
 | `toolApproval.approved`         | `Approved`                                                | —              |
 | `toolApproval.denied`           | `Denied`                                                  | —              |
 | `toolApproval.expired`          | `Request expired`                                         | —              |
+| `toolApproval.pending`          | `Needs approval`                                          | —              |
+| `toolApproval.details`          | `Details`                                                 | —              |
 | `toolApproval.confirmLabel`     | `Type {phrase} to confirm`                                | —              |
 | `toolApproval.arguments`        | `Arguments`                                               | —              |
 | `toolApproval.invalidArguments` | `These arguments are not valid. Correct them to approve.` | —              |
@@ -121,9 +124,8 @@ Composed DS components: `button`, `status-indicator`; for `editable`, `field-roo
 
 - Container queries: none.
 - Narrow: buttons wrap; the title wraps between words (inline code included, breaking inside a word only when it cannot fit), so a flag such as `--env` is never split and the whole command stays readable. What will run must be readable without scrolling sideways before Approve: prefer a `KeyValueList` (or a `CodeBlock` whose lines are short, such as pretty-printed JSON) in the body, since a `CodeBlock` scrolls a long line inside itself.
-- Touch: medium buttons (44 px on coarse pointers).
 - Reflow: no page-level horizontal scroll at 320 px; the arguments field keeps each line of code whole (`wrap="off"`), grows to 12 lines, then scrolls inside itself, sideways for a long line.
-- Touch: on coarse pointers (`pointer-coarse:`) the confirmation-phrase field and the arguments field (a `Textarea`) type at 16 px (`text-body-md`), so iOS Safari does not zoom the page on focus.
+- Touch: medium buttons and the Details toggle are 32 px drawn and reach 44 px on coarse pointers (`pointer-coarse:min-h-11`); there the confirmation-phrase field and the arguments field (a `Textarea`) also type at 16 px (`text-body-md`), so iOS Safari does not zoom the page on focus.
 
 ## Examples
 

@@ -2,7 +2,7 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Right-side large drawer with a trigger and header/body/footer panel regions. `Drawer.Content` renders the overlay and the header gets the close button on its own.",
+   "summary": "A `large` Cache settings drawer holding a form: title and description in `Drawer.Header`, one `Field.Set` with its `Field.Legend` and `Field.Description` over a `Field.Group` of `Field`s in `Drawer.Body`, and Cancel then Save in `Drawer.Footer`. The fieldset locks while saving and the form validates on submit. The header gets the close button on its own.",
    "file": "examples/drawer/default.vue"
   },
   {

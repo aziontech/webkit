@@ -6,14 +6,14 @@
    "file": "examples/dropdown-menu/default.vue"
   },
   {
+   "name": "Profile",
+   "summary": "The account menu of a console: a header group with the name, email and current workspace, a Switch account action with its shortcut, personal pages, a Theme row holding a switcher, Docs and Log out with trailing glyphs, and an upgrade action above the system status.",
+   "file": "examples/dropdown-menu/profile.vue"
+  },
+  {
    "name": "Groups",
    "summary": "Two labeled groups (`Account`, `Workspace`) separated by an automatic top divider on the second group. One option carries a `command` hint, another is `selected` — the central anatomy of this component.",
    "file": "examples/dropdown-menu/groups.vue"
-  },
-  {
-   "name": "States",
-   "summary": "Click the trigger to open the panel and see each spec-declared option state side-by-side: `default`, `selected`, and `disabled`. The `hover` and `focus-visible` states are interactive — focus an option with the keyboard (`Down` / `Up`) or hover with the pointer to see them.",
-   "file": "examples/dropdown-menu/states.vue"
   }
  ]
 }

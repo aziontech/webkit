@@ -10,7 +10,8 @@
 
 - Use Link when the text takes the person to another page, resource or URL.
 - A standalone navigation link: a domain, a repository, a docs page, "View all".
-- An in-console navigation action ("Add custom domain"): no trailing icon unless `icon` is set.
+- An in-console navigation action ("Add custom domain"): no trailing icon.
+- A reference that leaves the app (documentation, a customer's domain, a repository): `target="_blank"`, which draws the one trailing icon a Link has, `az az-external-link`.
 - A link inside a sentence: set `inline`, so it takes the size of the text around it and keeps the underline at rest.
 
 ## Do
@@ -18,7 +19,7 @@
 - Always set `href` and a label that names the destination; an empty `href` renders `#` so the anchor stays focusable, and an empty label falls back to the locale catalog (`Learn more`).
 - Pass the label as the default slot or the `label` prop; the slot wins when both are set.
 - `target="_blank"` adds `rel="noopener noreferrer"` and, when `icon` is empty, the `az az-external-link` glyph so an off-site link reads as one; a `_blank` link also carries visually hidden text from the locale catalog (`common.newTab`, `(opens in a new tab)`) after its label, so a screen reader announces the new tab the glyph shows (the glyph stays `aria-hidden`); same-tab links show no icon unless `icon` is set. The hidden text carries its own leading space, so the underline stops at the last visible word, and an inline link keeps its last word and its glyph on one line (a word joiner in a no-wrap span).
-- An icon is shown when `icon` is set.
+- **The trailing icon is the external-reference mark, `az az-external-link`, and nothing else.** It says the link leaves the app, so it belongs only to a link that does (`target="_blank"`, which draws it for you). Leave `icon` empty and let `target="_blank"` supply it; never pass `az-arrow-right`, `az-arrow-up-right`, `az-chevron-right`, `az-circle-plus` or any other glyph to `icon`, and never set `icon` on a same-tab link. The component accepts any icon class and does not stop you, so the constraint is the standard, not the type.
 - Match `size` to the controls around it; heights follow `button` (40 / 32 / 28 px).
 - Inside running prose set `inline`: the link inherits the font size and line height of its sentence, wraps with it and keeps a quiet underline at rest (color alone fails WCAG 1.4.1); `size` does not apply.
 - `disabled` drops it from the tab order and suppresses `click`; hide a link that can never be followed instead.
@@ -27,6 +28,7 @@
 
 - An action that changes something instead of navigating: use `button`.
 - A text action that runs something instead of navigating: use `button` with `variant="link"`.
+- A trailing arrow, chevron, plus or any other glyph as decoration or as a hint of what the link does: a Link has no such slot. Its one trailing icon marks an external reference; use `button` with an icon for anything else.
 - A name in a table or a list, or a value in a `KeyValueList` or a summary fact that opens something: use `table-cell-link`, which reads as default text and underlines on hover.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
@@ -42,7 +44,7 @@
 | `label` | `string` | `''` | false | Visible label, the default slot's fallback. Empty uses the locale catalog (`Learn more`). |
 | `size` | `'small' \| 'medium' \| 'large'` | `'large'` | false | Size token; affects height and typography (large 40px, medium 32px, small 28px), matching Button. |
 | `disabled` | `boolean` | `false` | false | Disables interaction and applies disabled tokens. |
-| `icon` | `string` | `''` | false | Azion icon class for the trailing icon; set shows it. Empty shows `az az-external-link` only when `target` is `_blank`. |
+| `icon` | `string` | `''` | false | Azion icon class for the trailing icon, reserved for the external-link mark `az az-external-link`; leave empty and `target` `_blank` draws it. Never another glyph. |
 | `href` | `string` | `''` | false | Destination URL for the anchor. Empty, or an unsafe URL (`javascript:`, `data:`), renders `#`. |
 | `target` | `'_blank' \| '_self'` | `'_self'` | false | Link target when navigating. |
 | `inline` | `boolean` | `false` | false | Renders the link inside running prose: it inherits the size and line height of the text around it, wraps with it and keeps the underline at rest; `size` does not apply. |

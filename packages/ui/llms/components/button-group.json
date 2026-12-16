@@ -38,7 +38,7 @@
   "Keep the most used actions first; `visibleCount` moves the tail into More actions, never the head.",
   "Use a toggle only for a state the user can see change (wrapped lines); flip `pressed` in your `@toggle` handler — the component never stores it.",
   "Set `loading` on an action while its request runs instead of disabling the whole group.",
-  "Use `variant=\"ghost\"` on a surface that already has a border (a panel header) and `outline` on the canvas.",
+  "Use `variant=\"ghost\"` on a surface that already has a border (a panel header) and `outline` on the canvas; use `contained` to set the buttons in one framed box, with a divider between each pair.",
   "Do not mix text buttons into the group; a text action belongs beside it as its own `Button`."
  ],
  "props": [
@@ -58,14 +58,14 @@
   },
   {
    "name": "variant",
-   "type": "'ghost' | 'outline'",
+   "type": "ButtonGroupVariant",
    "default": "'ghost'",
    "required": "false",
-   "doc": "Visual variant of every button."
+   "doc": "Visual variant: `ghost` or `outline` buttons, or `contained`, one framed box with dividers between the buttons."
   },
   {
    "name": "size",
-   "type": "'small' | 'medium' | 'large'",
+   "type": "ButtonGroupSize",
    "default": "'large'",
    "required": "false",
    "doc": "Size token of every button."
@@ -88,12 +88,12 @@
  "events": [
   {
    "name": "click",
-   "payload": "(event: MouseEvent | KeyboardEvent, id: string)",
+   "payload": "(event: UIEvent, id: string)",
    "notes": "An action or a menu option was chosen (from the bar or the overflow)."
   },
   {
    "name": "toggle",
-   "payload": "(event: MouseEvent | KeyboardEvent, detail: { id: string; pressed: boolean })",
+   "payload": "(event: UIEvent, detail: { id: string; pressed: boolean })",
    "notes": "A toggle was activated; `pressed` is the new state to store."
   }
  ],
@@ -104,6 +104,10 @@
   {
    "name": "Default",
    "file": "examples/button-group/default.vue"
+  },
+  {
+   "name": "Contained",
+   "file": "examples/button-group/contained.vue"
   },
   {
    "name": "WithOverflow",

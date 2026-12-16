@@ -4,6 +4,11 @@
    "name": "Default",
    "summary": "A response with its Feedback menu: Bad response records the vote and opens the dialog; a reason is required, details are optional, Send feedback stays open with a spinner while the request runs and then closes, returning focus to the Feedback button.",
    "file": "examples/feedback-reason-dialog/default.vue"
+  },
+  {
+   "name": "CustomReasons",
+   "summary": "Reasons and a `title` for a coding agent's fix: click Report a problem with this fix to open the dialog; `submit` returns the reason value and the optional details and closes it.",
+   "file": "examples/feedback-reason-dialog/custom-reasons.vue"
   }
  ]
 }

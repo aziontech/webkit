@@ -27,7 +27,7 @@
  ],
  "bestPractices": [
   "Ideally three or fewer, ordered by likelihood.",
-  "Leave out the icon: the prompt's words carry it. An item draws a glyph only when it names one in `icon`, and nothing otherwise.",
+  "Add an icon only when it tells prompts apart (the support prompts of an empty assistant, one job each); the prompt's words carry the meaning otherwise, so follow-up questions take none. An item draws a glyph only when it names one in `icon`.",
   "Write prompts as the reader would ask them, under 72 characters, sentence case, no end punctuation needed for questions you send verbatim.",
   "Disable the group while a response is generating.",
   "Remove follow-ups once the reader sends anything else."
@@ -38,7 +38,7 @@
    "type": "SuggestionGroupItem[]",
    "default": "[]",
    "required": "false",
-   "doc": "Up to five prompts, most likely first."
+   "doc": "Ideally up to three prompts, most likely first."
   },
   {
    "name": "ariaLabel",

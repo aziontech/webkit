@@ -27,6 +27,7 @@
   "Stack artifacts below the message text, one card each; do not nest them in the bubble.",
   "Keep artifact actions in the card and message actions in `ChatMessage.Actions`.",
   "Express sizes in KB, MB or GB in `meta`.",
+  "Pick the `icon` for what the file is, never a generic one when a specific glyph exists: `az az-sql` for a SQL query (`az az-sql-database` only when it means the Azion SQL Database product), `az az-json` for JSON, `az az-table` for a CSV export or table data, `az az-markdown` for a Markdown document, `az az-file` for any other written document, `az az-code` for source code, `az az-terminal` for a shell command, `az az-image` for an image and `az az-file-pdf` for a PDF.",
   "Long or editable content opens (canvas); the inline body stays a preview."
  ],
  "props": [
@@ -49,7 +50,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Facts that help recognize it: size, rows, language (`2.4 KB · JSON`)."
+   "doc": "Facts that help recognize it: size, rows, language (`2.4 KB, JSON`)."
   },
   {
    "name": "icon",
@@ -120,6 +121,10 @@
   {
    "name": "Table",
    "file": "examples/artifact-preview/table.vue"
+  },
+  {
+   "name": "File formats",
+   "file": "examples/artifact-preview/file-formats.vue"
   }
  ],
  "docs": "components/artifact-preview.md"

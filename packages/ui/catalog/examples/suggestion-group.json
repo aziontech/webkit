@@ -7,7 +7,7 @@
   },
   {
    "name": "SupportPrompts",
-   "summary": "Three support prompts on an empty assistant, stacked vertically, showing what the assistant can do before the first message.",
+   "summary": "Three support prompts on an empty assistant, stacked vertically, each with an icon that tells the jobs apart, showing what the assistant can do before the first message.",
    "file": "examples/suggestion-group/support-prompts.vue"
   },
   {

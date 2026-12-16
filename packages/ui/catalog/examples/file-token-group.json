@@ -12,7 +12,7 @@
   },
   {
    "name": "Horizontal",
-   "summary": "`alignment=\"horizontal\"` wraps compact tokens in rows; `limit` shows three and a Show more toggle for the rest.",
+   "summary": "`orientation=\"horizontal\"` wraps compact tokens in rows; `limit` shows three and a Show more toggle for the rest.",
    "file": "examples/file-token-group/horizontal.vue"
   }
  ]

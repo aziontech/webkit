@@ -1,6 +1,6 @@
 # Attribute Editor
 
-> An editable list of rows with the same fields, after Cloudscape's attribute editor: key and value pairs (environment variables, headers, metadata) or any set of columns given by a `definition`. It owns the row anatomy every hand-built editor repeats: a label per cell, one control per cell, a per-cell error under the field, Add and Remove, an item limit, the empty text, focus after add and remove, and a polite announcement of each change. A grouped mode lays rows out as AND groups joined by OR, the shape of rule criteria. With `reorderable`, rows (and groups) carry a grip and Move up / Move down buttons, so the order itself is part of the value, as in rule criteria evaluated top to bottom. It edits an array and validates nothing itself: the consumer passes `errors`.
+> An editable list of rows with the same fields, after Cloudscape's attribute editor: key and value pairs (environment variables, headers, metadata) or any set of columns given by a `definition`. It owns the row anatomy every hand-built editor repeats: a label per cell, one control per cell, a per-cell error under the field, Add and Remove, an item limit, the empty text, focus after add and remove, and a polite announcement of each change. A grouped mode lays rows out as AND groups joined by OR, the shape of rule criteria; with `joinKey` each row carries its own join (`and` or `or`) as in the Azion Rules Engine, where every condition after the first says how it joins the one before and the criteria are joined by OR. With `reorderable`, rows (and groups) carry a grip and Move up / Move down buttons, so the order itself is part of the value, as in rule criteria evaluated top to bottom. It edits an array and validates nothing itself: the consumer passes `errors`. For tags, `TagEditor` (see its Purpose) is this editor with the tag rules built in: suggestions, a tag limit, key checks and removal with Undo.
 
 - Import: `import AttributeEditor from '@aziontech/ui/attribute-editor'`
 - Category: input · Surface: app · Structure: monolithic
@@ -40,7 +40,7 @@
 - [field](field.md) — every cell is a `Field` with its label, control and error.
 - [input](input.md) — the default control of a cell; any control can replace it through `cell-<key>`.
 - [button](button.md), `icon-button` — Add and Remove.
-- [separator](separator.md) — the "or" between groups in grouped mode.
+- [input-group](input-group.md) — the joined control strip each row takes its look from (shared hairlines, outer corners only).
 - `edit/edit-rule-builder` (block) — its criteria are this component in grouped mode (AND rows inside a group, OR between groups), with a `Combobox` variable cell.
 
 ## Props
@@ -62,6 +62,7 @@
 | `disabled` | `boolean` | `false` | false | Disables every control, Add and Remove. |
 | `addDisabled` | `boolean` | `false` | false | Disables Add only, for example until the last row is filled in. |
 | `reorderable` | `boolean` | `false` | false | Shows a grip and Move up / Move down on every row (and every group in grouped mode) when there is more than one; rows move by dragging the grip, with the buttons, with Arrow Up / Arrow Down on the grip or Alt+Arrow Up / Alt+Arrow Down anywhere in the row. The new order goes out through v-model. |
+| `joinKey` | `string` | `''` | false | Grouped mode: the row field that holds how the row joins the one before (`'and'` or `'or'`, the Rules Engine `conditional`). Set, every row after the first shows its own join as a button that switches it, the first row of each group keeps `null`, and each group's Add becomes an And and an Or button. Empty joins every row by and. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the list of rows. |
 | `items` | `TItem[]` | `() => []` | false | Two-way value (`v-model:items`). |
 | `groups` | `TItem[][] \| undefined` | `undefined` | false | Two-way value (`v-model:groups`). |
@@ -89,27 +90,30 @@
 | Model            | Type                     | Default     | Emits           | Notes                                                                                                                                                                         |
 | ---------------- | ------------------------ | ----------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `v-model:items`  | `TItem[]`                | `[]`        | `update:items`  | Rows in list mode, via `defineModel('items')`. A row added, removed, edited or moved goes out as the new array; unbound, the editor keeps its own rows.                       |
-| `v-model:groups` | `TItem[][] \| undefined` | `undefined` | `update:groups` | Rows in grouped mode, via `defineModel('groups')`: every inner array is an AND group, groups are joined by OR. Setting it (even to `[]`) switches the editor to grouped mode. |
+| `v-model:groups` | `TItem[][] \| undefined` | `undefined` | `update:groups` | Rows in grouped mode, via `defineModel('groups')`: every inner array is a group whose rows are joined by AND (or by each row's own join with `joinKey`), and the groups are joined by OR. Setting it (even to `[]`) switches the editor to grouped mode. |
 
 ## States
 
 - Visual states: `default`, `empty`, `at limit` (Add disabled), `invalid` (per cell), `disabled`
 - `data-size` mirrors `size`; `data-disabled` mirrors `disabled`; `data-mode` is `list` or `grouped`; `data-fit` is the container width (`md`, `xl` or `3xl`) from which the row layout applies (see Responsive)
 - Each row carries `data-row` with its index (and `data-group` in grouped mode)
+- The cells of a row are joined into one control strip: each cell frame carries `data-join-start` when a cell sits before it and `data-join-end` when one follows it, so the strip shares one hairline between cells and rounds only its outer corners; hovering the strip darkens the whole frame, a focused cell shows an inset ring, an invalid cell an inset `var(--danger-border)` ring
+- In grouped mode the first default row of the first group shows `if` at its inline start (a `row` slot draws its own first row), every row after the first of its group a connector with its join (`and` without `joinKey`), and every group after the first an `or` connector beside it; a row's grid carries `data-lead` when it shows a connector or a grip
+- With `joinKey` the row connectors are buttons (the word and a `az-refresh` glyph, `data-join` with the word) that switch that row's join between `and` and `or`; a missing join reads `and`. Moving, dragging or removing rows sets the join of each group's first row back to `null`. The group connector stays `or`. With `disabled` every connector is text
 - With `reorderable`: the row or group being dragged carries `data-dragging` (dimmed, dashed `var(--accent)` outline) and the one under the pointer carries `data-drop` (`before` or `after`, a 2 px `var(--accent)` line on that edge); Move up is disabled on the first row of a group and Move down on the last; every reorder control is disabled with `disabled`
 
 ## Accessibility
 
-- Visible focus: every control and button keeps its own ring.
-- Keyboard map: Tab moves through the cells of a row, its reorder controls, its Remove, then the next row; Add moves focus to the first control of the new row; Remove moves focus to the same position in the next row, else the previous row, else Add. With `reorderable`: Arrow Up / Arrow Down on a grip, or Alt+Arrow Up / Alt+Arrow Down on any control of a row, move the row one position inside its group (on a group's grip, the group); focus follows the moved row (the same control, or its grip when that control is now disabled). Drag and drop is a pointer shortcut only; every move is reachable by keyboard and by the buttons.
-- ARIA: the rows are a `list` named by `ariaLabel`; each cell is a `Field` whose label is programmatically tied to its control (visually hidden on wide containers, where one header row shows the labels, with the same `*` after a required column's label as the stacked label, and is `aria-hidden`); an error is a `FieldError` referenced by `aria-describedby` and sets `aria-invalid`; each Remove is named by the row's first-column value, "Remove item API_BASE_URL" (or `removeButtonLabel` and the value), and by its position, "Remove item n", only while that value is empty; each grip is a button named "Reorder item n" ("Reorder group n") and described by the hint "Drag, or press Arrow Up or Arrow Down to move."; Move up / Move down are named "Move item n up" / "Move item n down" ("Move group n up" / "down"); groups are `group`s named "Group n"; the page's one polite live region (`useAnnouncer`, `CODE_QUALITY.md` 3.8) announces "Item n added", "Item n removed" and "Item n moved to position m." ("Group n moved to position m.").
+- Visible focus: a focused cell shows a 2 px inset `var(--ring-color)` ring on its frame (the control inside draws none, as in `InputGroup`); every button keeps its own ring.
+- Keyboard map: Tab moves through the cells of a row, its reorder controls, its Remove, then the next row; Add moves focus to the first control of the new row; Remove moves focus to the same position in the next row, else the previous row, else Add. Enter or Space on a join button switches that row's join and keeps focus on it; the And and Or buttons of a group add a row with that join and move focus to it. With `reorderable`: Arrow Up / Arrow Down on a grip, or Alt+Arrow Up / Alt+Arrow Down on any control of a row, move the row one position inside its group (on a group's grip, the group); focus follows the moved row (the same control, or its grip when that control is now disabled). Drag and drop is a pointer shortcut only; every move is reachable by keyboard and by the buttons.
+- ARIA: the rows are a `list` named by `ariaLabel`; each cell is a `Field` whose label is programmatically tied to its control (visually hidden on wide containers, where one header row shows the labels, with the same `*` after a required column's label as the stacked label, and is `aria-hidden`); an error is a `FieldError` referenced by `aria-describedby` and sets `aria-invalid`; each Remove is named by the row's first-column value, "Remove item API_BASE_URL" (or `removeButtonLabel` and the value), and by its position, "Remove item n", only while that value is empty; each grip is a button named "Reorder item n" ("Reorder group n") and described by the hint "Drag, or press Arrow Up or Arrow Down to move."; Move up / Move down are named "Move item n up" / "Move item n down" ("Move group n up" / "down"); groups are `group`s named "Group n"; a join button is named "and, change combinator" ("or, change combinator") with the same text in its tooltip, and the text connectors and `if` are `aria-hidden`; with `joinKey` each group's And and Or buttons are named "Add condition joined by and" (the Add label and the join); the page's one polite live region (`useAnnouncer`, `CODE_QUALITY.md` 3.8) announces "Item n added", "Item n removed", "Item n moved to position m." ("Group n moved to position m.") and, after a switch, "Item n now joined by or."
 - Contrast ≥4.5:1 from the semantic text tokens, including the disabled state.
 - Touch target: Remove follows `size` (40 px at `large`); the stacked layout keeps it at the row's end.
 
 ## Right-to-left
 
 - Layout: logical utilities only; the Remove column sits at the inline end.
-- Icons: the trash, plus, grip and chevron glyphs are not mirrored (up and down do not flip).
+- Icons: the trash, plus, grip, chevron and refresh glyphs are not mirrored (up and down do not flip).
 - Keyboard: only Arrow Up / Arrow Down move rows (vertical, the same in both directions); no left or right handling.
 - User data: values stay in their controls, which set no direction of their own.
 
@@ -121,6 +125,8 @@
 | `attributeEditor.remove`        | Remove item                                    | `removeButtonLabel` |
 | `attributeEditor.rowAction`     | {label} {index}                                | —                   |
 | `attributeEditor.addGroup`      | Add OR group                                   | `addGroupLabel`     |
+| `attributeEditor.addAnd` / `addOr` | And / Or                                   | —                   |
+| `attributeEditor.addJoined`     | {label} joined by {word}                       | `addButtonLabel`    |
 | `attributeEditor.emptyTitle`    | No items yet.                                  | `emptyTitle`        |
 | `attributeEditor.remaining`     | You can add {count} more.                      | `#limit` slot       |
 | `attributeEditor.limitReached`  | You have reached the limit of {limit}.         | `#limit` slot       |
@@ -128,6 +134,9 @@
 | `attributeEditor.removed`       | Item {index} removed.                          | —                   |
 | `attributeEditor.group`         | Group {index}                                  | —                   |
 | `attributeEditor.and` / `or`    | and / or                                       | —                   |
+| `attributeEditor.if`            | if                                             | —                   |
+| `attributeEditor.changeCombinator` | {word}, change combinator                   | —                   |
+| `attributeEditor.joinChanged`   | Item {index} now joined by {word}.             | —                   |
 | `attributeEditor.reorder`       | Reorder item {index}                           | —                   |
 | `attributeEditor.reorderHint`   | Drag, or press Arrow Up or Arrow Down to move. | —                   |
 | `attributeEditor.moveUp`        | Move item {index} up                           | —                   |
@@ -142,7 +151,7 @@
 
 ## Responsive
 
-- Container queries: `@container/attribute-editor` on the root. The cells sit in one grid row under a shared header once the box can give every column at least 128 px beside the row actions; below that every cell stacks with its own visible label and rows are divided by a line. The root states which width that is in `data-fit`: `md` (472 px) for a row up to 472 px wide, `xl` (644 px) up to 644 px, `3xl` (876 px) beyond, where a row is 140 px per column (168 px at `size="large"`, whose controls and a Combobox's toggle need the room, decision R1-N3-4) plus the row actions (Remove, and the grip and Move up / Move down when `reorderable`) at the control size. Two columns with Remove switch at `@md`; four columns with the reorder controls stack until `@3xl`, so a select in a cell is never squeezed to a few characters.
+- Container queries: `@container/attribute-editor` on the root. The cells sit in one joined strip under a shared header once the box can give every column at least 128 px beside the row actions; below that every cell stacks with its own visible label and its own full frame, the connector, grip and row actions share one line above the cells, and rows are divided by a line. In grouped mode the `or` connector sits in a 48 px gutter beside each group from `@md`, and above it below `@md`. The root states which width that is in `data-fit`: `md` (472 px) for a row up to 472 px wide, `xl` (644 px) up to 644 px, `3xl` (876 px) beyond, where a row is 140 px per column (168 px at `size="large"`, whose controls and a Combobox's toggle need the room, decision R1-N3-4) plus the row actions (Remove, and the grip and Move up / Move down when `reorderable`) at the control size. Two columns with Remove switch at `@md`; four columns with the reorder controls stack until `@3xl`, so a select in a cell is never squeezed to a few characters.
 - Narrow (≤ 640 px or a narrow container): stacked cells, Remove at the end of the row.
 - Touch: buttons follow `size`; nothing depends on hover (the Remove and Move tooltips repeat their accessible names). Dragging needs a pointer; on touch the Move up / Move down buttons reorder.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.

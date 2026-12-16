@@ -6,14 +6,14 @@
    "file": "examples/field/default.vue"
   },
   {
-   "name": "DescriptionAndError",
-   "summary": "State lives on the `Field`: `required` shows the label's Required marker and sets `required` on the input; `invalid` sets `aria-invalid`. `Field.Error` is announced through `aria-describedby` next to the description.",
-   "file": "examples/field/description-and-error.vue"
+   "name": "FieldSet",
+   "summary": "`Field.Set` + `Field.Legend` group related fields under one caption (a native `fieldset` named by its legend); a nested set with `type=\"label\"` groups a radio choice. `Field.Group` stacks the fields and `Field.Separator` divides them.",
+   "file": "examples/field/field-set.vue"
   },
   {
-   "name": "Horizontal",
-   "summary": "`orientation=\"horizontal\"` puts a `Checkbox` or `Switch` beside a `Field.Content` that stacks its label and description.",
-   "file": "examples/field/horizontal.vue"
+   "name": "CollapsibleFieldSet",
+   "summary": "`<Field.Set collapsible v-model:open>` folds rarely changed settings under Advanced settings: the `Field.Legend` becomes the disclosure button (a chevron that turns 90°, `aria-expanded` and `aria-controls`), and the `Field.Group` grows from a `0fr` grid row, the same inline disclosure as `Reasoning`. The `Field.Description` under the legend stays visible and states the values in effect, so a reader who never opens it still knows what will happen.",
+   "file": "examples/field/collapsible-field-set.vue"
   }
  ]
 }

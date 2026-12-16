@@ -2,13 +2,18 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "A generated SQL query with three versions in a resizable side pane next to the conversation: the pager switches versions, Copy copies the version shown, Close hides the pane and Open in the message brings it back with focus on its title.",
+   "summary": "A generated SQL query with three versions in a resizable side pane next to the conversation, both marked with the SQL icon: the pager switches versions, Copy copies the version shown, Close hides the pane and Open in the message brings it back with focus on its title.",
    "file": "examples/artifact-canvas/default.vue"
   },
   {
    "name": "Table",
-   "summary": "A generated table with one version and Download; Regenerate marks the canvas as streaming, which locks the pager and marks the body busy until the new version arrives.",
+   "summary": "A generated CSV table with one version, so Download sits in the header; Regenerate marks the canvas as streaming, which pulses the type icon and marks the body busy until the new version arrives.",
    "file": "examples/artifact-canvas/table.vue"
+  },
+  {
+   "name": "Document",
+   "summary": "A generated Markdown report with two versions, drawn as prose: the Markdown icon, Copy and Download of the version shown, an Edit action in the actions slot, and a status line for the copy event and the action.",
+   "file": "examples/artifact-canvas/document.vue"
   }
  ]
 }

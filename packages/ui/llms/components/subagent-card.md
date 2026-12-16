@@ -60,10 +60,6 @@
 | `default` | — | The helper's own messages (`StreamingResponse`, `ToolCall`, a nested `SubagentCard`). |
 | `input` | — | The task the main agent gave the helper (`CodeBlock`, `KeyValueList`, or a sentence). |
 
-## Sub-components
-
-_None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS components: `status-indicator`, `button`._
-
 ## v-model
 
 | Model          | Type      | Default     | Emits         | Notes                                                                                      |
@@ -75,6 +71,7 @@ _None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS comp
 - `data-status` mirrors `status`; `data-state="open|closed"` only when a slot makes the card expandable.
 - Status mapping: `pending` neutral, `running` info with spinner, `success` success, `error` danger, `canceled` warning.
 - Without `default` / `input` content the row is static (no toggle button).
+- The whole header (the row and the description under it) is the toggle's hit area: a click anywhere on it opens or closes the panel; `Stop` sits above that area and never toggles.
 - `Stop` renders only when `stoppable` and the status is `running` or `pending`.
 - Elapsed time: `duration` when given; otherwise counted live on the client, once a second, while `running`. The count adds up running time across `running → pending → running` (a helper that waits on the reader) and shows its held value while `pending`; it freezes when the status becomes `success`, `error` or `canceled`. Hidden when unknown (a restored card with no `duration` and no running time seen). Format: `12s`, `2m 5s`, `1h 2m`.
 - The `Task` section and its heading render only when the `input` slot is passed; the `Activity` section and its heading only when the default slot is passed.
@@ -87,6 +84,8 @@ _None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS comp
 - Keyboard map: `Tab` to the toggle, `Enter` / `Space` opens or closes the messages; `Tab` to `Stop`, `Enter` / `Space` stops. The toggle and `Stop` are siblings, never nested.
 - ARIA: the toggle is a `button` with `aria-expanded` / `aria-controls`; the status is a `StatusIndicator` inside a `role="status"` region the card owns, so a change from Running to Completed is announced; the live elapsed time sits outside that region so its ticking is not announced; the `Stop` button's name includes the helper (`Stop researcher`); Task and Activity are `section`s labelled by their `h4`.
 - Status is conveyed in text, never by color alone.
+- WAI-ARIA patterns: `disclosure`. The toggle and the messages panel follow it, checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- Extension points: the root carries `data-slot="subagent-card"` and the `data-testid` fallback `subagent-card` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `SubagentCardProps` and `SubagentCardStatus` are exported.
 - Focus: when `Stop` leaves the DOM while it holds focus (the status becomes `canceled`), focus moves to the toggle, or to the card root (`tabindex="-1"`) when the row is static; the `role="status"` region announces `Stopped`.
 - Accessible name of the toggle: its text, the title and the helper name; the status is announced by the status region.
 - Contrast: `--text-default` and `--text-muted` on the canvas (`--bg-canvas`), and `--text-muted` on `--bg-surface-raised` (the name chip), pass WCAG 2.1 AA and their APCA targets; status colours come from `StatusIndicator`, and the status is always text. No disabled state.
@@ -94,7 +93,7 @@ _None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS comp
 ## Right-to-left
 
 - Layout: logical utilities (`ms-auto` on the meta group, `text-start`).
-- Icons: git-fork, chevron-down and stop are not mirrored.
+- Icons: the chevron points to the inline end when closed and turns 90° open, so it turns the other way in right-to-left; git-fork and stop-fill are not mirrored.
 - Keyboard: none.
 - User data: the helper name is `dir="ltr"` code.
 
@@ -117,7 +116,7 @@ _None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS comp
 ## Responsive
 
 - Container queries: none.
-- Narrow: the chevron, elapsed time, status and `Stop` keep their size and wrap together to a second line, aligned to the end, when the row cannot give the name 12rem (the chevron sits first in that meta group, and the toggle's hit area covers the whole header row, with `Stop` above it, so a click on the chevron still toggles); the title wraps to two lines before it clamps, and the agent name drops to its own line under it when there is no room for both, truncating only past the row's width; the description wraps.
+- Narrow: the chevron, elapsed time, status and `Stop` keep their size and wrap together to a second line, aligned to the end, when the row cannot give the name 12rem (the chevron sits first in that meta group, and the toggle's hit area covers the whole header, row and description, with `Stop` above it, so a click on the chevron or the description still toggles); the title wraps to two lines before it clamps, and the agent name drops to its own line under it when there is no room for both, truncating only past the row's width; the description wraps.
 - Touch: 40 px row; the toggle reaches 44 px on coarse pointers (`pointer-coarse:min-h-11`) and `Stop` uses `Button`'s own 44 px coarse-pointer hit area. Hover-only affordances: none.
 - Reflow: slot content reflows inside the panel; code in it scrolls inside its block.
 
@@ -127,3 +126,4 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 - Default: `examples/subagent-card/default.vue`
 - WithMessages: `examples/subagent-card/with-messages.vue`
+- Controlled: `examples/subagent-card/controlled.vue`

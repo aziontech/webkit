@@ -7,8 +7,10 @@
  "surface": "app",
  "structure": "monolithic",
  "compoundRoot": false,
- "subcomponents": [],
- "purpose": "A text field with a list of suggestions under it: typing filters the options, picking one fills the field, and a value that is not in the list is accepted as typed. It holds one string value, after the design sample's `ComboboxInput` and the ARIA 1.2 combobox pattern. It differs from `Select`, whose value must be one of its options and whose trigger is a button, and from `Command`, which runs commands from a palette instead of filling a form field. Naming: this is the ARIA 1.2 combobox (an editable field with suggestions, free text by default). In shadcn, `Combobox` is a searchable select whose value must come from the list; get that here with `allow-custom=\"false\"` (or `Select` with a search field). `allowCustom` and `filter` default to `true` and are recorded as exceptions to the default-false rule: inverting them would break every consumer. The list states follow the shared list state contract (`ListState`, `size=\"small\"`): `loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription` and `noMatch`, with `retry` and `load-more`; `emptyTitle` is the no-data title and `noMatch` the text when the typed text matches nothing, the names every list uses.",
+ "subcomponents": [
+  "@aziontech/ui/combobox-load-more"
+ ],
+ "purpose": "A text field with a list of suggestions under it: typing filters the options, picking one fills the field, and a value that is not in the list is accepted as typed. It holds one string value, after the design sample's `ComboboxInput` and the ARIA 1.2 combobox pattern. It differs from `Select`, whose value must be one of its options and whose trigger is a button, and from `Command`, which runs commands from a palette instead of filling a form field. Naming: this is the ARIA 1.2 combobox (an editable field with suggestions, free text by default). In shadcn, `Combobox` is a searchable select whose value must come from the list; get that here with `allow-custom=\"false\"` (or `Select` with a search field). `allowCustom` and `filter` default to `true` and are recorded as exceptions to the default-false rule: inverting them would break every consumer. The list states follow the shared list state contract (`ListState`, `size=\"small\"`): `loading`, `error`, `emptyTitle`, `emptyDescription` and `noMatch` on the root, with `retry`; paging (`moreRows`, `loadingMore`, `moreCount`, `load-more`) is the companion part `ComboboxLoadMore` in the `load-more` slot, because the root is at the 20-prop limit (`CODE_QUALITY.md` § 3.4), as `DataTableLoadMore` is for `DataTable` (decision CQ-E11); `emptyTitle` is the no-data title and `noMatch` the text when the typed text matches nothing, the names every list uses.",
  "setup": null,
  "useWhen": [
   "Use Combobox when the person may type a value that is not in the list and the list only suggests. When the value must come from the list use Select; for several values use MultiSelect.",
@@ -35,7 +37,7 @@
   "Put the Combobox in a `Field` so it gets a visible label; use `ariaLabel` only where no label can be shown.",
   "Keep `allowCustom` on only when a new value is genuinely valid; with it off, the field restores the last valid value when the typed text matches nothing.",
   "Give options a `description` for what tells them apart (a scope, a count), not a second copy of the label.",
-  "For server data set `filter` to `false`, listen to `search` (debounce on your side), and drive `loading` from the request; on a failed request set `error` and repeat it on `retry`; for paged results set `moreRows` and append the next page on `load-more`.",
+  "For server data set `filter` to `false`, listen to `search` (debounce on your side), and drive `loading` from the request; on a failed request set `error` and repeat it on `retry`; for paged results place `ComboboxLoadMore` in the `load-more` slot, set its `more-rows` (and `more-count` when the next page size is known) and append the next page on its `load-more`.",
   "Validate the committed value (`update:modelValue`) in the form, not each keystroke; `search` is for suggestions only.",
   "Use `group` when options come from distinct sources; keep group titles one or two words."
  ],
@@ -109,20 +111,6 @@
    "default": "''",
    "required": "false",
    "doc": "Message of a failed load. Non-empty shows it in the list with a Try again button that emits `retry`."
-  },
-  {
-   "name": "moreRows",
-   "type": "boolean",
-   "default": "false",
-   "required": "false",
-   "doc": "More options exist after the last one: a Load more button under the list emits `load-more`."
-  },
-  {
-   "name": "loadingMore",
-   "type": "boolean",
-   "default": "false",
-   "required": "false",
-   "doc": "The next options are loading: the Load more button shows its loading state."
   },
   {
    "name": "emptyTitle",
@@ -210,11 +198,6 @@
    "name": "retry",
    "payload": "(event: MouseEvent)",
    "notes": "Try again was pressed in the failed state (`error`); repeat the request."
-  },
-  {
-   "name": "load-more",
-   "payload": "(event: MouseEvent)",
-   "notes": "Load more was pressed (`moreRows`); append the next page to `options`."
   }
  ],
  "slots": [
@@ -222,6 +205,11 @@
    "name": "option",
    "scope": "{ option: ComboboxOption, active: boolean, selected: boolean }",
    "notes": "Replaces the content of one option row."
+  },
+  {
+   "name": "load-more",
+   "scope": "—",
+   "notes": "After the list and its list state, inside the panel: `ComboboxLoadMore`."
   }
  ],
  "styleSeam": false,

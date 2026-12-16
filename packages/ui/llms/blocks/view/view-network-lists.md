@@ -6,7 +6,7 @@
 - Source: `blocks/view/view-network-lists/view-network-lists.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-network-lists")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Item](../../components/item.md), [KeyValueList](../../components/key-value-list.md), [PageHeader](../../components/page-header.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Table](../../components/table.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `use-collection`, `use-locale`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Item](../../components/item.md), [KeyValueList](../../components/key-value-list.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Table](../../components/table.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `use-collection`, `use-locale`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -46,9 +46,9 @@ When `error` is set, a danger `Alert` with the message and Retry takes the table
 
 `parts/network-lists-empty.vue`, for no list at all: a flush `Card` holding a medium `EmptyState` with the network lists glyph, "No network lists yet", one sentence on what a list does and the primary Create network list.
 
-### E. Lists table — `DataTable`, `DataTablePagination` (required)
+### E. Lists table — `DataTable`, `DataTablePagination`, `ListState` (required)
 
-`DataTable :bordered="false"` inside a flush `Card`, bound with `v-bind="tableProps"` from one `useCollection` call that holds the filter, the sort (Last modified, newest first), the page and the saved preferences (`storageKey: 'network-lists-table'`). Columns: Name (principal), Status, ID, Type, Entries and Last modified. `<DataTablePagination v-bind="paginationProps" manual />` is the footer, and a no-match `EmptyState` with Clear filters fills the table when the filter matches nothing.
+`DataTable :bordered="false"` inside a flush `Card`, bound with `v-bind="tableProps"` from one `useCollection` call that holds the filter, the sort (Last modified, newest first), the page and the saved preferences (`storageKey: 'network-lists-table'`). Columns: Name (principal), Status, ID, Type, Entries and Last modified. `<DataTablePagination v-bind="paginationProps" manual />` is the footer, and a no-match `ListState` with Clear filters fills the table when the filter matches nothing.
 
 ### F. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellId`, `TableCellTags`, `TableCellTime` (required)
 

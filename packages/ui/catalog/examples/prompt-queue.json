@@ -2,12 +2,12 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Two messages the reader sent while a response is generating, one with an attachment, waiting above the prompt input; removing one cancels it by id.",
+   "summary": "Two messages the reader sent while a response is generating, one with an attachment, waiting on a rail above the prompt input; the outlined remove button cancels one by id.",
    "file": "examples/prompt-queue/default.vue"
   },
   {
    "name": "LongMessage",
-   "summary": "A long queued message clamped to two lines, a long unbroken URL wrapped inside its row, next to a short one.",
+   "summary": "A long queued message clamped to two lines with a chevron that unfolds it, a long unbroken URL wrapped inside its row, and a short one, named by `ariaLabel`.",
    "file": "examples/prompt-queue/long-message.vue"
   }
  ]

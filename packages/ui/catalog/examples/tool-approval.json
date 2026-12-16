@@ -2,17 +2,17 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "The agent asks to run a deployment command: the question names it in code, the body lists exactly what will run as a `KeyValueList` whose values wrap, so a phone shows the whole command before Deploy, and Deny or Deploy decide; the card then shows the outcome in text.",
+   "summary": "The agent asks to run a deployment command. The header holds the shield in its box, the question with the command in code, a short description and `Needs approval`; Details opens what will run, here a `KeyValueList` in a framed box whose values wrap, so a phone shows the whole command; Deny and Deploy sit in the footer under one divider. Deciding replaces the footer with the outcome in the header and folds the details.",
    "file": "examples/tool-approval/default.vue"
   },
   {
    "name": "Irreversible",
-   "summary": "A destructive request: the frame and the Delete button turn danger, and Delete stays disabled until the reader types the domain name.",
+   "summary": "A destructive request: the frame, the icon box and the Delete button turn danger, Delete stays disabled until the reader types the domain name, and the deny button says what refusing keeps, `Keep domain`.",
    "file": "examples/tool-approval/irreversible.vue"
   },
   {
    "name": "Editable",
-   "summary": "The agent asks to purge two URLs and the reader corrects the list before approving: the arguments open in a code field, Purge stays disabled while the JSON does not parse, and once approved the field stays read-only with the arguments that ran.",
+   "summary": "The agent asks to purge two URLs and the reader corrects the list before approving: the arguments open in a code field under Details, Purge stays disabled while the JSON does not parse, and once approved the field stays read-only with the arguments that ran.",
    "file": "examples/tool-approval/editable.vue"
   }
  ]

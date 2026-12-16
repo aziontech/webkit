@@ -1,14 +1,14 @@
 {
  "examples": [
   {
-   "name": "Default",
-   "summary": "A full navigation header composed from the menu primitives. Hover, tap or focus the \"Solutions\" and \"Products\" triggers to open their panels in the shared portal viewport; \"Pricing\" and \"Contact\" are plain link triggers, and below the sm breakpoint (40rem) \"Contact\" moves from the bar into the \"Products\" panel, so the row never wraps and the link stays one tap away.",
-   "file": "examples/navigation-menu/default.vue"
-  },
-  {
    "name": "Active page",
    "summary": "The root's active-key names the item of the page you are on: \"Pricing\" carries aria-current=\"page\" and the active look, with no active prop on its link. Moving active-key to \"functions\" would mark that entry inside the Products panel instead; each item compares its own value, so only the two items that change re-render.",
    "file": "examples/navigation-menu/active-page.vue"
+  },
+  {
+   "name": "From data",
+   "summary": "The same bar written from a menu model: an array of menus, each with a value, a label and its entries, and an array of plain links. A v-for renders each menu as an item with a trigger and a panel of entries, and each link as a link trigger, so the bar follows the data and adding an entry is a line in the array.",
+   "file": "examples/navigation-menu/from-data.vue"
   }
  ]
 }

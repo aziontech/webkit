@@ -97,5 +97,5 @@ No built-in strings: the group name comes from the Field or the consumer's `aria
 Each example ships in `@aziontech/ui`: open its file for the code.
 
 - Default: `examples/color-swatch-picker/default.vue`
-- WithSettingsRow: `examples/color-swatch-picker/with-settings-row.vue`
-- Disabled: `examples/color-swatch-picker/disabled.vue`
+- ThemeColors: `examples/color-swatch-picker/theme-colors.vue`
+- InFieldSet: `examples/color-swatch-picker/in-field-set.vue`

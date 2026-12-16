@@ -1,6 +1,6 @@
 # Empty State
 
-> Centered placeholder shown when a resource list or section has no content yet. Stacks an optional standardized adornment, a title, an optional description, and a consumer-composed actions area (buttons + documentation link) to guide the user toward a first action. The adornment is a standardized, size-scaled featured-icon tile driven by the `icon` prop; the consumer may instead supply custom content via the `icon` slot, or omit both for no adornment. Unlike `Alert`, which is an inline severity banner, `EmptyState` is a full-region zero-data state and renders either inside a bordered surface card or on a plain transparent background.
+> Centered placeholder shown when a page, section or region has no content yet. It is the visual block only: the states of a list (loading, failed, empty, no match) go through `ListState`, which draws this block. Stacks an optional standardized adornment, a title, an optional description, and a consumer-composed actions area (buttons + documentation link) to guide the user toward a first action. The adornment is a standardized, size-scaled featured-icon tile driven by the `icon` prop; the consumer may instead supply custom content via the `icon` slot, or omit both for no adornment. Unlike `Alert`, which is an inline severity banner, `EmptyState` is a full-region zero-data state and renders either inside a bordered surface card or on a plain transparent background.
 
 - Import: `import EmptyState from '@aziontech/ui/empty-state'`
 - Category: feedback · Surface: app · Structure: monolithic
@@ -8,8 +8,10 @@
 
 ## When to use
 
-- A list, table or section that has no items yet, with a first action that fills it.
-- A search or filter that returned nothing, with an action to clear it.
+- A page or region with nothing in it yet and a first action that fills it ("No domains yet",
+- A page that cannot show what was asked for (a resource that was not found or was deleted).
+- A region that is not a list and has nothing to show: a chart box, a chat before its first
+- The `#empty` slot of a `table` or `data-table`, when the first-run empty needs its own call to
 
 ## Do
 
@@ -21,16 +23,18 @@
 
 ## Don’t
 
-- The data is still loading → use `skeleton`.
+- The loading, failed, empty or no-match state of a list (rows, cards, options, a feed, a sidebar
+- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList,
+- The data is still loading → use `skeleton` (inside a list, ListState's `loading` slot).
 - An inline warning or error about content that is present → use `alert`.
-- The empty body of a data-driven `table` → use the `table` `empty` slot, which already renders this block by default.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
+- [list-state](list-state.md) — the loading, failed, empty and no-match states of a list; it renders this block
 - [skeleton](skeleton.md) — the loading placeholder shown before the empty state is known.
 - [alert](alert.md) — inline severity banner, not a zero-data block.
-- [table](table.md) — renders an empty-state block in its `empty` slot.
+- [table](table.md) — renders its list states through ListState; its `empty` slot takes this block for a
 - [button](button.md) — the usual content of the `actions` slot.
 
 ## Props

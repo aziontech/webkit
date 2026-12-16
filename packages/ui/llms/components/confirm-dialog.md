@@ -63,7 +63,7 @@
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `trigger` | — | The control that opens the dialog. |
-| `default` | — | Body content under the description: a field, an alert. |
+| `default` | — | Body content under the header: a field, an alert, a list of what the action affects. |
 | `actions` | { close: () => void } | Replaces the Cancel and confirm buttons; receives a close function. |
 
 ## v-model

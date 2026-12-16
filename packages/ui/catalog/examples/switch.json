@@ -12,7 +12,7 @@
   },
   {
    "name": "Disabled",
-   "summary": "Disabled in both positions. The lock reads the same either way — the disabled track and handle tokens win over the checked ones — and neither click nor Space/Enter emits.",
+   "summary": "Disabled in both positions, drawn with the same tokens as a disabled Checkbox: a `--bg-disabled` track with no accent colour, the handle in `--text-muted` on the on side and `--text-disabled` on the off side. Neither click nor Space or Enter emits.",
    "file": "examples/switch/disabled.vue"
   }
  ]

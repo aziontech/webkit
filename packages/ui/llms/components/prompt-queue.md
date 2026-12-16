@@ -26,6 +26,7 @@
 
 ## Related
 
+- [timeline](timeline.md): dated history of events; the queue is waiting work with no dates, so the rail here is drawn in the component and is not `Timeline`.
 - [prompt-input](prompt-input.md): the composer it sits above.
 - [suggestion-group](suggestion-group.md): prompts to send, not prompts waiting.
 
@@ -42,30 +43,27 @@
 | --- | --- | --- |
 | `remove` | `(event: MouseEvent, item: PromptQueueItem)` |  |
 
-## Sub-components
-
-_None. Data-driven. `PromptQueueItem`: `{ id: string; text: string; attachmentCount?: number }` (text parts joined; non-text parts counted, shown above zero)._
-
 ## States
 
-- Empty: no box, only the hidden status region; `data-empty` on the root.
-- Populated: the box with the count line and one row per item.
-- Clamped item: a message longer than two lines shows a `Show more` link under it; it expands that message in place (`data-state="open"` on the text) and reads `Show less` to fold it back, so the reader can review the whole message before it is sent.
-- No `disabled`, `loading`, `invalid` or `error` state, and no component-level `open` state: a message leaves only through the owner.
+- Empty: no box; `data-empty` on the root. The component holds no live region of its own.
+- Populated: the box with the count line and one row per item on a timeline rail: a 20 px rail column with a hollow 8 px marker centred on the first text line and a 1 px connector down to the next item (none after the last), the text, and an outlined remove button aligned to the top of the row.
+- Clamped item: a message longer than two lines shows a chevron disclosure under it (a 16 px box holding `az az-chevron-right`, then `Show more`); it unfolds that message in place (`data-state="open"` on the text, the chevron turned 90°) and reads `Show less` to fold it back, so the reader can review the whole message before it is sent. The text frame animates between its two-line height and the full height; the two-line clamp (`data-clamp`) returns once the fold ends.
+- Not applicable: `disabled`, `loading`, `invalid`, `readonly` and `error`, and no component-level `open` state: a message leaves only through the owner, and the list has no value to validate.
 
 ## Accessibility
 
-- Visible focus: the `IconButton` ring.
-- Keyboard map: `Tab` moves between the remove buttons (and the `Show more` toggle of a clamped message) in queue order; `Enter` / `Space` removes or toggles.
+- Visible focus: the `IconButton` ring on the remove button and the `focus-ring` utility on the `Show more` disclosure.
+- Keyboard map: `Tab` moves between the remove buttons (and the `Show more` disclosure of a clamped message) in queue order; `Enter` / `Space` removes or toggles.
 - Focus: when a focused row leaves (removed or sent), focus moves to the remove button now at that position, else the last; an empty queue hands focus to the owner.
-- ARIA: a native `ol` named `Queued messages` (`ariaLabel`); each remove button is named `Remove from queue` and described by its text; the `Show more` / `Show less` toggle carries `aria-expanded` and `aria-controls` pointing at its message; glyphs `aria-hidden`.
-- Announcements: a hidden polite `role="status"` says `2 messages queued` on each count change after mount and `No messages queued` when empty.
+- ARIA: a native `ol` named `Queued messages` (`ariaLabel`); each remove button is named `Remove from queue` and described by its text; the `Show more` / `Show less` disclosure carries `aria-expanded` and `aria-controls` pointing at its message; glyphs `aria-hidden`.
+- Announcements: the component has no live region of its own; it speaks through `useAnnouncer`, the page's one polite region (`CODE_QUALITY.md` § 3.8), and says `2 messages queued` on each count change after mount and `No messages queued` when empty. It puts the region in the page on mount (`prepare`) so the first change is spoken.
 - Touch target: 44 px on coarse pointers.
+- Extension points (`CODE_QUALITY.md` § 3.5): `data-slot="prompt-queue"` and the `data-testid` fallback `prompt-queue` on the root, the exported `PromptQueueProps` and `PromptQueueItem`, and a consumer `class` reaches the root through `$attrs`.
 
 ## Right-to-left
 
-- Layout: logical utilities; the remove button sits at the inline end.
-- Icons: `az-clock`, `az-paperclip`, `az-x` are not directional.
+- Layout: logical utilities; the rail sits at the inline start and the remove button at the inline end.
+- Icons: `az-clock`, `az-paperclip`, `az-x` are not directional; the disclosure `az-chevron-right` mirrors with the theme's directional glyphs and turns `-90°` when open under `rtl`, so it points down in both directions.
 - Keyboard: Tab follows queue order.
 - User data: message text has `dir="auto"`.
 
@@ -87,7 +85,7 @@ _None. Data-driven. `PromptQueueItem`: `{ id: string; text: string; attachmentCo
 
 - Container queries: none.
 - Narrow: the box takes the composer width; text wraps and clamps at two lines.
-- Touch: remove buttons 44 px on coarse pointers.
+- Touch: remove buttons and the disclosure toggle are 44 px on coarse pointers.
 - Reflow: no horizontal scroll at 320 px or 200 % zoom; `wrap-anywhere` breaks long URLs inside the clamp.
 
 ## Examples

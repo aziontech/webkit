@@ -2,17 +2,12 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Three cards, Light, Dark and System, each drawing the console in its own theme; System is chosen. One tab stop, and the arrow keys move the choice.",
+   "summary": "ThemePicker where it belongs: a stacked `SettingsRow` titled Theme in a settings `Card`, with `aria-label` bound to the row title. Three cards, Light, Dark and System, each draw the console in its own theme; one tab stop, and the arrow keys move the choice. In the account menu use ThemeSwitcher instead.",
    "file": "examples/theme-picker/default.vue"
   },
   {
-   "name": "WithSettingsRow",
-   "summary": "The picker in a stacked `SettingsRow` titled Theme on a `Card`, the way a settings page places it, with `aria-label` bound to the row title.",
-   "file": "examples/theme-picker/with-settings-row.vue"
-  },
-  {
    "name": "Disabled",
-   "summary": "`disabled` dims the three cards and keeps the choice visible; no card can be chosen.",
+   "summary": "`disabled` in the same settings row, when the organization sets the theme: the three cards dim, the choice stays visible and the row description says why.",
    "file": "examples/theme-picker/disabled.vue"
   }
  ]
