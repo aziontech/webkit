@@ -42,6 +42,22 @@ function declaredPackages(projectDir) {
   ])
 }
 
+function flowFiles(projectDir, source, paths) {
+  const app = appName(projectDir)
+  return paths.map((path) => {
+    const shipped = readFileSync(join(source, path), 'utf8')
+    const content = appVersion(source, path, shipped, app)
+    const target = join(projectDir, path)
+    const current = existsSync(target) ? readFileSync(target, 'utf8') : null
+    const same = current === content || current === shipped
+    return {
+      path,
+      content: same ? current : content,
+      clash: current !== null && !same
+    }
+  })
+}
+
 export function planAddFlow(projectDir, id, opts = {}) {
   const packageRoot = opts.packageRoot ?? PACKAGE_ROOT
   const name = id.slice(FLOW_PREFIX.length)
@@ -72,19 +88,7 @@ export function planAddFlow(projectDir, id, opts = {}) {
       reason: `The demo sources lack ${missing.join(', ')}.`
     }
   }
-  const app = appName(projectDir)
-  const files = paths.map((path) => {
-    const shipped = readFileSync(join(source, path), 'utf8')
-    const content = appVersion(source, path, shipped, app)
-    const target = join(projectDir, path)
-    const current = existsSync(target) ? readFileSync(target, 'utf8') : null
-    const same = current === content || current === shipped
-    return {
-      path,
-      content: same ? current : content,
-      clash: current !== null && !same
-    }
-  })
+  const files = flowFiles(projectDir, source, paths)
   const clashes = files.filter((file) => file.clash)
   if (clashes.length && !opts.force) {
     return {

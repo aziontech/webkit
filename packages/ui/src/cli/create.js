@@ -104,6 +104,10 @@ function importLines(text) {
 function transformSource(root, file, text, template) {
   const area = AREAS.find((name) => routeFile(name) === file)
   if (area && template && !TEMPLATES[template].includes(area)) return EMPTY_ROUTES
+  return adjustConfig(file, dropDemoImports(root, file, text))
+}
+
+function dropDemoImports(root, file, text) {
   let out = text
   for (const entry of importLines(text)) {
     if (!entry.spec.startsWith('.')) continue
@@ -116,12 +120,17 @@ function transformSource(root, file, text, template) {
     out = out.replace(entry.line, '')
     if (demoOnly && /^[A-Za-z_$][\w$]*$/.test(entry.binding)) out = dropModule(out, entry.binding)
   }
-  if (file === 'vite.config.ts') {
-    out = out.replace(/^[ \t]*base:\s*process\.env\.DEMOS_BASE[^\n]*\n/m, '')
-  }
-  if (file === 'src/styles/main.css')
-    out = out.replace(/--demo-bar-height:\s*[^;]+;/, '--demo-bar-height: 0;')
   return out
+}
+
+function adjustConfig(file, text) {
+  if (file === 'vite.config.ts') {
+    return text.replace(/^[ \t]*base:\s*process\.env\.DEMOS_BASE[^\n]*\n/m, '')
+  }
+  if (file === 'src/styles/main.css') {
+    return text.replace(/--demo-bar-height:\s*[^;]+;/, '--demo-bar-height: 0;')
+  }
+  return text
 }
 
 function relativeTarget(file, spec) {
@@ -271,16 +280,20 @@ export function validName(name) {
   return /^[a-z0-9][a-z0-9._-]*$/.test(name ?? '')
 }
 
-export function createStarter(
-  target,
-  template,
-  { source = starterSource(), init = true, ci = true } = {}
-) {
+function assertStarter(target, template, source) {
   if (!TEMPLATES[template]) {
     throw new Error(`Unknown template "${template}": use ${Object.keys(TEMPLATES).join(', ')}.`)
   }
   if (!source) throw new Error('No starter pages in this @aziontech/ui install.')
   if (!isEmptyDir(target)) throw new Error(`${target} already exists and is not empty.`)
+}
+
+export function createStarter(
+  target,
+  template,
+  { source = starterSource(), init = true, ci = true } = {}
+) {
+  assertStarter(target, template, source)
   const name = basename(target)
   const files = starterFiles(source, template)
   files.set('index.html', files.get('index.html') ?? '')
