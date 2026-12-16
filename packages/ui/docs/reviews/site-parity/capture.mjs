@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
@@ -312,6 +312,7 @@ function analyse(page, entry, kit, scenes, source) {
 
 export async function capture(sampleSrc) {
   const out = mkdtempSync(join(tmpdir(), 'site-parity-'))
+  process.on('exit', () => rmSync(out, { recursive: true, force: true }))
   const modules = await bundle(sampleSrc, out)
   const loaded = await import(pathToFileURL(join(out, 'pages.mjs')).href)
   const kit = await import(pathToFileURL(join(out, 'kit.mjs')).href)

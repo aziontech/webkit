@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -196,6 +196,7 @@ test('require-confirm-destructive', async () => {
 test('require-confirm-destructive passes a handler that relays a child confirmation', async () => {
   const rule = await load('require-confirm-destructive')
   const root = mkdtempSync(join(tmpdir(), 'confirm-relay-'))
+  process.on('exit', () => rmSync(root, { recursive: true, force: true }))
   mkdirSync(join(root, 'parts'))
   writeFileSync(
     join(root, 'parts', 'team-page.vue'),

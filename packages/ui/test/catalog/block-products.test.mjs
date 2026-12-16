@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import test from 'node:test'
@@ -94,6 +94,7 @@ test('get_block and add take a product alias for a generic variant', () => {
 
 test('an alias that repeats a variant name is rejected', () => {
   const root = mkdtempSync(join(tmpdir(), 'block-alias-'))
+  process.on('exit', () => rmSync(root, { recursive: true, force: true }))
   const dir = join(root, 'blocks', 'view', 'view-sample')
   mkdirSync(join(dir, 'variants'), { recursive: true })
   writeFileSync(join(dir, 'view-sample.vue'), '<template><div /></template>\n')

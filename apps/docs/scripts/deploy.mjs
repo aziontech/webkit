@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
+import { budget } from '../../../scripts/lib/build-budgets.mjs'
+import { BUILD_STAMP, DEPLOY_BRANCH, deployProblems } from './lib/deploy-guard.mjs'
 import { createStorage } from './lib/storage.mjs'
 import {
   expiredVersions,
@@ -84,6 +86,24 @@ async function withStorage(run, { write = false } = {}) {
   }
 }
 
+function git(args) {
+  const { status, stdout } = spawnSync('git', args, { cwd: APP, encoding: 'utf8' })
+  if (status !== 0) throw new Error(`git ${args[0]} failed`)
+  return stdout.trim()
+}
+
+function assertDeployable() {
+  git(['fetch', '--quiet', 'origin', DEPLOY_BRANCH])
+  const problems = deployProblems({
+    deployFilesDirty: git(['status', '--porcelain', '--', PROJECT, CONFIG]) !== '',
+    dirty: git(['status', '--porcelain', '--untracked-files=no']) !== '',
+    head: git(['rev-parse', 'HEAD']),
+    branchHead: git(['rev-parse', `origin/${DEPLOY_BRANCH}`]),
+    stamp: existsSync(BUILD_STAMP) ? readJson(BUILD_STAMP) : null
+  })
+  if (problems.length) throw new Error(`no deploy:\n- ${problems.join('\n- ')}`)
+}
+
 function azion(args) {
   const { status } = spawnSync('azion', args, { cwd: APP, stdio: 'inherit' })
   if (status !== 0) throw new Error(`azion ${args[0]} failed`)
@@ -128,6 +148,8 @@ async function dryRun() {
 }
 
 function rollback(id) {
+  if (git(['status', '--porcelain', '--', PROJECT, CONFIG]) !== '')
+    throw new Error('commit azion.config.cjs and azion/azion.json before a rollback')
   return withStorage(async (storage) => {
     if (!(await readVersion(storage, id))) throw new Error(`${id} is not in storage`)
     activate(id)
@@ -135,6 +157,7 @@ function rollback(id) {
 }
 
 async function deploy() {
+  assertDeployable()
   const { version } = readJson(join(APP, '../../packages/ui/package.json'))
   const started = performance.now()
   const seconds = () => `${((performance.now() - started) / 1000).toFixed(0)} s`
@@ -169,6 +192,11 @@ async function deploy() {
     },
     { write: true }
   )
+  const { goal, limit } = budget('times', 'docs-deploy')
+  const total = (performance.now() - started) / 1000
+  const verdict = total > limit ? 'over the limit' : 'within the limit'
+  console.log(`deploy took ${total.toFixed(0)} s, ${verdict} of ${limit} s (goal ${goal} s)`)
+  console.log('commit azion.config.cjs and azion/azion.json now: they name the live version')
 }
 
 if (values.help) console.log(USAGE)

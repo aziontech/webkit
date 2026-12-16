@@ -35,15 +35,15 @@
     "@tailwindcss/vite": "^4.3.5",
     "@unhead/vue": "^3.5.5",
     "@vitejs/plugin-vue": "^6.0.11",
-    "axe-core": "^4.12.1",
-    "markdown-it": "^15.0.3",
+    "axe-core": "^4.14.1",
+    "markdown-it": "^15.1.0",
     "playwright": "1.65.2",
-    "postcss": "^8.5.34",
-    "postcss-selector-parser": "^7.1.6",
-    "shiki": "^4.6.0",
+    "postcss": "^8.5.35",
+    "postcss-selector-parser": "^7.2.1",
+    "shiki": "^4.6.1",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.2",
-    "vue-router": "^5.6.1",
+    "vite": "^8.4.3",
+    "vue-router": "^5.7.1",
     "vue-tsc": "^3.4.1"
   }
 }

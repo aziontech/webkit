@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -35,6 +35,7 @@ test('component cards and block cards surface preview', () => {
 
 function blockRoot(stability) {
   const root = mkdtempSync(join(tmpdir(), 'azion-ui-stability-'))
+  process.on('exit', () => rmSync(root, { recursive: true, force: true }))
   const dir = join(root, 'blocks', 'view', 'view-ticket')
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'view-ticket.vue'), '<template><div /></template>\n')

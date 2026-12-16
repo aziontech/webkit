@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
@@ -67,6 +67,8 @@ test('a component the catalog marks deprecated trips no-deprecated-component', a
   }
 
   const dir = mkdtempSync(join(tmpdir(), 'azion-ui-catalog-'))
+
+  process.on('exit', () => rmSync(dir, { recursive: true, force: true }))
   const path = join(dir, 'catalog.json')
   writeFileSync(path, JSON.stringify(catalog))
   process.env.AZION_UI_CATALOG_PATH = path

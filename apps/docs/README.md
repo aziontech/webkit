@@ -321,6 +321,14 @@ version that is live and the next deploy or rollback starts from it. `azion/azio
 `"rotate-prefix": false`: the script names the folder, and with `true` the CLI would replace that name
 with a timestamp of its own. The script stops when it is not `false`.
 
+A deploy starts only when it can be traced to one commit. `deploy.mjs` stops when the two deploy
+files have changes nobody committed (the deploy before was not recorded), when the working tree has
+changes, when `HEAD` is not `origin/feat/webkit-ai-ready` (the site serves only that branch), or when
+`dist` was not built from `HEAD` on a clean tree: `pnpm build:docs` writes a build stamp
+(`node_modules/.cache/docs-build.json`) only when the build is within its time budgets
+(`scripts/build-budgets.json`). A rollback (`--activate`) also needs the deploy files committed. The
+deploy reports its time against its budget and ends by reminding you to commit the two files.
+
 | Command                                   | What it does                                            |
 | ----------------------------------------- | ------------------------------------------------------- |
 | `node scripts/deploy.mjs --dry-run`       | Says what a deploy would upload and changes nothing.    |

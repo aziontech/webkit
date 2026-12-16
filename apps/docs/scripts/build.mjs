@@ -1,10 +1,12 @@
-import { spawn } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { spawn, spawnSync } from 'node:child_process'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Worker } from 'node:worker_threads'
 
+import { hostFactor, timeProblem } from '../../../scripts/lib/build-budgets.mjs'
+import { BUILD_STAMP } from './lib/deploy-guard.mjs'
 import { classesOf, FIRST_PAINT_SHEET, firstPaintCss, FULL_SHEET } from './lib/first-paint.mjs'
 
 process.env.NODE_ENV = 'production'
@@ -16,9 +18,12 @@ const BUNDLE_HEAP_MB = 6144
 const BATCH = 8
 const MAX_WORKERS = 8
 
+rmSync(BUILD_STAMP, { force: true })
+const startFactor = hostFactor()
 const started = performance.now()
-const log = (message) =>
-  console.log(`[${((performance.now() - started) / 1000).toFixed(1)}s] ${message}`)
+const elapsed = () => (performance.now() - started) / 1000
+const log = (message) => console.log(`[${elapsed().toFixed(1)}s] ${message}`)
+const phases = {}
 
 const bundles = new Set()
 
@@ -82,6 +87,7 @@ await Promise.all([
   for (const child of bundles) child.kill()
   throw error
 })
+phases['docs-bundles'] = elapsed()
 
 const { pageRoutes } = await import('../plugins/routes.ts')
 const { moveBuildManifests } = await import('../plugins/chunk-graph.ts')
@@ -89,10 +95,38 @@ const { copyDemos } = await import('../plugins/demos.ts')
 
 const only = process.env.DOCS_ROUTES?.split(',').filter(Boolean)
 const routes = only?.length ? only : [...new Set(pageRoutes())]
+const pagesStarted = elapsed()
 await renderPages(routes)
+phases['docs-pages'] = elapsed() - pagesStarted
 log(`${routes.length} pages written`)
 writeFirstPaintSheet(routes)
 log('first-paint stylesheet written')
 
 moveBuildManifests()
 if (copyDemos()) log('demos copied')
+phases['docs-build'] = elapsed()
+
+function gitOutput(args) {
+  return spawnSync('git', args, { cwd: APP, encoding: 'utf8' }).stdout?.trim() ?? ''
+}
+
+if (!only?.length) {
+  const factor = Math.max(startFactor, hostFactor())
+  const problems = Object.entries(phases)
+    .map(([key, seconds]) => timeProblem(key, seconds, { factor }))
+    .filter(Boolean)
+  for (const problem of problems) console.error(`[budget] ${problem}`)
+  if (problems.length) process.exit(1)
+  mkdirSync(dirname(BUILD_STAMP), { recursive: true })
+  writeFileSync(
+    BUILD_STAMP,
+    JSON.stringify({
+      commit: gitOutput(['rev-parse', 'HEAD']),
+      dirty: gitOutput(['status', '--porcelain', '--untracked-files=no']) !== '',
+      pages: routes.length,
+      factor,
+      seconds: phases
+    })
+  )
+  log(`within the build budgets (${Object.keys(phases).join(', ')})`)
+}
