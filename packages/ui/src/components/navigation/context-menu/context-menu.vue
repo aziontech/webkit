@@ -1,10 +1,11 @@
 <script setup lang="ts">
   import { computed, nextTick, provide, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useAnchoredPopover } from '../../../composables/use-anchored-popover'
   import { useControllable } from '../../../composables/use-controllable'
   import { resolveDirection } from '../../../composables/use-direction'
   import { useMenuRoot } from '../../../composables/use-menu-root'
-  import { usePanelStyleWriter, usePlacement } from '../../../composables/use-placement'
+  import { usePanelStyleWriter } from '../../../composables/use-placement'
   import type { DropdownMenuItemValue } from '../dropdown-menu/injection-key'
   import { DropdownMenuInjectionKey } from '../dropdown-menu/injection-key'
   import DropdownMenuPanel from '../dropdown-menu/parts/dropdown-menu-panel.vue'
@@ -70,7 +71,7 @@
   const isOpenRef = computed(() => isOpenState.value)
   const disabledRef = computed(() => props.disabled)
 
-  const { resolvedSide, resolvedAlign, panelStyle, updatePosition } = usePlacement({
+  const { resolvedSide, resolvedAlign, panelStyle, updatePosition } = useAnchoredPopover({
     triggerRef: anchorEl,
     panelRef: panelEl,
     isOpen: isOpenRef,

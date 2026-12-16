@@ -1,10 +1,11 @@
 <script setup lang="ts">
   import { computed, defineAsyncComponent, provide, ref, useAttrs, useId } from 'vue'
 
+  import { useAnchoredPopover } from '../../../composables/use-anchored-popover'
   import { useItemRegistry } from '../../../composables/use-item-registry'
   import { useMenuRoot } from '../../../composables/use-menu-root'
   import { useOpenState } from '../../../composables/use-open-state'
-  import { usePanelStyleWriter, usePlacement } from '../../../composables/use-placement'
+  import { usePanelStyleWriter } from '../../../composables/use-placement'
   import { useTeleportReady } from '../../../composables/use-teleport-ready'
   import type {
     DropdownMenuAlign,
@@ -117,7 +118,7 @@
     defaultOpen: props.defaultOpen,
     disabled: disabledRef
   })
-  const { resolvedSide, resolvedAlign, panelStyle } = usePlacement({
+  const { resolvedSide, resolvedAlign, panelStyle } = useAnchoredPopover({
     triggerRef: anchorEl,
     panelRef: panelEl,
     isOpen: isOpenRef,

@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, onBeforeUnmount, provide, ref, useAttrs, watch } from 'vue'
 
+  import { useAnchoredPopover } from '../../../../composables/use-anchored-popover'
   import { resolveDirection } from '../../../../composables/use-direction'
   import {
     createTypeahead,
@@ -9,7 +10,6 @@
     tabOut,
     useMenuLevel
   } from '../../../../composables/use-menu-root'
-  import { usePlacement } from '../../../../composables/use-placement'
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
   import { useDropdownMenuContext } from '../composables/use-dropdown-menu-context'
@@ -59,10 +59,10 @@
   watch(isOpen, syncInline, { flush: 'sync', immediate: true })
   watch(isOpen, syncInline, { flush: 'post', immediate: true })
 
-  const { resolvedSide, resolvedAlign, panelStyle, updatePosition } = usePlacement({
+  const { resolvedSide, resolvedAlign, panelStyle, updatePosition } = useAnchoredPopover({
     triggerRef: sub.triggerEl,
     panelRef: panelEl,
-    isOpen,
+    isOpen: () => isOpen.value && !inline.value,
     side: 'auto',
     autoSides: ['end', 'start', 'bottom', 'top'],
     align: 'start',
