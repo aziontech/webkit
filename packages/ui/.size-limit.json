@@ -671,6 +671,11 @@
     "entryOnly": true
   },
   {
+    "name": "connectors-section",
+    "path": "src/components/section/connectors-section/connectors-section.vue",
+    "limit": "11 KB"
+  },
+  {
     "name": "compliance-logos-section",
     "path": "src/components/section/compliance-logos-section/compliance-logos-section.vue",
     "limit": "10.15 KB"

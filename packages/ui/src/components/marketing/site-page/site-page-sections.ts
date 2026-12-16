@@ -36,6 +36,7 @@ export const sitePageSections = {
     import('../../section/competitor-comparison-section/competitor-comparison-section.vue'),
   'compliance-logos-section': () =>
     import('../../section/compliance-logos-section/compliance-logos-section.vue'),
+  'connectors-section': () => import('../../section/connectors-section/connectors-section.vue'),
   'console-showcase-section': () =>
     import('../../section/console-showcase-section/console-showcase-section.vue'),
   'contact-hub-section': () => import('../../section/contact-hub-section/contact-hub-section.vue'),
@@ -160,6 +161,20 @@ export const sitePageSectionAliases: Record<string, SitePageSectionAlias> = {
       titleAlign: 'split',
       items: records(p['items']).filter((item) => Boolean(item['title']))
     })
+  },
+  'connectors-band': {
+    target: 'connectors-section',
+    props: (p) =>
+      p['marks'] === undefined
+        ? p
+        : {
+            ...p,
+            marks: records(p['marks']).map((mark) =>
+              mark['darkSrc']
+                ? { name: mark['alt'], logo: mark['darkSrc'], logoLight: mark['src'] }
+                : { name: mark['alt'], logo: mark['src'] }
+            )
+          }
   },
   'sticky-carousel': {
     target: 'process-scroll-section',

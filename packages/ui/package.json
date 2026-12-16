@@ -2535,6 +2535,10 @@
       "types": "./types/components/section/compliance-logos-section/compliance-logos-section.vue.d.ts",
       "default": "./src/components/section/compliance-logos-section/compliance-logos-section.vue"
     },
+    "./connectors-section": {
+      "types": "./types/components/section/connectors-section/connectors-section.vue.d.ts",
+      "default": "./src/components/section/connectors-section/connectors-section.vue"
+    },
     "./contact-hub-section": {
       "types": "./types/components/section/contact-hub-section/contact-hub-section.vue.d.ts",
       "default": "./src/components/section/contact-hub-section/contact-hub-section.vue"

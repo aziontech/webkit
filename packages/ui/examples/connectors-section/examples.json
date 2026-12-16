@@ -1,0 +1,24 @@
+{
+  "component": "connectors-section",
+  "title": "Components/Marketing/Sections/ConnectorsSection",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Three cloud marketplaces on tiles beside a centered statement, each joined to it by a connector a packet travels along; below the md breakpoint the tiles wrap under the statement and the connectors rise into it. A band with no marks renders nothing at all.",
+      "file": "default.vue"
+    }
+  ],
+  "site": [
+    {
+      "name": "Partners",
+      "summary": "The Partners page band: four cloud marketplaces, the Amazon Web Services mark with its own light-theme file, and an action that jumps to the application form on the same page.",
+      "file": "site-partners.vue",
+      "json": "site-partners.json"
+    }
+  ],
+  "sitePreview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "siteStories": ["Partners", "PartnersJson"]
+}

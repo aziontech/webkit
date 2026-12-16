@@ -330,6 +330,11 @@
       "from": "HeroBand",
       "binding": "HeroSection"
     },
+    "connectors-band": {
+      "to": "connectors-section",
+      "from": "ConnectorsBand",
+      "binding": "ConnectorsSection"
+    },
     "stats-band": {
       "to": "stats-section",
       "from": "StatsBand",

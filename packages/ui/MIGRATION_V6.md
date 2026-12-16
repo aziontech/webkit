@@ -152,6 +152,7 @@ component binding, its parts (`Flow.Node` → `FlowDiagram.Node`, `@aziontech/ui
 | `@aziontech/ui/site-nav`                          | `@aziontech/ui/site-header-section`            | `SiteNav`                            | `SiteHeaderSection`                                |
 | `@aziontech/ui/setting-row`                       | `@aziontech/ui/settings-row`                   | `SettingRow`                         | `SettingsRow`                                      |
 | `@aziontech/ui/hero-band`                         | `@aziontech/ui/hero-section`                   | `HeroBand`                           | `HeroSection`                                      |
+| `@aziontech/ui/connectors-band`                   | `@aziontech/ui/connectors-section`             | `ConnectorsBand`                     | `ConnectorsSection`                                |
 | `@aziontech/ui/stats-band`                        | `@aziontech/ui/stats-section`                  | `StatsBand`                          | `StatsSection`                                     |
 | `@aziontech/ui/media-split-band`                  | `@aziontech/ui/media-split-section`            | `MediaSplitBand`                     | `MediaSplitSection`                                |
 | `@aziontech/ui/logo-wall-quote`                   | `@aziontech/ui/logo-wall-section`              | `LogoWallQuote`                      | `LogoWallSection`                                  |
@@ -2053,6 +2054,9 @@ lists it as manual work); page JSON that still names the old `_id` keeps renderi
 Their exported types map to the survivor's (`ArticleIndexBlogItem` → `ArticleIndexSectionItem`, …);
 `azion-ui migrate` rewrites them. `CodeSplitTab` and `MediaSplitBandCodeTab` have no successor (code left
 the media band): type the files as `FeatureScrollSectionCode`.
+`ConnectorsBand` became `ConnectorsSection`: each mark is `{ name, logo, logoLight }` (the alt text, the
+logo for the dark ground, the logo for the light ground) and drops `width`; page JSON with the old
+`connectors-band` marks keeps rendering.
 `sticky-carousel`'s header offset now follows `--layout-header-height` instead of a fixed `3.5rem`.
 
 ### Marketing layouts and media removed in 6.0
