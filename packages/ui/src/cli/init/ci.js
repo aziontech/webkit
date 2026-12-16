@@ -8,7 +8,7 @@ export const CI_WORKFLOW_PATH = '.github/workflows/azion-ui.yml'
 
 export const CI_WORKFLOW_NAME = 'Azion UI checks'
 
-export const CI_NODE_VERSION = '24'
+const CI_NODE_VERSION = '24'
 
 export const CI_ACTIONS = {
   checkout: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1',
@@ -74,7 +74,7 @@ function gitOutput(projectDir, args) {
   return proc.status === 0 ? proc.stdout.trim() : ''
 }
 
-export function defaultBranch(projectDir, git) {
+function defaultBranch(projectDir, git) {
   if (!git?.repo) return 'main'
   const remote = gitOutput(projectDir, ['symbolic-ref', '--short', 'refs/remotes/origin/HEAD'])
   if (remote.startsWith('origin/')) return remote.slice('origin/'.length)
@@ -106,7 +106,7 @@ function packageManagerSteps(manager) {
   return []
 }
 
-export function ciWorkflow({
+function ciWorkflow({
   manager,
   branch = 'main',
   nodeLines = nodeStep(null),

@@ -68,7 +68,7 @@ test('init runs the three checks with npm when the app has no other package mana
   assert.match(text, /run: npx azion-ui check --strict$/m)
   assert.match(text, /run: npx vue-tsc --noEmit$/m)
   assert.match(text, /run: npm run build$/m)
-  assert.doesNotMatch(text, /pnpm|yarn|bun/)
+  assert.doesNotMatch(text, /\b(pnpm|yarn|bunx?)\b/)
 })
 
 const MANAGERS = [

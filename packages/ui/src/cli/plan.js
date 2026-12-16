@@ -76,7 +76,6 @@ export {
   huskyBin,
   LEGACY_HUSKY_HOOK_MARKER
 } from './init/git-hooks.js'
-export { CI_WORKFLOW_PATH } from './init/ci.js'
 export { MCP_SERVER_NAME } from './init/mcp.js'
 export {
   BUILD_OUTPUT_DIRS,
