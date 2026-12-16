@@ -153,7 +153,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [ShellAiChat (shell/shell-ai-chat)](blocks/shell/shell-ai-chat.md): Preview. The frame of a product whose main surface is a conversation with an assistant.
 - [ShellConsole (shell/shell-console)](blocks/shell/shell-console.md): The application shell every signed-in page renders inside.
 - [ShellDocs (shell/shell-docs)](blocks/shell/shell-docs.md): The documentation shell.
-- [ShellSite (shell/shell-site)](blocks/shell/shell-site.md): The marketing shell: one continuous frame — the site bar, a hero band that states the offer and the two next steps, every section stacked inside one framed container separated by hatched gaps, and the site footer clos…
+- [ShellSite (shell/shell-site)](blocks/shell/shell-site.md): The marketing shell: one continuous frame: the site bar, a hero band that states the offer and the two next steps, every section stacked inside one framed container separated by hatched gaps, and the site footer closi…
 
 ## Blocks: State
 

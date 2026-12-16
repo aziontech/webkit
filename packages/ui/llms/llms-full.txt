@@ -4497,7 +4497,7 @@ A resource that is not deployed through projects and environments (a function, a
 
 ### Multi-target handoff
 
-A deploy whose environment goes live through several Deployment Settings, each settling on its own, hands its run to `create/create-deploy-progress-dialog`. Pass the chosen environment's settings as `targets` (`DeployDrawerTarget`: `id`, `name`, `environments`); with two or more, Deploy emits `submit` and then `handoff` with those targets, and closes. The page opens the progress dialog on them: `:items="targets"` (each starts Queued), `:statuses` and `:messages` keyed by target id as the deploy reports, `v-model:open` set on `handoff`. The run reports through the progress dialog's one entry in the package run store (`@aziontech/ui/use-async-run`), so the page starts no run of its own for a handed-off deploy; a single-target deploy keeps the drawer's run toast. `azion-ui add` copies one block, so add both and wire them in the page; the drawer's ProgressHandoff variant shows the drawer side and the progress dialog's Handoff variant the dialog side.
+A deploy whose environment goes live through several Deployment Settings, each settling on its own, hands its run to `create/create-deploy-progress-dialog`. Pass the chosen environment's settings as `targets` (`DeployDrawerTarget`: `id`, `name`, `environments`); with two or more, Deploy emits `submit` and then `handoff` with those targets, and closes. The page opens the progress dialog on them: `:items="targets"` (each starts Queued), `:statuses` and `:messages` keyed by target id as the deploy reports, `v-model:open` set on `handoff`. The run reports through the progress dialog's one entry in the package run store (`@aziontech/ui/use-async-run`), so the page starts no run of its own for a handed-off deploy; a single-target deploy keeps the drawer's run toast. `azion-ui add` copies one block, so add both and wire them in the page; the drawer's ProgressHandoff variant shows the drawer side and the progress dialog's Handoff variant the dialog side. Filling the dialog's `actions` slot replaces its own Show progress button, so put one back beside the drawer once a deploy is handed off: closing the dialog never stops the run, and Show progress reopens it.
 
 When the page already has its own Deploy button (a version page header, a save bar's Deploy), set `:trigger="false"` and open the drawer with `v-model:open`.
 
@@ -4631,7 +4631,7 @@ Slot: `actions`.
 
 A run whose rows are all queued has not started: the block raises no toast for it. Drop renders the block with its two Deployment Settings queued, opens its own confirm beside it, and on Deploy to production opens the progress dialog and moves the rows through the run.
 
-From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `handoff` (event, targets) and closes: pass those targets as `items` as they are, open the dialog, and report each one's progress through `statuses` and `messages`. The page starts no run toast of its own for it, since this block's run store entry reports it. The Handoff variant shows this side of it (the targets as the drawer emits them, each reported through `statuses`), and the drawer's ProgressHandoff variant the other (Deploy emits `handoff` when the environment has two or more Deployment Settings). A block copies only its own files, so the page that renders both wires the event to the dialog.
+From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `handoff` (event, targets) and closes: pass those targets as `items` as they are, open the dialog, and report each one's progress through `statuses` and `messages`. The page starts no run toast of its own for it, since this block's run store entry reports it. The Handoff variant shows this side of it (the targets as the drawer emits them, each reported through `statuses`), and the drawer's ProgressHandoff variant the other (Deploy emits `handoff` when the environment has two or more Deployment Settings). A block copies only its own files, so the page that renders both wires the event to the dialog. A page that puts the drawer in the `actions` slot keeps an outline Show progress button beside it (shown once a deploy is handed off), since the slot replaces the default one and the dialog must stay reopenable while the run goes on.
 
 `useDeployment` is the app's own module-scope deploy state (rows by id, `retry`, `redeploy`); the block reports it through the package run store. Then delete `sample.ts` and its import.
 
@@ -5492,7 +5492,7 @@ On the block page: [blocks/create/create-resource-picker.md](blocks/create/creat
 - Source: `blocks/create/create-ticket/create-ticket.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-ticket")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, AppHeader, `AppHeaderAccount`, Avatar, Brand, Breadcrumb, Button, Card, Combobox, ConfirmDialog, `FieldError`, FileTokenGroup, IconButton, Input, Item, Kbd, MarkdownEditor, MultiSelect, PageHeader, PriorityTag, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Toast, `use-escape-to-cancel`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
+- Components: Alert, AppHeader, `AppHeaderAccount`, `janeDoeAvatar`, `johnSmithAvatar`, `alexMorganAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `chrisTaylorAvatar`, Avatar, Brand, Breadcrumb, Button, Card, Combobox, ConfirmDialog, `FieldError`, FileTokenGroup, IconButton, Input, Item, Kbd, MarkdownEditor, MultiSelect, PageHeader, PriorityTag, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Toast, `use-escape-to-cancel`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`
 
 ## Asked as
@@ -7239,7 +7239,7 @@ On the block page: [blocks/detail/detail-deployment-logs.md](blocks/detail/detai
 - Surface: app
 - Source: `blocks/detail/detail-dns-zone/detail-dns-zone.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-dns-zone")`
-- Components: Alert, Button, Card, CollectionControls, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, `FieldDescription`, `FieldError`, FileDropzone, Input, `InputGroupRoot`, `ItemList`, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, SettingsGroup, SettingsRow, StatusIndicator, Switch, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, Tabs, Textarea, Toast, `use-collection`, `use-enter-from`, `use-file-picker`, `use-shortcuts`
+- Components: Alert, Button, Card, CollectionControls, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, `FieldDescription`, `FieldError`, FileDropzone, Input, `InputGroupRoot`, `ItemList`, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, SettingsGroup, SettingsRow, StatusIndicator, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, Tabs, Textarea, Toast, `use-collection`, `use-enter-from`, `use-file-picker`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-form`, `azion-ui-navigation`
 
 ## Asked as
@@ -7991,7 +7991,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 ### Resource
 
-- ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its `?tab=` address.
+- ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its child route.
 - Resource: the summary card alone, in its resource shape.
 - Loading: `loading` with no `resource` yet.
 - Error: `error` set.
@@ -8017,7 +8017,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 - Application: a whole application page body, with working tabs.
   It takes `application` (`ApplicationOverviewApplication`: name, host, deployment, version) and shows that application in the heading, the summary card, the topology node and the deploy drawer; left out, the sample `storefront-app` renders. Key it by the application, since it reads the name once for its toasts.
-- ApplicationBuild: an application page body with Overview, Versions, Build, Deployments and Settings.
+- ApplicationBuild: an application page body with Overview, Versions, Build, Deployments and Settings. Dragging files over the page raises the dashed drop target of `state/state-project-intake`; dropping them or Deploy opens a deploy `Drawer` naming the source, and the run reports through the state-async-submit toast with Edit and Redeploy. Leaving the Build tab with unsaved changes asks first in a `ConfirmDialog`. With no repository connected, the Git repository band holds the application's own connect card: a bordered `EmptyState`, Connect your repository, with Continue with GitHub centred under it (`ResourceBuildRepository` with `bordered`).
 
 ## Related
 
@@ -9120,7 +9120,7 @@ The blog list: the featured articles, the full index with filters, and the newsl
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block (the page → sections → example table is `contributing/docs/PATTERNS.md`).
+- A page of another type: start from its own `page/*` block (the page > sections > example table is `contributing/docs/PATTERNS.md`).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -9193,7 +9193,7 @@ The contact page: the sales form, the other channels and the questions before ge
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block (the page → sections → example table is `contributing/docs/PATTERNS.md`).
+- A page of another type: start from its own `page/*` block (the page > sections > example table is `contributing/docs/PATTERNS.md`).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -9268,7 +9268,7 @@ The site's home page: what Azion is, the solutions, proof and the closing call t
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block (the page → sections → example table is `contributing/docs/PATTERNS.md`).
+- A page of another type: start from its own `page/*` block (the page > sections > example table is `contributing/docs/PATTERNS.md`).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -9340,7 +9340,7 @@ The pricing page: the plans, how they compare, and the billing questions. The wh
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block (the page → sections → example table is `contributing/docs/PATTERNS.md`).
+- A page of another type: start from its own `page/*` block (the page > sections > example table is `contributing/docs/PATTERNS.md`).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -9412,7 +9412,7 @@ A product page, in the eight-band product pattern of rule `azion-ui-site-pages` 
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block (the page → sections → example table is `contributing/docs/PATTERNS.md`).
+- A page of another type: start from its own `page/*` block (the page > sections > example table is `contributing/docs/PATTERNS.md`).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -10190,7 +10190,7 @@ On the block page: [blocks/shell/shell-docs.md](blocks/shell/shell-docs.md).
 - A comparison table's yes/no glyphs are `aria-hidden` with a visually hidden `Yes` / `No` beside them; the agent name cell is a link with the mark `aria-hidden`.
 - One main landmark: the layout's.
 - One `h1` per article (the masthead or the hero); `DocHeading` levels follow it in order (2, then 3 under a 2), and outline entries target those ids.
-- Landmarks: the header is a banner, the rail and the outline are labelled navigation regions, the footer is contentinfo; `Tab` runs header → rail → article → outline → footer.
+- Landmarks: the header is a banner, the rail and the outline are labelled navigation regions, the footer is contentinfo; `Tab` runs through the header, the rail, the article, the outline and the footer, in that order.
 - Choosing an outline entry moves focus to its heading and clears the sticky header.
 
 ## States
@@ -10229,7 +10229,7 @@ On the block page: [blocks/shell/shell-docs.md](blocks/shell/shell-docs.md).
 
 site shell; marketing site layout; landing page layout; website layout; marketing page frame; layout do site; estrutura do site; página de marketing
 
-The marketing shell: one continuous frame — the site bar, a hero band that states the offer and the two next steps, every section stacked inside one framed container separated by hatched gaps, and the site footer closing the frame. The chrome is `SiteLayout`, composed once in the app around `RouterView` with the `SiteHeaderSection` and `SiteFooterSection` data; each page is only its sections, in the layout's slot.
+The marketing shell: one continuous frame: the site bar, a hero band that states the offer and the two next steps, every section stacked inside one framed container separated by hatched gaps, and the site footer closing the frame. The chrome is `SiteLayout`, composed once in the app around `RouterView` with the `SiteHeaderSection` and `SiteFooterSection` data; each page is only its sections, in the layout's slot.
 
 ## When to use
 

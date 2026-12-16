@@ -41,7 +41,7 @@ A horizontal `Resizable` named "Version workspace": the version settings pane, a
 
 ### C. Version tab bar — `PageTabs`, `Tabs`, `StatusIndicator`, `DropdownMenu`, `IconButton`, `EmptyState` (required)
 
-`PageTabs` with one `Tabs.Trigger` per entry of the `tabs` prop, by default Settings, Source, Device Groups, Cache Settings, Functions Instances, Rules Engine. The tab row ends on the version's state `StatusIndicator` (Building and Deploying show its spinner) and an outlined Version actions `IconButton` whose `DropdownMenu` holds Edit version info and the toggle for Version history. Each tab is its own route: the open tab's panel goes in the slot named after the tab (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`, `#rules-engine`), which receives `{ label, readonly }`. Left out, Source, Device Groups, Cache Settings and Functions Instances render the built-in list tabs (see List tabs) fed by the `lists` prop, and any other tab shows an `EmptyState` with an Open link to its own page.
+`PageTabs` with one `Tabs.Trigger` per entry of the `tabs` prop, by default Settings, Source, Device Groups, Cache Settings, Functions Instances, Rules Engine. The tab row ends on the version's state `StatusIndicator` (Building and Deploying show its spinner) and an outlined Version actions `IconButton` whose `DropdownMenu` holds Edit version info and the toggle for Version history. Each tab is a child route of the version page (`/applications/<id>/versions/<versionId>` for Settings, `/<versionId>/<tab>` for the others, as `detail/detail-resource` addresses its tabs, so focus stays on the tab list): the open tab's panel goes in the slot named after the tab (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`, `#rules-engine`), which receives `{ label, readonly }`. Left out, Source, Device Groups, Cache Settings and Functions Instances render the built-in list tabs (see List tabs) fed by the `lists` prop, and any other tab shows an `EmptyState` with an Open link to its own page.
 
 ### D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `StatusIndicator`, `Alert`, `Tooltip`, `Skeleton`, `Tag` (required)
 
@@ -142,11 +142,20 @@ To go live, render the block from the version route and pass what the API return
 ```vue
 <script setup lang="ts">
   import DetailVersion from './detail-version.vue'
+  import type { VersionDetailTab } from './types'
 
+  import { computed } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
   const route = useRoute()
   const router = useRouter()
+  const versionPath = computed(
+    () => `/applications/${route.params.id}/versions/${route.params.versionId}`
+  )
+  const tab = computed({
+    get: () => (route.meta.tab ?? 'main-settings') as VersionDetailTab,
+    set: (next) => router.push(next === 'main-settings' ? versionPath.value : `${versionPath.value}/${next}`)
+  })
   const {
     versions,
     settings,
@@ -169,6 +178,7 @@ To go live, render the block from the version route and pass what the API return
 <template>
   <DetailVersion
     v-model:settings="settings"
+    v-model:tab="tab"
     :version-id="String(route.params.versionId)"
     :versions="versions"
     :saved-settings="savedSettings"

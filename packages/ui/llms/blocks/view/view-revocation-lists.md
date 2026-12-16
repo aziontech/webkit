@@ -185,11 +185,11 @@ The drawer checks the name only against the rows it has loaded, and the issuer b
 
 ## Related
 
-- `create/create-drawer` — its `Certificate` state adds the server and trusted CA certificates these lists go with.
-- `edit/edit-resource` — the workload settings where mutual TLS chooses its trusted CA.
-- `view/view-table` — the list shape this page follows.
-- `edit/edit-delete-dialog` — the confirmation behind Delete.
-- `@aziontech/ui/utils/pem` — the parser the drawer uses, for the app's own checks.
+- `create/create-drawer`: its `Certificate` state adds the server and trusted CA certificates these lists go with.
+- `edit/edit-resource`: the workload settings where mutual TLS chooses its trusted CA.
+- `view/view-table`: the list shape this page follows.
+- `edit/edit-delete-dialog`: the confirmation behind Delete.
+- `@aziontech/ui/utils/pem`: the parser the drawer uses, for the app's own checks.
 
 ## Variants
 
