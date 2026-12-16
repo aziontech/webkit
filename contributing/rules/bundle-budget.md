@@ -23,17 +23,17 @@ A design system is imported into every consumer, so its size is the consumer's s
 
 What it costs to build and ship the repository is budgeted the same way as what a consumer downloads. [`scripts/build-budgets.json`](../../scripts/build-budgets.json) holds one `goal` (what was measured) and one `limit` per entry, and **a limit is at most 20% over its goal** (`headroom` 1.2, decision BB-1):
 
-| Entry                                                | Goal (2026-12-16)                | Limit                             | Checked by                          |
-| ---------------------------------------------------- | -------------------------------- | --------------------------------- | ----------------------------------- |
-| Docs build, whole                                    | 32.3 s                           | 38.7 s                            | `apps/docs/scripts/build.mjs`       |
-| Docs client and server bundles                       | 24.5 s                           | 29.4 s                            | `apps/docs/scripts/build.mjs`       |
-| Docs pages (measured on the GitHub runner)           | 5 s                              | 6 s                               | `apps/docs/scripts/build.mjs`       |
-| Demos build                                          | 13.7 s                           | 16.4 s                            | `scripts/timed.mjs`                 |
-| The 49 gates, full uncached run                      | 1100 s                           | 1320 s                            | `packages/ui/scripts/run-gates.mjs` |
-| Docs deploy (reported, the network sets it)          | 528 s                            | 633 s                             | `apps/docs/scripts/deploy.mjs`      |
-| Docs `dist`                                          | 283.2 MB, 9,594 files, 502 pages | 339.8 MB, 11,512 files, 602 pages | `apps/docs/scripts/check-dist.mjs`  |
-| Docs first-paint and full stylesheet                 | 46.9 / 188.6 KB gzip             | 56.2 / 226.3 KB gzip              | `apps/docs/scripts/check-dist.mjs`  |
-| Docs largest script (the editor's TypeScript worker) | 1,462 KB gzip                    | 1,754.4 KB gzip                   | `apps/docs/scripts/check-dist.mjs`  |
+| Entry                                                                                         | Goal (2026-12-16)                | Limit                             | Checked by                          |
+| --------------------------------------------------------------------------------------------- | -------------------------------- | --------------------------------- | ----------------------------------- |
+| Docs build, whole                                                                             | 32.3 s                           | 38.7 s                            | `apps/docs/scripts/build.mjs`       |
+| Docs client and server bundles                                                                | 24.5 s                           | 29.4 s                            | `apps/docs/scripts/build.mjs`       |
+| Docs pages (measured on the GitHub runner)                                                    | 5 s                              | 6 s                               | `apps/docs/scripts/build.mjs`       |
+| Demos build                                                                                   | 13.7 s                           | 16.4 s                            | `scripts/timed.mjs`                 |
+| The gates side by side, full uncached run (not the browser gate, which runs alone after them) | 192 s                            | 230 s                             | `packages/ui/scripts/run-gates.mjs` |
+| Docs deploy (reported, the network sets it)                                                   | 528 s                            | 633 s                             | `apps/docs/scripts/deploy.mjs`      |
+| Docs `dist`                                                                                   | 283.2 MB, 9,594 files, 502 pages | 339.8 MB, 11,512 files, 602 pages | `apps/docs/scripts/check-dist.mjs`  |
+| Docs first-paint and full stylesheet                                                          | 46.9 / 188.6 KB gzip             | 56.2 / 226.3 KB gzip              | `apps/docs/scripts/check-dist.mjs`  |
+| Docs largest script (the editor's TypeScript worker)                                          | 1,462 KB gzip                    | 1,754.4 KB gzip                   | `apps/docs/scripts/check-dist.mjs`  |
 
 - **Times are relative to the machine.** Each check first times a fixed reference workload ([`scripts/lib/build-budgets.mjs`](../../scripts/lib/build-budgets.mjs), `calibration.hostMs` on the shared host) and multiplies the limit by that time over `hostMs`, never by less than 1 and never by more than `maxFactor`, like the render budgets of `perf-budgets.json`. A slow or busy machine moves the limit with it; a build fails only when it got slower than the machine.
 - **A build over its limit fails.** The docs build writes no build stamp, so `deploy.mjs` will not ship it.
@@ -56,7 +56,7 @@ What it costs to build and ship the repository is budgeted the same way as what 
 - **`package-size.test.mjs`** ([`packages/ui/test/standards/package-size.test.mjs`](../../packages/ui/test/standards/package-size.test.mjs), the `toolkit` tests) runs `npm pack --dry-run` and fails when the package's unpacked or packed size, or an asset folder, exceeds [`package-size-budget.json`](../../packages/ui/scripts/package-size-budget.json) (the generated `types/` and AI bundle are excluded), or when a dev-only file (test, `.figma.ts`, source map, snapshot, fixture) ships. The budget is the measured size plus about 2% (decision F12-PS-2); it ratchets down like every other budget. The block and component pages under `llms/` name the shipped `blocks/` and `examples/` files instead of repeating their code (F12-PS-1); the docs site serves the same pages with the code inline.
 - **`sideEffects`** is declared once at the package root (`["**/*.css", "src/styles/katex.js"]`: a stylesheet, and the module that imports the KaTeX stylesheet for the lazy formula renderer) so bundlers can tree-shake (see [`compound-api.md`](./compound-api.md)).
 - **[`validate-references.mjs`](../hooks/validate-references.mjs)** blocks any forbidden positioning/animation dependency at write time.
-- **Build budgets**: `apps/docs/scripts/build.mjs` fails a docs build over a time limit; `scripts/timed.mjs` wraps the demos build; `run-gates.mjs` fails a full uncached run over `gates-total`; `check-dist.mjs` (`pnpm check:dist`) fails a docs `dist` over a size limit. [`build-budgets.test.mjs`](../../packages/ui/test/standards/build-budgets.test.mjs) (the `toolkit` tests) fails a limit over 1.2 times its goal.
+- **Build budgets**: `apps/docs/scripts/build.mjs` fails a docs build over a time limit; `scripts/timed.mjs` wraps the demos build; `run-gates.mjs` fails a full uncached run over `gates-total`, timed until the side-by-side gates end (the browser gate then runs alone and reports its own time); `check-dist.mjs` (`pnpm check:dist`) fails a docs `dist` over a size limit. [`build-budgets.test.mjs`](../../packages/ui/test/standards/build-budgets.test.mjs) (the `toolkit` tests) fails a limit over 1.2 times its goal.
 
 ## Why this rule exists
 

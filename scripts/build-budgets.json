@@ -19,7 +19,7 @@
     "gates-total": {
       "goal": 192,
       "limit": 230,
-      "checkedBy": "packages/ui/scripts/run-gates.mjs, a full uncached run"
+      "checkedBy": "packages/ui/scripts/run-gates.mjs, a full uncached run of the gates side by side; the browser gate runs alone after them and is not counted"
     },
     "docs-deploy": {
       "goal": 528,

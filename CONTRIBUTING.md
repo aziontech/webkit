@@ -203,14 +203,23 @@ consumer lint, cited names, the spec status, integrity and template, the authori
 ratchets, Do / Don't docs Markdown, a test per component, the bundle budget, `complete` (with the
 size ratchet), look-alikes, duplication, maintainability, type assertions, `lint:quality`, the hook
 and toolkit tests (`test:toolkit` also builds the icon font and fails when an official Azion product
-or Solution has no `az az-<name>` icon, and checks that every locale catalog has every key). From the
+or Solution has no `az az-<name>` icon, and checks that every locale catalog has every key). The
+toolkit tests run as three gates side by side, one per part of `scripts/test-toolkit.mjs`:
+`toolkit` (`test:toolkit:checks`), `toolkit-cli` (`test:toolkit:cli`) and `toolkit-types`
+(`test:toolkit:types`, the consumer type checks of every block, example and docs snippet);
+`test:toolkit` alone still runs them all. From the
 repository root, with the same commands as CI, it also runs the MCP, theme and icons package tests and
 the icons manifest, `test:docs`, Stylelint, the lint canaries, the tests TypeScript check
 (`typecheck:ui:tests`), the Oxfmt check over every workspace (`check:format`), knip (`check:unused`),
 `check:versions`, `check:spelling` and the workflow linters. The gates run side by side, longest
 first (the order comes from the last run's times in `node_modules/.cache/gates/timings.json`), up to
 half the CPU cores and half the memory at once; `--jobs <n>` or `GATES_JOBS` sets the count,
-`--serial` runs one at a time, and `--bail` stops the running gates at the first failure. The two
+`--serial` runs one at a time, and `--bail` stops the running gates at the first failure. The
+`browser` gate, the Vitest browser suite in Chromium and then the load-sensitive suites one file at a
+time, runs alone once the others finish, so a dependency update cannot break it unseen; it needs
+Chromium (`pnpm --filter @aziontech/ui exec playwright install chromium`), takes minutes, is
+cached like the others when `packages/` did not change, and is skipped only with `--no-browser`.
+Its time is printed on its own line and is not part of the `gates-total` budget. The two
 TypeScript checks keep an incremental cache in `node_modules/.cache`, so a second run checks only
 what changed. The Husky `pre-push` hook runs the gates with `--bail`, so a push cannot skip them (a
 push that only deletes branches skips them); set `AZION_UI_GATES_DONE=1` for one push when you have
@@ -223,7 +232,8 @@ runs in the `build` job; the lint, type, size, Vitest browser (including
 
 What runs only in CI is listed, with the reason, in `CI_ONLY` in
 `packages/ui/test/standards/run-gates.test.mjs`: the docs type check, `check:pack`, the audit, the docs and
-demos builds, the consumer-app checks, and the browser and visual suites. That test fails when CI
+demos builds, the consumer-app checks, the four browser-suite shards (the `browser` gate runs the same
+suite whole) and the visual suites. That test fails when CI
 gains a step that is neither a gate nor listed there.
 
 ### Usage check
