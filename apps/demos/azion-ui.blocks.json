@@ -4880,7 +4880,7 @@
             "./resource-copy": "./detail-resource.resource-copy",
             "./sample": "./detail-resource.sample"
           },
-          "checksum": "sha256:f261f0df63490a5465aab13e33953669229dd35c504eb1503f04bfcd017d456c"
+          "checksum": "sha256:f016dabd822136aa45998686bf8fda9ece5d558849bf3fe7e8b636f32078c2b2"
         }
       ]
     },
@@ -6603,7 +6603,7 @@
           "path": "src/blocks/shell-console.sample.ts",
           "source": "blocks/shell/shell-console/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:16472258882a5eabc1fbcf62465378b530858bf85d056245a19528f8063fb622"
+          "checksum": "sha256:e29098f7b1fd07f9e87b52c0d093981282f22cc8f4c99229e996677eae3b4933"
         },
         {
           "path": "src/blocks/shell-console.vue",
@@ -6616,7 +6616,7 @@
             "./parts/console-sidebar-foot.vue": "./shell-console-console-sidebar-foot.vue",
             "./sample": "./shell-console.sample"
           },
-          "checksum": "sha256:3465b4010cc225980f1ce45aaf9f0b94ea5da87d6b74814f1707e3e27140e399"
+          "checksum": "sha256:a9988682a7a54252b63723f2ee0826bb5026cad6d96f6d100227ea1d864d34f6"
         }
       ]
     },

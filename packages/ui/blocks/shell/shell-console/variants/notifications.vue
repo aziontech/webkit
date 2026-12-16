@@ -7,7 +7,7 @@
   import { computed, ref } from 'vue'
 
   import NotificationList from '../parts/notification-list.vue'
-  import { sampleNotifications, type ShellConsoleNotification } from '../sample'
+  import { sampleNotifications, sampleShellConsole, type ShellConsoleNotification } from '../sample'
   import ShellConsole from '../shell-console.vue'
 
   const emit = defineEmits<{ 'sign-out': [event: MouseEvent | KeyboardEvent] }>()
@@ -35,6 +35,7 @@
 
 <template>
   <ShellConsole
+    v-bind="sampleShellConsole"
     v-model:tools-open="notificationsOpen"
     tools-label="Notifications"
     @sign-out="(event) => emit('sign-out', event)"

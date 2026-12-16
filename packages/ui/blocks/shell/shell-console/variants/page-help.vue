@@ -7,6 +7,7 @@
   import PageHeader from '@aziontech/ui/page-header'
   import { ref } from 'vue'
 
+  import { sampleShellConsole } from '../sample'
   import ShellConsole from '../shell-console.vue'
 
   const emit = defineEmits<{ 'sign-out': [event: MouseEvent | KeyboardEvent] }>()
@@ -16,6 +17,7 @@
 
 <template>
   <ShellConsole
+    v-bind="sampleShellConsole"
     v-model:tools-open="helpOpen"
     tools-label="Help"
     @sign-out="(event) => emit('sign-out', event)"

@@ -19,6 +19,7 @@
   import { CONSOLE_COPY, type ConsoleCopy } from '../console-copy'
   import {
     sampleAccountTypes as accountTypes,
+    sampleShellConsole,
     sampleSwitchAccounts,
     type ShellConsoleSwitchAccount as Account
   } from '../sample'
@@ -166,6 +167,7 @@
 <template>
   <div data-block="shell/shell-console">
     <ShellConsole
+      v-bind="sampleShellConsole"
       :labels="labels"
       :workspace-key="currentAccount.id"
       @account-select="onAccountSelect"

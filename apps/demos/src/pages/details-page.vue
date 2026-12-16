@@ -49,6 +49,8 @@
 
   const listHref = computed(() => (isWorkload.value ? '/console/workloads' : '/console/resources'))
 
+  const tabHref = (tab: ResourceDetailTab) => `${listHref.value}/${String(route.params.id)}/${tab}`
+
   const breadcrumb = computed(() => [
     { label: isWorkload.value ? 'Workloads' : 'Resources', href: listHref.value },
     { label: resource.value?.name ?? 'Not found' }
@@ -83,6 +85,7 @@
     v-if="resource"
     v-model:tab="tab"
     :resource="resource"
+    :tab-href="tabHref"
     @resource-action="onResourceAction"
     @connect-repository="tab = 'build'"
   />
