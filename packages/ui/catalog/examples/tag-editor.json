@@ -9,6 +9,11 @@
    "name": "Validation",
    "summary": "A key with the reserved `azion:` prefix and a duplicated key show their errors as they are typed; Save runs `validate()`, which also flags empty keys. The saved tag marked for removal does not count toward the limit of five.",
    "file": "examples/tag-editor/validation.vue"
+  },
+  {
+   "name": "Disabled",
+   "summary": "`disabled` locks the saved tags for a while (here, until a deployment finishes): every key and value field and Add new tag are disabled and Remove is not rendered. The `Field` carries `disabled` too, so its description says why. A value that never changes is read-only, not disabled.",
+   "file": "examples/tag-editor/disabled.vue"
   }
  ]
 }

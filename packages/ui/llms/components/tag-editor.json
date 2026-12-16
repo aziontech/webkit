@@ -118,6 +118,10 @@
   {
    "name": "Validation",
    "file": "examples/tag-editor/validation.vue"
+  },
+  {
+   "name": "Disabled",
+   "file": "examples/tag-editor/disabled.vue"
   }
  ],
  "docs": "components/tag-editor.md"
