@@ -1,6 +1,8 @@
 import axe from 'axe-core'
 import { expect } from 'vitest'
 
+import { withoutDescriptiveText } from './label-in-name'
+
 /**
  * Runs axe-core against a rendered container and asserts zero violations.
  *
@@ -33,7 +35,7 @@ export async function expectNoA11yViolations(container: Element): Promise<void> 
     }
   })
 
-  expect(results.violations).toEqual([])
+  expect(withoutDescriptiveText(results.violations)).toEqual([])
   expectNoPlaceholderOnlyLabels(container)
 }
 

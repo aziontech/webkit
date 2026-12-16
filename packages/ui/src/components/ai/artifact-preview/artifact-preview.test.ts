@@ -35,7 +35,7 @@ describe('ArtifactPreview', () => {
     const meta = view.getByTestId('artifact-preview__meta')
     const bdi = meta.querySelector('bdi')
     expect(meta.querySelectorAll('bdi')).toHaveLength(1)
-    expect(bdi?.textContent).toBe('Cache settings · 1 KB · JSON')
+    expect(bdi?.textContent).toBe('Cache settings, 1 KB, JSON')
     const description = bdi?.firstElementChild
     expect(description?.textContent).toBe('Cache settings')
     expect(description && getComputedStyle(description).direction).toBe('ltr')
