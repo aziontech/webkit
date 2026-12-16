@@ -1,16 +1,13 @@
 <script setup lang="ts">
   import { ref, type StyleValue, useAttrs, useSlots, type VNode, watch } from 'vue'
 
+  import { useAnchoredPopover } from '../../../../composables/use-anchored-popover'
   import LazyNodes from '../../../../composables/use-lazy-chunks/lib/lazy-nodes'
   import {
     useListboxContent,
     type UseListboxContentOptions
   } from '../../../../composables/use-listbox-content'
-  import {
-    usePanelStyleWriter,
-    usePlacement,
-    type UsePlacementOptions
-  } from '../../../../composables/use-placement'
+  import { usePanelStyleWriter, type UsePlacementOptions } from '../../../../composables/use-placement'
   import type { SelectRootContext } from '../../../../composables/use-select-root'
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
@@ -76,7 +73,7 @@
     }
   )
 
-  const { resolvedSide, resolvedAlign, panelStyle } = usePlacement({
+  const { resolvedSide, resolvedAlign, panelStyle } = useAnchoredPopover({
     triggerRef: props.ctx.triggerEl,
     panelRef: rootEl,
     isOpen: props.ctx.open,

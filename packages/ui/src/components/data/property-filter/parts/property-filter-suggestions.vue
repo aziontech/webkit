@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, ref, watch } from 'vue'
 
-  import { usePlacement } from '../../../../composables/use-placement'
+  import { useAnchoredPopover } from '../../../../composables/use-anchored-popover'
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale, useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -49,7 +49,7 @@
   const sections = computed(() => groupSections(props.suggestions, props.uid, t))
   const numberFormat = computed(() => new Intl.NumberFormat(locale.value))
 
-  const { resolvedSide, resolvedAlign, panelStyle } = usePlacement({
+  const { resolvedSide, resolvedAlign, panelStyle } = useAnchoredPopover({
     triggerRef: () => props.anchor,
     panelRef: panelEl,
     isOpen: () => props.open,

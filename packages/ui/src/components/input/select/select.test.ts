@@ -11,9 +11,11 @@ import Invalid from '../../../../examples/select/invalid.vue'
 import ListStates from '../../../../examples/select/list-states.vue'
 import WithOptions from '../../../../examples/select/with-options.vue'
 import WithSearchAndFooter from '../../../../examples/select/with-search-and-footer.vue'
+import { supportsAnchoredPopover } from '../../../composables/use-anchored-popover'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import { describeListboxPattern } from '../../../test/patterns'
+import { isInTopLayer, isPlaced } from '../../../test/placement'
 import SelectRoot, { SelectContent, SelectGroup, SelectItem, SelectTrigger } from './index'
 
 const Select = hostable(SelectRoot)
@@ -1543,5 +1545,21 @@ describe('Select', () => {
     })
   })
 })
+
+describe('Select in the top layer', () => {
+  it('opens its list as a manual popover anchored to the trigger by CSS', async () => {
+    if (!supportsAnchoredPopover()) return
+    const view = render(Host)
+    await userEvent.click(view.getByRole('combobox'))
+    await vi.waitFor(() => expect(isPlaced(getContent())).toBe(true))
+    const content = getContent()!
+    expect(isInTopLayer(content)).toBe(true)
+    expect(content.style.getPropertyValue('position-area')).toBe('bottom span-right')
+    const name = content.style.getPropertyValue('position-anchor')
+    const anchor = view.container.querySelector<HTMLElement>('[style*="anchor-name"]')
+    expect(anchor?.style.getPropertyValue('anchor-name')).toContain(name)
+  })
+})
+
 
 describeListboxPattern(Default)

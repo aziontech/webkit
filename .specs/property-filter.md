@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 14
 template: 2
-checksum: 4875ddbeded363ab8e7406ed4453ce7bb277757851f3ac5ab8aef30d9fddd5e5
+checksum: eebd05a3d6951cf81b16b9b83e54d773969cb728ed3b4b7930a158758e36fb60
 created: 2026-11-11
-last_updated: 2026-12-15
+last_updated: 2026-12-16
 ---
 
 # PropertyFilter — Component Spec
@@ -279,7 +279,7 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 - Runtime budget: suggestions recompute per keystroke over the properties and their options, and the list renders at most 100 rows (the typed-text row always stays last), so a property with thousands of values stays responsive; typing narrows the rest. The `PropertyFilter with 1k values` scenario of `performance.test.ts` measures it.
 - `loadValues`: one call per keystroke at the value step; stale responses are dropped by a request id. Debounce in the consumer when the server needs it.
 - Groups: matching is linear in tokens; `useCollection` evaluates each group once per item.
-- Heavy parts: none; the suggestions are teleported and positioned by `usePlacement`.
+- Heavy parts: none; the suggestions are teleported and positioned by the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback.
 
 ## Examples
 
