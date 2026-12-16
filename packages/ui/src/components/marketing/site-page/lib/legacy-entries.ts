@@ -123,6 +123,12 @@ const legacyProps: Record<string, Record<string, LegacyProp>> = {
     titleKind: 'titleAlign',
     titleVariant: 'titleAlign'
   },
+  'stats-section': {
+    kind: {
+      to: 'titleAlign',
+      values: { centered: 'center', left: 'start', horizontal: 'split' }
+    }
+  },
   'template-gallery-section': {
     tickerLabel: 'marqueeLabel',
     tickerMarks: 'marqueeMarks'
