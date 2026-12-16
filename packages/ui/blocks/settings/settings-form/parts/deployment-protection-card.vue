@@ -118,16 +118,14 @@
         </fieldset>
       </template>
       <template #footer>
-        <div class="flex w-full items-center justify-end gap-(--spacing-sm)">
-          <Button
-            :label="copy.save"
-            variant="secondary"
-            size="medium"
-            type="submit"
-            :loading="submitting"
-            :disabled="!dirty"
-          />
-        </div>
+        <Button
+          :label="copy.save"
+          variant="secondary"
+          size="medium"
+          type="submit"
+          :loading="submitting"
+          :disabled="!dirty"
+        />
       </template>
     </Card>
   </form>

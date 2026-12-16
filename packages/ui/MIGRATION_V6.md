@@ -1728,6 +1728,9 @@ overlay, traps focus and locks page scroll. `dialog-portal`, `dialog-overlay`, `
   action to an equal width. A footer that spreads its content passes `class="justify-between"` or
   gives the leading item `me-auto`. The codemod cannot tell an alignment wrapper from a layout one,
   so this is a hand edit; a footer you leave alone keeps its wrapper and looks the same.
+- The `Card` `footer` row end-aligns its content the same way (it centred it in 5.x). Delete a
+  `justify-end` wrapper row there too; a footer that must stay centred wraps its content in one
+  `<div class="flex w-full justify-center">`.
 
 ### Test ids
 

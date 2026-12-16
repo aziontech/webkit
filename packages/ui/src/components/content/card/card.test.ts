@@ -128,6 +128,13 @@ describe('Card', () => {
       expect(footer.tagName).toBe('FOOTER')
       expect(footer.contains(getByText('Save'))).toBe(true)
     })
+
+    it('sets the footer actions at the inline end, like PanelFooter', () => {
+      const { getByTestId } = render(Card, {
+        slots: { footer: '<button>Save</button>' }
+      })
+      expect(getByTestId(`${TESTID}__footer`).classList.contains('justify-end')).toBe(true)
+    })
   })
 
   describe('accessibility', () => {
