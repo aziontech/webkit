@@ -115,6 +115,35 @@
       ]
     },
     {
+      "id": "workload-delete",
+      "flow": "workloads, row menu, delete with the typed name",
+      "path": "/console/workloads",
+      "steps": [
+        "open button \"Actions for resource-02\"",
+        "click menuitem \"Delete\"",
+        "expect alertdialog /Delete/",
+        "type textbox \"Type resource-02 to confirm.\" \"resource-02\"",
+        "click button /^Delete/",
+        "expect text \"resource-02 deleted.\"",
+        "expect no link \"resource-02\""
+      ]
+    },
+    {
+      "id": "workload-deploy",
+      "flow": "application topology, bind a function, deploy drawer lists the change",
+      "path": "/console/applications/app-01",
+      "steps": [
+        "click tab \"Topology\"",
+        "press button \"Bind Function instance\" \"Enter\"",
+        "click menuitem \"geo-redirect\"",
+        "press button \"Apply Function instance\" \"Enter\"",
+        "expect text \"1 staged\"",
+        "click button \"Deploy\"",
+        "expect heading \"Deploy storefront\"",
+        "expect text \"Not bound to geo-redirect\""
+      ]
+    },
+    {
       "id": "ticket-create",
       "flow": "create a ticket → ticket",
       "path": "/console/support/tickets/new",

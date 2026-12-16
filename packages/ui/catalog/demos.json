@@ -1002,7 +1002,9 @@
     {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
     {"id":"view/view-table","docs":"/blocks/view/view-table"}
    ],
-   "tests": [],
+   "tests": [
+    {"kind":"agent-task","id":"workload-delete","file":"apps/demos/agent-tasks.json"}
+   ],
    "flow": "workloads"
   },
   {
@@ -1106,7 +1108,9 @@
     {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
     {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
    ],
-   "tests": [],
+   "tests": [
+    {"kind":"agent-task","id":"workload-deploy","file":"apps/demos/agent-tasks.json"}
+   ],
    "flow": "applications"
   },
   {
