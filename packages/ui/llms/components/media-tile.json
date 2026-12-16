@@ -79,6 +79,13 @@
    "doc": "Alternative text describing what the image shows; empty keeps it decorative."
   },
   {
+   "name": "fetchPriority",
+   "type": "MediaTileFetchPriority",
+   "default": "'auto'",
+   "required": "false",
+   "doc": "Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep it lazy."
+  },
+  {
    "name": "padded",
    "type": "boolean",
    "default": "true",

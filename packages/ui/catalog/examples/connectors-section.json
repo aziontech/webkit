@@ -1,0 +1,9 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "summary": "Three cloud marketplaces on tiles beside a centered statement, each joined to it by a connector a packet travels along; below the md breakpoint the tiles wrap under the statement and the connectors rise into it. A band with no marks renders nothing at all.",
+   "file": "examples/connectors-section/default.vue"
+  }
+ ]
+}

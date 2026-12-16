@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 3cfb7f80f6480be8d65505126a8e53341f00522d0e8f03232152269947ec9337
+checksum: 1cd81e94c0d4ad811a49b64ce18fe42734705e4f095122029f3f526b9951cba1
 created: 2026-12-16
 last_updated: 2026-12-16
 ---
@@ -15,7 +15,7 @@ last_updated: 2026-12-16
 
 ## Purpose
 
-The "where we connect" band of a marketing page: a centered statement with an optional button, framed in the middle of the band, with partner marks set on tiles to either side and a connector routed from each tile into the statement. It is a page section: the site places it from a `{ _id: 'connectors-section', props }` entry and binds `props` straight onto it. It composes the shared `SectionBand` part (`module` and `registration-frame`, with `label` set to `title`), `module-header` for the statement, `third-party-logo` for the marks and `button` for the action. The connectors are measured from the rendered layout, so they follow the tiles at every width; below `md` the tiles wrap in a row under the statement and the connectors rise into it. Ported from the 5.x `connectors-band` (main #1217).
+The "where we connect" band of a marketing page: a centered statement with an optional button, framed in the middle of the band, with partner marks set on tiles to either side and a connector routed from each tile into the statement. It is a page section: the site places it from a `{ _id: 'connectors-section', props }` entry and binds `props` straight onto it. It composes the shared `SectionBand` part (`module` and `registration-frame`, with `label` set to `title`), `module-header` for the statement, `third-party-logo` for the marks and `button` for the action. The connectors are measured from the rendered layout, so they follow the tiles at every width; below `md` the tiles wrap in a row under the statement and the connectors rise into it. Ported from the 5.x connectors band (main #1217).
 
 ## When to use
 
@@ -161,7 +161,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 ## Examples
 
 - Default: three cloud marketplaces with the action.
-- Site JSON `site-partners.json` / `site-partners.vue`: the Partners page band of the 5.x `connectors-band`, four marks with an in-page anchor.
+- Site JSON `site-partners.json` / `site-partners.vue`: the Partners page band of the 5.x connectors band, four marks with an in-page anchor.
 
 ## Constraints — DO NOT
 

@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 5914b48d51ab071d7b7087ebe17eb3cb4769eb3ae674234cf8e41b9c91f63ec0
+checksum: 260fb375e169c89f3954d5bc96cf76a1f30c67a44d798f7985b835d80a86dc5c
 created: 2026-12-05
 last_updated: 2026-12-16
 ---
@@ -15,7 +15,7 @@ last_updated: 2026-12-16
 
 ## Purpose
 
-The numbered-stages band of a marketing page: a header, then a framed ordered list where each stage is one row with its two-digit number, name and sentence, and an optional scene beside the list. It is a page section: the site places it from a `{ _id: 'steps-list-section', props, scenes? }` entry and binds `props` straight onto it. It composes the shared `SectionBand` part (`module`, `module-header` and `registration-frame`), with `label` set to `title` and `marks="bottom"`. Unlike `process-scroll-section`, the stages stay static, with no horizontal track and no pinning. The `list` variant stacks them in one column that reads top to bottom; the `card` variant (the "how it works" band, formerly `step-grid` on the 5.x branch) sets them side by side as numbered cards, three or four to a row, joined by a rule that fills in when the band scrolls into view, with an optional button beside the header.
+The numbered-stages band of a marketing page: a header, then a framed ordered list where each stage is one row with its two-digit number, name and sentence, and an optional scene beside the list. It is a page section: the site places it from a `{ _id: 'steps-list-section', props, scenes? }` entry and binds `props` straight onto it. It composes the shared `SectionBand` part (`module`, `module-header` and `registration-frame`), with `label` set to `title` and `marks="bottom"`. Unlike `process-scroll-section`, the stages stay static, with no horizontal track and no pinning. The `list` variant stacks them in one column that reads top to bottom; the `card` variant (the "how it works" band, formerly the step grid on the 5.x branch) sets them side by side as numbered cards, three or four to a row, joined by a rule that fills in when the band scrolls into view, with an optional button beside the header.
 
 ## When to use
 

@@ -85,6 +85,13 @@
    "doc": "Alternative text describing what the image shows."
   },
   {
+   "name": "fetchPriority",
+   "type": "MediaSplitFetchPriority",
+   "default": "'auto'",
+   "required": "false",
+   "doc": "Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep it lazy."
+  },
+  {
    "name": "variant",
    "type": "MediaSplitVariant",
    "default": "'media-end'",
@@ -173,7 +180,7 @@
    "type": "MediaSplitAlign",
    "default": "'start'",
    "required": "false",
-   "doc": "Where the copy sits down its cell. `start` holds the copy at the cell's top and floors the actions so consecutive bands align on them; `center` gathers the copy and its actions into one block on the cell's vertical middle."
+   "doc": "Where the copy sits down its cell. `start` holds the copy at the cell's top and floors the actions so consecutive bands align on them; `center` sets the copy on the cell's vertical middle and still floors the actions, so they line up with the media cell's chevron affordance."
   },
   {
    "name": "size",

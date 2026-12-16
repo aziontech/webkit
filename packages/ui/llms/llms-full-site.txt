@@ -1129,6 +1129,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 | `hint` | `string` | `''` | false | Lead-in above the frame, left aligned; plain-text fallback for the hint slot. |
 | `src` | `string` | `''` | false | Media source; omit to frame slot content instead. |
 | `alt` | `string` | `''` | false | Alternative text for the framed media. |
+| `fetchPriority` | `DocFrameFetchPriority` | `'auto'` | false | Browser fetch priority of a still (`fetchpriority`): `'high'` for a screenshot at the top of a page, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. The full-screen copy is unaffected. |
 | `autoplay` | `boolean` | `false` | false | Plays the clip on its own, muted, inline and looping, with a pause control instead of the player controls; off under reduced motion. |
 | `width` | `number` | `0` | false | Intrinsic width of the still or clip in pixels; with `height` it reserves the space before the media loads. 0 leaves it unset. |
 | `height` | `number` | `0` | false | Intrinsic height of the still or clip in pixels; with `width` it reserves the space before the media loads. 0 leaves it unset. |
@@ -4697,6 +4698,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `eyebrow` | `string` | `''` | false | Short uppercase overline rendered above the headline. |
 | `src` | `string` | `''` | false | URL of the band's image; ignored when the `media` slot is filled. |
 | `alt` | `string` | `''` | false | Alternative text describing what the image shows. |
+| `fetchPriority` | `MediaSplitFetchPriority` | `'auto'` | false | Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. |
 | `variant` | `MediaSplitVariant` | `'media-end'` | false | Which end the media sits on: the closing cell once the band splits, or the lower one when the band is vertical. `media-end` puts the copy first. |
 | `orientation` | `MediaSplitOrientation` | `'horizontal'` | false | Axis the band splits on. `horizontal` sets the cells side by side once the band is 60rem wide; `vertical` holds them stacked at every width. |
 | `fill` | `MediaSplitFill` | `'canvas'` | false | The copy cell's fill. `canvas` lets the band sit in the page column; `surface` lifts it onto its own plate. The media cell follows `mediaFill`. |
@@ -4709,7 +4711,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `textureFade` | `TextureFade` | `'vignette'` | false | How the ground fades out before the cell's edges. |
 | `mediaPadded` | `boolean` | `false` | false | Inset the media from the cell's edges. An exported asset carries its own air and runs flush; a screenshot or a composed panel wants the inset. |
 | `mediaHref` | `string` | `''` | false | URL the band links to. With it set the media cell is one link named by the band's `title`, a click anywhere else on the band follows it, and hovering the band reveals the chevron affordance and the hover state of its link actions. |
-| `align` | `MediaSplitAlign` | `'start'` | false | Where the copy sits down its cell. `start` holds the copy at the cell's top and floors the actions so consecutive bands align on them; `center` gathers the copy and its actions into one block on the cell's vertical middle. |
+| `align` | `MediaSplitAlign` | `'start'` | false | Where the copy sits down its cell. `start` holds the copy at the cell's top and floors the actions so consecutive bands align on them; `center` sets the copy on the cell's vertical middle and still floors the actions, so they line up with the media cell's chevron affordance. |
 | `size` | `MediaSplitSize` | `'medium'` | false | Type scale and air of the copy. `medium` sets the headline at heading-md for a band beside other content; `large` sets it at heading-xl with a larger description and pads the copy cell a step wider, for a band that carries only its headline and actions. |
 
 ## Slots
@@ -4728,6 +4730,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## States
 
 - Visual states: `default`
+- The `src` image decodes off the main thread and loads lazily (`loading="lazy"`, `decoding="async"`); `fetchPriority="high"` lands as `fetchpriority="high"` and `loading="eager"`, for a band whose image is the page's l…
 - `data-variant` mirrors the `variant` prop and drives which column the media occupies
 - `data-media` is present when the band has media (either `src` or the `media` slot), and is what switches the band between one and two columns
 - `data-orientation` mirrors the `orientation` prop; `vertical` holds the stacked layout at every width, so the band never reaches two columns and `variant` decides which cell is on top instead of which is on the right
@@ -4737,11 +4740,11 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Below the split a horizontal band is one column with the copy first, so reading order matches the argument regardless of `variant`; a vertical band honours `variant` at every width, and does it with grid `order` so th…
 - When neither `src` nor the `media` slot is given, the copy column spans the full width rather than leaving an empty half
 - The media half is grounded on a `texture` the band paints itself: `texture` picks the material, `textureSize` its pitch and `textureFade` how it reaches zero before the cell's edges, so a transparent scene has somethi…
-- `data-media-padded` mirrors the `mediaPadded` prop and is what insets the media from the cell's edges: off by default, because an exported asset already carries its own air and a padded cell pays for that margin twice.
+- `data-media-padded` mirrors the `mediaPadded` prop and is what insets the media from the cell's edges, by the same padding token as the copy cell (`--spacing-xl`, `--spacing-2xl` at `size="large"`): off by default, be…
 - `data-media-fill` mirrors the `mediaFill` prop.
 - `data-size` mirrors the `size` prop; `large` sets the headline at `heading-xl` and the description at `body-lg`, and pads the copy cell `var(--spacing-2xl)` on every side instead of `var(--spacing-xl)`, for a band who…
-- `data-align` mirrors the `align` prop; `start` spreads the copy column so the headline sits at the cell's top and the actions on its floor, `center` gathers the stack and its actions on the cell's vertical middle.
-- `data-media-href` is present when `mediaHref` is set, and is what turns the band into a link: the media cell is a single `<a>` named by the band's `title`, and a chevron affordance sits at its closing lower corner: `o…
+- `data-align` mirrors the `align` prop; `start` spreads the copy column so the headline sits at the cell's top and the actions on its floor, `center` sets the stack on the cell's vertical middle and floors the actions…
+- `data-media-href` is present when `mediaHref` is set, and is what turns the band into a link: the media cell is a single `<a>` named by the band's `title`, and a chevron affordance sits at its closing lower corner, in…
 - An unsafe `mediaHref` (`javascript:`, `data:`, any non-web scheme, `//host`) counts as unset: no `data-media-href`, no link, and a click on the band follows nothing.
 - A band carrying `mediaHref` is clickable as a whole: the pointer turns to `cursor-pointer`, and a click anywhere outside a control follows the URL: in a new tab with `Cmd`/`Ctrl` held (opened with `noopener,noreferrer`), and not at all while the reader is selecting text or when a consumer's own `click` listener called `preventDefault()`. Links and buttons inside the band keep their own destinations. The keyboard path is the media cell's link, so the band adds no tab stop
 - Hovering a band carrying `mediaHref` lights every link in the `actions` slot as if it were hovered itself (its hover overlay shows and a trailing icon nudges forward) and pressing the band shows their active overlay,…
@@ -4966,6 +4969,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `description` | `string` | `''` | false | The sentence continuing the caption after the lead; overridden by the default slot. |
 | `src` | `string` | `''` | false | URL of the tile's media image; ignored when the `media` slot is filled. |
 | `alt` | `string` | `''` | false | Alternative text describing what the image shows; empty keeps it decorative. |
+| `fetchPriority` | `MediaTileFetchPriority` | `'auto'` | false | Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. |
 | `padded` | `boolean` | `true` | false | Inset the media — inside the frame in the `frame` register, from the cell's edges in `plain`. Turn it off for an asset that should run to the cell's edges; the caption keeps its own inset either way. |
 | `fluid` | `boolean` | `false` | false | Stretch the media to the frame's full width with its aspect ratio locked, so it grows and shrinks with the tile; off, slotted media keeps its own size, centred. |
 | `mediaScale` | `number` | `1` | false | Scale of the media inside its frame, around its centre. The frame keeps its size and clips whatever grows past it, so a scene drawn small on its canvas can be fitted to the tile without changing the band's rhythm. |
@@ -4980,6 +4984,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## States
 
 - Visual states: `default`
+- The `src` image decodes off the main thread and loads lazily (`loading="lazy"`, `decoding="async"`); `fetchPriority="high"` lands as `fetchpriority="high"` and `loading="eager"`, for a tile whose image is the page's l…
 - `data-variant` carries the register, and is what moves the inset from the frame to the tile
 - `data-media` mirrors whether the frame holds any media
 - `data-padded` mirrors the `padded` prop
@@ -7438,6 +7443,103 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ---
 
+<!-- components/connectors-section.md -->
+
+# Connectors Section
+
+> The "where we connect" band of a marketing page: a centered statement with an optional button, framed in the middle of the band, with partner marks set on tiles to either side and a connector routed from each tile into the statement. It is a page section: the site places it from a `{ _id: 'connectors-section', props }` entry and binds `props` straight onto it.
+
+- Import: `import ConnectorsSection from '@aziontech/ui/connectors-section'`
+- Category: section · Surface: site · Structure: monolithic
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+
+## When to use
+
+- Use ConnectorsSection to show that Azion plugs into a set of named platforms (cloud marketplaces, providers, distributors), and the statement is what those platforms connect to.
+- Rendering page JSON, or you need a whole band with no custom content: the section (`connectors-section`). There is no hand-composed primitive: build a custom band from `Module`, `ModuleHeader` and `RegistrationFrame`.
+- With two to eight marks; the first half sits at the inline start, the rest at the inline end.
+
+## Do
+
+- Pass `logoLight` beside `logo` for any mark whose dark-theme file differs, such as a wordmark drawn in black (`logo` is then the reversed file).
+- Keep the `title` to one line on desktop; the statement cell is sized for a short sentence.
+- Use symbol marks or short wordmarks: a tile is 56 px (64 px from `md`) and the mark is 24 px tall.
+
+## Don’t
+
+- For a wall of customer logos with no relationship to show: use `logo-wall-section` or `recognition-marquee-section`.
+- For integrations the reader browses or filters: use `listing-index-section`.
+- For a product diagram with named nodes and flows: use `architecture-tabs-section`.
+
+## Related
+
+`module-header`, `logo-wall-section`, `stats-section`.
+
+## Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `marks` | `ConnectorsSectionMark[]` | `[]` | false | The marks set on tiles, in order, the first half at the inline start and the rest at the inline end; each is `{ name, logo, logoLight? }`. The band renders nothing when empty. |
+| `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
+| `eyebrow` | `string` | `''` | false | Eyebrow above the statement. |
+| `title` | `string` | `''` | false | The statement the connectors dock into, rendered as the band's `h2` and naming its region. |
+| `description` | `string` | `''` | false | Supporting sentence under the statement. |
+| `primaryAction` | `ModuleHeaderAction` | `undefined` | false | Large button under the statement; `{ label, href, trailing?, target? }`. Shown only with a label and a link. |
+
+## States
+
+- Extension points: `ConnectorsSectionProps` and `ConnectorsSectionMark` are exported (and `ModuleHeaderAction` re-exported); the consumer `class` merges onto the root; the root `data-testid` falls back to `connectors-section` and the parts are `${testId}__region`, `__tile`, `__connectors`; the root carries `data-slot="connectors-section"` and the parts carry `data-slot` (`connectors-section-region`, `-hub`, `-tile`, `-connector`, `-packet`).
+- Visual states: `default`, `still` (the reader prefers reduced motion: the connectors are drawn and nothing travels on them)
+- Layout: `data-layout` on the region is `side` from `md` (the tiles sit on both sides of the statement and each connector bends into a port on the statement's edge) and `stack` below it (the tiles wrap in a centered ro…
+- Empty: when `marks` is empty the band renders nothing, header included
+- The action renders only when `primaryAction` has both `label` and `href`
+- A mark with `logoLight` draws `logo` on the dark theme and `logoLight` on the light theme (`third-party-logo`'s pair)
+- The connectors are drawn after the first measure; before it (and on the server) the SVG is empty
+
+## Accessibility
+
+- Keyboard map: `Tab` reaches the action, `Enter` follows it.
+- ARIA: the root `<section>` (from `SectionBand`) is the band's one region, named by `title`; the statement is its `h2`; each mark is an image named by its `name`; the glow, the side frames and the connector `svg` are `…
+- No CSS transition or animation classes; the SVG motion is not rendered under reduced motion.
+
+## Examples
+
+### Default
+
+```vue
+<script setup>
+  import awsExtendedColor from '@aziontech/ui/assets/aws-extended-color.svg'
+  import awsExtendedReversed from '@aziontech/ui/assets/aws-extended-reversed.svg'
+  import azureSymbolColor from '@aziontech/ui/assets/azure-symbol-color.svg'
+  import gcpSymbolColor from '@aziontech/ui/assets/gcp-symbol-color.svg'
+  import ConnectorsSection from '@aziontech/ui/connectors-section'
+
+  const marks = [
+    { name: 'Microsoft Azure', logo: azureSymbolColor },
+    { name: 'Amazon Web Services', logo: awsExtendedReversed, logoLight: awsExtendedColor },
+    { name: 'Google Cloud', logo: gcpSymbolColor }
+  ]
+
+  const primaryAction = {
+    label: 'Become a partner',
+    href: 'https://example.com/partners',
+    trailing: true
+  }
+</script>
+
+<template>
+  <ConnectorsSection
+    eyebrow="Azion on cloud marketplaces"
+    title="Azion where your customers already buy cloud"
+    description="Your customers can buy the Azion Platform through the cloud marketplace they already use."
+    :marks="marks"
+    :primary-action="primaryAction"
+  />
+</template>
+```
+
+---
+
 <!-- components/console-showcase-section.md -->
 
 # Console Showcase Section
@@ -7772,7 +7874,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `title` | `string` | `''` | false | Headline of the band, rendered as its `h2` in the title cell. |
 | `description` | `string` | `''` | false | One-line lead under the headline. |
 | `primaryAction` | `ModuleHeaderAction` | `undefined` | false | Button pinned to the foot of the title cell; `{ label, href, trailing?, target? }` where `trailing` adds the chevron. Omitted when absent. |
-| `items` | `CustomerUseCasesSectionItem[]` | `[]` | false | The use cases rendered as frame cells, in order; each item is `{ icon, title, description }`. |
+| `items` | `CustomerUseCasesSectionItem[]` | `[]` | false | The use cases rendered as frame cells, in order; each item is `{ icon, title, description, href? }`, and an `href` renders the cell's claim as a link. |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a hash link can target it. |
 
 ## States
@@ -7780,11 +7882,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Visual states: `default`
 - Empty: when `items` is empty the band renders nothing (not the title cell, not the frame) because a use-case band with no use cases is absent from the page, not an `empty-state`
 - The title cell spans two rows from `lg`, so four items fill a three-column grid exactly
+- An item with `href` renders its `feature-item` as a link to it, its headline closing on a trailing arrow; items without one stay plain cells
 - The eyebrow carries the `//` prefix that marks every marketing section header (decision EB-1).
 
 ## Accessibility
 
-- Keyboard map: `Tab` reaches the action link; `Enter` follows it.
+- Keyboard map: `Tab` reaches the action link, then each linked use case in order; `Enter` follows it.
 - ARIA: the band is a `<section>` labelled by its `h2` (`aria-labelledby`); each use case is a `feature-item` with an `h3`, so the outline reads band > use cases.
 
 ## Examples
@@ -8485,7 +8588,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - `descriptionLink` renders inline after `description`, underlined, followed by `descriptionAfter`, so the copy reads as one sentence
 - `paragraphs` render inside the description, after it and before the actions, each on its own line at body size, opening on its `lead` in the default text colour when set; they come before the form in the reading order…
 - `messages.formTitle` renders as an `h2` above the fields, names the field group (`aria-labelledby`, replacing the `formAriaLabel` legend) and goes away with the form when `submitted` replaces it
-- Without `items` or `paragraphs`, the copy block is sticky from `lg` (it stays in view while the taller form scrolls past); with either it scrolls with them
+- Without `items` or `paragraphs`, the copy block is sticky from `lg` (it stays in view while the taller form scrolls past); with either it scrolls with them, and the form's column pins below the banner instead (`data-s…
+- The highlights list caps at `var(--container-md)`
 - `loading` also sets `disabled` on the `fieldset`, so the browser locks every control in it
 - Empty: when `title` is empty the band renders nothing but its root; when `items` is empty the list is omitted; when `marqueeMarks` is empty the strip is omitted
 
@@ -9679,7 +9783,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Media Split Stack Section
 
-> A run of large media-split bands that pile up under the site header as the page scrolls, each a centered claim with an outlined "learn more" button beside its picture, the whole band linking through. An optional centered section title at the medium size opens the run, as the run headers of the live product pages do.
+> A run of large media-split bands that pile up under the site header as the page scrolls, each a centered claim with a large, outlined "learn more" button beside its picture, the whole band linking through. An optional centered section title at the medium size opens the run, as the run headers of the live product pages do.
 
 - Import: `import MediaSplitStackSection from '@aziontech/ui/media-split-stack-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -11466,7 +11570,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Stats Section
 
-> The proof-by-numbers band of a marketing page: a framed row of big figures, each with its caption and optional prefix or unit. It is a page section: the site places it from a `{ _id: 'stats-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame` and `stats`, which owns the figures' scale and layout.
+> The proof-by-numbers band of a marketing page: a framed row of big figures, each with its caption and optional prefix or unit, optionally opened by a section header with a supporting sentence and up to two buttons.
 
 - Import: `import StatsSection from '@aziontech/ui/stats-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -11476,11 +11580,13 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Use StatsSection for a band of proof figures placed from page JSON.
 - Rendering page JSON, or you need a whole band with no custom content: the section (`stats-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`stats`).
 - To state reach, scale or results in three to five figures right after a hero or a claim.
+- To open a page block with a headline whose proof is the figures under it: set `title` and, when the block leads somewhere, `primaryAction`.
 
 ## Do
 
 - Keep `value` short and the unit in `suffix`, so the figure reads at a glance.
 - Three to five items; more than that and the figures stop reading as a band.
+- Use `title-align="split"` with `size="large"` when the headline is the statement and the figures back it up.
 
 ## Don’t
 
@@ -11499,13 +11605,17 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
 | `eyebrow` | `string` | `''` | false | Eyebrow above the headline; shown only with a title. |
 | `title` | `string` | `''` | false | Headline over the figures; the band draws no header when empty. |
+| `description` | `string` | `''` | false | Supporting sentence under the headline; shown only with a title. |
+| `titleAlign` | `ModuleHeaderAlign` | `'center'` | false | Layout of the header: `center` stacks and centers it, `start` stacks it at the start edge, `split` sets the headline and its description in two columns. |
+| `size` | `ModuleHeaderSize` | `'medium'` | false | Step of the headline on the heading scale. |
 | `primaryAction` | `ModuleHeaderAction` | `undefined` | false | Large button in the header; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link. |
 | `secondaryAction` | `ModuleHeaderAction` | `undefined` | false | Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link. |
 
 ## States
 
 - Visual states: `default`
-- Header: with a `title` the band opens on the shared section header (eyebrow, headline, and the primary and outlined secondary buttons at its end); without one it is the bare figure row
+- Visual state `with-header`: with a `title` the band opens on the shared section header (eyebrow, headline, description, and the primary and outlined secondary buttons), laid out by `titleAlign` and stepped by `size`;…
+- Frame: the figure row's registration frame draws a mark on all four corners
 - Empty: when `items` is empty the band renders nothing, a proof band with nothing to prove is absent from the page
 
 ## Accessibility

@@ -20062,6 +20062,7 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-state` values: `open` | `closed`, on the item, the trigger, and the content
+- Closed content stays in the page: `Accordion.Content` always renders its region and, once it has collapsed, carries `hidden="until-found"`, so the browser's find in page searches it.
 - `data-disabled` mirrors the per-item `disabled` prop
 - `data-orientation`: `vertical`
 - `data-slot="accordion"` on the root (each part carries its own name), so an app can style any part from outside
@@ -28509,7 +28510,7 @@ The imperative API is backed by a small reactive store composable, declared here
 
 ## Sub-components
 
-_none_: one public `.vue` file. The list is rendered by the component itself (teleported to `body`, positioned with `usePlacement`); options are data, rendered through the optional `option` slot. The option rows live in a private part (`parts/combobox-sections.vue`), and the list states are the shared `ListState` part, placed in the panel after the listbox.
+_none_: one public `.vue` file. The list is rendered by the component itself (teleported to `body`, positioned with the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback); options are data, rendered through the optional `option` slot. The option rows live in a private part (`parts/combobox-sections.vue`), and the list states are the shared `ListState` part, placed in the panel after the listbox.
 
 ## v-model
 
@@ -29944,7 +29945,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 ## Sub-components
 
 - `multi-select-trigger/multi-select-trigger.vue`: With the default `variant="summary"` and no `searchable`, a bordered trigger button; otherwise a bordered field (`min-h` of the size) whose start column wraps and holds…
-- `multi-select-content/multi-select-content.vue`: Popover panel teleported to `body` and anchored with `usePlacement`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrol…
+- `multi-select-content/multi-select-content.vue`: Popover panel teleported to `body` and anchored with `useAnchoredPopover`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and…
 
   | Prop               | Type      | Default | JSDoc                                                                                    |
   | ------------------ | --------- | ------- | ---------------------------------------------------------------------------------------- |
@@ -31256,7 +31257,7 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
 ## Sub-components
 
 - `select-trigger/select-trigger.vue`: Bordered trigger field (its value text carries `data-slot="value"`, so a composing component can style it) with an optional `#leading` slot before the value and an optional `#trail…
-- `select-content/select-content.vue`: Popover panel teleported to `body` and anchored with `usePlacement`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrolls its optio…
+- `select-content/select-content.vue`: Popover panel teleported to `body` and anchored with `useAnchoredPopover`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrolls its…
 
   | Prop               | Type      | Default | JSDoc                                                                                    |
   | ------------------ | --------- | ------- | ---------------------------------------------------------------------------------------- |
@@ -34988,7 +34989,7 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 
 # Context Menu
 
-> Menu of actions that opens at the pointer when the user right-clicks an area, presses `Shift+F10` or the context-menu key inside it, or long-presses it on touch. It is the right-click twin of `DropdownMenu`: the root `ContextMenu` owns open state, the pointer anchor, positioning and focus return through the same internal menu core, `ContextMenu.Trigger` marks the area that listens, and the item parts are DropdownMenu's own (`Group`, `Item` with its checkbox and radio variants, `Sub`, `SubTrigger`, `SubContent`), attached to the compound so the two menus look and behave the same.
+> Menu of actions that opens at the pointer when the user right-clicks an area, presses `Shift+F10` or the context-menu key inside it, or long-presses it on touch. It is the right-click twin of `DropdownMenu`: the root `ContextMenu` owns open state, the pointer anchor, positioning (the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback) and focus return through the same internal menu core, `ContextMenu.Trigger` marks the area that listens, and the item parts are DropdownMenu's own (`Group`, `Item` with its checkbox and radio variants, `Sub`, `SubTrigger`, `SubContent`), attached to the compound so the two menus look and behave the same.
 
 - Import: `import ContextMenuRoot from '@aziontech/ui/context-menu-root'`
 - Compound import (dot notation, not tree-shakeable): `import ContextMenu from '@aziontech/ui/context-menu'`
@@ -36554,7 +36555,8 @@ above the next dot.
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-state` values on panels: `active` | `inactive`
 - Root: `data-tabs-root` (and the legacy `data-tab-view-root`, kept for selectors written against the v5 name).
-- Panel motion: the incoming panel's inner element plays `content-enter` once on a tab switch; no `data-*` attribute marks it.
+- Panel motion: the incoming panel's inner element plays `content-enter` once on a tab switch, while it carries `data-entering` (set on the switch, cleared on `animationend`).
+- Inactive panels stay in the page: every `Tabs.Content` renders its content, and an inactive panel carries `hidden="until-found"`, so the browser's find in page searches it.
 - Dirty: `data-dirty` on a `Tabs.Trigger` with `dirty`; the dot is not the only cue for assistive tech (a hidden "Unsaved changes" joins the tab's name).
 - Responsive: the tab list (`Tabs.List`) scrolls **horizontally** when the tabs exceed the available width (mobile / narrow viewports) instead of overflowing or wrapping; the scrollbar is visually hidden and the active…
 
@@ -38041,7 +38043,7 @@ The compound `./hover-card` also exports `useHoverCardContext` and the `HoverCar
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `side` | `PopoverSide \| 'auto'` | `'bottom'` | false | Side of the trigger the panel opens on, flipped when it does not fit; `'start'` and `'end'` fall back below, then above, the trigger when neither horizontal side fits (a phone); `'auto'` opens below, or above when there is no room below inside the clipping boundary (the window, or the scrolling ancestor that holds the trigger). |
+| `side` | `PopoverSide \| 'auto'` | `'bottom'` | false | Side of the trigger the panel opens on, flipped when it does not fit; `'start'` and `'end'` fall back below, then above, the trigger when neither horizontal side fits (a phone); `'auto'` opens below, or above when there is no room below inside the clipping boundary (the viewport for a top-layer panel; the window, or the scrolling ancestor that holds the trigger, for the script fallback). |
 | `align` | `PopoverAlign` | `'start'` | false | Alignment along the trigger edge. |
 | `sideOffset` | `number` | `4` | false | Pixel gap between the trigger and the panel. |
 | `disabled` | `boolean` | `false` | false | Prevents the trigger from opening the panel and applies disabled tokens. |

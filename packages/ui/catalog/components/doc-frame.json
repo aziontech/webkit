@@ -29,6 +29,13 @@
    "doc": "Alternative text for the framed media."
   },
   {
+   "name": "fetchPriority",
+   "type": "DocFrameFetchPriority",
+   "default": "'auto'",
+   "required": "false",
+   "doc": "Browser fetch priority of a still (`fetchpriority`): `'high'` for a screenshot at the top of a page, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. The full-screen copy is unaffected."
+  },
+  {
    "name": "autoplay",
    "type": "boolean",
    "default": "false",

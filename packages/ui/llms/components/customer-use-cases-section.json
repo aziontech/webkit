@@ -64,7 +64,7 @@
    "type": "CustomerUseCasesSectionItem[]",
    "default": "[]",
    "required": "false",
-   "doc": "The use cases rendered as frame cells, in order; each item is `{ icon, title, description }`."
+   "doc": "The use cases rendered as frame cells, in order; each item is `{ icon, title, description, href? }`, and an `href` renders the cell's claim as a link."
   },
   {
    "name": "anchor",

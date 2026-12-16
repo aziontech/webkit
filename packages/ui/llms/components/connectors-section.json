@@ -1,0 +1,89 @@
+{
+ "name": "connectors-section",
+ "binding": "ConnectorsSection",
+ "import": "@aziontech/ui/connectors-section",
+ "treeShakeableImport": "@aziontech/ui/connectors-section",
+ "category": "section",
+ "surface": "site",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "The \"where we connect\" band of a marketing page: a centered statement with an optional button, framed in the middle of the band, with partner marks set on tiles to either side and a connector routed from each tile into the statement. It is a page section: the site places it from a `{ _id: 'connectors-section', props }` entry and binds `props` straight onto it. It composes the shared `SectionBand` part (`module` and `registration-frame`, with `label` set to `title`), `module-header` for the statement, `third-party-logo` for the marks and `button` for the action. The connectors are measured from the rendered layout, so they follow the tiles at every width; below `md` the tiles wrap in a row under the statement and the connectors rise into it. Ported from the 5.x connectors band (main #1217).",
+ "setup": null,
+ "useWhen": [
+  "Use ConnectorsSection to show that Azion plugs into a set of named platforms (cloud marketplaces, providers, distributors), and the statement is what those platforms connect to.",
+  "Rendering page JSON, or you need a whole band with no custom content: the section (`connectors-section`). There is no hand-composed primitive: build a custom band from `Module`, `ModuleHeader` and `RegistrationFrame`.",
+  "With two to eight marks; the first half sits at the inline start, the rest at the inline end."
+ ],
+ "avoidWhen": [
+  "For a wall of customer logos with no relationship to show: use `logo-wall-section` or `recognition-marquee-section`.",
+  "For integrations the reader browses or filters: use `listing-index-section`.",
+  "For a product diagram with named nodes and flows: use `architecture-tabs-section`."
+ ],
+ "related": [
+  "`module-header`: the statement the connectors dock into.",
+  "`logo-wall-section`: marks as social proof, without connectors.",
+  "`stats-section`: the same frame, for figures."
+ ],
+ "bestPractices": [
+  "Pass `logoLight` beside `logo` for any mark whose dark-theme file differs, such as a wordmark drawn in black (`logo` is then the reversed file).",
+  "Keep the `title` to one line on desktop; the statement cell is sized for a short sentence.",
+  "Use symbol marks or short wordmarks: a tile is 56 px (64 px from `md`) and the mark is 24 px tall."
+ ],
+ "props": [
+  {
+   "name": "marks",
+   "type": "ConnectorsSectionMark[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The marks set on tiles, in order, the first half at the inline start and the rest at the inline end; each is `{ name, logo, logoLight? }`. The band renders nothing when empty."
+  },
+  {
+   "name": "anchor",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "In-page id set on the band so a `#hash` link can scroll to it."
+  },
+  {
+   "name": "eyebrow",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Eyebrow above the statement."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "The statement the connectors dock into, rendered as the band's `h2` and naming its region."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting sentence under the statement."
+  },
+  {
+   "name": "primaryAction",
+   "type": "ModuleHeaderAction",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Large button under the statement; `{ label, href, trailing?, target? }`. Shown only with a label and a link."
+  }
+ ],
+ "events": [],
+ "slots": [],
+ "styleSeam": false,
+ "stability": "preview",
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "file": "examples/connectors-section/default.vue"
+  }
+ ],
+ "docs": "components/connectors-section.md"
+}
