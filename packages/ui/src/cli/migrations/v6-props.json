@@ -869,7 +869,16 @@
     "kind": "variant"
   },
   "combobox": {
-    "emptyText": "noMatch"
+    "emptyText": "noMatch",
+    "moreRows": {
+      "removed": "paging is a companion part: import ComboboxLoadMore from '@aziontech/ui/combobox-load-more' and place it in the Combobox load-more slot: <template #load-more><ComboboxLoadMore :more-rows=\"…\" :loading-more=\"…\" @load-more=\"…\" /></template>."
+    },
+    "loadingMore": {
+      "removed": "move :loading-more onto ComboboxLoadMore: import ComboboxLoadMore from '@aziontech/ui/combobox-load-more' and place it in the Combobox load-more slot: <template #load-more><ComboboxLoadMore :more-rows=\"…\" :loading-more=\"…\" @load-more=\"…\" /></template>."
+    },
+    "@load-more": {
+      "removed": "listen to load-more on ComboboxLoadMore: import ComboboxLoadMore from '@aziontech/ui/combobox-load-more' and place it in the Combobox load-more slot: <template #load-more><ComboboxLoadMore :more-rows=\"…\" :loading-more=\"…\" @load-more=\"…\" /></template>."
+    }
   },
   "console-layout": {
     "navigationExpanded": "navigationOpen",

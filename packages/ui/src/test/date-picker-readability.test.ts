@@ -133,20 +133,25 @@ describe('date pickers stay readable at every width', () => {
       expect(outside(panel, width)).toEqual([])
     })
 
-    it('DateRangePicker: both tabs are as thin as the calendar', async () => {
+    it('DateRangePicker: both tabs share one fluid width that holds the calendar', async () => {
       if (width < 640) return
       await atWidth(width)
       const view = mount(WithStep)
       const panel = await openPanel(view, 'date-range-picker')
-      const grid = within(panel).getByRole('grid').getBoundingClientRect().width
-      const gutter = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) * 2
-      const thin = grid + gutter + 4
-      expect(panel.getBoundingClientRect().width).toBeLessThanOrEqual(thin)
+      const container = getComputedStyle(panel).getPropertyValue('--container-xs')
+      const probe = document.createElement('div')
+      probe.style.width = container
+      document.body.append(probe)
+      const fluid = Math.min(probe.getBoundingClientRect().width, width - 16)
+      probe.remove()
+      const absolute = panel.getBoundingClientRect().width
+      expect(Math.abs(absolute - fluid)).toBeLessThanOrEqual(1)
+      expect(within(panel).getByRole('grid').getBoundingClientRect().width).toBeLessThan(absolute)
       await fireEvent.click(within(panel).getByRole('radio', { name: 'Relative' }))
       await nextTick()
       await frame()
       expect(within(panel).getByTestId('date-range-picker__relative')).toBeTruthy()
-      expect(panel.getBoundingClientRect().width).toBeLessThanOrEqual(thin)
+      expect(panel.getBoundingClientRect().width).toBe(absolute)
     })
 
     it.each(['en-US', 'pt-BR'])(
@@ -324,9 +329,37 @@ describe('Refresh every starts the footer and Apply ends it', () => {
   it.each([
     [320, 'ltr'],
     [390, 'ltr'],
-    [1280, 'ltr'],
     [390, 'rtl']
-  ] as const)('on one row at %ipx (%s)', async (width, dir) => {
+  ] as const)('stacked full width on a phone at %ipx (%s)', async (width, dir) => {
+    await atWidth(width)
+    const view = render(
+      defineComponent({
+        setup: () => () =>
+          h(
+            ConfigProvider,
+            { now: NOW, timeZone: 'UTC', locale: 'en-US', catalogs: LOCALES, dir },
+            { default: () => h(AutoRefresh) }
+          )
+      })
+    )
+    const panel = await openPanel(view, 'date-range-picker')
+    const refresh = within(panel)
+      .getByTestId('date-range-picker__refresh-select')
+      .getBoundingClientRect()
+    const cancel = within(panel).getByRole('button', { name: 'Cancel' }).getBoundingClientRect()
+    const apply = within(panel).getByRole('button', { name: 'Apply' }).getBoundingClientRect()
+    expect(refresh.bottom).toBeLessThanOrEqual(apply.top)
+    expect(apply.bottom).toBeLessThanOrEqual(cancel.top)
+    for (const part of [refresh, cancel]) {
+      expect(Math.abs(part.left - apply.left)).toBeLessThanOrEqual(1)
+      expect(Math.abs(part.width - apply.width)).toBeLessThanOrEqual(1)
+    }
+    expect(apply.right).toBeLessThanOrEqual(width)
+  })
+
+  it('on one row at 1280px (ltr)', async () => {
+    const width = 1280
+    const dir = 'ltr'
     await atWidth(width)
     const view = render(
       defineComponent({
@@ -349,13 +382,8 @@ describe('Refresh every starts the footer and Apply ends it', () => {
     expect(
       Math.abs(refresh.top + refresh.height / 2 - (apply.top + apply.height / 2))
     ).toBeLessThanOrEqual(2)
-    if (dir === 'ltr') {
-      expect(refresh.right).toBeLessThanOrEqual(cancel.left)
-      expect(cancel.right).toBeLessThanOrEqual(apply.left)
-      expect(refresh.left - box.left).toBeLessThan(box.right - apply.right + 24)
-    } else {
-      expect(refresh.left).toBeGreaterThanOrEqual(cancel.right)
-      expect(cancel.left).toBeGreaterThanOrEqual(apply.right)
-    }
+    expect(refresh.right).toBeLessThanOrEqual(cancel.left)
+    expect(cancel.right).toBeLessThanOrEqual(apply.left)
+    expect(refresh.left - box.left).toBeLessThan(box.right - apply.right + 24)
   })
 })

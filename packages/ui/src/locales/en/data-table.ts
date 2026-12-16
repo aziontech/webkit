@@ -8,7 +8,5 @@ export const dataTable = {
   reorderLocked: 'Clear the sort to reorder rows.',
   reorderMoved: 'Moved {name} to position {position} of {total}.',
   reorderDropped: 'Dropped {name} at position {position} of {total}.',
-  reorderCancelled: 'Reorder cancelled.',
-  columnMoved: 'Moved {name} to position {position} of {total}.',
-  columnMoveCancelled: 'Move cancelled.'
+  reorderCancelled: 'Reorder cancelled.'
 } as const

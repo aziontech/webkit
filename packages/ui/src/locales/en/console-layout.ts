@@ -7,6 +7,5 @@ export const consoleLayout = {
   noMatch: 'No page or command matches your search.',
   pages: 'Pages',
   searchShortcut: 'Search pages and commands',
-  info: 'Info',
-  activityBar: 'Sections'
+  info: 'Info'
 } as const

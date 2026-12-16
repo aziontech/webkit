@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Component } from 'vue'
 import { nextTick } from 'vue'
 
-import CopyPromptButtonDefault from '../../examples/copy-prompt-button/default.vue'
 import EyebrowCursor from '../../examples/eyebrow/cursor.vue'
 import HighlightButtonDefault from '../../examples/highlight-button/default.vue'
 import NetworkMapAnimated from '../../examples/network-map/animated.vue'
@@ -16,7 +15,6 @@ import TextureVariants from '../../examples/texture/variants.vue'
 const LIMIT = 5000
 
 const EXAMPLES: [string, Component][] = [
-  ['copy-prompt-button/default', CopyPromptButtonDefault],
   ['eyebrow/cursor', EyebrowCursor],
   ['highlight-button/default', HighlightButtonDefault],
   ['network-map/animated', NetworkMapAnimated],
@@ -64,9 +62,9 @@ describe('decorative motion stops by itself within five seconds (WCAG 2.2.2)', (
 })
 
 describe('a status pulse runs for as long as its status lasts', () => {
-  it('reasoning/streaming: the sparkle pulses while the model streams', async () => {
+  it('reasoning/streaming: the label shimmers while the model streams', async () => {
     const { container } = await mounted(ReasoningStreaming)
-    const sparkle = container.querySelector<HTMLElement>('i[data-streaming]')!
+    const sparkle = container.querySelector<HTMLElement>('span[data-streaming]')!
     await vi.waitFor(() => expect(sparkle.getAnimations().length).toBeGreaterThan(0))
     const [animation] = sparkle.getAnimations()
     expect((animation!.effect as KeyframeEffect).getKeyframes().length).toBeGreaterThan(0)

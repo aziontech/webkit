@@ -7,16 +7,23 @@ export const ptBR: Messages = {
     approved: 'Aprovado',
     denied: 'Negado',
     expired: 'Pedido expirado',
+    pending: 'Aguardando aprovação',
+    details: 'Detalhes',
     confirmLabel: 'Digite {phrase} para confirmar',
     arguments: 'Argumentos',
     invalidArguments: 'Estes argumentos não são válidos. Corrija-os para aprovar.',
     phraseMismatch: 'O texto não corresponde a {phrase}. Digite exatamente para confirmar.'
   },
   agentQuestion: {
-    pickAnswer: 'Escolha uma resposta.',
+    pickAnswer: 'Selecione uma resposta.',
     enterAnswer: 'Digite uma resposta.',
     previous: 'Voltar',
     progress: 'Pergunta {index} de {count}',
+    answers: 'Suas respostas',
+    previousAnswer: 'Resposta anterior',
+    nextAnswer: 'Próxima resposta',
+    position: '{index} de {count}',
+    reviewed: 'Pergunta {index} de {count}: {title} {outcome}',
     submit: 'Enviar',
     yes: 'Sim',
     no: 'Não',
@@ -46,6 +53,7 @@ export const ptBR: Messages = {
   },
   mcpAppFrame: {
     loading: 'Carregando {title}',
+    loadingLabel: 'Carregando app',
     errorTitle: 'Não é possível exibir {title}',
     errorDescription: 'O app foi bloqueado ou não pôde ser carregado aqui.'
   },
@@ -86,8 +94,7 @@ export const ptBR: Messages = {
     branch: 'Ramificar em novo chat',
     edit: 'Editar mensagem',
     editField: 'Edite sua mensagem',
-    cancel: 'Cancelar',
-    send: 'Enviar'
+    cancel: 'Cancelar'
   },
   citation: {
     label: 'Fonte {index}: {title}',
@@ -140,14 +147,19 @@ export const ptBR: Messages = {
     dictationFailed: 'O ditado parou. Tente de novo',
     model: 'Modelo',
     mode: 'Modo',
-    searchModels: 'Buscar modelos...',
-    moreModels: 'Mais modelos',
+    searchModels: 'Buscar modelos',
+    providers: 'Provedores',
+    noFavorites: 'Nenhum favorito ainda. Marque um modelo com a estrela para mantê-lo aqui.',
     favorites: 'Favoritos',
     addFavorite: 'Adicionar aos favoritos',
     removeFavorite: 'Remover dos favoritos',
-    favorite: 'Favorito',
     favoriteAdded: '{model} adicionado aos favoritos',
     favoriteRemoved: '{model} removido dos favoritos',
+    addFavoriteFor: 'Adicionar aos favoritos: {model}',
+    removeFavoriteFor: 'Remover dos favoritos: {model}',
+    modelTrigger: 'Modelo: {model}',
+    modelTriggerMode: 'Modelo: {model}, {mode}',
+    accessTrigger: '{title}: {mode}',
     access: 'Permissões',
     context: 'Escolher contexto',
     contextRemove: 'Remover contexto',
@@ -275,6 +287,9 @@ export const ptBR: Messages = {
     remove: 'Remover item',
     rowAction: '{label} {index}',
     addGroup: 'Adicionar grupo OU',
+    addAnd: 'E',
+    addOr: 'Ou',
+    addJoined: '{label} unida por {word}',
     emptyTitle: 'Nenhum item ainda.',
     remaining: {
       one: 'Você pode adicionar mais {count}.',
@@ -286,6 +301,9 @@ export const ptBR: Messages = {
     group: 'Grupo {index}',
     and: 'e',
     or: 'ou',
+    if: 'se',
+    changeCombinator: '{word}, trocar combinador',
+    joinChanged: 'Item {index} agora unido por {word}.',
     reorder: 'Reordenar item {index}',
     reorderHint: 'Arraste ou pressione Seta para cima ou Seta para baixo para mover.',
     moveUp: 'Mover item {index} para cima',
@@ -351,8 +369,7 @@ export const ptBR: Messages = {
     selectAll: 'Selecionar tudo nesta página',
     emptyTitle: 'Nenhum item ainda',
     emptyDescription: 'Os itens que você criar aparecem aqui.',
-    errorTitle: 'Não foi possível carregar os itens',
-    retry: 'Tentar novamente'
+    errorTitle: 'Não foi possível carregar os itens'
   },
   carousel: {
     next: 'Próximo slide',
@@ -468,7 +485,9 @@ export const ptBR: Messages = {
   },
   command: {
     back: 'Voltar de {page}',
-    noMatch: 'Nenhum resultado encontrado.',
+    clearSearch: 'Limpar busca',
+    noMatch: 'Nenhum resultado encontrado',
+    noMatchDescription: 'Tente outra palavra ou confira a grafia.',
     placeholder: 'Buscar em tudo',
     title: 'Menu de comandos'
   },
@@ -494,7 +513,6 @@ export const ptBR: Messages = {
     home: 'Página inicial da Azion',
     openNavigation: 'Abrir navegação',
     accountMenu: 'Menu da conta',
-    activityBar: 'Seções',
     searchPlaceholder: 'Buscar páginas e comandos',
     noMatch: 'Nenhuma página ou comando corresponde à busca.',
     pages: 'Páginas',
@@ -541,7 +559,6 @@ export const ptBR: Messages = {
     older: 'Mais antigas',
     emptyTitle: 'Nenhuma conversa ainda.',
     errorTitle: 'Não foi possível carregar as conversas',
-    retry: 'Tentar novamente',
     emptyDescription:
       'Suas conversas com o assistente aparecem aqui depois que você fizer uma pergunta.',
     delete: 'Excluir {title}',
@@ -581,7 +598,22 @@ export const ptBR: Messages = {
     unpinProject: 'Desafixar projeto',
     projectSettings: 'Configurações do projeto',
     removeProject: 'Excluir projeto',
-    newChatIn: 'Novo chat em {title}'
+    newChatIn: 'Novo chat em {title}',
+    more: 'Mais ações',
+    branch: 'Branch',
+    pullRequestCount: {
+      one: '{count} pull request',
+      other: '{count} pull requests'
+    },
+    pullRequestCountOf: {
+      one: '{count} pull request em {title}',
+      other: '{count} pull requests em {title}'
+    },
+    pullRequestsOf: 'Pull requests de {title}',
+    pullRequestOpen: 'Aberto',
+    pullRequestMerged: 'Com merge',
+    pullRequestClosed: 'Fechado',
+    diffStat: '{additions} linhas adicionadas, {deletions} linhas removidas'
   },
   qrCode: {
     label: 'Código QR'
@@ -685,7 +717,9 @@ export const ptBR: Messages = {
     order: 'O fim precisa ser depois do início.',
     outOfBounds: 'Escolha um intervalo dentro das datas permitidas.',
     tooLong: 'Escolha um intervalo de até {duration}.',
-    invalidAmount: 'Informe um número inteiro maior que 0.'
+    invalidAmount: 'Informe um número inteiro maior que 0.',
+    timeZoneSearch: 'Buscar fuso horário',
+    timeZoneNoMatch: 'Nenhum fuso horário encontrado.'
   },
   dialog: {
     close: 'Fechar'
@@ -1010,7 +1044,6 @@ export const ptBR: Messages = {
     empty: 'Nenhuma linha de log corresponde aos filtros atuais.',
     noLines: 'Ainda não há linhas de log.',
     errorTitle: 'Não foi possível carregar os logs',
-    retry: 'Tentar novamente',
     noMatch: 'Nenhuma linha corresponde a “{query}”.',
     clearSearch: 'Limpar busca',
     copy: 'Copiar logs',
@@ -1073,6 +1106,7 @@ export const ptBR: Messages = {
     errorTitle: 'Não foi possível carregar a lista',
     retry: 'Tentar novamente',
     loadMore: 'Carregar mais',
+    loadMoreCount: 'Carregar mais {count}',
     emptyTitle: 'Nenhum item',
     noMatch: 'Nenhum resultado',
     count: {
@@ -1284,7 +1318,9 @@ export const ptBR: Messages = {
     advanced: 'Configurações avançadas',
     mapKey: 'Chave',
     mapValue: 'Valor',
-    duplicateKey: 'Cada chave deve ser única.'
+    duplicateKey: 'Cada chave deve ser única.',
+    summaryOn: 'Ligado',
+    summaryOff: 'Desligado'
   },
   subheader: {
     copyLink: 'Copiar link da seção {title}',
@@ -1320,6 +1356,10 @@ export const ptBR: Messages = {
   },
   skipLink: {
     label: 'Pular para o conteúdo'
+  },
+  slider: {
+    start: 'Mínimo',
+    end: 'Máximo'
   },
   siteHeaderSection: {
     open: 'Abrir navegação',
@@ -1448,7 +1488,9 @@ export const ptBR: Messages = {
   },
   tabs: {
     close: 'Fechar aba',
-    unsaved: 'Alterações não salvas'
+    unsaved: 'Alterações não salvas',
+    previous: 'Abas anteriores',
+    next: 'Próximas abas'
   },
   tagEditor: {
     label: 'Tags',
@@ -1493,8 +1535,7 @@ export const ptBR: Messages = {
     loading: 'Carregando atividade',
     emptyTitle: 'Nenhuma atividade ainda',
     emptyDescription: 'Os eventos aparecem aqui conforme acontecem.',
-    errorTitle: 'Não foi possível carregar a atividade',
-    retry: 'Tentar novamente'
+    errorTitle: 'Não foi possível carregar a atividade'
   },
 
   countdown: {
@@ -1535,7 +1576,6 @@ export const ptBR: Messages = {
     emptyTitle: 'Nenhum span neste rastreamento.',
     loading: 'Carregando spans',
     errorTitle: 'Não foi possível carregar o rastreamento',
-    retry: 'Tentar novamente',
     details: 'Detalhes de {name}',
     close: 'Fechar',
     copyName: 'Copiar nome do span',
@@ -1781,7 +1821,7 @@ export const ptBR: Messages = {
     title: 'Configure seu agente de código',
     description:
       'Conecte o agente que você já usa aos servidores MCP da Azion com um token pessoal e deixe ele criar e publicar com a CLI da Azion.',
-    pickAgent: 'Escolha seu agente',
+    pickAgent: 'Selecione seu agente',
     token: 'Crie um token pessoal',
     tokenHint:
       'Os servidores MCP da Azion assinam cada chamada com seu token pessoal. O console mostra o token uma vez só: guarde na sua configuração de usuário, nunca num arquivo do repositório.',
@@ -1846,15 +1886,12 @@ export const ptBR: Messages = {
     reorderLocked: 'Remova a ordenação para reordenar as linhas.',
     reorderMoved: '{name} movido para a posição {position} de {total}.',
     reorderDropped: '{name} solto na posição {position} de {total}.',
-    reorderCancelled: 'Reordenação cancelada.',
-    columnMoved: '{name} movida para a posição {position} de {total}.',
-    columnMoveCancelled: 'Movimento cancelado.'
+    reorderCancelled: 'Reordenação cancelada.'
   },
   markdownEditor: {
     label: 'Mensagem',
-    write: 'Escrever',
-    preview: 'Visualizar',
     toolbar: 'Formatação',
+    showFormatting: 'Mostrar formatação',
     bold: 'Negrito',
     italic: 'Itálico',
     link: 'Link',
@@ -1862,6 +1899,10 @@ export const ptBR: Messages = {
     numberedList: 'Lista numerada',
     quote: 'Citação',
     code: 'Código',
+    codeBlock: 'Bloco de código',
+    rule: 'Divisor',
+    expand: 'Expandir',
+    collapse: 'Recolher',
     shortcut: '{label} ({keys})',
     linkPlaceholder: 'url',
     emptyTitle: 'Nada para visualizar',

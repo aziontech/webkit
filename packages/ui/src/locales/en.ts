@@ -136,6 +136,7 @@ import { siteFooterSection } from './en/site-footer-section'
 import { siteHeaderSection } from './en/site-header-section'
 import { siteLayout } from './en/site-layout'
 import { skipLink } from './en/skip-link'
+import { slider } from './en/slider'
 import { sources } from './en/sources'
 import { splitButton } from './en/split-button'
 import { statTile } from './en/stat-tile'
@@ -316,6 +317,7 @@ export {
   siteHeaderSection,
   siteLayout,
   skipLink,
+  slider,
   sources,
   splitButton,
   statTile,
@@ -497,6 +499,7 @@ export const en = {
   siteHeaderSection,
   siteLayout,
   skipLink,
+  slider,
   sources,
   splitButton,
   statTile,

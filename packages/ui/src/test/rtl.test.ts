@@ -14,6 +14,7 @@ import SelectRoot from '../components/input/select/select.vue'
 import SelectContent from '../components/input/select/select-content/select-content.vue'
 import SelectItem from '../components/input/select/select-item/select-item.vue'
 import SelectTrigger from '../components/input/select/select-trigger/select-trigger.vue'
+import type { SliderValue } from '../components/input/slider/slider.vue'
 import Slider from '../components/input/slider/slider.vue'
 import ConfigProvider from '../components/layout/config-provider/config-provider.vue'
 import DropdownMenu, {
@@ -114,8 +115,12 @@ describe('arrow keys follow the reading direction', () => {
         return () =>
           h(Slider, {
             modelValue: value.value,
-            'onUpdate:modelValue': (next: number) => (value.value = next),
-            onChange: (next: number) => changes.push(next),
+            'onUpdate:modelValue': (next: SliderValue) => {
+              if (typeof next === 'number') value.value = next
+            },
+            onChange: (next: SliderValue) => {
+              if (typeof next === 'number') changes.push(next)
+            },
             step: 5,
             ariaLabel: 'Volume'
           })

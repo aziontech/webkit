@@ -2,7 +2,7 @@ export const agentSetupCard = {
   title: 'Set up your coding agent',
   description:
     'Connect the agent you already use to the Azion MCP servers with a personal token, then let it build and deploy with the Azion CLI.',
-  pickAgent: 'Pick your agent',
+  pickAgent: 'Select your agent',
   token: 'Create a personal token',
   tokenHint:
     'The Azion MCP servers sign every call with your personal token. The console shows it only once: put it in your user configuration, never in a file you commit.',
