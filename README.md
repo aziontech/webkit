@@ -176,7 +176,7 @@ Designers file the issue forms and review screenshots: see
 ```text
 azion-ui/
 ├── apps/
-│   ├── docs/           # Docs site: components, blocks, foundations (vite-ssg)
+│   ├── docs/           # Docs site: components, blocks, foundations (static pages)
 │   ├── demos/          # Routed flows assembled from blocks with `azion-ui add`
 │   ├── visual/         # Playwright visual suite with the real theme CSS
 │   └── icons-gallery/  # Interactive icon browser
