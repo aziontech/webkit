@@ -2,7 +2,7 @@
 
 > Generated from `src/icons.json` by `scripts/build-docs.mjs`. Edit the JSON, then run `npm run build`; do not edit this page by hand.
 
-769 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
+771 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
 
 ## How the icons are organised
 
@@ -12,12 +12,12 @@
   - Platform (9) — The Azion brand, its tools (CLI, API, Ask Azion) and the platform pillars.
   - Solutions (8) — The Azion Solutions, one icon each: the five By Need Solutions and the three By Industry Solutions, named after the Solution's short name.
   - Services (8) — Support plans and professional services.
-- **Interface** (347) — Generic glyphs for the interface. They name an action, an object or a state, never a product.
+- **Interface** (348) — Generic glyphs for the interface. They name an action, an object or a state, never a product.
   - Arrows (51) — Arrows, chevrons, carets, sorting and moving.
   - Actions (37) — Things a person does: edit, copy, delete, search, share, download, zoom.
   - Status (27) — Alerts, information, success, help and states such as on, off or loading.
   - Files (20) — Files, folders, documents and attachments.
-  - Media (25) — Playback, sound, images, video and recording.
+  - Media (26) — Playback, sound, images, video and recording.
   - Communication (13) — Mail, chat, notifications, calls, feeds and webhooks.
   - Commerce (18) — Money, currencies, carts, shops, payment and billing.
   - People (12) — People, accounts and identity.
@@ -26,12 +26,12 @@
   - Layout (27) — Alignment, grids, columns, windows, menus and controls.
   - Objects (72) — Everyday objects and symbols: calendar, clock, lock, key, globe, star, flag, tools.
   - Git (15) — Branches, commits, merges and pull requests.
-- **External** (356) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
+- **External** (357) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
   - Frameworks (51) — Web frameworks and site generators an app can be built with.
   - Languages (17) — Programming and markup languages.
   - AI models (38) — AI models and the labs that make them: language, vision, embedding, speech and audio models, open and closed.
   - AI tools (20) — AI agents, coding assistants, agent frameworks and the Model Context Protocol that connects them to Azion.
-  - Developer tools (22) — Code hosts, CI/CD, editors, build tools and infrastructure as code.
+  - Developer tools (23) — Code hosts, CI/CD, editors, build tools and infrastructure as code.
   - Databases (38) — Databases, data platforms and the ORMs an app connects to them with.
   - Content management (8) — Headless CMSs and site builders an app reads its content from.
   - Observability and data (47) — Log, metrics, streaming, storage and analytics platforms that Data Stream sends data to.
@@ -339,6 +339,7 @@ Playback, sound, images, video and recording.
 | `az az-step-back` | Skip back or previous | A triangle pointing left against a vertical bar |  |
 | `az az-step-forward` | Skip forward or next | A triangle pointing right after a vertical bar |  |
 | `az az-stop` | Stop playback | A square outline |  |
+| `az az-stop-fill` | Stop a running task (generation, playback) | A filled rounded square |  |
 | `az az-video` | Video | A video camera |  |
 | `az az-volume-down` | Lower the volume | A speaker with one sound wave |  |
 | `az az-volume-off` | Mute | A speaker with an X |  |
@@ -536,7 +537,7 @@ Everyday objects and symbols: calendar, clock, lock, key, globe, star, flag, too
 | `az az-moon` | Dark mode or night | A crescent moon |  |
 | `az az-palette` | Colors, theme or appearance | A painter's palette with paint dots |  |
 | `az az-percentage` | Percentage or discount | A percent sign |  |
-| `az az-pin` | Pin an item | A push pin |  |
+| `az az-pin` | Pin an item | A push pin, tilted |  |
 | `az az-qrcode` | QR code | A QR code pattern |  |
 | `az az-route` | A route or path | A winding path between two dots |  |
 | `az az-shield` | Security or protection | A shield outline |  |
@@ -763,6 +764,7 @@ Code hosts, CI/CD, editors, build tools and infrastructure as code.
 | `az-color az-amazon-ecr` | Amazon Elastic Container Registry (container images) | The AWS architecture icon for Amazon Elastic Container Registry |  |
 | `az-color az-azure-container-registry` | Azure Container Registry (container images) | The Azure architecture icon for Azure Container Registry |  |
 | `az-color az-github` | GitHub (developer tool) | The GitHub Octocat |  |
+| `az-color az-npm` | npm (package registry) | The npm logo, a white n on red |  |
 | `az-color az-github-actions` | GitHub Actions (developer tool) | The GitHub Actions logo |  |
 | `az-color az-visual-studio-code` | Visual Studio Code (developer tool) | The Visual Studio Code logo |  |
 | `az-color az-nginx` | NGINX (web server and proxy) | The NGINX logo |  |

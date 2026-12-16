@@ -2334,6 +2334,16 @@
       "legacy": ["ai ai-stop", "pi pi-stop"]
     },
     {
+      "name": "stop-fill",
+      "set": "mono",
+      "group": "interface",
+      "category": "media",
+      "shows": "A filled rounded square",
+      "means": "Stop a running task (generation, playback)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
       "name": "video",
       "set": "mono",
       "group": "interface",
@@ -3695,7 +3705,7 @@
       "set": "mono",
       "group": "interface",
       "category": "object",
-      "shows": "A push pin",
+      "shows": "A push pin, tilted",
       "means": "Pin an item",
       "status": "stable",
       "legacy": ["ai ai-pin", "ai ai-thumbtack", "pi pi-thumbtack"]
@@ -7174,6 +7184,16 @@
       "category": "developer-tool",
       "shows": "The GitHub Octocat",
       "means": "GitHub (developer tool)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "npm",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The npm logo, a white n on red",
+      "means": "npm (package registry)",
       "status": "stable",
       "legacy": []
     },
