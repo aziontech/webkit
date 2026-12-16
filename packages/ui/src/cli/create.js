@@ -21,7 +21,12 @@ export const TEMPLATES = {
   docs: ['docs']
 }
 
-export const DEMO_ONLY = ['src/routes/demo.ts', 'src/components/demo-bar.vue']
+export const DEMO_ONLY = [
+  'src/routes/demo.ts',
+  'src/components/demo-bar.vue',
+  'src/messages/en.json',
+  'src/messages/pt-BR.json'
+]
 const GENERATED_BY_INIT = ['src/azion-ui.css', 'src/azion-ui.sources.css']
 const ENTRIES = ['src/main.ts', 'src/router.ts', 'src/styles/main.css']
 const ROOT_FILES = ['index.html', 'vite.config.ts']

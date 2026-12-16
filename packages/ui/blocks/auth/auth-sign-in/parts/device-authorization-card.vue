@@ -9,7 +9,7 @@
   import { computed, nextTick, ref, useId, watch } from 'vue'
 
   import { type AuthCodeFailure, useCodeCheck } from '../composables/use-code-check'
-  import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
+  import { fillCopy, resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { deviceRequest, deviceScopes, signedInAccount } from '../sample'
   import AuthCard from './auth-card.vue'
   import ScopeList, { type AuthScope } from './scope-list.vue'
@@ -150,7 +150,7 @@
       <PageHeader
         size="large"
         :title-id="titleId"
-        :title="copy.deviceTitle(request.client)"
+        :title="fillCopy(copy.deviceTitle, { client: request.client })"
         :description="entering ? copy.deviceEnterDescription : copy.deviceCheckDescription"
       />
 
@@ -208,7 +208,7 @@
             @complete="onComplete"
           />
           <Field.Description>{{
-            codeError || copy.deviceCodeExpires(request.expires)
+            codeError || fillCopy(copy.deviceCodeExpires, { expires: request.expires })
           }}</Field.Description>
         </Field>
         <Button

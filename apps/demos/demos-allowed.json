@@ -9,6 +9,8 @@
     "src/azion-ui.sources.css"
   ],
   "chrome": {
+    "src/messages/en.json": "Demo chrome: the demo bar's English strings. Never ships in a flow or a starter.",
+    "src/messages/pt-BR.json": "Demo chrome: the demo bar's Portuguese strings. Never ships in a flow or a starter.",
     "src/components/demo-bar.vue": "Demo chrome (owner decision 2026-12-10, option A): theme, direction and language switches and the Flows menu, generated from catalog/demos.json. Never ships in a flow or a starter (create.js DEMO_ONLY).",
     "src/pages/demo-index-page.vue": "Demo chrome: the index of every demo route, read from catalog/demos.json. Served by src/routes/demo.ts, which create.js drops from starters.",
     "src/routes/demo.ts": "Demo chrome: the index route. The short console paths redirect from the shipped route tables (app.ts, auth.ts).",

@@ -10,7 +10,7 @@
   import { computed, nextTick, onMounted, ref, useId } from 'vue'
 
   import { type AuthCodeFailure, useCodeCheck } from '../composables/use-code-check'
-  import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
+  import { fillCopy, resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { codeNotice } from '../lib/sign-in-rules'
   import { mfaAccount, mfaSetupKey, recoveryCodes as sampleRecoveryCodes } from '../sample'
   import AuthCard from './auth-card.vue'
@@ -148,7 +148,7 @@
         <div class="flex flex-col items-center gap-(--spacing-sm)">
           <QrCode
             :value="otpauthUri"
-            :aria-label="copy.qrCodeLabel(account)"
+            :aria-label="fillCopy(copy.qrCodeLabel, { account })"
           />
           <a
             :href="otpauthUri"

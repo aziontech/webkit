@@ -8,7 +8,7 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import type { SignInProvider, SignInValues } from '../auth-sign-in.vue'
-  import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
+  import { fillCopy, resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { emailError, newPasswordError } from '../lib/sign-in-rules'
   import EmailField from './email-field.vue'
   import PasswordField from './password-field.vue'
@@ -55,7 +55,7 @@
   const errors = reactive({ email: '', password: '' })
   const sentNotice = (address: string): SignUpNotice => ({
     severity: 'success',
-    label: copy.value.signUpSent(address)
+    label: fillCopy(copy.value.signUpSent, { address })
   })
 
   const cardNotice = ref<SignUpNotice | null>(

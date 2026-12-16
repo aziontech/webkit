@@ -1,7 +1,7 @@
 import type { ButtonVariant } from '@aziontech/ui/button'
 
 import type { SignInStep } from '../auth-sign-in.vue'
-import { fillEmail, type SignInCopy } from './sign-in-copy'
+import { fillCopy, type SignInCopy } from './sign-in-copy'
 
 /** The heading of a step. */
 export interface SignInStepHeading {
@@ -31,7 +31,7 @@ export const stepHeading = (
   if (step === 'sent') {
     return {
       title: copy.sentTitle,
-      description: fillEmail(copy.sentDescription, resetEmail)
+      description: fillCopy(copy.sentDescription, { email: resetEmail })
     }
   }
   return { title: copy.title, description: copy.description }

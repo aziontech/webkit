@@ -1,0 +1,12 @@
+{
+  "bar": "Controles da demo",
+  "show": "Mostrar controles da demo",
+  "hide": "Ocultar controles da demo",
+  "flows": "Fluxos",
+  "index": "Todas as demos",
+  "light": "Mudar para o tema claro",
+  "dark": "Mudar para o tema escuro",
+  "rtl": "Mudar para direita para a esquerda",
+  "ltr": "Mudar para esquerda para a direita",
+  "language": "Idioma"
+}

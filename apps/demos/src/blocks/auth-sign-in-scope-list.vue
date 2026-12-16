@@ -2,7 +2,7 @@
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
 
-  import type { SignInCopy } from './auth-sign-in.sign-in-copy'
+  import { fillCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
 
   /** One permission the app asks for. */
   export interface AuthScope {
@@ -34,7 +34,7 @@
       :id="headingId"
       class="text-label-md text-(--text-default)"
     >
-      {{ copy.willBeAbleTo(client) }}
+      {{ fillCopy(copy.willBeAbleTo, { client }) }}
     </h2>
     <Card :padded="false">
       <Item.List :aria-labelledby="headingId">
