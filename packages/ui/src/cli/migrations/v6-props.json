@@ -2031,5 +2031,15 @@
         "bottom-right": "bottom-end"
       }
     }
+  },
+  "stats-section": {
+    "kind": {
+      "to": "titleAlign",
+      "values": {
+        "centered": "center",
+        "left": "start",
+        "horizontal": "split"
+      }
+    }
   }
 }
