@@ -7,9 +7,9 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4281-4543
   node_id: 4281:4543
-checksum: 5f60a84ae998722eebae2eec2950b44eae5f0b88a7ee113aefd50e21cacea475
+checksum: abfde1b3b11fc4fef100d4b64e905046e1509a3fc5f726e71f5b191a6a848eff
 created: 2026-06-02
-last_updated: 2026-12-11
+last_updated: 2026-12-16
 ---
 
 # Tooltip — Component Spec
@@ -118,7 +118,7 @@ _No events of its own: `v-model:open` emits `update:open` (6.0 removed the `show
 
 `--popup-origin` is set per instance from the resolved side and alignment (e.g. `top` > `bottom center`).
 
-The panel is positioned with the standalone **`translate`** property, never `top`/`left`: that is what lets a re-anchor be a compositor transition, and it keeps the position independent of the `transform: scale()` the open and close animations use. A tooltip whose text changes while it is up (the copy control swapping `Copy` for `Copied` under the pointer) therefore glides back onto its trigger's centre instead of jumping: measured 21px of width lost, 10.4px off-centre, snapped in one frame before this. The entrance is deliberately excluded: `data-anchored` is only set one frame after the opening placement, so the panel scales in where it belongs rather than travelling in from the off-screen seed.
+The panel is positioned with the standalone **`translate`** property, never `top`/`left`: that is what lets a re-anchor be a compositor transition, and it keeps the position independent of the `transform: scale()` the open and close animations use. In a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`) through the shared `useAnchoredPopover`; the browser keeps it on its trigger, so the `translate` placement and its re-anchor transition below belong to the script fallback (`usePlacement`) used elsewhere. A tooltip whose text changes while it is up (the copy control swapping `Copy` for `Copied` under the pointer) therefore glides back onto its trigger's centre instead of jumping: measured 21px of width lost, 10.4px off-centre, snapped in one frame before this. The entrance is deliberately excluded: `data-anchored` is only set one frame after the opening placement, so the panel scales in where it belongs rather than travelling in from the off-screen seed.
 
 ## Tokens
 

@@ -5,16 +5,16 @@ structure: composition
 status: implemented
 spec_version: 8
 template: 2
-checksum: 52e4993101a1f20f1bde859f4dfcb4ae9d3e7bf67a95e1c85300946b13e35abf
+checksum: 9663c10ebc683130c17398616fdb68be30d5ea33fb618c3bbfe01965e40a7dfd
 created: 2026-11-14
-last_updated: 2026-12-15
+last_updated: 2026-12-16
 ---
 
 # HoverCard — Component Spec
 
 ## Purpose
 
-Rich preview that appears beside a link or name when the pointer rests on it or keyboard focus reaches it, and goes away when both leave. The root `HoverCard` owns the open state, the open and close delays and positioning (the shared `usePlacement`, the same engine as `Popover`); `HoverCard.Trigger` wraps the element being previewed; `HoverCard.Content` is the floating card. It sits between `Tooltip` (one line of plain text) and `Popover` (opened by a click, holds interactive content): the card shows a few lines of supplementary context, such as a person, a resource or a commit, without asking for a click.
+Rich preview that appears beside a link or name when the pointer rests on it or keyboard focus reaches it, and goes away when both leave. The root `HoverCard` owns the open state, the open and close delays and positioning (the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback, the same engine as `Popover`); `HoverCard.Trigger` wraps the element being previewed; `HoverCard.Content` is the floating card. It sits between `Tooltip` (one line of plain text) and `Popover` (opened by a click, holds interactive content): the card shows a few lines of supplementary context, such as a person, a resource or a commit, without asking for a click.
 
 ## When to use
 
@@ -176,7 +176,7 @@ No built-in strings: the card shows only consumer content.
 ## Responsive
 
 - Container queries: none; the card is between `--container-3xs` and `--container-xs` wide.
-- Narrow (≤ 640 px or a narrow container): `usePlacement` flips to the side with room and shifts the card inside the viewport; a long card scrolls inside a height cap.
+- Narrow (≤ 640 px or a narrow container): the placement flips to the side with room and shifts the card inside the viewport; a long card scrolls inside a height cap.
 - Touch: hover is not available on touch, so a tap follows the trigger's link and the card does not open; the destination page carries the same information (see When NOT to use). Keyboard focus opens the card.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 

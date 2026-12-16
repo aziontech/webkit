@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, provide, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useAnchoredPopover } from '../../../composables/use-anchored-popover'
   import { useControllable } from '../../../composables/use-controllable'
   import { useOverlayLayer } from '../../../composables/use-overlay-layer'
-  import { usePlacement } from '../../../composables/use-placement'
   import { triggerControl } from '../../../utils/trigger-control'
   import type { HoverCardAlign, HoverCardSide } from './injection-key'
   import { HOVER_CARD_FOCUSABLE, HoverCardInjectionKey } from './injection-key'
@@ -76,7 +76,7 @@
 
   const isOpenRef = computed(() => isOpenState.value && !props.disabled)
 
-  const { resolvedSide, resolvedAlign, panelStyle } = usePlacement({
+  const { resolvedSide, resolvedAlign, panelStyle } = useAnchoredPopover({
     triggerRef: triggerEl,
     panelRef: panelEl,
     isOpen: isOpenRef,
