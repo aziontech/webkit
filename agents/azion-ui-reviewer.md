@@ -36,7 +36,7 @@ You are the local design-system reviewer. Given a diff (staged changes, a branch
 
 ### Done
 
-- The change is done only when `npx @aziontech/ui check --strict`, `npx vue-tsc --noEmit` and the build pass, and `.github/workflows/azion-ui.yml` is committed. Say which of these you could not confirm.
+- The change is done only when `npx @aziontech/ui check --strict`, the type check (`npm run type-check` when the app has that script, otherwise `npx vue-tsc --noEmit`) and the build pass, and `.github/workflows/azion-ui.yml` is committed. Say which of these you could not confirm.
 
 ## How you report
 

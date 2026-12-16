@@ -30,11 +30,12 @@ Build in this order, every time. The `azion-ui` MCP server answers every lookup.
      (`--template site` for a marketing site, `--template docs` for a documentation site). It copies
      every demo page of this release and runs `init`.
    - Only some screens (most apps): create a Vue app with TypeScript and Vue Router
-     (`npm create vue@latest <name>`), run `git init`, then `npx @aziontech/ui init` and
-     `npx @aziontech/ui add shell/shell-console` for the console layout. Step 4 adds one flow per
-     screen.
-   - An existing Vue app: `git init` if it is not a repository yet, then `npx @aziontech/ui init` and
-     `npx @aziontech/ui add shell/shell-console`.
+     (`npm create vue@latest <name>`), delete its starter views, components and assets, run
+     `git init`, then `npx @aziontech/ui init`. Step 4 adds one flow per screen, and the first flow
+     brings the console layout; run `npx @aziontech/ui add shell/shell-console` only when no flow
+     fits.
+   - An existing Vue app: `git init` if it is not a repository yet, then `npx @aziontech/ui init`,
+     and go on as above.
 2. **Read before writing UI:** `AGENTS.md`, this skill, the skill it points to for the task (for a
    console, `azion-ui-navigation` first) and the rules in `.agents/rules/`.
 3. **Import correctly** (§ Imports below): in `src/main.ts`, keep what `create` or `init` already
@@ -47,15 +48,16 @@ Build in this order, every time. The `azion-ui` MCP server answers every lookup.
    - otherwise the block: `search_blocks`, then `npx @aziontech/ui add <block-id>`;
    - otherwise existing components only, used exactly as `get_component` documents them.
 
-   Never hand-build a control, and never edit a copied block's markup or classes: change only its
-   content, pass your data through its props and handle its events.
+   Never hand-build a control, and never edit a copied block: pass your content and data through
+   its props and handle its events. A block that needs a change gets it upstream, then
+   `add <block-id> --force`.
 
    Demo flows run on sample data: replace the sample imports and the demo store in your own pages and
    glue (`src/pages`, `src/lib`) with your data, and pass it to the blocks through their props. Never
    change the sample in a block copy.
 5. **If nothing existing fits, stop and report what is missing.** Do not invent it: no hand-made
    control, no guessed component, prop or import path.
-6. **Done** only when `npx @aziontech/ui check --strict`, `npx vue-tsc --noEmit` and the build pass,
+6. **Done** only when `npx @aziontech/ui check --strict`, the type check (`npm run type-check` when the app has that script, otherwise `npx vue-tsc --noEmit`) and the build pass,
    and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed, so every pull
    request runs the same checks (§ Done below).
 
@@ -105,9 +107,10 @@ around the routes that share it, when sign-in or a focused create renders withou
   never add a hand-made Back row.
 
 The shell blocks (`shell/shell-console`, `shell/shell-site`, `shell/shell-docs`) are these layouts with
-the real navigation: copy one as your `App.vue` and replace its stand-in body with `<RouterView />`.
-`npx @aziontech/ui add shell/shell-console` writes the block into your views folder and prints the
-path (`src/views/console.vue`): move that file to `src/App.vue`, and skip the route it suggests.
+the real navigation. Keep the copy where `npx @aziontech/ui add shell/shell-console` writes it, and
+as it is (`check --strict` fails a moved or edited copy): render it once from `App.vue` (or from one
+parent route component), pass your navigation and account through its props, and put
+`<RouterView />` in its default slot. A demo flow already does this in its `console-shell-page.vue`.
 A page never renders its own `<main>`, `AppLayout`, `Sidebar`, `AppHeader`, `SiteHeaderSection`,
 `SiteFooterSection` or `Command`. Every platform block is a page body; the one exception is a screen with no rail: a
 create flow (`create/*`, headed by the `top-bar/top-bar-creation` bar) or a

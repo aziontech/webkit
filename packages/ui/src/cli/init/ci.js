@@ -111,8 +111,12 @@ function ciWorkflow({
   branch = 'main',
   nodeLines = nodeStep(null),
   typeCheck = true,
+  typeCheckScript = false,
   build = true
 }) {
+  const typeCheckCommand = typeCheckScript
+    ? `${manager.run} type-check`
+    : `${manager.exec} vue-tsc --noEmit`
   const steps = [
     '      - name: Check out the code',
     `        uses: ${CI_ACTIONS.checkout}`,
@@ -122,7 +126,7 @@ function ciWorkflow({
     ...packageManagerSteps(manager),
     ...run('Install dependencies', manager.install(manager.locked)),
     ...run('Azion UI check', `${manager.exec} azion-ui check --strict`),
-    ...(typeCheck ? run('Type-check', `${manager.exec} vue-tsc --noEmit`) : []),
+    ...(typeCheck ? run('Type-check', typeCheckCommand) : []),
     ...(build ? run('Build', `${manager.run} build`) : [])
   ]
   return [
@@ -157,6 +161,13 @@ function nestedRootAdvice(git) {
   }
 }
 
+const typeCheckLabel = (script) => (script ? 'the type-check script' : 'vue-tsc')
+
+function typeCheckOf(projectDir, pkg) {
+  const typeCheckScript = Boolean(pkg?.scripts?.['type-check'])
+  return { typeCheckScript, typeCheck: typeCheckScript || vueTscState(projectDir).typescript }
+}
+
 export function ciAction(projectDir, pkg, git) {
   if (existsSync(join(projectDir, CI_WORKFLOW_PATH))) {
     return {
@@ -170,15 +181,20 @@ export function ciAction(projectDir, pkg, git) {
   if (git?.repo && !git.atRoot) return nestedRootAdvice(git)
   const manager = detectPackageManager(projectDir, pkg)
   const build = Boolean(pkg?.scripts?.build)
-  const typeCheck = vueTscState(projectDir).typescript
+  const { typeCheck, typeCheckScript } = typeCheckOf(projectDir, pkg)
   const content = ciWorkflow({
     manager,
     branch: defaultBranch(projectDir, git),
     nodeLines: nodeStep(projectDir),
     typeCheck,
+    typeCheckScript,
     build
   })
-  const runs = ['azion-ui check --strict', typeCheck && 'vue-tsc', build && 'the build']
+  const runs = [
+    'azion-ui check --strict',
+    typeCheck && typeCheckLabel(typeCheckScript),
+    build && 'the build'
+  ]
     .filter(Boolean)
     .join(', ')
   return {

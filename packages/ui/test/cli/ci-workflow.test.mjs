@@ -71,6 +71,17 @@ test('init runs the three checks with npm when the app has no other package mana
   assert.doesNotMatch(text, /\b(pnpm|yarn|bunx?)\b/)
 })
 
+test('a create-vue app runs its own type-check script, not a vue-tsc that checks nothing', (t) => {
+  const dir = makeApp(t, {
+    pkg: { scripts: { build: 'vite build', 'type-check': 'vue-tsc --build' } },
+    files: { 'tsconfig.json': '{ "files": [], "references": [] }\n' }
+  })
+  const action = ciOf(planInit(dir, {}))
+  assert.match(action.content, /run: npm run type-check$/m)
+  assert.doesNotMatch(action.content, /vue-tsc --noEmit/)
+  assert.match(action.note, /the type-check script/)
+})
+
 const MANAGERS = [
   {
     name: 'pnpm',

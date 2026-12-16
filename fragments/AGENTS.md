@@ -18,14 +18,16 @@ them is optional):
 
 1. **Start from the demos.** The whole console as the demos show it:
    `npx @aziontech/ui create <name> --template app` (`site`, `docs`). Only some screens (most apps):
-   `npm create vue@latest <name>` (TypeScript, Vue Router), `git init`, `npx @aziontech/ui init`, then
-   `npx @aziontech/ui add shell/shell-console`. Existing Vue app: `git init` if it is not a repository
-   yet, then the same `init` and `add shell/shell-console`.
+   `npm create vue@latest <name>` (TypeScript, Vue Router), delete its starter views, components and
+   assets, `git init`, `npx @aziontech/ui init`; the first flow brings the console layout
+   (`add shell/shell-console` only when no flow fits). Existing Vue app: `git init` if it is not a
+   repository yet, then the same `init`.
 2. **Every screen, in this order:** the demo flow that does it (`search_demos`, or
    `npx @aziontech/ui add flow` to list them, then `npx @aziontech/ui add flow/<name>`); otherwise the block (`search_blocks`, then
    `npx @aziontech/ui add <block-id>`); otherwise existing components only, used exactly as
-   `get_component` documents them. Never hand-build a control; never edit a copied block's markup or
-   classes: change only its content, pass your data through its props and handle its events. A flow
+   `get_component` documents them. Never hand-build a control; never edit a copied block: pass your
+   content and data through its props and handle its events (a block that needs a change gets it
+   upstream, then `add <block-id> --force`). A flow
    runs on sample data: replace the sample imports and the demo store in your own pages and glue
    (`src/pages`, `src/lib`), never in the block copies.
 3. **Nothing fits? Stop and report what is missing.** Do not invent it.
@@ -35,7 +37,7 @@ them is optional):
    compound parts with a dot, `<name>-root` for the root alone; paths from `get_import` /
    `get_component`, never guessed, never `@aziontech/ui` alone, a category path or `src/`; icons
    `az az-<name>`; theme tokens only.
-5. **Done** only when `npx @aziontech/ui check --strict`, `npx vue-tsc --noEmit` and the build pass,
+5. **Done** only when `npx @aziontech/ui check --strict`, the type check (`npm run type-check` when the app has that script, otherwise `npx vue-tsc --noEmit`) and the build pass,
    and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed.
 
 ### Compose the app layout once, then every screen is a page body
@@ -52,9 +54,10 @@ The chrome of an app is one layout component, composed once, in the app's root (
 | Documentation               | `DocLayout` (`@aziontech/ui/doc-layout`)         | sticky header, docs rail (drawer on phones), the "On this page" rail tracking the reading position; the document scrolls                                                                                                                                                                                                                             |
 
 Start the layout from its shell block (`npx @aziontech/ui add shell/shell-console`,
-`shell/shell-site`, `shell/shell-docs`): the block is the `App.vue`, with the real navigation data. `add`
-writes it into your views folder and prints the path; move that file to `src/App.vue` (no route)
-and replace its stand-in body with `<RouterView />`. Every other block is then **only the page body**
+`shell/shell-site`, `shell/shell-docs`): the block is the `App.vue`, with the real navigation data. Keep the copy
+where `add` writes it and as it is: render it once from `App.vue` (or from one parent route
+component), pass your navigation and account through its props, and put `<RouterView />` in its
+default slot. A demo flow already does this in its `console-shell-page.vue`. Every other block is then **only the page body**
 that renders inside the layout's default slot: it renders no `<main>`, `AppLayout`, `Sidebar`,
 `AppHeader`, `SiteHeaderSection`, `SiteFooterSection`, `Command` or navigation data of its own. If a block you
 copied still carries an inline shell (some platform blocks wrap their body in a `AppHeader` and a

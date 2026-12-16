@@ -45,8 +45,8 @@ Build my app with Azion UI (Vue 3). Follow these steps in order.
 
 1. Start from the demos.
    - The whole console as the demos show it: run `npx @aziontech/ui create <name> --template app` (use `--template site` for a marketing site, `--template docs` for a documentation site). It copies every demo page of this release and runs `init`.
-   - Only some screens (most apps): create a Vue app with TypeScript and Vue Router (`npm create vue@latest <name>`), run `git init`, then `npx @aziontech/ui init` and `npx @aziontech/ui add shell/shell-console` for the console layout. Step 4 adds one flow per screen.
-   - An existing Vue app: run `git init` if it is not a repository yet, then `npx @aziontech/ui init` and `npx @aziontech/ui add shell/shell-console`.
+   - Only some screens (most apps): create a Vue app with TypeScript and Vue Router (`npm create vue@latest <name>`), delete its starter views, components and assets, run `git init`, then `npx @aziontech/ui init`. Step 4 adds one flow per screen, and the first flow brings the console layout; run `npx @aziontech/ui add shell/shell-console` only when no flow fits.
+   - An existing Vue app: run `git init` if it is not a repository yet, then `npx @aziontech/ui init`, and go on as above.
 2. Before writing any UI, read `AGENTS.md`, the `azion-ui-usage` skill in `.agents/skills/` and the skill it points to for each task (for a console, `azion-ui-navigation` first), and the rules in `.agents/rules/`. Use the `azion-ui` MCP server for every lookup.
 3. Import correctly.
    - Once, in `src/main.ts`, keep what `create` or `init` already wired; otherwise add `import './azion-ui.css'` (the file `init` writes) and `import '@aziontech/icons'`, mount one `ConfigProvider` at the app root, and wire toasts with `.use(ToastPlugin)` unless a `<Toaster>` is already mounted.
@@ -61,7 +61,7 @@ Build my app with Azion UI (Vue 3). Follow these steps in order.
    Never hand-build a control, and never edit a copied block: pass your content and data through its props and handle its events. A block that needs a change gets it upstream, then `add <block-id> --force`.
    Demo flows run on sample data: replace the sample imports and the demo store in your own pages and glue (`src/pages`, `src/lib`) with your data, and pass it to the blocks through their props.
 5. If nothing existing fits, stop and tell me what is missing. Do not invent it.
-6. It is done only when `npx @aziontech/ui check --strict`, `npx vue-tsc --noEmit` and the build pass, and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed, so every pull request runs the same checks.
+6. It is done only when `npx @aziontech/ui check --strict`, the type check (`npm run type-check` when the app has that script, otherwise `npx vue-tsc --noEmit`) and the build pass, and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed, so every pull request runs the same checks.
 ```
 
 ### Contribute to Azion UI
@@ -115,18 +115,17 @@ npx @aziontech/ui create my-app --template app   # --template site (marketing si
 ```
 
 **Only some screens (most apps).** Create a Vue app with TypeScript and Vue Router, make it a
-repository, then adopt the design system and take the console layout as a block; each screen then
-comes in as one demo flow:
+repository, then adopt the design system; each screen then comes in as one demo flow, and the
+first flow brings the console layout (`add shell/shell-console` only when no flow fits). Delete the
+starter views, components and assets first: the lint-on-commit hook `init` adds rejects them.
 
 ```bash
 npm create vue@latest my-app
 cd my-app && git init
 npx @aziontech/ui init
-npx @aziontech/ui add shell/shell-console
 ```
 
-**An existing Vue app** runs `git init` if it is not a repository yet, then the same `init` and
-`add shell/shell-console`.
+**An existing Vue app** runs `git init` if it is not a repository yet, then the same `init`.
 
 `init` reads the project before it writes anything, never clobbers a file, and is safe to re-run. It records `@aziontech/ui`, `@aziontech/theme` and `@aziontech/icons` (plus the lint peers) in `package.json`, writes the ESLint, Stylelint and PostCSS configs, creates `src/azion-ui.css` as the single CSS entry (with `src/azion-ui.sources.css`, the Azion UI files the app imports, so the stylesheet holds only their classes; init adds the `@aziontech/ui/vite-plugin` plugin to `vite.config` to keep that list current), registers the Azion UI MCP server in `.mcp.json` so AI tools get the component catalog, writes the skills and rules to `.agents/` and the Azion UI block to `AGENTS.md`, adds a lint-on-commit hook, writes `.github/workflows/azion-ui.yml` (the same checks on every pull request; an existing file is never overwritten, `--no-ci` skips it), and prepends the entry imports to `src/main.*`. Preview the whole plan with `--dry-run`, and use `-y` for CI or scripted runs.
 
@@ -148,7 +147,7 @@ npx @aziontech/ui doctor
 
 Building a console: read the [`azion-ui-navigation`](./skills/azion-ui-navigation/SKILL.md) skill before the first screen. Every case starts from the [`azion-ui-usage`](./skills/azion-ui-usage/SKILL.md) skill.
 
-A screen is done when `npx @aziontech/ui check --strict`, `npx vue-tsc --noEmit` and the build pass, and `.github/workflows/azion-ui.yml` is committed.
+A screen is done when `npx @aziontech/ui check --strict`, the type check (`npm run type-check` when the app has that script, otherwise `npx vue-tsc --noEmit`) and the build pass, and `.github/workflows/azion-ui.yml` is committed.
 
 ### Import components
 
