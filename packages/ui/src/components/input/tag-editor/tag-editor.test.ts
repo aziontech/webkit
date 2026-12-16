@@ -79,7 +79,7 @@ describe('TagEditor', () => {
     expect(view.getByRole('button', { name: 'Remove tag 2' })).toBeTruthy()
   })
 
-  it('falls back to the input-tag-editor test id and lets a passed one win', () => {
+  it('falls back to the tag-editor test id and lets a passed one win', () => {
     expect(render(TagEditor).getByTestId('tag-editor')).toBeTruthy()
     const custom = render(TagEditor, { attrs: { 'data-testid': 'resource-tags' } })
     expect(custom.getByTestId('resource-tags')).toBeTruthy()
