@@ -37,7 +37,7 @@
     "src/lib/deploy-run.ts": "Wires the state-async-submit run to the router and the resource store, so a deploy keeps running across pages; no UI.",
     "src/lib/docs.ts": "Docs paths, the topic lookup over the block's sample tree, search sections and release notes; no UI.",
     "src/lib/fake-model.ts": "The fake model shared by the agent demos: a TanStack AI test adapter, the render_ui tool definition and the stream connection that stand in for a model server; no UI.",
-    "src/lib/in-app-links.ts": "Hands same-origin anchors in block copies to vue-router and, when the demos are served under a base path (/demos/ on the docs site), writes that base into their href so a new tab or a copied link opens the demo; no UI.",
+    "src/lib/in-app-links.ts": "Hands same-origin anchors in block copies to vue-router and, when the demos are served under a base path (/demos/ on the docs site), writes that base into their href so a new tab or a copied link opens the demo, and strips that base again from a path handed to the router; no UI.",
     "src/lib/mcp-app-model.ts": "The fake model and render_ui tool for the MCP app demo; no UI.",
     "src/lib/network-lists.ts": "Mock network list store seeded from the view-network-lists block sample; no UI.",
     "src/lib/navigation.ts": "The console navigation tree of these routes; no UI.",

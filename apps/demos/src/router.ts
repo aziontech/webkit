@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
+import { acceptBasePaths } from './lib/in-app-links'
 import { watchPages, withHome } from './lib/pages'
 import app from './routes/app'
 import auth from './routes/auth'
@@ -15,4 +16,5 @@ export const router = createRouter({
   scrollBehavior: () => ({ top: 0 })
 })
 
+acceptBasePaths(router)
 watchPages(router)

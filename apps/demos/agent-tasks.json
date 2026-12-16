@@ -134,6 +134,9 @@
       "path": "/console/applications/app-01",
       "steps": [
         "click tab \"Topology\"",
+        "expect text \"the change is staged until you deploy\"",
+        "click button \"Function instance Details\"",
+        "expect text \"Not bound\"",
         "press button \"Bind Function instance\" \"Enter\"",
         "click menuitem \"geo-redirect\"",
         "press button \"Apply Function instance\" \"Enter\"",
