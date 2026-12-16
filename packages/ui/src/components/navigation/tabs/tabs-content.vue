@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { computed, inject, onBeforeUnmount, ref, useAttrs } from 'vue'
+  import { useEventListener } from '@vueuse/core'
+  import { computed, inject, nextTick, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
 
   import { useHoldsTabbable } from '../../../composables/use-holds-tabbable'
   import { cn } from '../../../utils/cn'
@@ -43,6 +44,25 @@
 
   context.registerPanel(props.value)
   onBeforeUnmount(() => context.unregisterPanel(props.value))
+
+  const disabled = computed(
+    () => context.tabs.value.find((tab) => tab.value === props.value)?.disabled ?? false
+  )
+
+  const entering = ref(false)
+
+  watch(isActive, (active, wasActive) => {
+    entering.value = active && !wasActive
+  })
+
+  useEventListener(panelEl, 'beforematch', () => {
+    if (isActive.value || disabled.value) return
+    context.setValue(props.value)
+    void nextTick(() => {
+      entering.value = false
+      if (!isActive.value) panelEl.value?.setAttribute('hidden', 'until-found')
+    })
+  })
 </script>
 
 <template>
@@ -55,29 +75,22 @@
     :id="panelId"
     :class="
       cn(
-        'relative flex w-full shrink-0 flex-col pt-(--layout-group-gap) data-[state=inactive]:hidden',
+        'relative w-full shrink-0 flex-col not-[[hidden]]:flex not-[[hidden]]:pt-(--layout-group-gap)',
         attrs.class as string | undefined
       )
     "
     :data-testid="testId"
     :data-state="isActive ? 'active' : 'inactive'"
     :aria-labelledby="tabId"
-    :hidden="!isActive ? true : undefined"
+    :hidden="isActive ? undefined : disabled ? true : 'until-found'"
   >
-    <Transition
-      enter-active-class="
-        data-[enter-from=end]:animate-content-enter-from-end
-        data-[enter-from=start]:animate-content-enter-from-start
-        not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
-      "
+    <div
+      :data-enter-from="context.enterFrom.value ?? undefined"
+      :data-entering="entering || null"
+      class="flex w-full flex-1 flex-col data-[entering]:data-[enter-from=end]:animate-content-enter-from-end data-[entering]:data-[enter-from=start]:animate-content-enter-from-start data-[entering]:not-data-[enter-from]:animate-content-enter motion-reduce:animate-none"
+      @animationend.self="entering = false"
     >
-      <div
-        v-if="isActive"
-        :data-enter-from="context.enterFrom.value ?? undefined"
-        class="flex w-full flex-1 flex-col"
-      >
-        <slot />
-      </div>
-    </Transition>
+      <slot />
+    </div>
   </div>
 </template>

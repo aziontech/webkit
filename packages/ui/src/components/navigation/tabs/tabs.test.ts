@@ -20,6 +20,8 @@ import TabsTrigger from './tabs-trigger.vue'
 
 // A realistic composed tab tree wired through the dot-notation sub-components.
 // Uncontrolled (default-value) unless a test overrides via v-model.
+const panelOf = (el: HTMLElement) => el.closest('[role="tabpanel"]') as HTMLElement
+
 const Tree = defineComponent({
   components: { Tabs, TabsList, TabsTrigger, TabsContent },
   props: {
@@ -211,18 +213,29 @@ describe('Tabs', () => {
         inactive.forEach((t) => expect(t.getAttribute('tabindex')).toBe('-1'))
       })
 
-      it('only renders the active panel content; inactive panels are hidden', () => {
-        const { getByText, queryByText } = render(Tree)
+      it('shows the active panel and keeps inactive ones hidden until found', () => {
+        const { getByText } = render(Tree)
 
-        // tab-1 active by default → its content is rendered.
-        expect(getByText('Content one')).toBeTruthy()
-        // Inactive panels do not render their inner content (v-if isActive).
-        expect(queryByText('Content two')).toBeNull()
-        expect(queryByText('Content three')).toBeNull()
+        expect(panelOf(getByText('Content one'))).not.toHaveAttribute('hidden')
+        expect(panelOf(getByText('Content two'))).toHaveAttribute('hidden', 'until-found')
+        expect(panelOf(getByText('Content three'))).toHaveAttribute('hidden', 'until-found')
+      })
+
+      it('activates the tab whose panel holds a find in page match (beforematch)', async () => {
+        const { getByText } = render(Tree)
+        const panel = panelOf(getByText('Content three'))
+
+        panel.dispatchEvent(new Event('beforematch'))
+        await nextTick()
+
+        expect(panel).not.toHaveAttribute('hidden')
+        const thirdTab = getByText('Third').closest('[role="tab"]') as HTMLElement
+        expect(thirdTab.getAttribute('aria-selected')).toBe('true')
+        expect(panelOf(getByText('Content one'))).toHaveAttribute('hidden', 'until-found')
       })
 
       it('moves selection and panel content when a different Item is clicked (context.setValue)', async () => {
-        const { getByText, queryByText } = render(Tree)
+        const { getByText } = render(Tree)
 
         await fireEvent.click(getByText('Second'))
 
@@ -234,8 +247,8 @@ describe('Tabs', () => {
         expect(firstTab.getAttribute('aria-selected')).toBe('false')
 
         // Panel content follows the injected active value.
-        expect(getByText('Content two')).toBeTruthy()
-        expect(queryByText('Content one')).toBeNull()
+        expect(panelOf(getByText('Content two'))).not.toHaveAttribute('hidden')
+        expect(panelOf(getByText('Content one'))).toHaveAttribute('hidden', 'until-found')
       })
     })
 
@@ -390,7 +403,7 @@ describe('Tabs', () => {
         `
         })
 
-        const { getByText, getByTestId, queryByText } = render(Host)
+        const { getByText, getByTestId } = render(Host)
 
         // Initial controlled value = tab-1.
         expect(getByText('One')).toBeTruthy()
@@ -404,8 +417,8 @@ describe('Tabs', () => {
         expect(
           (getByText('Third').closest('[role="tab"]') as HTMLElement).getAttribute('aria-selected')
         ).toBe('true')
-        expect(getByText('Three')).toBeTruthy()
-        expect(queryByText('One')).toBeNull()
+        expect(panelOf(getByText('Three'))).not.toHaveAttribute('hidden')
+        expect(panelOf(getByText('One'))).toHaveAttribute('hidden', 'until-found')
 
         // Clicking a tab writes back to the model (tab-2 selects, updates v-model).
         await fireEvent.click(getByText('Second'))
