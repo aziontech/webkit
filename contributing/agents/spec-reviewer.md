@@ -153,7 +153,8 @@ The guidelines must agree with the skills the block lists (`azion-ui-form`, `azi
 
 When the orchestrator changes an existing component (owner decision RP-7), the spec is already
 `implemented` and stays so. You receive the spec, the diff of the spec (`git diff <base> --
-.specs/<name>.md`), the issue and the code diff if there is one. Then:
+.specs/<name>.md`) and the issue. The review comes before the code, so there is usually no code
+diff; read one only if the author already has it. Then:
 
 - Run the thirteen items **only on the sections the diff touches**, each against today's
   template, and on anything the change makes wrong elsewhere in the spec (a new prop the States,
@@ -173,7 +174,8 @@ When the orchestrator changes an existing component (owner decision RP-7), the s
 
 ## Verdict
 
-- **Approve** only when all thirteen items pass (in change mode, `pre_existing` never blocks). The orchestrator then runs the `spec-validator`
+- **Approve** only when all thirteen items pass (in change mode, `pre_existing` never blocks, and
+  there is no hand-off: see Change mode). For a new spec, the orchestrator then runs the `spec-validator`
   sub-agent (`spec-validate` skill), which re-checks schema and body, writes the checksum and flips
   `status: draft → approved`. You never write the status or the checksum yourself.
 - **Return** when any item fails. Every finding names the checklist item, the spec section and the

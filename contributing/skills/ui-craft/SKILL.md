@@ -21,7 +21,9 @@ that owns the detail.
 **Audience: people and agents developing Azion UI.** It lives in `contributing/skills/` and does not ship to
 consuming projects (they start from `azion-ui-usage`). Every new or changed component, example or block
 runs the full progression below before its PR opens; the findings go into the PR description. The
-child skills are the consumer skills at the repository root: read them from `skills/<name>/SKILL.md`.
+child skills are the consumer skills at the repository root: read them from `skills/azion-ui-<name>/SKILL.md` (the route `/azion-ui-states` is
+`skills/azion-ui-states/SKILL.md`). A changed component's review covers every block that imports
+it: find them with `grep -rl "@aziontech/ui/<name>" packages/ui/blocks`.
 
 ## Start here: a screen begins from a block
 

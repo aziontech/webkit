@@ -152,7 +152,11 @@ Edit an implemented spec in this order; there is no draft and approve round trip
 5. Run the [`spec-reviewer`](./contributing/agents/spec-reviewer.md) in change mode on the
    touched sections. It also flags anything the change makes wrong elsewhere in the spec, and
    lists older gaps as pre-existing, not blocking.
-6. Change the code, then re-run `/component-verify <name>`.
+6. Change the code yourself: the build sub-agents of `/component-create` (scaffolder, Figma,
+   token map, structure, Code Connect) are for a new component and do not run on a change. Then
+   re-run `/component-verify <name>`, the gates (`PR_TITLE` set) and the `ui-craft` review.
+   The usage check needs an API key; without one, run it with `--dry-run`, say so in the PR and
+   leave the PR as a draft.
 
 Text you add to the States section that names a `data-*` attribute creates a spec coverage row,
 and that row needs a test in the component's `<name>.test.ts`.
@@ -530,19 +534,19 @@ Every browser test in this repo runs on **one Playwright version**, written in o
 
 We use [Conventional Commits](https://www.conventionalcommits.org/). Merges to `main` are **squash merges**, and [release-please](https://github.com/googleapis/release-please) parses the squashed commit — the **PR title** — to compute version bumps and changelogs through its Release PR, so the scope and type matter.
 
-| Type                                        | When                                                                                                           | Release |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------- |
-| `feat`                                      | New component or block (ships as preview), new optional prop/event/slot, new public export                     | minor   |
-| `fix`                                       | Bug fix, a11y correction, visual regression that leaves the public API as it is (incl. urgent fixes)           | patch   |
-| `chore`                                     | Tooling, dependency bumps, internal cleanup                                                                    | none    |
-| `docs`                                      | README, spec body, JSDoc, examples only (`docs(ui)`)                                                           | none    |
-| `style`                                     | Formatting / whitespace only                                                                                   | none    |
-| `refactor`                                  | Internal restructure with no API change                                                                        | none    |
-| `perf`                                      | Performance improvement (use `fix` if it must ship on its own)                                                 | none    |
-| `test`                                      | Test additions or changes only (`test(ui)`)                                                                    | none    |
-| `ci`                                        | CI/CD pipeline changes                                                                                         | none    |
-| `revert`                                    | Reverting a prior commit                                                                                       | none    |
-| `!` after type or `BREAKING CHANGE:` footer | Removed/renamed prop, event, slot, or export                                                                   | major   |
+| Type                                        | When                                                                                                 | Release |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------- |
+| `feat`                                      | New component or block (ships as preview), new optional prop/event/slot, new public export           | minor   |
+| `fix`                                       | Bug fix, a11y correction, visual regression that leaves the public API as it is (incl. urgent fixes) | patch   |
+| `chore`                                     | Tooling, dependency bumps, internal cleanup                                                          | none    |
+| `docs`                                      | README, spec body, JSDoc, examples only (`docs(ui)`)                                                 | none    |
+| `style`                                     | Formatting / whitespace only                                                                         | none    |
+| `refactor`                                  | Internal restructure with no API change                                                              | none    |
+| `perf`                                      | Performance improvement (use `fix` if it must ship on its own)                                       | none    |
+| `test`                                      | Test additions or changes only (`test(ui)`)                                                          | none    |
+| `ci`                                        | CI/CD pipeline changes                                                                               | none    |
+| `revert`                                    | Reverting a prior commit                                                                             | none    |
+| `!` after type or `BREAKING CHANGE:` footer | Removed/renamed prop, event, slot, or export                                                         | major   |
 
 A `fix` must not change the public API: `check:api-diff` fails a `fix` that does, and a breaking change to a GA part without `!` (see [Release type](#release-type)). Types marked **none** never release on their own — they ride along in the next release cut by a `feat`/`fix`. Release-please cannot be configured to change this mapping; the full contract is [`contributing/rules/release-types.md`](./contributing/rules/release-types.md).
 
