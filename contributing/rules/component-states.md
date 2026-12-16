@@ -6,12 +6,14 @@ A component is not just its happy path. Every interactive component has a **stat
 
 | State             | Prop / trigger                    | How it renders                                                           |
 | ----------------- | --------------------------------- | ------------------------------------------------------------------------ |
-| `disabled`        | `disabled` prop                   | `data-disabled` + disabled tokens; not focusable                         |
+| `disabled`        | `disabled` prop                   | `data-disabled` + disabled tokens + `cursor-not-allowed`; not focusable  |
 | `loading`         | `loading` prop                    | `data-loading` + `Skeleton` / spinner affordance; interaction suppressed |
 | `invalid`         | validation (form field)           | `data-invalid` + error tokens + `FieldError` message                     |
 | `readonly`        | `readonly` prop                   | `data-readonly`; value visible, not editable                             |
-| `empty`           | no data (data-driven components)  | the `EmptyState` component, not an ad-hoc "no results" string            |
-| `error`           | load/action failure (data-driven) | an error slot / message, not a bare thrown error                         |
+| `empty`           | a list has no rows                | `ListState`, which draws the `EmptyState` block                          |
+| `no-match`        | a search leaves a list empty      | `ListState` with `filtered` and the host's Clear action                  |
+| `empty`           | a region that is not a list       | the `EmptyState` component, not an ad-hoc "no results" string            |
+| `error`           | load/action failure (data-driven) | `ListState` for a list; an error slot / message otherwise                |
 | `open` / `closed` | `open` (+ `v-model:open`)         | `data-state="open                                                        | closed"` (overlays) |
 
 Not every component has every state — a `Button` has `disabled` + `loading`; a data `Table` adds `empty` + `error`. The spec's **state matrix** lists exactly the ones that component owns.
@@ -40,8 +42,20 @@ Not every component has every state — a `Button` has `disabled` + `loading`; a
 ```
 
 - **States switch on `data-*`, styled inline** — no `loading ? 'opacity-80' : ''` ternary in `:class` (see [`styling.md`](./styling.md)).
-- **Loading / empty reuse the package's components** — `Skeleton` for placeholders, `EmptyState` for no-data. A component never hand-rolls a spinner or a "Nothing here" string that a shipped component already provides.
+- **Loading / empty reuse the package's components** — `ListState` for the states of a list (with `Skeleton` rows in its `loading` slot), `EmptyState` for a region that is not a list. A component never hand-rolls a spinner or a "Nothing here" string that a shipped component already provides.
 - **The data that drives `loading`/`empty`/`error` comes from the consumer** (a prop, or async state the app owns). The DS ships **no** data fetching (see [`composables.md`](./composables.md) § "Out of scope"); it ships the _rendering_ of each state.
+
+## The disabled cursor
+
+Every disabled part a pointer can reach shows `cursor-not-allowed`: a button, a toggle, a tab, a chip's remove button, a checkbox, a radio, a menu or tree row, a resize handle, a disabled editor surface. The hover and press layers stay off while disabled. Do not add `pointer-events-none` to a disabled part: it hides the cursor and the browser's `title` (the `disabledReason`), and the native `disabled` attribute or the click guard already blocks the action (decision CR-DIS-1).
+
+```html
+<!-- ✅ the cursor says why nothing happens -->
+<button :disabled="disabled" class="enabled:hover:bg-(--bg-hover) disabled:cursor-not-allowed disabled:text-(--text-disabled)">…</button>
+
+<!-- ❌ no cursor, no hover title -->
+<button :disabled="disabled" class="disabled:pointer-events-none disabled:cursor-not-allowed">…</button>
+```
 
 ## One contract for lists
 
@@ -61,7 +75,20 @@ The contract has one rendering: the shared part `ListState` (`@aziontech/ui/list
 `useListState` composable. A list component passes the props above plus `count` (rows on screen) and
 `filtered` (a search narrows them), at `size="small"` in a picker panel and `medium` in a table or
 tree, outside its `listbox`, `menu` or `tree` element; it announces every change through
-`useAnnouncer`. A component never draws its own loading, failed, empty, no-match or load-more row.
+`useAnnouncer`. A component never draws its own loading, failed, empty, no-match or load-more row. That holds for
+every component that shows a list, not only the nine above: CardList, ConversationHistory, Timeline,
+LogViewer, Trace and DataGrid render ListState too, with their own copy through `errorTitle`,
+`emptyTitle`, `emptyDescription` and `emptyIcon`, placeholder rows in its `loading` slot, and the
+test id `<host>__state`. Try again is always shown.
+
+### ListState or EmptyState
+
+EmptyState is the block (adornment, title, description, actions) and decides nothing. ListState is
+the state of a list: it reads `loading`, `error`, `count` and `filtered`, picks one state, draws it
+(with an EmptyState at `medium`) and announces it. A component places EmptyState itself only for a
+region that is not a list (a chart, a diagram, a media viewer, a not-found page), or inside a
+ListState slot with `role="none"`. A `v-if` chain on `loading`, `error`, a row count or a search
+around a list, ending in an EmptyState, is a defect: replace it with ListState.
 
 ## Hard prohibitions
 
@@ -69,6 +96,7 @@ tree, outside its `listbox`, `menu` or `tree` element; it announces every change
 - Do not render a state with a `:class` ternary — use `data-*` + a Tailwind variant.
 - Do not hand-roll a loading placeholder or empty message when `Skeleton` / `EmptyState` exists, or a list state row when `ListState` exists.
 - Do not fetch data or own async state inside a component to drive its states — the trigger comes from the consumer.
+- Do not leave a disabled part without `cursor-not-allowed`, and do not put `pointer-events-none` on it.
 
 ## Enforcement
 

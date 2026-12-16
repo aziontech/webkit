@@ -687,10 +687,14 @@ test('every type in the shipped types map is exported under its new name and not
   const { types } = loadMigration(6)
   assert.ok(Object.keys(types).length >= 28)
   const exported = (name) =>
-    execFileSync('git', ['grep', '-lE', `export (type|interface) ${name}\\b`, '--', 'src'], {
-      cwd: PKG,
-      encoding: 'utf8'
-    }).trim()
+    execFileSync(
+      'git',
+      ['grep', '-lE', `export (type|interface) ${name}([^A-Za-z0-9_]|$)`, '--', 'src'],
+      {
+        cwd: PKG,
+        encoding: 'utf8'
+      }
+    ).trim()
   const missing = (name) => {
     try {
       exported(name)

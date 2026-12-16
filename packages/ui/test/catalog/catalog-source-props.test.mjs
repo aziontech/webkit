@@ -57,7 +57,19 @@ test('a sub-component with no spec of its own carries its typed props, defaults 
   const content = imports['select-content'].props
   assert.deepEqual(
     content.map((prop) => prop.name),
-    ['loading', 'error', 'moreRows', 'loadingMore', 'emptyTitle', 'emptyDescription', 'noMatch']
+    [
+      'loading',
+      'error',
+      'moreRows',
+      'loadingMore',
+      'moreCount',
+      'emptyTitle',
+      'emptyDescription',
+      'noMatch',
+      'actionLabel',
+      'actionIcon',
+      'actionDisabledReason'
+    ]
   )
   assert.deepEqual(content[0], {
     name: 'loading',

@@ -2,7 +2,7 @@
 name: azion-ui-lists
 description: The list page — the one shape every resource index takes on @aziontech/ui, and the collection model behind it. Every list runs on `useCollection` (`@aziontech/ui/use-collection`), in client mode (in-memory items) or server mode (a `fetch` that returns one page and the total) — it owns the text and property filters, sorting, pagination, selection across pages, the empty vs no-match states, the filter, sort and page in the URL and the saved preferences, and hands back props to bind on `Table`, `Pagination`, `PropertyFilter`, `CollectionPreferences` and `CardList`. Fixes the page skeleton (shell → page heading carrying the create action → controls row with the PropertyFilter and CollectionPreferences → card-wrapped Table, or CardList), which columns become filter properties, and the two empty states. Use when building or reviewing any resource index, list, card view or "all X" page. The page-level companion to /azion-ui-tables (which owns the Table and its cell recipes).
 status: active
-last_updated: 2026-12-10
+last_updated: 2026-12-15
 scope: general
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-styling, ui-verify, review]
 ---
@@ -317,9 +317,14 @@ Bind `totalCount` (it comes in `propertyFilterProps`) so the count is announced 
   - **Any other list** (a list tab inside a resource, a settings list, a module with one way to
     create): keep the heading and the controls, and show a flush `Card` with a medium `EmptyState`
     and the create action instead of the table; the heading hides its own Create meanwhile.
-- **`no-match`** — the filters hide everything: the table's `#empty` slot with an `EmptyState` titled
-  "No matching applications", one sentence, and a **Clear filters** button bound to `clearFilters`;
-  the heading, the filter tokens and the table header stay.
+- **`no-match`** — the filters hide everything: the table's own no-match state, drawn by the shared
+  `ListState` (a composed `Table` takes `no-match` and `filtered`; a `DataTable` places
+  `DataTableEmpty` with `no-match`, which adds **Clear filters**), titled "No matching applications",
+  one sentence; the heading, the filter tokens and the table header stay. When the filters live
+  outside the table (`useCollection`), the table's `#empty` slot holds a `ListState` with
+  `filtered` bound to `filtersActive` and a Clear filters button bound to `clearFilters` in its
+  `#no-match-actions` slot; a list that is not a table places the same `ListState` under its rows.
+  Never an `EmptyState` placed by hand for it.
 - **`error`** — with no rows, a danger `Alert` with Retry bound to `refresh` in the table's place,
   the heading and the controls kept; with rows on screen, the `Alert` above the table and the rows
   kept ([Loading, empty and error states](../azion-ui-states/SKILL.md)).

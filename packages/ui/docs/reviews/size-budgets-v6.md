@@ -7345,3 +7345,490 @@ Budget-raise: package packed 9,335,000 → 9,450,000 bytes (measured 9,399,523):
 Budget-raise: radio-group 3.8 KB → 3.85 KB (measured 3.80 KB): the card grid of `RadioGroup` now applies only when its direct children are radio group items (`has-[>[data-slot=radio-group-item]]`), so a `ColorSwatchPicker` built on it keeps its swatch row instead of a 12rem card grid.
 
 Budget-raise: agent-setup-card 49.75 KB → 49.8 KB (measured 49.77 KB): it renders `RadioGroup`, so it carries the same scoped card grid selector.
+
+## Component refinement, categories action and ai (2026-12-15)
+
+The owner's design pass over the `action` and `ai` components on `fix/components-standard-pass`
+(decisions CR-AI-1 to CR-AI-12). Measured against the branch base, every entry below fitted its
+budget before the pass. Two entries shrank instead of being raised: `ConversationHistory` loads its
+empty state's `EmptyState` and its error part on demand, and `AgentQuestion` loads the review
+pager's `ButtonGroup` on demand.
+
+Lowered: `chat-message-root` 9.65 KB → 8.9 KB (measured 8.84 KB), now `entryOnly`: editing a
+message loads `PromptInput` as a lazy chunk (CR-AI-6), so the entry counts what loads first.
+Lowered: `conversation-history` 22.4 KB → 22.3 KB (measured 22.29 KB).
+
+Most entries below grow by a few bytes only because they render `Button` or `IconButton`.
+
+Budget-raise: console-layout-root 99.45 KB → 99.5 KB (measured 99.49 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class; `SearchTrigger` on the field outline with the moderate colour transition.
+
+Budget-raise: console-layout-tools-trigger 4.9 KB → 4.95 KB (measured 4.90 KB): it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: doc-layout 86.25 KB → 86.3 KB (measured 86.27 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class; `SearchTrigger` on the field outline with the moderate colour transition.
+
+Budget-raise: copy-prompt-button 11.1 KB → 11.2 KB (measured 11.15 KB): its refined copied state (the label cross-fade with a blur and the check); it carries `IconButton` from the action refinement: the secondary variant's state layer and the blurred icon swap with its own leave class.
+
+Budget-raise: date-picker-root 16.3 KB → 16.35 KB (measured 16.31 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: data-table 68.65 KB → 68.7 KB (measured 68.66 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: collection-controls 54.4 KB → 54.45 KB (measured 54.40 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: doc-frame 10.1 KB → 10.15 KB (measured 10.10 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: doc-page-header 39.7 KB → 39.75 KB (measured 39.70 KB): it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: media-tabs 11.2 KB → 11.25 KB (measured 11.21 KB): it carries `IconButton` from the action refinement: the secondary variant's state layer and the blurred icon swap with its own leave class.
+
+Budget-raise: console-application-scene 131.55 KB → 131.65 KB (measured 131.64 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class; `HighlightButton`'s refined sweep.
+
+Budget-raise: console-trace-scene 80.2 KB → 80.35 KB (measured 80.30 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class; `HighlightButton`'s refined sweep.
+
+Budget-raise: article-body-section 57.65 KB → 57.7 KB (measured 57.68 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class; `SplitButton`'s refined divider; the markdown parser that hides a half-typed closing fence (CR-AI-12).
+
+Budget-raise: console-showcase-section 23.25 KB → 23.3 KB (measured 23.25 KB): it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: copy-command-section 6.5 KB → 6.55 KB (measured 6.51 KB): it carries `IconButton` from the action refinement: the secondary variant's state layer and the blurred icon swap with its own leave class.
+
+Budget-raise: site-header-section 65.35 KB → 65.4 KB (measured 65.39 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class; `SearchTrigger` on the field outline with the moderate colour transition.
+
+Budget-raise: plan-comparison-section 43.7 KB → 43.75 KB (measured 43.70 KB): it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: pricing-plans-section 23.2 KB → 23.25 KB (measured 23.21 KB): it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: feature-scroll-section 24.05 KB → 24.1 KB (measured 24.05 KB): its mock chat composes `ChatMessage` and `PromptInput`, which carry the ai refinement (edit in PromptInput, CR-AI-6; the filled Stop glyph, CR-AI-3); it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class; `HighlightButton`'s refined sweep; `SplitButton`'s refined divider; `Progress`'s `tiny` size (CR-AI-5).
+
+Budget-raise: feature-widgets-section 16.85 KB → 17 KB (measured 16.99 KB): its mock chat composes `ChatMessage` and `PromptInput`, which carry the ai refinement (edit in PromptInput, CR-AI-6; the filled Stop glyph, CR-AI-3); it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class; `HighlightButton`'s refined sweep; `SplitButton`'s refined divider; `Progress`'s `tiny` size (CR-AI-5).
+
+Budget-raise: listing-index-section 51.9 KB → 51.95 KB (measured 51.90 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: subject-grid-section 10.6 KB → 10.65 KB (measured 10.61 KB): it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: template-gallery-section 32.35 KB → 32.4 KB (measured 32.36 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: recognition-marquee-section 24.05 KB → 24.1 KB (measured 24.06 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: cli-terminal-section 46.1 KB → 46.6 KB (measured 46.59 KB): its mock chat composes `ChatMessage` and `PromptInput`, which carry the ai refinement (edit in PromptInput, CR-AI-6; the filled Stop glyph, CR-AI-3); it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class; `HighlightButton`'s refined sweep; `SplitButton`'s refined divider; `Progress`'s `tiny` size (CR-AI-5).
+
+Budget-raise: listing-table-section 29.85 KB → 29.9 KB (measured 29.86 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: chart-root 17.5 KB → 17.55 KB (measured 17.50 KB): it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: timeline 21 KB → 21.1 KB (measured 21.06 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: tutorial-panel-root 10.15 KB → 10.2 KB (measured 10.16 KB): it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: message-thread 34.05 KB → 34.1 KB (measured 34.06 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: config-provider 17.45 KB → 17.7 KB (measured 17.65 KB): it bundles every English catalog, and the ai pass added keys (the AgentQuestion review pager, the ConversationHistory error and pull requests, ToolApproval Details, McpAppFrame, AgentSetupCard) net of the three keys it removed.
+
+Budget-raise: locales-pt-BR 15.9 KB → 16.1 KB (measured 16.06 KB): the same new ai keys translated, net of the three removed.
+
+Budget-raise: locales-es 16.05 KB → 16.25 KB (measured 16.20 KB): the same new ai keys translated, net of the three removed.
+
+Budget-raise: phone-input 43.4 KB → 43.45 KB (measured 43.41 KB): it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: log-viewer-content 25.25 KB → 25.3 KB (measured 25.25 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: trace 36.95 KB → 37 KB (measured 36.97 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: tool-approval 12.95 KB → 13.8 KB (measured 13.77 KB): the header, Details and footer anatomy with the tool glyph in a neutral box (CR-AI-8, CR-AI-12); it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: agent-question 20.85 KB → 22.85 KB (measured 22.80 KB): the review pager of a resolved run (CR-AI-9): the reader pages through every answer, with the position label and announcements; the `ButtonGroup` itself now loads on demand, which took the entry from 43.28 KB back to 22.80 KB; it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: response-loading 2.8 KB → 3 KB (measured 2.99 KB): the bar on `Progress`'s `tiny` size (CR-AI-5) and the spinner with a short label when the answer's shape is unknown (CR-AI-1); it carries `Progress`'s `tiny` size (CR-AI-5).
+
+Budget-raise: artifact-canvas 8.85 KB → 9.05 KB (measured 9.01 KB): a glyph per artifact type (`lib/artifact-canvas-icon.ts`); it carries `IconButton` from the action refinement: the secondary variant's state layer and the blurred icon swap with its own leave class.
+
+Budget-raise: citation 10.65 KB → 10.8 KB (measured 10.76 KB): the card reusing the `Sources` rows (CR-AI-8).
+
+Budget-raise: prompt-input 17.2 KB → 18 KB (measured 17.98 KB): the composer refinement: the filled Stop glyph in the send control (CR-AI-3), the scroll fade of the text area, the access picker and dictate button; it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: prompt-input-root 13.05 KB → 13.65 KB (measured 13.64 KB): the composer refinement: the filled Stop glyph in the send control (CR-AI-3), the scroll fade of the text area and the files row; it carries `IconButton` from the action refinement: the secondary variant's state layer and the blurred icon swap with its own leave class.
+
+Budget-raise: prompt-input-access-picker 26.75 KB → 26.8 KB (measured 26.76 KB): its refinement and the PromptInput catalog keys; it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: prompt-input-tools 24.9 KB → 24.95 KB (measured 24.93 KB): the PromptInput catalog keys; it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: sources 5.05 KB → 5.1 KB (measured 5.06 KB): the inline disclosure (CR-AI-2) with the mirrored chevron.
+
+Budget-raise: streaming-response 33.3 KB → 33.7 KB (measured 33.68 KB): code in an answer drawn as the standard bordered `CodeBlock`, with the open fence in the same frame and its half-typed closing marker hidden (CR-AI-12), and the `Citation` card on the `Sources` rows (CR-AI-8); it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: response-branches 5 KB → 5.05 KB (measured 5.00 KB): it carries `IconButton` from the action refinement: the secondary variant's state layer and the blurred icon swap with its own leave class.
+
+Budget-raise: prompt-queue 5.55 KB → 6.2 KB (measured 6.16 KB): the timeline rail, the chevron disclosure (CR-AI-2) and the outline remove button; it carries `IconButton` from the action refinement: the secondary variant's state layer and the blurred icon swap with its own leave class.
+
+Budget-raise: agent-setup-card 49.8 KB → 50.4 KB (measured 50.35 KB): the measured content swap between tabs (`use-content-height`) and the refined `CopyPromptButton`; it carries `IconButton` from the action refinement: the secondary variant's state layer and the blurred icon swap with its own leave class.
+
+Budget-raise: subagent-card 7.2 KB → 7.4 KB (measured 7.37 KB): the inline disclosure (CR-AI-2); it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: tool-call 3.7 KB → 3.85 KB (measured 3.81 KB): the inline disclosure (CR-AI-2).
+
+Budget-raise: button-group 23.75 KB → 23.95 KB (measured 23.92 KB): the `contained` variant, one framed box with dividers, used by the AgentQuestion review pager (CR-AI-9); it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: combobox 18.3 KB → 18.35 KB (measured 18.31 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: overflow-count 16.7 KB → 16.75 KB (measured 16.72 KB): it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: table-cell-id 6.3 KB → 6.35 KB (measured 6.31 KB): it carries `IconButton` from the action refinement: the secondary variant's state layer and the blurred icon swap with its own leave class.
+
+Budget-raise: file-token-group 8.45 KB → 8.5 KB (measured 8.47 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class; `Progress`'s `tiny` size (CR-AI-5).
+
+Budget-raise: upload-progress 10.6 KB → 10.65 KB (measured 10.60 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class; `Progress`'s `tiny` size (CR-AI-5).
+
+Budget-raise: highlight-button 2.75 KB → 2.85 KB (measured 2.83 KB): its refined sweep; it carries `HighlightButton`'s refined sweep.
+
+Budget-raise: copy-button 5.95 KB → 6 KB (measured 5.96 KB): it carries `IconButton` from the action refinement: the secondary variant's state layer and the blurred icon swap with its own leave class.
+
+Budget-raise: log-viewer 37.5 KB → 37.55 KB (measured 37.50 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class; `Progress`'s `tiny` size (CR-AI-5).
+
+Budget-raise: transfer-list-source 8.65 KB → 8.7 KB (measured 8.66 KB): it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: transfer-list-target 8.65 KB → 8.7 KB (measured 8.65 KB): it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: transfer-list-controls 4.5 KB → 4.55 KB (measured 4.50 KB): it carries `IconButton` from the action refinement: the secondary variant's state layer and the blurred icon swap with its own leave class.
+
+Budget-raise: toast-root 13.2 KB → 13.25 KB (measured 13.22 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class; `Progress`'s `tiny` size (CR-AI-5).
+
+Budget-raise: toast-action 3.7 KB → 3.75 KB (measured 3.71 KB): it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: date-picker 16.55 KB → 16.6 KB (measured 16.55 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: password-input 5.5 KB → 5.55 KB (measured 5.50 KB): it carries `IconButton` from the action refinement: the secondary variant's state layer and the blurred icon swap with its own leave class.
+
+Budget-raise: multi-select-content 31.55 KB → 31.6 KB (measured 31.56 KB): it carries `Button` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press).
+
+Budget-raise: console-layout 100.05 KB → 100.1 KB (measured 100.08 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class; `SearchTrigger` on the field outline with the moderate colour transition.
+
+Budget-raise: sidebar-menu-sub-trigger 16.15 KB → 16.2 KB (measured 16.16 KB): it carries `IconButton` from the action refinement: the secondary variant's state layer and the blurred icon swap with its own leave class.
+
+Budget-raise: command-root 27.85 KB → 27.9 KB (measured 27.86 KB): it carries `Button` and `IconButton` from the action refinement: the secondary variant's state layer (its own foreground at 12% on hover and press) and IconButton's blurred icon swap with its own leave class.
+
+Budget-raise: agent-question 22.85 KB → 23.6 KB (measured 23.55 KB): it carries the AI refinement's review, answer and outcome states (CR-AI) and the answered footer.
+
+Budget-raise: response-loading 3 KB → 3.35 KB (measured 3.33 KB): it carries the AI refinement's status announcer through useAnnouncer and the data-pending state (CR-AI-13).
+
+Budget-raise: artifact-preview 7.9 KB → 8.05 KB (measured 8.00 KB): it carries the AI refinement's source list formatting through Intl.ListFormat and the review state.
+
+Budget-raise: prompt-input 18 KB → 18.05 KB (measured 18.03 KB): it carries the AI refinement's model and access picker labels and locale strings (CR-AI).
+
+Budget-raise: prompt-input-root 13.65 KB → 13.75 KB (measured 13.70 KB): it carries the AI refinement's container-query frame classes for the narrow prompt bar.
+
+Budget-raise: prompt-input-dictate-button 6.2 KB → 6.3 KB (measured 6.25 KB): it carries the AI refinement's Button state layer for the secondary variant (CR-ACT-1).
+
+Budget-raise: prompt-input-context-picker 22 KB → 22.1 KB (measured 22.04 KB): it carries the AI refinement's picker labels and Button state layer (CR-ACT-1).
+
+Budget-raise: prompt-input-access-picker 26.8 KB → 26.85 KB (measured 26.83 KB): it carries the AI refinement's access picker labels and locale strings (CR-AI).
+
+Budget-raise: prompt-input-tools 24.95 KB → 25 KB (measured 24.99 KB): it carries the AI refinement's tools menu Button state layer (CR-ACT-1).
+
+Budget-raise: conversation-history 22.3 KB → 22.6 KB (measured 22.57 KB): it carries the AI refinement's row split, pull request count formatting and 44 px touch target (CR-AI).
+
+Budget-raise: prompt-queue 6.2 KB → 6.5 KB (measured 6.45 KB): it carries the AI refinement's announcer through useAnnouncer in place of its own live region.
+
+Budget-raise: agent-setup-card 50.4 KB → 50.45 KB (measured 50.42 KB): it carries the AI refinement's content height composable split into lib/height-travel.ts.
+
+Budget-raise: css-console 27.05 KB → 27.2 KB (measured 27.15 KB): it carries the AI and action refinement's button, icon button and chip classes the console stylesheet imports (CR-ACT-1, CR-AI).
+
+Budget-raise: css-icons 16.45 KB → 16.5 KB (measured 16.46 KB): it carries the icon font rules the Button imports from @aziontech/icons, grown with the new icons of the refinement (CR-ACT).
+
+Budget-raise: package unpacked 36.9 MB → 37.7 MB (measured 37.01 MB): the package carries the refinement of categories action and ai (2026-12-15): the regenerated catalog.json and llms/llms-full.txt grew with the new component pages, examples and their props.
+
+## Component refinement, categories navigation and overlay (2026-12-15)
+
+The navigation and overlay pass. Rare states load on demand before any raise (CR-AI-17): Command.Empty loads its no-match part (EmptyState and Clear search) only when nothing matches, and Timeline, DataGrid, CardList, ConversationHistory, LogViewer and Trace load ListState the way Table does (F13-CA-14); DataGrid, CardList and Command.Empty count only what loads first (`entryOnly`). Lowered to the new measurement:
+
+- data-grid: 14.65 KB → 14.2 KB (measured 14.19 KB), ListState loads on demand.
+- card-list: 12.55 KB → 9.35 KB (measured 9.31 KB), ListState loads on demand.
+- conversation-history: 22.6 KB → 21.5 KB (measured 21.46 KB), ListState loads on demand.
+- trace: 37 KB → 36.5 KB (measured 36.49 KB), ListState loads on demand.
+- console-trace-scene: 80.35 KB → 79.3 KB (measured 79.28 KB), ListState loads on demand.
+
+The raises left, one entry each:
+
+Budget-raise: console-layout-root 99.5 KB → 101.05 KB (measured 101.01 KB): it carries the on-demand loader of the Command no-match state (EmptyState with Clear search loads only when nothing matches); the Command no-match Clear search action; the Command item row refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: site-layout 97.1 KB → 99.05 KB (measured 99.01 KB): it carries the on-demand loader of the Command no-match state (EmptyState with Clear search loads only when nothing matches); the Command no-match Clear search action; the Command item row refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: copy-prompt-button 11.2 KB → 11.25 KB (measured 11.22 KB): it carries the CopyPromptButton size prop; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: doc-agent-card 17.3 KB → 17.35 KB (measured 17.34 KB): it carries the CopyPromptButton size prop; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: date-range-picker 62.35 KB → 62.4 KB (measured 62.38 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: data-table-empty 7.75 KB → 7.8 KB (measured 7.79 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: collection-controls 54.45 KB → 54.5 KB (measured 54.48 KB): it carries the PanelBody refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: collection-preferences 35.25 KB → 35.3 KB (measured 35.29 KB): it carries the PanelBody refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: doc-page-header 39.75 KB → 39.9 KB (measured 39.85 KB): it carries the BreadcrumbItem state layer and disabled rules; the DropdownMenu item and panel refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: console-application-scene 131.65 KB → 132.3 KB (measured 132.27 KB): it carries the Tabs scroll arrows for an overflowing list (previous and next IconButtons, direction and media query); the PanelBody refinement; the ListState errorTitle, emptyIcon and headingLevel props; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: article-body-section 57.7 KB → 57.85 KB (measured 57.83 KB): it carries the BreadcrumbItem state layer and disabled rules; the DropdownMenu item and panel refinement; the SplitButton refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: article-index-section 44.5 KB → 44.55 KB (measured 44.54 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: story-index-section 42.9 KB → 42.95 KB (measured 42.93 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: site-header-section 65.4 KB → 65.65 KB (measured 65.59 KB): it carries the NavigationMenu trigger hover pointer and panel positioning refinement; the SidebarMenu sub trigger refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: plan-comparison-section 43.75 KB → 43.8 KB (measured 43.76 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Link refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: listing-index-section 51.95 KB → 52.0 KB (measured 51.95 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: site-footer-section 50.45 KB → 50.55 KB (measured 50.50 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: timeline 21.1 KB → 21.25 KB (measured 21.23 KB): it carries the Popover dismiss on a scroll that moves its trigger; the Timeline refinement (states through ListState, size); the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: timeline-root 3.1 KB → 3.2 KB (measured 3.16 KB): it carries the Timeline refinement (states through ListState, size); and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: timeline-item 18.7 KB → 18.75 KB (measured 18.74 KB): it carries the Popover dismiss on a scroll that moves its trigger; the Timeline refinement (states through ListState, size); the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: timestamp 17.75 KB → 17.8 KB (measured 17.78 KB): it carries the Popover dismiss on a scroll that moves its trigger; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: tutorial-panel-hotspot 15 KB → 15.05 KB (measured 15.02 KB): it carries the Popover dismiss on a scroll that moves its trigger; the PopoverHeader refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: message-thread 34.1 KB → 34.15 KB (measured 34.10 KB): it carries the Popover dismiss on a scroll that moves its trigger; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: message-thread-item 31.85 KB → 31.9 KB (measured 31.89 KB): it carries the Popover dismiss on a scroll that moves its trigger; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: tree 14.95 KB → 15.05 KB (measured 15.01 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: page-tabs 14.55 KB → 18.2 KB (measured 18.18 KB): it carries the Tabs scroll arrows for an overflowing list (previous and next IconButtons, direction and media query); the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: config-provider 17.7 KB → 17.75 KB (measured 17.72 KB): it carries the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: locales-pt-BR 16.1 KB → 16.15 KB (measured 16.13 KB): it carries the translations of the navigation and overlay pass strings (Tabs previous and next, Command no-match, ListState titles).
+
+Budget-raise: locales-es 16.25 KB → 16.3 KB (measured 16.27 KB): it carries the translations of the navigation and overlay pass strings (Tabs previous and next, Command no-match, ListState titles).
+
+Budget-raise: phone-input 43.45 KB → 43.5 KB (measured 43.46 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: language-select 37 KB → 37.05 KB (measured 37.04 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: select 31.85 KB → 31.9 KB (measured 31.89 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: multi-select 38.6 KB → 38.65 KB (measured 38.62 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: log-viewer-content 25.3 KB → 25.6 KB (measured 25.55 KB): it carries the LogViewer states through ListState; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: chat-message-root 8.9 KB → 9.45 KB (measured 9.42 KB): it carries the ChatMessage loading row and Progress tiny size; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: prompt-input-context-picker 22.1 KB → 22.2 KB (measured 22.16 KB): it carries the DropdownMenu item and panel refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: prompt-input-access-picker 26.85 KB → 26.95 KB (measured 26.90 KB): it carries the Popover dismiss on a scroll that moves its trigger; the PromptInput picker refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: prompt-input-tools 25 KB → 25.15 KB (measured 25.11 KB): it carries the DropdownMenu item and panel refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: agent-setup-card 50.45 KB → 50.5 KB (measured 50.49 KB): it carries the AgentSetupCard content height split; the CopyPromptButton size prop; the Link refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: button-group 23.95 KB → 24.05 KB (measured 24.04 KB): it carries the DropdownMenu item and panel refinement; the ButtonGroup contained variant; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: combobox 18.35 KB → 18.4 KB (measured 18.36 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: overflow-count 16.75 KB → 16.8 KB (measured 16.76 KB): it carries the Popover dismiss on a scroll that moves its trigger; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: table-cell-link 21.45 KB → 21.5 KB (measured 21.48 KB): it carries the Popover dismiss on a scroll that moves its trigger; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: table-cell-tags 17.85 KB → 17.9 KB (measured 17.88 KB): it carries the Popover dismiss on a scroll that moves its trigger; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: table-cell-actions 20.35 KB → 20.5 KB (measured 20.48 KB): it carries the DropdownMenu item and panel refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: split-button 22.95 KB → 23.1 KB (measured 23.07 KB): it carries the DropdownMenu item and panel refinement; the SplitButton refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: log-viewer 37.55 KB → 38.0 KB (measured 37.99 KB): it carries the LogViewer states through ListState; the ChatMessage loading row and Progress tiny size; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: log-viewer-steps 33.45 KB → 33.95 KB (measured 33.94 KB): it carries the LogViewer states through ListState; the ChatMessage loading row and Progress tiny size; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: flow-diagram-bind 23.65 KB → 23.8 KB (measured 23.76 KB): it carries the DropdownMenu item and panel refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: transfer-list 11.5 KB → 11.55 KB (measured 11.54 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: transfer-list-source 8.7 KB → 8.75 KB (measured 8.71 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: transfer-list-target 8.7 KB → 8.75 KB (measured 8.70 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: list-state 6.15 KB → 6.2 KB (measured 6.17 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: hint 11.35 KB → 11.4 KB (measured 11.38 KB): it carries the Popover dismiss on a scroll that moves its trigger; the Link refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: context-menu 17.35 KB → 17.45 KB (measured 17.42 KB): it carries the DropdownMenu item and panel refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: context-menu-root 10.65 KB → 10.7 KB (measured 10.68 KB): it carries the DropdownMenu item and panel refinement.
+
+Budget-raise: dropdown-menu 19.55 KB → 19.7 KB (measured 19.67 KB): it carries the DropdownMenu item and panel refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: dropdown-menu-root 15.75 KB → 15.9 KB (measured 15.85 KB): it carries the DropdownMenu item and panel refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: multi-select-content 31.6 KB → 31.65 KB (measured 31.62 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: select-content 28.75 KB → 28.8 KB (measured 28.77 KB): it carries the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: console-layout 100.1 KB → 101.6 KB (measured 101.58 KB): it carries the on-demand loader of the Command no-match state (EmptyState with Clear search loads only when nothing matches); the Command no-match Clear search action; the Command item row refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: breadcrumb 32.7 KB → 32.9 KB (measured 32.85 KB): it carries the BreadcrumbItem state layer and disabled rules; the DropdownMenu item and panel refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: breadcrumb-root 32.7 KB → 32.85 KB (measured 32.81 KB): it carries the BreadcrumbItem state layer and disabled rules; the DropdownMenu item and panel refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: sidebar-menu 22.85 KB → 22.95 KB (measured 22.91 KB): it carries the SidebarMenu sub trigger refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: sidebar-menu-root 22.35 KB → 22.45 KB (measured 22.39 KB): it carries the SidebarMenu sub trigger refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: tabs 17.25 KB → 20.0 KB (measured 19.94 KB): it carries the Tabs scroll arrows for an overflowing list (previous and next IconButtons, direction and media query); the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: tabs-list 12.15 KB → 16.3 KB (measured 16.26 KB): it carries the Tabs scroll arrows for an overflowing list (previous and next IconButtons, direction and media query); the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: navigation-menu 27.75 KB → 27.85 KB (measured 27.83 KB): it carries the NavigationMenu trigger hover pointer and panel positioning refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: navigation-menu-trigger 12.2 KB → 12.25 KB (measured 12.22 KB): it carries the NavigationMenu trigger hover pointer and panel positioning refinement.
+
+Budget-raise: navigation-menu-link 12.3 KB → 12.35 KB (measured 12.33 KB): it carries the NavigationMenu trigger hover pointer and panel positioning refinement.
+
+Budget-raise: command-root 27.9 KB → 28.3 KB (measured 28.26 KB): it carries the Command no-match Clear search action; the ListState errorTitle, emptyIcon and headingLevel props; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: command-list 7.15 KB → 7.2 KB (measured 7.19 KB): it carries the Command item row refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: command-empty 0.61 KB → 0.8 KB (measured 0.76 KB): it carries the on-demand loader of the Command no-match state (EmptyState with Clear search loads only when nothing matches).
+
+Budget-raise: popover 12.1 KB → 12.15 KB (measured 12.14 KB): it carries the Popover dismiss on a scroll that moves its trigger; the PopoverHeader refinement; the Button and IconButton state layer refinement; and the English catalog's new strings of the navigation and overlay pass (Tabs previous and next, Command no-match description and Clear search, ListState titles).
+
+Budget-raise: popover-root 5.7 KB → 5.75 KB (measured 5.73 KB): it carries the Popover dismiss on a scroll that moves its trigger.
+
+Budget-raise: css-button 11.9 KB → 11.95 KB (measured 11.93 KB): it carries the Button state layer classes of the navigation and overlay pass (the ghost and secondary hover layer the Tabs arrows, Command back button and Clear search draw).
+
+Budget-raise: css-console 27.2 KB → 27.45 KB (measured 27.40 KB): it carries the console stylesheet's classes of the navigation and overlay pass: the Tabs scroll arrows and fades, the NavigationMenu trigger and panel, the Command input row and no-match state, and the ListState titles.
+
+Budget-raise: css-icons 16.5 KB → 16.55 KB (measured 16.51 KB): it carries the icon font rules the Button imports from @aziontech/icons, grown with the icons the pass adds (az-pin redrawn, and the new stop-fill and npm glyphs).
+
+## ListState announcement before its on-demand part loads (2026-12-15)
+
+The hosts that load ListState on demand (Table, DataGrid, CardList, Timeline, Trace, LogViewer, ConversationHistory) stopped announcing a state that changed before the ListState chunk arrived. They now render the eager part ListStateLazy, which speaks the state from the host first render and loads the ListState markup on demand. Every entry below grew by that part or by the ListState change it needs.
+
+Budget-raise: console-layout-root 101.05 KB → 101.15 KB (measured 101.12 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: site-layout 99.05 KB → 99.1 KB (measured 99.08 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: doc-layout 86.3 KB → 86.35 KB (measured 86.32 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: date-range-picker 62.4 KB → 62.55 KB (measured 62.51 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: table-root 3.9 KB → 6.2 KB (measured 6.18 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: data-table 68.7 KB → 68.85 KB (measured 68.82 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: data-table-empty 7.8 KB → 7.9 KB (measured 7.90 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: data-grid 14.2 KB → 15.2 KB (measured 15.16 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: card-list 9.35 KB → 10.6 KB (measured 10.60 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: console-application-scene 132.3 KB → 132.45 KB (measured 132.42 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: console-trace-scene 79.3 KB → 80.25 KB (measured 80.24 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: article-index-section 44.55 KB → 44.7 KB (measured 44.65 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: story-index-section 42.95 KB → 43.05 KB (measured 43.04 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: plan-comparison-section 43.8 KB → 43.9 KB (measured 43.85 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: listing-index-section 52.0 KB → 52.35 KB (measured 52.34 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: listing-table-section 29.9 KB → 30.7 KB (measured 30.70 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: site-footer-section 50.55 KB → 50.65 KB (measured 50.61 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: timeline 21.25 KB → 22.2 KB (measured 22.17 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: timeline-root 3.2 KB → 4.5 KB (measured 4.46 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: tree 15.05 KB → 15.1 KB (measured 15.10 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: phone-input 43.5 KB → 43.6 KB (measured 43.57 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: language-select 37.05 KB → 37.15 KB (measured 37.13 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: select 31.9 KB → 32.0 KB (measured 32.00 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: multi-select 38.65 KB → 38.75 KB (measured 38.72 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: log-viewer-content 25.6 KB → 26.55 KB (measured 26.54 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: trace 36.5 KB → 37.5 KB (measured 37.46 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: conversation-history 21.5 KB → 22.95 KB (measured 22.92 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: combobox 18.4 KB → 18.5 KB (measured 18.46 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: log-viewer 38.0 KB → 38.9 KB (measured 38.89 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: log-viewer-steps 33.95 KB → 34.9 KB (measured 34.87 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: table 11.35 KB → 12.6 KB (measured 12.57 KB): the eager ListStateLazy part that speaks the list state from the host first render (useListState, the announcer and the listState texts), so a loading, failed or empty state is announced even when it changes before the ListState chunk arrives; the ListState markup stays on demand.
+Budget-raise: transfer-list 11.55 KB → 11.7 KB (measured 11.65 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: transfer-list-source 8.75 KB → 8.85 KB (measured 8.81 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: transfer-list-target 8.75 KB → 8.85 KB (measured 8.80 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: list-state 6.2 KB → 6.3 KB (measured 6.29 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: multi-select-content 31.65 KB → 31.75 KB (measured 31.73 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: select-content 28.8 KB → 28.9 KB (measured 28.88 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: console-layout 101.6 KB → 101.7 KB (measured 101.69 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+Budget-raise: command-root 28.3 KB → 28.35 KB (measured 28.34 KB): ListState reads whether a host already speaks its states (inject and provide) and builds its texts through useListStateMessages, shared with the eager ListStateLazy part.
+
+## Component refinement, category input (2026-12-16)
+
+The owner's design pass over the `input` components on `fix/components-standard-pass`. Each
+line names the refined component in the entry's static import graph that grew it; hosts outside
+`input` (layouts, sections, scenes, tables) grew because they render one of them or the shared
+English catalog. Every new limit is the measured size rounded up to the next 0.05 KB.
+
+Budget-raise: console-layout-root 101.15 KB → 101.65 KB (measured 101.62 KB): ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: site-layout 99.1 KB → 100.45 KB (measured 100.42 KB): Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; LanguageSelect adds the ghost switcher with flag and short code; ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: doc-layout 86.35 KB → 86.65 KB (measured 86.64 KB): ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: date-picker-root 16.35 KB → 16.9 KB (measured 16.86 KB): DatePicker adds the Month and Year selects in the grid caption, the Clear part on the field row and keeps the field above the phone keyboard.
+Budget-raise: data-table 68.85 KB → 69.05 KB (measured 69.04 KB): Checkbox animates its check and indeterminate marks in and out; ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: data-table-empty 7.9 KB → 7.95 KB (measured 7.94 KB): ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: data-grid 15.2 KB → 15.35 KB (measured 15.33 KB): Checkbox animates its check and indeterminate marks in and out; ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount); DataGrid draws and announces its empty state through ListState.
+Budget-raise: property-filter 37.2 KB → 37.25 KB (measured 37.22 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions).
+Budget-raise: collection-controls 54.5 KB → 54.8 KB (measured 54.79 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); RadioGroup adds the card variant with a description and a price tag.
+Budget-raise: collection-preferences 35.3 KB → 35.55 KB (measured 35.52 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); RadioGroup adds the card variant with a description and a price tag.
+Budget-raise: card-list 10.6 KB → 10.85 KB (measured 10.84 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); Checkbox animates its check and indeterminate marks in and out; RadioGroup adds the card variant with a description and a price tag.
+Budget-raise: password-requirements 2.9 KB → 3 KB (measured 2.95 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); PasswordRequirements widens each chip for its check through a grid track transition.
+Budget-raise: password-requirements-root 2.85 KB → 2.95 KB (measured 2.91 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); PasswordRequirements widens each chip for its check through a grid track transition.
+Budget-raise: console-application-scene 132.45 KB → 132.75 KB (measured 132.73 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); Checkbox animates its check and indeterminate marks in and out; RadioGroup adds the card variant with a description and a price tag.
+Budget-raise: console-trace-scene 80.25 KB → 80.3 KB (measured 80.26 KB): ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: article-body-section 57.85 KB → 57.9 KB (measured 57.86 KB): the English catalog carries the new strings of the input components (score labels, Load N more, the action row, the time zone label).
+Budget-raise: article-index-section 44.7 KB → 45.6 KB (measured 45.59 KB): Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: story-index-section 43.05 KB → 44.05 KB (measured 44.02 KB): Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: hero-form-section 61.15 KB → 61.95 KB (measured 61.93 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; InputGroup draws one focus ring for the group and rounds its first and last cells.
+Budget-raise: site-header-section 65.65 KB → 65.8 KB (measured 65.75 KB): the English catalog carries the new strings of the input components (score labels, Load N more, the action row, the time zone label).
+Budget-raise: plan-comparison-section 43.9 KB → 44.85 KB (measured 44.82 KB): Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: feature-widgets-section 17 KB → 17.05 KB (measured 17.00 KB): the English catalog carries the new strings of the input components (score labels, Load N more, the action row, the time zone label).
+Budget-raise: job-posting-section 67.7 KB → 68.95 KB (measured 68.93 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; InputGroup draws one focus ring for the group and rounds its first and last cells.
+Budget-raise: listing-index-section 52.35 KB → 53.2 KB (measured 53.17 KB): Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: listing-table-section 30.7 KB → 30.75 KB (measured 30.71 KB): ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: site-footer-section 50.65 KB → 51.75 KB (measured 51.74 KB): Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; LanguageSelect adds the ghost switcher with flag and short code; ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: newsletter-section 15.45 KB → 15.5 KB (measured 15.46 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions).
+Budget-raise: tree 15.1 KB → 15.2 KB (measured 15.16 KB): ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: slider 4.15 KB → 6.25 KB (measured 6.21 KB): Slider takes a two-thumb range, a vertical orientation, per-thumb names, readonly and invalid states.
+Budget-raise: field 5.7 KB → 5.8 KB (measured 5.78 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions).
+Budget-raise: field-description 0.8 KB → 0.85 KB (measured 0.83 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions).
+Budget-raise: field-group 0.45 KB → 0.95 KB (measured 0.94 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions).
+Budget-raise: field-set 0.7 KB → 1 KB (measured 0.98 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions).
+Budget-raise: field-legend 0.9 KB → 1.5 KB (measured 1.46 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions).
+Budget-raise: config-provider 17.75 KB → 17.9 KB (measured 17.89 KB): the English catalog carries the new strings of the input components (score labels, Load N more, the action row, the time zone label).
+Budget-raise: locales-pt-BR 16.15 KB → 16.35 KB (measured 16.30 KB): the Portuguese catalog carries the new strings of the input components.
+Budget-raise: locales-es 16.3 KB → 16.5 KB (measured 16.45 KB): the Spanish catalog carries the new strings of the input components.
+Budget-raise: payment-card-form 50.75 KB → 52.35 KB (measured 52.34 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; InputGroup draws one focus ring for the group and rounds its first and last cells.
+Budget-raise: phone-input 43.6 KB → 44.9 KB (measured 44.88 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; InputGroup draws one focus ring for the group and rounds its first and last cells.
+Budget-raise: language-select 37.15 KB → 38.25 KB (measured 38.24 KB): Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; LanguageSelect adds the ghost switcher with flag and short code; ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: select 32.0 KB → 33 KB (measured 32.99 KB): Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: multi-select 38.75 KB → 40.9 KB (measured 40.87 KB): Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; MultiSelect fits its chips to the trigger row (the +N chip) and draws the footer action row; Checkbox animates its check and indeterminate marks in and out.
+Budget-raise: agent-question 23.6 KB → 24.2 KB (measured 24.18 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); Checkbox animates its check and indeterminate marks in and out; RadioGroup adds the card variant with a description and a price tag.
+Budget-raise: prompt-input-tools 25.15 KB → 25.2 KB (measured 25.17 KB): the English catalog carries the new strings of the input components (score labels, Load N more, the action row, the time zone label).
+Budget-raise: feedback-reason-dialog 36.8 KB → 36.85 KB (measured 36.82 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); RadioGroup adds the card variant with a description and a price tag.
+Budget-raise: agent-setup-card 50.5 KB → 50.6 KB (measured 50.56 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); RadioGroup adds the card variant with a description and a price tag.
+Budget-raise: attribute-editor 23.5 KB → 24.85 KB (measured 24.82 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); AttributeEditor joins rows and groups with AND/OR connectors and reorders groups.
+Budget-raise: button-group 24.05 KB → 24.1 KB (measured 24.06 KB): the English catalog carries the new strings of the input components (score labels, Load N more, the action row, the time zone label).
+Budget-raise: combobox 18.5 KB → 18.6 KB (measured 18.59 KB): Combobox pages its options through the ComboboxLoadMore part and its context; ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: tag-editor 27.55 KB → 28.85 KB (measured 28.81 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); AttributeEditor joins rows and groups with AND/OR connectors and reorders groups.
+Budget-raise: schema-form 75.9 KB → 79.55 KB (measured 79.51 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; MultiSelect fits its chips to the trigger row (the +N chip) and draws the footer action row.
+Budget-raise: audio-player 11.25 KB → 13.4 KB (measured 13.36 KB): Slider takes a two-thumb range, a vertical orientation, per-thumb names, readonly and invalid states.
+Budget-raise: video-player 13.4 KB → 15.2 KB (measured 15.18 KB): Slider takes a two-thumb range, a vertical orientation, per-thumb names, readonly and invalid states.
+Budget-raise: transfer-list 11.7 KB → 11.75 KB (measured 11.72 KB): ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: transfer-list-source 8.85 KB → 8.9 KB (measured 8.89 KB): ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: transfer-list-target 8.85 KB → 8.9 KB (measured 8.88 KB): ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: list-state 6.3 KB → 6.35 KB (measured 6.34 KB): ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: date-picker 16.6 KB → 17.15 KB (measured 17.12 KB): DatePicker adds the Month and Year selects in the grid caption, the Clear part on the field row and keeps the field above the phone keyboard.
+Budget-raise: date-picker-clear 3.8 KB → 3.85 KB (measured 3.81 KB): DatePicker adds the Month and Year selects in the grid caption, the Clear part on the field row and keeps the field above the phone keyboard.
+Budget-raise: input-group 2.4 KB → 2.6 KB (measured 2.55 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); InputGroup draws one focus ring for the group and rounds its first and last cells.
+Budget-raise: input-group-root 1.5 KB → 1.7 KB (measured 1.65 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); InputGroup draws one focus ring for the group and rounds its first and last cells.
+Budget-raise: radio-group-root 3.75 KB → 3.8 KB (measured 3.79 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); RadioGroup adds the card variant with a description and a price tag.
+Budget-raise: radio-group 3.85 KB → 3.9 KB (measured 3.86 KB): Field.Set folds under its legend (collapsible, with its chevron and transitions); RadioGroup adds the card variant with a description and a price tag.
+Budget-raise: rating 6.2 KB → 6.45 KB (measured 6.44 KB): Rating shows a label for the picked or hovered score (scoreLabels).
+Budget-raise: radio-group-item 2.8 KB → 2.85 KB (measured 2.84 KB): RadioGroup adds the card variant with a description and a price tag.
+Budget-raise: checkbox 2.35 KB → 2.5 KB (measured 2.48 KB): Checkbox animates its check and indeterminate marks in and out.
+Budget-raise: multi-select-trigger 6.95 KB → 7.9 KB (measured 7.88 KB): MultiSelect fits its chips to the trigger row (the +N chip) and draws the footer action row.
+Budget-raise: multi-select-content 31.75 KB → 32.95 KB (measured 32.91 KB): Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; MultiSelect fits its chips to the trigger row (the +N chip) and draws the footer action row; Checkbox animates its check and indeterminate marks in and out.
+Budget-raise: multi-select-item 3.75 KB → 4 KB (measured 3.96 KB): Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; Checkbox animates its check and indeterminate marks in and out.
+Budget-raise: select-content 28.9 KB → 29.9 KB (measured 29.86 KB): Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more; ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: select-item 1.7 KB → 1.75 KB (measured 1.74 KB): Select.Content draws a footer action row (actionLabel, actionIcon, actionDisabledReason) and Load N more.
+Budget-raise: console-layout 101.7 KB → 102.2 KB (measured 102.19 KB): ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: command 35.55 KB → 35.6 KB (measured 35.59 KB): ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: command-root 28.35 KB → 28.45 KB (measured 28.43 KB): ListState adds errorTitle, emptyIcon, headingLevel and Load N more (moreCount).
+Budget-raise: css-button 11.95 KB → 12 KB (measured 11.97 KB): Button's secondary variant paints its hover and press layers in its foreground at 12% opacity, which adds those layer classes to every app stylesheet that imports Button.
+Budget-raise: css-console 27.45 KB → 28.2 KB (measured 28.17 KB): the console fixture's Field folds its set under the legend, its Select draws the footer action row and Load N more, and the DataTable checkbox animates its marks, so their classes reach the console stylesheet.
+Budget-raise: package packed 9,450,000 → 9,600,000 bytes (measured 9,520,883): the input refinement, packed: the new parts, composables and examples of Slider, AttributeEditor, Combobox, DatePicker, MultiSelect and Select, their longer specs, catalog pages and llms pages.
+
+The catalog/ folder cap in `test/catalog/catalog-split.test.mjs` moves from 2.3 MB to 2.35 MB (measured 2,303,886 bytes): the input components' catalog pages carry the new props, parts and examples above; block and example sources are still read from `blocks/` and `examples/`.

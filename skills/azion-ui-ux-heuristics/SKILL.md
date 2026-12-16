@@ -2,7 +2,7 @@
 name: azion-ui-ux-heuristics
 description: Component-map discovery pass — for each UX moment (loading→Skeleton, destructive→Dialog confirm, field error→Field/Alert inline, overlay→shipped focus-trap, empty→one action) name the @aziontech/ui component that already serves it, so the flow is sound before polish. Also owns three usability rules every surface follows — an external resource link opens in a new tab and says so (trailing az-external-link + new-tab hint), every long list (a "+N" Tag opening a Popover, an inline picker of existing resources in a create flow, a Select of existing resources) carries a count, search and Load more, and any list of options longer than 7 turns search on. State rendering + async behavior lives in /azion-ui-states.
 status: active
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 scope: general
 # prettier-ignore
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-accessibility, azion-ui-keyboard, ui-verify, review]
@@ -78,6 +78,11 @@ repository, a status page, a vendor console. A link to one:
   place in the app; losing a half-filled form to a docs link is the failure this prevents.
 - **Carries the trailing `az-external-link` mark** at a fixed 12px (`text-body-xs leading-none
 shrink-0`), never sized from the surrounding text. The mark is how the user knows before the click.
+- **Is the only trailing icon a `Link` has.** `az-external-link` marks an external reference and
+  nothing else: leave `Link`'s `icon` empty and let `target="_blank"` draw it. Never pass another
+  glyph (`az-arrow-right`, `az-arrow-up-right`, `az-chevron-right`, `az-circle-plus`) and never
+  set `icon` on a link that stays in the app; an in-app link has no trailing icon, and an action
+  with an icon is a `Button`.
 - **Tells assistive tech too.** The mark is `aria-hidden`, so the new-tab fact is said in text: an
   `aria-label` ending in `(opens in a new tab)`, or a `sr-only` span after the label.
 - **Names the destination when the label does not.** A name or a domain gets a tooltip

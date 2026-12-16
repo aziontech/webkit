@@ -361,7 +361,7 @@ A static lint cannot see rendered borders, so this rule is gated where the CSS i
 
 ## One outline per toolbar
 
-In a header or a toolbar row (`header`, `[role=toolbar]`, a `*toolbar` / `*__actions` / `*__end` part), outlined controls that sit side by side at the same height share **one border colour**: the toolbar's `--border-default` (`IconButton` / `Button` `variant="outline"`, `SearchTrigger`, `ThemeSwitcher`). The field outline `--border-input` is for a text-entry field (an `input`, a `textarea`, a `contenteditable`) and for a field in a form, where it is the control's boundary (WCAG 1.4.11); it never sits on a button-like control between outlined buttons.
+In a header or a toolbar row (`header`, `[role=toolbar]`, a `*toolbar` / `*__actions` / `*__end` part), outlined controls that sit side by side at the same height share **one border colour**: the toolbar's `--border-default` (`IconButton` / `Button` `variant="outline"`, the folded `SearchTrigger`, `ThemeSwitcher`). The field outline `--border-input` is for a text-entry field (an `input`, a `textarea`, a `contenteditable`) and for a field in a form, where it is the control's boundary (WCAG 1.4.11). The one exception is the field form of `SearchTrigger` (decision CR-ACT-2): wider than its folded 32 px box, it is the header's search field and keeps `--border-input`. Any other button-like control between outlined buttons takes `--border-default`.
 
 ```html
 <!-- ❌ the field outline (#535353) between outline buttons (#2B2B2B) -->

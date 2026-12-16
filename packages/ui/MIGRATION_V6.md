@@ -1405,6 +1405,7 @@ reading the slot.
 | Component              | v6 before                                                           | v6 now                                                                                                                                                                        |
 | ---------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Combobox`             | `empty-title` was the text shown when nothing matches               | `no-match="…"`; `empty-title` / `empty-description` is the no-data state (shown only when set). The codemod maps v5 `emptyText` to `noMatch`; move a v6 `empty-title` by hand |
+| `Combobox`             | `:more-rows`, `:loading-more`, `@load-more` on the root             | `<template #load-more><ComboboxLoadMore :more-rows="…" :loading-more="…" :more-count="…" @load-more="…" /></template>` (`@aziontech/ui/combobox-load-more`)                   |
 | `MultiSelect`          | `:loading`, `:error`, `empty-title` (no-match text) on the root     | `<MultiSelect.Content :loading="…" :error="…" @retry="…" no-match="…">`; `empty-title` on Content is the no-data title                                                        |
 | `Select`               | no list states                                                      | the same props and events on `Select.Content`                                                                                                                                 |
 | `Tree`, `TransferList` | the tree's own `EmptyState`; the panel's own loading and empty rows | `ListState` at the medium size; TransferList's states are on `TransferList.Source` / `TransferList.Target`                                                                    |
@@ -1494,6 +1495,16 @@ not rewrite handlers: a handler that ignores its arguments (`@retry="reload"`,
 <FileTokenGroup :items="files" @remove="(event, { index }) => removeFile(index)" />
 <ButtonGroup :items="actions" @click="(event, id) => run(id)" />
 ```
+
+`ButtonGroup` types the event of `click` and `toggle` as `UIEvent`, since a click or a key
+activates a button: a handler typed `(event: MouseEvent, id)` takes `(event: UIEvent, id)`. Its
+`variant` adds `contained`, one framed box with dividers between the buttons, and its `size` type is
+named `ButtonGroupSize`.
+
+`Slider` is generic over its value: `v-model` and the `change` payload are a `number` for one thumb
+and a `[start, end]` tuple for a range (`orientation="vertical"` and the `startAriaLabel` /
+`endAriaLabel` thumb names are new). A handler typed `(value: number)` on a range slider takes
+`(value: [number, number])`; a single-thumb slider needs no change.
 
 A slot function changed with them: the `AttributeEditor` `row` and `row-actions` slots pass
 `remove(event)`. Bind them to a click

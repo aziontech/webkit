@@ -127,7 +127,7 @@ axis is the prop name or its `*<Axis>` suffix (`titleVariant`, `tagSeverity`).
 
 | Axis          | Shared set                                                             | Documented extras (component → values)                                                                                                    |
 | ------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant`     | `primary · secondary · outline · ghost · danger · link`                | the component's own looks, e.g. `avatar` circle·square, `chip` filled·dashed, `tag` accent·contrast·highlight, `texture` dots·grid·lines… |
+| `variant`     | `primary · secondary · outline · ghost · danger · link`                | the component's own looks, e.g. `avatar` circle·square, `button-group` contained, `chip` filled·dashed, `tag` accent·contrast·highlight, `texture` dots·grid·lines… |
 | `severity`    | `neutral · info · success · warning · danger`                          | `severity-tag` critical·high·medium·low (a security level); `chart` the `severity-*` palette                                              |
 | `status`      | `pending · running · success · error · canceled · skipped · streaming` | `prompt-input` ready; `tool-approval` approved·denied·expired; `tool-call` denied                                                         |
 | `priority`    | `urgent · high · medium · low · none`                                  | none (`priority-tag`, decision SUP-PT-1)                                                                                                  |

@@ -6,7 +6,15 @@
 // No external deps. Uses spawnSync to feed JSON to the hooks via stdin.
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import {
+  existsSync,
+  readFileSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  writeFileSync,
+  rmSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -789,7 +797,7 @@ group('hook: validate-references.mjs', () => {
   })
 })
 
-const INTEGRITY_ROOT = mkdtempSync(join(tmpdir(), 'azion-ui-integrity-'))
+const INTEGRITY_ROOT = realpathSync(mkdtempSync(join(tmpdir(), 'azion-ui-integrity-')))
 const INTEGRITY_BODY = '\n# Gadget\n\n## Purpose\n\nA gadget.\n'
 const integritySpec = (
   status,

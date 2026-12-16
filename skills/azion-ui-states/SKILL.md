@@ -2,7 +2,7 @@
 name: azion-ui-states
 description: Every data-backed view in a @aziontech/ui app declares its full state surface — loading, empty, partial, error, success — not just the happy path, AND behaves correctly while an async action is in flight and when it fails. Use when building or reviewing any screen that fetches, filters, submits, or paginates. Maps each state to the shipped component (Skeleton, EmptyState, Alert), locks the scope off one flag while an action runs (trigger :loading + every field :disabled, released in finally), and reports request errors via toast.
 status: active
-last_updated: 2026-12-11
+last_updated: 2026-12-16
 scope: general
 enforced_by: [azion-ui-component-states, azion-ui-prefer-over-custom, ui-verify]
 ---
@@ -62,10 +62,10 @@ missing any is not done.
 | ---------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | **Loading** (first paint / route enter)  | data is arriving, nothing actionable yet        | `Skeleton` in the shape of the arriving content — reserve the layout so it doesn't reflow |
 | **Loading** (inline / a control is busy) | a button/section is working, the rest is usable | `Spinner` inside the control (or the button's own `loading` prop)                         |
-| **Empty** (no data at all)               | the collection is genuinely empty (first run)   | `EmptyState` — a one-line reason + one clear next action                                  |
-| **Empty** (no results for a filter)      | data exists, the current filter matches nothing | `EmptyState` with a "clear filters" action — distinct copy from first-run empty           |
-| **Partial**                              | some rows loaded, more paging in                | render what arrived + an inline `Spinner`/"load more"; never blank the list               |
-| **Error** (request failed)               | network / 5xx / 4xx not tied to one field       | a `Alert` in the view (or a `toast` for a transient action) with what failed + a retry    |
+| **Empty** (no data at all)               | the collection is genuinely empty (first run)   | a list: `ListState` (`empty-title`); a whole page or a region: `EmptyState` + one action  |
+| **Empty** (no results for a filter)      | data exists, the current filter matches nothing | `ListState` with `filtered` and a Clear filters action — distinct copy from first-run empty |
+| **Partial**                              | some rows loaded, more paging in                | render what arrived + `ListState` `more-rows` (Load more, below); never blank the list    |
+| **Error** (request failed)               | network / 5xx / 4xx not tied to one field       | a list: `ListState` `error` (Try again built in); a view: an `Alert` with a retry         |
 | **Missing** (the page's own subject)     | unknown route, record 404, 403, a failed page   | a whole-page state, not an `Alert` with Retry (Whole-page states, below)                  |
 | **Success** (transient)                  | a mutation completed                            | optional toast; don't leave the user guessing whether it worked                           |
 
@@ -132,6 +132,12 @@ The loading affordances answer different questions and are **not** interchangeab
   screen is arriving. Reserve the layout with skeletons so it doesn't reflow when the data lands, and
   do **not** render disabled-but-empty fields as a "loading" state — a disabled empty input reads as
   broken, not loading.
+- **A Skeleton only when you know the shape.** A Skeleton promises the layout that is about to land,
+  so it is right only when the view knows what it will draw: a table, a card, a form, a list. When
+  the shape is unknown until the content arrives (an embedded app in `McpAppFrame`, a generated view,
+  an answer still being composed), show a `Spinner` with a short label, centred in the space the
+  content will take. A made-up Skeleton there draws a layout that never comes and jumps when the real
+  one lands.
 - **Committing an action _out_ of a view → the trigger's `loading` + every field `:disabled`.** The
   screen is already here and the user has committed a payload; lock the scope off one flag (see the
   next section). Only the busy control shows motion.
@@ -158,15 +164,15 @@ count the work:
 - **Both together only** when you have per-unit liveness _and_ a countable whole (a per-step `Spinner`
   over an overall `Progress`). Every ongoing affordance clears the moment the flow finishes.
 
-The state-matrix render — Skeleton (data in), then Alert / EmptyState / data:
+The state-matrix render for a list — rows, then one `ListState` for loading, failed and empty:
 
 ```vue
 <script setup lang="ts">
   import { ref, onMounted } from 'vue'
-  import Skeleton from '@aziontech/ui/skeleton'
-  import EmptyState from '@aziontech/ui/empty-state'
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
+  import Skeleton from '@aziontech/ui/skeleton'
 
   type Row = { id: string; name: string }
   const rows = ref<Row[]>([])
@@ -197,60 +203,9 @@ The state-matrix render — Skeleton (data in), then Alert / EmptyState / data:
 </script>
 
 <template>
-  <!-- Loading: reserve the shape of the arriving content -->
-  <div
-    v-if="loading"
-    class="flex flex-col gap-(--spacing-sm)"
-  >
-    <Skeleton
-      variant="rectangle"
-      width="100%"
-      height="44px"
-    />
-    <Skeleton
-      variant="rectangle"
-      width="100%"
-      height="44px"
-    />
-    <Skeleton
-      variant="rectangle"
-      width="100%"
-      height="44px"
-    />
-  </div>
-
-  <!-- Error: located in the view, recoverable -->
-  <Alert
-    v-else-if="error"
-    severity="danger"
-    :label="error"
-  >
-    <Button
-      label="Retry"
-      variant="outline"
-      size="small"
-      @click="load"
-    />
-  </Alert>
-
-  <!-- Empty: one reason + one action -->
-  <EmptyState
-    v-else-if="!rows.length"
-    title="No workloads yet"
-    description="Create your first workload to see it here."
-  >
-    <template #actions>
-      <Button
-        label="Create workload"
-        variant="primary"
-        @click="onCreate"
-      />
-    </template>
-  </EmptyState>
-
-  <!-- Success: the data -->
+  <!-- the rows show only when there is something to show -->
   <ul
-    v-else
+    v-if="!loading && !error"
     class="flex flex-col gap-(--spacing-xs)"
   >
     <li
@@ -260,8 +215,113 @@ The state-matrix render — Skeleton (data in), then Alert / EmptyState / data:
       {{ r.name }}
     </li>
   </ul>
+
+  <!-- ListState picks loading, failed or empty, draws it and announces it -->
+  <ListState
+    :loading="loading"
+    :error="error"
+    error-title="Could not load the workloads"
+    :count="rows.length"
+    empty-title="No workloads yet"
+    @retry="load"
+  >
+    <!-- Loading: reserve the shape of the arriving rows -->
+    <template #loading>
+      <div class="flex flex-col gap-(--spacing-sm)">
+        <Skeleton
+          v-for="n in 3"
+          :key="n"
+          variant="rectangle"
+          width="100%"
+          height="44px"
+        />
+      </div>
+    </template>
+
+    <!-- Empty: one reason + one action; role none because ListState announces it -->
+    <template #empty>
+      <EmptyState
+        role="none"
+        title="No workloads yet"
+        description="Create your first workload to see it here."
+      >
+        <template #actions>
+          <Button
+            label="Create workload"
+            variant="primary"
+            @click="onCreate"
+          />
+        </template>
+      </EmptyState>
+    </template>
+  </ListState>
 </template>
 ```
+
+### Load more — a divider, then one full-width button
+
+A list that loads in pages ends in the Load more row of `ListState`: a divider across the panel
+under the last row, then one full-width ghost button that names the next page, `Load 10 more`. Pass
+`more-rows` while rows remain, `more-count` with the size of the next page (the smaller of the
+batch and what is left), and `loading-more` while the page is on its way; answer `load-more` by
+fetching it. The button keeps focus and stays in its loading state while `loading-more` is on, then
+the row leaves when the last page arrives. The pickers (`Select.Content`, `MultiSelect.Content`,
+`Command`) take the same `more-rows`, `loading-more` and `load-more` and draw the same row; `Combobox`
+takes them on `ComboboxLoadMore` in its `load-more` slot.
+
+```vue
+<script setup lang="ts">
+  import ListState from '@aziontech/ui/list-state'
+  import { computed, ref } from 'vue'
+
+  const PAGE_SIZE = 10
+  const props = defineProps<{
+    fetchPage: (offset: number) => Promise<{ items: { id: string; name: string }[]; total: number }>
+  }>()
+
+  const rows = ref<{ id: string; name: string }[]>([])
+  const total = ref(0)
+  const loadingMore = ref(false)
+  const nextCount = computed(() => Math.min(PAGE_SIZE, total.value - rows.value.length))
+
+  async function loadMore() {
+    loadingMore.value = true
+    try {
+      const page = await props.fetchPage(rows.value.length)
+      rows.value = [...rows.value, ...page.items]
+      total.value = page.total
+    } finally {
+      loadingMore.value = false
+    }
+  }
+</script>
+
+<template>
+  <ul>
+    <li
+      v-for="row in rows"
+      :key="row.id"
+    >
+      {{ row.name }}
+    </li>
+  </ul>
+  <ListState
+    :count="rows.length"
+    :more-rows="nextCount > 0"
+    :more-count="nextCount"
+    :loading-more="loadingMore"
+    @load-more="loadMore"
+  />
+</template>
+```
+
+- **Do:** lay the row edge to edge at the bottom of its panel or card, so the divider spans it and
+  the button sits the same distance from the divider and from the bottom edge.
+- **Do:** name the next page in the label (`Load 10 more`); the last page names what is left (`Load 3 more`).
+- **Don't:** hand-roll a Load more button in a footer slot, a text link, or a second divider over
+  the row: `ListState` draws the divider and the button.
+- **Don't:** replace the rows with a spinner while the next page loads; the rows stay and the button
+  shows the loading state.
 
 The trigger for each state comes from the **consuming app** (its data layer / async state). The
 design system ships the _rendering_ of each state; it never fetches. Keep the state flags where the
@@ -459,8 +519,11 @@ if you leave.' })`, not closable, no action. The failure is `toast.error` with `
   the handler guards on the flag and releases it in `finally` (success **and** failure).
 - Request/API errors raise `toast.error` / `toast.promise` with what failed + how to recover;
   `<Toaster>` is mounted once, at the app root, never in a page. Never a silent `console.error`.
-- Hand-rolled "Nothing here" strings or bespoke spinners are forbidden when `EmptyState` / `Skeleton`
-  / `Spinner` exist — resolve them via the MCP/catalog.
+- Hand-rolled "Nothing here" strings or bespoke spinners are forbidden when `ListState` / `EmptyState` /
+  `Skeleton` / `Spinner` exist — resolve them via the MCP/catalog.
+- A list's loading, failed, empty and no-match states are one `ListState`, never `v-if` branches
+  that place an `EmptyState` or an `Alert` around the list. `EmptyState` alone is for a whole page
+  or a region that is not a list (see "ListState or EmptyState" in `rules/azion-ui-component-states.md`).
 - Field validation is inline (`Field` + `Field.Error`), never in this matrix and never a toast.
 - A page whose subject is missing (unknown route, missing record, 403, 429, 5xx) renders
   `state/state-error-page` inside the shell, never an `Alert` over an empty frame and never the
@@ -475,7 +538,7 @@ For `/azion-ui-states <file>`, list gaps grouped by view / flow. Each:
 ```
 ✗ WorkloadsList.vue:31  v-if="items.length" with no empty/error branch
   state: Empty + Error missing — a failed or empty fetch renders a blank panel.
-  fix: add EmptyState (reason + Create action) and an Alert severity="danger" with Retry.
+  fix: replace the branches with one ListState (loading, error with @retry, empty-title, and a Create action in its #empty slot).
 
 ✗ SomeForm.vue:44  Button :loading="submitting" but fields have no :disabled
   behavior: Lock the scope — a loading trigger over editable fields lets the payload change mid-request.
@@ -495,6 +558,7 @@ End with: `states + async sound` or `N gaps — fix before polish`.
 ## How to check it works
 
 - Every data-backed view renders loading, empty, and error — plus partial where it paginates.
+- A paged list ends in the `ListState` Load more row: a divider across the panel, one full-width `Load N more` button, the same space above and below it.
 - Skeleton reserves the arriving layout; controls show their own loading; no blank async panels.
 - First-run empty ≠ no-results empty (distinct copy + action).
 - An unknown address and a detail route with a deleted record each render `state/state-error-page` inside the shell, with the rail still usable and no tabs or actions of the missing record.

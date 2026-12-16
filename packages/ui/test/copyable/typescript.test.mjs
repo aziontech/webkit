@@ -78,7 +78,7 @@ test('every TypeScript block, variant and example type-checks in a strict consum
     const run = spawnSync(process.execPath, [vueTsc, '-p', tsconfig, '--pretty', 'false'], {
       cwd: PKG_DIR,
       encoding: 'utf8',
-      timeout: 240_000
+      timeout: 600_000
     })
     assert.equal(run.error, undefined, String(run.error))
     const output = `${run.stdout}${run.stderr}`

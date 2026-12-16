@@ -2,7 +2,7 @@
 name: azion-ui-form
 description: Accessible forms on @aziontech/ui, and which control each kind of value takes (a date or date and time is DatePicker, a range DateRangePicker, a number NumberInput, a phone PhoneInput, a secret PasswordInput — never a text Input that asks for a format). Use for any field, even one. Also: one Form Layout spacing reference (xs inside a field, lg between fields/rows) shared by five form types (Drawer, nested Drawer, Dialog, ItemGroup settings, Card with independent saves) that differ only in container + save model, with two internal layouts (Cards + ItemGroups / Fields separated) composing inside each. Every field carries a real label (never a placeholder-as-label), errors are tied to the control via aria-describedby, and related fields group in a real <fieldset>/<legend>; validated only on submit with the field's own invalid state as the feedback (required is static and draws no colour) — no custom error-summary block, no Alert callout for field validation. The a11y companion to /azion-ui-ux-heuristics (states) and /azion-ui-states (locking + toast).
 status: active
-last_updated: 2026-12-10
+last_updated: 2026-12-16
 scope: general
 enforced_by: [azion-ui-accessibility, azion-ui-component-states, ui-verify]
 ---
@@ -380,12 +380,13 @@ have the resource yet ([Create flows](../azion-ui-create-surface/SKILL.md), sect
 create gets its own band instead: the `create/create-resource-picker` block (Existing / New).
 
 **A `Select` with a search field** is the default: the search sits in `Select.Content`'s `#search`
-slot, Load more and `Create <noun>` in its `#footer`, and `display-value` names the chosen resource
+slot, `more-rows` / `loading-more` / `more-count` / `@load-more` on `Select.Content` for the Load
+more row (a divider, then one full-width button that reads `Load 20 more`; see Load more in
+[States](../azion-ui-states/SKILL.md)), `Create <noun>` as its `action-label` with `@action`, and `display-value` names the chosen resource
 even when the current page of results does not hold it (an edit form opens on a saved ID).
 
 ```vue
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
@@ -406,6 +407,7 @@ even when the current page of results does not hold it (an edit form opens on a 
   const items = ref<Organization[]>([])
   const total = ref(0)
   const page = ref(1)
+  const pageSize = 20
   const loading = ref(false)
   const names = new Map<string, string>()
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -452,7 +454,12 @@ even when the current page of results does not hold it (an edit form opens on a 
       :display-value="(id: string) => names.get(id) ?? props.selectedName ?? shortId(id)"
     >
       <Select.Trigger />
-      <Select.Content>
+      <Select.Content
+        :more-rows="items.length < total"
+        :loading-more="loading && items.length > 0"
+        :more-count="Math.min(pageSize, total - items.length)"
+        @load-more="load(page + 1)"
+      >
         <template #search>
           <Input
             v-model="search"
@@ -469,17 +476,6 @@ even when the current page of results does not hold it (an edit form opens on a 
           {{ organization.name }}
           <span class="text-(--text-muted)">{{ shortId(organization.id) }}</span>
         </Select.Item>
-        <template #footer>
-          <Button
-            v-if="items.length < total"
-            :label="`Load ${Math.min(7, total - items.length)} more`"
-            variant="ghost"
-            size="small"
-            class="w-full"
-            :loading="loading"
-            @click="load(page + 1)"
-          />
-        </template>
       </Select.Content>
     </Select>
     <Field.Description>The organization that owns the new project.</Field.Description>

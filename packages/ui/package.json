@@ -2919,6 +2919,10 @@
       "types": "./types/components/input/combobox/combobox.vue.d.ts",
       "default": "./src/components/input/combobox/combobox.vue"
     },
+    "./combobox-load-more": {
+      "types": "./types/components/input/combobox/combobox-load-more/combobox-load-more.vue.d.ts",
+      "default": "./src/components/input/combobox/combobox-load-more/combobox-load-more.vue"
+    },
     "./code-editor": {
       "types": "./types/components/code/code-editor/code-editor.vue.d.ts",
       "default": "./src/components/code/code-editor/code-editor.vue"
@@ -4708,6 +4712,9 @@
       ],
       "combobox": [
         "./types/components/input/combobox/combobox.vue.d.ts"
+      ],
+      "combobox-load-more": [
+        "./types/components/input/combobox/combobox-load-more/combobox-load-more.vue.d.ts"
       ],
       "code-editor": [
         "./types/components/code/code-editor/code-editor.vue.d.ts"
