@@ -140,7 +140,7 @@ npx @aziontech/ui doctor
 
 ### Build each screen in this order
 
-1. **A demo flow** that does the job: `search_demos` in the MCP (or `npx @aziontech/ui add flow` to list them), then `npx @aziontech/ui add flow/<name>` (the pages, block copies and glue the demo runs). A flow runs on sample data: replace the sample imports and the demo store in your own pages and glue (`src/pages`, `src/lib`) with your data, and pass it to the blocks through their props.
+1. **A demo flow** that does the job: `search_demos` in the MCP (or `npx @aziontech/ui add flow` to list them), then `npx @aziontech/ui add flow/<name>` (the pages, block copies and glue the demo runs, and the routes in `src/router/flows/<name>.ts` to import in your router; `--page <name>` takes only some of its pages). A flow runs on sample data: replace the sample imports and the demo store in your own pages and glue (`src/pages`, `src/lib`) with your data, and pass it to the blocks through their props.
 2. **Otherwise a block**: `npx @aziontech/ui search <the screen in plain words>` (or `search_blocks`), then `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state). It copies the reviewed SFC into your views and records it in `azion-ui.blocks.json`. Never edit the copy: pass your content and data through its props and handle its events. A block that needs a change gets it upstream, then `add <block-id> --force` (`check --strict` fails an edited copy).
 3. **Otherwise existing components**, used exactly as `get_component` documents them (`suggest_component` finds one). Never hand-build a control.
 4. **Nothing fits?** Stop and report what is missing. Do not invent it.
