@@ -46,7 +46,9 @@ For overlays (tooltip, popover, dropdown, menu):
 </div>
 ```
 
-Use Vue `<Teleport to="body">` when the overlay must escape an `overflow: hidden` ancestor. Combine with `position: fixed` + CSS variables (`--popup-origin`) to anchor the transform.
+In a component, an anchored overlay (menu, select list, combobox list, tooltip, popover, hover card, date panel, suggestions) goes through the one shared composable, `useAnchoredPopover` (`src/composables/use-anchored-popover`), never its own placement code. Where the browser has the Popover API and CSS anchor positioning (`CSS.supports('anchor-name: --a')`), it shows the panel in the top layer with `popover="manual"` (no `z-index`, nothing clips it), gives the trigger an `anchor-name` built from `useId()`, and places the panel with `position-anchor`, a physical `position-area` resolved from `side` / `align` and the text direction, margins for `sideOffset` / `alignOffset`, and `position-try-fallbacks` (`@position-try` rules: the opposite side, the mirrored alignment, then size-capped last resorts with the roomiest side first). Elsewhere it falls back to the script placement of `usePlacement` (`position: fixed` + `translate`). The component keeps its own dismissal (outside press, `Esc`, the overlay layer stack): `popover="manual"` adds no light dismiss. `Dialog` and `Drawer` are not anchored and keep `<Teleport>` and their `z-index` stack.
+
+Use Vue `<Teleport to="body">` when the overlay must escape an `overflow: hidden` ancestor in the script fallback, and to keep the panel's events out of the trigger's ancestors. Combine with `position: fixed` + CSS variables (`--popup-origin`) to anchor the transform.
 
 ## How to animate without a runtime lib
 
