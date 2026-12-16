@@ -104,6 +104,21 @@ describe('MediaTile', () => {
     expect(image?.getAttribute('aria-hidden')).toBe('true')
   })
 
+  it('loads the image lazily, and eagerly at high fetch priority', () => {
+    const lazy = render(MediaTile, { props: { title: TITLE, src: SRC, alt: ALT } })
+    const image = lazy.container.querySelector('img')
+    expect(image?.getAttribute('loading')).toBe('lazy')
+    expect(image?.getAttribute('fetchpriority')).toBe('auto')
+    lazy.unmount()
+
+    const { container } = render(MediaTile, {
+      props: { title: TITLE, src: SRC, alt: ALT, fetchPriority: 'high' }
+    })
+    const hero = container.querySelector('img')
+    expect(hero?.getAttribute('loading')).toBe('eager')
+    expect(hero?.getAttribute('fetchpriority')).toBe('high')
+  })
+
   it('lets the media slot replace the image built from src', () => {
     const { container, getByTestId } = render(MediaTile, {
       props: { title: TITLE, src: SRC, alt: ALT },

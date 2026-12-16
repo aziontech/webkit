@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: 2c5c4f4f753b70f4005af4d4acab4f1f069e46b9591ea2df856336e1536caa6d
+checksum: 63cae8a2801314b724c9b304bf6505fc73a0f3ce7ab0eb5e78efa38e0b9c24bd
 created: 2026-09-25
 last_updated: 2026-11-15
 ---
@@ -95,6 +95,7 @@ One cell of a media band: a scene above, and under it a run-in caption whose lea
 | `description` | `string`           | `''`      | false    | The sentence continuing the caption after the lead; overridden by the default slot.                                                                                                                                   |
 | `src`         | `string`           | `''`      | false    | URL of the tile's media image; ignored when the `media` slot is filled.                                                                                                                                               |
 | `alt`         | `string`           | `''`      | false    | Alternative text describing what the image shows; empty keeps it decorative.                                                                                                                                          |
+| `fetchPriority` | `MediaTileFetchPriority` | `'auto'` | false | Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. |
 | `padded`      | `boolean`          | `true`    | false    | Inset the media — inside the frame in the `frame` register, from the cell's edges in `plain`. Turn it off for an asset that should run to the cell's edges; the caption keeps its own inset either way.               |
 | `fluid`       | `boolean`          | `false`   | false    | Stretch the media to the frame's full width with its aspect ratio locked, so it grows and shrinks with the tile; off, slotted media keeps its own size, centred.                                                      |
 | `mediaScale`  | `number`           | `1`       | false    | Scale of the media inside its frame, around its centre. The frame keeps its size and clips whatever grows past it, so a scene drawn small on its canvas can be fitted to the tile without changing the band's rhythm. |
@@ -113,6 +114,7 @@ One cell of a media band: a scene above, and under it a run-in caption whose lea
 ## States
 
 - Visual states: `default`
+- The `src` image decodes off the main thread and loads lazily (`loading="lazy"`, `decoding="async"`); `fetchPriority="high"` lands as `fetchpriority="high"` and `loading="eager"`, for a tile whose image is the page's largest paint
 - `data-variant` carries the register, and is what moves the inset from the frame to the tile
 - `data-media` mirrors whether the frame holds any media
 - `data-padded` mirrors the `padded` prop

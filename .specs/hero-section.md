@@ -6,7 +6,7 @@ status: implemented
 spec_version: 17
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: c355b2cb7c9dde57fb3d62f73c4e40a077a325f8eb9604804cb9fed94bdb4c18
+checksum: 495e71245663ff146dafd4f9f17456ce57cc9d08b9b9b9c13f02a16eddf8e43a
 template: 2
 ---
 
@@ -177,7 +177,7 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 
 - Bundle budget: the `.size-limit.json` entry `hero-section` (entry chunk only: each illustration, the `levels` topology and the `items` grid are their own async chunks, loaded only when drawn), 14.8 KB gzip.
 - Runtime budget: none: static; the art bounds are computed once per illustration name.
-- Heavy parts: the illustration loads on demand through `illustration`; the `FlowDiagram` topology and the argument grid are async internal parts (`parts/`); images decode asynchronously.
+- Heavy parts: the illustration loads on demand through `illustration`; the `FlowDiagram` topology and the argument grid are async internal parts (`parts/`); images decode asynchronously. The `image` is the page's first paint, so it carries `fetchpriority="high"` and loads eagerly.
 
 ## Examples
 
