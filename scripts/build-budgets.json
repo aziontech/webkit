@@ -5,7 +5,12 @@
   "times": {
     "docs-build": { "goal": 32.3, "limit": 38.7, "checkedBy": "apps/docs/scripts/build.mjs" },
     "docs-bundles": { "goal": 24.5, "limit": 29.4, "checkedBy": "apps/docs/scripts/build.mjs" },
-    "docs-pages": { "goal": 4, "limit": 4.8, "checkedBy": "apps/docs/scripts/build.mjs" },
+    "docs-pages": {
+      "goal": 5,
+      "limit": 6,
+      "measuredOn": "the GitHub runner, 2026-12-16",
+      "checkedBy": "apps/docs/scripts/build.mjs"
+    },
     "demos-build": {
       "goal": 13.7,
       "limit": 16.4,
