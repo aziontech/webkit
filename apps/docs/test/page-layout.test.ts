@@ -33,7 +33,7 @@ test('the block preview viewport labels come from the message catalogs', () => {
   const frame = source('components/block-frame.vue')
   assert.doesNotMatch(frame, /label: '(Mobile|Tablet|Desktop|Full)/)
   for (const key of ['viewportMobile', 'viewportTablet', 'viewportDesktop', 'viewportFull'])
-    assert.match(frame, new RegExp(`t\\.value\\.${key}`))
+    assert.match(frame, new RegExp(`t\\.${key}`))
 })
 
 test('a clamped text keeps its padding on a wrapper, so the clamp clips at the text box', async () => {

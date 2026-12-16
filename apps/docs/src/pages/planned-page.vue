@@ -1,12 +1,11 @@
 <script setup lang="ts">
-  import DocPageHeader from '@aziontech/ui/doc-page-header'
   import { useHead } from '@unhead/vue'
   import { type Component, computed } from 'vue'
   import { useRoute } from 'vue-router'
 
-  import EnglishOnly from '../components/english-only.vue'
-  import { AREA_LABEL, AREAS, isEnglishOnlyPage, PLANNED_PAGES, plannedBody } from '../lib/areas'
-  import { pageMessages, pageTitle } from '../lib/i18n'
+  import DocPageHeader from '../components/docs-page-header.vue'
+  import { AREA_LABEL, AREAS, PLANNED_PAGES, plannedBody } from '../lib/areas'
+  import { messages, pageTitle } from '../lib/i18n'
   import NotFound from './not-found-page.vue'
 
   const BODIES = import.meta.glob<Component>('./planned/*.vue', {
@@ -17,9 +16,8 @@
   const route = useRoute()
 
   const page = computed(() => PLANNED_PAGES.find((item) => item.path === route.meta.plannedPage))
-  const english = computed(() => isEnglishOnlyPage(page.value))
-  const t = pageMessages(() => english.value)
-  const copy = computed(() => (page.value ? t.value.planned[page.value.key] : undefined))
+  const t = messages
+  const copy = computed(() => (page.value ? t.planned[page.value.key] : undefined))
   const body = computed(() =>
     page.value ? BODIES[`./planned/${plannedBody(page.value.path)}`] : undefined
   )
@@ -28,7 +26,7 @@
     const current = page.value
     const area = AREAS.find((item) => item.id === current?.area)
     if (!current || !area || !copy.value) return []
-    return [{ label: t.value[AREA_LABEL[area.id]], href: area.to }, { label: copy.value.title }]
+    return [{ label: t[AREA_LABEL[area.id]], href: area.to }, { label: copy.value.title }]
   })
 
   useHead({
@@ -41,22 +39,20 @@
 </script>
 
 <template>
-  <EnglishOnly :active="english">
-    <NotFound v-if="!page || !copy" />
-    <div
-      v-else
-      class="flex w-full flex-col gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
-      :data-docs-planned-page="page.key"
-    >
-      <DocPageHeader
-        :title="copy.title"
-        :description="copy.summary"
-        :breadcrumbs="breadcrumbs"
-      />
-      <component
-        :is="body"
-        v-if="body"
-      />
-    </div>
-  </EnglishOnly>
+  <NotFound v-if="!page || !copy" />
+  <div
+    v-else
+    class="flex w-full flex-col gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
+    :data-docs-planned-page="page.key"
+  >
+    <DocPageHeader
+      :title="copy.title"
+      :description="copy.summary"
+      :breadcrumbs="breadcrumbs"
+    />
+    <component
+      :is="body"
+      v-if="body"
+    />
+  </div>
 </template>

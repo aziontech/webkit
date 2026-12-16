@@ -7,7 +7,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
-  import { resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
+  import { fillCopy, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
   import { emailError, newPasswordError } from './auth-sign-in.sign-in-rules'
   import type { SignInProvider, SignInValues } from './auth-sign-in.vue'
   import EmailField from './auth-sign-in-email-field.vue'
@@ -55,7 +55,7 @@
   const errors = reactive({ email: '', password: '' })
   const sentNotice = (address: string): SignUpNotice => ({
     severity: 'success',
-    label: copy.value.signUpSent(address)
+    label: fillCopy(copy.value.signUpSent, { address })
   })
 
   const cardNotice = ref<SignUpNotice | null>(

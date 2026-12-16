@@ -1,9 +1,8 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import CodeBlock from '@aziontech/ui/code-block'
   import DocHeading from '@aziontech/ui/doc-heading'
-  import DocPageHeader from '@aziontech/ui/doc-page-header'
   import DocProse from '@aziontech/ui/doc-prose'
+  import Link from '@aziontech/ui/link'
   import Select from '@aziontech/ui/select'
   import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
@@ -14,16 +13,17 @@
   import BlockFrame from '../components/block-frame.vue'
   import DoDont from '../components/do-dont.vue'
   import DocHtml from '../components/doc-html.vue'
+  import CodeBlock from '../components/docs-code-block.vue'
+  import DocPageHeader from '../components/docs-page-header.vue'
+  import InteractiveOnly from '../components/interactive-only.vue'
   import MarkdownParts from '../components/markdown-parts.vue'
   import PreviewNote from '../components/preview-note.vue'
   import RawHtml from '../components/raw-html.vue'
   import TableOfContents from '../components/table-of-contents.vue'
-  import { bodyLang } from '../lib/areas'
   import { blockMarkdown, copyText } from '../lib/copy'
   import { cached, findBlock, index, keys } from '../lib/data'
   import { format, messages, pageTitle } from '../lib/i18n'
   import { groupLabel } from '../lib/nav'
-  import { settings } from '../lib/settings'
   import type { GuidelinesDoc, Highlighted } from '../lib/types'
   import { sentenceTitle } from '../lib/words'
   import NotFound from './not-found-page.vue'
@@ -121,37 +121,35 @@
   })
 
   const toc = computed(() => {
-    const items = [{ id: 'preview', text: t.value.preview, depth: 2 }]
-    items.push({ id: 'usage', text: t.value.usage, depth: 2 })
-    items.push({ id: 'code', text: t.value.code, depth: 2 })
-    if (uses.value.length || anatomy.value)
-      items.push({ id: 'anatomy', text: t.value.anatomy, depth: 2 })
+    const items = [{ id: 'preview', text: t.preview, depth: 2 }]
+    items.push({ id: 'usage', text: t.usage, depth: 2 })
+    items.push({ id: 'code', text: t.code, depth: 2 })
+    if (uses.value.length || anatomy.value) items.push({ id: 'anatomy', text: t.anatomy, depth: 2 })
     for (const entry of extra.value) items.push({ id: entry.id, text: entry.heading, depth: 2 })
     if (doList.value || dontList.value)
       items.push({
         id: 'do-dont',
-        text: `${t.value.do} / ${t.value.dont}`,
+        text: `${t.do} / ${t.dont}`,
         depth: 2
       })
-    if (writing.value) items.push({ id: 'writing', text: t.value.writing, depth: 2 })
-    if (statesGuide.value) items.push({ id: 'states', text: t.value.states, depth: 2 })
-    if (accessibility.value)
-      items.push({ id: 'accessibility', text: t.value.accessibility, depth: 2 })
+    if (writing.value) items.push({ id: 'writing', text: t.writing, depth: 2 })
+    if (statesGuide.value) items.push({ id: 'states', text: t.states, depth: 2 })
+    if (accessibility.value) items.push({ id: 'accessibility', text: t.accessibility, depth: 2 })
     return items
   })
 
   const metaActions = computed(() => [
     {
       value: 'copy',
-      label: t.value.copyForAi,
+      label: t.copyForAi,
       icon: 'az az-copy',
-      tip: t.value.copyBlockTip
+      tip: t.copyBlockTip
     },
     ...(block.value?.llms
       ? [
           {
             value: 'markdown',
-            label: t.value.viewMarkdown,
+            label: t.viewMarkdown,
             icon: 'az az-file',
             href: block.value.llms,
             target: '_blank' as const
@@ -233,46 +231,51 @@
           v-if="block.states.length > 5"
           class="flex max-w-full items-center gap-(--spacing-xs)"
         >
-          <span
-            aria-hidden="true"
-            class="shrink-0 text-label-sm text-(--text-muted)"
-            >{{ t.states }}</span
-          >
-          <Select
-            v-model="stateSlug"
-            :aria-label="t.states"
-            size="medium"
-            class="w-full max-w-(--container-3xs)"
-          >
-            <Select.Trigger />
-            <Select.Content>
-              <Select.Item
-                v-for="entry in block.states"
-                :key="entry.slug"
-                :value="entry.slug"
-                >{{ sentenceTitle(entry.name) }}</Select.Item
-              >
-            </Select.Content>
-          </Select>
+          <InteractiveOnly>
+            <span
+              aria-hidden="true"
+              class="shrink-0 text-label-sm text-(--text-muted)"
+              >{{ t.states }}</span
+            >
+            <Select
+              v-model="stateSlug"
+              :aria-label="t.states"
+              size="medium"
+              class="w-full max-w-(--container-3xs)"
+            >
+              <Select.Trigger />
+              <Select.Content>
+                <Select.Item
+                  v-for="entry in block.states"
+                  :key="entry.slug"
+                  :value="entry.slug"
+                  >{{ sentenceTitle(entry.name) }}</Select.Item
+                >
+              </Select.Content> </Select
+            ><template #placeholder><div class="h-8" /></template
+          ></InteractiveOnly>
         </div>
         <div
           v-else-if="block.states.length > 1"
           class="max-w-full overflow-x-auto"
         >
-          <ToggleGroup
-            v-model="stateSlug"
-            :options="
-              block.states.map((entry) => ({ label: sentenceTitle(entry.name), value: entry.slug }))
-            "
-            :aria-label="t.states"
-            size="small"
-          />
+          <InteractiveOnly
+            ><ToggleGroup
+              v-model="stateSlug"
+              :options="
+                block.states.map((entry) => ({
+                  label: sentenceTitle(entry.name),
+                  value: entry.slug
+                }))
+              "
+              :aria-label="t.states"
+              size="small" /><template #placeholder><div class="h-7" /></template
+          ></InteractiveOnly>
         </div>
         <RawHtml
           v-if="stateSummary"
           tag="p"
           :html="stateSummary"
-          :lang="bodyLang(settings.locale)"
           class="text-body-sm text-(--text-muted)"
         />
         <BlockFrame
@@ -288,10 +291,7 @@
           class="text-heading-md"
           >{{ t.usage }}</DocHeading
         >
-        <DocProse
-          v-if="guidelines?.intro"
-          :lang="bodyLang(settings.locale)"
-        >
+        <DocProse v-if="guidelines?.intro">
           <DocHtml :html="guidelines.intro" />
         </DocProse>
         <DoDont
@@ -301,14 +301,13 @@
           dont-id="usage-dont"
           :do-html="useWhen"
           :dont-html="avoidWhen"
-          :body-lang="bodyLang(settings.locale)"
         />
         <div
           v-if="related"
           class="flex flex-col gap-(--spacing-xs)"
         >
           <h3 class="text-heading-sm">{{ t.related }}</h3>
-          <DocProse :lang="bodyLang(settings.locale)">
+          <DocProse>
             <DocHtml :html="related" />
           </DocProse>
         </div>
@@ -353,13 +352,21 @@
               v-for="item in uses"
               :key="item.name"
             >
-              <Button
-                v-if="item.linked"
-                :href="`/components/${item.name}`"
-                :label="item.title"
-                variant="outline"
-                size="small"
-              />
+              <InteractiveOnly v-if="item.linked">
+                <Button
+                  :href="`/components/${item.name}`"
+                  :label="item.title"
+                  variant="outline"
+                  size="small"
+                />
+                <template #placeholder>
+                  <span class="inline-flex h-7 items-center"
+                    ><Link
+                      :href="`/components/${item.name}`"
+                      :label="item.title"
+                  /></span>
+                </template>
+              </InteractiveOnly>
               <Tag
                 v-else
                 :label="item.title"
@@ -368,10 +375,7 @@
             </li>
           </ul>
         </template>
-        <DocProse
-          v-if="anatomy"
-          :lang="bodyLang(settings.locale)"
-        >
+        <DocProse v-if="anatomy">
           <DocHtml :html="anatomy" />
         </DocProse>
       </section>
@@ -404,7 +408,6 @@
           dont-id="do-dont-dont"
           :do-html="doList"
           :dont-html="dontList"
-          :body-lang="bodyLang(settings.locale)"
         />
       </section>
 
@@ -417,7 +420,7 @@
           class="text-heading-md"
           >{{ t.writing }}</DocHeading
         >
-        <DocProse :lang="bodyLang(settings.locale)">
+        <DocProse>
           <DocHtml :html="writing" />
         </DocProse>
       </section>
@@ -431,7 +434,7 @@
           class="text-heading-md"
           >{{ t.states }}</DocHeading
         >
-        <DocProse :lang="bodyLang(settings.locale)">
+        <DocProse>
           <DocHtml :html="statesGuide" />
         </DocProse>
       </section>
@@ -445,7 +448,7 @@
           class="text-heading-md"
           >{{ t.accessibility }}</DocHeading
         >
-        <DocProse :lang="bodyLang(settings.locale)">
+        <DocProse>
           <DocHtml :html="accessibility" />
         </DocProse>
       </section>

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 import { chromium } from 'playwright'
 
+import { blockFrameRoutes, exampleFrameRoutes } from '../plugins/content.ts'
 import { serve } from './serve.mjs'
 
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '../dist')
@@ -51,7 +52,11 @@ function routes(dir = DIST, out = []) {
   return out.sort()
 }
 
-const all = routes().filter((route) => !route.startsWith('/llms'))
+const all = [
+  ...routes().filter((route) => !route.startsWith('/llms')),
+  ...blockFrameRoutes(),
+  ...exampleFrameRoutes()
+]
 const only = process.env.SMOKE_ONLY
   ? all.filter((route) => route.includes(process.env.SMOKE_ONLY))
   : all
@@ -120,6 +125,8 @@ async function visit(route) {
   try {
     const response = await page.goto(origin + route, { waitUntil: 'load', timeout: 60000 })
     if (!response || response.status() >= 400) errors.push(`status ${response?.status()}`)
+    if (/^\/frame\/\w+\//.test(route))
+      await page.locator('[data-frame][data-ready]').waitFor({ state: 'attached', timeout: 30000 })
     await page.waitForTimeout(400)
     const text = await page.evaluate(() => document.body.innerText.trim().length)
     if (!route.startsWith('/frame') && text < 20) errors.push('empty page')

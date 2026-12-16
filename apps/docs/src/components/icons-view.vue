@@ -35,21 +35,21 @@
       const categories = [...new Set(all.map((icon) => icon.category))]
         .map((category) => ({
           id: category,
-          title: t.value.iconCategories[category] ?? category,
+          title: t.iconCategories[category] ?? category,
           icons: shown.filter((icon) => icon.category === category)
         }))
         .filter((category) => category.icons.length)
       return {
         id,
         title: {
-          azion: t.value.iconsAzion,
-          interface: t.value.iconsInterface,
-          external: t.value.iconsExternal
+          azion: t.iconsAzion,
+          interface: t.iconsInterface,
+          external: t.iconsExternal
         }[id],
         lead: {
-          azion: t.value.iconsAzionLead,
-          interface: t.value.iconsInterfaceLead,
-          external: t.value.iconsExternalLead
+          azion: t.iconsAzionLead,
+          interface: t.iconsInterfaceLead,
+          external: t.iconsExternalLead
         }[id],
         total: all.length,
         count: shown.length,

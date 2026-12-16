@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import CodeBlock from '@aziontech/ui/code-block'
   import DocProse from '@aziontech/ui/doc-prose'
   import { type Component, computed, nextTick, onMounted, onScopeDispose, ref, watch } from 'vue'
 
@@ -8,6 +7,7 @@
   import { cached, keys } from '../lib/route-data'
   import type { Highlighted } from '../lib/types'
   import { sentenceTitle } from '../lib/words'
+  import CodeBlock from './docs-code-block.vue'
   import RawHtml from './raw-html.vue'
 
   const props = withDefaults(

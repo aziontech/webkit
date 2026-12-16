@@ -10,40 +10,15 @@
   import { docsDemosHref, flowOf, servedByDocs } from '../lib/docs-demos'
   import { LOCALES, resolvedTheme, settings } from '../lib/settings'
   import { liveResourcePath } from '../lib/store'
+  import en from '../messages/en.json'
+  import ptBR from '../messages/pt-BR.json'
 
   const router = useRouter()
   const route = useRoute()
   const expanded = ref(false)
   const panelId = useId()
 
-  const COPY = {
-    en: {
-      bar: 'Demo controls',
-      show: 'Show demo controls',
-      hide: 'Hide demo controls',
-      flows: 'Flows',
-      index: 'All demos',
-      light: 'Switch to light theme',
-      dark: 'Switch to dark theme',
-      rtl: 'Switch to right-to-left',
-      ltr: 'Switch to left-to-right',
-      language: 'Language'
-    },
-    'pt-BR': {
-      bar: 'Controles da demo',
-      show: 'Mostrar controles da demo',
-      hide: 'Ocultar controles da demo',
-      flows: 'Fluxos',
-      index: 'Todas as demos',
-      light: 'Mudar para o tema claro',
-      dark: 'Mudar para o tema escuro',
-      rtl: 'Mudar para direita para a esquerda',
-      ltr: 'Mudar para esquerda para a direita',
-      language: 'Idioma'
-    }
-  }
-
-  const t = computed(() => (settings.locale === 'pt-BR' ? COPY['pt-BR'] : COPY.en))
+  const t = computed(() => (settings.locale === 'pt-BR' ? ptBR : en))
 
   const groups = index.flows.map((flow) => ({
     name: flow.name,

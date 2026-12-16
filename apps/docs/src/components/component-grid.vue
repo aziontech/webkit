@@ -1,19 +1,16 @@
 <script setup lang="ts">
-  import '../styles/full-utilities.css'
-
   import Card from '@aziontech/ui/card'
-  import DocPageHeader from '@aziontech/ui/doc-page-header'
   import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
   import Link from '@aziontech/ui/link'
   import Tag from '@aziontech/ui/tag'
   import { computed, ref } from 'vue'
 
-  import { useRouteSheet } from '../composables/use-route-sheet'
   import { index } from '../lib/data'
   import { format, messages } from '../lib/i18n'
   import { CATEGORY_LEADS, componentGroups, type NavGroup, type NavItem } from '../lib/nav'
   import CategoryJump from './category-jump.vue'
+  import DocPageHeader from './docs-page-header.vue'
   import LivePreview from './live-preview.vue'
 
   const props = defineProps<{
@@ -26,7 +23,6 @@
 
   const t = messages
 
-  useRouteSheet('full')
   const query = ref('')
 
   const byPath = new Map(index.components.map((item) => [`/components/${item.name}`, item]))

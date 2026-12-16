@@ -1808,7 +1808,7 @@
             "./password-field.vue": "./auth-sign-in-password-field.vue",
             "./sign-in-notice.vue": "./auth-sign-in-sign-in-notice.vue"
           },
-          "checksum": "sha256:5ed07cb1da92b6d4f9ba2767404f05d434b859a38ae15bf749e7726a04ddbb55"
+          "checksum": "sha256:ab9445588afda1fc2c17749f151e93532296d65cd298af99a2fad6e997998a2e"
         },
         {
           "path": "src/blocks/auth-sign-in-accept-invite.vue",
@@ -1839,7 +1839,7 @@
             "../parts/sign-in-frame.vue": "./auth-sign-in-sign-in-frame.vue",
             "../sample": "./auth-sign-in.sample"
           },
-          "checksum": "sha256:1b281b5e1e2ead35d645d694d98020439015e9fd8f94b2ad5ff1d7e75daf098e"
+          "checksum": "sha256:0eea2c3f1386168c6d9d87899dbe1727262e8c35a5db8b02ff2dcedb6709b424"
         },
         {
           "path": "src/blocks/auth-sign-in-device-authorization-card.vue",
@@ -1853,7 +1853,7 @@
             "./scope-list.vue": "./auth-sign-in-scope-list.vue",
             "./signed-in-as.vue": "./auth-sign-in-signed-in-as.vue"
           },
-          "checksum": "sha256:e2119c4402e01c0885d9ba83be7627c540df7f6cb4403a4d1010917fb479fdb5"
+          "checksum": "sha256:843d451ff66454fd2fb0e9ddb11bc3a6fc1451014b6e30855d346df6a75a062f"
         },
         {
           "path": "src/blocks/auth-sign-in-email-field.vue",
@@ -1879,7 +1879,7 @@
             "./auth-card.vue": "./auth-sign-in-auth-card.vue",
             "./sign-in-notice.vue": "./auth-sign-in-sign-in-notice.vue"
           },
-          "checksum": "sha256:89713dc0fc8fe0acd069bf3fe7544616ae3d66b288b03817dea7246c25b3f124"
+          "checksum": "sha256:b51a7aa9a5a24013f1efa824c00e3dbd245966c5a2f164356e6f1a9b3c77eeb3"
         },
         {
           "path": "src/blocks/auth-sign-in-mfa-code.vue",
@@ -1904,7 +1904,7 @@
             "./auth-card.vue": "./auth-sign-in-auth-card.vue",
             "./sign-in-notice.vue": "./auth-sign-in-sign-in-notice.vue"
           },
-          "checksum": "sha256:da52e095bc6c610cd458670394e2448752cbb868cf283c348d458846ab06f976"
+          "checksum": "sha256:2f1115ff5ea7b7e87450bdc2f61f64b002fc3520ac0c0f796081195639f88d2f"
         },
         {
           "path": "src/blocks/auth-sign-in-new-password-step.vue",
@@ -1927,7 +1927,7 @@
             "./scope-list.vue": "./auth-sign-in-scope-list.vue",
             "./signed-in-as.vue": "./auth-sign-in-signed-in-as.vue"
           },
-          "checksum": "sha256:af662985993dddc7dc9fde341b40546f8cf06aac0f250093dfc5e8700d5788be"
+          "checksum": "sha256:73b417f7486ee6fc81d863f5be38d031ab71f4cd8da6f3294412f370bce7a6da"
         },
         {
           "path": "src/blocks/auth-sign-in-password-field.vue",
@@ -1964,7 +1964,7 @@
           "imports": {
             "../lib/sign-in-copy": "./auth-sign-in.sign-in-copy"
           },
-          "checksum": "sha256:ea26cdd7d63d97dffcac3fa4505c51c3d0ad75ac5670f3b4f82620d367a423f2"
+          "checksum": "sha256:48d5eefd92ad617fcf7eb0a966d1277f978d826564ac60bababf17dc0f894926"
         },
         {
           "path": "src/blocks/auth-sign-in-sent-step.vue",
@@ -2024,7 +2024,7 @@
             "./email-field.vue": "./auth-sign-in-email-field.vue",
             "./password-field.vue": "./auth-sign-in-password-field.vue"
           },
-          "checksum": "sha256:a8f4fe895f2dfbda37e52e341bfe5d6764f73233179e606a82eee70d3ed4c123"
+          "checksum": "sha256:b45a625370b4317ac8895b42275bad7740b170dc780ae2433cc3c107a6ba8cd1"
         },
         {
           "path": "src/blocks/auth-sign-in-sign-up.vue",
@@ -2065,13 +2065,33 @@
           "checksum": "sha256:d121102fa29c792a8118f0a3be937167468a1dd71ec125206fac82910510620f"
         },
         {
+          "path": "src/blocks/auth-sign-in.en.json",
+          "source": "blocks/auth/auth-sign-in/messages/en.json",
+          "variant": "Data",
+          "checksum": "sha256:792b1de74469c34e40c1738bca81d5de6fb5480d57635942a343b4976484d2ea"
+        },
+        {
+          "path": "src/blocks/auth-sign-in.es.json",
+          "source": "blocks/auth/auth-sign-in/messages/es.json",
+          "variant": "Data",
+          "checksum": "sha256:b150a3cac047eb7cfbdef0bee6ccbedb31acba828a2a2bfabd5e851422bcd99e"
+        },
+        {
           "path": "src/blocks/auth-sign-in.invite-copy.ts",
           "source": "blocks/auth/auth-sign-in/lib/invite-copy.ts",
           "variant": "Data",
           "imports": {
-            "../parts/accept-invite-card.vue": "./auth-sign-in-accept-invite-card.vue"
+            "../messages/en.json": "./auth-sign-in.en.json",
+            "../messages/es.json": "./auth-sign-in.es.json",
+            "../messages/pt-BR.json": "./auth-sign-in.pt-BR.json"
           },
-          "checksum": "sha256:f959a1e3241129c17f5123b9ff650e0c8542713504a222fc2e8b4edcc29b4d05"
+          "checksum": "sha256:4d0db473de7318e6803c072468e5a7fe230a6702cbaf82fc4f29e9c5a6ad135c"
+        },
+        {
+          "path": "src/blocks/auth-sign-in.pt-BR.json",
+          "source": "blocks/auth/auth-sign-in/messages/pt-BR.json",
+          "variant": "Data",
+          "checksum": "sha256:f96d195999c72b3ca6383320fef9abb979611be5a01c8dbc2d99fa2ea63bcfa7"
         },
         {
           "path": "src/blocks/auth-sign-in.sample.ts",
@@ -2087,7 +2107,12 @@
           "path": "src/blocks/auth-sign-in.sign-in-copy.ts",
           "source": "blocks/auth/auth-sign-in/lib/sign-in-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:297c69c1d5d70bd42a45dce8d4937b805f5bf62b63208ac1c1129e8c0fa9d0cc"
+          "imports": {
+            "../messages/en.json": "./auth-sign-in.en.json",
+            "../messages/es.json": "./auth-sign-in.es.json",
+            "../messages/pt-BR.json": "./auth-sign-in.pt-BR.json"
+          },
+          "checksum": "sha256:c529c6a628e1899035c658298f7e2d885210b89a09a0b553ad221553f67f392c"
         },
         {
           "path": "src/blocks/auth-sign-in.sign-in-rules.ts",
@@ -2107,13 +2132,16 @@
             "../auth-sign-in.vue": "./auth-sign-in.vue",
             "./sign-in-copy": "./auth-sign-in.sign-in-copy"
           },
-          "checksum": "sha256:5013aa3aee483448876c09d19d805f57425963072c4beae1bfc4f3fbb712fb2e"
+          "checksum": "sha256:e02ffad2fe91c48ec5e6caa6794513efe82315d4d35dc6c45c829196526e745c"
         },
         {
           "path": "src/blocks/auth-sign-in.token-sign-in-copy.ts",
           "source": "blocks/auth/auth-sign-in/lib/token-sign-in-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:6eff3407e4acdb283fa0eb07c281365774ea2b37945a62420963b48c4c932197"
+          "imports": {
+            "../messages/en.json": "./auth-sign-in.en.json"
+          },
+          "checksum": "sha256:656b61ea064aabcd5bbb2bc4ed8acaeba53469f9ec6df1d56fbe306e59b1978e"
         },
         {
           "path": "src/blocks/auth-sign-in.use-code-check.ts",
@@ -2141,7 +2169,7 @@
             "./parts/sign-in-notice.vue": "./auth-sign-in-sign-in-notice.vue",
             "./parts/sign-in-providers.vue": "./auth-sign-in-sign-in-providers.vue"
           },
-          "checksum": "sha256:8a89654742ebaf322dfc3ecf9030c77f565be0ad6e89368269bb1792a9722796"
+          "checksum": "sha256:2a7d7f932680b4bbd72f461e937a32932dffb6db5f204e342af006a4a5eac2f8"
         }
       ]
     },

@@ -5,19 +5,18 @@
   import { useHead } from '@unhead/vue'
   import { computed } from 'vue'
 
-  import { englishOnlyLang } from '../lib/areas'
+  import InteractiveOnly from '../components/interactive-only.vue'
   import { messages, pageTitle } from '../lib/i18n'
   import { searchOpen } from '../lib/search-open'
-  import { settings } from '../lib/settings'
 
   const t = messages
   useHead({ title: pageTitle('Not found') })
 
   const sections = computed(() => [
-    { to: '/brand', label: t.value.areaBrand, lang: englishOnlyLang('brand', settings.locale) },
-    { to: '/foundations', label: t.value.foundations },
-    { to: '/product-ui', label: t.value.areaProductUi },
-    { to: '/marketing', label: t.value.areaMarketing }
+    { to: '/brand', label: t.areaBrand },
+    { to: '/foundations', label: t.foundations },
+    { to: '/product-ui', label: t.areaProductUi },
+    { to: '/marketing', label: t.areaMarketing }
   ])
 </script>
 
@@ -32,17 +31,21 @@
       <template #actions>
         <div class="flex flex-col items-center gap-(--spacing-md)">
           <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
-            <Button
-              :label="t.search"
-              variant="primary"
-              icon="az az-search"
-              @click="searchOpen = true"
-            />
-            <Button
-              :label="t.backHome"
-              variant="outline"
-              href="/"
-            />
+            <InteractiveOnly
+              ><Button
+                :label="t.search"
+                variant="primary"
+                icon="az az-search"
+                @click="searchOpen = true" />
+              <Button
+                :label="t.backHome"
+                variant="outline"
+                href="/" /><template #placeholder
+                ><span class="flex h-10 items-center"
+                  ><Link
+                    :label="t.backHome"
+                    href="/" /></span></template
+            ></InteractiveOnly>
           </div>
           <nav :aria-label="t.sections">
             <ul class="m-0 flex list-none flex-wrap justify-center gap-(--spacing-md) p-0">
@@ -53,7 +56,6 @@
                 <Link
                   :label="section.label"
                   :href="section.to"
-                  :lang="'lang' in section ? section.lang : undefined"
                 />
               </li>
             </ul>

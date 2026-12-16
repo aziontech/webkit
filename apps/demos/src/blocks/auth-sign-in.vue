@@ -4,7 +4,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
-  import { fillEmail, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
+  import { fillCopy, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
   import { type CardNotice, emailError, newPasswordError, noticeFor } from './auth-sign-in.sign-in-rules'
   import { stepHeading, stepPrimaryAction } from './auth-sign-in.sign-in-step'
   import EmailField from './auth-sign-in-email-field.vue'
@@ -200,7 +200,7 @@
     emit('resend', event, resetEmail.value)
     cardNotice.value = {
       severity: 'success',
-      label: fillEmail(copy.value.resent, resetEmail.value)
+      label: fillCopy(copy.value.resent, { email: resetEmail.value })
     }
   }
 

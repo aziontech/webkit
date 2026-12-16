@@ -21,7 +21,8 @@ export const REPO_CONTENT = [
   'rules/',
   'contributing/docs/BUILD_GUIDE.md',
   'assets/fonts/proto-mono/',
-  'apps/demos/dist-docs/'
+  'apps/demos/dist-docs/',
+  'apps/demos/flows.json'
 ] as const
 
 export const UNSHIPPED_PACKAGE_CONTENT = ['docs/reviews/'] as const
@@ -32,8 +33,16 @@ export function repoContent(path: string): string {
   return join(REPO, path).replace(/\/$/, '')
 }
 
+const manifests = new Map<string, { mtime: number; data: Manifest }>()
+
 function manifest(root: string): Manifest {
-  return JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as Manifest
+  const file = join(root, 'package.json')
+  const mtime = statSync(file).mtimeMs
+  const cached = manifests.get(root)
+  if (cached?.mtime === mtime) return cached.data
+  const data = JSON.parse(readFileSync(file, 'utf8')) as Manifest
+  manifests.set(root, { mtime, data })
+  return data
 }
 
 function shipped(root: string, path: string): boolean {

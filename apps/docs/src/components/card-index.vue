@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import DocCard from '@aziontech/ui/doc-card'
   import DocCardGroup from '@aziontech/ui/doc-card-group'
-  import DocPageHeader from '@aziontech/ui/doc-page-header'
   import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
   import Tag from '@aziontech/ui/tag'
@@ -10,6 +9,7 @@
   import { BLOCK_THUMBNAIL } from '../lib/block-thumbnails'
   import { messages } from '../lib/i18n'
   import CategoryJump from './category-jump.vue'
+  import DocPageHeader from './docs-page-header.vue'
 
   const props = defineProps<{
     title: string
@@ -20,7 +20,6 @@
         title: string
         to: string
         text: string
-        lang?: string
         preview?: boolean
         image?: { light: string; dark: string }
       }[]
@@ -104,7 +103,6 @@
           :key="item.to"
           :title="item.title"
           :href="item.to"
-          :lang="item.lang"
         >
           <span
             v-if="item.image"

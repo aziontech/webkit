@@ -6,7 +6,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
-  import { fillEmail, resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
+  import { fillCopy, resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import SignInFrame from '../parts/sign-in-frame.vue'
   import { signUpEmail } from '../sample'
 
@@ -77,14 +77,14 @@
             <PageHeader
               size="large"
               :title="copy.sentTitle"
-              :description="copy.verifySent(address)"
+              :description="fillCopy(copy.verifySent, { address })"
             />
 
             <Alert
               v-if="resent"
               severity="success"
               size="small"
-              :label="fillEmail(copy.resent, address)"
+              :label="fillCopy(copy.resent, { email: address })"
             />
 
             <p class="text-body-sm text-(--text-default)">

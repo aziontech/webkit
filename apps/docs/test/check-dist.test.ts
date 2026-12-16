@@ -50,41 +50,17 @@ test('build files, host paths, a doubled stylesheet and an oversized page fail',
   }
 })
 
-test('a page whose last utility sheet misses a class an earlier sheet defines fails', () => {
-  const BANNER = '/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */'
-  const links = (...sheets: string[]) =>
-    sheets.map((href) => `<link rel="stylesheet" href="/_app/${href}">`).join('')
+test('a link to a removed language page fails, and other paths pass', () => {
   const dir = dist({
-    '_app/main.css': `${BANNER}.az{font-family:icons}`,
-    '_app/shell.css': `${BANNER}.grid-cols-1{x:1}@media (min-width:48rem){.md\\:grid-cols-2{x:2}}`,
-    '_app/frame.css': `${BANNER}.grid-cols-1{x:1}.\\32xl\\:p-4{x:3}`,
-    '_app/page.css': `${BANNER}.grid-cols-1{x:1}@media (min-width:48rem){.md\\:grid-cols-2{x:2}}.\\32xl\\:p-4{x:3}`,
-    'broken/index.html': `${links('main.css', 'shell.css', 'frame.css')}<div class="az grid-cols-1 md:grid-cols-2 2xl:p-4">`,
-    'covered/index.html': `${links('main.css', 'shell.css', 'page.css')}<div class="az grid-cols-1 md:grid-cols-2 2xl:p-4">`,
-    'shell/index.html': `${links('main.css', 'shell.css')}<div class="az md:grid-cols-2">`
+    'index.html': '<a href="/pt-BR/components">x</a><a href="/es">y</a><a href="/essentials">z</a>',
+    'llms.txt': '[Docs](https://design.azion.com/es/foundations)',
+    'ok.html': '<a href="https://vendor.example.com/es/docs">x</a>'
   })
   try {
-    const problems = distProblems(dir, { repo: '/build/host/repo' })
-    assert.equal(problems.length, 1, problems.join('\n'))
-    assert.match(
-      problems[0],
-      /^broken\/index\.html: renders 1 class\(es\) its last utility sheet \/_app\/frame\.css does not define.*\(md:grid-cols-2\)$/
-    )
-  } finally {
-    rmSync(dir, { recursive: true, force: true })
-  }
-})
-
-test('a route sheet whose marker is not its last top-level style rule fails (R1-F15-1)', () => {
-  const marker = '[data-docs-route-sheet="examples/button"]{--docs-route-sheet:1}'
-  const dir = dist({
-    '_app/good.css': `@layer utilities{.p-4{x:1}}.a\\{b{x:1}${marker}@property --x{syntax:"*";inherits:false}@keyframes spin{to{x:1}}`,
-    '_app/late.css': `${marker}.after{content:"}"}`,
-    '_app/plain.css': '.p-4{x:1}'
-  })
-  try {
-    assert.deepEqual(distProblems(dir, { repo: '/build/host/repo' }), [
-      '_app/late.css: its route sheet marker is not its last top-level style rule, so useRouteSheet cannot find it'
+    assert.deepEqual(distProblems(dir, { repo: '/build/host/repo' }).sort(), [
+      'index.html: links /es, and the site is English only',
+      'index.html: links /pt-BR/components, and the site is English only',
+      'llms.txt: links https://design.azion.com/es/foundations, and the site is English only'
     ])
   } finally {
     rmSync(dir, { recursive: true, force: true })

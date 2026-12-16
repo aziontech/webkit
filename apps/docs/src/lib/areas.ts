@@ -1,4 +1,3 @@
-import type { Messages } from './i18n'
 import { PATTERNS } from './patterns.ts'
 
 export type AreaId = 'brand' | 'foundations' | 'product-ui' | 'marketing' | 'ai'
@@ -20,79 +19,6 @@ export const AREAS: Area[] = [
   { id: 'marketing', to: '/marketing' },
   { id: 'ai', to: '/ai' }
 ]
-
-export const ENGLISH_ONLY_AREAS: readonly AreaId[] = ['brand']
-
-export const isEnglishOnly = (area: string | undefined) =>
-  area !== undefined && (ENGLISH_ONLY_AREAS as readonly string[]).includes(area)
-
-export const englishOnlyLang = (area: string | undefined, locale: string) =>
-  isEnglishOnly(area) && locale !== 'en' ? 'en' : undefined
-
-type PageLanguage = { area: AreaId; english?: true }
-
-export const isEnglishOnlyPage = (page: PageLanguage | undefined) =>
-  page !== undefined && (page.english === true || isEnglishOnly(page.area))
-
-export const isEnglishOnlyPath = (path: string) =>
-  isEnglishOnly(path.split('/')[1]) ||
-  [...AREA_PAGES, ...PLANNED_PAGES].some((page) => page.english && startsWith(path, page.path))
-
-export const pathLang = (path: string, locale: string) =>
-  isEnglishOnlyPath(path) && locale !== 'en' ? 'en' : undefined
-
-export const bodyLang = (locale: string) => (locale === 'en' ? undefined : 'en')
-
-export const ENGLISH_ONLY_KEYS = [
-  'brand',
-  'brandLead',
-  'brandDefault',
-  'brandReduced',
-  'brandExtended',
-  'brandTagline',
-  'brandPaletteSwatches',
-  'brandPalettePairings',
-  'brandPalettePairingsLead',
-  'brandPaletteOn',
-  'brandPaletteMarks',
-  'brandPaletteBody',
-  'brandPaletteLarge',
-  'brandOnDark',
-  'brandOnLight',
-  'brandTreatments',
-  'brandTreatmentsLead',
-  'brandMonochrome',
-  'brandKnockout',
-  'illustrations',
-  'illustrationsLead',
-  'brandPhotography',
-  'brandPhotographyLead',
-  'brandPhotographyNote',
-  'areaBrand',
-  'areaContent',
-  'brandIntro',
-  'contentIntro',
-  'brandDownloads',
-  'brandDownloadsLead',
-  'brandDownloadsFonts',
-  'brandDownloadsAction',
-  'brandDownloadsFile',
-  'templatesComingSoon',
-  'logo',
-  'illustration'
-] as const satisfies readonly (keyof Messages)[]
-
-export const KEEP_ENGLISH_KEYS = [
-  'api',
-  'props',
-  'slots',
-  'tokens',
-  'token',
-  'tailwind',
-  'agentPrompt'
-] as const satisfies readonly (keyof Messages)[]
-
-export const isEnglishOnlyPlanned = (key: string) => /^(brand|content|templates)[A-Z]/.test(key)
 
 export const WEBSITE_CATEGORIES = ['section', 'marketing', 'scenes', 'docs']
 
@@ -118,7 +44,6 @@ export type AreaPage = {
   llms?: string
   copy?: PlannedKey
   extra?: 'brand-palette'
-  english?: true
   team?: true
 }
 
@@ -132,7 +57,6 @@ type SourcePage = {
   title: string
   summary: string
   extra?: AreaPage['extra']
-  english?: true
   team?: true
 }
 
@@ -190,7 +114,6 @@ const SOURCE_PAGES: SourcePage[] = [
     title: 'Slide decks',
     summary:
       'The Azion deck model for PowerPoint and Google Slides: canvas, grid, theme, type, the twelve layouts, charts and tables.',
-    english: true,
     team: true
   },
   {
@@ -201,7 +124,6 @@ const SOURCE_PAGES: SourcePage[] = [
     title: 'Documents',
     summary:
       'The Azion document model for Word and Google Docs: page, named styles, cover, header and footer, tables and the four kinds.',
-    english: true,
     team: true
   },
   {
@@ -212,7 +134,6 @@ const SOURCE_PAGES: SourcePage[] = [
     title: 'Spreadsheets',
     summary:
       'The Azion spreadsheet model for Excel and Google Sheets: workbook, About sheet, cell styles, number formats and charts.',
-    english: true,
     team: true
   }
 ]
@@ -300,8 +221,7 @@ export const AREA_PAGES: AreaPage[] = [
     title: 'Visual language',
     summary:
       'The one standard every illustration, product visual, scene, diagram and backdrop is built to: kinds, color, canvas, motion and content.',
-    markdown: 'packages/ui/docs/VISUAL_LANGUAGE.md',
-    english: true
+    markdown: 'packages/ui/docs/VISUAL_LANGUAGE.md'
   },
   {
     path: '/brand/imagery',
@@ -310,8 +230,7 @@ export const AREA_PAGES: AreaPage[] = [
     summary:
       'How Azion shows its product, which patterns sit behind content, and where the asset library fits.',
     markdown: `${CONTENT_ROOT}/brand/imagery.md`,
-    llms: '/llms/brand/imagery.md',
-    english: true
+    llms: '/llms/brand/imagery.md'
   },
   {
     path: '/foundations/sample-data',
@@ -319,8 +238,7 @@ export const AREA_PAGES: AreaPage[] = [
     title: 'Sample data',
     summary:
       'What fake data looks like in examples and screenshots: example.com, Acme, fictional US people, empty forms.',
-    markdown: 'rules/azion-ui-example-data.md',
-    english: true
+    markdown: 'rules/azion-ui-example-data.md'
   },
   ...SOURCE_PAGES.map((page) => sourcePage(page))
 ]
@@ -381,7 +299,6 @@ export type PlannedPage = {
   path: string
   area: AreaId
   key: PlannedKey
-  english?: true
   team?: true
 }
 
@@ -389,12 +306,11 @@ const template = (slug: string, key: PlannedKey): PlannedPage => ({
   path: `/marketing/${slug}`,
   area: 'marketing',
   key,
-  english: true,
   team: true
 })
 
 export const PLANNED_PAGES: PlannedPage[] = [
-  { path: '/foundations/messages', area: 'foundations', key: 'contentMessages', english: true },
+  { path: '/foundations/messages', area: 'foundations', key: 'contentMessages' },
   { path: '/product-ui/demos', area: 'product-ui', key: 'productUiDemos' },
   { path: '/product-ui/releases', area: 'product-ui', key: 'productUiReleases' },
   { path: '/marketing/website/page-files', area: 'marketing', key: 'websitePageFiles' },

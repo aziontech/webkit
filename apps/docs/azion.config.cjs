@@ -7,7 +7,7 @@ module.exports = {
   storage: [
     {
       name: 'design-docs',
-      prefix: '20261213231504',
+      prefix: '20261215190735',
       dir: './dist',
       workloadsAccess: 'read_only'
     }
@@ -18,7 +18,7 @@ module.exports = {
       type: 'storage',
       attributes: {
         bucket: 'design-docs',
-        prefix: '20261213231504'
+        prefix: '20261215190735'
       }
     }
   ],
@@ -33,6 +33,15 @@ module.exports = {
           },
           edge: {
             maxAgeSeconds: 31536000
+          }
+        },
+        {
+          name: 'azion-design-docs-entry',
+          browser: {
+            maxAgeSeconds: 0
+          },
+          edge: {
+            maxAgeSeconds: 60
           }
         },
         {
@@ -99,9 +108,40 @@ module.exports = {
             ]
           },
           {
-            name: 'Deliver Static Assets and Set Cache Policy',
+            name: 'Deliver the Entry Files with a Short Cache',
             description:
-              'Deliver static assets directly from storage and set cache policy',
+              'docs.js, docs.css and first-paint.css keep their names across versions, so a browser checks them on each visit',
+            criteria: [
+              [
+                {
+                  variable: '${uri}',
+                  conditional: 'if',
+                  operator: 'matches',
+                  argument: '^/(docs\\.(js|css)|first-paint\\.css)$'
+                }
+              ]
+            ],
+            behaviors: [
+              {
+                type: 'set_connector',
+                attributes: {
+                  value: 'azion-design-docs'
+                }
+              },
+              {
+                type: 'set_cache_policy',
+                attributes: {
+                  value: 'azion-design-docs-entry'
+                }
+              },
+              {
+                type: 'deliver'
+              }
+            ]
+          },
+          {
+            name: 'Deliver Static Assets and Set Cache Policy',
+            description: 'Deliver static assets directly from storage and set cache policy',
             criteria: [
               [
                 {
@@ -153,9 +193,83 @@ module.exports = {
                 }
               },
               {
+                type: 'set_cache_policy',
+                attributes: {
+                  value: 'azion-design-docs-entry'
+                }
+              },
+              {
                 type: 'rewrite_request',
                 attributes: {
                   value: '/demos/index.html'
+                }
+              }
+            ]
+          },
+          {
+            name: 'Serve every example preview from one page',
+            description: 'The page reads the address and loads the example with JavaScript',
+            criteria: [
+              [
+                {
+                  variable: '${uri}',
+                  conditional: 'if',
+                  operator: 'matches',
+                  argument: '^/frame/example(/|$)'
+                }
+              ]
+            ],
+            behaviors: [
+              {
+                type: 'set_connector',
+                attributes: {
+                  value: 'azion-design-docs'
+                }
+              },
+              {
+                type: 'set_cache_policy',
+                attributes: {
+                  value: 'azion-design-docs-entry'
+                }
+              },
+              {
+                type: 'rewrite_request',
+                attributes: {
+                  value: '/frame/example/index.html'
+                }
+              }
+            ]
+          },
+          {
+            name: 'Serve every block preview from one page',
+            description: 'The page reads the address and loads the block with JavaScript',
+            criteria: [
+              [
+                {
+                  variable: '${uri}',
+                  conditional: 'if',
+                  operator: 'matches',
+                  argument: '^/frame/block(/|$)'
+                }
+              ]
+            ],
+            behaviors: [
+              {
+                type: 'set_connector',
+                attributes: {
+                  value: 'azion-design-docs'
+                }
+              },
+              {
+                type: 'set_cache_policy',
+                attributes: {
+                  value: 'azion-design-docs-entry'
+                }
+              },
+              {
+                type: 'rewrite_request',
+                attributes: {
+                  value: '/frame/block/index.html'
                 }
               }
             ]
@@ -175,7 +289,7 @@ module.exports = {
                   variable: '${uri}',
                   conditional: 'and',
                   operator: 'does_not_match',
-                  argument: '^/demos(/|$)'
+                  argument: '^/(demos|frame/(example|block))(/|$)'
                 }
               ]
             ],
@@ -184,6 +298,12 @@ module.exports = {
                 type: 'set_connector',
                 attributes: {
                   value: 'azion-design-docs'
+                }
+              },
+              {
+                type: 'set_cache_policy',
+                attributes: {
+                  value: 'azion-design-docs-entry'
                 }
               },
               {
@@ -209,7 +329,7 @@ module.exports = {
                   variable: '${uri}',
                   conditional: 'and',
                   operator: 'does_not_match',
-                  argument: '^/demos(/|$)'
+                  argument: '^/(demos|frame/(example|block))(/|$)'
                 }
               ]
             ],
@@ -218,6 +338,12 @@ module.exports = {
                 type: 'set_connector',
                 attributes: {
                   value: 'azion-design-docs'
+                }
+              },
+              {
+                type: 'set_cache_policy',
+                attributes: {
+                  value: 'azion-design-docs-entry'
                 }
               },
               {
@@ -232,8 +358,7 @@ module.exports = {
         response: [
           {
             name: 'Security Headers',
-            description:
-              'The static headers the docs server sends (apps/docs/scripts/serve.mjs)',
+            description: 'The static headers the docs server sends (apps/docs/scripts/serve.mjs)',
             criteria: [
               [
                 {

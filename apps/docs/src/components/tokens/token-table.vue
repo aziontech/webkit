@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import CopyText from '@aziontech/ui/copy-text'
   import Table from '@aziontech/ui/table'
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
@@ -15,6 +14,7 @@
   } from '../../lib/tokens'
   import type { Token, TokenUsage } from '../../lib/types'
   import DeferredRender from '../deferred-render.vue'
+  import CopyText from '../docs-copy-text.vue'
   import InlineCode from './inline-code.vue'
   import MotionSample from './motion-sample.vue'
   import TokenSample from './token-sample.vue'
@@ -63,10 +63,7 @@
 
   const sampleColumn = computed<Column>(() => ({
     id: 'sample',
-    header:
-      paired.value || props.sample === 'shadow'
-        ? `${t.value.light} · ${t.value.dark}`
-        : t.value.sample,
+    header: paired.value || props.sample === 'shadow' ? `${t.light} · ${t.dark}` : t.sample,
     ...(props.sample === 'bar'
       ? { width: 'flex-[0_0_26.5rem]! @max-xl/table:basis-full!' }
       : wide.value
@@ -78,7 +75,7 @@
 
   const valueColumn = computed<Column>(() => ({
     id: 'value',
-    header: t.value.value,
+    header: t.value,
     ...(paired.value
       ? { width: 'flex-[0_0_14.5rem]! @max-xl/table:basis-full!' }
       : { grow: 2 as const, width: '@max-xl/table:basis-full!' })
@@ -88,11 +85,11 @@
     ...(props.sample === 'none' ? [] : [sampleColumn.value]),
     {
       id: 'name',
-      header: withClass.value ? `${t.value.token} · ${t.value.tailwind}` : t.value.token,
+      header: withClass.value ? `${t.token} · ${t.tailwind}` : t.token,
       width: 'min-w-52!'
     },
     valueColumn.value,
-    ...(withUsage.value ? [{ id: 'usage', header: t.value.usage, grow: 3 as const }] : [])
+    ...(withUsage.value ? [{ id: 'usage', header: t.usage, grow: 3 as const }] : [])
   ])
 
   const steps = (token: Token) =>

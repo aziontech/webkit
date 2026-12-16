@@ -7,7 +7,7 @@
   import { computed, ref, watch } from 'vue'
 
   import { signUpEmail } from './auth-sign-in.sample'
-  import { fillEmail, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
+  import { fillCopy, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
   import SignInFrame from './auth-sign-in-sign-in-frame.vue'
 
   export interface CheckInboxProps {
@@ -77,14 +77,14 @@
             <PageHeader
               size="large"
               :title="copy.sentTitle"
-              :description="copy.verifySent(address)"
+              :description="fillCopy(copy.verifySent, { address })"
             />
 
             <Alert
               v-if="resent"
               severity="success"
               size="small"
-              :label="fillEmail(copy.resent, address)"
+              :label="fillCopy(copy.resent, { email: address })"
             />
 
             <p class="text-body-sm text-(--text-default)">

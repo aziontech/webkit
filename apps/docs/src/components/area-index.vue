@@ -1,12 +1,13 @@
 <script setup lang="ts">
   import DocCard from '@aziontech/ui/doc-card'
   import DocCardGroup from '@aziontech/ui/doc-card-group'
-  import DocPageHeader from '@aziontech/ui/doc-page-header'
+
+  import DocPageHeader from './docs-page-header.vue'
 
   defineProps<{
     title: string
     description: string
-    items: { title: string; to: string; text: string; lang?: string }[]
+    items: { title: string; to: string; text: string }[]
     breadcrumbs?: { label: string; href?: string }[]
   }>()
 
@@ -29,7 +30,6 @@
         :key="item.to"
         :title="item.title"
         :href="item.to"
-        :lang="item.lang"
       >
         {{ item.text }}
       </DocCard>

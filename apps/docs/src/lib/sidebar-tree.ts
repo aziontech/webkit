@@ -5,7 +5,6 @@ import {
   ASSET_KINDS,
   ASSET_LIBRARY,
   assetKindPath,
-  pathLang,
   VISUAL_CATEGORIES,
   visualCategoryPath,
   WEBSITE_INDEXES,
@@ -140,26 +139,7 @@ function trail(groups: SidebarMenuGroupNode[], id: string): string[] | null {
   return null
 }
 
-const withLang = (groups: SidebarMenuGroupNode[], locale: string): SidebarMenuGroupNode[] =>
-  groups.map((group) => ({
-    ...group,
-    items: group.items.map((node) => {
-      const lang = pathLang(node.href ?? '', locale)
-      return {
-        ...node,
-        ...(lang ? { lang } : {}),
-        ...(node.groups ? { groups: withLang(node.groups, locale) } : {})
-      }
-    })
-  }))
-
-export function sidebarTree(
-  nav: Nav,
-  t: Messages,
-  area: AreaId | '',
-  route: string,
-  locale = 'en'
-): SidebarTree {
+export function sidebarTree(nav: Nav, t: Messages, area: AreaId | '', route: string): SidebarTree {
   const roots = areaRoots(t, area)
   const levels = levelsOf(t, nav, area)
   const groups: SidebarMenuGroupNode[] = roots.map((root) => ({
@@ -173,17 +153,8 @@ export function sidebarTree(
   const path = trail(groups, current)
   return {
     label: roots[0]?.label ?? t.start,
-    groups: withLang(groups, locale),
+    groups,
     activeKey: path ? current : '',
     path: path ?? []
   }
-}
-
-export type OpenLevel = { groups: SidebarMenuGroupNode[]; home: string | null }
-
-export function openLevel(tree: SidebarTree): OpenLevel {
-  const rows = tree.groups.flatMap((group) => group.items)
-  const level = rows.find((node) => node.id === tree.path[0])
-  if (!level?.groups) return { groups: tree.groups, home: null }
-  return { groups: level.groups, home: rows[0]?.href ?? '/' }
 }

@@ -5,6 +5,7 @@
 
   import { messages } from '../lib/i18n'
   import { resolvedTheme, settings } from '../lib/settings'
+  import InteractiveOnly from './interactive-only.vue'
 
   const props = defineProps<{ src: string; title: string }>()
 
@@ -16,10 +17,10 @@
   let observer: ResizeObserver | null = null
 
   const VIEWPORTS = computed(() => [
-    { value: '375', label: `${t.value.viewportMobile} 375` },
-    { value: '768', label: `${t.value.viewportTablet} 768` },
-    { value: '1280', label: `${t.value.viewportDesktop} 1280` },
-    { value: 'full', label: t.value.viewportFull }
+    { value: '375', label: `${t.viewportMobile} 375` },
+    { value: '768', label: `${t.viewportTablet} 768` },
+    { value: '1280', label: `${t.viewportDesktop} 1280` },
+    { value: 'full', label: t.viewportFull }
   ])
 
   const preset = computed(() => (viewport.value === 'full' ? 0 : Number(viewport.value)))
@@ -59,7 +60,7 @@
 
   const query = computed(
     () =>
-      `?theme=${resolvedTheme(settings.theme)}&dir=${settings.dir}&lang=${encodeURIComponent(settings.locale)}&shortcuts=${settings.shortcuts ? 'on' : 'off'}`
+      `?theme=${resolvedTheme(settings.theme)}&dir=${settings.dir}&shortcuts=${settings.shortcuts ? 'on' : 'off'}`
   )
 
   const initialSrc = ref(props.src)
@@ -70,7 +71,6 @@
         source: 'azion-ui-docs',
         theme: resolvedTheme(settings.theme),
         dir: settings.dir,
-        locale: settings.locale,
         shortcuts: settings.shortcuts
       },
       location.origin
@@ -89,20 +89,20 @@
 <template>
   <div class="flex flex-col gap-(--spacing-sm)">
     <div class="flex flex-wrap items-center justify-between gap-(--spacing-sm)">
-      <ToggleGroup
-        v-model="viewport"
-        :options="VIEWPORTS"
-        :aria-label="t.viewport"
-        size="small"
-      />
-      <IconButton
-        icon="az az-external-link"
-        variant="outline"
-        size="small"
-        :aria-label="t.openInNewTab"
-        :href="src"
-        target="_blank"
-      />
+      <InteractiveOnly
+        ><ToggleGroup
+          v-model="viewport"
+          :options="VIEWPORTS"
+          :aria-label="t.viewport"
+          size="small" />
+        <IconButton
+          icon="az az-external-link"
+          variant="outline"
+          size="small"
+          :aria-label="t.openInNewTab"
+          :href="src"
+          target="_blank" /><template #placeholder><div class="h-7" /></template
+      ></InteractiveOnly>
     </div>
     <div
       ref="boxEl"

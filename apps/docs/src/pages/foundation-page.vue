@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import DocPageHeader from '@aziontech/ui/doc-page-header'
   import { useHead } from '@unhead/vue'
   import { computed } from 'vue'
   import { useRoute } from 'vue-router'
 
+  import DocPageHeader from '../components/docs-page-header.vue'
   import FoundationDemo from '../components/foundation-demo.vue'
   import MarkdownParts from '../components/markdown-parts.vue'
   import TableOfContents from '../components/table-of-contents.vue'
@@ -34,7 +34,7 @@
       ? [
           {
             value: 'markdown',
-            label: t.value.viewMarkdown,
+            label: t.viewMarkdown,
             icon: 'az az-file',
             href: llms.value,
             target: '_blank' as const

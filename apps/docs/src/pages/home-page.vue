@@ -4,18 +4,18 @@
   import DocCard from '@aziontech/ui/doc-card'
   import DocCardGroup from '@aziontech/ui/doc-card-group'
   import DocHero from '@aziontech/ui/doc-hero'
+  import Link from '@aziontech/ui/link'
   import { useHead } from '@unhead/vue'
   import index from 'virtual:docs-nav'
   import { computed } from 'vue'
 
-  import { englishOnlyLang } from '../lib/areas'
+  import InteractiveOnly from '../components/interactive-only.vue'
   import { format, messages, pageTitle } from '../lib/i18n'
-  import { settings } from '../lib/settings'
 
   const t = messages
   useHead({
     title: pageTitle(),
-    meta: [{ name: 'description', content: computed(() => t.value.homeLead) }]
+    meta: [{ name: 'description', content: computed(() => t.homeLead) }]
   })
 
   const exampleCount = index.components.reduce((sum, item) => sum + item.exampleCount, 0)
@@ -23,17 +23,17 @@
   const paths = computed(() => [
     {
       to: '/product-ui',
-      title: t.value.pathBuildTitle,
+      title: t.pathBuildTitle,
       icon: 'az az-code',
-      text: t.value.pathBuildBody,
-      link: t.value.pathBuildLink
+      text: t.pathBuildBody,
+      link: t.pathBuildLink
     },
     {
       to: '/ai#contribute',
-      title: t.value.pathContributeTitle,
+      title: t.pathContributeTitle,
       icon: 'az az-git-pull-request',
-      text: t.value.pathContributeBody,
-      link: t.value.pathContributeLink
+      text: t.pathContributeBody,
+      link: t.pathContributeLink
     }
   ])
 
@@ -41,77 +41,76 @@
     {
       to: '/ai#the-mcp-server',
       icon: 'az az-server',
-      title: t.value.aiMcpTitle,
-      body: t.value.aiMcpBody
+      title: t.aiMcpTitle,
+      body: t.aiMcpBody
     },
     {
       to: '/ai#set-up-your-agent-in-one-step',
       icon: 'az az-terminal',
-      title: t.value.aiInitTitle,
-      body: t.value.aiInitBody
+      title: t.aiInitTitle,
+      body: t.aiInitBody
     },
     {
       to: '/ai#the-guidance-agents-load',
       icon: 'az az-book',
-      title: t.value.aiGuidanceTitle,
-      body: t.value.aiGuidanceBody
+      title: t.aiGuidanceTitle,
+      body: t.aiGuidanceBody
     },
     {
       to: '/ai#the-checks-that-hold-the-line',
       icon: 'az az-circle-check',
-      title: t.value.aiChecksTitle,
-      body: t.value.aiChecksBody
+      title: t.aiChecksTitle,
+      body: t.aiChecksBody
     }
   ])
 
   const explore = computed(() => [
     {
       to: '/foundations',
-      label: t.value.foundations,
+      label: t.foundations,
       icon: 'az az-palette',
-      text: t.value.exploreFoundations
+      text: t.exploreFoundations
     },
     {
       to: '/components',
-      label: t.value.components,
+      label: t.components,
       icon: 'az az-layout-grid',
-      text: t.value.exploreComponents
+      text: t.exploreComponents
     },
     {
       to: '/patterns',
-      label: t.value.patterns,
+      label: t.patterns,
       icon: 'az az-list-check',
-      text: t.value.explorePatterns
+      text: t.explorePatterns
     },
     {
       to: '/blocks',
-      label: t.value.blocks,
+      label: t.blocks,
       icon: 'az az-app-window',
-      text: t.value.exploreBlocks
+      text: t.exploreBlocks
     },
     {
       to: '/brand',
-      label: t.value.areaBrand,
+      label: t.areaBrand,
       icon: 'az az-images',
-      text: t.value.brandIntro,
-      lang: englishOnlyLang('brand', settings.locale)
+      text: t.brandIntro
     },
-    { to: '/ai', label: t.value.forAi, icon: 'az az-sparkles', text: t.value.exploreAi }
+    { to: '/ai', label: t.forAi, icon: 'az az-sparkles', text: t.exploreAi }
   ])
 
   const features = computed(() => [
-    { title: t.value.whyQualityTitle, body: t.value.whyQualityBody },
-    { title: t.value.whyPeopleTitle, body: t.value.whyPeopleBody },
-    { title: t.value.whyNextTitle, body: t.value.whyNextBody }
+    { title: t.whyQualityTitle, body: t.whyQualityBody },
+    { title: t.whyPeopleTitle, body: t.whyPeopleBody },
+    { title: t.whyNextTitle, body: t.whyNextBody }
   ])
 
   const sections = computed(() => [
-    { id: 'azion-ui-for-ai', title: t.value.aiTitle, lead: t.value.aiLead },
-    { id: 'explore-azion-ui', title: t.value.exploreTitle, lead: t.value.exploreLead },
+    { id: 'azion-ui-for-ai', title: t.aiTitle, lead: t.aiLead },
+    { id: 'explore-azion-ui', title: t.exploreTitle, lead: t.exploreLead },
     {
       id: 'why-azion-ui',
-      title: t.value.whyTitle,
-      lead: format(t.value.whyLead, {
+      title: t.whyTitle,
+      lead: format(t.whyLead, {
         components: index.components.length,
         examples: exampleCount,
         blocks: index.blocks.length
@@ -130,12 +129,22 @@
       :description="t.homeLead"
     >
       <template #actions>
-        <Button
-          :label="t.pathBuildLink"
-          variant="primary"
-          size="large"
-          href="/product-ui"
-        />
+        <InteractiveOnly>
+          <Button
+            :label="t.pathBuildLink"
+            variant="primary"
+            size="large"
+            href="/product-ui"
+          />
+          <template #placeholder>
+            <span class="flex h-10 items-center">
+              <Link
+                :label="t.pathBuildLink"
+                href="/product-ui"
+              />
+            </span>
+          </template>
+        </InteractiveOnly>
         <CopyPromptButton :value="t.agentPrompt" />
       </template>
       <template #note>{{ t.homeNote }}</template>
@@ -217,7 +226,6 @@
           :title="item.label"
           :icon="item.icon"
           :label="item.text"
-          :lang="'lang' in item ? item.lang : undefined"
         />
       </DocCardGroup>
       <DocCardGroup

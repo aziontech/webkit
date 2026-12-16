@@ -2,7 +2,6 @@
   import { computed } from 'vue'
 
   import { useLazyChunks } from '../../../../composables/use-lazy-chunks'
-  import { cn } from '../../../../utils/cn'
   import type { CodeBlockDisplayLine, CodeBlockSplitRow } from '../composables/use-code-block-lines'
   import { formatLineNumber, getHighlightTokenClass } from '../lib/highlight-code'
   import { type CodeBlockLineState, getDiffMarker } from '../lib/line-decorations'
@@ -74,10 +73,29 @@
     return props.mode === 'enter' ? getCodeBlockLineDelayStyle(index) : undefined
   }
 
-  const LINE_CLASS =
-    'group relative flex min-w-full w-max shrink-0 items-center gap-(--spacing-xs) px-(--spacing-sm) @sm:px-(--spacing-lg) py-(--spacing-2xs) ' +
-    'text-label-code-sm group-data-[size=medium]/code-block:text-label-code-md ' +
-    'data-[state=added]:bg-(--success)/40 data-[state=removed]:bg-(--danger)/40 data-[state=highlighted]:bg-(--info)/40'
+  const LINES_CLASS =
+    'flex min-w-full w-max flex-col ' +
+    '*:data-line:relative *:data-line:flex *:data-line:min-w-full *:data-line:w-max ' +
+    '*:data-line:items-center *:data-line:gap-(--spacing-xs) *:data-line:px-(--spacing-sm) ' +
+    '*:data-line:py-(--spacing-2xs) *:data-line:text-label-code-sm ' +
+    '*:data-line:group-data-[size=medium]/code-block:text-label-code-md ' +
+    '*:data-line:data-[state=added]:bg-(--success)/40 *:data-line:data-[state=removed]:bg-(--danger)/40 ' +
+    '*:data-line:data-[state=highlighted]:bg-(--info)/40 ' +
+    '**:data-line-code:text-label-code-sm **:data-line-code:group-data-[size=medium]/code-block:text-label-code-md ' +
+    '**:data-line-code:relative **:data-line-code:z-1 **:data-line-code:whitespace-pre ' +
+    '**:data-line-code:pe-(--spacing-sm)'
+
+  const LINE_HOVER_CLASS =
+    'pointer-events-none absolute inset-0 z-0 bg-(--bg-hover) opacity-0 transition-opacity duration-fast-02 ease-productive-entrance ' +
+    'motion-reduce:transition-none group-hover:opacity-100 ' +
+    'in-data-[state=added]:hidden in-data-[state=removed]:hidden'
+
+  const LINE_SIGN_CLASS =
+    'relative z-1 w-2 shrink-0 text-center ' +
+    'in-data-[state=added]:text-(--success-foreground) in-data-[state=removed]:text-(--danger-foreground)'
+
+  const LINE_NUMBER_CLASS =
+    'relative z-1 shrink-0 text-end tabular-nums text-(--code-syntax-line-number)'
 
   const LINE_MOTION_CLASS =
     'data-[motion]:transition-[translate,opacity] data-[motion]:duration-moderate-02 data-[motion]:ease-productive-entrance ' +
@@ -88,21 +106,12 @@
     'data-[motion=hidden]:data-[enter-from=left]:-translate-x-(--spacing-md) data-[motion=hidden]:data-[enter-from=left]:rtl:translate-x-(--spacing-md) ' +
     'data-[motion=hidden]:data-[enter-from=none]:translate-x-0'
 
-  const LINE_HOVER_CLASS =
-    'pointer-events-none absolute inset-0 z-0 bg-(--bg-hover) opacity-0 transition-opacity duration-fast-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none group-hover:opacity-100 ' +
-    'group-data-[state=added]:hidden group-data-[state=removed]:hidden'
-
   const SIDE_CLASS =
     'min-w-0 overflow-x-auto outline-none focus-ring-inset ' +
     'data-[side=start]:border-e data-[side=start]:border-(--border-muted)'
 
-  const SPLIT_LINE_CLASS =
-    'relative flex min-w-full w-max shrink-0 items-center gap-(--spacing-xs) px-(--spacing-sm) py-(--spacing-2xs) text-label-code-sm group-data-[size=medium]/code-block:text-label-code-md ' +
-    'data-[state=added]:bg-(--success)/40 data-[state=removed]:bg-(--danger)/40 data-[state=highlighted]:bg-(--info)/40 data-[state=empty]:bg-(--bg-canvas)'
-
-  const SPLIT_LINE_MARKER_CLASS =
-    'pointer-events-none absolute inset-y-0 start-0 w-[2px] ' +
+  const LINE_MARKER_CLASS =
+    'pointer-events-none absolute inset-y-0 start-0 z-2 w-[2px] ' +
     'in-data-[state=added]:bg-(--success-border) in-data-[state=removed]:bg-(--danger-border) in-data-[state=highlighted]:bg-(--info-border)'
 </script>
 
@@ -111,7 +120,8 @@
     v-if="!split"
     v-bind="$attrs"
     dir="ltr"
-    class="flex min-w-full w-max flex-col"
+    class="*:data-line:@sm:px-(--spacing-lg) **:data-line-code:group-data-[copy-gutter]/code-block:pe-11"
+    :class="LINES_CLASS"
     :data-testid="`${testId}__lines`"
   >
     <template
@@ -130,7 +140,9 @@
         <div
           v-for="(line, offset) in chunk.items"
           :key="`${tabValue}-${version}-${chunk.start + offset}`"
-          :class="[LINE_CLASS, LINE_MOTION_CLASS]"
+          data-line
+          class="group"
+          :class="mode && LINE_MOTION_CLASS"
           :style="motionStyle(chunk.start + offset)"
           :data-motion="motionState(chunk.start + offset)"
           :data-enter-from="mode ? enterFrom : undefined"
@@ -143,7 +155,7 @@
           />
           <span
             v-if="showDiffGutter"
-            class="relative z-1 w-2 shrink-0 text-center group-data-[state=added]:text-(--success-foreground) group-data-[state=removed]:text-(--danger-foreground)"
+            :class="LINE_SIGN_CLASS"
             :data-testid="`${testId}__diff-marker`"
             aria-hidden="true"
           >
@@ -151,7 +163,7 @@
           </span>
           <span
             v-if="showLineNumbers"
-            class="relative z-1 shrink-0 text-end tabular-nums text-(--code-syntax-line-number)"
+            :class="LINE_NUMBER_CLASS"
             :style="gutterStyle"
             :data-testid="`${testId}__line-number`"
           >
@@ -163,7 +175,7 @@
             >{{ changeLabel(line.state) }}</span
           >
           <code
-            class="text-label-code-sm group-data-[size=medium]/code-block:text-label-code-md relative z-1 shrink-0 whitespace-pre pe-(--spacing-sm) group-data-[copy-gutter]/code-block:pe-11"
+            data-line-code
             :data-testid="`${testId}__line-content`"
           >
             <span
@@ -176,12 +188,7 @@
           </code>
           <span
             v-if="line.state !== 'default'"
-            :class="
-              cn(
-                'pointer-events-none absolute bottom-0 start-0 top-0 z-2 w-[2px]',
-                'group-data-[state=added]:bg-(--success-border) group-data-[state=removed]:bg-(--danger-border) group-data-[state=highlighted]:bg-(--info-border)'
-              )
-            "
+            :class="LINE_MARKER_CLASS"
             aria-hidden="true"
             :data-testid="`${testId}__line-indicator`"
           />
@@ -206,7 +213,10 @@
       :data-testid="`${testId}__side`"
       :class="SIDE_CLASS"
     >
-      <div class="flex min-w-full w-max flex-col">
+      <div
+        class="*:data-line:data-[state=empty]:bg-(--bg-canvas)"
+        :class="LINES_CLASS"
+      >
         <template
           v-for="chunk in splitChunks"
           :key="chunk.index"
@@ -223,18 +233,18 @@
             <div
               v-for="(pair, offset) in chunk.items"
               :key="`${tabValue}-${side}-${chunk.start + offset}`"
-              :class="SPLIT_LINE_CLASS"
+              data-line
               :data-state="pair[side]?.state ?? 'empty'"
               :data-testid="`${testId}__split-line`"
             >
               <span
-                class="w-2 shrink-0 text-center in-data-[state=added]:text-(--success-foreground) in-data-[state=removed]:text-(--danger-foreground)"
+                :class="LINE_SIGN_CLASS"
                 aria-hidden="true"
                 >{{ getDiffMarker((pair[side]?.state ?? 'default') as CodeBlockLineState) }}</span
               >
               <span
                 v-if="showLineNumbers"
-                class="shrink-0 text-end tabular-nums text-(--code-syntax-line-number)"
+                :class="LINE_NUMBER_CLASS"
                 :style="gutterStyle"
                 >{{ pair[side] ? formatLineNumber(pair[side].number) : '' }}</span
               >
@@ -244,7 +254,7 @@
                 >{{ changeLabel(pair[side].state) }}</span
               >
               <code
-                class="text-label-code-sm group-data-[size=medium]/code-block:text-label-code-md shrink-0 whitespace-pre pe-(--spacing-sm)"
+                data-line-code
                 :data-testid="`${testId}__split-content`"
                 ><span
                   v-for="(token, tokenIndex) in pair[side]?.tokens ?? []"
@@ -255,7 +265,7 @@
               >
               <span
                 v-if="pair[side] && pair[side].state !== 'default'"
-                :class="SPLIT_LINE_MARKER_CLASS"
+                :class="LINE_MARKER_CLASS"
                 aria-hidden="true"
               />
             </div>

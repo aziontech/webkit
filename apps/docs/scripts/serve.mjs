@@ -7,29 +7,15 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 
+import { TYPES } from './lib/content-types.mjs'
+
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '../dist')
 
-const EXAMPLE_FRAME = '/frame/example/'
+const FRAME_SHELLS = ['/frame/example/', '/frame/block/']
 
 const DEMOS_APP = /^\/demos(\/|$)/
 
 const EXAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../../packages/ui/examples')
-
-const TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.json': 'application/json',
-  '.md': 'text/markdown; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.webm': 'video/webm',
-  '.mp4': 'video/mp4',
-  '.woff2': 'font/woff2'
-}
 
 export const SECURITY_HEADERS = {
   'Content-Security-Policy': "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
@@ -107,7 +93,8 @@ function locator(root, spa) {
     const page = join(file, 'index.html')
     if (existsSync(page)) return page
     if (existsSync(`${file}.html`)) return `${file}.html`
-    if (pathname.startsWith(EXAMPLE_FRAME)) return locate(EXAMPLE_FRAME)
+    const shell = FRAME_SHELLS.find((path) => path !== pathname && pathname.startsWith(path))
+    if (shell) return locate(shell)
     if (DEMOS_APP.test(pathname) && !extname(pathname)) return locate('/demos/')
     if (spa && !extname(pathname)) return join(root, 'index.html')
     return null
@@ -115,11 +102,12 @@ function locator(root, spa) {
   return locate
 }
 
+const STABLE_ENTRY = /^\/docs\.(js|css)$/
 const HASHED_ASSET = /^\/_app\/.+-[\w-]{8}\.[a-z0-9]+$/
 
 export function cachePolicy(pathname, type) {
   if (HASHED_ASSET.test(pathname)) return 'public, max-age=31536000, immutable'
-  return type === '.html' ? 'no-cache' : null
+  return type === '.html' || STABLE_ENTRY.test(pathname) ? 'no-cache' : null
 }
 
 function responder(root, spa) {

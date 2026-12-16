@@ -8,7 +8,7 @@
   import { computed, ref, useId } from 'vue'
 
   import { oauthClient, oauthScopes, signedInAccount } from './auth-sign-in.sample'
-  import { resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
+  import { fillCopy, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
   import AuthCard from './auth-sign-in-auth-card.vue'
   import ScopeList, { type AuthScope } from './auth-sign-in-scope-list.vue'
   import SignedInAs, { type AuthAccount } from './auth-sign-in-signed-in-as.vue'
@@ -108,8 +108,14 @@
           size="large"
           class="w-full"
           :title-id="titleId"
-          :title="copy.authorizeTitle(client.name)"
-          :description="copy.authorizeDescription(client.name, client.publisher, client.site)"
+          :title="fillCopy(copy.authorizeTitle, { client: client.name })"
+          :description="
+            fillCopy(copy.authorizeDescription, {
+              client: client.name,
+              publisher: client.publisher,
+              site: client.site
+            })
+          "
         />
       </div>
 
@@ -118,14 +124,14 @@
         v-if="result === 'allowed'"
         severity="success"
         size="small"
-        :label="copy.accessGranted(client.name)"
+        :label="fillCopy(copy.accessGranted, { client: client.name })"
       />
       <Alert
         key="alert-2"
         v-else-if="result === 'denied'"
         severity="info"
         size="small"
-        :label="copy.accessDenied(client.name)"
+        :label="fillCopy(copy.accessDenied, { client: client.name })"
       />
       <Alert
         key="alert-3"

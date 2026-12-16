@@ -7,7 +7,7 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { type InviteCopy, resolveInviteCopy } from './auth-sign-in.invite-copy'
-  import { resolveSignInCopy } from './auth-sign-in.sign-in-copy'
+  import { fillCopy, resolveSignInCopy } from './auth-sign-in.sign-in-copy'
   import { type CardNotice, newPasswordError } from './auth-sign-in.sign-in-rules'
   import AuthCard from './auth-sign-in-auth-card.vue'
   import PasswordField from './auth-sign-in-password-field.vue'
@@ -83,7 +83,7 @@
 
   const notice = computed<CardNotice | null>(() =>
     props.invitation.expired
-      ? { severity: 'warning', label: copy.value.expired(props.invitation) }
+      ? { severity: 'warning', label: fillCopy(copy.value.expired, props.invitation) }
       : failure.value
   )
 
@@ -113,8 +113,8 @@
     <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)">
       <PageHeader
         size="large"
-        :title="copy.title(invitation)"
-        :description="invitation.expired ? '' : copy.description(invitation)"
+        :title="fillCopy(copy.title, invitation)"
+        :description="invitation.expired ? '' : fillCopy(copy.description, invitation)"
       />
 
       <SignInNotice

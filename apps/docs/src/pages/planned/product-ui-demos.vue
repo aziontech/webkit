@@ -5,10 +5,11 @@
   import Link from '@aziontech/ui/link'
   import { computed, onMounted } from 'vue'
 
+  import InteractiveOnly from '../../components/interactive-only.vue'
   import { demoFlowAnchor, DEMOS_BASE, demoSurface } from '../../lib/demos'
-  import { usePageMessages } from '../../lib/i18n'
+  import { messages } from '../../lib/i18n'
 
-  const t = usePageMessages()
+  const t = messages
 
   const GROUPS = [
     { surface: 'app', title: 'demosConsole', summary: 'demosConsoleSummary' },
@@ -31,8 +32,8 @@
   const groups = computed(() =>
     GROUPS.map((group) => ({
       id: `demos-${group.surface}`,
-      title: t.value[group.title],
-      summary: t.value[group.summary],
+      title: t[group.title],
+      summary: t[group.summary],
       flows: flows.filter((flow) => flow.surface === group.surface)
     })).filter((group) => group.flows.length > 0)
   )
@@ -115,32 +116,38 @@
               />
             </span>
           </div>
-          <Accordion
-            v-if="flow.blocks.length"
-            type="single"
-            collapsible
-            size="medium"
-            icon-position="trailing"
-          >
-            <Accordion.Item value="blocks">
-              <Accordion.Trigger>{{
-                `${t.demosBlocksUsed} (${flow.blocks.length})`
-              }}</Accordion.Trigger>
-              <Accordion.Content>
-                <span
-                  class="flex flex-wrap gap-x-(--spacing-sm) gap-y-(--spacing-2xs) text-body-sm"
-                >
-                  <Link
-                    v-for="block in flow.blocks"
-                    :key="block.id"
-                    :href="block.href"
-                    :label="block.id"
-                    inline
-                  />
-                </span>
-              </Accordion.Content>
-            </Accordion.Item>
-          </Accordion>
+          <InteractiveOnly v-if="flow.blocks.length">
+            <Accordion
+              type="single"
+              collapsible
+              size="medium"
+              icon-position="trailing"
+            >
+              <Accordion.Item value="blocks">
+                <Accordion.Trigger>{{
+                  `${t.demosBlocksUsed} (${flow.blocks.length})`
+                }}</Accordion.Trigger>
+                <Accordion.Content>
+                  <span
+                    class="flex flex-wrap gap-x-(--spacing-sm) gap-y-(--spacing-2xs) text-body-sm"
+                  >
+                    <Link
+                      v-for="block in flow.blocks"
+                      :key="block.id"
+                      :href="block.href"
+                      :label="block.id"
+                      inline
+                    />
+                  </span>
+                </Accordion.Content>
+              </Accordion.Item>
+            </Accordion>
+            <template #placeholder>
+              <p class="flex min-h-8 items-center text-label-md text-(--text-default)">
+                {{ `${t.demosBlocksUsed} (${flow.blocks.length})` }}
+              </p>
+            </template>
+          </InteractiveOnly>
           <div class="mt-auto flex flex-col gap-(--spacing-sm) pt-(--spacing-2xs)">
             <div
               class="flex min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-canvas) py-(--spacing-2xs) ps-(--spacing-xs) pe-(--spacing-2xs)"
@@ -150,11 +157,14 @@
                 class="min-w-0 flex-1 truncate text-body-code-sm text-(--text-default)"
                 >{{ flow.command }}</code
               >
-              <CopyButton
-                :value="flow.command"
-                :aria-label="`${t.demosCopyCommand}: ${flow.title}`"
-                size="small"
-              />
+              <InteractiveOnly>
+                <CopyButton
+                  :value="flow.command"
+                  :aria-label="`${t.demosCopyCommand}: ${flow.title}`"
+                  size="small"
+                />
+                <template #placeholder><div class="size-7" /></template>
+              </InteractiveOnly>
             </div>
             <Link
               :href="flow.href"

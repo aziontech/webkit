@@ -1,7 +1,3 @@
-import { computed, type ComputedRef, inject, type InjectionKey, shallowReactive, watch } from 'vue'
-
-import { settings } from './settings'
-
 export const en = {
   components: 'Components',
   blocks: 'Blocks',
@@ -31,7 +27,6 @@ export const en = {
   sections: 'Sections',
   onThisPage: 'On this page',
   theme: 'Theme',
-  language: 'Language',
   direction: 'Text direction',
   demoLanguage: 'Demo language',
   demoDirection: 'Demo direction',
@@ -530,39 +525,7 @@ export const en = {
 
 export type Messages = typeof en
 
-const LOADERS: Record<string, () => Promise<Messages>> = {
-  'pt-BR': () => import('./i18n-pt-br').then((module) => module.ptBR),
-  es: () => import('./i18n-es').then((module) => module.es)
-}
-
-const catalogs = shallowReactive<Record<string, Messages>>({ en })
-
-export async function loadMessages(locale: string): Promise<void> {
-  const load = LOADERS[locale]
-  if (!load || catalogs[locale]) return
-  catalogs[locale] = await load()
-}
-
-watch(
-  () => settings.locale,
-  (locale) => void loadMessages(locale),
-  { immediate: true }
-)
-
-export const LOCALES = [
-  { value: 'en', label: 'English' },
-  { value: 'pt-BR', label: 'Português (Brasil)' },
-  { value: 'es', label: 'Español' }
-]
-
-export const messages = computed(() => catalogs[settings.locale] ?? en)
-
-export const PAGE_MESSAGES: InjectionKey<ComputedRef<Messages>> = Symbol('PageMessages')
-
-export const usePageMessages = () => inject(PAGE_MESSAGES, messages)
-
-export const pageMessages = (englishOnly: () => boolean) =>
-  computed(() => (englishOnly() ? en : messages.value))
+export const messages: Messages = en
 
 export function pageTitle(page?: string): string {
   return page ? `${page} — ${en.siteTitle}` : en.siteTitle

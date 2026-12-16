@@ -1,7 +1,0 @@
-@import 'tailwindcss/utilities' source(none);
-@reference "@aziontech/theme";
-@import '@aziontech/icons/azionicons-color-utilities';
-@import '../../.build/css/docs.css';
-@import '../../.build/css/catalog.css';
-@source '../';
-@source inline('animate-{autoplay-progress,blink,blink-settle,brand-marquee,content-enter,content-enter-from-end,content-enter-from-start,fade-in,fade-out,flow-dash,flow-dash-settle,page-enter,ping-settle,popup-scale-in,popup-scale-out,progress-indeterminate,progress-indeterminate-short,shimmer,slide-in-end,slide-in-start,slide-out-end,slide-out-start,spin,spin-settle,status-pulse,texture-wave-a,texture-wave-b}');

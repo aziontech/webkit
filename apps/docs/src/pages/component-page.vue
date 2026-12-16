@@ -1,26 +1,24 @@
 <script setup lang="ts">
-  import CodeBlock from '@aziontech/ui/code-block'
-  import CopyText from '@aziontech/ui/copy-text'
   import DocHeading from '@aziontech/ui/doc-heading'
-  import DocPageHeader from '@aziontech/ui/doc-page-header'
   import Link from '@aziontech/ui/link'
   import Tag from '@aziontech/ui/tag'
   import { useHead } from '@unhead/vue'
-  import { type Component, computed, defineAsyncComponent, hydrateOnIdle } from 'vue'
+  import { computed, defineAsyncComponent, hydrateOnIdle } from 'vue'
   import { useRoute } from 'vue-router'
 
   import DocHtml from '../components/doc-html.vue'
+  import CodeBlock from '../components/docs-code-block.vue'
+  import CopyText from '../components/docs-copy-text.vue'
+  import DocPageHeader from '../components/docs-page-header.vue'
   import ExampleCard from '../components/example-card.vue'
   import PreviewNote from '../components/preview-note.vue'
   import RawHtml from '../components/raw-html.vue'
   import TableOfContents from '../components/table-of-contents.vue'
   import { afterIdle } from '../lib/after-idle'
-  import { bodyLang } from '../lib/areas'
   import { componentMarkdown, copyText } from '../lib/copy'
   import { cached, index, keys } from '../lib/data'
   import { type Messages, messages, pageTitle } from '../lib/i18n'
   import { categoryLabel } from '../lib/nav'
-  import { settings } from '../lib/settings'
   import type { ComponentChannel, ComponentDoc } from '../lib/types'
   import { sentenceTitle } from '../lib/words'
   import NotFound from './not-found-page.vue'
@@ -55,11 +53,6 @@
   })
   const item = computed(() => index.components.find((entry) => entry.name === name.value))
   const doc = computed(() => cached<ComponentDoc>(keys.component(name.value)))
-  const styles = computed(() =>
-    doc.value?.exampleDir
-      ? cached<Component>(keys.frameStyles(`examples/${doc.value.exampleDir}`))
-      : undefined
-  )
 
   useHead({
     title: computed(() => (item.value ? pageTitle(item.value.title) : pageTitle())),
@@ -77,7 +70,7 @@
   const ways = computed(() =>
     (doc.value?.channels ?? ['app', 'agent']).map((way) => ({
       way,
-      label: t.value[WAY_LABEL[way]]
+      label: t[WAY_LABEL[way]]
     }))
   )
 
@@ -85,7 +78,7 @@
 
   const importTabs = computed(() => [
     {
-      label: t.value.importTab,
+      label: t.importTab,
       value: 'import',
       language: 'javascript',
       code: `import ${item.value?.title ?? ''} from '${doc.value?.import ?? ''}'`
@@ -107,41 +100,39 @@
         text: sentenceTitle(firstExample.value.name),
         depth: 2
       })
-    items.push({ id: 'usage', text: t.value.usage, depth: 2 })
+    items.push({ id: 'usage', text: t.usage, depth: 2 })
     if (moreExamples.value.length && doc.value.exampleDir) {
-      items.push({ id: 'examples', text: t.value.moreExamples, depth: 2 })
+      items.push({ id: 'examples', text: t.moreExamples, depth: 2 })
       for (const example of moreExamples.value)
         items.push({ id: anchor(example.name), text: sentenceTitle(example.name), depth: 3 })
     }
     const { props: apiProps, events: apiEvents, slots: apiSlots } = doc.value
     if (apiProps.length || apiEvents.length || apiSlots.length)
-      items.push({ id: 'api', text: t.value.api, depth: 2 })
+      items.push({ id: 'api', text: t.api, depth: 2 })
     if (doc.value.bestPractices.length || doc.value.avoidPractices.length)
       items.push({
         id: 'do-dont',
-        text: `${t.value.do} / ${t.value.dont}`,
+        text: `${t.do} / ${t.dont}`,
         depth: 2
       })
-    if (doc.value.purposeRest)
-      items.push({ id: 'how-it-is-built', text: t.value.howItIsBuilt, depth: 2 })
-    if (accessibility.value)
-      items.push({ id: 'accessibility', text: t.value.accessibility, depth: 2 })
-    if (rtl.value) items.push({ id: 'rtl', text: t.value.rightToLeftSection, depth: 2 })
+    if (doc.value.purposeRest) items.push({ id: 'how-it-is-built', text: t.howItIsBuilt, depth: 2 })
+    if (accessibility.value) items.push({ id: 'accessibility', text: t.accessibility, depth: 2 })
+    if (rtl.value) items.push({ id: 'rtl', text: t.rightToLeftSection, depth: 2 })
     return items
   })
 
   const metaActions = computed(() => [
     {
       value: 'copy',
-      label: t.value.copyForAi,
+      label: t.copyForAi,
       icon: 'az az-copy',
-      tip: t.value.copyPageTip
+      tip: t.copyPageTip
     },
     ...(item.value?.llms
       ? [
           {
             value: 'markdown',
-            label: t.value.viewMarkdown,
+            label: t.viewMarkdown,
             icon: 'az az-file',
             href: item.value.llms,
             target: '_blank' as const
@@ -162,10 +153,6 @@
     v-else
     class="flex w-full gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) max-xl:pb-[calc(var(--spacing-lg)+var(--size-14))] lg:px-(--spacing-xl)"
   >
-    <component
-      :is="styles"
-      v-if="styles"
-    />
     <article
       class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl) xl:max-w-[calc(100%-var(--docs-toc-width)-var(--spacing-xl))]"
     >
@@ -266,14 +253,13 @@
           dont-id="usage-dont"
           :do-items="doc.useWhen"
           :dont-items="doc.avoidWhen"
-          :body-lang="bodyLang(settings.locale)"
         />
         <div
           v-if="doc.related.length"
           class="flex flex-col gap-(--spacing-xs)"
         >
           <h3 class="text-heading-sm">{{ t.related }}</h3>
-          <LaterProse :lang="bodyLang(settings.locale)">
+          <LaterProse>
             <ul>
               <RawHtml
                 v-for="line in doc.related"
@@ -319,7 +305,6 @@
           <ApiTable
             :caption="`${item.title} ${t.props}`"
             :rows="doc.props"
-            :text-lang="bodyLang(settings.locale)"
             :columns="[
               { key: 'name', label: t.name, code: true },
               { key: 'type', label: t.type, code: true },
@@ -333,7 +318,6 @@
           <ApiTable
             :caption="`${item.title} ${t.events}`"
             :rows="doc.events"
-            :text-lang="bodyLang(settings.locale)"
             :columns="[
               { key: 'name', label: t.name, code: true },
               { key: 'payload', label: t.payload, code: true },
@@ -346,7 +330,6 @@
           <ApiTable
             :caption="`${item.title} ${t.slots}`"
             :rows="doc.slots"
-            :text-lang="bodyLang(settings.locale)"
             :columns="[
               { key: 'name', label: t.name, code: true },
               { key: 'scope', label: t.scope, code: true },
@@ -386,7 +369,6 @@
           dont-id="do-dont-dont"
           :do-items="doc.bestPractices"
           :dont-items="doc.avoidPractices"
-          :body-lang="bodyLang(settings.locale)"
         />
       </section>
 
@@ -399,7 +381,7 @@
           class="text-heading-md"
           >{{ t.howItIsBuilt }}</DocHeading
         >
-        <LaterProse :lang="bodyLang(settings.locale)">
+        <LaterProse>
           <DocHtml :html="doc.purposeRest" />
         </LaterProse>
       </section>
@@ -413,7 +395,7 @@
           class="text-heading-md"
           >{{ t.accessibility }}</DocHeading
         >
-        <LaterProse :lang="bodyLang(settings.locale)">
+        <LaterProse>
           <DocHtml :html="accessibility" />
         </LaterProse>
       </section>
@@ -427,7 +409,7 @@
           class="text-heading-md"
           >{{ t.rightToLeftSection }}</DocHeading
         >
-        <LaterProse :lang="bodyLang(settings.locale)">
+        <LaterProse>
           <DocHtml :html="rtl" />
         </LaterProse>
       </section>

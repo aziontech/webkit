@@ -11,7 +11,6 @@
   import {
     AREA_PAGES,
     type AreaId,
-    englishOnlyLang,
     isWebsiteCategory,
     WEBSITE_INDEX_LABEL,
     WEBSITE_INDEXES,
@@ -22,7 +21,6 @@
   import { searchableCards } from '../lib/nav'
   import { PATTERN_HOMES, PATTERN_REFERENCES, PRODUCT_PATTERNS } from '../lib/patterns'
   import { searchKeywords } from '../lib/search'
-  import { settings } from '../lib/settings'
   import type { DocsIndex } from '../lib/types'
 
   const open = defineModel<boolean>('open', { default: false })
@@ -50,9 +48,7 @@
   }
 
   const writtenPages = (area: 'brand') =>
-    searchableCards(t.value, area).map((card) =>
-      page(card.to, card.title, card.text, ALIASES[card.to])
-    )
+    searchableCards(t, area).map((card) => page(card.to, card.title, card.text, ALIASES[card.to]))
 
   const components = (website: boolean) =>
     (index.value?.components ?? [])
@@ -65,11 +61,10 @@
       }))
 
   const groups = computed(() => {
-    const m = t.value
+    const m = t
     return [
       {
         heading: m.areaBrand,
-        lang: englishOnlyLang('brand', settings.locale),
         items: writtenPages('brand')
       },
       {
@@ -138,7 +133,6 @@
         v-for="group in groups"
         :key="group.heading"
         :label="group.heading"
-        :lang="'lang' in group ? group.lang : undefined"
       >
         <CommandItem
           v-for="item in group.items"

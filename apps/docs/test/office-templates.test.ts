@@ -21,7 +21,6 @@ test('each office template is a written model page with a spec block and a share
     const page = AREA_PAGES.find((item) => item.path === `/marketing/${name}`)
     assert.equal(page?.markdown, `apps/docs/content/templates/${name}.md`, name)
     assert.equal(page?.llms, `/llms/templates/${name}.md`, name)
-    assert.ok(page?.english, name)
     assert.ok(page?.team, `${name} is for the Azion team`)
     const text = read(`content/templates/${name}.md`)
     assert.match(text, new RegExp(`^page: /marketing/${name}$`, 'm'), name)

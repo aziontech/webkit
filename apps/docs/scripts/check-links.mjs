@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '../dist')
 const SKIP = new Set(['_app', 'assets'])
-const DYNAMIC = [/^\/frame\//, /^\/example(?:\/|$)/]
+const DYNAMIC = [/^\/frame\//, /^\/example(?:\/|$)/, /^\/demos(?:\/|$)/]
 
 function pages(dir) {
   return readdirSync(dir).flatMap((name) => {

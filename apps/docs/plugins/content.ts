@@ -11,6 +11,7 @@ import { AREA_PAGES, PAGE_SOURCES } from '../src/lib/areas.ts'
 import { FOUNDATIONS } from '../src/lib/foundations.ts'
 import { PATTERN_REFERENCES, PATTERNS } from '../src/lib/patterns.ts'
 import { spacedTitle } from '../src/lib/words.ts'
+import { oncePerBuild } from './build-cache.ts'
 import {
   AZION_UI,
   type Catalog,
@@ -43,6 +44,7 @@ function highlight(hl: Highlighter, code: string, lang: string): string {
   const language = LANGS.includes(lang) ? lang : 'txt'
   return hl.codeToHtml(code, {
     lang: language,
+    tokenizeTimeLimit: 0,
     themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
     defaultColor: false
   })
@@ -655,18 +657,22 @@ const DONT_PRACTICE = /^\*\*(don['’]t|do not|never|avoid)\*\*\s*/i
 type ExampleMeta = { name: string; summary?: string; file: string; json?: string }
 type ExamplesFile = { component: string; title?: string; examples: ExampleMeta[] }
 
-function readExampleDirs(): { dir: string; data: ExamplesFile }[] {
-  return walk(packageContent(AZION_UI, 'examples'), (name) => name === 'examples.json').map(
-    (file) => ({
-      dir: relative(packageContent(AZION_UI, 'examples'), dirname(file)),
-      data: JSON.parse(readFileSync(file, 'utf8')) as ExamplesFile
-    })
-  )
-}
+const readExampleDirs = oncePerBuild((): { dir: string; data: ExamplesFile }[] =>
+  walk(packageContent(AZION_UI, 'examples'), (name) => name === 'examples.json').map((file) => ({
+    dir: relative(packageContent(AZION_UI, 'examples'), dirname(file)),
+    data: JSON.parse(readFileSync(file, 'utf8')) as ExamplesFile
+  }))
+)
 
 export function exampleFrameRoutes(): string[] {
   return readExampleDirs().flatMap(({ dir, data }) =>
     data.examples.map((example) => `/frame/example/${dir}/${example.file.replace(/\.vue$/, '')}`)
+  )
+}
+
+export function blockFrameRoutes(): string[] {
+  return buildIndex().blocks.flatMap((block) =>
+    block.states.map((state) => `/frame/block/${block.id}/${state.slug}`)
   )
 }
 

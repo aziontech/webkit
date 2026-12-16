@@ -3,9 +3,7 @@
   import DocCardGroup from '@aziontech/ui/doc-card-group'
   import { useId } from 'vue'
 
-  import { pathLang } from '../lib/areas'
   import { messages } from '../lib/i18n'
-  import { settings } from '../lib/settings'
 
   defineProps<{
     items: { slug: string; title: string; summary: string; href: string }[]
@@ -34,7 +32,6 @@
         :key="item.slug"
         :title="item.title"
         :href="item.href"
-        :lang="pathLang(item.href, settings.locale)"
       >
         {{ item.summary }}
       </DocCard>

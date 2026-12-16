@@ -381,8 +381,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: pnpm --filter @aziontech/ui-docs run check:external-links
 
+      - name: Build the MCP server the demos read
+        run: pnpm --filter @aziontech/ui-mcp run build
+
       - name: Build the demos
-        run: pnpm build:demos
+        run: pnpm --filter @aziontech/ui-demos run build
 
       - name: Check that the docs and demos builds ship no build files, host paths or doubled stylesheets, and no page over its size budget
         run: pnpm --filter @aziontech/ui-docs run check:dist

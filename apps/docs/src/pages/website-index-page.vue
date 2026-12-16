@@ -17,11 +17,11 @@
   const t = messages
 
   const view = computed(() => route.meta.websiteIndex as WebsiteIndex)
-  const title = computed(() => t.value[WEBSITE_INDEX_LABEL[view.value]])
+  const title = computed(() => t[WEBSITE_INDEX_LABEL[view.value]])
 
   const breadcrumbs = computed(() => [
-    { label: t.value.areaMarketing, href: '/marketing' },
-    ...(view.value === 'docs' ? [] : [{ label: t.value.areaWebsite, href: '/marketing/website' }]),
+    { label: t.areaMarketing, href: '/marketing' },
+    ...(view.value === 'docs' ? [] : [{ label: t.areaWebsite, href: '/marketing/website' }]),
     { label: title.value }
   ])
 
@@ -35,9 +35,7 @@
 
   useHead({
     title: computed(() => pageTitle(title.value)),
-    meta: [
-      { name: 'description', content: computed(() => t.value[WEBSITE_INDEX_LEAD[view.value]]) }
-    ]
+    meta: [{ name: 'description', content: computed(() => t[WEBSITE_INDEX_LEAD[view.value]]) }]
   })
 </script>
 

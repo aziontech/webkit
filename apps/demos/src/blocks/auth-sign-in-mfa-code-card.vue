@@ -8,7 +8,7 @@
   import { computed, nextTick, onMounted, ref, useId } from 'vue'
 
   import { mfaAccount } from './auth-sign-in.sample'
-  import { resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
+  import { fillCopy, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
   import { codeNotice } from './auth-sign-in.sign-in-rules'
   import { type AuthCodeFailure, useCodeCheck } from './auth-sign-in.use-code-check'
   import AuthCard from './auth-sign-in-auth-card.vue'
@@ -76,7 +76,7 @@
       : {
           name: copy.value.authenticationCode,
           length: 6,
-          hint: copy.value.appCodeDescription(account.value),
+          hint: fillCopy(copy.value.appCodeDescription, { account: account.value }),
           empty: copy.value.appCodeEmpty,
           short: copy.value.appCodeShort,
           rejected: copy.value.appCodeRejected

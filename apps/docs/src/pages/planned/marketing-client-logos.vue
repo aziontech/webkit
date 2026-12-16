@@ -3,7 +3,7 @@
   import FILES from 'virtual:docs-client-logos'
   import { computed } from 'vue'
 
-  import { usePageMessages } from '../../lib/i18n'
+  import { messages } from '../../lib/i18n'
 
   type Mode = 'color' | 'mono' | 'reversed'
   type Variant = { type: 'extended' | 'symbol'; mode: Mode; file: string; url: string }
@@ -43,7 +43,7 @@
       })
   })
 
-  const t = usePageMessages()
+  const t = messages
 </script>
 
 <template>

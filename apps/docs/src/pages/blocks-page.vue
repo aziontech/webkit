@@ -26,7 +26,7 @@
   })
 
   const lead = computed(() =>
-    format(t.value.blocksLead, { count: index.blocks.length }).split('{command}')
+    format(t.blocksLead, { count: index.blocks.length }).split('{command}')
   )
 
   const groups = computed(() =>

@@ -143,7 +143,8 @@ test('the repository reads are one short, named allowlist', () => {
       'rules/',
       'contributing/docs/BUILD_GUIDE.md',
       'assets/fonts/proto-mono/',
-      'apps/demos/dist-docs/'
+      'apps/demos/dist-docs/',
+      'apps/demos/flows.json'
     ]
   )
   assert.deepEqual([...UNSHIPPED_PACKAGE_CONTENT], ['docs/reviews/'])

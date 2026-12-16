@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import type { SidebarMenuGroupNode, SidebarMenuNode } from '@aziontech/ui/sidebar-menu'
@@ -14,8 +13,6 @@ import {
   AREA_SECTIONS,
   type AreaId,
   areaOf,
-  isEnglishOnly,
-  isEnglishOnlyPath,
   isWebsiteCategory,
   type MenuArea
 } from '../src/lib/areas.ts'
@@ -23,7 +20,7 @@ import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
 import type { Messages } from '../src/lib/i18n.ts'
 import { createNav } from '../src/lib/nav-build.ts'
 import { PATTERN_REFERENCES, PATTERN_SLUGS, patternHref } from '../src/lib/patterns.ts'
-import { levelId, openLevel, sidebarTree } from '../src/lib/sidebar-tree.ts'
+import { levelId, sidebarTree } from '../src/lib/sidebar-tree.ts'
 
 const index = navIndex(buildIndex())
 const nav = createNav(index)
@@ -170,43 +167,6 @@ test('every page sits in its own sidebar, with the level that holds it open', ()
   assert.deepEqual(tree('/product-ui').path, [])
 })
 
-test('the prerendered sidebar shows the open level, headed by a way back to the area', () => {
-  for (const route of ['/components/button', '/blocks', '/components/hero-section']) {
-    const view = tree(route)
-    const { groups, home } = openLevel(view)
-    assert.equal(home, rows(view.groups)[0]?.href, route)
-    assert.ok(
-      rows(groups).some((node) => node.id === route),
-      route
-    )
-    assert.ok(
-      rows(groups).every((node) => !node.groups && !node.children),
-      route
-    )
-  }
-  assert.deepEqual(openLevel(tree('/product-ui')), {
-    groups: tree('/product-ui').groups,
-    home: null
-  })
-})
-
-test('the prerendered way back is SidebarMenu.Back in link mode with the live text, so nothing moves on hydration', () => {
-  const sideNav = readFileSync(new URL('../src/components/side-nav.vue', import.meta.url), 'utf8')
-  const backs = [
-    ...sideNav.matchAll(/<SidebarMenuBack\b([^>]*)>\s*([^<]*?)\s*<\/SidebarMenuBack>/g)
-  ].map((match) => ({ attrs: match[1] ?? '', text: match[2] ?? '' }))
-  assert.equal(backs.length, 2)
-  assert.ok(backs.every((back) => back.text === '{{ backLabel }}'))
-  assert.match(sideNav, /format\(words\.value\.backTo, \{ label: tree\.value\.label \}\)/)
-  const link = backs.find((back) => back.attrs.includes(':href='))?.attrs
-  assert.ok(link)
-  assert.match(link, /:href="still\.home"/)
-  assert.match(link, /:label="tree\.label"/)
-  assert.match(link, /data-docs-sidebar-back/)
-  assert.doesNotMatch(sideNav, /az-chevron-left/)
-  assert.doesNotMatch(sideNav, /BACK_CLASS/)
-})
-
 test('the docs sidebar renders the tree through SidebarMenu data mode', async () => {
   const { readFileSync, existsSync } = await import('node:fs')
   const sideNav = readFileSync(new URL('../src/components/side-nav.vue', import.meta.url), 'utf8')
@@ -214,25 +174,4 @@ test('the docs sidebar renders the tree through SidebarMenu data mode', async ()
   assert.match(sideNav, /v-model:path="path"/)
   assert.match(sideNav, /router\.push\(node\.href\)/)
   assert.ok(!existsSync(new URL('../src/components/side-nav-group.vue', import.meta.url)))
-})
-
-const allRows = (groups: SidebarMenuGroupNode[]): SidebarMenuNode[] =>
-  rows(groups).flatMap((node) => [node, ...allRows(node.groups ?? [])])
-
-test('a translated sidebar marks every English-only row lang="en", and an English one none', () => {
-  const starts = ['/', '/foundations', '/product-ui', '/marketing', '/ai', '/components/button']
-  for (const locale of ['en', 'pt-BR', 'es']) {
-    let english = 0
-    for (const route of starts) {
-      const here = area(route)
-      if (isEnglishOnly(here)) continue
-      for (const node of allRows(sidebarTree(nav, t, here, route, locale).groups)) {
-        const want = locale !== 'en' && node.href && isEnglishOnlyPath(node.href) ? 'en' : undefined
-        assert.equal(node.lang, want, `${locale} ${route}: ${node.href} lang`)
-        if (want) english += 1
-      }
-    }
-    if (locale !== 'en')
-      assert.ok(english >= 8, `${locale}: Brand, the Foundations content pages and the templates`)
-  }
 })

@@ -61,13 +61,21 @@ export async function prepare(page: Page, mode: Mode, { freeze = false } = {}) {
   )
 }
 
+/** Waits until a preview frame has drawn its example or block; any other page passes at once. */
+export async function frameReady(page: Page) {
+  if (new URL(page.url()).pathname.startsWith('/frame/'))
+    await page.locator('[data-frame][data-ready]').waitFor({ state: 'attached' })
+}
+
 export async function advance(page: Page, ms: number) {
+  await frameReady(page)
   await page.waitForLoadState('networkidle')
   await page.clock.runFor(ms)
   await page.evaluate(() => document.fonts.ready)
 }
 
 export async function settle(page: Page) {
+  await frameReady(page)
   await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined)
   await page.evaluate(async () => {
     await document.fonts.ready

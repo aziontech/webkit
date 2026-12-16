@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { buildIndex } from '../plugins/content.ts'
@@ -19,27 +19,17 @@ import {
   AREAS,
   ASSETS_HASH_TARGETS,
   assetsTarget,
-  bodyLang,
   BRAND_CONTENT,
   CONTENT_ROOT,
-  ENGLISH_ONLY_AREAS,
-  ENGLISH_ONLY_KEYS,
-  englishOnlyLang,
-  isEnglishOnlyPage,
-  isEnglishOnlyPath,
-  isEnglishOnlyPlanned,
   isWebsiteCategory,
   MOVED,
   OFFICE_TEMPLATES,
   PAGE_FRAME_COMPONENTS,
   PAGE_SOURCES,
-  pathLang,
   PLANNED_PAGES,
   plannedBody
 } from '../src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
-import type { Messages } from '../src/lib/i18n.ts'
-import { areaCards } from '../src/lib/nav-build.ts'
 import { MOVED_FROM_FOUNDATIONS, PATTERN_REFERENCES, PATTERN_SLUGS } from '../src/lib/patterns.ts'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -119,13 +109,12 @@ test('every page of the retired Content, Website and Templates areas forwards to
   assert.ok(!AREA_ROUTES.some((path) => /^\/(content|website|templates)(\/|$)/.test(path)))
 })
 
-test('the build writes a static forward for every old address, in every language', () => {
+test('the build writes a static forward for every old address', () => {
   const pages = new Map(redirectPages().map(([from, to]) => [from, to]))
   for (const [from, to] of Object.entries(MOVED)) {
     assert.equal(pages.get(from), to, from)
-    assert.equal(pages.get(`/pt-BR${from}`), `/pt-BR${to}`, from)
-    assert.equal(pages.get(`/es${from}`), `/es${to}`, from)
   }
+  assert.ok(![...pages.keys()].some((from) => /^\/(pt-BR|es)(\/|$)/.test(from)))
   const html = redirectPage('/brand/voice-and-tone')
   assert.match(html, /<meta http-equiv="refresh" content="0; url=\/brand\/voice-and-tone">/)
   assert.match(html, /<link rel="canonical" href="\/brand\/voice-and-tone">/)
@@ -143,8 +132,6 @@ test('the build writes a static forward for every old address, in every language
 test('an address the client forwards by hash, or from the foundations, also has a static page', () => {
   const pages = new Map(redirectPages().map(([from, to, byHash]) => [from, { to, byHash }]))
   assert.deepEqual(pages.get('/assets'), { to: '/marketing/assets', byHash: ASSETS_HASH_TARGETS })
-  assert.equal(pages.get('/pt-BR/assets')?.to, '/pt-BR/marketing/assets')
-  assert.equal(pages.get('/es/assets')?.byHash?.['#icons'], '/es/foundations/icons')
   for (const hash of Object.keys(ASSETS_HASH_TARGETS))
     assert.equal(pages.get('/assets')?.byHash?.[hash], assetsTarget(hash))
   for (const slug of MOVED_FROM_FOUNDATIONS)
@@ -275,7 +262,8 @@ test('a page still being written has its own body file with a Coming soon state'
   for (const path of PLANNED_PAGES.map((page) => page.path)) {
     const file = `src/pages/planned/${plannedBody(path)}`
     assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), file)
-    if (!TEAM_OPEN.has(path)) assert.match(read(file), /<PlannedNotice/, file)
+    if (!TEAM_OPEN.has(path) && path !== '/product-ui/demos')
+      assert.match(read(file), /<PlannedNotice/, file)
   }
   assert.match(
     read('src/pages/planned/marketing-client-logos.vue'),
@@ -302,10 +290,9 @@ test('a page still being written has its own body file with a Coming soon state'
     'brandOverview',
     'contentVoice'
   ]
-  for (const catalog of ['src/lib/i18n.ts', 'src/lib/i18n-pt-br.ts', 'src/lib/i18n-es.ts']) {
+  for (const catalog of ['src/lib/i18n.ts']) {
     const text = read(catalog)
-    const translated = catalog === 'src/lib/i18n.ts'
-    for (const key of keys.filter((name) => translated || !isEnglishOnlyPlanned(name)))
+    for (const key of keys)
       assert.match(
         text,
         new RegExp(
@@ -338,7 +325,6 @@ test('a Marketing template is a team-only notice: no files, no downloads, no ind
   )
   for (const item of team) {
     assert.equal(item.area, 'marketing', item.path)
-    assert.ok(isEnglishOnlyPage(item), item.path)
     if (TEAM_OPEN.has(item.path)) continue
     const body = read(`src/pages/planned/${plannedBody(item.path)}`)
     assert.match(body, /\bteam\b/, item.path)
@@ -421,75 +407,6 @@ test('the color page shows the brand palette as swatches with its checked pairin
   assert.match(read('src/pages/brand-logo-page.vue'), /variant: 'tagline'/)
 })
 
-test('Brand and the English-only pages elsewhere: no translated strings, pages render in English', () => {
-  assert.deepEqual([...ENGLISH_ONLY_AREAS], ['brand'])
-  assert.deepEqual(
-    [...AREA_PAGES, ...PLANNED_PAGES]
-      .filter((page) => page.area !== 'brand' && isEnglishOnlyPage(page))
-      .map((page) => page.path)
-      .sort(),
-    [
-      '/foundations/messages',
-      '/foundations/sample-data',
-      '/foundations/visual-language',
-      '/marketing/client-logos',
-      '/marketing/documents',
-      '/marketing/events',
-      '/marketing/recognitions',
-      '/marketing/slides',
-      '/marketing/social',
-      '/marketing/spreadsheets'
-    ]
-  )
-  for (const path of ['/marketing', '/marketing/website', '/marketing/website/page-files'])
-    assert.ok(!isEnglishOnlyPath(path), `${path} follows the language`)
-  for (const path of [...BRAND_CONTENT, '/brand', '/foundations/sample-data', '/marketing/events'])
-    assert.equal(pathLang(path, 'pt-BR'), 'en', path)
-  const ownKeys = [
-    ...PLANNED_PAGES.filter((page) => isEnglishOnlyPage(page)).map((page) => page.key),
-    ...AREA_PAGES.filter((page) => isEnglishOnlyPage(page)).flatMap((page) => page.copy ?? []),
-    'brandOverview',
-    'contentVoice'
-  ]
-  assert.ok(
-    ownKeys.every((key) => isEnglishOnlyPlanned(key)),
-    'planned key prefixes'
-  )
-  for (const catalog of ['src/lib/i18n-pt-br.ts', 'src/lib/i18n-es.ts']) {
-    const text = read(catalog)
-    assert.match(text, /^\s*\.\.\.en,$/m, `${catalog} falls back to English`)
-    assert.match(text, /planned: \{\s*\.\.\.en\.planned,/, `${catalog} planned falls back`)
-    for (const key of [...ENGLISH_ONLY_KEYS, ...ownKeys])
-      assert.doesNotMatch(text, new RegExp(`^\\s+${key}:`, 'm'), `${catalog} translates ${key}`)
-  }
-  const whole = [
-    'src/pages/brand-page.vue',
-    'src/pages/brand-logo-page.vue',
-    'src/pages/brand-voice-page.vue'
-  ]
-  for (const file of whole) {
-    const text = read(file)
-    assert.match(text, /pageMessages\(\(\) => true\)/, file)
-    assert.match(text, /<EnglishOnly>/, file)
-    assert.doesNotMatch(text, /\bmessages\b(?!\()/, file)
-  }
-  for (const file of ['src/pages/planned-page.vue', 'src/pages/area-doc-page.vue']) {
-    const text = read(file)
-    assert.match(text, /isEnglishOnlyPage\(page\.value\)/, file)
-    assert.match(text, /<EnglishOnly :active="english">/, file)
-  }
-  const wrapper = read('src/components/english-only.vue')
-  assert.match(wrapper, /:locale="active \? 'en' : ''"/)
-  assert.match(wrapper, /provide\(\s*PAGE_MESSAGES/)
-  for (const file of [
-    'src/components/do-dont.vue',
-    'src/components/planned-notice.vue',
-    'src/components/table-of-contents.vue',
-    'src/components/brand-palette.vue'
-  ])
-    assert.match(read(file), /usePageMessages\(\)/, file)
-})
-
 test('Brand and Content Markdown lives on the site, never in the npm package', () => {
   const index = brandContentLlms()
   assert.match(index, /^## Brand and content$/m)
@@ -520,98 +437,4 @@ test('owner answers of 2026-12-01 hold: no uptime figure, no founder bio, a phot
   assert.match(imagery, /^## Photography$/m)
   assert.match(imagery, /\/marketing\/assets/)
   assert.match(read('content/brand/logo.md'), /Roboto Mono/)
-})
-
-test('every sidebar row of Brand reads English in every locale', () => {
-  const readKeys: string[] = []
-  const planned = new Proxy(
-    {},
-    {
-      get: (_, page) => {
-        readKeys.push(`planned.${String(page)}`)
-        return new Proxy({}, { get: (__, field) => `${String(page)}.${String(field)}` })
-      }
-    }
-  )
-  const t = new Proxy({} as Messages, {
-    get: (_, key) => {
-      if (key === 'planned') return planned
-      readKeys.push(String(key))
-      return String(key)
-    }
-  })
-  const english = new Set<string>(ENGLISH_ONLY_KEYS)
-  for (const id of ENGLISH_ONLY_AREAS) {
-    readKeys.length = 0
-    const cards = areaCards(t, id as 'brand')
-    assert.ok(cards.length > 0, id)
-    for (const key of readKeys) {
-      const own = key.startsWith('planned.') ? key.slice('planned.'.length) : null
-      assert.ok(
-        own ? isEnglishOnlyPlanned(own) : english.has(key),
-        `${id} reads the translated string ${key}`
-      )
-    }
-  }
-  assert.equal(areaCards(t, 'marketing')[0]?.title, 'overview')
-  const sideNav = read('src/components/side-nav.vue')
-  assert.match(sideNav, /pageMessages\(\(\) => isEnglishOnly\(area\.value\)\)/)
-  assert.match(sideNav, /englishOnlyLang\(area\.value, settings\.locale\)/)
-  assert.equal(sideNav.match(/:lang="lang"/g)?.length, 2, 'the live and the prerendered menu')
-})
-
-test('englishOnlyLang marks an English-only area on a translated page only', () => {
-  for (const id of ENGLISH_ONLY_AREAS) {
-    assert.equal(englishOnlyLang(id, 'pt-BR'), 'en')
-    assert.equal(englishOnlyLang(id, 'es'), 'en')
-    assert.equal(englishOnlyLang(id, 'en'), undefined)
-  }
-  for (const id of ['foundations', 'product-ui', 'marketing', 'ai', undefined])
-    assert.equal(englishOnlyLang(id, 'pt-BR'), undefined)
-})
-
-test('every translated place that names Brand marks it lang="en"', () => {
-  const files = (dir: string): string[] =>
-    readdirSync(new URL(`../${dir}`, import.meta.url)).flatMap((name) => {
-      const path = `${dir}/${name}`
-      if (statSync(new URL(`../${path}`, import.meta.url)).isDirectory()) return files(path)
-      return /\.(vue|ts)$/.test(name) ? [path] : []
-    })
-  const named = /\b(?:t\.value|t|m)\.(?:areaBrand|areaContent|brandIntro|contentIntro)\b/
-  const skip = new Set(['src/lib/i18n.ts', 'src/lib/areas.ts', 'src/lib/nav-build.ts'])
-  const unmarked = files('src').filter((path) => {
-    if (skip.has(path) || /\/i18n-/.test(path)) return false
-    const text = read(path)
-    if (!named.test(text) || text.includes('<EnglishOnly')) return false
-    return !text.includes('englishOnlyLang(')
-  })
-  assert.deepEqual(
-    unmarked,
-    [],
-    'name an English-only area with englishOnlyLang on translated pages'
-  )
-
-  const shell = read('src/components/docs-shell.vue')
-  assert.match(shell, /lang: englishOnlyLang\(area\.id, settings\.locale\)/)
-  assert.equal(shell.match(/:lang="section\.lang"/g)?.length, 1, 'the phone drawer buttons')
-  assert.match(read('src/components/header-nav.vue'), /:lang="section\.lang"/)
-  assert.match(
-    read('src/components/search-command.vue'),
-    /:lang="'lang' in group \? group\.lang : undefined"/
-  )
-  assert.match(read('src/pages/home-page.vue'), /:lang="'lang' in item \? item\.lang : undefined"/)
-  assert.match(
-    read('src/pages/not-found-page.vue'),
-    /:lang="'lang' in section \? section\.lang : undefined"/
-  )
-})
-
-test('marks the untranslated Markdown body as English on a translated page (R1-ILANG)', () => {
-  assert.equal(bodyLang('en'), undefined)
-  assert.equal(bodyLang('pt-BR'), 'en')
-  assert.equal(bodyLang('es'), 'en')
-  const parts = read('src/components/markdown-parts.vue')
-  assert.match(parts, /<DocProse\s+v-else\s+:lang="bodyLang\(settings\.locale\)"/)
-  assert.match(parts, /:body-lang="bodyLang\(settings\.locale\)"/)
-  assert.match(read('src/components/do-dont.vue'), /v-if="column\.html"\s+:lang="bodyLang"/)
 })
