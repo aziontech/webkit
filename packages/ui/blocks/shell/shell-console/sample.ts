@@ -467,3 +467,16 @@ export const sampleLimits: ShellConsoleLimit[] = [
   { id: 'sql-storage', label: 'SQL Database storage', used: 0.41, included: 1, unit: 'GB' },
   { id: 'events-storage', label: 'Real-Time Events storage', used: 2.3, included: 10, unit: 'GB' }
 ]
+
+export const sampleShellConsole = {
+  navigation: sampleNavigation,
+  activeKey: 'applications',
+  account: sampleAccount,
+  recents: sampleRecents,
+  chats: sampleChats,
+  now: sampleChatsNow,
+  limits: sampleLimits,
+  agentPrompt: sampleAgentPrompt,
+  hierarchy: sampleSwitchAccounts,
+  workspaceKey: sampleWorkspaceKey
+}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import AgentHistory from '../parts/agent-history.vue'
+  import { sampleShellConsole } from '../sample'
   import ShellConsole from '../shell-console.vue'
 
   const emit = defineEmits<{
@@ -10,6 +11,7 @@
 
 <template>
   <ShellConsole
+    v-bind="sampleShellConsole"
     activity-key="ai"
     @sign-out="(event) => emit('sign-out', event)"
   >
