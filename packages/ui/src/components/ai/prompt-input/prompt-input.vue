@@ -343,6 +343,7 @@
             ref="textareaEl"
             :value="model"
             :rows="minRows"
+            :style="{ '--prompt-input-min-rows': minRows, '--prompt-input-max-rows': maxRows }"
             :placeholder="placeholder || t('promptInput.placeholder')"
             :aria-label="ariaLabel || t('promptInput.label')"
             :aria-describedby="describedBy()"
