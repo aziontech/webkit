@@ -3,10 +3,10 @@ name: hero-form-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 14
+spec_version: 15
 created: 2026-11-05
-last_updated: 2026-12-05
-checksum: a01636fb3c5c8beb4606c9bd6acce2e589bbdd845c0978502ca1a7f65e5c441b
+last_updated: 2026-12-16
+checksum: 9c5782f04b253da8d25348a3de726fa1aa9ffefba6c788cebe67b93db7bb3ce0
 template: 2
 ---
 
@@ -145,7 +145,8 @@ The opening band of a lead-capture page, where the form is the reason for the pa
 - `descriptionLink` renders inline after `description`, underlined, followed by `descriptionAfter`, so the copy reads as one sentence
 - `paragraphs` render inside the description, after it and before the actions, each on its own line at body size, opening on its `lead` in the default text colour when set; they come before the form in the reading order at every width
 - `messages.formTitle` renders as an `h2` above the fields, names the field group (`aria-labelledby`, replacing the `formAriaLabel` legend) and goes away with the form when `submitted` replaces it
-- Without `items` or `paragraphs`, the copy block is sticky from `lg` (it stays in view while the taller form scrolls past); with either it scrolls with them
+- Without `items` or `paragraphs`, the copy block is sticky from `lg` (it stays in view while the taller form scrolls past); with either it scrolls with them, and the form's column pins below the banner instead (`data-sticky` on the form column) while the reader scrolls past the highlights, so only one column is ever pinned
+- The highlights list caps at `var(--container-md)`
 - `loading` also sets `disabled` on the `fieldset`, so the browser locks every control in it
 - Empty: when `title` is empty the band renders nothing but its root; when `items` is empty the list is omitted; when `marqueeMarks` is empty the strip is omitted
 

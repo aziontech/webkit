@@ -151,6 +151,19 @@ describe('HeroFormSection', () => {
     expect(band({ items: [] }).getByTestId('hero-title')).toHaveAttribute('data-sticky')
   })
 
+  it('pins the form column beside the highlights, so only one column is ever pinned', () => {
+    const withItems = band()
+    const formColumn = withItems.container.querySelector('form')?.parentElement
+    expect(formColumn).toHaveAttribute('data-sticky')
+    expect(withItems.container.querySelectorAll('[data-sticky]')).toHaveLength(1)
+    withItems.unmount()
+
+    const withoutItems = band({ items: [] })
+    const pinned = withoutItems.container.querySelectorAll('[data-sticky]')
+    expect(pinned).toHaveLength(1)
+    expect(pinned[0]).toContainElement(withoutItems.getByRole('heading', { level: 1 }))
+  })
+
   it('has no a11y violations with the inline link and the actions', async () => {
     const { container } = band({
       items: [],

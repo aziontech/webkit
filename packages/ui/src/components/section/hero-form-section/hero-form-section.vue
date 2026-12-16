@@ -350,7 +350,8 @@
         <div
           ref="outcomeEl"
           :style="submitted && formHeight ? { minHeight: `${formHeight}px` } : undefined"
-          class="flex min-w-0 flex-col lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          :data-sticky="items.length > 0 || paragraphs.length > 0 || null"
+          class="flex min-w-0 flex-col lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:data-[sticky]:sticky lg:data-[sticky]:self-start lg:data-[sticky]:top-[calc(var(--hero-banner-offset,0rem)+var(--spacing-xl))]"
         >
           <EmptyState
             v-if="submitted"
@@ -470,7 +471,7 @@
 
         <ul
           v-if="items.length > 0"
-          class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-lg) self-start p-0 lg:col-start-1 lg:row-start-2"
+          class="m-0 flex max-w-(--container-md) min-w-0 list-none flex-col gap-(--spacing-lg) self-start p-0 lg:col-start-1 lg:row-start-2"
         >
           <li
             v-for="item in items"
