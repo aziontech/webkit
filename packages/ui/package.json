@@ -70,7 +70,6 @@
     "build:exports": "node scripts/build-exports.mjs",
     "build:messages": "node scripts/build-messages.mjs",
     "check:messages": "node scripts/build-messages.mjs --check",
-    "sync:messages": "cd ../.. && npx --yes @crowdin/cli@4 upload sources && npx --yes @crowdin/cli@4 download && cd packages/ui && node scripts/build-messages.mjs",
     "build:types": "node scripts/build-types.mjs",
     "check:migrations": "node scripts/check-migrations.mjs",
     "check:api-diff": "node scripts/check-api-diff.mjs",
