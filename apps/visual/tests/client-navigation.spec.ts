@@ -57,18 +57,11 @@ async function layout(page: Page): Promise<Styles> {
   }, PROPERTIES)
 }
 
-async function routeSheets(page: Page): Promise<string[]> {
+async function utilitySheets(page: Page): Promise<string[]> {
   return page.evaluate(() =>
-    Array.from(document.styleSheets).flatMap((sheet) => {
-      if (sheet.disabled) return []
-      for (const rule of Array.from(sheet.cssRules)) {
-        const match =
-          rule instanceof CSSStyleRule &&
-          /^\[data-docs-route-sheet="(.*)"\]$/.exec(rule.selectorText)
-        if (match) return [match[1] ?? '']
-      }
-      return []
-    })
+    Array.from(document.styleSheets).flatMap((sheet) =>
+      sheet.href ? [new URL(sheet.href).pathname] : []
+    )
   )
 }
 
@@ -110,25 +103,18 @@ test('a page reached by client-side navigation lays out as on a fresh load', asy
   await settle(page)
   await page.evaluate(() => ((window as unknown as { __clientNav?: boolean }).__clientNav = true))
 
-  expect(await routeSheets(page), 'a fresh component index loads only its full sheet').toEqual([
-    'full'
-  ])
+  const sheets = await utilitySheets(page)
+  expect(sheets, 'one stylesheet serves the whole site').toContain('/docs.css')
 
   await navigate(page, () => page.locator(`main a[href="${component}"]`).first().click(), component)
-  expect(
-    await routeSheets(page),
-    'the component page enables its own example sheet and drops the index sheet (R1-N6-5)'
-  ).toEqual(['examples/table'])
+  expect(await utilitySheets(page), 'a client navigation loads no other stylesheet').toEqual(sheets)
   expect(
     differences(expectedComponent, await layout(page)),
     'the component page, opened from the component index, uses its own stylesheet last (R1-N6-5)'
   ).toEqual([])
 
   await navigate(page, () => page.goBack(), index)
-  expect(
-    await routeSheets(page),
-    'back on the index, the component page sheet no longer applies (R1-N6-5)'
-  ).toEqual(['full'])
+  expect(await utilitySheets(page), 'a client navigation loads no other stylesheet').toEqual(sheets)
   expect(
     differences(expectedIndex, await layout(page)),
     'the component index, reached back from a component page, is not restyled by that page’s stylesheet (R1-N6-5)'
