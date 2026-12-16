@@ -53,3 +53,30 @@ Add this entry to the `sections` array of the page JSON. `_id` picks the block a
 Example:
 
 Site JSON: [`site-partners.json`](./site-partners.json)
+
+<hr
+  style={{
+    margin: 'var(--spacing-2xl) 0 var(--spacing-lg)',
+    border: 0,
+    borderTop: '1px solid var(--border-default)'
+  }}
+/>
+
+### Marketplace
+
+The Marketplace page's figures, opened by a header that states the claim the figures back up.
+
+Example: [`site-marketplace.vue`](./site-marketplace.vue)
+
+##### Use it on the site
+
+Add this entry to the `sections` array of the page JSON. `_id` picks the block and `props` are bound straight onto the component:
+
+- `title` and `description` open the band on a section header.
+- `titleAlign: "split"` sets the headline and its description in two columns; `size: "large"` steps the headline up.
+- `primaryAction` is the button under the header; `target: "_blank"` opens it in a new tab.
+- `items[].prefix` is the qualifier before the figure.
+
+Example:
+
+Site JSON: [`site-marketplace.json`](./site-marketplace.json)

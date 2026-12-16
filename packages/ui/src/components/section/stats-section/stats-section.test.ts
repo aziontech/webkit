@@ -126,6 +126,52 @@ describe('StatsSection', () => {
     await expectNoA11yViolations(container)
   })
 
+  it('frames the figures with a mark on all four corners', () => {
+    const { container } = band()
+
+    const frame = container.querySelector('figure')?.closest('[data-testid="registration-frame"]')
+    expect(frame?.getAttribute('data-marks')?.split(' ')).toHaveLength(4)
+  })
+
+  it('renders the description under the title', () => {
+    const { getByText } = band({
+      title: 'A catalog that grows with every publisher',
+      description: 'Every listing runs on the same network as the applications it serves.'
+    })
+
+    expect(
+      getByText('Every listing runs on the same network as the applications it serves.')
+    ).toBeInTheDocument()
+  })
+
+  it('maps titleAlign and size onto the header', () => {
+    const { getByTestId } = band({ title: 'Reach', titleAlign: 'split', size: 'large' })
+
+    const header = getByTestId('module-header')
+    expect(header).toHaveAttribute('data-align', 'split')
+    expect(header).toHaveAttribute('data-size', 'large')
+  })
+
+  it('centers a medium header by default', () => {
+    const { getByTestId } = band({ title: 'Reach' })
+
+    const header = getByTestId('module-header')
+    expect(header).toHaveAttribute('data-align', 'center')
+    expect(header).toHaveAttribute('data-size', 'medium')
+  })
+
+  it('has no a11y violations with a split header and a description', async () => {
+    const { container } = band({
+      title: 'Reach',
+      description: 'Figures that back the claim.',
+      titleAlign: 'split',
+      size: 'large',
+      primaryAction: { label: 'Explore', href: 'https://example.com/explore', trailing: true }
+    })
+
+    await expectNoA11yViolations(container)
+  })
+
   it('has no a11y violations with a full band', async () => {
     const { container } = band()
 

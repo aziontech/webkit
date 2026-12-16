@@ -3,10 +3,10 @@ name: stats-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 created: 2026-11-04
-last_updated: 2026-12-05
-checksum: 04f85059ee9356d4420ce75cff140f76d876cd3dfad5087c68f27ba813f01055
+last_updated: 2026-12-16
+checksum: 11a882b370e078078ebeb199c3e3d2e7116ed1beefd39932ab033f904d09841a
 template: 2
 ---
 
@@ -14,13 +14,14 @@ template: 2
 
 ## Purpose
 
-The proof-by-numbers band of a marketing page: a framed row of big figures, each with its caption and optional prefix or unit. It is a page section: the site places it from a `{ _id: 'stats-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame` and `stats`, which owns the figures' scale and layout.
+The proof-by-numbers band of a marketing page: a framed row of big figures, each with its caption and optional prefix or unit, optionally opened by a section header with a supporting sentence and up to two buttons. It is a page section: the site places it from a `{ _id: 'stats-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame` and `stats`, which owns the figures' scale and layout. The frame draws a registration mark on all four corners.
 
 ## When to use
 
 - Use StatsSection for a band of proof figures placed from page JSON.
 - Rendering page JSON, or you need a whole band with no custom content: the section (`stats-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`stats`).
 - To state reach, scale or results in three to five figures right after a hero or a claim.
+- To open a page block with a headline whose proof is the figures under it: set `title` and, when the block leads somewhere, `primaryAction`.
 
 ## When NOT to use
 
@@ -36,6 +37,7 @@ The proof-by-numbers band of a marketing page: a framed row of big figures, each
 
 - Keep `value` short and the unit in `suffix`, so the figure reads at a glance.
 - Three to five items; more than that and the figures stop reading as a band.
+- Use `title-align="split"` with `size="large"` when the headline is the statement and the figures back it up.
 
 ## Usage
 
@@ -46,6 +48,10 @@ The proof-by-numbers band of a marketing page: a framed row of big figures, each
 
 <template>
   <StatsSection
+    title="Win more deals with Azion"
+    title-align="split"
+    size="large"
+    :primary-action="{ label: 'Become a partner', href: 'https://example.com/partners', trailing: true }"
     :items="[
       { value: '100', suffix: '+', label: 'data centers' },
       { value: '30', suffix: 'ms', label: 'median latency' },
@@ -63,6 +69,9 @@ The proof-by-numbers band of a marketing page: a framed row of big figures, each
 | `anchor`          | `string`             | `''`        | false    | In-page id set on the band so a `#hash` link can scroll to it.                                                                                                                                             |
 | `eyebrow`         | `string`             | `''`        | false    | Eyebrow above the headline; shown only with a title.                                                                                                                                                       |
 | `title`           | `string`             | `''`        | false    | Headline over the figures; the band draws no header when empty.                                                                                                                                            |
+| `description`     | `string`             | `''`        | false    | Supporting sentence under the headline; shown only with a title.                                                                                                                                           |
+| `titleAlign`      | `ModuleHeaderAlign`  | `'center'`  | false    | Layout of the header: `center` stacks and centers it, `start` stacks it at the start edge, `split` sets the headline and its description in two columns.                                                   |
+| `size`            | `ModuleHeaderSize`   | `'medium'`  | false    | Step of the headline on the heading scale.                                                                                                                                                                 |
 | `primaryAction`   | `ModuleHeaderAction` | `undefined` | false    | Large button in the header; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link.                                                                                            |
 | `secondaryAction` | `ModuleHeaderAction` | `undefined` | false    | Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link.                                                                              |
 
@@ -77,7 +86,8 @@ The proof-by-numbers band of a marketing page: a framed row of big figures, each
 ## States
 
 - Visual states: `default`
-- Header: with a `title` the band opens on the shared section header (eyebrow, headline, and the primary and outlined secondary buttons at its end); without one it is the bare figure row
+- Visual state `with-header`: with a `title` the band opens on the shared section header (eyebrow, headline, description, and the primary and outlined secondary buttons), laid out by `titleAlign` and stepped by `size`; without one it is the bare figure row
+- Frame: the figure row's registration frame draws a mark on all four corners
 - Empty: when `items` is empty the band renders nothing, a proof band with nothing to prove is absent from the page
 
 ## Motion & Animations
@@ -136,6 +146,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 - Default
 - Site JSON `site-reach.json` carries the optional header (eyebrow, title and one action).
+- Site JSON `site-marketplace.json` opens the figures on a split, large header with a description and one action (the Marketplace band of the 5.x `stats-band`).
 
 ## Constraints — DO NOT
 

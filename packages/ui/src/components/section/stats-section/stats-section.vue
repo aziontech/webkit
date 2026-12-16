@@ -1,7 +1,11 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
-  import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
+  import type {
+    ModuleHeaderAction,
+    ModuleHeaderAlign,
+    ModuleHeaderSize
+  } from '../../layout/module-header/module-header.vue'
   import Stats from '../../marketing/stats/stats.vue'
   import { sectionActions } from '../lib/section-actions'
   import SectionActions from '../parts/section-actions.vue'
@@ -12,7 +16,7 @@
     inheritAttrs: false
   })
 
-  export type { ModuleHeaderAction }
+  export type { ModuleHeaderAction, ModuleHeaderAlign, ModuleHeaderSize }
 
   /** One headline figure and the caption naming what it measures. */
   export type StatsSectionItem = {
@@ -39,6 +43,12 @@
     eyebrow?: string
     /** Headline over the figures; the band draws no header when empty. */
     title?: string
+    /** Supporting sentence under the headline; shown only with a title. */
+    description?: string
+    /** Layout of the header: `center` stacks and centers it, `start` stacks it at the start edge, `split` sets the headline and its description in two columns. */
+    titleAlign?: ModuleHeaderAlign
+    /** Step of the headline on the heading scale. */
+    size?: ModuleHeaderSize
     /** Large button in the header; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link. */
     primaryAction?: ModuleHeaderAction
     /** Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a title, a label and a link. */
@@ -50,6 +60,9 @@
     anchor: '',
     eyebrow: '',
     title: '',
+    description: '',
+    titleAlign: 'center',
+    size: 'medium',
     primaryAction: undefined,
     secondaryAction: undefined
   })
@@ -75,8 +88,10 @@
     :label="title"
     :eyebrow="eyebrow"
     :title="title"
+    :description="description"
+    :align="titleAlign"
+    :header-size="size"
     header-padding="small"
-    marks="bottom"
   >
     <template
       v-if="headerActions.length"

@@ -20,11 +20,24 @@
       "summary": "The Partners page figures: two values open with a + qualifier and the third ends with a % unit.",
       "file": "site-partners.vue",
       "json": "site-partners.json"
+    },
+    {
+      "name": "Marketplace",
+      "summary": "The Marketplace page figures, opened by a split, large header with a description and one action that opens the console in a new tab.",
+      "file": "site-marketplace.vue",
+      "json": "site-marketplace.json"
     }
   ],
   "sitePreview": {
     "layout": "fullscreen",
     "background": "dark"
   },
-  "siteStories": ["Reach", "ReachJson", "Partners", "PartnersJson"]
+  "siteStories": [
+    "Reach",
+    "ReachJson",
+    "Partners",
+    "PartnersJson",
+    "Marketplace",
+    "MarketplaceJson"
+  ]
 }
