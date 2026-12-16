@@ -29,7 +29,7 @@
     },
     {
       "name": "Menus",
-      "summary": "`preferences-type=\"menus\"`: the Columns menu and the View settings popover replace the preferences dialog and apply each change at once. Refresh is off (`show-refresh` false) and a bulk Delete sits in the `trailing` slot, after Download.",
+      "summary": "`preferences-type=\"menus\"`: the Columns menu and the View settings popover replace the preferences dialog and apply each change at once; `column-groups` lists the columns under General and Settings. Refresh is off (`show-refresh` false) and a bulk Delete sits in the `trailing` slot, after Download.",
       "file": "menus.vue"
     }
   ]

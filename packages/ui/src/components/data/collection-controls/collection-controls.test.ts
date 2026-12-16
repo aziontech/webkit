@@ -362,6 +362,47 @@ describe('CollectionControls', () => {
     view.unmount()
   })
 
+  it('lists the Columns menu under the columnGroups headings, a column no group names in the last one, an empty group left out', async () => {
+    const view = mount({
+      preferencesType: 'menus',
+      columnGroups: [
+        { id: 'general', label: 'General', columns: ['name'] },
+        { id: 'settings', label: 'Settings' },
+        { id: 'activity', label: 'Activity', columns: ['missing'] }
+      ],
+      preferencesProps: {
+        ...preferencesProps,
+        preferences: { ...preferencesProps.preferences, columns: [{ id: 'owner', visible: true }] },
+        columns: [
+          { id: 'name', label: 'Name', locked: true },
+          { id: 'owner', label: 'Owner' }
+        ]
+      }
+    })
+    await view.findByTestId('collection-controls__columns')
+    await userEvent.click(view.getByRole('button', { name: 'Columns' }))
+    const menu = await waitFor(() => {
+      const node = document.body.querySelector<HTMLElement>('[role="menu"]')
+      if (!node?.querySelector('[role="menuitemcheckbox"]')) throw new Error('no menu')
+      return node
+    })
+    const groups = Array.from(
+      menu.querySelectorAll<HTMLElement>('[role="group"][aria-labelledby]')
+    ).map((group) => ({
+      label: document.getElementById(group.getAttribute('aria-labelledby') ?? '')?.textContent,
+      items: Array.from(group.querySelectorAll('[role="menuitemcheckbox"]')).map((item) =>
+        item.textContent?.trim()
+      )
+    }))
+    expect(groups).toEqual([
+      { label: 'General', items: ['NameAlways shown'] },
+      { label: 'Activity', items: ['Owner'] }
+    ])
+    expect(menu.textContent).not.toContain('Toggle columns')
+    await userEvent.keyboard('{Escape}')
+    view.unmount()
+  })
+
   it('adds the View section to View settings with showView and hides Appearance in the cards view', async () => {
     const view = mount({
       preferencesType: 'menus',

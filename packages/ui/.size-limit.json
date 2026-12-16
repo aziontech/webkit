@@ -1253,7 +1253,7 @@
   {
     "name": "select",
     "path": "src/components/input/select/index.ts",
-    "limit": "31.85 KB",
+    "limit": "31.9 KB",
     "entryOnly": true
   },
   {

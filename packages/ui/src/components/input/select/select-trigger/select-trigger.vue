@@ -35,10 +35,10 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'select-trigger')
 
-  const GHOST_CLASS =
+  const TRIGGER_CLASS =
     'data-[variant=ghost]:w-auto data-[variant=ghost]:max-w-full data-[variant=ghost]:gap-(--spacing-2xs) data-[variant=ghost]:border-0 data-[variant=ghost]:bg-transparent ' +
     'data-[variant=ghost]:px-(--spacing-xs) data-[variant=ghost]:text-label-md data-[variant=ghost]:focus-visible:ring-offset-0 data-[variant=ghost]:hover:bg-(--bg-mask) ' +
-    'data-[variant=ghost]:data-[state=open]:bg-(--bg-mask) data-[variant=ghost]:data-[disabled]:bg-transparent data-[variant=ghost]:data-[disabled]:hover:bg-transparent'
+    'data-[variant=ghost]:data-[state=open]:bg-(--bg-mask) data-[variant=ghost]:data-[disabled]:bg-transparent data-[variant=ghost]:data-[disabled]:hover:bg-transparent in-[header,[role=toolbar]]:border-(--border-default)'
 
   const trigger = () =>
     h(
@@ -51,7 +51,7 @@
         isolated: true,
         'data-slot': 'select-trigger',
         'data-variant': ctx.variant.value,
-        class: [GHOST_CLASS, attrs.class]
+        class: [TRIGGER_CLASS, attrs.class]
       },
       slots
     )

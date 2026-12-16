@@ -13,17 +13,21 @@
   import DropdownMenuItem from '../../../navigation/dropdown-menu/dropdown-menu-item/dropdown-menu-item.vue'
   import DropdownMenuTrigger from '../../../navigation/dropdown-menu/dropdown-menu-trigger/dropdown-menu-trigger.vue'
   import type { DropdownMenuItemValue } from '../../../navigation/dropdown-menu/injection-key'
+  import type { CollectionControlsColumnGroup } from '../collection-controls.vue'
+  import { groupColumns } from '../lib/column-groups'
 
   defineOptions({ name: 'CollectionControlsColumnsMenu', inheritAttrs: false })
 
   interface Props {
     /** The columns the menu lists: id, label and whether the column always shows. */
     columns: CollectionPreferenceColumn[]
+    /** The headings the columns are listed under; empty, or one group with every column, reads Toggle columns. */
+    groups?: CollectionControlsColumnGroup[]
     /** The list is not ready: the trigger is disabled. */
     disabled?: boolean
   }
 
-  withDefaults(defineProps<Props>(), { disabled: false })
+  const props = withDefaults(defineProps<Props>(), { groups: () => [], disabled: false })
 
   const model = defineModel<CollectionColumnPreference[]>({ default: () => [] })
 
@@ -39,6 +43,13 @@
   const shown = computed(
     () => new Set(model.value.filter((column) => column.visible).map((column) => column.id))
   )
+
+  const grouped = computed(() => {
+    const groups = groupColumns(props.columns, props.groups)
+    return groups.length > 1
+      ? groups
+      : [{ id: 'columns', label: t('collectionControls.toggleColumns'), columns: props.columns }]
+  })
 
   const onSelect = (_event: Event, value: DropdownMenuItemValue) => {
     const id = String(value)
@@ -77,9 +88,13 @@
         :disabled="disabled"
       />
     </DropdownMenuTrigger>
-    <DropdownMenuGroup :label="t('collectionControls.toggleColumns')">
+    <DropdownMenuGroup
+      v-for="group in grouped"
+      :key="group.id"
+      :label="group.label"
+    >
       <DropdownMenuItem
-        v-for="column in columns"
+        v-for="column in group.columns"
         :key="column.id"
         type="checkbox"
         :value="column.id"

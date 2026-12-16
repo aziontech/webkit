@@ -16,16 +16,16 @@
   "A console list page that needs the standard collection controls without wiring four components."
  ],
  "avoidWhen": [
-  "Controls inside a `DataTable` toolbar slot that read the table's context → use `table-toolbar` with `table-refresh-button` and `table-export-button`.",
-  "A list with one free-text search and no properties → use `table-search` or `search-input`.",
-  "A list with no saved preferences (no `useCollection`) → compose `property-filter` and the buttons directly."
+  "Controls inside a `DataTable` toolbar slot that read the table's context: use `table-toolbar` with `table-refresh-button` and `table-export-button`.",
+  "A list with one free-text search and no properties: use `table-search` or `search-input`.",
+  "A list with no saved preferences (no `useCollection`): compose `property-filter` and the buttons directly."
  ],
  "related": [
-  "`use-collection` — supplies `propertyFilterProps`, `preferencesProps`, `refresh` and `exportItems`; server mode is `fetch` (and `exportAll` for a full export); `propertyFiltering.filterableKeys` removes and announces the tokens the server cannot filter.",
-  "`property-filter` — the filter field this row places first.",
-  "`collection-preferences` — the cog this row places last.",
-  "`table-export-button` — the export control for inside a `DataTable` toolbar.",
-  "`data-table` — the table this row usually sits above; its `exportCsv` writes the CSV on `download`."
+  "`use-collection`: supplies `propertyFilterProps`, `preferencesProps`, `refresh` and `exportItems`; server mode is `fetch` (and `exportAll` for a full export); `propertyFiltering.filterableKeys` removes and announces the tokens the server cannot filter.",
+  "`property-filter`: the filter field this row places first.",
+  "`collection-preferences`: the cog this row places last.",
+  "`table-export-button`: the export control for inside a `DataTable` toolbar.",
+  "`data-table`: the table this row usually sits above; its `exportCsv` writes the CSV on `download`."
  ],
  "bestPractices": [
   "Name the filter after the list (`label=\"Filter connectors\"`): it is the placeholder and the accessible name.",
@@ -117,6 +117,13 @@
    "default": "false",
    "required": "false",
    "doc": "With `menus`, shows the View section (List or Cards) in View settings; Appearance and Columns then show only in the list view."
+  },
+  {
+   "name": "columnGroups",
+   "type": "CollectionControlsColumnGroup[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "With `menus`, the headings the Columns menu lists its columns under, in order; a column no group names goes to the last group. Empty, or one group with columns, lists them under Toggle columns."
   }
  ],
  "events": [

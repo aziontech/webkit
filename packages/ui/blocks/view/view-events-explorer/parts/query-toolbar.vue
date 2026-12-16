@@ -102,7 +102,6 @@
           :model-value="timeZone"
           :display-value="labelZone"
           size="medium"
-          variant="ghost"
           :aria-label="copy.timeZoneAriaLabel"
           data-testid="events-time-zone"
           @update:model-value="setTimeZone"
