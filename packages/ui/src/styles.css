@@ -40,12 +40,12 @@
   }
 
   :where([data-anchored-popover]) {
+    background-color: transparent;
+    border-width: 0;
+    color: inherit;
     inset: auto;
     margin: 0;
-    padding: 0;
-    border-width: 0;
     overflow: visible;
-    color: inherit;
-    background-color: transparent;
+    padding: 0;
   }
 }

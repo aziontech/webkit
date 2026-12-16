@@ -44,7 +44,11 @@
     src?: string
     /** Alternative text describing what the image shows. */
     alt?: string
-    /** Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. */
+    /**
+     * Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the
+     * page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep
+     * it lazy.
+     */
     fetchPriority?: MediaSplitFetchPriority
     /** Which end the media sits on: the closing cell once the band splits, or the lower one when the band is vertical. `media-end` puts the copy first. */
     variant?: MediaSplitVariant

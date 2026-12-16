@@ -63,6 +63,11 @@
       if (!isActive.value) panelEl.value?.setAttribute('hidden', 'until-found')
     })
   })
+
+  const PANEL_CLASS =
+    'flex w-full flex-1 flex-col data-[entering]:data-[enter-from=end]:animate-content-enter-from-end ' +
+    'data-[entering]:data-[enter-from=start]:animate-content-enter-from-start ' +
+    'not-data-[enter-from]:data-[entering]:animate-content-enter motion-reduce:animate-none'
 </script>
 
 <template>
@@ -87,7 +92,7 @@
     <div
       :data-enter-from="context.enterFrom.value ?? undefined"
       :data-entering="entering || null"
-      class="flex w-full flex-1 flex-col data-[entering]:data-[enter-from=end]:animate-content-enter-from-end data-[entering]:data-[enter-from=start]:animate-content-enter-from-start data-[entering]:not-data-[enter-from]:animate-content-enter motion-reduce:animate-none"
+      :class="PANEL_CLASS"
       @animationend.self="entering = false"
     >
       <slot />

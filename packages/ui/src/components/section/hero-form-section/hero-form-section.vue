@@ -17,6 +17,7 @@
   import Hero from '../../marketing/hero/hero.vue'
   import HeroTitle from '../../marketing/hero/hero-title/hero-title.vue'
   import { useNewTabName } from '../lib/use-new-tab-name'
+  import { fieldMessage } from './lib/field-message'
   import { warnUnknownFields } from './lib/warn-unknown-fields'
   import HeroFormSectionSelect from './parts/hero-form-section-select.vue'
 
@@ -171,8 +172,6 @@
 
   const EYEBROW_PREFIX = '//' as const
 
-  const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
   const attrs = useAttrs()
 
   warnUnknownFields(() => props.fields)
@@ -227,13 +226,6 @@
   const malformed = (field: HeroFormSectionField) =>
     Boolean(errors.value[field.name]) && filled(field)
 
-  const messageOf = (field: HeroFormSectionField, value: string) => {
-    if (field.required && !value) return props.messages.missing
-    if (field.type === 'email' && value && !EMAIL_PATTERN.test(value))
-      return props.messages.invalidEmail
-    return ''
-  }
-
   const outcomeEl = ref<HTMLElement | null>(null)
   const formHeight = ref(0)
 
@@ -254,7 +246,7 @@
     for (const field of props.fields) {
       const value = valueOf(field)
       collected[field.name] = value
-      const message = messageOf(field, value)
+      const message = fieldMessage(field, value, props.messages)
       if (message) found[field.name] = message
     }
     errors.value = found
@@ -265,6 +257,10 @@
     }
     emit('submit', event as SubmitEvent, collected)
   }
+
+  const FORM_COLUMN_CLASS =
+    'flex min-w-0 flex-col lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:data-[sticky]:sticky ' +
+    'lg:data-[sticky]:self-start lg:data-[sticky]:top-[calc(var(--hero-banner-offset,0rem)+var(--spacing-xl))]'
 </script>
 
 <template>
@@ -351,7 +347,7 @@
           ref="outcomeEl"
           :style="submitted && formHeight ? { minHeight: `${formHeight}px` } : undefined"
           :data-sticky="items.length > 0 || paragraphs.length > 0 || null"
-          class="flex min-w-0 flex-col lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:data-[sticky]:sticky lg:data-[sticky]:self-start lg:data-[sticky]:top-[calc(var(--hero-banner-offset,0rem)+var(--spacing-xl))]"
+          :class="FORM_COLUMN_CLASS"
         >
           <EmptyState
             v-if="submitted"

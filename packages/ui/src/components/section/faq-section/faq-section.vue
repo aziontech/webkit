@@ -6,6 +6,8 @@
   import { safeHref } from '../../../utils/safe-href'
   import Module from '../../layout/module/module.vue'
   import Faq from '../../marketing/faq/faq.vue'
+  import type { FaqSectionAnswerRun } from './lib/answer-run'
+  import FaqSectionAnswerRuns from './parts/faq-section-answer-runs.vue'
 
   defineOptions({
     name: 'FaqSection',
@@ -35,17 +37,9 @@
     items: () => []
   })
 
-  type AnswerRun = {
-    text: string
-    href?: string
-    external?: boolean
-    strong?: boolean
-    emphasis?: boolean
-  }
-
   type AnswerBlock = {
     list: boolean
-    entries: AnswerRun[][]
+    entries: FaqSectionAnswerRun[][]
   }
 
   const INLINE_MARKDOWN = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g
@@ -62,8 +56,8 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'faq-section')
 
-  const runsOf = (answer: string): AnswerRun[] => {
-    const runs: AnswerRun[] = []
+  const runsOf = (answer: string): FaqSectionAnswerRun[] => {
+    const runs: FaqSectionAnswerRun[] = []
     let cursor = 0
     for (const match of answer.matchAll(INLINE_MARKDOWN)) {
       const start = match.index ?? 0
@@ -154,27 +148,10 @@
       >
         <template #answer="{ item }">
           <p v-if="answersByValue.get(item.value)?.flat ?? true">
-            <template
-              v-for="(run, runIndex) in answersByValue.get(item.value)?.runs ?? []"
-              :key="runIndex"
-            >
-              <a
-                v-if="run.href"
-                :href="run.href"
-                :target="run.external ? '_blank' : undefined"
-                :rel="run.external ? 'noopener noreferrer' : undefined"
-                class="text-link"
-                >{{ run.text
-                }}<span
-                  v-if="run.external"
-                  class="sr-only"
-                  >{{ ' ' + t('common.newTab') }}</span
-                ></a
-              >
-              <strong v-else-if="run.strong">{{ run.text }}</strong>
-              <em v-else-if="run.emphasis">{{ run.text }}</em>
-              <template v-else>{{ run.text }}</template>
-            </template>
+            <FaqSectionAnswerRuns
+              :runs="answersByValue.get(item.value)?.runs ?? []"
+              :new-tab-label="t('common.newTab')"
+            />
           </p>
           <span
             v-else
@@ -194,27 +171,10 @@
                 :data-list="block.list || null"
                 class="block data-[list]:list-item data-[list]:list-disc"
               >
-                <template
-                  v-for="(run, runIndex) in entry"
-                  :key="runIndex"
-                >
-                  <a
-                    v-if="run.href"
-                    :href="run.href"
-                    :target="run.external ? '_blank' : undefined"
-                    :rel="run.external ? 'noopener noreferrer' : undefined"
-                    class="text-link"
-                    >{{ run.text
-                    }}<span
-                      v-if="run.external"
-                      class="sr-only"
-                      >{{ ' ' + t('common.newTab') }}</span
-                    ></a
-                  >
-                  <strong v-else-if="run.strong">{{ run.text }}</strong>
-                  <em v-else-if="run.emphasis">{{ run.text }}</em>
-                  <template v-else>{{ run.text }}</template>
-                </template>
+                <FaqSectionAnswerRuns
+                  :runs="entry"
+                  :new-tab-label="t('common.newTab')"
+                />
               </span>
             </span>
           </span>

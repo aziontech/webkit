@@ -84,6 +84,11 @@
     '@min-[40rem]/dashboard:grid-cols-2 @min-[64rem]/dashboard:grid-cols-3 @min-[80rem]/dashboard:min-h-0 @min-[80rem]/dashboard:flex-1 @min-[80rem]/dashboard:grid-cols-5 ' +
     '@min-[80rem]/dashboard:data-[columns=2]:grid-cols-2 @min-[80rem]/dashboard:data-[columns=3]:grid-cols-3 @min-[80rem]/dashboard:data-[columns=4]:grid-cols-4 ' +
     '[--content-enter-delay:var(--transition-duration-fast-01)]'
+
+  const PANEL_CLASS =
+    'flex min-w-0 flex-col gap-(--spacing-xs) @min-[40rem]/dashboard:col-span-(--home-panel-span-sm) ' +
+    '@min-[64rem]/dashboard:col-span-(--home-panel-span-lg) @min-[80rem]/dashboard:min-h-0 ' +
+    '@min-[80rem]/dashboard:col-span-(--home-panel-span-xl)'
 </script>
 
 <template>
@@ -95,7 +100,7 @@
     <div
       v-for="panel in panels"
       :key="panel.key"
-      class="flex min-w-0 flex-col gap-(--spacing-xs) @min-[40rem]/dashboard:col-span-(--home-panel-span-sm) @min-[64rem]/dashboard:col-span-(--home-panel-span-lg) @min-[80rem]/dashboard:min-h-0 @min-[80rem]/dashboard:col-span-(--home-panel-span-xl)"
+      :class="PANEL_CLASS"
       :style="spanStyle(panel.key)"
     >
       <div class="flex min-h-(--size-6) items-center justify-between gap-(--spacing-xs)">
@@ -110,7 +115,9 @@
         />
       </div>
 
-      <div class="min-w-0 @min-[80rem]/dashboard:min-h-0 @min-[80rem]/dashboard:flex-1 @min-[80rem]/dashboard:overflow-y-auto @min-[80rem]/dashboard:overscroll-contain">
+      <div
+        class="min-w-0 @min-[80rem]/dashboard:min-h-0 @min-[80rem]/dashboard:flex-1 @min-[80rem]/dashboard:overflow-y-auto @min-[80rem]/dashboard:overscroll-contain"
+      >
         <Transition
           mode="out-in"
           enter-active-class="animate-content-enter motion-reduce:animate-none"

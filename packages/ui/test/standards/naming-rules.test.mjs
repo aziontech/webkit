@@ -797,6 +797,18 @@ test('prop-value: an exported severity type derives from Severity instead of re-
     1,
     'an exported status type outside the set fires'
   )
+  assert.equal(
+    checkAxisTypes(rel, "export type TaskPriority = 'high' | 'auto'", ['alert']).length,
+    1,
+    'an exported priority type outside the set fires'
+  )
+  assert.equal(
+    checkAxisTypes(rel, "export type MediaTileFetchPriority = 'high' | 'low' | 'auto'", [
+      'media-tile'
+    ]).length,
+    0,
+    'a fetch priority is its own concept, not the priority axis'
+  )
 })
 
 test('type-name: a union the file declares for an axis prop is <Component><Axis>', () => {

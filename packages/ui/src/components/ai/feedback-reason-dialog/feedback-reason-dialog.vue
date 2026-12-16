@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useOpenState } from '../../../composables/use-open-state'
   import { toAriaKeyshortcuts } from '../../../composables/use-shortcuts/lib/keys'
   import { useShortcuts } from '../../../composables/use-shortcuts/use-shortcuts'
   import { useShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
@@ -59,12 +60,7 @@
 
   /** Whether the dialog is open. Supports v-model:open; omit for uncontrolled, seeded by defaultOpen. */
   const openModel = defineModel<boolean>('open', { default: undefined as never })
-  const open = computed<boolean>({
-    get: () => openModel.value ?? props.defaultOpen,
-    set: (next) => {
-      if (next !== open.value) openModel.value = next
-    }
-  })
+  const { open } = useOpenState(openModel, { defaultOpen: props.defaultOpen, disabled: false })
 
   const emit = defineEmits<{
     submit: [event: SubmitEvent, payload: FeedbackReasonDialogPayload]

@@ -6,6 +6,7 @@
     CollectionDensity,
     CollectionPreferencesValue
   } from '../../../composables/use-collection/lib/preferences'
+  import { useOpenState } from '../../../composables/use-open-state'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
@@ -81,12 +82,7 @@
 
   /** Whether the panel is open. Supports v-model:open; omit for uncontrolled, seeded by defaultOpen. */
   const openModel = defineModel<boolean>('open', { default: undefined as never })
-  const open = computed<boolean>({
-    get: () => openModel.value ?? props.defaultOpen,
-    set: (next) => {
-      if (next !== open.value) openModel.value = next
-    }
-  })
+  const { open } = useOpenState(openModel, { defaultOpen: props.defaultOpen, disabled: false })
   /** The saved preferences. Supports v-model:preferences; changes apply on Confirm. */
   const preferences = defineModel<CollectionPreferencesValue>('preferences', {
     default: () => ({})

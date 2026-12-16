@@ -16,9 +16,9 @@
   import HeroTitle from '../../marketing/hero/hero-title/hero-title.vue'
   import type { BreadcrumbItemData } from '../../navigation/breadcrumb/breadcrumb.vue'
   import Breadcrumb from '../../navigation/breadcrumb/breadcrumb.vue'
-  import { linkedRel } from '../lib/linked-cell'
   import { parseArticleBody } from './lib/parse-article-body'
   import ArticleBodySectionOutline from './parts/article-body-section-outline.vue'
+  import ArticleBodySectionRuns from './parts/article-body-section-runs.vue'
   import ArticleBodySectionShareRail from './parts/article-body-section-share-rail.vue'
 
   defineOptions({
@@ -179,9 +179,6 @@
   const byline = computed(() =>
     [props.article.date, props.article.readTime].filter((part) => part).join(' • ')
   )
-
-  const isRemote = (href: string): boolean => /^https?:/i.test(href)
-  const linkTarget = (href: string): '_blank' | undefined => (isRemote(href) ? '_blank' : undefined)
 
   const hasRail = computed(() => Boolean(props.share || props.community || props.copyPage))
 
@@ -372,61 +369,17 @@
                       v-for="(item, itemIndex) in block.items"
                       :key="itemIndex"
                     >
-                      <template
-                        v-for="(run, runIndex) in block.runs?.[itemIndex] ?? [
-                          { kind: 'text', text: item }
-                        ]"
-                        :key="runIndex"
-                      >
-                        <a
-                          v-if="run.kind === 'link'"
-                          :href="run.href"
-                          :target="linkTarget(run.href)"
-                          :rel="linkedRel(linkTarget(run.href))"
-                          >{{ run.text
-                          }}<span
-                            v-if="isRemote(run.href)"
-                            class="sr-only"
-                            >{{ ' ' + t('common.newTab') }}</span
-                          ></a
-                        >
-                        <strong v-else-if="run.kind === 'strong'">{{ run.text }}</strong>
-                        <em v-else-if="run.kind === 'em'">{{ run.text }}</em>
-                        <code v-else-if="run.kind === 'code'">{{ run.text }}</code>
-                        <MathFormula
-                          v-else-if="run.kind === 'math'"
-                          :tex="run.text"
-                        />
-                        <template v-else>{{ run.text }}</template>
-                      </template>
+                      <ArticleBodySectionRuns
+                        :runs="block.runs?.[itemIndex] ?? [{ kind: 'text', text: item }]"
+                        :new-tab-label="t('common.newTab')"
+                      />
                     </li>
                   </component>
                   <p v-else>
-                    <template
-                      v-for="(run, runIndex) in block.runs ?? [{ kind: 'text', text: block.text }]"
-                      :key="runIndex"
-                    >
-                      <a
-                        v-if="run.kind === 'link'"
-                        :href="run.href"
-                        :target="linkTarget(run.href)"
-                        :rel="linkedRel(linkTarget(run.href))"
-                        >{{ run.text
-                        }}<span
-                          v-if="isRemote(run.href)"
-                          class="sr-only"
-                          >{{ ' ' + t('common.newTab') }}</span
-                        ></a
-                      >
-                      <strong v-else-if="run.kind === 'strong'">{{ run.text }}</strong>
-                      <em v-else-if="run.kind === 'em'">{{ run.text }}</em>
-                      <code v-else-if="run.kind === 'code'">{{ run.text }}</code>
-                      <MathFormula
-                        v-else-if="run.kind === 'math'"
-                        :tex="run.text"
-                      />
-                      <template v-else>{{ run.text }}</template>
-                    </template>
+                    <ArticleBodySectionRuns
+                      :runs="block.runs ?? [{ kind: 'text', text: block.text }]"
+                      :new-tab-label="t('common.newTab')"
+                    />
                   </p>
                 </template>
               </DocProse>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import type { FlowDiagramNodeData } from '@aziontech/ui/flow-diagram-root'
-
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, resourceTabsOf } from '../resource-copy'

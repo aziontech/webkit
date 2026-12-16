@@ -138,6 +138,17 @@
   useResizeObserver([regionEl, hubEl], () => measure())
 
   watch([wide, () => props.marks], () => nextTick(measure))
+
+  const TILE_CLASS =
+    'relative z-1 flex size-14 items-center justify-center rounded-(--shape-card) border ' +
+    'border-(--illustration-line-muted) bg-(--illustration-surface-raised) md:absolute md:size-16 ' +
+    'md:-translate-x-1/2 md:-translate-y-1/2 rtl:md:translate-x-1/2'
+
+  const GLOW_CLASS =
+    'pointer-events-none absolute inset-x-0 mx-auto hidden aspect-square w-[52%] -translate-y-1/2 rounded-full ' +
+    'opacity-50 blur-3xl ' +
+    '[background:radial-gradient(closest-side,color-mix(in_srgb,var(--primary)_24%,transparent),transparent)] ' +
+    'md:block'
 </script>
 
 <template>
@@ -158,7 +169,7 @@
     >
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-x-0 mx-auto hidden aspect-square w-[52%] -translate-y-1/2 rounded-full opacity-50 blur-3xl [background:radial-gradient(closest-side,color-mix(in_srgb,var(--primary)_24%,transparent),transparent)] md:block"
+        :class="GLOW_CLASS"
         :style="{ top: `${hubY}px` }"
       />
 
@@ -223,7 +234,7 @@
           :key="tile.name"
           :data-testid="`${testId}__tile`"
           data-slot="connectors-section-tile"
-          class="relative z-1 flex size-14 items-center justify-center rounded-(--shape-card) border border-(--illustration-line-muted) bg-(--illustration-surface-raised) md:absolute md:size-16 md:-translate-x-1/2 md:-translate-y-1/2 rtl:md:translate-x-1/2"
+          :class="TILE_CLASS"
           :style="wide ? tile.style : undefined"
         >
           <ThirdPartyLogo

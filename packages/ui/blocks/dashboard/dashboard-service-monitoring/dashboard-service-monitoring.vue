@@ -121,7 +121,9 @@
     class="relative flex h-dvh min-w-0 flex-col overflow-y-auto xl:flex-row"
   >
     <div class="layout-boundary flex min-w-0 flex-1 flex-col xl:overflow-y-auto">
-      <div class="@container/dashboard layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <div
+        class="@container/dashboard layout-column flex min-w-0 flex-col gap-(--layout-group-gap)"
+      >
         <PageHeader
           :title="copy.title"
           :description="copy.description"

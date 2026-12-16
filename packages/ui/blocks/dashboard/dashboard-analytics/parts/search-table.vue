@@ -11,6 +11,7 @@
   import { computed } from 'vue'
 
   import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
+  import { requestsCell, transferredCell } from '../analytics-report'
 
   export interface SearchTableProps {
     /** The rows; each has an id and a requests count. */
@@ -125,16 +126,10 @@
         </template>
 
         <template #cell-requests="{ row }">
-          <span class="tabular-nums">{{
-            formatCount('requests' in row ? Number(row.requests) : 0)
-          }}</span>
+          <span class="tabular-nums">{{ requestsCell(row, formatCount) }}</span>
         </template>
         <template #cell-dataTransferred="{ row }">
-          <span class="tabular-nums">{{
-            formatBytes && 'dataTransferred' in row
-              ? formatBytes(Number(row.dataTransferred))
-              : String('dataTransferred' in row ? row.dataTransferred : '')
-          }}</span>
+          <span class="tabular-nums">{{ transferredCell(row, formatBytes) }}</span>
         </template>
         <template #pagination>
           <DataTablePagination

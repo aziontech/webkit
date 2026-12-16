@@ -252,21 +252,25 @@ function templateTexts(content) {
   return { texts, values, expressions }
 }
 
-function scanConsoleText(content, rel) {
+function proseStrings(sources) {
   const found = []
-  const scripts = rel.endsWith('.vue') ? scriptsOf(content) : [content]
-  if (rel.endsWith('.vue')) {
-    const { texts, values, expressions } = templateTexts(content)
-    for (const text of texts) if (readsAsProse(text, true)) found.push('hardcoded-element-text')
-    for (const value of values) if (readsAsProse(value)) found.push('hardcoded-element-text')
-    for (const expr of expressions)
-      for (const s of scriptStrings(expr))
-        if (readsAsProse(s)) found.push('hardcoded-script-string')
-  }
-  for (const script of scripts)
-    for (const s of scriptStrings(script))
+  for (const source of sources)
+    for (const s of scriptStrings(source))
       if (readsAsProse(s)) found.push('hardcoded-script-string')
   return found
+}
+
+function scanTemplateText(content) {
+  const found = []
+  const { texts, values, expressions } = templateTexts(content)
+  for (const text of texts) if (readsAsProse(text, true)) found.push('hardcoded-element-text')
+  for (const value of values) if (readsAsProse(value)) found.push('hardcoded-element-text')
+  return [...found, ...proseStrings(expressions)]
+}
+
+function scanConsoleText(content, rel) {
+  if (!rel.endsWith('.vue')) return proseStrings([content])
+  return [...scanTemplateText(content), ...proseStrings(scriptsOf(content))]
 }
 
 function templateOf(content) {

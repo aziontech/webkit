@@ -3,10 +3,10 @@ name: doc-frame
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 checksum: 1788a2cafc08614929410ce95737d2f9b58749ace1578d1ca68626119a42ab48
 created: 2026-08-22
-last_updated: 2026-12-11
+last_updated: 2026-12-16
 ---
 
 # DocFrame — Component Spec

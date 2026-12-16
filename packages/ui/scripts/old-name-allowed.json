@@ -12,7 +12,9 @@
     "^packages/ui/test/cli/migrate-package\\.test\\.mjs$",
     "^packages/ui/docs/migration-v6-maps\\.md$",
     "^packages/ui/MIGRATION_V6\\.md$",
-    "^packages/ui/scripts/check-old-name\\.mjs$"
+    "^packages/ui/scripts/check-old-name\\.mjs$",
+    "^scripts/test-engines\\.mjs$",
+    "^packages/ui/test/standards/test-engines\\.test\\.mjs$"
   ],
   "patterns": [
     "::?-webkit-[\\w-]*",
@@ -53,6 +55,13 @@
     "\\bWebKit, the Safari engine\\b",
     "\\bsuite on WebKit\\b",
     "\\(WebKit does not install\\b",
-    "\\bpackages/webkit(?=/\\.size-limit\\.json\\b| budgets\\b)"
+    "\\bpackages/webkit(?=/\\.size-limit\\.json\\b| budgets\\b)",
+    "--engine [\\w,]*\\bwebkit\\b",
+    "`firefox` and `webkit` \\(all by default\\)",
+    "\\bthe (?:three )?WebKit (?:component suite|page projects|projects)\\b",
+    "\\bWebKit does not (?:run|install)\\b",
+    "\\bWebKit the way `cross-browser\\.yml`",
+    "\\bComponent suite on webkit\\b",
+    "`@aziontech/webkit` package on npm with a pointer to `@aziontech/ui`"
   ]
 }

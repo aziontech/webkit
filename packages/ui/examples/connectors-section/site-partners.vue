@@ -15,6 +15,10 @@
     { name: 'Magalu Cloud', logo: magaluExtendedColor }
   ]
 
+  const description =
+    'Your customers can buy the Azion Platform through Microsoft Marketplace with the Azure budget they already approved, ' +
+    'and run it in front of applications hosted on any cloud to cut latency and block attacks.'
+
   const primaryAction = {
     label: 'Become a partner',
     href: '#apply',
@@ -30,7 +34,7 @@
       anchor="cloud-marketplaces"
       eyebrow="Azion on cloud marketplaces"
       title="Azion where your customers already buy cloud"
-      description="Your customers can buy the Azion Platform through Microsoft Marketplace with the Azure budget they already approved, and run it in front of applications hosted on any cloud to cut latency and block attacks."
+      :description="description"
       :marks="marks"
       :primary-action="primaryAction"
     />

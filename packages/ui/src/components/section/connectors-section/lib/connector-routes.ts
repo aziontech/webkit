@@ -84,10 +84,7 @@ function rise(startX: number, startY: number, turnY: number, endX: number, endY:
   const run = endX - startX
   if (Math.abs(run) < 1) return `M ${startX} ${startY} V ${endY}`
   const direction = Math.sign(run)
-  const radius = Math.max(
-    0,
-    Math.min(RADIUS, Math.abs(run) / 2, startY - turnY, turnY - endY)
-  )
+  const radius = Math.max(0, Math.min(RADIUS, Math.abs(run) / 2, startY - turnY, turnY - endY))
   return [
     `M ${startX} ${startY}`,
     `V ${turnY + radius}`,

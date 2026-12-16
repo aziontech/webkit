@@ -1,4 +1,11 @@
-import { computed, type ComputedRef, type MaybeRefOrGetter, type Ref, toValue } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  type Ref,
+  toValue,
+  type WritableComputedRef
+} from 'vue'
 
 import { useControllable } from '../use-controllable'
 
@@ -10,6 +17,7 @@ export interface UseOpenStateOptions {
 export interface UseOpenStateReturn {
   isOpen: ComputedRef<boolean>
   setOpen: (value: boolean) => void
+  open: WritableComputedRef<boolean>
 }
 
 export function useOpenState(
@@ -29,5 +37,9 @@ export function useOpenState(
     state.set(value)
   }
 
-  return { isOpen: computed(() => state.value), setOpen }
+  return {
+    isOpen: computed(() => state.value),
+    setOpen,
+    open: computed({ get: () => state.value, set: setOpen })
+  }
 }

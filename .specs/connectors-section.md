@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 1cd81e94c0d4ad811a49b64ce18fe42734705e4f095122029f3f526b9951cba1
+checksum: 5d5221cbdb080e0197778d5f6835088adf29372b168a8ff8dd6cc7e4449600c0
 created: 2026-12-16
 last_updated: 2026-12-16
 ---
@@ -161,7 +161,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 ## Examples
 
 - Default: three cloud marketplaces with the action.
-- Site JSON `site-partners.json` / `site-partners.vue`: the Partners page band of the 5.x connectors band, four marks with an in-page anchor.
+- Site JSON `site-partners.json` / `site-partners.vue` holds the Partners page band of the 5.x connectors band, four marks with an in-page anchor.
 
 ## Constraints — DO NOT
 

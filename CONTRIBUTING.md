@@ -386,7 +386,7 @@ its runs show as not run. WebKit does not run on every Linux host; there, run th
 Playwright image:
 
 ```bash
-docker run --rm --ipc=host -v "$PWD":/w -w /w mcr.microsoft.com/playwright:v1.65.2-noble \
+docker run --rm --ipc=host -v "$PWD":/w -w /w mcr.microsoft.com/playwright:v1.66.0-noble \
   node scripts/test-engines.mjs --engine webkit
 ```
 

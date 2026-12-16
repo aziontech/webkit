@@ -263,9 +263,9 @@ describe('detail-resource#Application', () => {
   it('sends the Build and Settings tabs to their own routes', async () => {
     render(Application)
     await fireEvent.click(screen.getByRole('tab', { name: 'Settings' }))
-    expect(
-      (await screen.findByRole('link', { name: /Settings/ })).getAttribute('href')
-    ).toBe('/applications/storefront-app/settings')
+    expect((await screen.findByRole('link', { name: /Settings/ })).getAttribute('href')).toBe(
+      '/applications/storefront-app/settings'
+    )
   })
 })
 
