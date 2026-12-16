@@ -11,10 +11,9 @@ import {
   watch
 } from 'vue'
 
-import type { Rect } from '../../use-placement'
 import { triggerMoved } from '../../use-placement/lib/trigger-moved'
-import { measurePlacement, samePlacement } from '../lib/measure'
-import { availableSpace, type PhysicalPlacement } from '../lib/placement-css'
+import { measurePlacement, type OpeningBox, samePlacement, spaceBeside } from '../lib/measure'
+import type { PhysicalPlacement } from '../lib/placement-css'
 import { isInTopLayer } from '../lib/top-layer'
 import { useViewportFollow } from './use-viewport-follow'
 
@@ -47,7 +46,7 @@ export function useMeasuredPlacement(
   const { triggerRef, panelRef, isOpen, onDismiss } = options
   const measured = shallowRef<PhysicalPlacement | null>(null)
   const placed = ref(false)
-  const opening = shallowRef<{ anchor: Rect; width: number; height: number } | null>(null)
+  const opening = shallowRef<OpeningBox | null>(null)
   let frame = 0
 
   function measure(): void {
@@ -88,10 +87,7 @@ export function useMeasuredPlacement(
     { flush: 'sync' }
   )
 
-  onScopeDispose(() => {
-    if (frame) globalThis.cancelAnimationFrame?.(frame)
-    frame = 0
-  })
+  onScopeDispose(() => frame && globalThis.cancelAnimationFrame?.(frame))
 
   function start(): void {
     const anchor = toValue(triggerRef)?.getBoundingClientRect()
@@ -105,10 +101,7 @@ export function useMeasuredPlacement(
   return {
     measured: computed(() => measured.value),
     placed: readonly(placed),
-    space: computed(() => {
-      const box = opening.value
-      return box ? (placement: PhysicalPlacement) => availableSpace(placement, box.anchor, box) : null
-    }),
+    space: computed(() => spaceBeside(opening.value)),
     start,
     refresh
   }

@@ -1,5 +1,5 @@
 import type { Align, CollisionPadding, PhysicalSide, Rect } from '../../use-placement'
-import type { PhysicalPlacement } from './placement-css'
+import { availableSpace, type PhysicalPlacement } from './placement-css'
 
 export interface PanelLimits {
   /** The panel the limits were read from. */
@@ -50,4 +50,19 @@ export function samePlacement(
   next: PhysicalPlacement
 ): boolean {
   return current !== null && current.side === next.side && current.align === next.align
+}
+
+export interface OpeningBox {
+  /** The trigger box when the panel opened. */
+  anchor: Rect
+  /** Viewport width then. */
+  width: number
+  /** Viewport height then. */
+  height: number
+}
+
+export function spaceBeside(
+  box: OpeningBox | null
+): ((placement: PhysicalPlacement) => number) | null {
+  return box ? (placement) => availableSpace(placement, box.anchor, box) : null
 }
