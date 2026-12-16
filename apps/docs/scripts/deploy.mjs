@@ -14,6 +14,7 @@ import {
   readBuild,
   readVersion,
   removeVersion,
+  unfinishedVersions,
   versionId
 } from './lib/versions.mjs'
 
@@ -135,22 +136,36 @@ function rollback(id) {
 
 async function deploy() {
   const { version } = readJson(join(APP, '../../packages/ui/package.json'))
-  const id = versionId(version)
   const started = performance.now()
   const seconds = () => `${((performance.now() - started) / 1000).toFixed(0)} s`
   await withStorage(
     async (storage) => {
       const versions = await listVersions(storage)
+      const unfinished = await unfinishedVersions(storage)
+      const resume = unfinished.find((folder) => !versions[0] || folder > versions[0])
+      const id = resume ?? versionId(version)
+      if (resume) console.log(`resuming ${resume}, which an earlier deploy left unfinished`)
       const previous = versions[0] && (await readVersion(storage, versions[0]))
       const files = readBuild(DIST)
-      report(files, await publishVersion({ storage, dir: DIST, id, previous, files }))
-      console.log(`${id} is complete in storage, ${seconds()}`)
+      const plan = await publishVersion({ storage, dir: DIST, id, previous, files })
+      report(files, plan)
+      if (plan.resumed) console.log(`resumed ${plan.resumed} files already in ${id}`)
+      console.log(
+        `${id} is complete in storage, ${seconds()}, up to ${storage.throttle.limit} requests at once`
+      )
       activate(id)
       console.log(`${id} is live, ${seconds()}`)
-      for (const old of expiredVersions([id, ...versions], [id, versions[0]])) {
-        await removeVersion(storage, old)
-        console.log(`removed ${old}`)
-      }
+      const expired = [
+        ...expiredVersions([id, ...versions], [id, versions[0]]),
+        ...unfinished.filter((folder) => folder !== id)
+      ]
+      await Promise.all(
+        expired.map(async (old) => {
+          await removeVersion(storage, old)
+          console.log(`removed ${old}`)
+        })
+      )
+      console.log(`done, ${seconds()}`)
     },
     { write: true }
   )
