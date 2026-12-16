@@ -7,33 +7,55 @@ spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=446-864
   node_id: 446:864
-checksum: 7eb96861c6066447dd4e6c47eab763edd4b4c4eb745b30b68839bc3ce0328e7b
+checksum: 25d454b7c56e104e138d4d249652fe7315935526f1a8420c8a7dfa19f3a2b258
 created: 2026-06-25
-last_updated: 2026-12-12
+last_updated: 2026-12-15
 ---
 
 # Empty State — Component Spec
 
 ## Purpose
 
-Centered placeholder shown when a resource list or section has no content yet. Stacks an optional standardized adornment, a title, an optional description, and a consumer-composed actions area (buttons + documentation link) to guide the user toward a first action. The adornment is a standardized, size-scaled featured-icon tile driven by the `icon` prop; the consumer may instead supply custom content via the `icon` slot, or omit both for no adornment. Unlike `Alert`, which is an inline severity banner, `EmptyState` is a full-region zero-data state and renders either inside a bordered surface card or on a plain transparent background.
+Centered placeholder shown when a page, section or region has no content yet. It is the visual block only: the states of a list (loading, failed, empty, no match) go through `ListState`, which draws this block. Stacks an optional standardized adornment, a title, an optional description, and a consumer-composed actions area (buttons + documentation link) to guide the user toward a first action. The adornment is a standardized, size-scaled featured-icon tile driven by the `icon` prop; the consumer may instead supply custom content via the `icon` slot, or omit both for no adornment. Unlike `Alert`, which is an inline severity banner, `EmptyState` is a full-region zero-data state and renders either inside a bordered surface card or on a plain transparent background.
 
 ## When to use
 
-- A list, table or section that has no items yet, with a first action that fills it.
-- A search or filter that returned nothing, with an action to clear it.
+- A page or region with nothing in it yet and a first action that fills it ("No domains yet",
+  Create domain).
+- A page that cannot show what was asked for (a resource that was not found or was deleted).
+- A region that is not a list and has nothing to show: a chart box, a chat before its first
+  message, a panel waiting for a selection.
+- The `#empty` slot of a `table` or `data-table`, when the first-run empty needs its own call to
+  action.
 
 ## When NOT to use
 
-- The data is still loading → use `skeleton`.
+- The loading, failed, empty or no-match state of a list (rows, cards, options, a feed, a sidebar
+  of chats), or a search or filter over a list that matched nothing → use `list-state`. ListState
+  decides which state to show from the list's values, draws this block for you and announces the
+  change; an EmptyState placed by hand around a list does neither.
+- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList,
+  ConversationHistory…) → pass it `loading`, `error`, `emptyTitle` or `noMatch`; it renders
+  ListState itself.
+- The data is still loading → use `skeleton` (inside a list, ListState's `loading` slot).
 - An inline warning or error about content that is present → use `alert`.
-- The empty body of a data-driven `table` → use the `table` `empty` slot, which already renders this block by default.
+
+### EmptyState or ListState
+
+EmptyState is a block (adornment, title, description, actions) and decides nothing: you choose when
+it shows. ListState is the state of a list: it reads `loading`, `error`, the row count and whether
+a search narrows the list, picks one state, draws it with this block and speaks it through the page
+announcer. If the code around a list branches on `loading`, `error`, `items.length === 0` or a
+search with no results, the answer is ListState.
 
 ## Related
 
+- `list-state` — the loading, failed, empty and no-match states of a list; it renders this block
+  at its `medium` size.
 - `skeleton` — the loading placeholder shown before the empty state is known.
 - `alert` — inline severity banner, not a zero-data block.
-- `table` — renders an empty-state block in its `empty` slot.
+- `table` — renders its list states through ListState; its `empty` slot takes this block for a
+  first-run call to action.
 - `button` — the usual content of the `actions` slot.
 
 ## Best practices

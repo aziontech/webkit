@@ -183,7 +183,6 @@ describe('DocCallout', () => {
 
     it('falls back to note for an unknown variant', () => {
       const { getByTestId, container } = render(DocCallout, {
-        // @ts-expect-error — deliberately out of the union, to pin the runtime fallback
         props: { variant: 'nonsense' },
         slots: { default: 'Copy.' }
       })

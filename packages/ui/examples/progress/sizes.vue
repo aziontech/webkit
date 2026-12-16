@@ -6,6 +6,11 @@
   <div class="flex w-(--container-2xs) flex-col gap-(--spacing-md)">
     <Progress
       :value="60"
+      size="tiny"
+      aria-label="Uploading favicon.ico"
+    />
+    <Progress
+      :value="60"
       size="small"
       aria-label="Uploading logo.svg"
     />

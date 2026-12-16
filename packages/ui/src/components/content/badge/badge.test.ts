@@ -101,7 +101,6 @@ describe('Badge', () => {
 
   it('falls back to the variant on an invalid severity', () => {
     const { getByTestId } = render(Badge, {
-      // @ts-expect-error exercising the runtime guard on an out-of-range severity
       props: { label: '1', severity: 'primary' }
     })
 

@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 5
 template: 2
-checksum: 7fd6664ea0c77114c7f91bf3cebd32565a25d2bd509d0fc7ce2cc3372075a9d4
+checksum: e80be18e0126799f3e8207af7d6c363adbbddeae9db045d56c6714bd69028b08
 created: 2026-11-23
-last_updated: 2026-12-11
+last_updated: 2026-12-15
 ---
 
 # Timeline — Component Spec
@@ -44,7 +44,8 @@ It is read-only and has no current position: unlike `Stepper` it does not move a
 - `outcome-icon` — a small outcome mark the app can put in an item's `marker` slot when an event is a finished run.
 - `avatar` — the actor's picture, in an item's `marker` slot, when the people matter more than the event type.
 - `stepper` — the look-alike: a vertical rail of dots too, but for steps the reader moves through.
-- `empty-state` — what the timeline shows when it has no events, and, with `severity="danger"`, when its history failed to load.
+- `list-state` — the shared part that draws the timeline's loading, failed and empty states and announces them.
+- `empty-state` — what `ListState` shows when the timeline has no events, and, with `severity="danger"`, when its history failed to load.
 
 ## Best practices
 
@@ -98,7 +99,7 @@ import TimelineItem from '@aziontech/ui/timeline-item'
 
 ## Sub-components
 
-The root ships a **compound API**: `index.ts` attaches `Item` and `Group` to the root so `<Timeline.Item>` and `<Timeline.Group>` resolve from one import. The timeline has no open/closed state, so there is no `Trigger` / `Content`; `Item` and `Group` are the closed-list part words for what the parts are. The root provides a read-only context (`injection-key.ts`, `TimelineInjectionKey = Symbol('Timeline')`) holding `size` and `timeFormat`; `composables/use-timeline-context.ts` exports `useTimelineContext` and the `TimelineContext` type (`CODE_QUALITY.md` § 3.5) and throws a clear error outside `<Timeline>`. No part registers itself or reads its slot: the line under the last item is hidden by CSS (`:last-child`), and the empty state is an item placed first that shows only when it is the only child (`:only-child`).
+The root ships a **compound API**: `index.ts` attaches `Item` and `Group` to the root so `<Timeline.Item>` and `<Timeline.Group>` resolve from one import. The timeline has no open/closed state, so there is no `Trigger` / `Content`; `Item` and `Group` are the closed-list part words for what the parts are. The root provides a read-only context (`injection-key.ts`, `TimelineInjectionKey = Symbol('Timeline')`) holding `size`, `timeFormat` and `registerItem`; `composables/use-timeline-context.ts` exports `useTimelineContext` and the `TimelineContext` type (`CODE_QUALITY.md` § 3.5) and throws a clear error outside `<Timeline>`. Each `Timeline.Item` counts itself through `registerItem` while it is mounted, so the root knows how many events it shows (the `count` it gives `ListState`) without reading its slot; the line under the last item is hidden by CSS (`:last-child`), and the state item is placed first and, once a load ends without failing, shows only while it is the only child (`:only-child`), so a server render, where no item has counted itself yet, never shows the empty state beside items.
 
 Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holding its label and a nested `<ol>` of Items, named by that label (`aria-labelledby`).
 
@@ -178,7 +179,7 @@ The same change rewrites the `timeline` entry of `packages/ui/src/cli/migrations
 
 | Event   | Payload               | Description                                                                             |
 | ------- | --------------------- | --------------------------------------------------------------------------------------- |
-| `retry` | `(event: MouseEvent)` | The Try again action of the failed state was pressed. Listening to it shows the action. |
+| `retry` | `(event: MouseEvent)` | The Try again action of the failed state was pressed. The action always shows. |
 
 Otherwise read-only display; a `Timestamp` and any content in the slots emit their own events.
 
@@ -192,12 +193,12 @@ Otherwise read-only display; a `Timestamp` and any content in the slots emit the
 
 - Visual states: `default`, `loading`, `empty`, `error`. No hover, focus, selection or disabled state of its own: only the `Timestamp` and slotted content are interactive. No `readonly` or `invalid` state either: it is display-only, with no field and no validation.
 - `data-size` on the root mirrors `size`; items read it from the context and carry their own `data-size`.
-- `data-loading` on the root mirrors `loading`, `data-error` mirrors `error` while not loading; `aria-busy="true"` while loading. The placeholders are three `aria-hidden` `<li>` drawn like an item, plus one visually hidden `<li>` with the loading label: a circle `Skeleton` in the marker box with the connector line under it (hidden on the last placeholder), a header row of the item's height with a short title bar and a meta bar, and a description bar, with the item's `--timeline-item-gap` between placeholders, so the loaded list replaces them without a change of shape.
+- `data-loading` on the root mirrors `loading`, `data-error` mirrors `error` while not loading; `aria-busy="true"` while loading. The loading, failed and empty states render in one `<li>` placed before the slot (`data-slot="timeline-state"`), holding a `ListState` at `size="medium"`. The placeholders fill its `loading` slot: `loadingCount` `aria-hidden` rows drawn like an item, a circle `Skeleton` in the marker box with the connector line under it (hidden on the last placeholder), a header row of the item's height with a short title bar and a meta bar, and a description bar, with the item's `--timeline-item-gap` between placeholders, so the loaded list replaces them without a change of shape.
 - `data-severity` on each Item mirrors `severity`; the marker colour switches on it.
 - `data-marker="dot" | "icon" | "custom"` on each Item says which marker renders.
-- Part markers: `data-slot="timeline"`, `timeline-item`, `timeline-marker`, `timeline-connector`, `timeline-title`, `timeline-meta`, `timeline-description`, `timeline-body`, `timeline-group`, `timeline-group-label`.
+- Part markers: `data-slot="timeline"`, `timeline-state`, `timeline-item`, `timeline-marker`, `timeline-connector`, `timeline-title`, `timeline-meta`, `timeline-description`, `timeline-body`, `timeline-group`, `timeline-group-label`.
 - `data-orientation="vertical"` on the root.
-- Load states (decision R1-L7-3, roadmap 1.11): `loading` draws `loadingCount` placeholder items (three by default, `aria-busy`). Empty: the timeline draws its own small `EmptyState` (`emptyTitle`, default No activity yet, and `emptyDescription`) in an item placed before the slot, which CSS shows only while it is the list's only child (`hidden only:flex`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and the empty state disappears as soon as one item renders. A failed load (`error`, `data-error` on the root) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the activity, the `error` message under it, `role="alert"`) replaces the items, with a secondary small Try again button when the consumer listens to `retry`; the component fetches nothing. Priority: loading, then error, then items or empty. Loading, empty and failed keep one box: the loading list, the failed item and the empty item are each at least 15rem tall (`min-h-60`), the placeholders sit at the top and the empty and failed blocks centre, so the history does not jump when the load ends or fails (R2-E3-1); a `loadingCount` taller than that grows the box. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Both titles are headings at `headingLevel` (passed to `EmptyState`, decision OD-1129-3): set it one below the heading of the section or card the timeline sits in, `3` inside a card titled with an `h2`. Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
+- Load states (decision R1-L7-3, roadmap 1.11): every state is drawn and announced by the shared `ListState` (`CODE_QUALITY.md` § 3.7), never by hand. `loading` draws `loadingCount` placeholder rows (three by default, `aria-busy`) in its `loading` slot, and `ListState` announces `loadingLabel` through the page announcer. Empty: `ListState` draws its empty state (`emptyTitle`, default No activity yet, `emptyDescription`, the `az az-history` icon) while no `Timeline.Item` is counted, and the state item, which stays mounted so `ListState` can announce, shows only while it is the list's only child (`data-[empty]:hidden data-[empty]:only:flex`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and a server render never shows the empty state beside items. When `loading` ends, `ListState` sees the end of the load only after the items have counted themselves, so it announces the number of events, never a false empty. A failed load (`error`, `data-error` on the root) is never shown as empty: `ListState`'s failed state (Couldn't load the activity, the `error` message under it, a secondary small Try again button that emits `retry`, always shown) replaces the items and is announced through the page announcer; the component fetches nothing. Priority: loading, then error, then items or empty. Loading, empty and failed keep one box: the loading list, the failed item and the empty item are each at least 15rem tall (`min-h-60`), the placeholders sit at the top and the empty and failed blocks centre, so the history does not jump when the load ends or fails (R2-E3-1); a `loadingCount` taller than that grows the box. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Both titles are headings drawn by `ListState`'s `EmptyState` at `headingLevel` (decision OD-1129-3), which the timeline passes to ListState's `headingLevel`. Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
 
 ## Motion & Animations
 
@@ -240,7 +241,7 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 
 - Visible focus: the timeline adds no focusable element; the `Timestamp` buttons and slotted controls keep their own ring (`focus-visible:ring-(--ring-color)`).
 - Keyboard map: `Tab` moves through each item's `Timestamp` and any interactive slotted content, in reading order. No roving focus and no arrow keys: it is a list, not a widget.
-- ARIA: the root is an `<ol>` named by `aria-label` (default `Activity`), so a screen reader announces "list, N items". Each Group is an `<li>` with a nested `<ol aria-labelledby>` pointing at its label. Markers and the connector are `aria-hidden="true"`; the severity is carried by the title text, never by colour alone (WCAG 1.4.1). While `loading`, the root has `aria-busy="true"` and a visually hidden item reads the loading label.
+- ARIA: the root is an `<ol>` named by `aria-label` (default `Activity`), so a screen reader announces "list, N items". Each Group is an `<li>` with a nested `<ol aria-labelledby>` pointing at its label. Markers and the connector are `aria-hidden="true"`; the severity is carried by the title text, never by colour alone (WCAG 1.4.1). While `loading`, the root has `aria-busy="true"` and `ListState` announces the loading label; the failed, empty and loaded counts are announced the same way, through the one page announcer.
 - Contrast: text uses `--text-default` / `--text-muted` on the canvas or surface; markers use the documented `-mark` tokens (OI-02) and `--text-muted`, which meet 3:1 for graphics and APCA Lc 30 for marks; the connector is a border (`--border-default`, Lc 15) and carries no meaning.
 - Motion: none of its own; `Skeleton` honours `motion-reduce`.
 - Touch target: no target of its own; `Timestamp` owns its 44 px coarse-pointer hit area.
@@ -254,7 +255,6 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 | `timeline.emptyTitle`       | `No activity yet`                     | `emptyTitle`       |
 | `timeline.emptyDescription` | `Events show up here as they happen.` | `emptyDescription` |
 | `timeline.errorTitle`       | `Couldn't load the activity`          | —                  |
-| `timeline.retry`            | `Try again`                           | —                  |
 
 - Every key is added to `en.ts`, `pt-BR.ts` and `es.ts`.
 - Formatting: times go through `Timestamp` (`Intl.DateTimeFormat` and `Intl.RelativeTimeFormat` with the `ConfigProvider` locale and time zone). Titles, descriptions, actors and group labels are the app's text, already translated.
@@ -275,7 +275,7 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 
 ## Performance
 
-- Bundle budget: `timeline-root` 2.9 KB gzip (the list, the context and the translation of its strings; `Skeleton` included; the empty and failed states' `EmptyState` and Try again `Button` load as lazy chunks); `timeline-item` 18 KB gzip, almost all of it `Timestamp`, which a page with a timeline shows anyway; `timeline-group` 0.8 KB; the compound `timeline` 20.1 KB. Measured at build and set to the measure plus a small headroom in `.size-limit.json`.
+- Bundle budget: `timeline-root` 2.9 KB gzip (the list, the context and the translation of its strings; `Skeleton` and `ListState` included; `ListState` loads its `EmptyState` as a lazy chunk); `timeline-item` 18 KB gzip, almost all of it `Timestamp`, which a page with a timeline shows anyway; `timeline-group` 0.8 KB; the compound `timeline` 20.1 KB. Measured at build and set to the measure plus a small headroom in `.size-limit.json`.
 - Runtime budget: 200 items render in under 50 ms; every item is static markup plus one `Timestamp`, and every `Timestamp` shares the one page-wide minute clock (`useMinuteClock`).
 - Heavy parts: none lazy-loaded; a history of hundreds of events is paged by the app ("Show older activity"), not virtualised.
 

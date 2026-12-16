@@ -8,13 +8,13 @@
       "file": "default.vue"
     },
     {
-      "name": "Shapes",
+      "name": "Variants",
       "summary": "Both corner-radius variants stacked: `rounded` and `flat`.",
-      "file": "shapes.vue"
+      "file": "variants.vue"
     },
     {
       "name": "Sizes",
-      "summary": "All height tokens stacked: `small`, `medium`, `large`.",
+      "summary": "All height tokens stacked: `tiny`, `small`, `medium`, `large`.",
       "file": "sizes.vue"
     },
     {
@@ -24,7 +24,7 @@
     },
     {
       "name": "Simulation",
-      "summary": "Interactive: click **Next** to raise `value` by 20% each step; the reset icon button returns it to 0%. The determinate fill updates immediately on each change (determinate progress is not animated — motion is reserved for the indeterminate loading state).",
+      "summary": "Interactive: click **Next** to raise `value` by 20% each step; the reset icon button returns it to 0%. The fill slides to each new value with a short transform transition (`transition-transform`, removed under reduced motion); a still frame cannot show that motion, so the example is interactive.",
       "file": "simulation.vue"
     }
   ]

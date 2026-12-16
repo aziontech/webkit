@@ -249,7 +249,7 @@
     'focus-within:ring-2 focus-within:ring-(--ring-color) ' +
     'not-data-[bordered]:focus-within:ring-inset data-[bordered]:rounded-(--shape-control) data-[bordered]:border data-[bordered]:focus-within:ring-offset-2 ' +
     'data-[bordered]:focus-within:ring-offset-(--bg-canvas) ' +
-    'data-[disabled]:bg-(--bg-disabled) ' +
+    'data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) ' +
     'data-[fill]:min-h-0 data-[fill]:flex-1 ' +
     'data-[invalid]:border-(--danger-border) ' +
     'motion-reduce:transition-none forced-colors:data-[bordered]:border-[CanvasText]'

@@ -6,7 +6,7 @@
   import type { Severity } from '../../../utils/severity'
 
   export type ProgressVariant = 'rounded' | 'flat'
-  export type ProgressSize = 'small' | 'medium' | 'large'
+  export type ProgressSize = 'tiny' | 'small' | 'medium' | 'large'
   /** Status colour of the fill: the shared severity scale. */
   export type ProgressSeverity = Severity
 
@@ -55,11 +55,11 @@
 
   const ROOT_CLASS =
     'relative block w-full overflow-hidden bg-(--bg-placeholder) ' +
-    'data-[size=small]:h-2 data-[size=medium]:h-3 data-[size=large]:h-4 ' +
+    'data-[size=tiny]:h-1 data-[size=small]:h-2 data-[size=medium]:h-3 data-[size=large]:h-4 ' +
     'data-[variant=rounded]:rounded-(--shape-control) data-[variant=flat]:rounded-(--shape-flat)'
 
   const INDICATOR_CLASS =
-    'absolute inset-0 rounded-[inherit] bg-(--primary) transition-[translate] duration-moderate-02 ease-productive-entrance ' +
+    'absolute inset-0 rounded-[inherit] bg-(--primary) transition-transform duration-moderate-02 ease-productive-entrance ' +
     'not-data-[indeterminate]:translate-x-(--progress-fill-offset) rtl:not-data-[indeterminate]:translate-x-[calc(-1*var(--progress-fill-offset))] ' +
     'motion-reduce:transition-none motion-reduce:animate-none ' +
     'data-[severity=neutral]:bg-(--text-muted) data-[severity=info]:bg-(--info-mark) data-[severity=success]:bg-(--success-mark) ' +

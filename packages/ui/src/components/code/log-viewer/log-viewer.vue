@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import { computed, provide, ref, useAttrs } from 'vue'
 
-  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { cn } from '../../../utils/cn'
@@ -58,7 +57,7 @@
 
   const emit = defineEmits<{
     copy: [event: MouseEvent, value: string]
-    /** The Try again action of the failed state was pressed. Listening to it shows the action. */
+    /** The Try again action of the failed state was pressed. */
     retry: [event: MouseEvent]
   }>()
 
@@ -72,7 +71,6 @@
   }>()
 
   const attrs = useAttrs()
-  const hasListener = useHasListener()
   const { t } = useTranslate({ logViewer: en.logViewer })
 
   const passthroughAttrs = computed(() => {
@@ -200,7 +198,6 @@
     setSearch,
     toggleLevel,
     emitCopy,
-    canRetry: () => hasListener('retry'),
     emitRetry,
     headerMounted: computed(() => headers.value > 0),
     registerHeader

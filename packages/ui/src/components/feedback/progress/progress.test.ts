@@ -105,7 +105,8 @@ describe('Progress', () => {
       expect(Math.abs(visibleEnd - visibleStart - 100)).toBeLessThan(1)
       if (dir === 'ltr') expect(Math.abs(visibleStart - trackBox.left)).toBeLessThan(1)
       else expect(Math.abs(visibleEnd - trackBox.right)).toBeLessThan(1)
-      expect(getComputedStyle(fill).transitionProperty).toBe('translate')
+      expect(getComputedStyle(fill).transitionProperty).toContain('translate')
+      expect(getComputedStyle(fill).transitionProperty).not.toContain('width')
     }
   )
 

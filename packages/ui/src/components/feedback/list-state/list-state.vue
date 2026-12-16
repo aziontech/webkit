@@ -1,16 +1,31 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, nextTick, onMounted, ref, useAttrs, watch } from 'vue'
+  import {
+    computed,
+    defineAsyncComponent,
+    inject,
+    nextTick,
+    onMounted,
+    provide,
+    ref,
+    useAttrs,
+    watch
+  } from 'vue'
 
   import { useListState } from '../../../composables/use-list-state'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
   import Spinner from '../spinner/spinner.vue'
+  import { useListStateMessages } from './composables/use-list-state-messages'
+  import { ListStateAnnouncerInjectionKey } from './injection-key'
 
   defineOptions({ name: 'ListState', inheritAttrs: false })
 
   /** Size token: `small` is one line per state for a picker panel, `medium` the centred block for a table or tree. */
   export type ListStateSize = 'small' | 'medium'
+
+  /** Heading level of the state titles at `medium`. */
+  export type ListStateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
 
   /** The state the part shows, mirrored on `data-type`. */
   export type ListStateType = 'loading' | 'error' | 'empty' | 'no-match' | 'load-more'
@@ -22,14 +37,20 @@
     loadingLabel?: string
     /** Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`. */
     error?: string
+    /** Title of the failed state at `medium`, such as what failed to load. Empty uses the locale catalog. */
+    errorTitle?: string
     /** More rows exist after the last one: a Load more button emits `load-more`. */
     moreRows?: boolean
     /** The next rows are loading: a loading-more row replaces the Load more button. */
     loadingMore?: boolean
+    /** Rows the next load brings. Above zero the button reads Load N more; zero reads Load more. */
+    moreCount?: number
     /** Title shown when the list has no rows and no search narrows it. Empty uses the locale catalog. */
     emptyTitle?: string
     /** Supporting line under the empty title. */
     emptyDescription?: string
+    /** Azion icon class of the empty state at `medium`, such as `az az-comments`. Empty shows no adornment. */
+    emptyIcon?: string
     /** Text shown when a search or filter leaves no rows. Empty uses the locale catalog. */
     noMatch?: string
     /** Supporting line under the no-match text, such as how to widen the search. */
@@ -40,21 +61,27 @@
     filtered?: boolean
     /** Size token: `small` is one line per state for a picker panel, `medium` the centred `EmptyState` block for a table or tree. */
     size?: ListStateSize
+    /** Heading level of the state titles at `medium`: 2 under the page heading, 3 inside a section or card with its own h2. */
+    headingLevel?: ListStateHeadingLevel
   }
 
   const props = withDefaults(defineProps<ListStateProps>(), {
     loading: false,
     loadingLabel: '',
     error: '',
+    errorTitle: '',
     moreRows: false,
     loadingMore: false,
+    moreCount: 0,
     emptyTitle: '',
     emptyDescription: '',
+    emptyIcon: '',
     noMatch: '',
     noMatchDescription: '',
     count: 0,
     filtered: false,
-    size: 'medium'
+    size: 'medium',
+    headingLevel: 2
   })
 
   const emit = defineEmits<{
@@ -78,12 +105,12 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ listState: en.listState })
+  const hosted = inject(ListStateAnnouncerInjectionKey, false)
+  provide(ListStateAnnouncerInjectionKey, false)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'list-state')
 
-  const loadingText = computed(() => props.loadingLabel || t('listState.loading'))
-  const emptyText = computed(() => props.emptyTitle || t('listState.emptyTitle'))
-  const noMatchText = computed(() => props.noMatch || t('listState.noMatch'))
+  const { loadingText, emptyText, noMatchText, messages } = useListStateMessages(() => props)
 
   const { view } = useListState({
     loading: () => props.loading,
@@ -91,12 +118,8 @@
     count: () => props.count,
     filtered: () => props.filtered,
     loadingMore: () => props.loadingMore,
-    messages: () => ({
-      loading: loadingText.value,
-      empty: emptyText.value,
-      noMatch: noMatchText.value,
-      count: (count: number) => t('listState.count', { count })
-    })
+    messages,
+    announce: !hosted
   })
 
   const shown = computed<ListStateType | null>(() => {
@@ -111,6 +134,12 @@
     focusRoot = Boolean(rootEl.value?.contains(document.activeElement))
     emit('retry', event)
   }
+
+  const loadMoreLabel = computed(() =>
+    props.moreCount > 0
+      ? t('listState.loadMoreCount', { count: props.moreCount })
+      : t('listState.loadMore')
+  )
 
   const loadMore = (event: MouseEvent): void => {
     if (!props.loadingMore) emit('load-more', event)
@@ -129,7 +158,7 @@
 
   const ROW_CLASS =
     'flex min-h-8 items-center gap-(--spacing-xs) px-(--spacing-xs) text-start text-body-sm text-(--text-muted)'
-  const FOOT_CLASS = 'flex min-h-10 items-center justify-center px-(--spacing-sm) py-(--spacing-xs)'
+  const FOOT_CLASS = 'flex border-t border-(--border-default) p-(--spacing-2xs)'
 </script>
 
 <template>
@@ -191,10 +220,11 @@
         <EmptyState
           v-else
           role="none"
+          :heading-level="headingLevel"
           severity="danger"
           size="small"
           icon="az az-circle-alert"
-          :title="t('listState.errorTitle')"
+          :title="errorTitle || t('listState.errorTitle')"
           :description="error"
         >
           <template #actions>
@@ -227,7 +257,9 @@
         <EmptyState
           v-else
           role="none"
+          :heading-level="headingLevel"
           size="small"
+          :icon="emptyIcon"
           :title="emptyText"
           :description="emptyDescription"
         />
@@ -250,8 +282,8 @@
       <EmptyState
         v-else
         role="none"
+        :heading-level="headingLevel"
         size="small"
-        icon="az az-search"
         :title="noMatchText"
         :description="noMatchDescription"
       >
@@ -271,10 +303,11 @@
       <Button
         variant="ghost"
         size="small"
-        :label="t('listState.loadMore')"
+        :label="loadMoreLabel"
         :loading="loadingMore"
         :loading-label="t('listState.loadingMore')"
         :data-testid="`${testId}__load-more`"
+        class="w-full"
         @click="loadMore"
       />
     </div>

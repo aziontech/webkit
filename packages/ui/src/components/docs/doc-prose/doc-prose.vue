@@ -62,7 +62,7 @@
     '[&_h4:not([data-doc-chrome],[data-doc-chrome]_*)]:sm:pt-(--spacing-lg) [&_h4:not([data-doc-chrome],[data-doc-chrome]_*)]:text-heading-xs ' +
     '[&_h4:not([data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-default) [&_p:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-md) ' +
     '[&_p:not([data-doc-chrome],[data-doc-chrome]_*)]:text-body-prose-md [&_p:not([data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-muted) ' +
-    '[&_strong:not([data-doc-chrome],[data-doc-chrome]_*)]:[font-weight:inherit] [&_strong:not([data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-default) ' +
+    '[&_:is(strong,b):not([data-doc-chrome],[data-doc-chrome]_*)]:font-(--font-weight-medium) [&_:is(strong,b):not([data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-default) ' +
     '[&_em:not([data-doc-chrome],[data-doc-chrome]_*)]:italic ' +
     '[&_a:not([data-doc-anchor],[data-doc-chrome],[data-doc-chrome]_*)]:rounded-(--shape-flat) [&_a:not([data-doc-anchor],[data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-link) ' +
     '[&_a:not([data-doc-anchor],[data-doc-chrome],[data-doc-chrome]_*)]:underline [&_a:not([data-doc-anchor],[data-doc-chrome],[data-doc-chrome]_*)]:decoration-(--text-link)/40 ' +

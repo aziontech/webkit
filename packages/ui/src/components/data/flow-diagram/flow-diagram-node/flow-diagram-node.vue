@@ -50,7 +50,7 @@
     'data-[styled]:has-[[data-slot=flow-diagram-title]]:rounded-(--shape-card) data-[styled]:has-[[data-slot=flow-diagram-title]]:bg-(--bg-surface) ' +
     'data-[styled]:has-[[data-slot=flow-diagram-title]]:p-0 data-[styled]:has-[[data-slot=flow-diagram-title]]:text-start data-[styled]:data-[dashed]:border-dashed ' +
     'data-[styled]:has-[[data-pending]]:border-dashed ' +
-    'data-[disabled]:text-(--text-disabled) data-[disabled]:opacity-60 ' +
+    'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled) data-[disabled]:opacity-60 ' +
     'transition-colors duration-moderate-01 ease-productive-entrance hover:data-[styled]:border-(--border-strong) motion-reduce:transition-none'
 
   const PORT_CLASS =
