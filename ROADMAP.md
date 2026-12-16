@@ -1627,6 +1627,21 @@ The owner approved three upgrades before 6.0 closes, because they change what co
 | `flow-diagram/composed` example used `Root.Part` from the `-root` entry                                   | Done (F12-KF2-4), with a standards test                                                                                                                                                                                                                                                                               |
 | Re-check every `KNOWN_FAILURES.md` row                                                                    | Done (F12-KF2-5): HoverCard row closed; Command 1k under load stays open. Run F13, lane flaky (2026-12-13, F13-CA-20 to F13-CA-22): ten rows and the Firefox runtime-budget engine exception closed; Command 1k and Chart bar 1k x3 stay open as load-only; the Firefox `ai-chat-scroll` offset is listed (seen once) |
 
+## CI speed (owner, 2026-12-16)
+
+Done (CS-1 to CS-5): the 49 gates run side by side (1,110 → 181 s), the TypeScript checks keep an incremental cache, the visual probes run from one page load (10,169 tests in 1 h 26 → 5,884 in 33 min), baselines regenerate in 6 shards, the docs upload adapts its concurrency, resumes and deletes in batches, and `governance.yml` also runs on pushes to `feat/webkit-ai-ready`. What is left:
+
+| #   | Item                                                                                                                                                                                                                                  | Status                                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| 1   | Semgrep blocks `shell: process.platform === 'win32'` in `scripts/timed.mjs` (Governance run 49756712594)                                                                                                                              | Open                                          |
+| 2   | The `docs-pages` build budget (4.8 s) fails on the GitHub runner at 5.0 s: give it the runner's measurement                                                                                                                           | Open                                          |
+| 3   | `article-body-section`, `listing-index-section` and `schema-form` are a few bytes over their budgets in CI (also at dbddd035c9): shrink or add `Budget-raise:` lines naming the cause                                                 | Open                                          |
+| 4   | axe-core 4.12.1 → 4.14.1 (42c3deae0e) fails the browser suite: `label-content-name-mismatch` and other new rules in DropdownMenu, ShellConsole, Tree, PromptInput, ConversationHistory and about a dozen copyable blocks and examples | Open: fix the components, or pin 4.12.1 first |
+| 5   | Make the browser suite (Vitest) a local gate, so a dependency update cannot break it unseen                                                                                                                                           | Open                                          |
+| 6   | The visual suite's 77 failures on ai: 59 block screenshots, 13 audit-probe docs foundation pages, 4 demo screenshots, 1 keyboard `/foundations/color`                                                                                 | Open: regenerate baselines after the fixes    |
+| 7   | Measure the adaptive upload on a real deploy (concurrency limit of Azion storage), then a shared immutable `_app/` folder across versions and activation through the API instead of the CLI                                           | Open: needs the owner's go to deploy          |
+| 8   | The toolkit tests (~180 s) are now the gates' critical path: split them so they run side by side                                                                                                                                      | Open                                          |
+
 ## How to keep it current
 
 When an item closes, delete its row in the same PR. The maintenance rules themselves live in
