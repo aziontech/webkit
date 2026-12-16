@@ -53,7 +53,7 @@
     },
     {
       "name": "NoMatch",
-      "summary": "A search that matches no token: the filter keeps the token, Create token stays, and the table says No matching tokens with Clear filters.",
+      "summary": "A search that matches no token: the filter keeps the token, Create token stays, and the table's ListState says No matching tokens with Clear filters.",
       "file": "variants/no-match.vue",
       "visual": true
     },

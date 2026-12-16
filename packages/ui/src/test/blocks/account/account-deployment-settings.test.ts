@@ -267,7 +267,7 @@ describe('account/account-deployment-settings', () => {
     })
   })
 
-  it('shows an EmptyState with Clear search when no service matches', async () => {
+  it('shows the ListState no-match with Clear search when no service matches', async () => {
     const view = render(BuildDeployment)
     await fireEvent.click(view.getByRole('button', { name: /on a shared setting/ }))
     const search = await waitFor(() =>
@@ -322,7 +322,7 @@ describe('account/account-deployment-settings', () => {
 
   it('renders the empty state with no services and no a11y violations', async () => {
     const view = render(Empty)
-    expect(view.getByText('No services yet')).toBeTruthy()
+    expect(await view.findByText('No services yet')).toBeTruthy()
     await expectNoA11yViolations(view.container)
   })
 })

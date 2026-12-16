@@ -2,8 +2,8 @@
   import Button from '@aziontech/ui/button'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import DataTableSkeleton from '@aziontech/ui/data-table-skeleton'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Field from '@aziontech/ui/field'
+  import ListState from '@aziontech/ui/list-state'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Switch from '@aziontech/ui/switch'
   import TableCellTime from '@aziontech/ui/table-cell-time'
@@ -165,21 +165,21 @@
       />
     </template>
     <template #empty>
-      <EmptyState
-        :heading-level="3"
-        size="small"
-        icon="az az-search"
-        :title="copy.noMatchTitle(phaseNoun(group.value, copy), search.trim())"
+      <ListState
+        size="medium"
+        :count="group.items.length"
+        :filtered="search.trim() !== ''"
+        :no-match="copy.noMatchTitle(phaseNoun(group.value, copy), search.trim())"
       >
-        <template #actions>
+        <template #no-match-actions>
           <Button
             :label="copy.clearSearch"
-            variant="outline"
+            variant="secondary"
             size="small"
             @click="emit('clear-search')"
           />
         </template>
-      </EmptyState>
+      </ListState>
     </template>
   </DataTable>
 </template>

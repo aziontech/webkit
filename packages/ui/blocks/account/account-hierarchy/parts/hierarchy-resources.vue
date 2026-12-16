@@ -6,6 +6,7 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
   import Link from '@aziontech/ui/link'
+  import ListState from '@aziontech/ui/list-state'
   import { computed } from 'vue'
 
   import type { AccountHierarchyResource } from '../account-hierarchy.vue'
@@ -140,22 +141,22 @@
         :padded="false"
       >
         <template #default>
-          <EmptyState
-            :heading-level="3"
-            size="small"
-            icon="az az-search"
-            :title="copy.noMatchTitle"
-            :description="copy.noMatchDescription(query.trim())"
+          <ListState
+            size="medium"
+            :count="visibleTree.length"
+            :filtered="Boolean(needle)"
+            :no-match="copy.noMatchTitle"
+            :no-match-description="copy.noMatchDescription(query.trim())"
           >
-            <template #actions>
+            <template #no-match-actions>
               <Button
                 :label="copy.clearSearch"
-                variant="outline"
+                variant="secondary"
                 size="small"
                 @click="clearQuery"
               />
             </template>
-          </EmptyState>
+          </ListState>
         </template>
       </Card>
 

@@ -31,9 +31,9 @@ One `useCollection` over the rows, `DataTable` bound with `v-bind="tableProps"` 
 
 `TableCellActions` named after the token. A live token offers only Revoke; an expired or revoked one offers only Delete, which removes it from the list. A token cannot be edited or extended.
 
-### E. No match and empty — `EmptyState` (required)
+### E. No match and empty — `ListState`, `EmptyState` (required)
 
-The table's `#empty` slot holds `No matching tokens` with Clear filters; an account without tokens shows `No personal tokens yet` with Create personal token in a flush `Card` instead of the controls row and the table.
+The table's `#empty` slot holds a `ListState` (`size="medium"`), `No matching tokens` with Clear filters; an account without tokens shows `No personal tokens yet` with Create personal token in a flush `Card` instead of the controls row and the table.
 
 ### F. Load failure — `Alert` (conditional)
 

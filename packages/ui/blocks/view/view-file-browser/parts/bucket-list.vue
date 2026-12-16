@@ -65,6 +65,7 @@
     propertyFilterProps,
     preferencesProps,
     status,
+    filtersActive,
     clearFilters,
     loading: fetching
   } = useCollection({
@@ -204,6 +205,7 @@
                   :pagination-props="paginationProps"
                   :loading="firstLoad || (fetching && items.length === 0)"
                   :buckets-href="bucketsHref"
+                  :filtered="filtersActive"
                   :labels="labels"
                   @action="(event, { value, row }) => onRowAction(event, value, row)"
                   @clear-filters="clearFilters"

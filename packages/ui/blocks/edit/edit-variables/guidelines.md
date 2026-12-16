@@ -64,7 +64,7 @@ A `SettingsGroup` titled Scope with one large `InputGroupRoot` per scope type: a
 
 ### L. List states — `EmptyState`, `Button` (required)
 
-With no variables at all, the card holds a state-first-use `EmptyState` (`No variables yet`) with Create variable and Documentation. When the filter matches nothing, the table's `#empty` slot holds a no-match `EmptyState` (`No matching variables`) with an outlined Clear filters `Button`.
+With no variables at all, the card holds a state-first-use `EmptyState` (`No variables yet`) with Create variable and Documentation. When the filter matches nothing, the table's `#empty` slot holds a medium `ListState` (`filtered` from `filtersActive`, `No matching variables`) with a secondary Clear filters `Button` in its `no-match-actions` slot.
 
 ### M. Delete confirmation — `ConfirmDialog`, `Alert`, `Input`, `Button` (required)
 
@@ -181,7 +181,7 @@ Then delete the sample variables from `sample.ts` and their import. With no `sav
 
 - List: the variables list page with the controls row and table, from `variables` (the sample when left out); the drawer is closed. `loading` spins Refresh; the table draws skeleton rows only on a first load and keeps its rows during a refresh.
 - First use: `variables` is `[]`; the card holds the state-first-use `EmptyState` with Create variable.
-- No match: the filter matches nothing; the table shows the no-match `EmptyState` with Clear filters.
+- No match: the filter matches nothing; the table shows the no-match `ListState` with Clear filters.
 - Edit: a row's Edit opens the drawer on that variable; Save emits `save` with the variable and replaces it in the list and raises "<KEY> updated.".
 - Save failed: `saveError` is set when the save ends; the drawer stays open with its rows and a danger `Alert` above the sections.
 - Delete: a row's Delete opens the typed confirmation; confirming emits `delete`, removes the row and raises "<KEY> deleted.".

@@ -5,6 +5,7 @@
   import DataTable, { type TableColumn, type TableExposed } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
@@ -63,16 +64,23 @@
     { accessorKey: 'reasonLabel', header: copy.value.reason, sortable: true, grow: 2 }
   ])
 
-  const { paginationProps, tableProps, propertyFilterProps, status, matchingItems, clearFilters } =
-    useCollection({
-      items,
-      itemKey: 'serialNumber',
-      columns,
-      filtering: { fields: ['serialNumber', 'reasonLabel'] },
-      propertyFiltering: { properties },
-      sorting: { defaultState: [{ id: 'revokedAt', desc: true }] },
-      pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] }
-    })
+  const {
+    paginationProps,
+    tableProps,
+    propertyFilterProps,
+    status,
+    matchingItems,
+    filtersActive,
+    clearFilters
+  } = useCollection({
+    items,
+    itemKey: 'serialNumber',
+    columns,
+    filtering: { fields: ['serialNumber', 'reasonLabel'] },
+    propertyFiltering: { properties },
+    sorting: { defaultState: [{ id: 'revokedAt', desc: true }] },
+    pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] }
+  })
 
   const tableEl = ref<TableExposed<RevokedRow> | null>(null)
   const exportCsv = () => tableEl.value?.exportCsv({ filename: `${props.listName}-revoked.csv` })
@@ -129,21 +137,22 @@
             <TableCellTime :value="value" />
           </template>
           <template #empty>
-            <EmptyState
+            <ListState
               size="medium"
-              icon="az az-filter-off"
-              :title="copy.noMatchingCertificatesTitle"
-              :description="copy.noMatchingCertificatesDescription"
+              :count="tableProps.data.length"
+              :filtered="filtersActive"
+              :no-match="copy.noMatchingCertificatesTitle"
+              :no-match-description="copy.noMatchingCertificatesDescription"
             >
-              <template #actions>
+              <template #no-match-actions>
                 <Button
                   :label="copy.clearFilters"
-                  variant="outline"
+                  variant="secondary"
                   size="small"
                   @click="clearFilters"
                 />
               </template>
-            </EmptyState>
+            </ListState>
           </template>
           <template #pagination>
             <DataTablePagination

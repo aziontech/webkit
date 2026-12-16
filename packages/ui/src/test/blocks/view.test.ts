@@ -97,13 +97,13 @@ describe('the no-match state of the view blocks', () => {
     ['view-file-browser', FileBrowserNoMatch, 'No matching files', 'Clear search'],
     ['view-query-editor', QueryEditorNoMatch, 'No tables match “kubernetes”', 'Clear search']
   ])(
-    '%s says nothing matches in a status region, never empty or failed, and offers the way back',
+    '%s says nothing matches in a status region or list state, never empty or failed, and offers the way back',
     async (name, variant, title, action) => {
       const view = render(variant)
       const status = await waitFor(() => {
-        const found = Array.from(view.container.querySelectorAll('[role="status"]')).find((node) =>
-          node.textContent?.includes(title)
-        )
+        const found = Array.from(
+          view.container.querySelectorAll('[role="status"], [data-slot="list-state"]')
+        ).find((node) => node.textContent?.includes(title))
         expect(found).toBeTruthy()
         return found as HTMLElement
       })

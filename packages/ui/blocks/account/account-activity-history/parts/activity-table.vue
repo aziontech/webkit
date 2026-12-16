@@ -4,7 +4,7 @@
   import CopyButton from '@aziontech/ui/copy-button'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellTime from '@aziontech/ui/table-cell-time'
@@ -130,21 +130,22 @@
           <TableCellTime :value="value" />
         </template>
         <template #empty>
-          <EmptyState
-            size="small"
-            icon="az az-search"
-            :title="copy.noMatchTitle"
-            :description="copy.noMatchDescription"
+          <ListState
+            size="medium"
+            :count="tableProps.data.length"
+            filtered
+            :no-match="copy.noMatchTitle"
+            :no-match-description="copy.noMatchDescription"
           >
-            <template #actions>
+            <template #no-match-actions>
               <Button
                 :label="copy.clearFilters"
-                variant="outline"
+                variant="secondary"
                 size="small"
                 @click="emit('clear', $event)"
               />
             </template>
-          </EmptyState>
+          </ListState>
         </template>
         <template
           v-if="paginationProps.total > 0"

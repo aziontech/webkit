@@ -57,9 +57,9 @@ Every cell is a preset from `@aziontech/ui/table`, so the list reads like every 
 
 The `edit/edit-delete-dialog` contract, drawn by the part `parts/resource-delete-dialog.vue` and opened from the row menu without a trigger of its own: a medium `ConfirmDialog` titled `Delete resource`, a warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence, and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` (`Type <name> to confirm.`, exact and case-sensitive). The danger `Delete resource` enables only when the typed text matches the row's name; confirming emits `delete` and the dialog stays open while the app's request runs (`deleting` spins Delete and locks the dialog). It closes when `deleting` ends with no `deleteError`, and the row leaves when the app passes `resources` without it; never drop the row before the API answers. A refusal (in use, no permission, a server error) comes back as `deleteError`, a danger `Alert` in place of the warning, with the dialog still open and the row still listed. The typed text resets each time the dialog opens.
 
-### I. No matching resources — `EmptyState`, `Button` (required)
+### I. No matching resources — `ListState`, `Button` (required)
 
-When `status` is `no-match`, the table's `#empty` slot holds a medium `EmptyState` with the filter-slash glyph, "No matching resources", one sentence, and an outlined small Clear filters `Button` bound to `clearFilters`. The heading, the filter tokens and the table header stay, so the user can see and undo what hid the rows.
+When `status` is `no-match`, the table's `#empty` slot holds a medium `ListState` (`filtered` from `filtersActive`) with "No matching resources", one sentence, and a secondary small Clear filters `Button` bound to `clearFilters` in its `no-match-actions` slot. The heading, the filter tokens and the table header stay, so the user can see and undo what hid the rows.
 
 ### J. Failed and empty listing — `Alert`, `Card`, `EmptyState`, `Button` (required)
 

@@ -104,7 +104,7 @@ describe('view/view-waf-tuning block', () => {
     expect(view.getByText('Path traversal')).toBeTruthy()
     expect(view.queryByText('SQL injection')).toBeNull()
     await view.rerender({ matches: [] })
-    expect(view.getByText('No matches in the last 24 hours')).toBeTruthy()
+    expect(await view.findByText('No matches in the last 24 hours')).toBeTruthy()
     expect(view.getByRole('combobox', { name: 'Time range' })).toBeTruthy()
     await fireEvent.click(view.getByRole('button', { name: 'Show the last 7 days' }))
     expect(view.emitted('update:range')?.at(-1)).toEqual(['7d'])

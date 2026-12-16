@@ -35,9 +35,9 @@ Name links to `/custom-pages/:id`. Status reads its label and severity from the 
 
 `parts/custom-page-row-actions.vue` draws Edit and Clone, then Delete alone in the last group, in danger. Delete opens a `ConfirmDialog` with the definition's sentence of consequence and the page name as the confirmation phrase; `deleting` keeps it open, `deleteError` replaces the warning.
 
-### F. List states — `Alert`, `Card`, `EmptyState`, `Button` (required)
+### F. List states — `Alert`, `Card`, `EmptyState`, `ListState`, `Button` (required)
 
-Loading keeps the heading and shows skeleton rows. A failed load swaps the table for a danger `Alert` with Retry. No match shows No matching custom pages and Clear filters. No custom pages at all shows a flush `Card` with one medium `EmptyState` (the custom pages glyph) and Create custom page.
+Loading keeps the heading and shows skeleton rows. A failed load swaps the table for a danger `Alert` with Retry. No match fills the table's empty slot with a no-match `ListState` (No matching custom pages) and Clear filters. No custom pages at all shows a flush `Card` with one medium `EmptyState` (the custom pages glyph) and Create custom page.
 
 ### G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar` (required)
 

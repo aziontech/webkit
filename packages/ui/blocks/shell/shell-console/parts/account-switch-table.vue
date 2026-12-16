@@ -4,8 +4,8 @@
   import type { TableColumn } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
+  import ListState from '@aziontech/ui/list-state'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import Tag, { type TagSeverity, type TagVariant } from '@aziontech/ui/tag'
   import { computed } from 'vue'
@@ -135,21 +135,22 @@
           />
         </template>
         <template #empty>
-          <EmptyState
-            size="small"
-            icon="az az-search"
-            :title="copy.noAccountsTitle"
-            :description="copy.noAccountsDescription(accountQuery)"
+          <ListState
+            size="medium"
+            :count="rows.length"
+            :filtered="accountQuery.trim() !== ''"
+            :no-match="copy.noAccountsTitle"
+            :no-match-description="copy.noAccountsDescription(accountQuery)"
           >
-            <template #actions>
+            <template #no-match-actions>
               <Button
                 :label="copy.clearSearch"
-                variant="outline"
+                variant="secondary"
                 size="small"
                 @click="accountQuery = ''"
               />
             </template>
-          </EmptyState>
+          </ListState>
         </template>
         <template #pagination>
           <DataTablePagination :page-size="10" />

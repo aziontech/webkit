@@ -6,6 +6,7 @@
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
   import FileSize from '@aziontech/ui/file-size'
+  import ListState from '@aziontech/ui/list-state'
   import ScrollArea from '@aziontech/ui/scroll-area'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import { toast } from '@aziontech/ui/toast'
@@ -238,23 +239,24 @@
                   />
                 </template>
                 <template #empty>
-                  <EmptyState
+                  <ListState
                     key="empty-state-1"
                     v-if="search.trim()"
                     size="medium"
-                    icon="az az-search"
-                    :title="copy.noMatchingSourceFiles"
-                    :description="copy.nothingMatches(search.trim())"
+                    :count="0"
+                    :filtered="search.trim() !== ''"
+                    :no-match="copy.noMatchingSourceFiles"
+                    :no-match-description="copy.nothingMatches(search.trim())"
                   >
-                    <template #actions>
+                    <template #no-match-actions>
                       <Button
                         :label="copy.clearSearch"
-                        variant="outline"
+                        variant="secondary"
                         size="small"
                         @click="search = ''"
                       />
                     </template>
-                  </EmptyState>
+                  </ListState>
                   <EmptyState
                     key="empty-state-2"
                     v-else

@@ -50,9 +50,9 @@ The last control of the row. `CollectionPreferences` bound with `v-bind="prefere
 
 `Pagination` bound with `v-bind="paginationProps"` sits below the cards and carries the page, the total and the page size from the preferences. It hides when nothing matches.
 
-### H. No matching applications — `EmptyState`, `Button` (required)
+### H. No matching applications — `ListState`, `Button` (required)
 
-When `status` is `no-match`, the `CardList` `#empty` slot holds a medium `EmptyState` with the filter-slash glyph, "No matching applications", one sentence, and an outlined small Clear filters `Button` bound to `clearFilters`. The heading and the filter tokens stay, so the user can see and undo what hid the cards.
+When `status` is `no-match`, the `CardList` `#empty` slot holds a medium `ListState` (`filtered` from `filtersActive`) with "No matching applications", one sentence, and a secondary small Clear filters `Button` bound to `clearFilters` in its `no-match-actions` slot. The heading and the filter tokens stay, so the user can see and undo what hid the cards.
 
 ### I. Empty listing and load failure — `Card`, `EmptyState`, `Alert`, `Button` (required)
 

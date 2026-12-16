@@ -876,7 +876,7 @@ describe('auth/auth-sign-in#Invite', () => {
         labels: {
           accept: 'Join Acme',
           name: 'Your name',
-          title: ({ organization }) => `Welcome to ${organization}`,
+          title: ({ organization }: { organization: string }) => `Welcome to ${organization}`,
           documentation: 'Guides',
           privacy: 'privacy notice'
         }

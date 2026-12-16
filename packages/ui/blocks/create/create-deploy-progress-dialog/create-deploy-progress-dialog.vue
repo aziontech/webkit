@@ -4,8 +4,8 @@
   import DialogDescription from '@aziontech/ui/dialog-description'
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Item from '@aziontech/ui/item'
+  import ListState from '@aziontech/ui/list-state'
   import OutcomeIcon, { type OutcomeIconSeverity } from '@aziontech/ui/outcome-icon'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
@@ -385,11 +385,13 @@
                 </Item.Actions>
               </Item>
             </Item.List>
-            <EmptyState
+            <ListState
               v-else
-              size="small"
-              icon="az az-filter"
-              :title="emptyLabel"
+              size="medium"
+              :count="visibleItems.length"
+              :filtered="filter !== 'all'"
+              :empty-title="copy.emptyState"
+              :no-match="emptyLabel"
             />
           </div>
         </PanelBody>

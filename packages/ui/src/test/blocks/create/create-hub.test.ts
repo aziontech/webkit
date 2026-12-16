@@ -28,7 +28,7 @@ describe('create-hub', () => {
     render(CreateHub)
     const search = screen.getByRole('textbox', { name: 'Search templates' })
     await fireEvent.update(search, 'zzz')
-    expect(screen.getByText('No templates match')).toBeTruthy()
+    expect(await screen.findByText('No templates match')).toBeTruthy()
     await fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
     expect(screen.getByRole('link', { name: 'Static Site' })).toBeTruthy()
   })

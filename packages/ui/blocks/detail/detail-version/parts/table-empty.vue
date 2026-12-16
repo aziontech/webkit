@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import { computed } from 'vue'
 
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
@@ -31,23 +32,24 @@
 </script>
 
 <template>
-  <EmptyState
+  <ListState
     v-if="search.trim()"
     key="no-match"
     size="medium"
-    icon="az az-search"
-    :title="noMatch"
-    :description="copy.nothingMatches(search.trim())"
+    :count="0"
+    :filtered="search.trim() !== ''"
+    :no-match="noMatch"
+    :no-match-description="copy.nothingMatches(search.trim())"
   >
-    <template #actions>
+    <template #no-match-actions>
       <Button
         :label="copy.clearSearch"
-        variant="outline"
+        variant="secondary"
         size="small"
         @click="(event: MouseEvent) => emit('clear', event)"
       />
     </template>
-  </EmptyState>
+  </ListState>
   <EmptyState
     v-else
     key="empty"

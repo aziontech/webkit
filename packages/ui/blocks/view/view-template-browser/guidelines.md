@@ -34,9 +34,9 @@ One `PropertyFilter` bound with `v-bind="propertyFilterProps"` from `useCollecti
 
 One `section` per category that still has matches, labelled by its `h2` in the muted small label style (Frameworks, Starters, Functions), each with a `ul` grid of one to four tiles a row by the width of the content (container queries on the `@container/templates` section, so an open rail does not overstate the room). A tile is an `IntegrationCard`: the framework mark as its `logo` (colour marks use `az-color`, and the black Next.js mark inverts in dark), the name as an `h3` holding a button that emits `select` and opens the preview, two lines of description and the framework as a secondary badge. The title's stretched target makes the whole tile one target with the hover wash and the focus ring inside the tile; the markup lives in `IntegrationCard`, not in the block. Tiles in a row share a height.
 
-### D. No matching templates — `EmptyState`, `Button` (required)
+### D. No matching templates — `ListState`, `Button` (required)
 
-When `status` is `no-match`, the sections give way to a medium `EmptyState` with the filter-slash glyph, "No matching templates", one sentence, and an outlined small Clear filters `Button` bound to `clearFilters`. The filter keeps its tokens, so the person can see what hid the tiles.
+When `status` is `no-match`, the sections give way to a medium `ListState` (`filtered` from `filtersActive`) with "No matching templates", one sentence, and a secondary small Clear filters `Button` bound to `clearFilters` in its `no-match-actions` slot. The same `ListState` holds the loading sections in its `loading` slot. The filter keeps its tokens, so the person can see what hid the tiles.
 
 ### E. Preview drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter` (required)
 

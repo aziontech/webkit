@@ -8,7 +8,7 @@
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
   import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
@@ -35,10 +35,12 @@
       tableProps: CollectionTableProps<Deployment, TableColumn>
       paginationProps: CollectionPaginationProps
       loading: boolean
+      /** A search or filter narrows the rows, so an empty table reads as no match. */
+      filtered?: boolean
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<TableCopy>
     }>(),
-    { labels: () => ({}) }
+    { filtered: false, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -163,21 +165,22 @@
       </TableCellActions>
     </template>
     <template #empty>
-      <EmptyState
+      <ListState
         size="medium"
-        icon="az az-filter-off"
-        :title="copy.deploymentsNoMatchTitle"
-        :description="copy.deploymentsNoMatchDescription"
+        :count="tableProps.data.length"
+        :filtered="filtered"
+        :no-match="copy.deploymentsNoMatchTitle"
+        :no-match-description="copy.deploymentsNoMatchDescription"
       >
-        <template #actions>
+        <template #no-match-actions>
           <Button
             :label="copy.clearFilters"
-            variant="outline"
+            variant="secondary"
             size="small"
             @click="(event: MouseEvent) => emit('clear-filters', event)"
           />
         </template>
-      </EmptyState>
+      </ListState>
     </template>
     <template #pagination>
       <DataTablePagination

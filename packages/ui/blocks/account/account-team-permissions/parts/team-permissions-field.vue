@@ -3,9 +3,9 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Checkbox from '@aziontech/ui/checkbox'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
+  import ListState from '@aziontech/ui/list-state'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Table from '@aziontech/ui/table'
   import { computed, ref } from 'vue'
@@ -193,23 +193,24 @@
             :label="error"
           />
 
-          <EmptyState
+          <ListState
             v-if="!visibleGroups.length"
-            size="small"
-            icon="az az-search"
-            :title="copy.noMatchingPermissions"
-            :description="copy.noPermissionMatches(query)"
+            size="medium"
+            :count="visibleGroups.length"
+            :filtered="query.trim() !== ''"
+            :no-match="copy.noMatchingPermissions"
+            :no-match-description="copy.noPermissionMatches(query)"
           >
-            <template #actions>
+            <template #no-match-actions>
               <Button
                 type="button"
                 :label="copy.clearFilter"
-                variant="outline"
+                variant="secondary"
                 size="small"
                 @click="clearQuery"
               />
             </template>
-          </EmptyState>
+          </ListState>
           <Table
             v-else
             bordered

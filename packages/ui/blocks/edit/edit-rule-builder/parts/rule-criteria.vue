@@ -38,6 +38,7 @@
   >
     <AttributeEditor
       v-model:groups="criteria"
+      join-key="join"
       :definition="columns"
       :new-item="newItem"
       :errors="errors"

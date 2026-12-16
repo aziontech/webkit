@@ -75,7 +75,7 @@
     },
     {
       "name": "Empty",
-      "summary": "A new user with no contributions yet: zero metrics, an empty graph and an EmptyState in place of the history.",
+      "summary": "A new user with no contributions yet: zero metrics, an empty graph and the Timeline's empty state in place of the history.",
       "file": "variants/empty.vue",
       "visual": true
     },

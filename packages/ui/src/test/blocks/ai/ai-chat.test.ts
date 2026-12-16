@@ -466,7 +466,7 @@ describe('ai/ai-chat', () => {
       const view = render(AiChat, { props: { messages: thread } })
       const panel = await historyPanel(view)
       expect(panel).toHaveAttribute('data-state', 'open')
-      expect(panel.classList.contains('transition-[width]')).toBe(true)
+      expect(panel.classList.contains('transition-all')).toBe(true)
       await userEvent.click(view.getByRole('button', { name: 'Hide conversation history' }))
       expect(panel).toHaveAttribute('data-state', 'closed')
       expect(panel.inert).toBe(true)
@@ -592,9 +592,10 @@ describe('ai/ai-chat', () => {
       const view = render(AiChat, { props: { messages: thread } })
       const [promptRow] = await actionRows(view)
       await userEvent.click(within(promptRow!).getByRole('button', { name: 'Edit message' }))
-      const field = view.getByRole('textbox', { name: 'Edit your message' })
+      const field = await view.findByRole('textbox', { name: 'Edit your message' })
       await userEvent.fill(field, 'Which plan is Acme on?')
-      await userEvent.click(view.getByRole('button', { name: 'Send' }))
+      const editor = field.closest<HTMLElement>('[data-slot="prompt-input"]')!
+      await userEvent.click(within(editor).getByRole('button', { name: 'Submit' }))
       const [[, edited, text]] = view.emitted('edit') as [[Event, AiChatMessage, string]]
       expect(edited.id).toBe('u1')
       expect(text).toBe('Which plan is Acme on?')
@@ -649,7 +650,8 @@ describe('ai/ai-chat', () => {
       expect(rows).toHaveLength(2)
       return rows.at(-1)!
     })
-    expect(within(actions).getByRole('button', { name: '1 source' })).toBeTruthy()
+    const sources = view.getByRole('button', { name: '1 source' })
+    expect(actions.contains(sources)).toBe(false)
   })
 
   it('draws a tool call with the title the tools prop gives it', () => {

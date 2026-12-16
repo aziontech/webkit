@@ -2,9 +2,9 @@
   import Button from '@aziontech/ui/button'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import EmptyState from '@aziontech/ui/empty-state'
   import FileSize from '@aziontech/ui/file-size'
   import Input from '@aziontech/ui/input'
+  import ListState from '@aziontech/ui/list-state'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import { matchesText } from '@aziontech/ui/use-collection'
@@ -53,6 +53,14 @@
     verdict.value = 'all'
     source.value = 'all'
   }
+
+  const filtersActive = computed(
+    () =>
+      search.value.trim() !== '' ||
+      status.value !== 'all' ||
+      verdict.value !== 'all' ||
+      source.value !== 'all'
+  )
 
   const rows = computed(() =>
     props.submissions.filter(
@@ -119,22 +127,22 @@
       :loading="loading"
     >
       <template #empty>
-        <EmptyState
-          :heading-level="3"
-          size="small"
-          icon="az az-search"
-          :title="copy.noMatchTitle"
-          :description="copy.noMatchDescription"
+        <ListState
+          size="medium"
+          :count="matchingRows.length"
+          :filtered="filtersActive"
+          :no-match="copy.noMatchTitle"
+          :no-match-description="copy.noMatchDescription"
         >
-          <template #actions>
+          <template #no-match-actions>
             <Button
               :label="copy.clearFilters"
-              variant="outline"
+              variant="secondary"
               size="small"
               @click="clearFilters"
             />
           </template>
-        </EmptyState>
+        </ListState>
       </template>
       <template #cell-name="{ row }">
         <div class="flex min-w-0 items-center gap-(--spacing-xs)">

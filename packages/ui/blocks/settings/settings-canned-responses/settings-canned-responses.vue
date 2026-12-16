@@ -194,14 +194,15 @@
     }
   ])
 
-  const { paginationProps, tableProps, propertyFilterProps, status, clearFilters } = useCollection({
-    items,
-    columns,
-    filtering: { fields: ['title', 'body', 'folder'] },
-    propertyFiltering: { properties, defaultQuery: props.defaultQuery },
-    sorting: { defaultState: [{ id: 'usageCount', desc: true }] },
-    pagination: { pageSize: 25, pageSizeOptions: [25, 50, 100] }
-  })
+  const { paginationProps, tableProps, propertyFilterProps, status, filtersActive, clearFilters } =
+    useCollection({
+      items,
+      columns,
+      filtering: { fields: ['title', 'body', 'folder'] },
+      propertyFiltering: { properties, defaultQuery: props.defaultQuery },
+      sorting: { defaultState: [{ id: 'usageCount', desc: true }] },
+      pagination: { pageSize: 25, pageSizeOptions: [25, 50, 100] }
+    })
 
   const loadFailed = computed(() => props.error !== '')
   const firstUse = computed(() => !props.loading && !loadFailed.value && status.value === 'empty')
@@ -348,6 +349,7 @@
             :pagination-props="paginationProps"
             :loading="loading"
             :visibility-labels="visibilityLabels"
+            :filtered="filtersActive"
             :labels="labels"
             @action="onAction"
             @clear="clearFilters"
