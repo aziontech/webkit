@@ -361,6 +361,14 @@ same binary CI runs (`scripts/lib/lychee.mjs`; Linux x64 only, elsewhere install
 When it can neither find nor download `lychee` outside CI (no network, another platform), it checks
 the source links, says why it skipped the external ones and exits 0; in CI (`CI` set) it fails.
 
+`index.html` carries speculation rules: the browser prefetches a same-origin page once the reader
+hovers its link (`moderate`), skipping example and block frames (`/frame/`), static files and
+folders (`/llms/`, `/docs/`, `/media/`, `/logos/`, any path with an extension), downloads, links
+that open a new tab and `rel="nofollow"`. A click inside the docs is a client-side route change, so
+the prefetch serves the navigations that load a whole document: a link opened in a new tab, a
+reload, and the demos app under `/demos`. `scripts/serve.mjs` hashes the rules like any inline
+script.
+
 The page starts the app after its first paint (`src/boot.ts`), loads each component's examples,
 each block's files and the non-English messages only on the route that needs them, and hydrates
 the side navigation, the header navigation and the lower parts of a component page when the

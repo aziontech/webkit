@@ -17,6 +17,25 @@
       rel="icon"
       href="data:,"
     />
+    <script type="speculationrules">
+      {
+        "prefetch": [
+          {
+            "source": "document",
+            "where": {
+              "and": [
+                { "href_matches": "/*" },
+                { "not": { "href_matches": "/frame/*" } },
+                { "not": { "href_matches": "/(llms|docs|media|logos)/*" } },
+                { "not": { "href_matches": "/*.*" } },
+                { "not": { "selector_matches": "[download], [target=_blank], [rel~=nofollow]" } }
+              ]
+            },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
     <script>
       ;(function () {
         try {
