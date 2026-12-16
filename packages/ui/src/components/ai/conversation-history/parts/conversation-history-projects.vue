@@ -82,7 +82,7 @@
       <IconButton
         v-if="projectCreatable"
         icon="az az-plus"
-        :ariaLabel="ctx.t('conversationHistory.newProject')"
+        :aria-label="ctx.t('conversationHistory.newProject')"
         variant="ghost"
         size="small"
         :data-testid="`${ctx.testId.value}__project-create`"

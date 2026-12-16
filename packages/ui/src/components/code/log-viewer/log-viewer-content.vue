@@ -146,7 +146,7 @@
           :value="ctx.copyText.value"
           variant="outline"
           size="small"
-          :ariaLabel="t('logViewer.copy')"
+          :aria-label="t('logViewer.copy')"
           :copiedLabel="t('logViewer.copied')"
           :disabled="!ctx.canCopy.value"
           :data-testid="`${ctx.testId.value}__copy`"

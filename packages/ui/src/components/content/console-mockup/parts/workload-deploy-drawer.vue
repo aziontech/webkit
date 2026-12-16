@@ -43,7 +43,7 @@
         icon="az az-x"
         variant="outline"
         size="small"
-        :ariaLabel="t('consoleMockup.close')"
+        :aria-label="t('consoleMockup.close')"
       />
     </div>
 

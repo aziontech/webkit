@@ -46,7 +46,7 @@
       v-bind="$attrs"
       :data-testid="testId"
       icon="az az-refresh"
-      :ariaLabel="t('tableRefreshButton.label')"
+      :aria-label="t('tableRefreshButton.label')"
       variant="outline"
       size="medium"
       :disabled="disabled"

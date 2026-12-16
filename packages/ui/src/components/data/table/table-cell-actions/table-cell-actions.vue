@@ -60,7 +60,7 @@
         icon="az az-ellipsis"
         variant="outline"
         size="small"
-        :ariaLabel="label"
+        :aria-label="label"
         :disabled="disabled"
         :data-testid="`${testId}__trigger`"
       />

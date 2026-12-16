@@ -28,7 +28,7 @@
     icon="az az-x"
     variant="ghost"
     size="small"
-    :ariaLabel="t('toast.close')"
+    :aria-label="t('toast.close')"
     :data-testid="testId"
     @click="onClick"
   />

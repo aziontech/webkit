@@ -202,7 +202,7 @@
             icon="az az-menu"
             variant="outline"
             size="small"
-            :ariaLabel="labelOf(row.id, windowStart + index)"
+            :aria-label="labelOf(row.id, windowStart + index)"
             :aria-describedby="reorderHintId"
             :disabled="reorderLocked || !canMove(row.id)"
             :data-reorder-handle="row.id"

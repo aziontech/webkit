@@ -123,7 +123,7 @@
         <IconButton
           v-if="chatCreatable"
           icon="az az-square-pen"
-          :ariaLabel="ctx.t('conversationHistory.newChatIn', { title: row.project.title })"
+          :aria-label="ctx.t('conversationHistory.newChatIn', { title: row.project.title })"
           variant="ghost"
           size="small"
           :data-testid="`${testId}__chat-create`"

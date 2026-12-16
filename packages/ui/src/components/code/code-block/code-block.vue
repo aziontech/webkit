@@ -287,7 +287,7 @@
       <CopyButton
         v-if="copyInHeader"
         :value="copyValue"
-        :ariaLabel="copyAriaLabel || t('codeBlock.copy')"
+        :aria-label="copyAriaLabel || t('codeBlock.copy')"
         variant="ghost"
         size="small"
         :data-testid="`${testId}__copy`"
@@ -319,7 +319,7 @@
       >
         <CopyButton
           :value="copyValue"
-          :ariaLabel="copyAriaLabel || t('codeBlock.copy')"
+          :aria-label="copyAriaLabel || t('codeBlock.copy')"
           variant="ghost"
           size="small"
           :data-testid="`${testId}__copy`"
@@ -352,7 +352,7 @@
       <CopyButton
         v-if="copyInFileName"
         :value="copyValue"
-        :ariaLabel="copyAriaLabel || t('codeBlock.copy')"
+        :aria-label="copyAriaLabel || t('codeBlock.copy')"
         variant="ghost"
         size="small"
         :data-testid="`${testId}__copy`"
@@ -374,7 +374,7 @@
       >
         <CopyButton
           :value="copyValue"
-          :ariaLabel="copyAriaLabel || t('codeBlock.copy')"
+          :aria-label="copyAriaLabel || t('codeBlock.copy')"
           variant="outline"
           size="small"
           :data-testid="`${testId}__copy`"

@@ -207,7 +207,7 @@
         :icon="isCollapsed ? 'az az-chevron-up' : 'az az-chevron-down'"
         variant="ghost"
         size="small"
-        :ariaLabel="isCollapsed ? t('uploadProgress.expand') : t('uploadProgress.collapse')"
+        :aria-label="isCollapsed ? t('uploadProgress.expand') : t('uploadProgress.collapse')"
         :aria-expanded="isCollapsed ? 'false' : 'true'"
         :aria-controls="listId"
         :data-testid="`${testId}__toggle`"
@@ -218,7 +218,7 @@
         icon="az az-x"
         variant="ghost"
         size="small"
-        :ariaLabel="t('uploadProgress.close')"
+        :aria-label="t('uploadProgress.close')"
         :data-testid="`${testId}__close`"
         @click="emit('close', $event)"
       />
@@ -295,7 +295,7 @@
                 icon="az az-x"
                 variant="ghost"
                 size="small"
-                :ariaLabel="t('uploadProgress.cancelItem', { name: item.name })"
+                :aria-label="t('uploadProgress.cancelItem', { name: item.name })"
                 :data-testid="`${testId}__cancel`"
                 @click="emit('cancel', $event, item.id)"
               />
@@ -305,7 +305,7 @@
                 icon="az az-refresh"
                 variant="ghost"
                 size="small"
-                :ariaLabel="t('uploadProgress.retryItem', { name: item.name })"
+                :aria-label="t('uploadProgress.retryItem', { name: item.name })"
                 :data-testid="`${testId}__retry`"
                 @click="emit('retry', $event, item.id)"
               />

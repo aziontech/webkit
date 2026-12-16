@@ -347,7 +347,7 @@
           >
             <IconButton
               :icon="rail ? 'az az-panel-left-open' : 'az az-panel-left-close'"
-              :ariaLabel="rail ? labels.expand : labels.collapse"
+              :aria-label="rail ? labels.expand : labels.collapse"
               :aria-keyshortcuts="keyShortcuts"
               variant="outline"
               :size="rail ? 'medium' : 'small'"
@@ -437,7 +437,7 @@
         >
           <IconButton
             icon="az az-panel-left-open"
-            :ariaLabel="labels.expand"
+            :aria-label="labels.expand"
             variant="outline"
             size="medium"
             :data-testid="`${testId}__expand`"

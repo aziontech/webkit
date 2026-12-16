@@ -3,11 +3,11 @@ name: tag-editor
 category: input
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 9
 template: 2
-checksum: a7d2128c323f038068d12b00934c4165bf9af16c026d2ffa921685ca6ea11dbb
+checksum: 548f3593f44023553f2d8e6d9639254378f2dd9c6974c2a5dfd3a8d5a3d60d13
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-16
 ---
 
 # TagEditor — Component Spec
@@ -103,7 +103,11 @@ Types: `TagEditorTag = { key: string; value: string; existing?: boolean; markedF
 
 ## States
 
-- Visual states: `default`, `empty`, `at limit` (Add disabled, and Undo unavailable with `tagEditor.limitReached` as its `disabledReason`, so it stays focusable and says why), `invalid` (per cell), `marked for removal` (controls disabled, a muted note, and an Undo icon button (`az-undo`, tooltip `tagEditor.undo`) in place of Remove, the same 32 px as the trash button, so the row keeps the action column of every other row), `disabled`
+- Visual states: `default`, `empty`, `at limit` (Add disabled, and Undo unavailable with `tagEditor.limitReached` as its `disabledReason`, so it stays focusable and says why), `invalid` (per cell), `marked for removal` (controls disabled, a muted note, and an Undo icon button (`az-undo`, tooltip `tagEditor.undo`) in place of Remove, the same 32 px as the trash button, so the row keeps the action column of every other row), `disabled` (every control disabled, Add included, and no tags-left line under Add, since no tag can be added)
+- `data-disabled` mirrors `disabled` (the prop or the surrounding field's); `data-invalid` mirrors the field's `invalid`.
+- `empty`: no rows; the `tagEditor.emptyTitle` line (part `tag-editor__editor__empty`, rendered by `attribute-editor`) shows above Add, and Add stays available.
+- `disabled` drops the tags-left line (part `tag-editor__editor__limit`) and, with it, the `aria-describedby` of Add that points at it.
+- States it cannot be in: `loading` (no prop; the tags come from the consumer), a component-level `error` (server errors are per cell through `errors` and show as the `invalid` cell state) and `readonly` (no prop; only a saved tag's key is read-only).
 - Saved tags (`existing`) render the key read-only.
 
 ## Motion & Animations
@@ -147,7 +151,7 @@ _none_
 | `tagEditor.markedForRemoval` | This tag will be removed when you save.                | —                                |
 | `tagEditor.emptyTitle`       | No tags associated with the resource.                  | —                                |
 | `tagEditor.remaining`        | You can add {count} more tag(s) (plural)               | —                                |
-| `tagEditor.limitReached`     | You have reached the limit of {limit} tags.            | —                                |
+| `tagEditor.limitReached`     | You have reached the limit of {count} tag(s). (plural) | `limit`                          |
 | `tagEditor.keyRequired`      | Enter a key.                                           | —                                |
 | `tagEditor.keyDuplicate`     | This key is already used by another tag.               | —                                |
 | `tagEditor.keyReserved`      | Keys cannot start with "{prefix}".                     | `reservedPrefix`                 |

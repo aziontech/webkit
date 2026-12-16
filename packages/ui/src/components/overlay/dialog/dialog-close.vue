@@ -38,7 +38,7 @@
     icon="az az-x"
     variant="outline"
     size="small"
-    :ariaLabel="props.ariaLabel || t('dialog.close')"
+    :aria-label="props.ariaLabel || t('dialog.close')"
     :data-testid="testId"
     @click="onClick"
   />

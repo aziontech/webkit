@@ -149,6 +149,7 @@
 
   const columnCount = computed(() => Math.max(props.definition.length, 1))
 
+  const limitShown = computed(() => props.limit !== undefined && !props.disabled)
   const atLimit = (group: TItem[]) => props.limit !== undefined && group.length >= props.limit
   const canAddGroup = computed(
     () =>
@@ -355,12 +356,12 @@
               variant="outline"
               size="small"
               :disabled="disabled || addDisabled || atLimit(group)"
-              :aria-describedby="limit !== undefined ? limitId(groupIndex) : undefined"
+              :aria-describedby="limitShown ? limitId(groupIndex) : undefined"
               :data-testid="`${testId}__add`"
               @click="add($event, groupIndex)"
             />
             <span
-              v-if="limit !== undefined"
+              v-if="limitShown"
               :id="limitId(groupIndex)"
               class="text-label-sm text-(--text-muted)"
               >{{ limitText(group.length) }}</span
@@ -381,7 +382,7 @@
           variant="outline"
           size="medium"
           :disabled="disabled || addDisabled || atLimit(items)"
-          :aria-describedby="limit !== undefined ? limitId() : undefined"
+          :aria-describedby="limitShown ? limitId() : undefined"
           :data-testid="`${testId}__add`"
           @click="add($event)"
         />
@@ -400,7 +401,7 @@
         <slot name="actions" />
       </div>
       <p
-        v-if="!grouped && limit !== undefined"
+        v-if="!grouped && limitShown"
         :id="limitId()"
         class="m-0 text-label-sm text-(--text-muted)"
         :data-testid="`${testId}__limit`"

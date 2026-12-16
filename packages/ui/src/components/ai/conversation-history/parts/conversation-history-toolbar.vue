@@ -52,7 +52,7 @@
     <IconButton
       v-if="projectCreatable"
       icon="az az-folder-plus"
-      :ariaLabel="ctx.t('conversationHistory.newProject')"
+      :aria-label="ctx.t('conversationHistory.newProject')"
       variant="ghost"
       size="medium"
       :data-testid="`${testId}__project-create`"
@@ -62,7 +62,7 @@
       key="create"
       v-if="creatable"
       icon="az az-square-pen"
-      :ariaLabel="ctx.t('conversationHistory.newChat')"
+      :aria-label="ctx.t('conversationHistory.newChat')"
       variant="ghost"
       size="medium"
       :data-testid="`${testId}__create`"

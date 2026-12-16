@@ -247,7 +247,7 @@
           icon="az az-menu"
           variant="outline"
           size="medium"
-          :ariaLabel="t('siteHeaderSection.open')"
+          :aria-label="t('siteHeaderSection.open')"
           aria-haspopup="dialog"
           :aria-expanded="navOpen ? 'true' : 'false'"
           class="shrink-0 xl:hidden"

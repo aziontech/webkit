@@ -40,7 +40,7 @@
         icon="az az-trash"
         variant="outline"
         size="small"
-        :ariaLabel="removeLabel"
+        :aria-label="removeLabel"
       />
     </div>
     <Accordion.Content

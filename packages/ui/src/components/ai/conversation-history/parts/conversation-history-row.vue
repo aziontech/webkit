@@ -271,7 +271,7 @@
       <IconButton
         v-if="pinnable"
         icon="az az-pin"
-        :ariaLabel="
+        :aria-label="
           ctx.t(item.pinned ? 'conversationHistory.unpinTitle' : 'conversationHistory.pinTitle', {
             title: item.title
           })
@@ -291,7 +291,7 @@
         key="remove"
         v-else-if="deletable"
         icon="az az-trash"
-        :ariaLabel="ctx.t('conversationHistory.delete', { title: item.title })"
+        :aria-label="ctx.t('conversationHistory.delete', { title: item.title })"
         variant="ghost"
         size="small"
         :data-testid="`${testId}__remove`"

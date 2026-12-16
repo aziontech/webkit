@@ -32,7 +32,6 @@
   "attribute-editor::slot:actions",
   "attribute-editor::slot:empty",
   "attribute-editor::slot:row-actions",
-  "attribute-editor::state:data-disabled",
   "attribute-editor::state:data-group",
   "attribute-editor::state:data-mode",
   "attribute-editor::state:data-row",

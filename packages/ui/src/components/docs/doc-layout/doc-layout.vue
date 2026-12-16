@@ -202,7 +202,7 @@
               icon="az az-menu"
               variant="outline"
               size="medium"
-              :ariaLabel="t('docLayout.openNavigation')"
+              :aria-label="t('docLayout.openNavigation')"
               class="shrink-0 lg:hidden"
               @click="drawerOpen = true"
             />

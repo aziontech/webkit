@@ -79,7 +79,7 @@ describe('TagEditor', () => {
     expect(view.getByRole('button', { name: 'Remove tag 2' })).toBeTruthy()
   })
 
-  it('falls back to the input-tag-editor test id and lets a passed one win', () => {
+  it('falls back to the tag-editor test id and lets a passed one win', () => {
     expect(render(TagEditor).getByTestId('tag-editor')).toBeTruthy()
     const custom = render(TagEditor, { attrs: { 'data-testid': 'resource-tags' } })
     expect(custom.getByTestId('resource-tags')).toBeTruthy()
@@ -171,6 +171,26 @@ describe('TagEditor', () => {
     )
   })
 
+  it('drops the tags-left line and its description of Add while disabled', async () => {
+    const tags = [{ key: 'team', value: 'payments' }]
+    const view = render(Harness(tags, { limit: 3 }))
+    const limit = view.getByTestId('tag-editor__editor__limit')
+    expect(limit.textContent).toContain('You can add 2 more tags.')
+    expect(view.getByRole('button', { name: 'Add new tag' }).getAttribute('aria-describedby')).toBe(
+      limit.id
+    )
+    view.unmount()
+
+    const disabled = render(Harness(tags, { limit: 3, disabled: true }))
+    expect(disabled.getByTestId('tag-editor').getAttribute('data-disabled')).toBe('true')
+    expect(disabled.queryByTestId('tag-editor__editor__limit')).toBeNull()
+    expect(disabled.container.textContent).not.toMatch(/You can add|reached the limit/)
+    const add = disabled.getByRole('button', { name: 'Add new tag' }) as HTMLButtonElement
+    expect(add.disabled).toBe(true)
+    expect(add.hasAttribute('aria-describedby')).toBe(false)
+    await expectNoA11yViolations(disabled.container)
+  })
+
   it('keeps Undo focusable with the reason when the limit is reached', () => {
     const view = render(
       Harness(
@@ -183,7 +203,22 @@ describe('TagEditor', () => {
     )
     const undo = view.getByRole('button', { name: 'Undo removal of tag a' }) as HTMLButtonElement
     expect(undo.getAttribute('aria-disabled')).toBe('true')
-    expect(undo.getAttribute('title')).toBe('You have reached the limit of 1 tags.')
+    expect(undo.getAttribute('title')).toBe('You have reached the limit of 1 tag.')
+  })
+
+  it('reads a tag limit above one in the plural', () => {
+    const view = render(
+      Harness(
+        [
+          { key: 'a', value: '1' },
+          { key: 'b', value: '2' }
+        ],
+        { limit: 2 }
+      )
+    )
+    expect(view.getByTestId('tag-editor__editor__limit').textContent).toContain(
+      'You have reached the limit of 2 tags.'
+    )
   })
 
   it('adds a tag and shows the server error passed through errors', async () => {
@@ -215,6 +250,8 @@ describe('TagEditor', () => {
     const group = view.getByRole('group', { name: 'Resource tags' })
     expect(group.getAttribute('data-testid')).toBe('tag-editor')
     expect(group.getAttribute('aria-invalid')).toBe('true')
+    expect(group.getAttribute('data-invalid')).toBe('true')
+    expect(group.getAttribute('data-disabled')).toBe('true')
     expect(errorOf(group)).toContain('Tags help you find resources.')
     expect(keys(view)[0]?.disabled).toBe(true)
     await expectNoA11yViolations(view.container)

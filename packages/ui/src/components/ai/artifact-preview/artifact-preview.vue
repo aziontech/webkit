@@ -123,7 +123,7 @@
           variant="ghost"
           size="small"
           :href="downloadHref"
-          :ariaLabel="t('artifactPreview.download', { title })"
+          :aria-label="t('artifactPreview.download', { title })"
           :download="title"
           :data-testid="`${testId}__download`"
         />

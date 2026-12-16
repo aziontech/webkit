@@ -274,6 +274,38 @@ describe('AttributeEditor', () => {
       expect(view.queryByRole('button', { name: /^Remove item/ })).toBeNull()
     })
 
+    it('drops the limit line and its description of Add while disabled', async () => {
+      const rows = [{ key: 'A', value: '1' }]
+      const view = render(Harness(rows, { limit: 3 }))
+      const limit = view.getByTestId('attribute-editor__limit')
+      expect(limit.textContent).toContain('You can add 2 more.')
+      expect(view.getByTestId('attribute-editor__add').getAttribute('aria-describedby')).toBe(
+        limit.id
+      )
+      view.unmount()
+
+      const disabled = render(Harness(rows, { limit: 3, disabled: true }))
+      expect(disabled.getByTestId('attribute-editor').getAttribute('data-disabled')).toBe('true')
+      expect(disabled.queryByTestId('attribute-editor__limit')).toBeNull()
+      expect(disabled.container.textContent).not.toMatch(/You can add|reached the limit/)
+      const add = disabled.getByTestId('attribute-editor__add') as HTMLButtonElement
+      expect(add.disabled).toBe(true)
+      expect(add.hasAttribute('aria-describedby')).toBe(false)
+      await expectNoA11yViolations(disabled.container)
+    })
+
+    it('drops the limit line of every group while disabled', () => {
+      const groups = [[{ key: 'a', value: '1' }], [{ key: 'b', value: '2' }]]
+      const view = render(GroupedHarness(groups, { limit: 3 }))
+      expect(view.getAllByText('You can add 2 more.')).toHaveLength(2)
+      view.unmount()
+
+      const disabled = render(GroupedHarness(groups, { limit: 3, disabled: true }))
+      expect(disabled.container.textContent).not.toMatch(/You can add|reached the limit/)
+      for (const add of disabled.getAllByTestId('attribute-editor__add'))
+        expect(add.hasAttribute('aria-describedby')).toBe(false)
+    })
+
     it('renders AND groups joined by OR, adds and removes groups', async () => {
       const view = render(
         GroupedHarness([
