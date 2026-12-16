@@ -6,13 +6,9 @@
   import { useRoute, useRouter } from 'vue-router'
 
   import { activeArea } from '../lib/active-area'
-  import { englishOnlyLang, isEnglishOnly } from '../lib/areas'
-  import { format, pageMessages } from '../lib/i18n'
+  import { format, messages } from '../lib/i18n'
   import { nav } from '../lib/nav'
-  import { settings } from '../lib/settings'
-  import { openLevel, sidebarTree } from '../lib/sidebar-tree'
-
-  const props = defineProps<{ prerendered?: boolean }>()
+  import { sidebarTree } from '../lib/sidebar-tree'
 
   const route = useRoute()
   const router = useRouter()
@@ -20,17 +16,10 @@
   const current = computed(() => route.path.replace(/\/$/, '') || '/')
 
   const area = computed(() => activeArea(current.value))
-  const words = pageMessages(() => isEnglishOnly(area.value))
-  const lang = computed(() => englishOnlyLang(area.value, settings.locale))
 
-  const tree = computed(() =>
-    sidebarTree(nav, words.value, area.value, current.value, settings.locale)
-  )
+  const tree = computed(() => sidebarTree(nav, messages, area.value, current.value))
 
-  const live = ref(!props.prerendered || import.meta.env.DEV)
-
-  const still = computed(() => openLevel(tree.value))
-  const backLabel = computed(() => format(words.value.backTo, { label: tree.value.label }))
+  const backLabel = computed(() => format(messages.backTo, { label: tree.value.label }))
 
   const path = ref<string[]>([...tree.value.path])
   const openKeys = ref<string[]>([])
@@ -64,7 +53,6 @@
   })
 
   onMounted(() => {
-    live.value = true
     requestAnimationFrame(() => void revealActive())
   })
 
@@ -78,34 +66,14 @@
 
 <template>
   <SidebarMenuRoot
-    v-if="live"
-    key="live"
     ref="rootEl"
     v-model:path="path"
     v-model:open-keys="openKeys"
     :groups="tree.groups"
     :active-key="tree.activeKey"
-    :lang="lang"
     role="presentation"
     @navigate="onNavigate"
   >
     <SidebarMenuBack :label="tree.label">{{ backLabel }}</SidebarMenuBack>
-  </SidebarMenuRoot>
-  <SidebarMenuRoot
-    v-else
-    key="still"
-    :groups="still.groups"
-    :active-key="tree.activeKey"
-    :lang="lang"
-    role="presentation"
-  >
-    <SidebarMenuBack
-      v-if="still.home"
-      :href="still.home"
-      :label="tree.label"
-      data-docs-sidebar-back
-    >
-      {{ backLabel }}
-    </SidebarMenuBack>
   </SidebarMenuRoot>
 </template>

@@ -13,22 +13,22 @@
   type Shortcut = { id: string; action: string; apple: string[]; other: string[] }
 
   const shortcuts = computed<Shortcut[]>(() => [
-    { id: 'close', action: t.value.keyClose, apple: ['Esc'], other: ['Esc'] },
-    { id: 'submit', action: t.value.keySubmit, apple: ['Enter'], other: ['Enter'] },
+    { id: 'close', action: t.keyClose, apple: ['Esc'], other: ['Esc'] },
+    { id: 'submit', action: t.keySubmit, apple: ['Enter'], other: ['Enter'] },
     {
       id: 'submit-multiline',
-      action: t.value.keySubmitMultiline,
+      action: t.keySubmitMultiline,
       apple: ['⌘', 'Enter'],
       other: ['Ctrl', 'Enter']
     },
-    { id: 'save', action: t.value.keySave, apple: ['⌘', 'S'], other: ['Ctrl', 'S'] },
-    { id: 'palette', action: t.value.keyPalette, apple: ['⌘', 'K'], other: ['Ctrl', 'K'] },
-    { id: 'search', action: t.value.keySearch, apple: ['/'], other: ['/'] },
-    { id: 'help', action: t.value.keyHelp, apple: ['?'], other: ['?'] },
-    { id: 'move', action: t.value.keyMove, apple: ['↑', '↓'], other: ['↑', '↓'] },
-    { id: 'open', action: t.value.keyOpen, apple: ['Enter'], other: ['Enter'] },
-    { id: 'select', action: t.value.keySelect, apple: ['Space'], other: ['Space'] },
-    { id: 'delete', action: t.value.keyDelete, apple: ['Delete'], other: ['Delete'] }
+    { id: 'save', action: t.keySave, apple: ['⌘', 'S'], other: ['Ctrl', 'S'] },
+    { id: 'palette', action: t.keyPalette, apple: ['⌘', 'K'], other: ['Ctrl', 'K'] },
+    { id: 'search', action: t.keySearch, apple: ['/'], other: ['/'] },
+    { id: 'help', action: t.keyHelp, apple: ['?'], other: ['?'] },
+    { id: 'move', action: t.keyMove, apple: ['↑', '↓'], other: ['↑', '↓'] },
+    { id: 'open', action: t.keyOpen, apple: ['Enter'], other: ['Enter'] },
+    { id: 'select', action: t.keySelect, apple: ['Space'], other: ['Space'] },
+    { id: 'delete', action: t.keyDelete, apple: ['Delete'], other: ['Delete'] }
   ])
 </script>
 

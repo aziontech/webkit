@@ -25,14 +25,14 @@ messaging, writing style, interface text); Marketing lists the website pages and
 pieces, then a Templates section (slide decks, documents, spreadsheets, social, events).
 Component, block and pattern addresses never move; an address that moved forwards from its old
 one (`MOVED` in `src/lib/areas.ts`): the client router redirects it, and the build writes a static
-page at the old address, and at its `/pt-BR` and `/es` forms, that forwards with
+page at the old address that forwards with
 `location.replace` and a meta refresh (`redirectPages()` in `plugins/docs-plugin.ts`). The retired
 `/content/*`, `/website/*` and `/templates/*` addresses all forward this way.
 
 Every page the areas plan lists already has its final address, title and sidebar place
 (`AREA_MENUS` in `src/lib/areas.ts`, the order of each area's sidebar). A page whose writing is
 still to come is listed in `PLANNED_PAGES`: it renders `src/pages/planned-page.vue` (title,
-summary and breadcrumb from the `planned` strings of the three catalogs) around a body file of its
+summary and breadcrumb from the `planned` strings) around a body file of its
 own, `src/pages/planned/<area>-<page>.vue`, which today holds one paragraph on what the page will
 hold and a Coming soon state (`planned-notice.vue`, an `EmptyState`). To write the page, replace
 that body file; the route, sidebar and strings stay. A page still being written is not in site
@@ -67,12 +67,7 @@ gets them from the brand team (OD-1201-5, R3-NAV-4).
 
 Brand (with its Content section), the two content pages of Foundations (`/foundations/messages`,
 `/foundations/sample-data`) and the Marketing templates are English only and are never translated
-(OD-1201-6, R3-NAV-3): the whole Brand area, and every other page marked `english: true` in
-`src/lib/areas.ts`. Their strings live only in `src/lib/i18n.ts` (`ENGLISH_ONLY_KEYS` and the
-`brand*`, `content*` and `templates*` planned strings in `src/lib/areas.ts`), never in
-`i18n-pt-br.ts` or `i18n-es.ts`, and their pages
-wrap their content in `english-only.vue`, which gives it English strings, the English Azion UI
-catalog and `lang="en"` under any site language. The owner of Azion Design writes and approves the
+(OD-1201-6, R3-NAV-3), like the rest of the site. The owner of Azion Design writes and approves the
 Brand and Content text himself (OD-1201-4); a change to it goes to him for review.
 
 | Page                                 | Source                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -152,13 +147,13 @@ its rule, so the list only shrinks.
 `npx @aziontech/ui doctor` in `apps/docs` passes except where the site differs from an app on
 purpose:
 
-| Check                  | Why the docs site differs                                                                                                                                                                                                                                  |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| blocks file            | The site renders every block as it is in the package and copies none, so it has no `azion-ui.blocks.json`.                                                                                                                                                 |
-| `azion-ui.css` @source | The site has no `src/azion-ui.css`. It splits its utilities by route (`src/styles/docs-utilities.css`, `full-utilities.css`, the frame sheets) and registers the package in the generated `.build/css/*.css` sheets, so a page loads only its own classes. |
-| theme import           | `src/main.ts` imports `@aziontech/theme` and its fonts itself, beside `src/styles/main.css`; there is no `src/azion-ui.css` to hold them.                                                                                                                  |
-| styles import          | Same reason: `src/main.ts` imports `src/styles/main.css`, not `./azion-ui.css`.                                                                                                                                                                            |
-| typescript             | `typescript` comes in as the peer of `vue-tsc`; listing it in `devDependencies` changes the lockfile, so it waits for the next dependency change.                                                                                                          |
+| Check                  | Why the docs site differs                                                                                                                                                                                 |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| blocks file            | The site renders every block as it is in the package and copies none, so it has no `azion-ui.blocks.json`.                                                                                                |
+| `azion-ui.css` @source | The site has no `src/azion-ui.css`. It has one stylesheet, `src/styles/main.css` with `utilities.css`, which registers the package; blocks and examples come from the generated `.build/css/content.css`. |
+| theme import           | `src/main.ts` imports `@aziontech/theme` and its fonts itself, beside `src/styles/main.css`; there is no `src/azion-ui.css` to hold them.                                                                 |
+| styles import          | Same reason: `src/main.ts` imports `src/styles/main.css`, not `./azion-ui.css`.                                                                                                                           |
+| typescript             | `typescript` comes in as the peer of `vue-tsc`; listing it in `devDependencies` changes the lockfile, so it waits for the next dependency change.                                                         |
 
 `npx @aziontech/ui sync --check` has nothing to sync: the repository holds the agent bundle sources.
 
@@ -168,8 +163,7 @@ monorepo:
 - **Lint and hook dependencies** (`eslint`, `stylelint`, their parsers, `husky`): the repository
   root installs them for every workspace.
 - **`src/azion-ui.css`, `src/azion-ui.sources.css`, the `azionUi()` Vite plugin and the
-  `src/main.ts` style import**: the per-route sheets and `tailwindPerSheet()` (the `azion-ui.css`
-  row above), which keep the build under its heap budget.
+  `src/main.ts` style import**: the site's own stylesheet (the `azion-ui.css` row above).
 - **The `AGENTS.md` block and the `.agents/` copies**: the repository root holds their sources and
   its own `AGENTS.md`, the contributors' door.
 - **`typescript`**: the row above.
@@ -272,21 +266,22 @@ How it is checked:
 
 ## Build and deploy
 
-`pnpm build:docs` runs `vite-ssg build`: a client build, a server build, and then every route
-(listed in `vite.config.ts`, `includedRoutes`) is rendered to `dist/<route>/index.html` and hydrated
-in the browser. The output is plain static files:
+`pnpm build:docs` runs `scripts/build.mjs`. It builds the client bundle and the server bundle at the
+same time, then worker threads render every route of `plugins/routes.ts` to
+`dist/<route>/index.html`. The output is plain static files, the same bytes for the same sources:
 
-- Any static host works (Azion Edge Storage + an Edge Application, S3, Netlify, GitHub Pages…).
-  Upload `apps/docs/dist/` as is.
-- Serve `/<route>/` from `/<route>/index.html` (the default on most hosts) and `404/index.html` for
-  unknown paths.
-- Every example frame (`/frame/example/<name>/<file>`) is its own prerendered page, like the block
-  frames. `frame/example/index.html` is the fallback for a path that has no page of its own
-  (`scripts/serve.mjs` does this).
-- Every docs page is also prerendered in Portuguese and Spanish under `/pt-BR/<route>` and
-  `/es/<route>` (frames and the 404 page are not). A reader who saved a language is sent to that
-  language's page by the inline script in `index.html` before the first paint, and the app then
-  shows the unprefixed path; a shared `/pt-BR/…` link opens in that language.
+- **A page holds text, a component holds its look.** The HTML of a page has its titles, text, tables
+  and links. Controls (buttons, menus, copy buttons, live examples) mount in the browser from
+  `interactive-only.vue`, so a change to a component changes JavaScript and CSS files and no page.
+- **Two pages serve every preview**: `frame/example/index.html` and `frame/block/index.html` read the
+  address and load the example or the block. A host rewrites every path under `/frame/example/` and
+  `/frame/block/` to them, as `scripts/serve.mjs` and `azion.config.cjs` do.
+- `docs.js` and `docs.css` keep their names and need a short cache; every file under `/_app/` has a
+  hash in its name and can be cached for a year.
+- The site is in English only. `LanguageSelect`, `ConfigProvider`, the Languages page and `?lang=` on
+  a preview still show Portuguese and Spanish. `check:dist` fails on a link to `/pt-BR` or `/es`.
+- Any static host works. Serve `/<route>/` from `/<route>/index.html` (the default on most hosts) and
+  `404/index.html` for unknown paths.
 - Send the security headers `scripts/serve.mjs` sends: `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: strict-origin-when-cross-origin`, and on each HTML page a
   `Content-Security-Policy` of `frame-ancestors 'self'; object-src 'none'; base-uri 'self';
@@ -303,30 +298,30 @@ in the browser. The output is plain static files:
   server and left out of the build; set `DOCS_PROPOSALS=1` at build time to ship them, as a
   review host does.
 
-### Build memory
+### Deploy
 
-The build renders about 2,900 routes in one Node process with a 4 GB heap
-(`--max-old-space-size=4096`), and CI runs it on 16 GB machines, so memory that piles up across
-files or routes fails the build there first. On 2026-12-03 the live heap peaked at about 1.7 GB.
+`pnpm deploy:docs` (`scripts/deploy.mjs`) publishes `dist` to Azion. Each deploy is a **version** with
+a storage folder of its own, named after the major of `@aziontech/ui` and the time
+(`v6-20270102030405`):
 
-- **Tailwind compiles one sheet at a time.** Every example and block frame has its own stylesheet
-  (`.build/css/frames/`), about 900 sheets. The stock `@tailwindcss/vite` keeps the compiler of
-  every sheet it built until the plugin is dropped, and Vite 8 (rolldown) holds the plugins of a
-  finished build for the rest of the process. `plugins/tailwind-per-sheet.ts` builds each sheet
-  with a fresh Tailwind instance, so its compiler is freed when the sheet is done; the dev server
-  uses the stock plugin. The output is byte for byte the same.
-- **The build reports its peak live heap.** `scripts/heap-budget.mjs` is loaded into the build
-  process, reads the used heap right after every full garbage collection from V8's `GCProfiler`
-  (not from a `gc` performance observer, whose late callback also counted fresh garbage and read
-  3.3 GB on CI for a build that held 2.0 GB) and prints `Live heap peaked at … MB`
-  at the end. Above the budget (`HEAP_BUDGET_MB` in `scripts/lib/heap-budget.mjs`, 3,000 MB) the
-  build fails, before the 4 GB limit stops it with an out-of-memory crash. `DOCS_HEAP_BUDGET_MB`
-  overrides it for one run; `test/heap-budget.test.ts` keeps the budget under three quarters of
-  the limit.
-- **When it fails**, find what keeps memory alive instead of raising the budget: run the build with
-  `DOCS_ROUTES` set to a few routes and `node --heap-prof`, or take a `v8.writeHeapSnapshot()` in a
-  plugin hook between the client and the server build, and follow the retainers. A module-level
-  cache, map or array filled per file or per route is the usual cause.
+1. Compare `dist` with the list of files of the version before (`versions/<id>.json` in the bucket).
+2. Upload the files that changed, and have storage copy the rest into the new folder. The hashed
+   `/_app/` files of the version before are copied too, so a tab opened before the deploy still works.
+3. Check that the folder is complete and write its list of files.
+4. Switch the site to the new folder with `azion build` and `azion deploy --skip-build`.
+5. Remove the versions past the ten newest of each major.
+
+A deploy that fails before step 4 leaves the site as it was. Readers only ever see the live version.
+
+| Command                                   | What it does                                            |
+| ----------------------------------------- | ------------------------------------------------------- |
+| `node scripts/deploy.mjs --dry-run`       | Says what a deploy would upload and changes nothing.    |
+| `node scripts/deploy.mjs --list`          | Lists the versions in storage, newest first.            |
+| `node scripts/deploy.mjs --activate <id>` | Switches to a version already in storage: the rollback. |
+
+The script needs an Azion login: the Azion CLI's own (`azion login`) or `AZION_PERSONAL_TOKEN`. It
+creates a storage key that lives for 60 minutes and deletes it at the end, so no storage key is kept
+anywhere. `test/deploy.test.ts` runs it against a storage server in memory.
 
 ## Performance and external links
 

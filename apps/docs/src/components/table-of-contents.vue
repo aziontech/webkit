@@ -3,14 +3,14 @@
   import ScrollArea from '@aziontech/ui/scroll-area'
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 
-  import { usePageMessages } from '../lib/i18n'
+  import { messages } from '../lib/i18n'
 
   const props = withDefaults(
     defineProps<{ items: { id: string; text: string; depth: number }[]; compact?: boolean }>(),
     { compact: false }
   )
 
-  const t = usePageMessages()
+  const t = messages
   const active = ref('')
   const open = ref(false)
   const barEl = ref<HTMLElement | null>(null)
@@ -170,7 +170,7 @@
           <div class="p-(--spacing-xs)">
             <DocTableOfContents
               :items="items"
-              :active-id="active"
+              :active-key="active"
               :title="t.onThisPage"
               @select="onSelect"
             />

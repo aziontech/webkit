@@ -3,7 +3,7 @@
   import DocProse from '@aziontech/ui/doc-prose'
   import { computed } from 'vue'
 
-  import { usePageMessages } from '../lib/i18n'
+  import { messages } from '../lib/i18n'
   import type { PairType } from '../lib/types'
   import RawHtml from './raw-html.vue'
 
@@ -19,7 +19,6 @@
       dontItems?: string[]
       doId?: string
       dontId?: string
-      bodyLang?: string
     }>(),
     {
       type: 'guidance',
@@ -29,12 +28,11 @@
       doItems: () => [],
       dontItems: () => [],
       doId: '',
-      dontId: '',
-      bodyLang: undefined
+      dontId: ''
     }
   )
 
-  const t = usePageMessages()
+  const t = messages
 
   const CODE_ONLY = /^<pre[\s>][\s\S]*<\/pre>$/
 
@@ -45,8 +43,8 @@
 
   const heading = computed(() => `h${Math.min(Math.max(props.level, 2), 6)}`)
   const labels = computed(() => {
-    if (props.type === 'usage') return { do: t.value.whenToUse, dont: t.value.whenNotToUse }
-    return { do: t.value.do, dont: t.value.dont }
+    if (props.type === 'usage') return { do: t.whenToUse, dont: t.whenNotToUse }
+    return { do: t.do, dont: t.dont }
   })
   const columns = computed(() =>
     [
@@ -106,7 +104,6 @@
       </template>
       <DocProse
         v-if="column.html"
-        :lang="bodyLang"
         :class="column.code ? 'docs-pair-code' : undefined"
       >
         <ul v-if="column.items.length">
@@ -121,7 +118,6 @@
       </DocProse>
       <ul
         v-else
-        :lang="bodyLang"
         class="flex list-disc flex-col gap-(--spacing-xs) ps-(--spacing-md) text-body-sm"
       >
         <RawHtml

@@ -102,6 +102,12 @@ export const routes: RouteRecordRaw[] = [
     meta: { plannedPage: page.path }
   })),
   {
+    path: '/frame/block',
+    name: 'block-frame-shell',
+    component: () => import('./pages/block-frame-page.vue'),
+    meta: { bare: true }
+  },
+  {
     path: '/frame/block/:id(.*)/:state',
     name: 'block-frame',
     component: () => import('./pages/block-frame-page.vue'),

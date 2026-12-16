@@ -4,7 +4,8 @@
   import { computed } from 'vue'
 
   import data from '../../../../demos/flows.json' with { type: 'json' }
-  import { usePageMessages } from '../../lib/i18n'
+  import InteractiveOnly from '../../components/interactive-only.vue'
+  import { messages } from '../../lib/i18n'
 
   interface DemoFlow {
     name: string
@@ -13,7 +14,7 @@
     routes: string[]
   }
 
-  const t = usePageMessages()
+  const t = messages
 
   const flows = computed(() =>
     (data.flows as DemoFlow[]).map((flow) => {
@@ -58,11 +59,12 @@
             class="min-w-0 flex-1 truncate text-body-code-sm text-(--text-default)"
             >{{ flow.command }}</code
           >
-          <CopyButton
-            :value="flow.command"
-            :aria-label="`${t.demosCopyCommand}: ${flow.title}`"
-            size="small"
-          />
+          <InteractiveOnly
+            ><CopyButton
+              :value="flow.command"
+              :aria-label="`${t.demosCopyCommand}: ${flow.title}`"
+              size="small" /><template #placeholder><div class="size-7" /></template
+          ></InteractiveOnly>
         </div>
         <Link
           :href="flow.href"

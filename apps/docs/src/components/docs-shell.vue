@@ -1,6 +1,4 @@
 <script setup lang="ts">
-  import '../styles/docs-utilities.css'
-
   import AppHeader from '@aziontech/ui/app-header'
   import Brand from '@aziontech/ui/brand'
   import Button from '@aziontech/ui/button'
@@ -8,7 +6,6 @@
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
   import IconButton from '@aziontech/ui/icon-button'
-  import LanguageSelect from '@aziontech/ui/language-select'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelHeader from '@aziontech/ui/panel-header'
   import SearchTrigger from '@aziontech/ui/search-trigger'
@@ -19,7 +16,6 @@
     computed,
     defineAsyncComponent,
     hydrateOnIdle,
-    type HydrationStrategy,
     nextTick,
     onMounted,
     ref,
@@ -27,11 +23,13 @@
   } from 'vue'
   import { useRoute } from 'vue-router'
 
+  import { useInteractive } from '../composables/use-interactive'
+  import { useMediaQuery } from '../composables/use-media-query'
   import { useRouteFocus } from '../composables/use-route-focus'
   import { activeArea } from '../lib/active-area'
   import { afterIdle } from '../lib/after-idle'
-  import { AREA_LABEL, AREAS, englishOnlyLang } from '../lib/areas'
-  import { LOCALES, messages } from '../lib/i18n'
+  import { AREA_LABEL, AREAS } from '../lib/areas'
+  import { messages } from '../lib/i18n'
   import { searchOpen } from '../lib/search-open'
   import { settings } from '../lib/settings'
   import DirectionToggle from './direction-toggle.vue'
@@ -49,35 +47,13 @@
 
   const WIDE = '(min-width: 64rem)'
 
-  const hydrateWhenShown: HydrationStrategy = (hydrate, forEach) => {
-    const query = globalThis.matchMedia?.(WIDE)
-    if (!query || query.matches) return hydrateOnIdle()(hydrate, forEach)
-    const onChange = (event: MediaQueryListEvent) => {
-      if (!event.matches) return
-      query.removeEventListener('change', onChange)
-      hydrate()
-    }
-    query.addEventListener('change', onChange)
-    return () => query.removeEventListener('change', onChange)
-  }
+  const DocsSidebar = defineAsyncComponent(loadSidebar)
+  const HeaderSettings = defineAsyncComponent(loadHeaderSettings)
+  const HeaderNav = defineAsyncComponent({ loader: loadHeaderNav, hydrate: hydrateOnIdle() })
+  const SiteFooter = defineAsyncComponent({ loader: loadSiteFooter, hydrate: hydrateOnIdle() })
 
-  const DocsSidebar = defineAsyncComponent({
-    loader: loadSidebar,
-    hydrate: hydrateWhenShown
-  })
-  const HeaderNav = defineAsyncComponent({
-    loader: loadHeaderNav,
-    hydrate: hydrateWhenShown
-  })
-
-  const HeaderSettings = defineAsyncComponent({
-    loader: loadHeaderSettings,
-    hydrate: hydrateOnIdle()
-  })
-  const SiteFooter = defineAsyncComponent({
-    loader: loadSiteFooter,
-    hydrate: hydrateOnIdle()
-  })
+  const interactive = useInteractive()
+  const wide = useMediaQuery(WIDE)
 
   const route = useRoute()
   const navigated = ref(false)
@@ -93,8 +69,7 @@
   const sections = computed(() =>
     AREAS.map((area) => ({
       to: area.to,
-      label: t.value[AREA_LABEL[area.id]],
-      lang: englishOnlyLang(area.id, settings.locale)
+      label: t[AREA_LABEL[area.id]]
     }))
   )
 
@@ -110,8 +85,7 @@
 
   const sidebarLabel = computed(
     () =>
-      sections.value.find((section) => section.to === activeSection.value)?.label ??
-      t.value.foundations
+      sections.value.find((section) => section.to === activeSection.value)?.label ?? t.foundations
   )
 
   const announcement = useRouteFocus()
@@ -157,8 +131,9 @@
       <AppHeader :aria-label="t.siteHeader">
         <AppHeader.Start class="shrink-0!">
           <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-            <div class="shrink-0 xl:hidden">
+            <div class="size-8 shrink-0 xl:hidden">
               <IconButton
+                v-if="interactive"
                 icon="az az-menu"
                 variant="outline"
                 size="medium"
@@ -189,21 +164,24 @@
             class="flex min-w-0 xl:max-[90rem]:@container xl:max-[90rem]:w-8 xl:max-[90rem]:shrink-0"
           >
             <SearchTrigger
+              v-if="interactive"
               collapsible
               :label="t.search"
               @open="searchOpen = true"
             />
           </div>
-          <HeaderSettings />
+          <HeaderSettings v-if="interactive" />
         </AppHeader.End>
       </AppHeader>
     </div>
 
     <div class="relative flex min-h-0 flex-1">
-      <div class="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-80 shrink-0 lg:flex">
+      <div
+        class="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-80 shrink-0 bg-(--bg-surface) lg:flex"
+      >
         <DocsSidebar
+          v-if="interactive && wide"
           :label="sidebarLabel"
-          :lang="englishOnlyLang(activeArea(route.path), settings.locale)"
         />
       </div>
 
@@ -221,6 +199,7 @@
     </div>
 
     <Drawer
+      v-if="interactive"
       v-model:open="navOpen"
       dismissible
       side="start"
@@ -237,7 +216,6 @@
                 v-for="section in sections"
                 :key="section.to"
                 :href="section.to"
-                :lang="section.lang"
                 :label="section.label"
                 :aria-current="activeSection === section.to ? 'page' : undefined"
                 :variant="activeSection === section.to ? 'secondary' : 'outline'"
@@ -248,12 +226,6 @@
               class="flex flex-wrap items-center gap-(--spacing-xs)"
               data-docs-drawer-settings
             >
-              <LanguageSelect
-                v-model="settings.locale"
-                variant="outline"
-                :options="LOCALES"
-                :aria-label="t.language"
-              />
               <DirectionToggle />
               <ThemeSwitcher
                 v-model="settings.theme"
@@ -266,7 +238,10 @@
       </DrawerContent>
     </Drawer>
 
-    <SearchCommand v-model:open="searchOpen" />
+    <SearchCommand
+      v-if="interactive"
+      v-model:open="searchOpen"
+    />
     <Toaster v-if="hasCopyToasts" />
   </div>
 </template>

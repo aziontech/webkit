@@ -6,9 +6,7 @@
   import RuntimeApiScene from '@aziontech/ui/assets/runtime-api-scene'
   import Card from '@aziontech/ui/card'
   import ConsoleMockup from '@aziontech/ui/console-mockup'
-  import CopyText from '@aziontech/ui/copy-text'
   import Diagram from '@aziontech/ui/diagram'
-  import DocPageHeader from '@aziontech/ui/doc-page-header'
   import Illustration from '@aziontech/ui/illustration'
   import Link from '@aziontech/ui/link'
   import Marquee from '@aziontech/ui/marquee'
@@ -22,6 +20,9 @@
   import { useRoute } from 'vue-router'
 
   import DeferredRender from '../components/deferred-render.vue'
+  import CopyText from '../components/docs-copy-text.vue'
+  import DocPageHeader from '../components/docs-page-header.vue'
+  import InteractiveOnly from '../components/interactive-only.vue'
   import {
     ASSET_KIND_COPY,
     ASSET_KINDS,
@@ -29,13 +30,10 @@
     ASSET_LIBRARY_LEAD,
     type AssetKind,
     assetKindPath,
-    bodyLang,
-    pathLang,
     VISUAL_CATEGORIES,
     visualCategoryPath
   } from '../lib/areas'
   import { format, messages, pageTitle } from '../lib/i18n'
-  import { settings } from '../lib/settings'
   import type { DocsNamedAsset } from '../lib/types'
   import NotFound from './not-found-page.vue'
 
@@ -66,7 +64,7 @@
     category.value && category.value !== 'missing' ? category.value : null
   )
 
-  const title = computed(() => shownCategory.value?.title ?? copy.value?.title ?? t.value.assets)
+  const title = computed(() => shownCategory.value?.title ?? copy.value?.title ?? t.assets)
   const lead = computed(
     () => shownCategory.value?.summary ?? copy.value?.summary ?? ASSET_LIBRARY_LEAD
   )
@@ -77,10 +75,10 @@
   })
 
   const breadcrumbs = computed(() => [
-    { label: t.value.areaMarketing, href: '/marketing' },
+    { label: t.areaMarketing, href: '/marketing' },
     ...(copy.value
-      ? [{ label: t.value.assets, href: ASSET_LIBRARY }, ...kindCrumbs()]
-      : [{ label: t.value.assets }])
+      ? [{ label: t.assets, href: ASSET_LIBRARY }, ...kindCrumbs()]
+      : [{ label: t.assets }])
   ])
 
   function kindCrumbs() {
@@ -133,8 +131,8 @@
   )
 
   const motionOptions = computed(() => [
-    { label: t.value.motionOn, value: 'on' },
-    { label: t.value.motionOff, value: 'off' }
+    { label: t.motionOn, value: 'on' },
+    { label: t.motionOff, value: 'off' }
   ])
 
   const VISUAL_LANGUAGE = '/foundations/visual-language'
@@ -216,7 +214,6 @@
       <section
         class="flex max-w-3xl flex-col gap-(--spacing-sm)"
         aria-labelledby="assets-standard"
-        :lang="bodyLang(settings.locale)"
       >
         <h2
           id="assets-standard"
@@ -296,7 +293,6 @@
         <Link
           inline
           :href="VISUAL_LANGUAGE"
-          :lang="pathLang(VISUAL_LANGUAGE, settings.locale)"
           >Visual language</Link
         >
       </p>
@@ -306,7 +302,7 @@
         severity="warning"
         :title="t.illustrationsDeprecated"
       >
-        <span :lang="bodyLang(settings.locale)"
+        <span
           >Do not add illustrations or put them on new pages. Show a screen with a
           <Link
             inline
@@ -393,21 +389,19 @@
 
       <template v-else-if="kind === 'product-visuals'">
         <div class="flex flex-wrap items-center justify-between gap-(--spacing-sm)">
-          <p
-            class="max-w-2xl text-body-sm text-(--text-muted)"
-            :lang="bodyLang(settings.locale)"
-          >
+          <p class="max-w-2xl text-body-sm text-(--text-muted)">
             Motion on is the default: every visual plays its beat on its own while it is in view, on
             touch screens too. Motion off holds each one on its last beat, the picture for PDF and
             slides (<code class="text-code-sm">motion="still"</code>, or
             <code class="text-code-sm">?motion=off</code> on this page).
           </p>
-          <ToggleGroup
-            v-model="motion"
-            :options="motionOptions"
-            :aria-label="t.motion"
-            size="small"
-          />
+          <InteractiveOnly
+            ><ToggleGroup
+              v-model="motion"
+              :options="motionOptions"
+              :aria-label="t.motion"
+              size="small" /><template #placeholder><div class="h-7" /></template
+          ></InteractiveOnly>
         </div>
         <section
           v-for="group in visualGroups"

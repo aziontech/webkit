@@ -14,9 +14,9 @@ import type { Plugin, ResolvedConfig } from 'vite'
 
 import { ASSET_LIBRARY, ASSETS_HASH_TARGETS, MOVED, WEBSITE_CATEGORIES } from '../src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
-import { LOCALE_PREFIXES, localePath } from '../src/lib/locale-path.ts'
 import { MOVED_FROM_FOUNDATIONS } from '../src/lib/patterns.ts'
 import type { DocsLogoFile } from '../src/lib/types.ts'
+import { cacheSourceReads, oncePerBuild } from './build-cache.ts'
 import {
   buildAssets,
   buildComponent,
@@ -152,9 +152,6 @@ export function redirectPage(to: string, byHash: Record<string, string> = {}): s
 /** An old address, the address it forwards to, and the addresses a hash on it forwards to. */
 export type RedirectPage = [from: string, to: string, byHash?: Record<string, string>]
 
-const localeHashes = (byHash: Record<string, string>, locale: string) =>
-  Object.fromEntries(Object.entries(byHash).map(([hash, to]) => [hash, localePath(to, locale)]))
-
 export function redirectPages(
   moved: Record<string, string> = {
     ...MOVED,
@@ -166,18 +163,10 @@ export function redirectPages(
     '/assets': [ASSET_LIBRARY, ASSETS_HASH_TARGETS]
   }
 ): RedirectPage[] {
-  const entries: RedirectPage[] = [
+  return [
     ...Object.entries(moved).map(([from, to]): RedirectPage => [from, to]),
     ...Object.entries(hashed).map(([from, [to, byHash]]): RedirectPage => [from, to, byHash])
   ]
-  return entries.flatMap(([from, to, byHash]) => [
-    [from, to, byHash] as RedirectPage,
-    ...LOCALE_PREFIXES.map((locale): RedirectPage => [
-      localePath(from, locale),
-      localePath(to, locale),
-      byHash && localeHashes(byHash, locale)
-    ])
-  ])
 }
 
 export function brandContentLlms(): string {
@@ -202,14 +191,14 @@ export function brandContentLlms(): string {
   return `${lines.join('\n')}\n`
 }
 
-function exampleFiles(): Map<string, string[]> {
+const exampleFiles = oncePerBuild((): Map<string, string[]> => {
   const byDir = new Map<string, string[]>()
   for (const file of walk(EXAMPLES_DIR, (name) => /\.(vue|json)$/.test(name))) {
     const dir = relative(EXAMPLES_DIR, dirname(file))
     byDir.set(dir, [...(byDir.get(dir) ?? []), file])
   }
   return byDir
-}
+})
 
 function loaderMap(entries: [string, string][]): string {
   return `{\n${entries.map(([key, value]) => `  ${JSON.stringify(key)}: ${value}`).join(',\n')}\n}`
@@ -234,8 +223,10 @@ function examplesModule(dir: string): string {
   ].join('\n')
 }
 
+const indexedBlocks = oncePerBuild(() => buildIndex().blocks)
+
 function blockModule(dir: string): string {
-  const block = buildIndex().blocks.find((item) => item.dir === dir)
+  const block = indexedBlocks().find((item) => item.dir === dir)
   const base = join(BLOCKS_DIR, dir)
   const states = (block?.states ?? []).map((state) => [state.file, join(base, state.file)])
   const guidelines = join(base, 'guidelines.md')
@@ -287,6 +278,7 @@ export function docsPlugin(): Plugin {
     enforce: 'pre',
     configResolved(resolved) {
       config = resolved
+      if (resolved.command === 'build') cacheSourceReads()
     },
     async resolveId(id, importer) {
       if (

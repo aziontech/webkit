@@ -1,0 +1,45 @@
+<script setup lang="ts">
+  import type { DocPageHeaderProps } from '@aziontech/ui/doc-page-header'
+  import DocPageHeader from '@aziontech/ui/doc-page-header'
+  import Link from '@aziontech/ui/link'
+  import { computed } from 'vue'
+
+  import { useInteractive } from '../composables/use-interactive'
+
+  const props = withDefaults(
+    defineProps<{ metaActions?: NonNullable<DocPageHeaderProps['metaActions']> }>(),
+    { metaActions: () => [] }
+  )
+
+  defineSlots<{ description?(): unknown; details?(): unknown }>()
+
+  const interactive = useInteractive()
+  const links = computed(() => props.metaActions.filter((action) => action.href))
+</script>
+
+<template>
+  <DocPageHeader :meta-actions="interactive ? metaActions : []">
+    <template
+      v-if="$slots['description']"
+      #description
+    >
+      <slot name="description" />
+    </template>
+    <template #details>
+      <slot name="details" />
+      <div
+        v-if="!interactive && metaActions.length"
+        class="flex h-7 items-center text-label-sm text-(--text-muted)"
+        data-docs-meta-links
+      >
+        <Link
+          v-for="action in links"
+          :key="action.href"
+          :href="action.href"
+          :target="action.target"
+          :label="action.label"
+        />
+      </div>
+    </template>
+  </DocPageHeader>
+</template>

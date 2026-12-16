@@ -1,8 +1,8 @@
 <script setup lang="ts">
-  import DocPageHeader from '@aziontech/ui/doc-page-header'
   import { useHead } from '@unhead/vue'
   import { computed, defineAsyncComponent } from 'vue'
 
+  import DocPageHeader from '../components/docs-page-header.vue'
   import SourceDoc from '../components/source-doc.vue'
   import { messages, pageTitle } from '../lib/i18n'
 
@@ -12,7 +12,7 @@
 
   useHead({
     title: pageTitle('Icons'),
-    meta: [{ name: 'description', content: computed(() => t.value.iconsLead) }]
+    meta: [{ name: 'description', content: computed(() => t.iconsLead) }]
   })
 </script>
 

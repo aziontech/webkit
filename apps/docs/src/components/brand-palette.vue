@@ -1,12 +1,12 @@
 <script setup lang="ts">
   import { brandColors, brandCombinations } from '@aziontech/theme/brand-palette'
-  import CopyText from '@aziontech/ui/copy-text'
   import { computed } from 'vue'
 
   import { contrastRatio, formatRatio } from '../lib/brand-contrast'
-  import { usePageMessages } from '../lib/i18n'
+  import { messages } from '../lib/i18n'
+  import CopyText from './docs-copy-text.vue'
 
-  const t = usePageMessages()
+  const t = messages
   const byId = new Map(brandColors.map((color) => [color.id, color]))
   const colorOf = (id: string) => byId.get(id)
 
@@ -37,7 +37,7 @@
                 hex: color.hex,
                 large: pair.size === 'large',
                 ratio: formatRatio(contrastRatio(background.hex, color.hex)),
-                size: pair.size === 'large' ? t.value.brandPaletteLarge : t.value.brandPaletteBody
+                size: pair.size === 'large' ? t.brandPaletteLarge : t.brandPaletteBody
               }
             ]
           })

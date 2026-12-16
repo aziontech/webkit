@@ -15,13 +15,12 @@ const vueFiles = (dir: string): string[] =>
         : []
   )
 
-test('the index leads and the Copy for AI tips are translated', () => {
-  for (const catalog of ['lib/i18n-pt-br.ts', 'lib/i18n-es.ts']) {
+test('the index leads and the Copy for AI tips come from the catalog', () => {
+  for (const catalog of ['lib/i18n.ts']) {
     const text = read(catalog)
     for (const key of ['componentsLead', 'blocksLead', 'copyPageTip', 'copyBlockTip']) {
       const value = new RegExp(`\\b${key}:\\s*'([^']+)'`).exec(text)?.[1] ?? ''
       assert.ok(value, `${catalog} ${key}`)
-      assert.doesNotMatch(value, /ready to paste|each with its/, `${catalog} ${key}`)
     }
   }
   const pages = ['components/component-grid.vue', 'pages/blocks-page.vue']
@@ -45,7 +44,7 @@ test('How it is built is an open section like Accessibility, never a disclosure'
   const page = read('pages/component-page.vue')
   assert.match(
     page,
-    /<DocHeading\s+anchor="how-it-is-built"\s+class="text-heading-md"\s*>\{\{ t\.howItIsBuilt \}\}<\/DocHeading>/
+    /<DocHeading\s+anchor="how-it-is-built"\s+class="text-heading-md"\s*>\{\{ t\.howItIsBuilt \}\}<\/DocHeading\s*>/
   )
   assert.doesNotMatch(page, /<details|<summary/)
 })
@@ -84,7 +83,7 @@ test('a rule or skill the docs site renders speaks as a page and spells Azion UI
 test('the site is Azion Design and the library is Azion UI (OD-1129-27, OD-1129-28)', () => {
   const value = (text: string, key: string) =>
     new RegExp(`\\b${key}:\\s*'([^']+)'`).exec(text)?.[1] ?? ''
-  for (const catalog of ['lib/i18n.ts', 'lib/i18n-pt-br.ts', 'lib/i18n-es.ts']) {
+  for (const catalog of ['lib/i18n.ts']) {
     const text = read(catalog)
     assert.equal(value(text, 'siteName'), 'Design', catalog)
     assert.equal(value(text, 'siteTitle'), 'Azion Design', catalog)
@@ -100,7 +99,7 @@ test('the site is Azion Design and the library is Azion UI (OD-1129-27, OD-1129-
   assert.match(read('pages/home-page.vue'), /title: pageTitle\(\)/)
 })
 
-test('a page still being written takes every word from the three catalogs', () => {
+test('a page still being written takes every word from the catalog', () => {
   const files = [
     'pages/planned-page.vue',
     'components/planned-notice.vue',

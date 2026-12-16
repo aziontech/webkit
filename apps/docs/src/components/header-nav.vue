@@ -3,7 +3,7 @@
 
   defineProps<{
     label: string
-    sections: { to: string; label: string; lang?: string }[]
+    sections: { to: string; label: string }[]
     active: string
   }>()
 </script>
@@ -21,7 +21,6 @@
         <NavigationMenu.Link
           :href="section.to"
           :active="active === section.to"
-          :lang="section.lang"
           >{{ section.label }}</NavigationMenu.Link
         >
       </NavigationMenu.Item>

@@ -1,87 +1,37 @@
 import { fileURLToPath } from 'node:url'
 
+import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
-import { defineConfig, type UserConfig } from 'vite'
-import type { ViteSSGOptions } from 'vite-ssg'
+import { defineConfig } from 'vite'
 
-import {
-  bundlerRuntimePlugin,
-  chunkGraphPlugin,
-  moveBuildManifests
-} from './plugins/chunk-graph.ts'
-import { buildIndex, exampleFrameRoutes } from './plugins/content.ts'
-import { cssSourcesPlugin, writeDocsSources } from './plugins/css-sources.ts'
-import { copyDemos } from './plugins/demos.ts'
+import { bundlerRuntimePlugin, chunkGraphPlugin } from './plugins/chunk-graph.ts'
+import { chunkGroups } from './plugins/chunk-groups.ts'
+import { writeContentSources } from './plugins/css-sources.ts'
 import { docsPlugin } from './plugins/docs-plugin.ts'
 import { fontPreloadPlugin } from './plugins/font-preload.ts'
-import { tailwindPerSheet } from './plugins/tailwind-per-sheet.ts'
-import { AREA_ROUTES } from './src/lib/areas.ts'
-import { FOUNDATION_SLUGS } from './src/lib/foundations.ts'
-import { localizedRoutes } from './src/lib/locale-path.ts'
-import { PATTERN_REFERENCES, PATTERN_SLUGS } from './src/lib/patterns.ts'
 
-function staticRoutes(): string[] {
-  const routes = pageRoutes()
-  return [...routes, ...localizedRoutes(routes)]
+writeContentSources()
+
+const split = chunkGroups(fileURLToPath(new URL('./src/main.ts', import.meta.url)))
+
+const ENTRY = 'docs'
+
+const clientOutput = {
+  entryFileNames: '[name].js',
+  assetFileNames: ({ names }: { names: string[] }) =>
+    names.includes(`${ENTRY}.css`) ? `${ENTRY}.css` : '_app/[name]-[hash][extname]',
+  codeSplitting: { groups: split.groups }
 }
 
-function pageRoutes(): string[] {
-  const { components, blocks } = buildIndex()
-  return [
-    '/',
-    '/components',
-    '/blocks',
-    '/foundations',
-    '/ai',
-    ...AREA_ROUTES,
-    ...FOUNDATION_SLUGS.map((slug) => `/foundations/${slug}`),
-    '/patterns',
-    ...PATTERN_SLUGS.map((slug) => `/patterns/${slug}`),
-    ...PATTERN_REFERENCES.map((reference) => reference.path),
-    ...components.map((item) => `/components/${item.name}`),
-    ...blocks.map((block) => `/blocks/${block.id}`),
-    ...blocks.flatMap((block) =>
-      block.states.map((state) => `/frame/block/${block.id}/${state.slug}`)
-    ),
-    '/frame/example',
-    ...exampleFrameRoutes(),
-    '/404'
-  ]
-}
-
-const ssgOptions: Partial<ViteSSGOptions> = {
-  entry: 'src/main.ts',
-  dirStyle: 'nested',
-  formatting: 'none',
-  concurrency: 1,
-  beastiesOptions: false,
-  onPageRendered: (_route, html, appCtx) => {
-    const ssr = (appCtx.app as { ssrContext?: { teleports?: Record<string, string> } }).ssrContext
-    const body = ssr?.teleports?.body
-    const page = html.replace(/<link\b[^>]*rel="modulepreload"[^>]*>/g, '')
-    return body ? page.replace(/<body([^>]*)>\s*/, (open) => `${open.trimEnd()}${body}`) : page
-  },
-  onFinished: () => {
-    moveBuildManifests()
-    copyDemos()
-  },
-  includedRoutes: () => {
-    const only = process.env.DOCS_ROUTES?.split(',').filter(Boolean)
-    return only?.length ? only : staticRoutes()
-  }
-}
-
-writeDocsSources()
-
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [
     docsPlugin(),
-    cssSourcesPlugin(),
     bundlerRuntimePlugin(),
     chunkGraphPlugin(),
+    split.plugin,
     fontPreloadPlugin(),
     vue({ template: { transformAssetUrls: { includeAbsolute: false } } }),
-    tailwindPerSheet()
+    tailwindcss()
   ],
   define: {
     __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'true'
@@ -102,15 +52,21 @@ export default defineConfig({
   },
   build: {
     assetsDir: '_app',
+    reportCompressedSize: false,
+    ...(isSsrBuild
+      ? { outDir: '.build/server', minify: false, cssCodeSplit: false, copyPublicDir: false }
+      : {}),
     chunkSizeWarningLimit: 2000,
     modulePreload: {
       resolveDependencies: (_file, deps, { hostType }) => (hostType === 'html' ? [] : deps)
     },
     rollupOptions: {
+      ...(isSsrBuild
+        ? { output: { entryFileNames: '[name].mjs' } }
+        : { input: { [ENTRY]: 'index.html' }, output: clientOutput }),
       experimental: {
         chunkOptimization: { mergeCommonChunks: false }
       }
     }
-  },
-  ssgOptions
-} as UserConfig)
+  }
+}))

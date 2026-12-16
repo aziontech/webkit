@@ -1,3 +1,11 @@
+import '@aziontech/theme'
+import '@aziontech/theme/fonts.css'
+import '../../../assets/fonts/proto-mono/proto-mono-woff2.css'
+import './styles/main.css'
+import '@aziontech/icons'
+import '@aziontech/ui/styles/country-flags'
+import './styles/utilities.css'
+
 let started = false
 
 function start() {
@@ -7,7 +15,7 @@ function start() {
 }
 
 function afterFirstPaint() {
-  if (location.pathname.startsWith('/frame/example/')) return start()
+  if (location.pathname.startsWith('/frame/')) return start()
   if (performance.getEntriesByName('first-contentful-paint').length) return start()
   try {
     const observer = new PerformanceObserver(() => {

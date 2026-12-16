@@ -1,9 +1,10 @@
 <script setup lang="ts">
   import { Toaster } from '@aziontech/ui/toast'
   import { useHead } from '@unhead/vue'
-  import { type Component, computed, h, onBeforeUnmount, onMounted, watch } from 'vue'
+  import { type Component, computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue'
   import { useRoute } from 'vue-router'
 
+  import FramePlaceholder from '../components/frame-placeholder.vue'
   import { cached, findBlock, keys } from '../lib/data'
   import { holdEmbeddedFocus } from '../lib/embedded-focus'
   import { pageTitle } from '../lib/i18n'
@@ -20,9 +21,6 @@
   const block = computed(() => findBlock(id.value))
   const state = computed(() =>
     block.value?.states.find((entry) => entry.slug === String(route.params.state))
-  )
-  const styles = computed(() =>
-    block.value ? cached<Component>(keys.frameStyles(`blocks/${block.value.dir}`)) : undefined
   )
   const live = computed(() => {
     if (!block.value || !state.value) return undefined
@@ -58,7 +56,12 @@
     (theme) => applyTheme(theme)
   )
 
-  onMounted(() => window.addEventListener('message', onMessage))
+  const mounted = ref(false)
+
+  onMounted(() => {
+    mounted.value = true
+    window.addEventListener('message', onMessage)
+  })
 
   onBeforeUnmount(() => {
     window.removeEventListener('message', onMessage)
@@ -75,15 +78,14 @@
 <template>
   <div
     :data-source="block && state ? `blocks/${block.dir}/${state.file}` : undefined"
+    data-frame
+    :data-ready="mounted && live ? '' : undefined"
     :data-layout="block?.layout"
     :data-surface="block?.surface"
     :class="FRAME_CLASS"
   >
-    <component
-      :is="styles"
-      v-if="styles"
-    />
-    <Toaster />
+    <FramePlaceholder v-if="!id" />
+    <Toaster v-else />
     <component
       :is="live"
       v-if="live"

@@ -1,14 +1,7 @@
 <script setup lang="ts">
   import ConfigProvider from '@aziontech/ui/config-provider'
   import { useHead } from '@unhead/vue'
-  import {
-    computed,
-    defineAsyncComponent,
-    getCurrentInstance,
-    onMounted,
-    useSSRContext,
-    watch
-  } from 'vue'
+  import { computed, defineAsyncComponent, onMounted, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
   import { azionUiCatalogs as catalogs, loadAzionUiCatalog } from './lib/azion-ui-catalogs'
@@ -26,10 +19,6 @@
   useHead({ htmlAttrs: { lang: computed(() => settings.locale) } })
   const route = useRoute()
 
-  if (import.meta.env.SSR) {
-    const app = getCurrentInstance()?.appContext.app as { ssrContext?: unknown } | undefined
-    if (app) app.ssrContext = useSSRContext()
-  }
   const router = useRouter()
 
   function onClick(event: MouseEvent) {
@@ -53,8 +42,9 @@
     if (!isFrame) persistSettings()
   }
 
+  if (!import.meta.env.SSR && route.meta.bare === true) restore()
+
   onMounted(() => {
-    if (route.meta.bare === true) restore()
     document.addEventListener('click', onClick)
   })
 </script>

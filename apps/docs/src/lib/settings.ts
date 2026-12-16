@@ -39,7 +39,7 @@ export function applyTheme(theme: ThemeSetting) {
 
 export function restoreSettings(overrides: URLSearchParams | null = null) {
   const theme = overrides?.get('theme') ?? read('theme')
-  const locale = overrides?.get('lang') ?? read('locale')
+  const locale = overrides?.get('lang')
   const dir = overrides?.get('dir') ?? read('dir')
   const shortcuts = overrides?.get('shortcuts') ?? read('shortcuts')
   if (theme === 'dark' || theme === 'light' || theme === 'system') settings.theme = theme
@@ -56,12 +56,9 @@ export function persistSettings() {
     () => ({ ...settings }),
     (value) => {
       write('theme', value.theme)
-      write('locale', value.locale)
       write('dir', value.dir)
       write('shortcuts', value.shortcuts ? 'on' : 'off')
       applyTheme(value.theme)
-      const root = globalThis.document?.documentElement
-      if (root) root.lang = value.locale
     }
   )
 }

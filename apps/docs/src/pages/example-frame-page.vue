@@ -1,23 +1,15 @@
 <script setup lang="ts">
   import { useHead } from '@unhead/vue'
-  import { type Component, computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+  import { type Component, computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
   import { useRoute } from 'vue-router'
 
+  import FramePlaceholder from '../components/frame-placeholder.vue'
   import { pageTitle } from '../lib/i18n'
   import { cached, keys, preloadExample } from '../lib/route-data'
   import { applyTheme, settings } from '../lib/settings'
 
   const route = useRoute()
-  const SSR = import.meta.env.SSR
-  const mounted = ref(false)
   const resolved = ref(false)
-  const serverHtml =
-    SSR || typeof document === 'undefined'
-      ? ''
-      : (document.querySelector('[data-example-body]')?.innerHTML ?? '')
-  const ServerBody = () =>
-    h('div', { 'data-example-body': '', class: 'contents', innerHTML: serverHtml })
-  const ServerMarkup = () => h('div', { class: 'contents', innerHTML: serverHtml })
 
   const segments = computed(() => {
     const value = route.params.path
@@ -29,7 +21,6 @@
   const example = computed(() => (segments.value.length > 1 ? (segments.value.at(-1) ?? '') : ''))
   const file = computed(() => `${example.value}.vue`)
   const live = computed(() => cached<Component>(keys.example(dir.value, file.value)))
-  const styles = computed(() => cached<Component>(keys.frameStyles(`examples/${dir.value}`)))
 
   useHead({
     title: computed(() => (dir.value ? pageTitle(`${dir.value}: ${example.value}`) : pageTitle()))
@@ -56,36 +47,18 @@
     }
   )
 
-  onMounted(async () => {
-    window.addEventListener('message', onMessage)
-    if (dir.value && example.value) await preloadExample(dir.value, example.value)
-    mounted.value = true
-  })
+  onMounted(() => window.addEventListener('message', onMessage))
   onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 </script>
 
 <template>
   <div
-    :data-example="mounted && dir ? `${dir}/${file}` : undefined"
-    :data-ready="mounted && live && resolved ? '' : undefined"
-    data-allow-mismatch="children"
+    :data-example="dir ? `${dir}/${file}` : undefined"
+    data-frame
+    :data-ready="live && resolved ? '' : undefined"
     class="min-h-screen w-full bg-(--bg-canvas) p-(--spacing-lg) [--layout-sticky-top:0px]"
   >
-    <component
-      :is="styles"
-      v-if="styles"
-    />
-    <div
-      v-if="SSR"
-      data-example-body
-      class="contents"
-    >
-      <component
-        :is="live"
-        v-if="live"
-      />
-    </div>
-    <ServerBody v-else-if="!mounted" />
+    <FramePlaceholder v-if="!dir" />
     <div
       v-else
       data-example-body
@@ -96,9 +69,6 @@
           :is="live"
           v-if="live"
         />
-        <template #fallback>
-          <ServerMarkup />
-        </template>
       </Suspense>
     </div>
   </div>

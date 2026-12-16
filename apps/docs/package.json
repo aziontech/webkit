@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node --max-old-space-size=4096 --import ./scripts/production-env.mjs --import ./scripts/heap-budget.mjs node_modules/vite-ssg/bin/vite-ssg.js build",
+    "build": "node scripts/build.mjs",
     "preview": "node scripts/serve.mjs",
     "build:logo-files": "node scripts/build-logo-files.mjs",
     "check:links": "node scripts/check-links.mjs",
@@ -23,7 +23,7 @@
     "typecheck": "vue-tsc --noEmit",
     "format": "oxfmt --write \"**/*.{js,mjs,ts,vue,css,json,md}\"",
     "check:format": "oxfmt --check \"**/*.{js,mjs,ts,vue,css,json,md}\"",
-    "deploy": "azion deploy --local --auto --no-prompt --timeout 10m"
+    "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
     "@aziontech/icons": "workspace:*",
@@ -41,7 +41,6 @@
     "shiki": "^4.6.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.2",
-    "vite-ssg": "^29.1.0",
     "vue-tsc": "^3.4.1",
     "vue-router": "^5.6.1"
   }

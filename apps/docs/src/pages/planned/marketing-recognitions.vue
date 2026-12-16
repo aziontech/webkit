@@ -2,7 +2,7 @@
   import { RECOGNITIONS } from '@aziontech/ui/assets/recognition-registry'
   import Link from '@aziontech/ui/link'
 
-  import { usePageMessages } from '../../lib/i18n'
+  import { messages } from '../../lib/i18n'
 
   const KIND_LABEL = { analyst: 'Analyst firm', review: 'Review site' } as const
   const TEXT_ONLY = 'Shown as text.'
@@ -14,7 +14,7 @@
     kindLabel: KIND_LABEL[item.kind]
   }))
 
-  const t = usePageMessages()
+  const t = messages
 </script>
 
 <template>

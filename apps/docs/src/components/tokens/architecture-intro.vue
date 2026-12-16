@@ -9,18 +9,18 @@
   const layers = computed(() => [
     {
       step: '1',
-      title: t.value.layerPrimitivesTitle,
-      text: t.value.layerPrimitivesText
+      title: t.layerPrimitivesTitle,
+      text: t.layerPrimitivesText
     },
     {
       step: '2',
-      title: t.value.layerThemeTitle,
-      text: t.value.layerThemeText
+      title: t.layerThemeTitle,
+      text: t.layerThemeText
     },
     {
       step: '3',
-      title: t.value.layerSemanticTitle,
-      text: t.value.layerSemanticText
+      title: t.layerSemanticTitle,
+      text: t.layerSemanticText
     }
   ])
 </script>

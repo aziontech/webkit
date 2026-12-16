@@ -12,7 +12,6 @@
     columns: Column[]
     rows: Row[]
     caption: string
-    textLang?: string
   }>()
 
   const nameColumn = computed(() => props.columns[0])

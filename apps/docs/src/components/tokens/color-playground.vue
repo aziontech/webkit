@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import CopyText from '@aziontech/ui/copy-text'
   import Select from '@aziontech/ui/select'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import tokens from 'virtual:docs-tokens'
@@ -8,6 +7,8 @@
   import { messages } from '../../lib/i18n'
   import { tailwindClass } from '../../lib/tokens'
   import type { Token, TokenPreview } from '../../lib/types'
+  import CopyText from '../docs-copy-text.vue'
+  import InteractiveOnly from '../interactive-only.vue'
 
   type Category = 'theme' | 'background' | 'text' | 'border'
 
@@ -25,10 +26,10 @@
   })
 
   const categories = computed(() => [
-    { label: t.value.categoryTheme, value: 'theme' },
-    { label: t.value.categoryBackground, value: 'background' },
-    { label: t.value.categoryText, value: 'text' },
-    { label: t.value.categoryBorder, value: 'border' }
+    { label: t.categoryTheme, value: 'theme' },
+    { label: t.categoryBackground, value: 'background' },
+    { label: t.categoryText, value: 'text' },
+    { label: t.categoryBorder, value: 'border' }
   ])
 
   const category = ref<Category>('theme')
@@ -48,7 +49,7 @@
   )
   const swatch = computed(() => preview.value.fill === 'swatch' && category.value !== 'border')
   const label = computed(() =>
-    preview.value.fill === 'foreground' ? t.value.sampleText : (token.value?.name ?? '')
+    preview.value.fill === 'foreground' ? t.sampleText : (token.value?.name ?? '')
   )
 
   watch(category, () => {
@@ -71,29 +72,31 @@
       <p class="text-body-sm text-(--text-muted)">{{ t.playgroundLead }}</p>
     </div>
     <div class="flex flex-wrap items-end gap-(--spacing-sm)">
-      <ToggleGroup
-        v-model="category"
-        :options="categories"
-        :aria-label="t.category"
-        size="medium"
-      />
-      <div class="w-full max-w-xs">
-        <Select
-          v-model="selected"
-          size="medium"
-        >
-          <Select.Trigger :aria-label="t.token" />
-          <Select.Content>
-            <Select.Item
-              v-for="item in options"
-              :key="item.name"
-              :value="item.name"
-            >
-              {{ item.name }}
-            </Select.Item>
-          </Select.Content>
-        </Select>
-      </div>
+      <InteractiveOnly
+        ><ToggleGroup
+          v-model="category"
+          :options="categories"
+          :aria-label="t.category"
+          size="medium" />
+        <div class="w-full max-w-xs">
+          <Select
+            v-model="selected"
+            size="medium"
+          >
+            <Select.Trigger :aria-label="t.token" />
+            <Select.Content>
+              <Select.Item
+                v-for="item in options"
+                :key="item.name"
+                :value="item.name"
+              >
+                {{ item.name }}
+              </Select.Item>
+            </Select.Content>
+          </Select>
+        </div>
+        <template #placeholder><div class="h-8" /></template
+      ></InteractiveOnly>
     </div>
     <div
       v-if="token"

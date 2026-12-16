@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { logoFiles } from '../plugins/docs-plugin.ts'
-import { AREA_MENUS, AREA_ROUTES, ENGLISH_ONLY_KEYS, MOVED } from '../src/lib/areas.ts'
+import { AREA_MENUS, AREA_ROUTES, MOVED } from '../src/lib/areas.ts'
 import { logoDownload, logoLockups } from '../src/lib/logo-downloads.ts'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -62,8 +62,5 @@ test('Downloads is merged into Brand › Logo and its old address redirects ther
   assert.ok(!AREA_ROUTES.includes('/brand/downloads'))
   assert.ok(!AREA_MENUS.brand.includes('/brand/downloads'))
   assert.equal(MOVED['/brand/downloads'], '/brand/logo')
-  for (const key of ['brandDownloadsLead', 'brandDownloadsAction'])
-    assert.ok((ENGLISH_ONLY_KEYS as readonly string[]).includes(key), key)
   assert.doesNotMatch(read('src/router.ts'), /path: '\/brand\/downloads'/)
-  assert.match(read('src/pages/brand-logo-page.vue'), /<EnglishOnly>/)
 })

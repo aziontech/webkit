@@ -42,9 +42,9 @@
   const shapes = computed(() => tokens.radius.filter((token) => token.name.startsWith('--shape')))
   const shadowGroups = computed(() =>
     [
-      { id: 'box', title: t.value.boxShadows, prefix: '--shadow' },
-      { id: 'drop', title: t.value.dropShadows, prefix: '--drop-shadow' },
-      { id: 'inset', title: t.value.insetShadows, prefix: '--inset-shadow' }
+      { id: 'box', title: t.boxShadows, prefix: '--shadow' },
+      { id: 'drop', title: t.dropShadows, prefix: '--drop-shadow' },
+      { id: 'inset', title: t.insetShadows, prefix: '--inset-shadow' }
     ]
       .map((group) => ({
         ...group,
@@ -53,20 +53,20 @@
       .filter((group) => group.tokens.length)
   )
   const typeSample = computed<Record<string, string>>(() => ({
-    heading: t.value.sampleHeading,
-    title: t.value.sampleHeading,
-    body: t.value.sampleParagraph,
-    label: t.value.sampleLabel,
-    button: t.value.sampleButton,
-    link: t.value.sampleLink,
-    tag: t.value.sampleTag,
-    overline: t.value.sampleOverline,
+    heading: t.sampleHeading,
+    title: t.sampleHeading,
+    body: t.sampleParagraph,
+    label: t.sampleLabel,
+    button: t.sampleButton,
+    link: t.sampleLink,
+    tag: t.sampleTag,
+    overline: t.sampleOverline,
     amount: '$1,249.00',
     'big-number': '12,480',
-    other: t.value.sampleHeading
+    other: t.sampleHeading
   }))
 
-  const sampleFor = (family: string) => typeSample.value[family] ?? t.value.sampleHeading
+  const sampleFor = (family: string) => typeSample.value[family] ?? t.sampleHeading
 </script>
 
 <template>

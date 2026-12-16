@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import DocPageHeader from '@aziontech/ui/doc-page-header'
   import DocProse from '@aziontech/ui/doc-prose'
   import { useHead } from '@unhead/vue'
   import { computed } from 'vue'
 
+  import DocPageHeader from '../components/docs-page-header.vue'
   import MarkdownParts from '../components/markdown-parts.vue'
   import TableOfContents from '../components/table-of-contents.vue'
   import { AI_DOC } from '../lib/ai-doc'
@@ -16,17 +16,14 @@
   const AGENTS_SECTION = 'brand-and-content-for-agents'
   const toc = computed(() =>
     doc.value
-      ? [
-          ...(doc.value.toc ?? []),
-          { id: AGENTS_SECTION, text: t.value.aiBrandContentTitle, depth: 2 }
-        ]
+      ? [...(doc.value.toc ?? []), { id: AGENTS_SECTION, text: t.aiBrandContentTitle, depth: 2 }]
       : []
   )
 
   const metaActions = computed(() => [
     {
       value: 'markdown',
-      label: t.value.viewMarkdown,
+      label: t.viewMarkdown,
       icon: 'az az-file',
       href: `https://github.com/aziontech/webkit/blob/main/${AI_DOC}`,
       target: '_blank' as const
@@ -34,8 +31,8 @@
   ])
 
   useHead({
-    title: computed(() => pageTitle(t.value.forAi)),
-    meta: [{ name: 'description', content: computed(() => t.value.aiPageSummary) }]
+    title: computed(() => pageTitle(t.forAi)),
+    meta: [{ name: 'description', content: computed(() => t.aiPageSummary) }]
   })
 </script>
 

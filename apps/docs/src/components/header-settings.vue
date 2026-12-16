@@ -1,9 +1,8 @@
 <script setup lang="ts">
   import IconButton from '@aziontech/ui/icon-button'
-  import LanguageSelect from '@aziontech/ui/language-select'
   import ThemeSwitcher from '@aziontech/ui/theme-switcher'
 
-  import { LOCALES, messages } from '../lib/i18n'
+  import { messages } from '../lib/i18n'
   import { settings } from '../lib/settings'
   import DirectionToggle from './direction-toggle.vue'
 
@@ -11,14 +10,6 @@
 </script>
 
 <template>
-  <div class="hidden shrink-0 sm:block">
-    <LanguageSelect
-      v-model="settings.locale"
-      variant="ghost"
-      :options="LOCALES"
-      :aria-label="t.language"
-    />
-  </div>
   <div class="hidden shrink-0 sm:block">
     <DirectionToggle />
   </div>
