@@ -3,14 +3,14 @@ name: card
 category: content
 structure: monolithic
 status: implemented
-spec_version: 15
+spec_version: 16
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=562-6473
   node_id: 562:6473
-checksum: 8c882f4b1f31517a81a4dd38b7227887a11324a3363f71d6e2b61dc0430949a6
+checksum: 2941a706b0cec545f510ded3c0045460a6381de7d32593c9ef525eec1d633c56
 created: 2026-05-22
-last_updated: 2026-12-11
+last_updated: 2026-12-16
 ---
 
 # Card Box — Component Spec
@@ -105,7 +105,7 @@ A bordered surface that groups related content under a title, with a header, a b
 | `header`         | —     | Replaces the default header layout (title + header-actions).               |
 | `header-actions` | —     | Actions aligned to the end of the default header; visible on header hover. |
 | `default`        | —     | Main card body: children passed without a slot name.                       |
-| `footer`         | —     | Footer actions or metadata; omitted when empty.                            |
+| `footer`         | —     | Footer actions or metadata, at the inline end; omitted when empty.         |
 
 > The body is the `default` slot (shadcn, Radix).
 
@@ -115,6 +115,7 @@ A bordered surface that groups related content under a title, with a header, a b
 - Responsive: the content region is the `@container/card`, so `KeyValueList`, `Field orientation="responsive"` and any `@sm:`/`@md:` utility inside follow the card, not the window. A card used as a shrink-to-fit flex item must get an explicit width (`flex-1`, `w-full`, a grid track): inline-size containment gives the content no intrinsic width.
 - Hover-free devices: the `header-actions` slot stays visible where the pointer cannot hover (`@media (hover: none)`).
 - Link: with `href` (a safe URL) the root is an `a` with `data-link`, the text stays `--text-default` with no underline, and `focus-visible` draws the `--ring-color` ring offset against `--bg-canvas`; an empty or unsafe `href` keeps the `section`.
+- Footer: the footer row sets its content at the inline end (`justify-end`), the same as `PanelFooter` in a dialog or drawer; a footer that needs another layout fills the row with one `w-full` element of its own.
 - Header only: with `padded` off and nothing in the default slot, the empty content region collapses and the header draws no bottom rule, so the card's own frame is the only line under it.
 
 ## Motion & Animations

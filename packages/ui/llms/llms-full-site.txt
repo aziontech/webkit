@@ -11549,7 +11549,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Use StepsListSection to list the stages of a process in order, such as a hiring process, an onboarding path or a migration plan, placed from page JSON.
 - Rendering page JSON, or you need a whole band with no custom content: the section (`steps-list-section`). Building an SFC by hand: compose `Module`, `ModuleHeader` and `RegistrationFrame` yourself.
-- Three to six stages that each fit one sentence, with an optional scene filling the other half.
+- Three to six stages that each fit one sentence, with an optional scene filling the other half (`list`).
+- A short "how it works" process (apply, integrate, launch) that ends in one call to action: `variant="card"` with `primaryAction`.
 
 ## Do
 
@@ -11557,6 +11558,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Give the band a scene (a registered scene in the entry's `scenes.scene`) when the list is short; the list runs full width without one.
 - `descriptionWidth` from the sample is left out on purpose: no page data sets it, and the header keeps its default measure.
 - Set `ariaLabel` to name the list for screen readers ("Hiring process stages").
+- With `variant="card"`, use three, four or six stages: the row takes three or four cards, whichever leaves fewer empty cells in the last row, and a name of one or two words reads best on a card.
 
 ## Don’t
 
@@ -11579,23 +11581,28 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `titleAlign` | `ModuleHeaderAlign` | `'center'` | false | Placement of the header: `center`, `start`, or `split` with the description beside the headline. |
 | `steps` | `StepsListSectionStep[]` | `[]` | false | The stages, in order; each is `{ title, description }` and renders as one numbered row. The band renders nothing without steps. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the ordered list; empty leaves the list unnamed inside the named band. |
+| `variant` | `StepsListSectionVariant` | `'list'` | false | Layout of the stages: `list` stacks one numbered row per stage, `card` sets numbered cards side by side, joined by a rule that fills in when the band scrolls into view. |
+| `primaryAction` | `StepsListSectionAction` | `undefined` | false | Button beside the header, secondary; shown only with a label and a link. |
 
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `scene` | — | The scene set beside the list from `lg` up and under it below; without it the list runs the full width. |
+| `scene` | — | The scene set beside the list from `lg` up and under it below; without it the list runs the full width. The `card` variant draws no scene. |
 
 ## States
 
-- Extension points: `StepsListSectionProps` and `StepsListSectionStep` are exported; the consumer `class` merges onto the root; the root `data-testid` falls back to `steps-list-section` and the parts are `${testId}__list`, `__step`, `__scene`; the root carries `data-slot="steps-list-section"` (passed through `SectionBand`'s `$attrs`) and every part carries `data-slot` (`steps-list-section-list`, `-step`, `-number`, `-scene`).
+- Extension points: `StepsListSectionProps`, `StepsListSectionStep`, `StepsListSectionVariant` and `StepsListSectionAction` are exported; the consumer `class` merges onto the root; the root `data-testid` falls back to `steps-list-section` and the parts are `${testId}__list`, `__step`, `__scene`; the root carries `data-slot="steps-list-section"` (passed through `SectionBand`'s `$attrs`) and every part carries `data-slot` (`steps-list-section-list`, `-step`, `-number`, `-rule`, `-scene`).
 
-- Visual states: `default`, `with-scene` (`data-scene` on the root when the `scene` slot is filled)
+- Visual states: `default`, `with-scene` (`data-scene` on the root when the `scene` slot is filled in the `list` variant), `card` (`data-variant` on the root mirrors `variant`), `started` (the `card` list reached 40% vi…
+- `data-columns` on the `card` list is `3` or `4`: four when that leaves fewer empty cells in the last row than three, otherwise three; below `lg` the cards take two columns, below `md` one, and the joining rules are hi…
+- `data-started` is set on the `card` list while it is in view and removed once it leaves the viewport, so the fill replays on the next visit
+- The header button renders only when `primaryAction` has both `label` and `href`
 - Empty: with no `title` or no `steps` the band renders nothing, so a page entry with nothing to list leaves no empty frame
 
 ## Accessibility
 
-- Keyboard map: none.
+- Keyboard map: `Tab` reaches the header button, `Enter` follows it.
 - ARIA: the root `<section>` (from `SectionBand`) is the band's one region, named by `title` through `SectionBand`'s `label`; the stages are an `<ol>` (named by `ariaLabel` when set), each stage an `<li>` with its name…
 
 ## Examples
@@ -11632,7 +11639,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-1 more example(s) in [components/steps-list-section.md](components/steps-list-section.md).
+2 more example(s) in [components/steps-list-section.md](components/steps-list-section.md).
 
 ---
 

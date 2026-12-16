@@ -191,7 +191,7 @@
     data-block="dashboard/dashboard-home"
     v-if="!firstAccess"
     data-layout-fill
-    class="layout-column layout-boundary relative flex h-dvh flex-col justify-center-safe overflow-y-auto xl:justify-start"
+    class="@container/dashboard layout-column layout-boundary relative flex h-dvh flex-col justify-center-safe overflow-y-auto xl:justify-start"
   >
     <header class="flex items-center">
       <h1 class="text-title-md text-(--text-muted)">
@@ -211,7 +211,7 @@
 
     <div
       :data-fit="$slots['default'] ? null : ''"
-      class="layout-section-start flex flex-col gap-(--layout-boundary-start) xl:data-[fit]:min-h-0 xl:data-[fit]:flex-1"
+      class="layout-section-start flex flex-col gap-(--layout-boundary-start) @min-[80rem]/dashboard:data-[fit]:min-h-0 @min-[80rem]/dashboard:data-[fit]:flex-1"
     >
       <HomeUsageBand
         :tiles="tiles"

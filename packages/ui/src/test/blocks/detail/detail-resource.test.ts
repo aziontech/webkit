@@ -231,9 +231,15 @@ describe('detail/detail-resource', () => {
 })
 
 describe('detail-resource#Application', () => {
-  it('switches to the Topology tab and draws the diagram without axe findings', async () => {
+  it('shows the five resource tabs and draws the topology on the Overview without axe findings', async () => {
     render(inConsoleLayout(Application))
-    await fireEvent.click(screen.getByRole('tab', { name: 'Topology' }))
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent?.trim())).toEqual([
+      'Overview',
+      'Versions',
+      'Build',
+      'Deployments',
+      'Settings'
+    ])
     expect(await screen.findByRole('heading', { name: 'Deployment topology' })).toBeTruthy()
     expect(await screen.findByText('shop.example.com')).toBeTruthy()
     expect(screen.getByText('edge-guard')).toBeTruthy()
@@ -249,8 +255,17 @@ describe('detail-resource#Application', () => {
     await waitFor(() => expect(screen.getByText('storefront-app is live.')).toBeTruthy(), wait)
     expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Redeploy' })).toBeTruthy()
+    await fireEvent.click(screen.getByRole('tab', { name: 'Versions' }))
     await fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
-    expect(screen.getByRole('tab', { name: 'Topology' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('tab', { name: 'Overview' }).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('sends the Build and Settings tabs to their own routes', async () => {
+    render(Application)
+    await fireEvent.click(screen.getByRole('tab', { name: 'Settings' }))
+    expect(
+      (await screen.findByRole('link', { name: /Settings/ })).getAttribute('href')
+    ).toBe('/applications/storefront-app/settings')
   })
 })
 

@@ -8005,8 +8005,9 @@ What each part takes: [blocks/detail/detail-resource.md](blocks/detail/detail-re
 - A service ends the trail on its environment. That crumb is a control, so the page sets the trail itself: `ConsoleLayout.Breadcrumb` with the module and the service as `items` and, in its default slot, a `Select` with `variant="ghost"` and `size="small"` (no `w-full`: it sizes to its value like a crumb), labelled `Switch environment`, with a search `Input`, each environment tagged with its deployment policy and Add environment at its foot. The environment is part of the route, so picking one navigates and the page reads it. ServiceOverview and `shell/shell-console` (DetailPage) show it.
 - The layout hides its breadcrumbs while compact, so below md the service summary's Deployment Settings band carries its own environment menu.
 
-## Topology tab
+## Deployment topology
 
+- The topology sits on the Overview, under the summary card; a resource, a service and an application all keep the same five tabs (Overview, Versions, Build, Deployments, Settings), and none adds a Topology tab.
 - Use `FlowDiagram` (`nodes` + `edges`, with `FlowDiagramBind` in its `actions` slot) for the path a request takes to the resource (Application and ServiceOverview both do). A pick from a node's bind menu is pending on the node until its Apply control confirms it (Cancel or Escape drops it); only the confirmed `bind`, a change or a removal is staged on the node, counted beside Deploy and listed in the deploy `Drawer`; the run ends in the state-async-submit toast with Edit and Redeploy. A detail-production-checklist step that binds a slot (Bind Policy, Bind Error Page) scrolls to the topology and expands that node instead of opening a separate form.
 - From a 64rem viewport the diagram is `orientation="horizontal"`, so the branches (Policy to Error Page, Resource to Origin and Storage) keep their connectors and the row scrolls sideways when it is wider than the page; below it stays `responsive` and stacks.
 - Count the service's hostnames from one list: the `+N` popover, its heading and the Domains node read the same `serviceDomains`. The aliases are generated hostnames, so Custom domains stays None until the user adds one.
@@ -8104,7 +8105,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 ### Application
 
-- Application: a whole application page body, with working tabs.
+- Application: a whole application page body, with the five resource tabs.
   It takes `application` (`ApplicationOverviewApplication`: name, host, deployment, version) and shows that application in the heading, the summary card, the topology node and the deploy drawer; left out, the sample `storefront-app` renders. Key it by the application, since it reads the name once for its toasts.
 - ApplicationBuild: an application page body with Overview, Versions, Build, Deployments and Settings. Dragging files over the page raises the dashed drop target of `state/state-project-intake`; dropping them or Deploy opens a deploy `Drawer` naming the source, and the run reports through the state-async-submit toast with Edit and Redeploy. Leaving the Build tab with unsaved changes asks first in a `ConfirmDialog`. With no repository connected, the Git repository band holds the application's own connect card: a bordered `EmptyState`, Connect your repository, with Continue with GitHub centred under it (`ResourceBuildRepository` with `bordered`).
 
@@ -20845,7 +20846,7 @@ The frame is static apart from its resize handles.
 | `header` | — | Replaces the default header layout (title + header-actions). |
 | `header-actions` | — | Actions aligned to the end of the default header; visible on header hover. |
 | `default` | — | Main card body: children passed without a slot name. |
-| `footer` | — | Footer actions or metadata; omitted when empty. |
+| `footer` | — | Footer actions or metadata, at the inline end; omitted when empty. |
 
 ## States
 
@@ -20853,6 +20854,7 @@ The frame is static apart from its resize handles.
 - Responsive: the content region is the `@container/card`, so `KeyValueList`, `Field orientation="responsive"` and any `@sm:`/`@md:` utility inside follow the card, not the window. A card used as a shrink-to-fit flex item must get an explicit width (`flex-1`, `w-full`, a grid track): inline-size containment gives the content no intrinsic width.
 - Hover-free devices: the `header-actions` slot stays visible where the pointer cannot hover (`@media (hover: none)`).
 - Link: with `href` (a safe URL) the root is an `a` with `data-link`, the text stays `--text-default` with no underline, and `focus-visible` draws the `--ring-color` ring offset against `--bg-canvas`; an empty or unsafe…
+- Footer: the footer row sets its content at the inline end (`justify-end`), the same as `PanelFooter` in a dialog or drawer; a footer that needs another layout fills the row with one `w-full` element of its own.
 - Header only: with `padded` off and nothing in the default slot, the empty content region collapses and the header draws no bottom rule, so the card's own frame is the only line under it.
 
 ## Accessibility
@@ -30583,21 +30585,19 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
         v-model="card"
       />
       <template #footer>
-        <div class="flex w-full justify-end gap-(--spacing-sm)">
-          <Button
-            type="button"
-            label="Cancel"
-            variant="outline"
-            size="small"
-            @click="onCancel"
-          />
-          <Button
-            type="submit"
-            label="Update"
-            variant="primary"
-            size="small"
-          />
-        </div>
+        <Button
+          type="button"
+          label="Cancel"
+          variant="outline"
+          size="small"
+          @click="onCancel"
+        />
+        <Button
+          type="submit"
+          label="Update"
+          variant="primary"
+          size="small"
+        />
       </template>
     </Card>
   </form>
@@ -36102,10 +36102,12 @@ The compound `./sidebar-menu` also exports `useSidebarMenuContext` and the `Side
 - `data-disabled` mirrors the `disabled` prop on `SidebarMenu.Item` and `SubTrigger` (on the row box and on its label alike, so a test can read it from either)
 - `data-level` on `SubContent`: nesting depth, drives the indent step
 - `data-motion` values: `push` | `pop` | `none`, on a drill level, so the direction of the slide is a Tailwind `data-[motion=…]` variant instead of a `:class` ternary (see Motion)
-- `data-level` on `SubContent` also drives the indent step at each depth
 - `data-node-id` on a `Sub` rendered from `groups`: carries the `SidebarMenuNode.id` so `update:path` reports real node ids rather than generated ones
 - Empty: `groups` is `[]` and the `default` slot is empty: the root renders nothing; the empty
   message belongs to the host shell, not the menu.
+- Not states of this component: `loading`, `error`, `readonly` and `invalid`.
+  it is handed and fetches nothing, so a host that loads its tree draws its own placeholder rows
+  (`Skeleton`) and its own failure; a navigation row is never read-only or invalid, only `disabled`.
 - Icon rail: inside a `Sidebar` collapsed with `collapsible="icon"` (read from the sidebar context
   with `inject(SidebarInjectionKey, null)`; a menu anywhere else is unaffected), `SidebarMenu.Item` carries
   `data-rail`, centres its icon in a 32 px box, renders its label screen-reader-only and shows it in

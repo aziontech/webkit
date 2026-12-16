@@ -99,8 +99,8 @@
       <ChartCard.Action>
         <span
           :data-wide="wide ? '' : undefined"
-          class="hidden items-center gap-(--spacing-xs) sm:flex"
-          :class="{ 'lg:hidden xl:flex': fit !== 'sm', 'data-wide:lg:flex': fit === 'wide' }"
+          class="hidden items-center gap-(--spacing-xs) @min-[40rem]/dashboard:flex"
+          :class="{ '@min-[64rem]/dashboard:hidden @min-[80rem]/dashboard:flex': fit !== 'sm', 'data-wide:@min-[64rem]/dashboard:flex': fit === 'wide' }"
         >
           <span
             class="text-label-sm text-(--text-muted)"

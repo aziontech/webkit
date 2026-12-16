@@ -636,5 +636,6 @@
   "consoleMockup.rootRecordHint": "Usa @ para crear un registro para el dominio raíz.",
   "consoleMockup.ttlSecondsLabel": "TTL (segundos)",
   "consoleMockup.trafficLiveShare": "{version} en vivo · {share}%",
-  "consoleMockup.trafficCanaryShare": "{version} canary · {share}%"
+  "consoleMockup.trafficCanaryShare": "{version} canary · {share}%",
+  "consoleMockup.ruleCount": "{count} reglas"
 }

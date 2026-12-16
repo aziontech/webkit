@@ -65,7 +65,7 @@
       <ChartCard.Action>
         <div
           v-if="forms.length"
-          class="hidden sm:flex"
+          class="hidden @min-[40rem]/dashboard:flex"
         >
           <ToggleGroup
             v-model="form"

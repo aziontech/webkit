@@ -89,7 +89,7 @@
   {
    "name": "footer",
    "scope": "—",
-   "notes": "Footer actions or metadata; omitted when empty."
+   "notes": "Footer actions or metadata, at the inline end; omitted when empty."
   }
  ],
  "styleSeam": false,

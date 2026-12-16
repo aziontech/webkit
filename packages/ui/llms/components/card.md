@@ -56,7 +56,7 @@
 | `header` | — | Replaces the default header layout (title + header-actions). |
 | `header-actions` | — | Actions aligned to the end of the default header; visible on header hover. |
 | `default` | — | Main card body: children passed without a slot name. |
-| `footer` | — | Footer actions or metadata; omitted when empty. |
+| `footer` | — | Footer actions or metadata, at the inline end; omitted when empty. |
 
 ## States
 
@@ -64,6 +64,7 @@
 - Responsive: the content region is the `@container/card`, so `KeyValueList`, `Field orientation="responsive"` and any `@sm:`/`@md:` utility inside follow the card, not the window. A card used as a shrink-to-fit flex item must get an explicit width (`flex-1`, `w-full`, a grid track): inline-size containment gives the content no intrinsic width.
 - Hover-free devices: the `header-actions` slot stays visible where the pointer cannot hover (`@media (hover: none)`).
 - Link: with `href` (a safe URL) the root is an `a` with `data-link`, the text stays `--text-default` with no underline, and `focus-visible` draws the `--ring-color` ring offset against `--bg-canvas`; an empty or unsafe `href` keeps the `section`.
+- Footer: the footer row sets its content at the inline end (`justify-end`), the same as `PanelFooter` in a dialog or drawer; a footer that needs another layout fills the row with one `w-full` element of its own.
 - Header only: with `padded` off and nothing in the default slot, the empty content region collapses and the header draws no bottom rule, so the card's own frame is the only line under it.
 
 ## Accessibility

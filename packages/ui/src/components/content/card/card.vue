@@ -37,7 +37,7 @@
     'header-actions'(): unknown
     /** Main card body. */
     default(): unknown
-    /** Footer actions or metadata; omitted when empty. */
+    /** Footer actions or metadata, at the inline end; omitted when empty. */
     footer(): unknown
   }>()
 
@@ -116,7 +116,7 @@
 
     <footer
       v-if="hasFooterSlot()"
-      class="flex min-h-14 shrink-0 items-center justify-center gap-(--spacing-sm) border-t-(length:--border-width-default) border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+      class="flex min-h-14 shrink-0 items-center justify-end gap-(--spacing-sm) border-t-(length:--border-width-default) border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
       :data-testid="`${testId}__footer`"
     >
       <slot name="footer" />

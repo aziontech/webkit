@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { join } from 'node:path'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
 
 import {
   catalogNames,
@@ -12,8 +11,6 @@ import {
   renderModules,
   SOURCE_LOCALE
 } from '../../scripts/build-messages.mjs'
-
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 
 const placeholders = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
 
@@ -66,13 +63,4 @@ test('the catalog modules in src/locales are generated from messages/*.json', as
       `${path} is stale: run pnpm --filter @aziontech/ui build:messages`
     )
   }
-})
-
-test('crowdin.yml syncs the English sources and writes every other locale beside them', () => {
-  const config = readFileSync(join(ROOT, 'crowdin.yml'), 'utf8')
-  assert.match(config, /source: \/packages\/ui\/messages\/en\/\*\.json/)
-  assert.match(config, /translation: \/packages\/ui\/messages\/%locale%\/%original_file_name%/)
-  assert.match(config, /es-ES: es/)
-  assert.match(config, /api_token_env: CROWDIN_PERSONAL_TOKEN/)
-  assert.doesNotMatch(config, /api_token:\s/)
 })

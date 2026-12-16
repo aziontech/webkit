@@ -137,3 +137,26 @@ test('passes an e-mail address, a hash in parentheses and a bound tooltip', () =
   )
   assert.deepEqual(found, [])
 })
+
+test('flags a lone lowercase word as element text and a string joined with a middle dot', () => {
+  const found = scanBuiltInStrings(
+    sfc('', '  <span>if</span>\n  <p>{{ count }} rules</p>\n  <span>prod · Deployed 2m ago</span>'),
+    VISUAL
+  )
+  assert.deepEqual(found.sort(), [
+    'hardcoded-element-text',
+    'hardcoded-element-text',
+    'hardcoded-element-text'
+  ])
+})
+
+test('passes a lone lowercase identifier in a value attribute and data marked translate="no"', () => {
+  const found = scanBuiltInStrings(
+    sfc(
+      '',
+      '  <MockupSelect value="open" />\n  <span translate="no">users</span>\n  <span translate="no">main · a1b2c3d</span>'
+    ),
+    VISUAL
+  )
+  assert.deepEqual(found, [])
+})

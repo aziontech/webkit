@@ -155,6 +155,17 @@
             target: '_blank' as const
           }
         ]
+      : []),
+    ...(block.value?.demo
+      ? [
+          {
+            value: 'demo',
+            label: t.openDemo,
+            icon: 'az az-app-window',
+            href: block.value.demo,
+            target: '_blank' as const
+          }
+        ]
       : [])
   ])
 

@@ -137,4 +137,58 @@ describe('StepsListSection', () => {
     const withScene = band({}, true)
     await expectNoA11yViolations(withScene.container)
   })
+  it('lays the steps out as numbered cards with variant card, joined by hidden rules', () => {
+    const { getByTestId, getAllByTestId, container } = band({ variant: 'card' })
+
+    expect(getByTestId(TESTID)).toHaveAttribute('data-variant', 'card')
+    const list = getByTestId(`${TESTID}__list`)
+    expect(list.tagName).toBe('OL')
+    expect(list).toHaveAttribute('aria-label', base.ariaLabel)
+    expect(list).toHaveAttribute('data-columns', '4')
+    const cards = getAllByTestId(`${TESTID}__step`)
+    expect(cards).toHaveLength(steps.length)
+    expect(cards[0].querySelector('h3')?.textContent?.trim()).toBe(steps[0].title)
+    const rules = container.querySelectorAll('[data-slot="steps-list-section-rule"]')
+    expect(rules).toHaveLength(steps.length - 1)
+    rules.forEach((rule) => expect(rule).toHaveAttribute('aria-hidden', 'true'))
+  })
+
+  it('picks three or four columns by the fewest empty cells in the last row', () => {
+    const three = band({ variant: 'card', steps: steps.slice(0, 3) })
+    expect(three.getByTestId(`${TESTID}__list`)).toHaveAttribute('data-columns', '3')
+    three.unmount()
+    const six = band({
+      variant: 'card',
+      steps: [...steps, ...steps.slice(0, 2)].map((step, index) => ({
+        ...step,
+        title: `${step.title} ${index}`
+      }))
+    })
+    expect(six.getByTestId(`${TESTID}__list`)).toHaveAttribute('data-columns', '3')
+  })
+
+  it('draws no scene cell in the card variant', () => {
+    const { queryByTestId, getByTestId } = band({ variant: 'card' }, true)
+
+    expect(queryByTestId(`${TESTID}__scene`)).toBeNull()
+    expect(getByTestId(TESTID)).not.toHaveAttribute('data-scene')
+  })
+
+  it('shows the primaryAction button beside the header only with a label and a link', () => {
+    const action = { label: 'Become a partner', href: 'https://example.com/partners' }
+    const { getByRole, unmount } = band({ variant: 'card', primaryAction: action })
+
+    expect(getByRole('link', { name: action.label })).toHaveAttribute('href', action.href)
+    unmount()
+    const bare = band({ primaryAction: { label: 'Become a partner', href: '' } })
+    expect(bare.queryByRole('link')).toBeNull()
+  })
+
+  it('has no a11y violations in the card variant with a header button', async () => {
+    const { container } = band({
+      variant: 'card',
+      primaryAction: { label: 'Become a partner', href: 'https://example.com/partners' }
+    })
+    await expectNoA11yViolations(container)
+  })
 })

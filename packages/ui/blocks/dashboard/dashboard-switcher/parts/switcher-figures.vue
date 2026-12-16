@@ -41,7 +41,7 @@
 <template>
   <ul
     :aria-label="copy.keyFigures"
-    class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 xl:grid-cols-4"
+    class="grid grid-cols-1 gap-(--spacing-md) @min-[40rem]/dashboard:grid-cols-2 @min-[80rem]/dashboard:grid-cols-4"
   >
     <li
       v-for="figure in figures"

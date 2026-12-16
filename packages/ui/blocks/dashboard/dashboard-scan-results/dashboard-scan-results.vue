@@ -131,7 +131,7 @@
 <template>
   <div
     data-block="dashboard/dashboard-scan-results"
-    class="layout-boundary flex flex-1 flex-col"
+    class="@container/dashboard layout-boundary flex flex-1 flex-col"
   >
     <div class="layout-column flex min-h-full flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
@@ -159,7 +159,7 @@
 
       <section :aria-label="copy.summary">
         <ul
-          class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+          class="grid grid-cols-1 gap-(--spacing-md) @min-[40rem]/dashboard:grid-cols-2 @min-[64rem]/dashboard:grid-cols-3 @min-[80rem]/dashboard:grid-cols-6"
         >
           <li
             v-for="figure in figures"
@@ -182,7 +182,7 @@
       </section>
 
       <div
-        class="grid grid-cols-1 items-stretch gap-(--spacing-md) [--chart-grid-columns:1] lg:grid-cols-12 lg:[--chart-grid-columns:12]"
+        class="grid grid-cols-1 items-stretch gap-(--spacing-md) [--chart-grid-columns:1] @min-[64rem]/dashboard:grid-cols-12 @min-[64rem]/dashboard:[--chart-grid-columns:12]"
       >
         <ChartCard :span="4">
           <ChartCard.Header>

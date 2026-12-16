@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { availableParallelism } from 'node:os'
+import { availableParallelism, totalmem } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Worker } from 'node:worker_threads'
@@ -14,9 +14,23 @@ process.env.NODE_ENV = 'production'
 const APP = fileURLToPath(new URL('..', import.meta.url))
 const VITE = join(APP, 'node_modules/vite/bin/vite.js')
 const SERVER_ENTRY = 'src/entry-server.ts'
-const BUNDLE_HEAP_MB = 6144
+const BUNDLE_HEAP_MAX_MB = 6144
+const BUNDLE_HEAP_MIN_MB = 3072
+const HOST_SHARE = 0.8
+const WORKER_MB = 768
 const BATCH = 8
 const MAX_WORKERS = 8
+
+const hostMemoryMb = Math.floor(
+  Math.min(process.constrainedMemory?.() || Infinity, totalmem()) / 2 ** 20
+)
+const usableMb = Math.floor(hostMemoryMb * HOST_SHARE)
+const parallelBundles = usableMb >= 2 * BUNDLE_HEAP_MIN_MB
+const bundleHeapMb = Math.max(
+  BUNDLE_HEAP_MIN_MB,
+  Math.min(BUNDLE_HEAP_MAX_MB, Math.floor(usableMb / (parallelBundles ? 2 : 1)))
+)
+const memoryWorkers = Math.max(1, Math.floor(usableMb / WORKER_MB))
 
 rmSync(BUILD_STAMP, { force: true })
 const startFactor = hostFactor()
@@ -31,7 +45,7 @@ function bundle(name, args = []) {
   return new Promise((done, fail) => {
     const child = spawn(
       process.execPath,
-      [`--max-old-space-size=${BUNDLE_HEAP_MB}`, VITE, 'build', '--bypass-lock', ...args],
+      [`--max-old-space-size=${bundleHeapMb}`, VITE, 'build', '--bypass-lock', ...args],
       { cwd: APP, stdio: 'inherit' }
     )
     bundles.add(child)
@@ -48,7 +62,12 @@ function bundle(name, args = []) {
 function renderPages(routes) {
   const template = readFileSync(join(APP, 'dist/index.html'), 'utf8')
   const queue = [...routes]
-  const count = Math.min(availableParallelism(), MAX_WORKERS, Math.ceil(queue.length / BATCH))
+  const count = Math.min(
+    availableParallelism(),
+    MAX_WORKERS,
+    memoryWorkers,
+    Math.ceil(queue.length / BATCH)
+  )
   const workers = Array.from(
     { length: count },
     () =>
@@ -80,10 +99,16 @@ function writeFirstPaintSheet(routes) {
   writeFileSync(join(APP, 'dist', FIRST_PAINT_SHEET), firstPaintCss(css, classes))
 }
 
-await Promise.all([
-  bundle('client', ['--logLevel', 'warn']),
-  bundle('server', ['--logLevel', 'warn', '--ssr', SERVER_ENTRY])
-]).catch((error) => {
+log(
+  `${hostMemoryMb} MB on this host: ${parallelBundles ? 'two bundles side by side' : 'one bundle at a time'}, ${bundleHeapMb} MB heap each`
+)
+const clientBundle = () => bundle('client', ['--logLevel', 'warn'])
+const serverBundle = () => bundle('server', ['--logLevel', 'warn', '--ssr', SERVER_ENTRY])
+await (
+  parallelBundles
+    ? Promise.all([clientBundle(), serverBundle()])
+    : clientBundle().then(serverBundle)
+).catch((error) => {
   for (const child of bundles) child.kill()
   throw error
 })

@@ -8,6 +8,11 @@
       "file": "default.vue"
     },
     {
+      "name": "Variants",
+      "summary": "The `card` variant: four publishing stages as numbered cards side by side, joined by a rule that fills in as the band scrolls into view, with a button beside the header.",
+      "file": "variants.vue"
+    },
+    {
       "name": "Site JSON",
       "summary": "The Careers entry of the marketing site's page JSON, rendered by `SitePage` with no code: `_id` picks the band, `props` bind onto it and `scenes.scene` names the registered `BrandGlobeScene` drawn beside the list.",
       "file": "page-entry.vue",

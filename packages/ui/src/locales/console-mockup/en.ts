@@ -706,5 +706,6 @@ export const consoleMockup = {
   rootRecordHint: 'Use @ to create a record for the root domain.',
   ttlSecondsLabel: 'TTL (seconds)',
   trafficLiveShare: '{version} live · {share}%',
-  trafficCanaryShare: '{version} canary · {share}%'
+  trafficCanaryShare: '{version} canary · {share}%',
+  ruleCount: '{count} rules'
 } as const

@@ -388,6 +388,7 @@ const VARIANT_EXTRAS = {
   'site-footer-section': ['content', 'site'],
   skeleton: ['rectangle', 'circle'],
   'stat-tile': ['mono', 'sans'],
+  'steps-list-section': ['list', 'card'],
   switch: ['default', 'privacy'],
   tag: ['accent', 'contrast', 'highlight'],
   texture: ['dots', 'grid', 'lines', 'dither', 'pixelate', 'none']

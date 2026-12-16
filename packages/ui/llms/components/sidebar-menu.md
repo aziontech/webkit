@@ -227,10 +227,12 @@ The compound `./sidebar-menu` also exports `useSidebarMenuContext` and the `Side
 - `data-disabled` mirrors the `disabled` prop on `SidebarMenu.Item` and `SubTrigger` (on the row box and on its label alike, so a test can read it from either)
 - `data-level` on `SubContent`: nesting depth, drives the indent step
 - `data-motion` values: `push` | `pop` | `none`, on a drill level, so the direction of the slide is a Tailwind `data-[motion=…]` variant instead of a `:class` ternary (see Motion)
-- `data-level` on `SubContent` also drives the indent step at each depth
 - `data-node-id` on a `Sub` rendered from `groups`: carries the `SidebarMenuNode.id` so `update:path` reports real node ids rather than generated ones
 - Empty: `groups` is `[]` and the `default` slot is empty: the root renders nothing; the empty
   message belongs to the host shell, not the menu.
+- Not states of this component: `loading`, `error`, `readonly` and `invalid`. The menu draws a tree
+  it is handed and fetches nothing, so a host that loads its tree draws its own placeholder rows
+  (`Skeleton`) and its own failure; a navigation row is never read-only or invalid, only `disabled`.
 - Icon rail: inside a `Sidebar` collapsed with `collapsible="icon"` (read from the sidebar context
   with `inject(SidebarInjectionKey, null)`; a menu anywhere else is unaffected), `SidebarMenu.Item` carries
   `data-rail`, centres its icon in a 32 px box, renders its label screen-reader-only and shows it in
@@ -242,7 +244,7 @@ The compound `./sidebar-menu` also exports `useSidebarMenuContext` and the `Side
 
 ## Accessibility
 
-- Visible focus: `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--sidebar-menu-ring-offset,var(--bg-canvas))]`: `ring-offset-1` per the interactive-states standard ([`component-states.md`](https://github.com/aziontech/webkit/blob/main/contributing/rules/component-states.md)), with the offset colour handed down by the host (`Sidebar` sets `--sidebar-menu-ring-offset` to its own surface, mirroring the existing `--sidebar-menu-item-ring-offset` pattern).
+- Visible focus: the theme's `focus-ring` utility (a 2 px ring in `var(--ring-color)`, browser outline off) with `focus-visible:ring-offset-2` on every row (`SidebarMenu.Item`, `SubTrigger`, `Back`), the menu-row standard of [`styling.md`](https://github.com/aziontech/webkit/blob/main/contributing/rules/styling.md); the arrow button inside an inline `SubTrigger` keeps `ring-offset-1` so its ring stays inside the row. The offset colour is handed down by the host through `focus-visible:ring-offset-[var(--sidebar-menu-ring-offset,var(--bg-canvas))]` (`Sidebar` sets `--sidebar-menu-ring-offset` to its own surface, mirroring the existing `--sidebar-menu-item-ring-offset` pattern).
 - Keyboard map: `Tab` / `Shift+Tab` move between rows; `Enter`/`Space` activates a row, toggles an inline `Sub`, or pushes a drill level; `ArrowRight` expands a collapsed inline `Sub` or pushes a drill level; `ArrowLeft` collapses an expanded inline `Sub`, or pops one drill level when the current level is not the root; `Escape` pops one drill level.
 - ARIA:
   - The root renders a plain container with `role="navigation"` and `aria-label` from `ariaLabel`. It does **not** render `<nav>`: the menu is injected into a host that may already be a `<nav>` landmark (`Sidebar` is), and nesting landmarks duplicates them in the landmark list. When the host provides the landmark, the consumer suppresses the role by passing `role="presentation"`, and **the name goes with the role**: the root renders no `aria-label` under `role="presentation"` / `"none"`, because ARIA prohibits naming a presentational element and the a11y tree drops the name anyway. The consumer therefore suppresses the landmark with one attribute rather than remembering to unset `ariaLabel` as well.
@@ -266,7 +268,33 @@ The compound `./sidebar-menu` also exports `useSidebarMenuContext` and the `Side
 - Icons: directional item icons mirror (`directionalIconClass`); the sub-trigger chevron and the `SidebarMenuBack` chevron mirror (`rtl:-scale-x-100`).
 - Keyboard: `ArrowRight` opens a submenu and `ArrowLeft` closes it (and goes back from a drilled-in panel), swapped under `dir="rtl"` (`logicalArrowKey`).
 - Motion: drill-in panels and pop-out submenus slide toward the end (`rtl:` variants flip every `translate-x`).
-- User data: none.
+- User data: row labels are the consumer's text and inherit the page direction; a label in another script than the page sets `lang` on its row (see Accessibility).
+
+## Internationalization
+
+Built-in strings live in the `sidebarMenu` namespace (`src/locales/<bcp47>/sidebar-menu.ts`, en, pt-BR and es); each is a fallback, never a literal in the markup.
+
+| Key                         | English             | Used for                                                       | Override                |
+| --------------------------- | ------------------- | -------------------------------------------------------------- | ----------------------- |
+| `sidebarMenu.label`         | `Menu`              | accessible name of the root when `ariaLabel` is empty          | `ariaLabel`             |
+| `sidebarMenu.back`          | `Back`              | `SidebarMenu.Back` when the level above is the unnamed root    | the `Back` default slot |
+| `sidebarMenu.backTo`        | `Back to {label}`   | `SidebarMenu.Back` naming the level it returns to              | the `Back` default slot |
+| `sidebarMenu.open`          | `Open submenu`      | announced drill arrow of a row with no label text              | the row `label`         |
+| `sidebarMenu.openNamed`     | `Open {label} menu` | announced drill arrow                                          | the row `label`         |
+| `sidebarMenu.expand`        | `Expand`            | announced inline arrow, collapsed, of a row with no label text | the row `label`         |
+| `sidebarMenu.expandNamed`   | `Expand {label}`    | announced inline arrow, collapsed                              | the row `label`         |
+| `sidebarMenu.collapse`      | `Collapse`          | announced inline arrow, expanded, of a row with no label text  | the row `label`         |
+| `sidebarMenu.collapseNamed` | `Collapse {label}`  | announced inline arrow, expanded                               | the row `label`         |
+
+- Formatting: none. A row's `tagValue` is shown as given; a count in it is formatted by the consumer with `Intl.NumberFormat`.
+- Language of parts: a row's `lang` (or `SidebarMenuNode.lang`) marks a label in another language than the page.
+
+## Responsive
+
+- Container queries: none. The menu has no breakpoints of its own: it fills the width its host gives it, and every row is full width.
+- Narrow host: labels truncate on one line with an ellipsis; inside a `Sidebar` collapsed to its icon rail (`collapsible="icon"`) the rows draw their icon alone, with the label in a `Tooltip` (see States).
+- Touch: rows are 32 px tall on a fine pointer and 44 px (`pointer-coarse:min-h-11`) on a coarse one, full-row width; the hover ghost layer has no touch-only meaning, and the rail tooltip also opens on focus.
+- Reflow: no horizontal scroll at 320 px and 200 % zoom; the indent is two fixed steps at most (two levels), so a nested label keeps its width.
 
 ## Examples
 

@@ -45,11 +45,11 @@
 
 <template>
   <ul
-    class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2"
+    class="grid grid-cols-1 gap-(--spacing-md) @min-[40rem]/dashboard:grid-cols-2"
     :class="{
-      'xl:grid-cols-3': columns === 3,
-      'xl:grid-cols-4': columns === 4,
-      'lg:grid-cols-3 2xl:grid-cols-6': columns === 6
+      '@min-[80rem]/dashboard:grid-cols-3': columns === 3,
+      '@min-[80rem]/dashboard:grid-cols-4': columns === 4,
+      '@min-[64rem]/dashboard:grid-cols-3 @min-[96rem]/dashboard:grid-cols-6': columns === 6
     }"
   >
     <li

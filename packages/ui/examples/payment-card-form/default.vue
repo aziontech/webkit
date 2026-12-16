@@ -32,21 +32,19 @@
         v-model="card"
       />
       <template #footer>
-        <div class="flex w-full justify-end gap-(--spacing-sm)">
-          <Button
-            type="button"
-            label="Cancel"
-            variant="outline"
-            size="small"
-            @click="onCancel"
-          />
-          <Button
-            type="submit"
-            label="Update"
-            variant="primary"
-            size="small"
-          />
-        </div>
+        <Button
+          type="button"
+          label="Cancel"
+          variant="outline"
+          size="small"
+          @click="onCancel"
+        />
+        <Button
+          type="submit"
+          label="Update"
+          variant="primary"
+          size="small"
+        />
       </template>
     </Card>
   </form>
