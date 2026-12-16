@@ -62,6 +62,20 @@ Known findings are listed per project (or `*` for every project) and page in
 reported as an annotation. One Linux-only artifact is ignored: the WebKit build logs its media
 control icons as failed (`Button failed to load, iconName = …`), which Safari never does.
 
+From the repository root, `pnpm test:engines` runs this suite and the component suite on Firefox and
+WebKit the way `cross-browser.yml` does, one engine at a time, and prints a summary of every run.
+It reports a missing browser with the command that installs it, and the page suite needs the built
+docs site:
+
+```bash
+pnpm test:engines --dry-run                         # the plan, and which browsers are missing
+pnpm test:engines --install --build                 # install them, build the docs site, run everything
+pnpm test:engines --engine webkit --suite pages     # the three WebKit projects
+pnpm test:engines --engine edge,firefox --suite pages --scope first   # first example of each component
+```
+
+Playwright directly, or inside the Playwright image where WebKit does not install on the host:
+
 ```bash
 pnpm build:docs
 docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/visual mcr.microsoft.com/playwright:v1.65.2-noble \
