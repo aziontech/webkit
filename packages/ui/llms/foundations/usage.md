@@ -112,9 +112,12 @@ Before composing anything, check whether the screen already runs in a demo flow:
 wired together (onboarding, support, sign-in, the resources list to delete). Find it with the MCP
 `search_demos` (`npx @aziontech/ui add flow` lists the flows, `catalog/demos.json` holds them) and
 install it with `npx @aziontech/ui add flow/<name>`: its pages, block copies and glue, exactly as the
-demo runs them. The flow runs on sample data until you replace it: swap the sample imports and the
-demo store in the pages and glue (`src/pages`, `src/lib`) for your own data, and leave the block
-copies as `add` wrote them.
+demo runs them, and its routes in `src/router/flows/<name>.ts` (import it in the app router and
+spread it into `routes`; console pages sit inside the console shell with its 404). Take only some
+of its pages with `--page <route name>`; do not delete pages by hand. Files the app already has are
+kept, never overwritten without `--force`. The flow runs on sample data until you replace it: swap
+the sample imports and the demo store in the pages and glue (`src/pages`, `src/lib`) for your own
+data, and leave the block copies as `add` wrote them.
 
 When no flow does it, check whether the screen exists as a block:
 `npx @aziontech/ui search <the screen in plain words>` ("login", "account settings", "delete

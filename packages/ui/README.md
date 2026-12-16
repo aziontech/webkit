@@ -39,8 +39,10 @@ npx @aziontech/ui create my-app --template app   # or site, docs
 Need only some screens (most apps)? Start a Vue app with TypeScript and Vue Router
 (`npm create vue@latest my-app`), run `git init`, `npx @aziontech/ui init` and
 `npx @aziontech/ui add shell/shell-console`, then add one demo flow per screen
-(`npx @aziontech/ui add flow` lists them). A flow runs on sample data: replace it in your own
-pages and glue (`src/pages`, `src/lib`), never in the block copies.
+(`npx @aziontech/ui add flow` lists them; `--page <name>` takes some of a flow's pages). A flow
+writes its routes to `src/router/flows/<name>.ts`: import it in `src/router/index.ts` and spread it
+into `routes`. A flow runs on sample data: replace it in your own pages and glue (`src/pages`,
+`src/lib`), never in the block copies.
 
 ### 2 · Add the theme CSS
 
@@ -156,7 +158,8 @@ npx @aziontech/ui search delete confirmation   # blocks, components and examples
 npx @aziontech/ui view button                   # a component's API, or a block's guidelines + SFC
 npx @aziontech/ui add edit/edit-delete-dialog   # copy a block into src/views
 npx @aziontech/ui add flow          # list the demo flows
-npx @aziontech/ui add flow/support # install a whole demo flow: its pages, block copies and glue
+npx @aziontech/ui add flow/support # install a demo flow: its pages, block copies, glue and routes
+npx @aziontech/ui add flow/settings --page settings # only some pages of a flow
 npx @aziontech/ui diff delete-dialog # your copy vs the canonical block
 npx @aziontech/ui remove delete-dialog # delete the copy and its azion-ui.blocks.json entry
 npx @aziontech/ui check    # CI gate: doctor + v5 names + imports + lint + block drift

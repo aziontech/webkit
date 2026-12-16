@@ -1,5 +1,5 @@
 import { createAsyncSubmitRun } from '../blocks/state-async-submit.async-submit-run'
-import { router } from '../router'
+import router from '../router'
 import { updateResource } from './store'
 
 export const deployRun = createAsyncSubmitRun({

@@ -18,3 +18,5 @@ export const router = createRouter({
 
 acceptBasePaths(router)
 watchPages(router)
+
+export default router

@@ -96,7 +96,10 @@ site, docs, workloads, deployments, applications, functions, variables, connecto
 marketplace). `pnpm --filter @aziontech/ui
 build:catalog` writes them into `catalog/demos.json` `flows` with the pages, block copies and glue
 each one runs, and `npx @aziontech/ui add flow/<name>` installs exactly those files into an app
-(`add flow` lists them). The demo bar's Flows menu is generated from the same list, so a new route
+(`add flow` lists them), with the flow's routes generated from `src/routes/*.ts` into the app's
+`src/router/flows/<name>.ts` (static `meta` only; a title or breadcrumb computed at run time falls
+back to the route's `indexTitle`). Glue imports the router as the default export of `src/router`, so
+the same copy runs in a create-vue app (`src/router/index.ts`). The demo bar's Flows menu is generated from the same list, so a new route
 shows up there once it is in a flow; `labels` names a route whose title is set at run time.
 The store is in memory, so a session can delete the seeded resource the resource and workload
 links open (`1020655`): the Flows menu and the index then open the first resource left, or the

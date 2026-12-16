@@ -109,13 +109,34 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
   one at a time: two runs at once both rewrite the manifest and the last one wins. On a merge
   conflict in the manifest, keep the files of both sides under the block id and run
   `azion-ui diff <block-id>` to confirm each copy is still tracked.
-- **`add flow/<name>`** installs a whole demo flow from `catalog/demos.json` (`flows`): the pages,
+- **`add flow/<name>`** installs a demo flow from `catalog/demos.json` (`flows`): the pages,
   the block copies they import and their glue (`src/lib`), byte for byte what the demo at that
-  route runs, and the flow's entries in `azion-ui.blocks.json`. It prints the routes to register
-  (the demo keeps them in `src/routes/*.ts`). `add flow` lists the flows; a file that exists with
-  other content stops it unless `--force`; `--dry-run` writes nothing; `--json` for tools. The demo
-  chrome (`demo-bar.vue`, `demo-index-page.vue`, `src/routes/demo.ts`) never ships in a flow. It
-  also names the packages the pages import that the app's `package.json` lacks. While a demo copy
+  route runs, and the flow's entries in `azion-ui.blocks.json`. It copies only the flow's own pages
+  and what they import: a link to another flow's screen stays a link (it opens the console 404
+  until you add that flow). A console page always brings the console shell and the demo store,
+  with the block files they import (the workspace switcher, the agent history, the sample records).
+  `--page <name,...>` narrows the flow to some of its pages, by route name or path
+  (`add flow/settings --page settings`); picking one tab of a tabbed page brings its sibling tabs.
+- **The flow's routes** are written to `src/router/flows/<name>.ts`, a `RouteRecordRaw[]` default
+  export: console pages are children of the `/console` shell route (with the `dialog` named view
+  and the `meta` the pages read: `tab`, `shell`, `breadcrumbs`, `activeKey`, `title`), and the
+  console 404 is a catch-all inside the shell, so a console URL that matches no page renders in the
+  layout. `add flow` prints the one line to wire it:
+  `import resourcesRoutes from './flows/resources'` in `src/router/index.ts`, then
+  `...resourcesRoutes` in `routes`. A later `add flow/<name> --page <other>` adds that page to
+  the same file, as long as you have not edited it (`azion-ui.blocks.json` `flows` records the
+  routes and the file's checksum). An app made with `create` registers every route in
+  `src/routes/*.ts` already, and `add flow` says so.
+- **The app router**: glue that navigates (`src/lib/deploy-run.ts`) imports the router as the
+  default export of `src/router` (`src/router/index.ts` in a create-vue app, `src/router.ts` in an
+  app made with `create`); `add flow` warns when the app's router has no default export.
+- **Existing files are kept.** A file the app already has with the same content is reported as
+  unchanged and not rewritten (the console shell and the store a second flow shares); a file that
+  differs (you changed it) is kept and reported, and `--force` replaces it. `add flow` lists the
+  flows; `--dry-run` writes nothing; `--json` for tools (`written`, `unchanged`, `kept`,
+  `routesFile`, `router`). The demo chrome (`demo-bar.vue`, `demo-index-page.vue`,
+  `src/routes/demo.ts`) never ships in a flow. It also names the packages the pages import that the
+  app's `package.json` lacks. While a demo copy
   is behind its canonical block (listed in the demos' exceptions), the flow installs it as the demo
   runs it, so `check --strict` reports it until the demo is refreshed.
 - **`diff <block-id|path>`** finds the copy through `azion-ui.blocks.json` and prints a unified diff
