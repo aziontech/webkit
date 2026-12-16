@@ -15,9 +15,11 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { releaseBaseOpen } from '../../packages/ui/scripts/lib/base-ref.mjs'
+
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const SETTINGS = join(ROOT, '.claude/settings.json')
-const DEFAULT_BASE = 'origin/feat/webkit-ai-ready'
+const DEFAULT_BASE = releaseBaseOpen() ? 'origin/feat/webkit-ai-ready' : 'origin/main'
 const PIPELINE_MARK = 'contributing/commands/component-create.md'
 const SCRATCH_PREFIX = 'azion-ui-hooks-'
 const PROGRESS_EVERY_MS = 10_000

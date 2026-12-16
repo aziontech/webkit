@@ -12,7 +12,7 @@ import {
   specVersion,
   surfaceFromCatalog
 } from '../../scripts/check-api-diff.mjs'
-import { baseCandidates } from '../../scripts/lib/base-ref.mjs'
+import { baseCandidates, releaseBaseOpen } from '../../scripts/lib/base-ref.mjs'
 
 const none = { components: {}, removed: {}, props: {}, blocks: {} }
 
@@ -211,16 +211,30 @@ test('formatTable prints one row per change', () => {
   assert.equal(formatTable([]), 'No public API change.')
 })
 
-test('the base ref comes from GITHUB_BASE_REF, then the integration branch', () => {
-  assert.deepEqual(baseCandidates({ env: { GITHUB_BASE_REF: 'main' } }), [
+test('the base ref comes from GITHUB_BASE_REF, then the open release branch, then main', () => {
+  const open = () => true
+  const merged = () => false
+  assert.deepEqual(baseCandidates({ env: { GITHUB_BASE_REF: 'main' }, releaseOpen: open }), [
     'origin/main',
     'main',
-    'origin/feat/webkit-ai-ready'
+    'origin/feat/webkit-ai-ready',
+    'origin/main'
   ])
-  assert.deepEqual(baseCandidates({ env: {} }), ['origin/feat/webkit-ai-ready'])
+  assert.deepEqual(baseCandidates({ env: {}, releaseOpen: open }), [
+    'origin/feat/webkit-ai-ready',
+    'origin/main'
+  ])
+  assert.deepEqual(baseCandidates({ env: {}, releaseOpen: merged }), ['origin/main'])
   assert.deepEqual(baseCandidates({ against: 'v5.0.0', env: { GITHUB_BASE_REF: 'main' } }), [
     'v5.0.0'
   ])
+})
+
+test('the release branch stops being a base once main holds it', () => {
+  const exists = () => true
+  assert.equal(releaseBaseOpen({ exists, merged: () => false }), true)
+  assert.equal(releaseBaseOpen({ exists, merged: () => true }), false)
+  assert.equal(releaseBaseOpen({ exists: () => false, merged: () => false }), false)
 })
 
 test('a prop and its update event moved into defineModel are not a change', () => {
