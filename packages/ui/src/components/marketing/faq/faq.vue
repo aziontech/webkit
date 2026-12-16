@@ -93,9 +93,7 @@
               :key="item.value"
               :value="item.value"
             >
-              <AccordionTrigger
-                class="py-(--spacing-md) data-[state=open]:min-h-0 data-[state=open]:pb-0"
-              >
+              <AccordionTrigger class="py-(--spacing-md)">
                 <span class="text-body-md text-(--text-default)">{{ item.question }}</span>
               </AccordionTrigger>
               <AccordionContent :padded="false">
