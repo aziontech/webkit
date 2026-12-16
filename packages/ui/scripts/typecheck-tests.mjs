@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
-import { spawnSync } from 'node:child_process'
-import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
+import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { totalmem } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -10,6 +11,7 @@ const CONFIG = join(PKG, 'tsconfig.test.json')
 const OUT = join(PKG, 'node_modules/.cache/typecheck-tests')
 const VUE_TSC = join(PKG, 'node_modules/.bin/vue-tsc')
 const DEFAULT_CHUNKS = 3
+const GB = 1024 ** 3
 
 export function testFiles(pkg = PKG) {
   const config = JSON.parse(readFileSync(join(pkg, 'tsconfig.test.json'), 'utf8'))
@@ -43,27 +45,54 @@ function readChunkCount(argv) {
   return count
 }
 
+export function chunkJobs(count, { env = process.env, memory = totalmem() } = {}) {
+  const asked = Number(env.TYPECHECK_TESTS_JOBS)
+  if (Number.isInteger(asked) && asked > 0) return Math.min(asked, count)
+  return memory >= 24 * GB ? count : 1
+}
+
 function runChunk(files, index, total) {
   const config = join(OUT, `tsconfig.chunk-${index + 1}.json`)
   writeFileSync(
     config,
-    JSON.stringify({ extends: CONFIG, files: files.map((file) => join(PKG, file)), include: [] })
+    JSON.stringify({
+      extends: CONFIG,
+      compilerOptions: {
+        incremental: true,
+        tsBuildInfoFile: join(OUT, `chunk-${index + 1}.tsbuildinfo`)
+      },
+      files: files.map((file) => join(PKG, file)),
+      include: []
+    })
   )
   console.log(`typecheck:tests chunk ${index + 1} of ${total} (${files.length} files)`)
-  return spawnSync(VUE_TSC, ['--noEmit', '-p', config], { cwd: PKG, stdio: 'inherit' }).status
+  return new Promise((done) => {
+    const child = spawn(VUE_TSC, ['--noEmit', '-p', config], { cwd: PKG, stdio: 'inherit' })
+    child.on('error', () => done(1))
+    child.on('close', (code) => done(code ?? 1))
+  })
 }
 
-function main() {
+async function main() {
   const chunks = splitChunks(testFiles(), readChunkCount(process.argv.slice(2)), (file) =>
     isAmbient(file)
   )
-  rmSync(OUT, { recursive: true, force: true })
   mkdirSync(OUT, { recursive: true })
-  const failed = chunks.filter((files, index) => runChunk(files, index, chunks.length) !== 0)
+  const jobs = chunkJobs(chunks.length)
+  const codes = new Array(chunks.length)
+  let next = 0
+  const worker = async () => {
+    while (next < chunks.length) {
+      const index = next++
+      codes[index] = await runChunk(chunks[index], index, chunks.length)
+    }
+  }
+  await Promise.all(Array.from({ length: jobs }, worker))
+  const failed = codes.filter((code) => code !== 0)
   if (failed.length) {
     console.error(`typecheck:tests: ${failed.length} of ${chunks.length} chunk(s) failed`)
     process.exit(1)
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main()
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main()

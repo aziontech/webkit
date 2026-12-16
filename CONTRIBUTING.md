@@ -207,9 +207,14 @@ or Solution has no `az az-<name>` icon, and checks that every locale catalog has
 repository root, with the same commands as CI, it also runs the MCP, theme and icons package tests and
 the icons manifest, `test:docs`, Stylelint, the lint canaries, the tests TypeScript check
 (`typecheck:ui:tests`), the Oxfmt check over every workspace (`check:format`), knip (`check:unused`),
-`check:versions`, `check:spelling` and the workflow linters. The Husky `pre-push` hook runs the gates
-with `--bail`, so a push cannot skip them; set `AZION_UI_GATES_DONE=1` for one push when you have just
-run them yourself. The `toolkit` job of
+`check:versions`, `check:spelling` and the workflow linters. The gates run side by side, longest
+first (the order comes from the last run's times in `node_modules/.cache/gates/timings.json`), up to
+half the CPU cores and half the memory at once; `--jobs <n>` or `GATES_JOBS` sets the count,
+`--serial` runs one at a time, and `--bail` stops the running gates at the first failure. The two
+TypeScript checks keep an incremental cache in `node_modules/.cache`, so a second run checks only
+what changed. The Husky `pre-push` hook runs the gates with `--bail`, so a push cannot skip them (a
+push that only deletes branches skips them); set `AZION_UI_GATES_DONE=1` for one push when you have
+just run them yourself. The `toolkit` job of
 `.github/workflows/governance.yml` runs the same commands on **every** PR, except `check:size`, which
 runs in the `build` job; the lint, type, size, Vitest browser (including
 `src/test/copyable-sfcs.test.ts`, which mounts every block and example) jobs run when

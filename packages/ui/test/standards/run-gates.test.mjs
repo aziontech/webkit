@@ -222,3 +222,107 @@ test('the gates build the icons package when its dist is missing, or name the on
   assert.match(ICONS_HINT, /pnpm build:icons/)
   assert.equal(ICONS_HINT.split('\n').length, 1)
 })
+
+test('the pool runs gates side by side within the job and memory limits', async () => {
+  const { runPool } = await import('../../scripts/run-gates.mjs')
+  let live = 0
+  let peak = 0
+  let peakMemory = 0
+  const memoryOf = (g) => g.memory
+  let usedMemory = 0
+  const start = (gate) => {
+    live++
+    usedMemory += gate.memory
+    peak = Math.max(peak, live)
+    peakMemory = Math.max(peakMemory, usedMemory)
+    const promise = new Promise((r) =>
+      setTimeout(() => {
+        live--
+        usedMemory -= gate.memory
+        r({ ...gate, pass: true })
+      }, 5)
+    )
+    return { promise, cancel() {} }
+  }
+  const gates = Array.from({ length: 10 }, (_, i) => ({ id: `g${i}`, memory: i < 3 ? 4 : 1 }))
+  const results = await runPool(gates, { jobs: 4, memory: 6, start, memoryOf })
+  assert.equal(results.size, 10)
+  assert.ok(peak <= 4, `peak ${peak}`)
+  assert.ok(peakMemory <= 6, `memory ${peakMemory}`)
+  assert.ok(peak > 1, 'gates ran side by side')
+})
+
+test('with --bail the pool cancels the running gates and starts no more', async () => {
+  const { runPool } = await import('../../scripts/run-gates.mjs')
+  const started = []
+  const cancelled = []
+  const start = (gate) => {
+    started.push(gate.id)
+    let finish
+    const promise = new Promise((r) => (finish = r))
+    if (gate.id === 'bad') setTimeout(() => finish({ ...gate, pass: false }), 1)
+    return {
+      promise,
+      cancel() {
+        cancelled.push(gate.id)
+        finish({ ...gate, pass: false, cancelled: true })
+      }
+    }
+  }
+  const gates = [{ id: 'slow' }, { id: 'bad' }, { id: 'never' }]
+  const results = await runPool(gates, { jobs: 2, memory: 10, start, bail: true })
+  assert.deepEqual(started, ['slow', 'bad'])
+  assert.deepEqual(cancelled, ['slow'])
+  assert.equal(results.get('bad').pass, false)
+  assert.ok(!results.has('never'))
+})
+
+test('the longest gates start first, from the last run timings when there are any', async () => {
+  const { scheduleOrder } = await import('../../scripts/run-gates.mjs')
+  const order = scheduleOrder(GATES).map((g) => g.id)
+  assert.equal(order[0], 'types-tests')
+  const timed = scheduleOrder(GATES, { naming: 999 }).map((g) => g.id)
+  assert.equal(timed[0], 'naming')
+  assert.equal(order.length, GATES.length)
+})
+
+test('the concurrency follows the machine, and GATES_JOBS and --jobs override it', async () => {
+  const { defaultConcurrency } = await import('../../scripts/run-gates.mjs')
+  const GB = 1024 ** 3
+  assert.deepEqual(defaultConcurrency({ env: {}, cpus: 4, memory: 16 * GB }), {
+    jobs: 2,
+    memory: 8
+  })
+  assert.deepEqual(defaultConcurrency({ env: {}, cpus: 32, memory: 64 * GB }), {
+    jobs: 8,
+    memory: 32
+  })
+  assert.equal(defaultConcurrency({ env: { GATES_JOBS: '3' }, cpus: 32 }).jobs, 3)
+  assert.equal(parseGateArgs(['--jobs', '5']).jobs, 5)
+  assert.equal(parseGateArgs(['--serial']).jobs, 1)
+  assert.throws(() => parseGateArgs(['--jobs', '0']), /invalid --jobs/)
+})
+
+test('the pre-push hook skips a push that only deletes branches', async () => {
+  const { spawnSync } = await import('node:child_process')
+  const hook = resolve(ROOT, '.husky/pre-push')
+  const zero = '0'.repeat(40)
+  const res = spawnSync('sh', [hook], {
+    input: `(delete) ${zero} refs/heads/old ${'a'.repeat(40)}\n`,
+    encoding: 'utf8',
+    env: { PATH: '/usr/bin:/bin', AZION_UI_GATES_DONE: '' }
+  })
+  assert.equal(res.status, 0, res.stderr)
+})
+
+test('the pre-push hook still runs the gates when a push updates a branch', async () => {
+  const { spawnSync } = await import('node:child_process')
+  const hook = resolve(ROOT, '.husky/pre-push')
+  const res = spawnSync('sh', [hook], {
+    input: `refs/heads/a ${'b'.repeat(40)} refs/heads/a ${'0'.repeat(40)}\n`,
+    encoding: 'utf8',
+    env: { PATH: '/usr/bin:/bin', AZION_UI_GATES_DONE: '' }
+  })
+  assert.notEqual(res.status, 0, 'the hook reached the gates command')
+  assert.match(res.stderr, /pnpm/)
+})

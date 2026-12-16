@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { availableParallelism, totalmem } from 'node:os'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -19,6 +20,7 @@ const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const ROOT = resolve(PKG, '../..')
 const GATE_LOG_DIR = resolve(ROOT, 'node_modules/.cache/gates')
 const GATE_CACHE_FILE = resolve(GATE_LOG_DIR, 'passed.json')
+const GATE_TIMINGS_FILE = resolve(GATE_LOG_DIR, 'timings.json')
 const ICONS_BUILD = resolve(ROOT, 'packages/icons/dist/index.css')
 export const ICONS_HINT =
   'The icons package is not built: run `pnpm build:icons` at the repo root, then the gates again.'
@@ -310,8 +312,119 @@ export const GATES = [
   }
 ]
 
+export const GATE_MEMORY_GB = {
+  'types-tests': 4,
+  typecheck: 4,
+  lint: 3,
+  'quality-lint': 3,
+  toolkit: 3,
+  'type-coverage': 3,
+  'sfc-type-coverage': 3,
+  ssr: 2,
+  size: 2,
+  'docs-tests': 2,
+  packages: 2,
+  unused: 2,
+  duplication: 2
+}
+
+export const GATE_SECONDS = {
+  'types-tests': 282,
+  toolkit: 142,
+  ssr: 78,
+  size: 65,
+  typecheck: 64,
+  lint: 45,
+  'type-coverage': 40,
+  'sfc-type-coverage': 40,
+  'quality-lint': 40,
+  unused: 30,
+  'docs-tests': 30,
+  packages: 30
+}
+
+const GB = 1024 ** 3
+
+export function gateMemory(gate, env = process.env) {
+  const base = GATE_MEMORY_GB[gate.id] ?? 1
+  if (gate.id !== 'types-tests') return base
+  const asked = Number(env.TYPECHECK_TESTS_JOBS)
+  return base * (asked > 0 ? asked : totalmem() >= 24 * GB ? 3 : 1)
+}
+
+export function defaultConcurrency({
+  env = process.env,
+  cpus = availableParallelism(),
+  memory = totalmem()
+} = {}) {
+  const jobs = Number(env.GATES_JOBS) || Math.max(1, Math.min(8, Math.floor(cpus / 2)))
+  const budget = Number(env.GATES_MEMORY_GB) || Math.max(4, Math.floor((memory / GB) * 0.5))
+  return { jobs, memory: budget }
+}
+
+export function readTimings(file = GATE_TIMINGS_FILE) {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'))
+  } catch {
+    return {}
+  }
+}
+
+export function writeTimings(results, file = GATE_TIMINGS_FILE) {
+  const timings = readTimings(file)
+  for (const r of results) if (!r.cached && r.pass) timings[r.id] = Number(r.seconds.toFixed(1))
+  try {
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, JSON.stringify(timings, null, 2) + '\n')
+  } catch {
+    return
+  }
+}
+
+export function scheduleOrder(gates, timings = {}) {
+  const expected = (g) => timings[g.id] ?? GATE_SECONDS[g.id] ?? 5
+  return [...gates].sort((a, b) => expected(b) - expected(a))
+}
+
+export async function runPool(gates, { jobs, memory, start, memoryOf = () => 1, bail = false }) {
+  const pending = [...gates]
+  const results = new Map()
+  const running = new Set()
+  let used = 0
+  let stopped = false
+  return new Promise((done) => {
+    const fill = () => {
+      if (stopped || (!pending.length && !running.size)) {
+        if (!running.size) done(results)
+        return
+      }
+      while (running.size < jobs && pending.length) {
+        const index = pending.findIndex((g) => used + memoryOf(g) <= memory || !running.size)
+        if (index < 0) break
+        const [gate] = pending.splice(index, 1)
+        const cost = memoryOf(gate)
+        used += cost
+        const task = start(gate)
+        running.add(task)
+        task.promise.then((result) => {
+          running.delete(task)
+          used -= cost
+          results.set(gate.id, result)
+          if (!result.pass && bail && !stopped) {
+            stopped = true
+            pending.length = 0
+            for (const other of running) other.cancel()
+          }
+          fill()
+        })
+      }
+    }
+    fill()
+  })
+}
+
 export function parseGateArgs(argv) {
-  const opts = { only: null, bail: false, json: false, full: false, noCache: false }
+  const opts = { only: null, bail: false, json: false, full: false, noCache: false, jobs: null }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--') continue
@@ -319,7 +432,12 @@ export function parseGateArgs(argv) {
     else if (arg === '--full') opts.full = true
     else if (arg === '--json') opts.json = true
     else if (arg === '--no-cache') opts.noCache = true
-    else if (arg === '--only') opts.only = (argv[++i] ?? '').split(',').filter(Boolean)
+    else if (arg === '--serial') opts.jobs = 1
+    else if (arg === '--jobs' || arg.startsWith('--jobs=')) {
+      const value = arg === '--jobs' ? argv[++i] : arg.slice(7)
+      opts.jobs = Number(value)
+      if (!Number.isInteger(opts.jobs) || opts.jobs < 1) throw new Error(`invalid --jobs: ${value}`)
+    } else if (arg === '--only') opts.only = (argv[++i] ?? '').split(',').filter(Boolean)
     else if (arg.startsWith('--only=')) opts.only = arg.slice(7).split(',').filter(Boolean)
     else throw new Error(`unknown argument: ${arg}`)
   }
@@ -422,8 +540,56 @@ export function ensureIconsBuild({
   return { ok: false, built: false, message: ICONS_HINT }
 }
 
-export function runGates(opts) {
-  const results = []
+export function startGate(gate, env) {
+  const started = Date.now()
+  let child = null
+  let cancelled = false
+  let output = ''
+  const finish = (pass) => ({
+    ...gate,
+    pass,
+    cancelled,
+    seconds: (Date.now() - started) / 1000,
+    output
+  })
+  const step = ([cmd, ...args]) =>
+    new Promise((resolveStep) => {
+      child = spawn(cmd, args, {
+        cwd: gate.root ? ROOT : PKG,
+        env,
+        detached: process.platform !== 'win32',
+        stdio: ['ignore', 'pipe', 'pipe']
+      })
+      child.stdout.setEncoding('utf8').on('data', (chunk) => (output += chunk))
+      child.stderr.setEncoding('utf8').on('data', (chunk) => (output += chunk))
+      child.on('error', (error) => {
+        output += `\n${cmd} ${args.join(' ')}: ${error.message}\n`
+        resolveStep(false)
+      })
+      child.on('close', (code, signal) => {
+        if (signal) output += `\n${cmd} ${args.join(' ')}: killed by ${signal}\n`
+        resolveStep(code === 0)
+      })
+    })
+  const promise = (async () => {
+    for (const command of gate.steps) {
+      if (cancelled || !(await step(command))) return finish(false)
+    }
+    return finish(true)
+  })()
+  const cancel = () => {
+    cancelled = true
+    if (!child || child.exitCode !== null) return
+    try {
+      process.kill(-child.pid, 'SIGTERM')
+    } catch {
+      child.kill('SIGTERM')
+    }
+  }
+  return { promise, cancel }
+}
+
+export async function runGates(opts) {
   const icons = ensureIconsBuild({ log: opts.json ? () => {} : undefined })
   if (!icons.ok) {
     process.stderr.write(`gates: ${icons.message}\n`)
@@ -431,14 +597,41 @@ export function runGates(opts) {
   }
   const pr = resolvePrTitle()
   const env = pr.title ? { ...process.env, PR_TITLE: pr.title } : process.env
-  if (!opts.json) process.stderr.write(`PR title (${pr.source}): ${pr.title || '(none)'}\n`)
+  const say = (line) => opts.json || process.stderr.write(line)
+  say(`PR title (${pr.source}): ${pr.title || '(none)'}\n`)
+  const selected = GATES.filter((g) => !opts.only || opts.only.includes(g.id))
   const cache = cacheEnabled({ noCache: opts.noCache }) ? gateCache(env) : null
-  for (const gate of GATES) {
-    if (opts.only && !opts.only.includes(gate.id)) continue
-    const result = cache ? cache.run(gate, opts) : announcedRun(gate, env, opts)
-    results.push(result)
-    if (!result.pass && opts.bail) break
+  const keys = cache ? cache.keys(selected) : new Map()
+  const done = new Map()
+  const toRun = []
+  for (const gate of selected) {
+    if (cache?.hit(gate, keys)) {
+      say(`… ${gate.label} (cached: inputs unchanged)\n`)
+      done.set(gate.id, { ...gate, pass: true, cached: true, seconds: 0, output: '' })
+    } else toRun.push(gate)
   }
+  const limits = defaultConcurrency({ env })
+  const jobs = opts.jobs ?? limits.jobs
+  say(`Running ${toRun.length} gate(s), ${jobs} at a time within ${limits.memory} GB\n`)
+  const ran = await runPool(scheduleOrder(toRun, readTimings()), {
+    jobs,
+    memory: limits.memory,
+    bail: opts.bail,
+    memoryOf: (gate) => gateMemory(gate, env),
+    start(gate) {
+      say(`… ${gate.label}\n`)
+      const task = startGate(gate, env)
+      task.promise.then(
+        (r) =>
+          r.cancelled || say(`${r.pass ? '✓' : '✖'} ${gate.label} (${r.seconds.toFixed(1)} s)\n`)
+      )
+      return task
+    }
+  })
+  for (const [id, result] of ran) if (!result.cancelled) done.set(id, result)
+  const results = selected.filter((g) => done.has(g.id)).map((g) => done.get(g.id))
+  cache?.settle(results, keys)
+  writeTimings(results)
   return results
 }
 
@@ -451,6 +644,10 @@ export function gateCache(env, { root = ROOT, file = GATE_CACHE_FILE } = {}) {
   const facts = globalFacts(root, env)
   const store = openCache(file)
   const keyOf = (gate) => gateKey(gate, fingerprintFiles(root), facts)
+  const keysFor = (gates) => {
+    const files = fingerprintFiles(root)
+    return new Map(gates.map((gate) => [gate.id, gateKey(gate, files, facts)]))
+  }
   return {
     run(gate, opts) {
       const key = keyOf(gate)
@@ -462,6 +659,17 @@ export function gateCache(env, { root = ROOT, file = GATE_CACHE_FILE } = {}) {
       if (result.pass && keyOf(gate) === key) store.store(gate.id, key)
       else store.drop(gate.id)
       return result
+    },
+    keys: keysFor,
+    hit: (gate, keys) => store.hit(gate.id, keys.get(gate.id)),
+    settle(results, keys) {
+      const after = keysFor(results)
+      for (const result of results) {
+        if (result.cached) continue
+        if (result.pass && after.get(result.id) === keys.get(result.id)) {
+          store.store(result.id, keys.get(result.id))
+        } else store.drop(result.id)
+      }
     }
   }
 }
@@ -472,11 +680,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     opts = parseGateArgs(process.argv.slice(2))
   } catch (e) {
     process.stderr.write(
-      `gates: ${e.message}\nusage: run-gates.mjs [--only id,id] [--bail] [--full] [--json] [--no-cache]\n`
+      `gates: ${e.message}\nusage: run-gates.mjs [--only id,id] [--bail] [--full] [--json] [--no-cache] [--jobs n | --serial]\n`
     )
     process.exit(2)
   }
-  const results = runGates(opts)
+  const results = await runGates(opts)
   const failed = results.filter((r) => !r.pass)
   if (opts.json) {
     process.stdout.write(
