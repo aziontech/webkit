@@ -29,7 +29,7 @@ Agents of any vendor start at the root [`AGENTS.md`](./AGENTS.md).
 ## Local setup
 
 ```bash
-# Node >= 24, pnpm 11.x (corepack will install the pinned version)
+# Node >= 24, pnpm 12.x (corepack will install the pinned version)
 pnpm install
 pnpm dev:docs      # components, blocks, foundations from the files
 pnpm dev:demos     # routed flows assembled from blocks

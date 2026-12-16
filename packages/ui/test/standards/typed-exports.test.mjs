@@ -135,7 +135,7 @@ test('findAncestor walks up to the first matching process', () => {
 
 test('packerToOutlive defers only a pnpm postpack', () => {
   const read = () => ({ ppid: 1, command: 'node /usr/local/bin/pnpm pack' })
-  const pnpm = { npm_lifecycle_event: 'postpack', npm_config_user_agent: 'pnpm/11.9.0 node/v24' }
+  const pnpm = { npm_lifecycle_event: 'postpack', npm_config_user_agent: 'pnpm/12.29.0 node/v24' }
   assert.equal(packerToOutlive(pnpm, 50, read), 50)
   assert.equal(
     packerToOutlive({ ...pnpm, npm_config_user_agent: 'npm/11.19.1 node/v24' }, 50, read),
