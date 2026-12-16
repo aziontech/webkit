@@ -8,7 +8,7 @@
   export interface TabRouteEmptyProps {
     /** The tab label. */
     label: string
-    /** The address of the tab, the page with its `?tab=` query. */
+    /** The address of the tab, its child route under the page path (`/resources/web-app/versions`). */
     href: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>

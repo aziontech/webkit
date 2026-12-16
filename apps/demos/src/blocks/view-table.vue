@@ -26,8 +26,10 @@
   import { computed, type Ref, ref, watch } from 'vue'
 
   import {
+    columnGroupsOf,
     hasDomains,
     nounKey,
+    resolveNoun,
     resourceColumnsOf,
     resourcePropertiesOf
   } from './view-table.resource-table'
@@ -94,8 +96,10 @@
     title?: string
     /** The one-line description under the title. Empty, the catalog's `description`. */
     description?: string
-    /** What a row is called, in the buttons, the filter, the empty states and the delete dialog; used as written, so `DNS zone` keeps its acronym. Left out, the catalog's `noun`. */
-    noun?: TableViewNoun
+    /** What a row is called, in the buttons, the filter, the empty states and the delete dialog: a noun object, or the singular as a string with `plural`; used as written, so `DNS zone` keeps its acronym. Left out, the catalog's `noun`. */
+    noun?: TableViewNoun | string
+    /** The plural of `noun`; left out, the noun object's own plural, or the singular plus `s` when `noun` is a string. */
+    plural?: string
     /** Where the rows live: Create links to `basePath/create`, and a row to `basePath/id` unless `hrefFor` says otherwise. */
     basePath?: string
     /** The page a row's name links to; left out, `basePath/id`. */
@@ -133,6 +137,7 @@
     title: '',
     description: '',
     noun: undefined,
+    plural: '',
     basePath: '/resources',
     hrefFor: undefined,
     firstUse: undefined,
@@ -165,7 +170,7 @@
 
   const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
   const pageTitle = computed(() => props.title || copy.value.title)
-  const noun = computed(() => props.noun ?? copy.value.noun)
+  const noun = computed(() => resolveNoun(props.noun ?? copy.value.noun, props.plural))
 
   const source = computed<TRow[]>(
     () =>
@@ -184,6 +189,7 @@
   const shape = computed(() => (props.fetch ? undefined : source.value))
   const domains = computed(() => hasDomains(shape.value))
   const columns = computed(() => props.columns ?? resourceColumnsOf(copy.value, shape.value))
+  const columnGroups = computed(() => columnGroupsOf(copy.value, columns.value))
   const properties = computed(
     () =>
       props.properties ?? resourcePropertiesOf(copy.value, props.fetch ? undefined : items.value)
@@ -328,6 +334,8 @@
             :disabled="blocked"
             :download-scope="downloadScope"
             :filterable-keys="filterableKeys"
+            preferences-type="menus"
+            :column-groups="columnGroups"
             @refresh="(event: MouseEvent) => reload(event, 'refresh')"
             @download="exportCsv"
           />
@@ -389,7 +397,6 @@
                     :more="moreDomains(row)"
                     :noun="copy.domainNoun"
                     copyable
-                    wrap-lines
                   />
                 </template>
                 <template #cell-status="{ row }">

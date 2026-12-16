@@ -11,7 +11,6 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
-  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import type { UseCollectionReturn } from '@aziontech/ui/use-collection'
@@ -166,7 +165,7 @@
                     />
                   </template>
                   <template #cell-type="{ value }">
-                    <TableCellCategory :label="value" />
+                    <span class="min-w-0 truncate">{{ value }}</span>
                   </template>
                   <template #cell-value="{ value }">
                     <TableCellLink

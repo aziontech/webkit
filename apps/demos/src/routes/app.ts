@@ -973,6 +973,10 @@ const routes: RouteRecordRaw[] = [
         }
       },
       {
+        path: 'applications/:id/:tab',
+        redirect: (to) => ({ path: `/console/applications/${String(to.params.id)}`, query: to.query })
+      },
+      {
         path: 'functions',
         name: 'functions',
         component: () => import('../pages/functions-page.vue'),
@@ -1112,6 +1116,10 @@ const routes: RouteRecordRaw[] = [
           indexTitle: 'Service details - Services',
           example: '/console/services/1020655'
         }
+      },
+      {
+        path: 'services/:id/:tab',
+        redirect: (to) => ({ path: `/console/services/${String(to.params.id)}`, query: to.query })
       },
       {
         path: 'observe/dashboards',

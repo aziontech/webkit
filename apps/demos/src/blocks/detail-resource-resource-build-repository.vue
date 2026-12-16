@@ -10,6 +10,7 @@
   import { RESOURCE_COPY, type ResourceCopy } from './detail-resource.resource-copy'
   import BuildBranchRow, { type BuildBranchRowMatch } from './detail-resource-build-branch-row.vue'
   import BuildRepositoryRow from './detail-resource-build-repository-row.vue'
+  import ResourceBuildGitMark from './detail-resource-resource-build-git-mark.vue'
 
   /** The branches a push deploys. */
   export interface ResourceBuildBranches {
@@ -36,8 +37,12 @@
     connectedHint?: string
     /** The band hint while no repository is connected; empty, the resource wording. */
     connectHint?: string
+    /** The connect card title; empty, the resource wording. */
+    connectTitle?: string
     /** The connect card description; empty, the resource wording. */
     connectDescription?: string
+    /** The connect state is a bordered empty state with the GitHub button alone, instead of the dashed card. */
+    bordered?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -47,7 +52,9 @@
     connecting: false,
     connectedHint: '',
     connectHint: '',
+    connectTitle: '',
     connectDescription: '',
+    bordered: false,
     labels: () => ({})
   })
 
@@ -110,6 +117,32 @@
         </fieldset>
       </template>
     </Card>
+    <EmptyState
+      v-else-if="bordered"
+      key="connect-bordered"
+      :heading-level="3"
+      bordered
+      size="medium"
+      :title="connectTitle || copy.connectRepository"
+      :description="connectDescription || copy.connectRepositoryDescription"
+      class="w-full"
+    >
+      <template #icon>
+        <ResourceBuildGitMark />
+      </template>
+      <template #actions>
+        <Button
+          type="button"
+          :label="copy.continueWithGithub"
+          icon="az az-github"
+          variant="secondary"
+          size="large"
+          class="self-center"
+          :loading="connecting"
+          @click="(event: MouseEvent) => emit('connect', event)"
+        />
+      </template>
+    </EmptyState>
     <Card
       v-else
       key="connect"
@@ -121,29 +154,12 @@
           <EmptyState
             :heading-level="3"
             size="medium"
-            :title="copy.connectRepository"
+            :title="connectTitle || copy.connectRepository"
             :description="connectDescription || copy.connectRepositoryDescription"
             class="w-full"
           >
             <template #icon>
-              <span class="relative flex size-10 items-center justify-center">
-                <span
-                  aria-hidden="true"
-                  class="absolute left-1/2 top-1/2 size-14 -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-xl,12px)] border border-(--border-strong) bg-(--bg-canvas) opacity-5"
-                />
-                <span
-                  aria-hidden="true"
-                  class="absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rounded-(--shape-card) border border-(--border-strong) bg-(--bg-canvas) opacity-10"
-                />
-                <span
-                  class="relative flex size-10 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface)"
-                >
-                  <i
-                    class="az az-github text-body-md leading-none text-(--text-default)"
-                    aria-hidden="true"
-                  />
-                </span>
-              </span>
+              <ResourceBuildGitMark />
             </template>
             <template #actions>
               <Button

@@ -179,8 +179,9 @@ export const RESOURCE_COPY = {
   applicationBuildNoRepository:
     'This application has no repository. Connect one here, or keep deploying from your terminal.',
   applicationConnectHint: 'Connect a provider to build this application from a repository.',
+  applicationConnectTitle: 'Connect your repository',
   applicationConnectDescription:
-    'Select a Git provider, then select the repository this application builds from. Until then, new code reaches it from the CLI only.',
+    'Select a Git provider to connect your repository and start the deployment process.',
   resourceBuildConfigurationHint: 'How the CLI builds this resource.',
   frameworkPreset: 'Framework preset',
   frameworkPresetDescription: 'The preset the CLI builds with.',

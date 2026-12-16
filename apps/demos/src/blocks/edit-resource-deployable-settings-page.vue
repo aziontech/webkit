@@ -249,7 +249,7 @@
                         <ConfirmDialog
                           v-model:open="deleteOpen"
                           :title="copy.deleteAction(copy.resourceNoun)"
-                          :confirm-label="copy.deleteAction(copy.resourceNoun)"
+                          :confirm-label="copy.deleteAction(record.name)"
                           :confirmation-phrase="record.name"
                           :loading="deleting"
                           @confirm="confirmDelete"

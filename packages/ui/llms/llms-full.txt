@@ -38,7 +38,7 @@ the answer, and using it is what makes light/dark theming work for free.
 | Motion | catalogued `animate-*` utilities + `transition-*` with token durations; **every** motion class pairs with `motion-reduce:` | local `@keyframes` · `animate-[…]` / `duration-[…]` arbitrary values · animation libraries |
 
 If a design needs a color/size that has no token, that is a **theme gap**: record it and
-propose the token — never inline the raw value "until the theme catches up".
+propose the token, never inline the raw value "until the theme catches up".
 
 **Enforced by:** `validate-tokens` (write-time + the CI ratchet) · `azion-ui/no-hardcoded-color` + the
 stylelint config (consumer lint).
@@ -52,14 +52,15 @@ The design system ships tokens. Use them. Never hardcode a raw color or an off-s
 ## Do
 
 - Use CSS variables from `@aziontech/theme` for color: `var(--primary)`, `var(--bg-surface)`, `var(--text-default)`, `var(--border-default)`, and the other semantic tokens.
-- Use one orange, the logo orange `#F3652B`, and never as a text colour: it misses WCAG AA as text on light surfaces. It is `var(--primary)`: a fill behind `--primary-foreground` text (the button, `Tag variant="primary"`, the `HeroTitle` highlight), or a bar, underline, glyph or glow beside text in `--text-default` (the `Quote` name bar, `LinkDirectory` column underlines). The `Eyebrow` carries no orange mark: its only mark is the `//` prefix on marketing headers. A glow starts from `--primary` and fades to transparent, never to a lighter or darker orange.
+- Use one orange, the logo orange `#F3652B`, and not as a text colour outside the brand-text set below: it misses WCAG AA as text on light surfaces. It is `var(--primary)`: a fill behind `--primary-foreground` text (the button, `Tag variant="primary"`), or a bar, underline, glyph or glow beside text in `--text-default`. The brand-text exceptions are set in the logo orange as text, with no bar or underline: the `Eyebrow` label, the `Quote` name, the `CompetitorComparisonSection` category heads, the `HeroTitle` highlight, the `LinkDirectory` column titles, the `Stats` prefixes and a hovered linked `FeatureItem` (owner decision EB-2, accepted in light under Contrast). The Eyebrow's `//` prefix stays the text colour; no other text takes the orange. A glow starts from `--primary` and fades to transparent, never to a lighter or darker orange.
 - Put text on a fill with that fill's pair: every fill colour has a `-foreground` text colour (`--primary` / `--primary-foreground`, `--danger` / `--danger-foreground`); the inverted surface `--bg-contrast` takes `--text-contrast`.
 - Use the theme's semantic spacing and radius tokens: `var(--spacing-xs)`, `var(--spacing-md)` (scale `2xs…2xl`), `var(--shape-button)`.
 - Use the generated typography classes / tokens for text (`text-button-lg`, and the other named type scales), not raw font sizes.
 - Draw a keyboard focus ring with the theme utilities: `focus-ring` (`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)`), `focus-ring-offset` (2px clear, over `--bg-canvas`) or `focus-ring-inset` (inside a scroll container); animate a popup panel's `<Transition>` with `enter-active-class="popup-enter"` and `leave-active-class="popup-leave"`. The MCP tool `list_tokens` lists them under `utilities`.
 - Let the class pick the family: headings, titles, body copy and buttons are sans (`text-heading-*` except `text-heading-code-md`, `text-title-*`, `text-body-*`, `text-button-*`); eyebrows, big numbers and code are mono (`text-overline-*`, `text-big-number-*`, `text-label-code-*`, `text-body-code-sm`, `text-body-code-lg`, and `text-heading-code-md` for a code the reader compares by eye, such as a device code). Code that wraps or runs over several lines takes a `text-body-code-*` class, which has a real line height; the `text-label-code-*` set is one row per line, with no leading. The heading and big-number classes change size by breakpoint, so a page never sets its own type scale. A big number never wraps: inside a size container (`@container`) it shrinks to fit `--text-big-number-characters` glyphs (less the `--text-big-number-inset` gap width) on one line, which `Stats` sets for you.
+- Let the class pick the weight: never add `font-medium`, `font-semibold`, `font-normal` or a `font-[…]` weight; another weight is another class. Reset a browser bold with `[font-weight:inherit]`.
 - Weight lives in the role, never in a `font-*` utility. Every role is regular (400) except the `text-title-*` set, which is medium (500): the title of a contained surface, such as a dialog or drawer (`text-title-lg`), a side panel (`text-title-md`), or a popover, card, alert or toast (`text-title-sm`). Those parts already apply it; a page or section heading stays `text-heading-*`, regular, so large display type keeps the brand's light look.
-- Keep heading letter spacing in `em`: the heading classes shrink on phones, and a tracking in `rem` stays the same width while the letters get smaller, so a small display heading runs its words together. `text-heading-3xl` tracks at `-0.046em` and `text-heading-2xl` at `-0.053em` from `md` up (2.56px at their desktop size) and both open on smaller screens: `-0.03em` from `sm` (`--tracking-display-sm`) and `-0.02em` on phones below `sm` (`--tracking-display-phone`), with word spaces at `0.06em` below `md`, so words stay apart at 30px; a new heading role with tracking takes `em` or `0`, never `rem` or `px`.
+- Keep heading letter spacing in `em`: the heading classes shrink on phones, and a tracking in `rem` stays the same width while the letters get smaller, so a small display heading runs its words together. Every text role tracks by its size: `+0.025em` at 12px, `+0.015em` at 14px, `+0.01em` at 16px, `+0.005em` at 18px, `0` from 20px to 36px, `-0.015em` at 48px and `-0.02em` at 56px, so `text-heading-3xl` and `text-heading-2xl` sit at `0` on phones and close in only at display size; a new heading role with tracking takes `em` or `0`, never `rem` or `px`.
 - Import the styles once, near your app entry: `import './azion-ui.css'` (the theme, `@aziontech/theme/fonts.css` for the Azion font faces, and `./azion-ui.sources.css`, the Azion UI files Tailwind compiles; `npx @aziontech/ui init` writes it) and `import '@aziontech/icons'` for icons (the colour logos come with `./azion-ui.css`, compiled only for the logos your sources name).
 
 ## Don't
@@ -70,7 +71,7 @@ The design system ships tokens. Use them. Never hardcode a raw color or an off-s
 - No raw Tailwind palette: never `bg-blue-600`, `text-red-500`, `border-gray-200`. Those are not the design system's colors.
 - No off-scale magic numbers for spacing (`p-[13px]`) when a spacing token exists.
 - No inline hex for a colour the theme lacks: that is a design-system gap. Raise it; the full catalog is generated by `@aziontech/theme`.
-- No zero with a length unit: write `0`, never `0px` / `0rem` / `0em`. A zero is identical in every unit, so the unit is noise — and it makes the same value read three different ways. This covers tokens, arbitrary values (`p-[0px]`), inline `style`, and authored CSS. Units that carry meaning at zero are fine: `0%`, `0s`, `0deg`, `0fr`. One exception: inside `calc()`/`min()`/`max()`/`clamp()` CSS requires a unit on the zero — there, write `0rem` (never `0px` / `0em`).
+- No zero with a length unit: write `0`, never `0px` / `0rem` / `0em`. A zero is identical in every unit, so the unit is noise, and it makes the same value read three different ways. This covers tokens, arbitrary values (`p-[0px]`), inline `style`, and authored CSS. Units that carry meaning at zero are fine: `0%`, `0s`, `0deg`, `0fr`. One exception: inside `calc()`/`min()`/`max()`/`clamp()` CSS requires a unit on the zero: there, write `0rem` (never `0px` / `0em`).
 
 ## Values and purposes
 
@@ -115,7 +116,7 @@ use it, so you can check a choice against a real one.
 | Second action | `--secondary`, `--secondary-foreground` | `Button variant="secondary"`, `IconButton`, `Badge variant="secondary"` |
 | Brand tint | `--primary-mask`, `--primary-selected` | `RadioGroup` selected card |
 | Accent: a live state or connection, never an action | `--accent`, `--accent-foreground` | `Switch` on, `Slider` fill, `Tag variant="accent"`, resize handles in `Sidebar` and `Resizable`, a dragged `Table` row, `FlowDiagram` edges and ports |
-| Brand marks: the logo colours | `--primary`, `--brand-blue`, `--brand-blue-foreground` | the logo orange as a mark beside text in `--text-default` or a fill behind `--primary-foreground`, never as text (owner, 2026-11-22): the `Quote` name bar, `LinkDirectory` column underlines, the `HeroTitle` highlight fill, the `CompetitorComparisonSection` group bar, `Tag variant="primary"`, the hovered linked `FeatureItem` underline; the `Eyebrow` cursor in the brand blue (`--brand-blue`, `#0072F5`, the azion.com blue) |
+| Brand marks: the logo colours | `--primary`, `--brand-blue`, `--brand-blue-foreground` | the logo orange as a mark beside text in `--text-default` or a fill behind `--primary-foreground` (`Tag variant="primary"`), and as text only on the brand-text set of EB-2 (the `Eyebrow` label, the `Quote` name, the `CompetitorComparisonSection` category heads, the `HeroTitle` highlight, the `LinkDirectory` column titles, the `Stats` prefixes, a hovered linked `FeatureItem`); the `Eyebrow` cursor in the brand blue (`--brand-blue`, `#0072F5`, the azion.com blue) |
 | Selected item | `--bg-selected`, `--border-selected` | selected rows and options in `Table`, `MenuItem`, `DropdownMenu`, `ToggleGroup`, `Select`, `Combobox`, `Trace`; `RadioGroup` card and `Chip` borders |
 | Selected tab | `--secondary-mask` | the sliding indicator in `Tabs` |
 | Hover and press | `--bg-hover`, `--bg-active`, `--bg-mask` | every interactive component (`--bg-mask` is the hover layer on `Button variant="outline"` and `variant="ghost"`) |
@@ -159,6 +160,7 @@ Exceptions (the one list; `accepted` means the owner chose the look, `open` wait
 | `--border-muted` on `--bg-canvas` | light | 13.3 | accepted | Light muted divider on the page canvas, target Lc 15: kept as is (owner decision 2026-11-16). |
 | `--text-muted` on `--bg-surface-raised` | dark | 59.9 | accepted | Dark muted text in menus and popovers, target Lc 60: kept as is (owner decision 2026-11-16). |
 | `--border-input` on `--bg-surface-raised` | dark | 14.6 | accepted | Dark field outline inside a raised panel, target Lc 15: kept as is (owner decision 2026-11-16). |
+| `--primary` as brand text | light | — | accepted | The logo orange `#F3652B` as text on the `Eyebrow` label, the `Quote` name, the `CompetitorComparisonSection` category heads, the `HeroTitle` highlight, the `LinkDirectory` column titles, the `Stats` prefixes and a hovered linked `FeatureItem`, the earlier look: WCAG about 2.9–3.1:1 in light, 6.3:1 in dark (owner decision EB-2, 2026-12-10). Only the selectors in `a11y-accepted.json`. |
 
 Do not "fix" an accepted pair; do not add a pair to this list without the design owner's decision.
 
@@ -241,7 +243,7 @@ one that is.
 
 ### Do
 
-```html
+```html summary-card.vue
 <div class="bg-(--bg-surface) text-(--text-default) p-(--spacing-md) rounded-(--shape-card)">
   ...
 </div>
@@ -249,7 +251,7 @@ one that is.
 
 ### Don't
 
-```html
+```html summary-card.vue
 <div class="bg-[#161616] text-white p-[13px] m-[0px] rounded-md">...</div>
 ```
 
@@ -496,7 +498,7 @@ Theme utility classes that stand for a repeated class list. Write the utility, n
 
 ## Purpose
 
-A screen that "looks right" is only half-verified — it looks right in the theme you happened to open.
+A screen that "looks right" is only half-verified: it looks right in the theme you happened to open.
 The `@aziontech/theme` tokens make both themes free **if** you style through them: a token names a
 **role** (`--bg-surface`, `--text-default`, `--border-default`), and its value flips per theme
 automatically. The moment a hex, an `rgb()`, or a Tailwind palette color (`bg-zinc-900`,
@@ -505,21 +507,21 @@ fixes the discipline that keeps every screen theme-correct with no per-theme bra
 
 ## How to use
 
-- `/azion-ui-theming-dark-mode` — apply the token discipline to any screen you build in this
+- `/azion-ui-theming-dark-mode`: apply the token discipline to any screen you build in this
   conversation, and switch to the dark check before declaring it done.
-- `/azion-ui-theming-dark-mode <file>` — review the file and report, per gap: the quoted line, the
+- `/azion-ui-theming-dark-mode <file>`: review the file and report, per gap: the quoted line, the
   hard-coded color, and the semantic token that replaces it.
 
 ## How to find the tokens and components
 
 Never guess a token or an import path. Resolve both from the contract, not from memory:
 
-- Token names: read **`node_modules/@aziontech/theme`** (the semantic color set) — a name that is not
+- Token names: read **`node_modules/@aziontech/theme`** (the semantic color set): a name that is not
   defined there does not exist. Roles you will reach for most: `--bg-canvas`, `--bg-surface`,
   `--bg-surface-raised`, `--bg-surface-overlay`, `--text-default`, `--text-secondary`,
   `--border-default`, `--primary`, `--primary-foreground`.
 - Components: ask the **Azion UI MCP** (`suggest_component`) or read
-  **`node_modules/@aziontech/ui/catalog.json`** — every key under `imports` is a real subpath.
+  **`node_modules/@aziontech/ui/catalog.json`**: every key under `imports` is a real subpath.
 
 ## How theming works — the device decides, an attribute pins
 
@@ -530,14 +532,14 @@ OS prefers dark (`prefers-color-scheme`, in CSS alone, so there is no flash). **
 value of whichever theme applies. So every screen must work in both themes from day one: a user on a
 dark device sees dark without you doing anything.
 
-```html
+```html index.html
 <!-- an app that has not been checked in dark yet: pin light -->
 <html data-theme="light"></html>
 ```
 
-A runtime toggle is just a write to that attribute — the whole tree re-themes with no re-render:
+A runtime toggle is just a write to that attribute: the whole tree re-themes with no re-render:
 
-```ts
+```ts toggle-theme.ts
 function toggleTheme() {
   const el = document.documentElement
   el.dataset.theme = el.dataset.theme === 'dark' ? 'light' : 'dark'
@@ -550,7 +552,7 @@ Tailwind's `dark:` variant follows the same three hooks. For a settings control,
 `useColorMode()` store the choice (`system`, `light` or `dark`) and bind it to `ThemeSwitcher`; inline
 `colorModeScript` in the document head so the stored choice applies before the first paint:
 
-```vue
+```vue appearance-settings.vue
 <script setup lang="ts">
   import ThemeSwitcher from '@aziontech/ui/theme-switcher'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
@@ -592,7 +594,7 @@ add the origins your app frames (`frame-src`, for `Embed`) or fetches (`connect-
 A token carries the role; its value is the theme's job. Reference the role and both themes are handled
 at once. Bind a raw color and you have pinned one theme.
 
-```vue
+```vue status-card.vue
 <!-- ✅ role-based: correct in both themes, no branches -->
 <div class="bg-(--bg-surface) text-(--text-default) border border-(--border-default)">
   <span class="text-(--primary)">Active</span>
@@ -609,13 +611,13 @@ sits seamlessly next to `<Button>`, `<Card>`, and the rest in either theme.
 
 ## Elevation in dark = a lighter surface, not a heavier shadow
 
-Shadows barely read on a dark ground — stacking depth comes from **surface lightness**, not from a
+Shadows barely read on a dark ground: stacking depth comes from **surface lightness**, not from a
 bigger `box-shadow`. That is exactly what the surface tokens encode: `--bg-surface-raised` and
 `--bg-surface-overlay` are _lighter_ than `--bg-surface` in dark, and correctly _shadowed/tinted_ in
 light. Use the role for the layer and both themes get the right depth cue. Discover the exact surface
 names from the theme package; never invent a `surface-3`.
 
-```vue
+```vue overview-page.vue
 <!-- page → card → menu: each layer is a role, depth reads in both themes -->
 <div class="bg-(--bg-canvas)">
   <div class="bg-(--bg-surface)">...</div>
@@ -626,30 +628,30 @@ names from the theme package; never invent a `surface-3`.
 ## Loading placeholders use a translucent role, not a surface
 
 A surface token is opaque and tuned for one background, so a skeleton built from one is only legible on
-the surface it was picked against — and it inverts badly across themes. `--bg-placeholder` (the fill)
+the surface it was picked against, and it inverts badly across themes. `--bg-placeholder` (the fill)
 and `--bg-placeholder-highlight` (the sweep) are **translucent**: they composite over whatever layer
 they sit on, so the same token holds its contrast on canvas, surface, raised and overlay alike, in both
 themes. Keep the fill as `background-color` and put the sweep in a gradient whose other stops are
 `transparent`, so the animated and static states share one base tone.
 
-```vue
+```vue list-page.vue
 <!-- ❌ opaque surface as a placeholder: near-invisible on a card in light -->
 <div class="bg-(--bg-surface-overlay)" />
 <!-- ✅ translucent placeholder role, correct on any layer in both themes -->
 <div class="bg-(--bg-placeholder)" />
 ```
 
-Prefer the design system's `Skeleton` component over hand-rolling this — it already pairs the tokens
+Prefer the design system's `Skeleton` component over hand-rolling this: it already pairs the tokens
 with the shimmer animation and its reduced-motion fallback.
 
 ## Don't fight the tokens with `dark:` overrides
 
-If a role has a token, the token already handles both themes — adding `dark:bg-…` on top is redundant
+If a role has a token, the token already handles both themes: adding `dark:bg-…` on top is redundant
 at best and drifts the two themes apart at worst. Reach for Tailwind's `dark:` variant **only** for
 the rare property no token expresses (and even then, prefer proposing the missing token). A screen
 full of `dark:` overrides is a screen that stopped trusting the tokens.
 
-```vue
+```vue status-card.vue
 <!-- ❌ re-implements what --bg-surface already does per theme -->
 <div class="bg-white dark:bg-zinc-900 text-black dark:text-white">
 <!-- ✅ one role, no per-theme branch -->
@@ -658,10 +660,10 @@ full of `dark:` overrides is a screen that stopped trusting the tokens.
 
 ## A card that needs zero changes across themes
 
-Every color here is a role. Toggle `data-theme` and it re-themes with no edit — surface, text, border,
+Every color here is a role. Toggle `data-theme` and it re-themes with no edit: surface, text, border,
 and accent all move together.
 
-```vue
+```vue workload-card.vue
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
 
@@ -695,18 +697,18 @@ and accent all move together.
 A brand accent tuned for a white page can vibrate or wash out on a dark one. Use the theme's own
 accent tokens (`--primary` and friends), which are already balanced per theme; if you must introduce a
 new accent, verify its **contrast against both** `--bg-canvas` values and desaturate it until it reads
-on both — do not ship a single saturated hex for both grounds.
+on both: do not ship a single saturated hex for both grounds.
 
 ## Validate BOTH themes before "done"
 
 A screen tested in one theme is **not done**. The `azion-ui-verify` runtime check screenshots the
-view in light **and** dark — run it, look at both, and confirm text contrast, surface separation, and
+view in light **and** dark: run it, look at both, and confirm text contrast, surface separation, and
 accents all hold. A regression that only shows in dark is invisible until someone opens dark mode in
 production; the two-theme screenshot is what catches it first.
 
 ## Hard rules
 
-- Style through **semantic tokens** only — no hex, `rgb()`/`hsl()`, or Tailwind palette color
+- Style through **semantic tokens** only: no hex, `rgb()`/`hsl()`, or Tailwind palette color
   (`bg-white`, `text-zinc-900`, `border-slate-200`) anywhere on the screen.
 - With no attribute the theme follows the device; `data-theme="light"` / `data-theme="dark"` on
   `<html>` (or a `.dark` ancestor) pins it. Don't ship a second stylesheet or a JS color map for dark.
@@ -732,7 +734,7 @@ End with: `theme-safe (both themes)` or `N gaps — fix before verifying`.
 
 ## Definition of Done
 
-- [ ] Every color on the screen is a semantic token — zero hex / rgb / palette / one-theme values.
+- [ ] Every color on the screen is a semantic token: zero hex / rgb / palette / one-theme values.
 - [ ] Dark is driven by `data-theme` / `.dark`, not a duplicate stylesheet or JS color branch.
 - [ ] Stacked layers use surface-role tokens; depth reads correctly in dark without heavier shadows.
 - [ ] No `dark:` override stands in for a role a token already carries.
@@ -837,7 +839,7 @@ Text uses the generated classes from `@aziontech/theme`. Each one bundles font f
 Every page is the same three nested decisions. Each level owns exactly one, and no level restates
 another's.
 
-```vue
+```vue list-page.vue
 <template>
   <!-- the page body, in the layout's <main> -->
   <div class="layout-column layout-boundary flex min-w-0 flex-col">
@@ -854,9 +856,9 @@ another's.
 - **The heading** is `PageHeader` (`@aziontech/ui/page-header`): the page's only h1, its
   description, and the page's own actions. A band inside the page is titled by a `Subheader`
   (`@aziontech/ui/subheader`), or by a `SettingsGroup` (`@aziontech/ui/settings-group`)
-  on a settings page — never by a second hand-written header block.
-- **The boundary** (`layout-boundary`) sets the page's inset from the app chrome — sides, top and
-  bottom — and its top inset is the space above the heading.
+  on a settings page: never by a second hand-written header block.
+- **The boundary** (`layout-boundary`) sets the page's inset from the app chrome: sides, top and
+  bottom, and its top inset is the space above the heading.
 - **The parent section** spaces the sections inside it with `--layout-section-gap`. Every page carries
   one, whether it holds one section or seven, so the shape reads the same everywhere and a second
   section needs no rework.
@@ -868,7 +870,7 @@ that element carries the step. A `gap` is right on the parent section (within it
 section, so one rule spaces them all) and wrong on the page stack (the heading and the parent are
 different kinds of thing).
 
-**`layout-section-start` goes on exactly one element per page stack** — the parent section directly
+**`layout-section-start` goes on exactly one element per page stack**: the parent section directly
 below the heading. Never on a section _inside_ the parent: `gap` and `margin` both apply in a flex
 column, so the two add up and that section lands at twice the step.
 
@@ -904,14 +906,14 @@ Three things worth internalizing about the choice:
   is why it is far tighter than every other measure and why it does **not** move when a rail collapses
   and frees up room.
 - **The cap is named for the payload, never for the section.** A documentation _article_ takes the
-  content measure; the documentation _home_ — a directory of cards, not read line by line — takes a
+  content measure; the documentation _home_ (a directory of cards, not read line by line) takes a
   wider one. What picks the column is the payload, never the URL.
 
 **Full-bleed is the absence of all six**, never a `w-full`.
 
 **The band picks the class, not the file.** A tab showing a table is measured as data even when the
-tab beside it is a form. And within one band the class must be the same everywhere it has to align —
-the scrolling body _and_ its sticky bar — or the footer's buttons drift right of the form they submit.
+tab beside it is a form. And within one band the class must be the same everywhere it has to align:
+the scrolling body _and_ its sticky bar, or the footer's buttons drift right of the form they submit.
 
 **Keep the measure identical across sibling states.** A page that changes width when the account
 gains its first resource reads as two different pages; give the empty state the same column as the
@@ -919,7 +921,7 @@ populated one.
 
 ### Why the numbers are what they are
 
-The measures are rungs of the shared container ladder — an anchored geometric progression. A page
+The measures are rungs of the shared container ladder: an anchored geometric progression. A page
 snaps to the scale; the scale does not bend to a page. If a review asks for "about 1300", the answer
 is the rung, not a new number.
 
@@ -937,16 +939,16 @@ Who carries it depends on the shell:
   the boundary _outside_ the capped block instead, so the measure lands as content width.
 
 Those two would normally disagree. With `box-sizing: border-box`, 1620px of cap minus 24px a side is
-a 1572px content column — 48px narrower than the same measure gives a padded page. That is the
+a 1572px content column: 48px narrower than the same measure gives a padded page. That is the
 measure describing something other than content, which is the one job it has.
 
 **So when the boundary rides along, the cap grows by exactly the inset it now contains.** Both shapes
 resolve to the same content column at every viewport, which means a page can gain or lose its own
-boundary — pick up a tab bar, drop one, move from padded to self-padded — without moving a pixel.
+boundary (pick up a tab bar, drop one, move from padded to self-padded) without moving a pixel.
 
 This is automatic, and it is the reason a sticky bar works:
 
-```vue
+```vue create-page.vue
 <template>
   <div class="overflow-auto">
     <form class="layout-column-form layout-boundary-inline flex flex-col pt-(--layout-section-gap)">
@@ -966,14 +968,14 @@ This is automatic, and it is the reason a sticky bar works:
 </template>
 ```
 
-Same column class, same inline boundary, on both — so the bar's buttons land inside the form's own
+Same column class, same inline boundary, on both, so the bar's buttons land inside the form's own
 right edge by construction. `SaveBar variant="plain"` (`@aziontech/ui/save-bar`) is this footer,
 already carrying `layout-column-form layout-boundary-inline`; reach for it instead of writing the bar. Naming the inline half is what lets the measure rule see a self-inset
 band and treat it exactly like the scrolling body it sits under.
 
 **The boundary is padding, never margin.** A top margin on an `h-full` child of a padded scroll box
-overflows by exactly the margin — `h-full` resolves against the parent's content box, the margin sits
-outside it — and the overflow lands as a silent clip at the bottom of a table.
+overflows by exactly the margin: `h-full` resolves against the parent's content box, the margin sits
+outside it, and the overflow lands as a silent clip at the bottom of a table.
 
 ## 4. Rhythm — two steps, and no third
 
@@ -987,7 +989,7 @@ That is the whole scale. A third step is how a page starts drifting from its sib
 The section step is deliberately one stop larger than the boundary step: the page opens tight under
 its heading, then separates its sections more firmly than the parts inside any one of them. The space
 _above_ the first section belongs to the boundary and the space _between_ sections belongs to the
-parent, so either retunes without the other — and every page follows, because no page restates a step.
+parent, so either retunes without the other, and every page follows, because no page restates a step.
 
 **Prefer the `gap` form.** The band element is normally the wrapper, and `gap-(--layout-group-gap)` on
 it names the group in the markup.
@@ -1009,12 +1011,12 @@ page-wide filter opens the band it filters, over every metric, chart and list it
 a card header narrows that card and what sits below it, never a card above. When a part above must
 stay unfiltered, its label says so ("this year", "all categories").
 
-**The group step is the floor.** No two regions of a page — a banner (`Alert`), a card, a framed
-table, a section heading — ever sit closer than `--layout-group-gap`. The usual way to break it is a
+**The group step is the floor.** No two regions of a page: a banner (`Alert`), a card, a framed
+table, a section heading: ever sit closer than `--layout-group-gap`. The usual way to break it is a
 parent section with no `gap` of its own: a page-level `Alert` above the first `SettingsGroup` lands
 flush against that section's heading, because the band only spaces itself from the bands before it.
 A banner that speaks for the whole page is a child of the parent section like any band, and the
-parent's `gap-(--layout-section-gap)` spaces it. Tighter steps belong _inside_ one unit — a card's
+parent's `gap-(--layout-section-gap)` spaces it. Tighter steps belong _inside_ one unit: a card's
 rows, a list's items, a chat message's parts, a label over its own field.
 
 ## 5. Every value is a reference
@@ -1022,8 +1024,8 @@ rows, a list's items, a chat message's parts, a label over its own field.
 Layout tokens are a **derived** group: each one is a `var()` reference to the spacing or container
 scale. Never a literal length.
 
-That indirection is the point. The spacing scale is already fluid — `--spacing-lg` is 1rem, then
-1.5rem from `sm` — and `var()` is substituted at _use_ time on the element, so a layout token follows
+That indirection is the point. The spacing scale is already fluid: `--spacing-lg` is 1rem, then
+1.5rem from `sm`, and `var()` is substituted at _use_ time on the element, so a layout token follows
 the breakpoint override without owning a breakpoint map of its own. A layout token with its own map
 would duplicate the spacing scale and let the two drift.
 
@@ -1034,7 +1036,7 @@ already responsive.
 
 The marketing site has its own column, and it is a **frame** rather than a content cap.
 
-```vue
+```vue site-layout.vue
 <template>
   <div class="layout-column-site border-x border-(--border-default)">…</div>
 </template>
@@ -1043,7 +1045,7 @@ The marketing site has its own column, and it is a **frame** rather than a conte
 `layout-column-site` is inset from the window **at every width**, which is the whole reason it is a
 utility rather than a `max-w-()`. On a wide screen the inset is free: the measure is narrower than the
 window, the column centres, and its rules read as the page's vertical frame with canvas either side.
-Below the cap that stops doing anything — the column becomes the window — and the rules land _on_ the
+Below the cap that stops doing anything (the column becomes the window) and the rules land _on_ the
 window edges, where a hairline is not a frame, it is a seam against the bezel.
 
 One `min()` covers the whole range with no breakpoint: the cap is whichever binds first, the measure
@@ -1057,7 +1059,7 @@ would pull them off it. A band that wants its content inset too adds `layout-bou
 The site bar is **one rung wider** than the page, via `--layout-measure-site-header`. A bar is chrome,
 not content: it carries the brand at one end and the account actions at the other, held apart by a
 navigation region that ran out of room on a laptop when held to the reading frame. It is the one band
-allowed outside the frame, and it says so in a token of its own — which is what keeps the exception
+allowed outside the frame, and it says so in a token of its own, which is what keeps the exception
 reviewable in both directions. Nobody widens the bar by retuning the page, and nobody widens the page
 by retuning the bar.
 
@@ -1072,14 +1074,14 @@ sticky part is pushed down at rest and covers what follows it.
 **A grid of cards fills its rows.** A framed or divided card grid (`CardGrid`, and every section
 built on it) takes `columns` as the most a row may hold, not how many it must: by default
 (`layout="balanced"`) it uses the fewest rows that cap allows on the narrowest track count that keeps
-them, so a count that splits evenly fills every row — under three columns 2 → halves, 3 → thirds,
-4 → 2 × 2. A short last row keeps the column width and leaves its trailing tracks empty, as azion.com
-does (5 → 3 + 2, 7 → 3 + 3 + 1; under four, 7 → 4 + 3): a stretched last cell reads as a different,
+them, so a count that splits evenly fills every row: under three columns 2 > halves, 3 > thirds,
+4 > 2 × 2. A short last row keeps the column width and leaves its trailing tracks empty, as azion.com
+does (5 > 3 + 2, 7 > 3 + 3 + 1; under four, 7 > 4 + 3): a stretched last cell reads as a different,
 wider card. `layout="fixed"` is for tiles whose width must not change (square logo walls, a cell
 spanning rows or columns, a floor that keeps its track count).
 
 **The footer closes the frame and nothing follows it.** `SiteLayout` places `SiteFooterSection` as its last
-child, unwrapped — a page never adds one. The page ends on its bottom bar at every width: the brand
+child, unwrapped: a page never adds one. The page ends on its bottom bar at every width: the brand
 leads the social row from `md`; on phones there is no wordmark row and the status line stacks over
 the language select.
 
@@ -1088,7 +1090,7 @@ the language select.
 An item-group field row is two columns: the content names the field (title + guidance) on the left,
 the actions hold the control on the right.
 
-```vue
+```vue settings-page.vue
 <template>
   <div class="layout-field-control">
     <Select
@@ -1104,17 +1106,17 @@ the actions hold the control on the right.
 ```
 
 `layout-field-control` is `flex-1` + `justify-end` capped at `--layout-measure-control`, so the row
-stays two-column at every viewport — the control side yields to a long field name instead of wrapping
-— and controls inside still pass `w-full` to fill the cap.
+stays two-column at every viewport: the control side yields to a long field name instead of wrapping
+and controls inside still pass `w-full` to fill the cap.
 
 The cap decides where the control actually **sits**: raise it and the control grows leftward toward
 the label that names it; lower it and the control pins to the right edge with the gap opening up in
 between.
 
-The default (256px) is deliberately tight, because a settings row reads as "name → current value" and
+The default (256px) is deliberately tight, because a settings row reads as "name: current value" and
 a narrow value column keeps a scannable right edge down the whole card. **A create page inverts that
-priority** — the fields _are_ the payload, several carry their own descriptions, and the user is
-filling them in rather than scanning them — so `layout-form-create` retunes the cap to 472px for
+priority**: the fields _are_ the payload, several carry their own descriptions, and the user is
+filling them in rather than scanning them, so `layout-form-create` retunes the cap to 472px for
 everything inside it. One token, retuned per band, instead of a width re-typed on every row.
 
 ## Spacing and layout tokens
@@ -1138,18 +1140,18 @@ everything inside it. One token, retuned per band, instead of a width re-typed o
 
 Animation in UI built on `@aziontech/ui` is constrained to the design system's motion
 vocabulary: the `animate-*` utilities and the `duration-*` / `ease-*` / `curve` tokens from
-`@aziontech/theme`. Motion confirms an action or guides attention — it never decorates — and it
+`@aziontech/theme`. Motion confirms an action or guides attention (it never decorates) and it
 always has a reduced-motion escape. This is the invariant behind the `/azion-ui-motion-polish` skill
 (which is the how-to); this rule is the constraint.
 
 ## Do
 
 - Animate with the catalogued `animate-*` utilities (`animate-fade-in`, `animate-content-enter`,
-  `animate-popup-scale-in/out`, …) — discover the catalog via the Azion UI MCP or
+  `animate-popup-scale-in/out`, …): discover the catalog via the Azion UI MCP or
   `node_modules/@aziontech/theme`. For `animate-popup-scale-*`, set `--popup-origin` per instance.
 - Take timing only from tokens: `duration-fast-01/02`, `duration-moderate-01/02`,
   `duration-slow-01/02`; curves `ease-productive-entrance/exit`, `ease-expressive-entrance/exit`.
-- Animate **only compositor props** — `transform` and `opacity`. Interaction feedback is ≤ `duration-moderate-01`
+- Animate **only compositor props**: `transform` and `opacity`. Interaction feedback is ≤ `duration-moderate-01`
   (150ms): `ease-out` on entrance, `ease-in` on exit.
 - Pair **every** motion-bearing class with a `motion-reduce:*` escape on the same class string:
   `motion-reduce:transition-none` / `motion-reduce:transform-none` / `motion-reduce:animate-none`.
@@ -1159,8 +1161,8 @@ always has a reduced-motion escape. This is the invariant behind the `/azion-ui-
 ## Don't
 
 - A hardcoded duration (`duration-[180ms]`, `transition: opacity 200ms`) or an inline
-  `ease-[cubic-bezier(...)]` — the values live in the theme tokens.
-- Animating layout props (`width`, `height`, `top`, `left`, `margin`, `padding`) — they thrash
+  `ease-[cubic-bezier(...)]`: the values live in the theme tokens.
+- Animating layout props (`width`, `height`, `top`, `left`, `margin`, `padding`): they thrash
   layout.
 - A component-local `@keyframes`, or any external animation library (`gsap`, `framer-motion`,
   `motion`, `@vueuse/motion`, `@formkit/auto-animate`, lottie, popmotion). Use the utilities above +
@@ -1175,12 +1177,13 @@ never the class.
 | What is happening | Use | Owned by |
 | --- | --- | --- |
 | A wait of unknown length | `Spinner`, or the `loading` prop of Button, IconButton, StatusIndicator | Spinner (`animate-spin`) |
-| Content still loading | `Skeleton` | Skeleton (`animate-shimmer`) |
+| Content still loading | `Skeleton` | Skeleton, Reasoning, ResponseLoading, AgentActivity, LogViewer (`animate-shimmer`) |
 | A bar whose end is unknown | `Progress` with `indeterminate` | Progress |
-| A status that lasts: live, streaming, listening, a reply on its way | `StatusIndicator` with `live`, or `animate-status-pulse` on the small mark | StatusIndicator, ResponseLoading, Reasoning, TableLiveButton, ArtifactCanvas |
+| A status that lasts: live, streaming, listening, a reply on its way | `StatusIndicator` with `live`, or `animate-status-pulse` on the small mark | StatusIndicator, ResponseLoading, TableLiveButton, ArtifactCanvas |
 | Text being typed or streamed | `animate-blink` on the caret | StreamingResponse |
 | A route change | `animate-page-enter` on the page's `<main>` | ConsoleLayout and the docs shell already do it |
-| Content settling in a page already on screen (loading done, tab or step switch, row added) | `animate-content-enter`, through a Transition without `appear` | — |
+| Content settling in a page already on screen (loading done, step switch, row added) | `animate-content-enter`, through a Transition without `appear` | — |
+| A tab switch | `animate-content-enter-from-end` / `-from-start` by the tab order (`useEnterFrom`), `animate-content-enter` when there is no order | Tabs (`Tabs.Content`) |
 | A backdrop, banner, in-page Alert or disclosure body appearing in place | `animate-fade-in` / `animate-fade-out` | — |
 | An anchored popup or a dialog panel | `animate-popup-scale-in` / `-out` with `--popup-origin` | Popover, Tooltip, DropdownMenu, Select, Combobox, DatePicker, Dialog |
 | A side panel | `animate-slide-in-end` / `-out-end` (or `-start`) | Drawer |
@@ -1195,12 +1198,12 @@ mark and a strip with a pause control may loop.
 
 ## The panel recipe (sidebar / drawer / any v-if region)
 
-A conditionally rendered region never animates by itself — wrap the `v-if` in a Vue `Transition`
+A conditionally rendered region never animates by itself: wrap the `v-if` in a Vue `Transition`
 and hand the enter/leave phases to the catalogued utilities. Every entrance has its exit. For
 lateral panels the pair is `animate-slide-in-start` / `animate-slide-out-start` (end-anchored
 drawers use the `-end` pair; both flip in right-to-left pages):
 
-```vue
+```vue app-layout.vue
 <Transition
   enter-active-class="animate-slide-in-start motion-reduce:animate-none"
   leave-active-class="animate-slide-out-start motion-reduce:animate-none"
@@ -1228,7 +1231,35 @@ element travelling on a diagonal. A Transition without `appear` does exactly tha
 </Transition>
 ```
 
-Key the content on the tab or step (`:key="tab"`) for a tab or step switch. A marketing scene
+Key the content on the step (`:key="step"`) for a step switch.
+
+A tab switch slides sideways by the tab order: a later tab enters from the end, an earlier one from
+the start, mirrored in right-to-left pages. `Tabs.Content` already does it. Content a page swaps
+itself (a tab that is a route, a `?tab=` body) reads the edge from `useEnterFrom` and sets it on the
+entering element, which picks its own utility:
+
+```vue
+<script setup lang="ts">
+  import { useEnterFrom } from '@aziontech/ui/use-enter-from'
+  const { enterFrom } = useEnterFrom(['overview', 'versions', 'settings'], tab)
+</script>
+
+<template>
+  <Transition
+    mode="out-in"
+    enter-active-class="
+      data-[enter-from=end]:animate-content-enter-from-end
+      data-[enter-from=start]:animate-content-enter-from-start
+      not-data-[enter-from]:animate-content-enter motion-reduce:animate-none
+    "
+  >
+    <div :key="tab" :data-enter-from="enterFrom ?? undefined">…</div>
+  </Transition>
+</template>
+```
+
+Set the attribute on the entering element itself, never on a wrapper: a page that nests tabs in
+tabs would match both. A marketing scene
 that plays when it scrolls into view uses the same utility behind a data attribute
 (`data-entered:animate-content-enter`).
 
@@ -1245,7 +1276,7 @@ colour or background change on hover. Ask the Azion UI MCP (`list_tokens` with c
 - The mandatory `motion-reduce:*` escape overlaps the shipped `azion-ui-accessibility` rule (motion is
   an a11y concern) and is verified at runtime by the `azion-ui-verifier` agent (it exercises
   `prefers-reduced-motion`).
-- The no-external-lib constraint holds because the forbidden packages are never installed — an import
+- The no-external-lib constraint holds because the forbidden packages are never installed: an import
   fails the build.
 - The token discipline (no hardcoded ms / inline `cubic-bezier` / layout-prop animation) is the
   `/azion-ui-motion-polish` review pass; where a stylelint rule can catch a raw `cubic-bezier(` or a
@@ -1257,7 +1288,8 @@ colour or background change on hover. Ask the Azion UI MCP (`list_tokens` with c
   `no-unowned-element` (an owned animation such as `animate-spin` or `animate-shimmer` used outside
   its component); `test/standards/motion-usage.test.mjs` (every name is catalogued and used, every
   entrance has its exit, a loop is only used by a live or pausable part, `page-enter` only on a
-  `<main>`, `content-enter` never on first paint); the theme's `motion-catalog.test.mjs` (every
+  `<main>`, `content-enter` never on first paint, a tab switch in a block, an example or an app
+  slides by the tab order); the theme's `motion-catalog.test.mjs` (every
   animation runs a keyframe that moves, nothing animates to `auto` or a layout property); and the
   docs smoke test, which plays every sample on the Motion page and fails one that does not move.
 
@@ -1266,7 +1298,7 @@ colour or background change on hover. Ask the Azion UI MCP (`list_tokens` with c
 The lint is a heuristic over class and style strings; one shape is known to slip past it and
 stay a review concern:
 
-- **The `motion-reduce:` pairing check reads only the static `class` attribute** — when the escape
+- **The `motion-reduce:` pairing check reads only the static `class` attribute**: when the escape
   lives in a coexisting bound `:class` fragment, the static-side motion class is flagged even
   though the element is correctly paired.
 
@@ -1322,15 +1354,15 @@ Azion UI ships every built-in string in three catalogs: `en` (built into the pro
 
 ## App-level setup (`setup` in the catalog)
 
-A few components need **one-time wiring in the app entry before first use** — the catalog entry (and `get_component` on the MCP) carries it in a `setup` field. When `setup` is non-null, apply it BEFORE emitting code that uses the component, and check whether the project already has it (do not duplicate).
+A few components need **one-time wiring in the app entry before first use**: the catalog entry (and `get_component` on the MCP) carries it in a `setup` field. When `setup` is non-null, apply it BEFORE emitting code that uses the component, and check whether the project already has it (do not duplicate).
 
-- **Toast**: fire-from-anywhere (`toast.success('Saved')`) only renders if a region is mounted. Wire the service once in the entry — `import { ToastPlugin } from '@aziontech/ui/toast'` and chain `.use(ToastPlugin)` onto `createApp()`; the plugin mounts the region automatically (options: `app.use(ToastPlugin, { duration: 6000 })`; leave `position` at its `bottom-end` default, where every app puts toasts). A manually mounted Toaster also counts — never add both blindly (the store keeps only the first region active, but one wiring is enough). `npx azion-ui doctor` flags toast usage with no wired region.
+- **Toast**: fire-from-anywhere (`toast.success('Saved')`) only renders if a region is mounted. Wire the service once in the entry: `import { ToastPlugin } from '@aziontech/ui/toast'` and chain `.use(ToastPlugin)` onto `createApp()`; the plugin mounts the region automatically (options: `app.use(ToastPlugin, { duration: 6000 })`; leave `position` at its `bottom-end` default, where every app puts toasts). A manually mounted Toaster also counts: never add both blindly (the store keeps only the first region active, but one wiring is enough). `npx azion-ui doctor` flags toast usage with no wired region.
 
-- **Theme (light or dark)**: with no `data-theme` the theme follows the device (`prefers-color-scheme`). An app that is always dark sets `data-theme="dark"` on `<html>` in `index.html` (`<html lang="en" data-theme="dark">`), so the first paint is dark, and an app that is always light sets `data-theme="light"`; a toggle writes `document.documentElement.dataset.theme` (`'dark'` / `'light'`), and a `.dark` class on an ancestor works too. Every token switches with it — never add per-theme classes (`/azion-ui-theming-dark-mode`).
+- **Theme (light or dark)**: with no `data-theme` the theme follows the device (`prefers-color-scheme`). An app that is always dark sets `data-theme="dark"` on `<html>` in `index.html` (`<html lang="en" data-theme="dark">`), so the first paint is dark, and an app that is always light sets `data-theme="light"`; a toggle writes `document.documentElement.dataset.theme` (`'dark'` / `'light'`), and a `.dark` class on an ancestor works too. Every token switches with it: never add per-theme classes (`/azion-ui-theming-dark-mode`).
 
 - **ConfigProvider (languages)**: mount it once at the app root; pass `locale` when the user chose one, or leave it unset to follow the device locale (`en-US` on the server and until mount, then `navigator.language`). Every built-in string a component ships (close buttons, pagination, empty states, assistive labels) then reads from the locale's catalog, and dates, numbers, file sizes and plurals format with `Intl` for that locale; `dir` follows the locale (`ar`, `he`, `fa`, `ur` are right-to-left). English is built in; Portuguese and Spanish are opt-in: import them from `@aziontech/ui/locales/pt-BR` and `@aziontech/ui/locales/es` and pass them through `catalogs` (`{ 'pt-BR': ptBR, es }`), or the provider falls back to English and warns in development. With no provider every component formats for the device locale and reads English text. Only what people read follows the locale: send the `v-model` value to your server (DatePicker a `Date`, DateRangePicker ISO 8601 instants, TagEditor `key`/`value` pairs), never a printed label. A label prop you pass still wins over the catalog; `messages` renames a built-in string for the whole app. Import it as `import ConfigProvider from '@aziontech/ui/config-provider'`.
 
-```vue
+```vue App.vue
 <!-- App.vue -->
 <script setup>
   import { es } from '@aziontech/ui/locales/es'
@@ -1405,7 +1437,7 @@ default, is stuck in one language and drifts from the rest of the product.
 
 ## Example
 
-```vue
+```vue create-page.vue
 <script setup lang="ts">
   import { ptBR } from '@aziontech/ui/locales/pt-BR'
   import ConfigProvider from '@aziontech/ui/config-provider'
@@ -1452,8 +1484,8 @@ default, is stuck in one language and drifts from the rest of the product.
 
 UI built on `@aziontech/ui` works in right-to-left languages (Arabic, Hebrew, Persian, Urdu)
 without a second stylesheet. The page sets `dir="rtl"` (on `<html>` or the app root) and the
-layout mirrors because nothing in it names a physical side. Text that is always left-to-right —
-code, URLs, domains, IDs, keyboard shortcuts — stays left-to-right inside it.
+layout mirrors because nothing in it names a physical side. Text that is always left-to-right:
+code, URLs, domains, IDs, keyboard shortcuts: stays left-to-right inside it.
 
 ## Do
 
@@ -1499,7 +1531,7 @@ code, URLs, domains, IDs, keyboard shortcuts — stays left-to-right inside it.
 
 ## Example
 
-```vue
+```vue domain-row.vue
 <script setup lang="ts">
   import { logicalArrowKey, useDirection } from '@aziontech/ui/use-direction'
 
@@ -1562,7 +1594,7 @@ ask the window. Two scales (both in `@aziontech/theme`, "Breakpoints and contain
 | How big is the window? | `--breakpoint-*` | `sm:` `md:` `lg:` `xl:` `2xl:` | the shell (sidebar ↔ drawer), overlays as sheets, page boundary |
 | How big is my box? | `--container-*` | `@container` + `@sm:` `@md:` … | everything inside a band, a card, a drawer, a split view |
 
-```vue
+```vue usage-page.vue
 <template>
   <section class="@container/usage flex flex-col gap-(--layout-group-gap)">
     <div class="grid grid-cols-1 gap-(--spacing-md) @xl/usage:grid-cols-2">…</div>
@@ -1615,11 +1647,11 @@ truncating text `min-w-0`.
 
 Azion UI components are accessible by construction: drop in a `Dialog` or `Table` and its
 role, keyboard model, focus management, and reduced-motion fallback come with it. Anything
-you build around them — custom components, views, composed overlays — must hold the same
+you build around them (custom components, views, composed overlays) must hold the same
 contract. In this project accessibility is **convention + code review**; two parts are
-mechanically enforced: color — raw colors (including focus rings) are blocked by the
-stylelint config and the `azion-ui/no-hardcoded-color` ESLint rule — and the accessible name of
-an icon-only control, which `azion-ui/require-accessible-name` requires on every `IconButton`.
+mechanically enforced. Raw colors (including focus rings) are blocked by the stylelint config and
+the `azion-ui/no-hardcoded-color` ESLint rule, and `azion-ui/require-accessible-name` requires an
+accessible name on every icon-only `IconButton`.
 
 ## Do
 
@@ -1651,11 +1683,11 @@ an icon-only control, which `azion-ui/require-accessible-name` requires on every
   `Popover` trigger, a `Tooltip` over 80 characters and a `Hint` over 280 are flagged by
   `azion-ui/prefer-hint`.
 - Generate ids with Vue's **`useId()`** for every `for` / `aria-labelledby` /
-  `aria-describedby` association — stable across SSR.
+  `aria-describedby` association: stable across SSR.
 - Style focus with the theme ring utilities, which draw the ring token on `focus-visible`:
   `focus-ring`, `focus-ring-offset` (2px clear) or `focus-ring-inset` (inside a scroll container).
 - Make overlays **trap focus and restore it**: focus moves into the overlay on open,
-  stays trapped while open, and returns to the trigger on close — use a focus-trap
+  stays trapped while open, and returns to the trigger on close: use a focus-trap
   composable (e.g. VueUse), not a hand-written trap.
 - Pair every motion-bearing class with **`motion-reduce:`**
   (`motion-reduce:transition-none` / `motion-reduce:animate-none`).
@@ -1677,13 +1709,13 @@ an icon-only control, which `azion-ui/require-accessible-name` requires on every
 
 - Never add `role`/ARIA to fake an interactive element when a native one fits.
 - Never put `@click` on a non-interactive element without a matching key handler.
-- Never hand-roll ids — use `useId()`.
-- Never use a raw color for the focus ring — use the ring token; hardcoded colors are
+- Never hand-roll ids: use `useId()`.
+- Never use a raw color for the focus ring: use the ring token; hardcoded colors are
   blocked by `azion-ui/no-hardcoded-color` and the stylelint config.
 - Never open an overlay without trapping focus and restoring it to the trigger on close.
 - Never ship a motion class without its `motion-reduce:` fallback.
-- Never name the accessible-name prop `aria-label` — use `ariaLabel`.
-- Never write the camelCase `ariaLabel="…"` attribute in a template — write `aria-label="…"`.
+- Never name the accessible-name prop `aria-label`: use `ariaLabel`.
+- Never write the camelCase `ariaLabel="…"` attribute in a template: write `aria-label="…"`.
 - Never add `vueCompilerOptions.htmlAttributes` to a tsconfig to make `aria-label` type-check;
   the Azion UI types already accept it.
 - Never disable browser zoom (`user-scalable=no`, `maximum-scale=1`).
@@ -1701,7 +1733,7 @@ an icon-only control, which `azion-ui/require-accessible-name` requires on every
 
 ### Do
 
-```vue
+```vue settings-page.vue
 <script setup>
 import Button from '@aziontech/ui/button'
 import Input from '@aziontech/ui/input'
@@ -1731,7 +1763,7 @@ const hintId = useId() // stable id for the ARIA association
 
 ### Don't
 
-```html
+```html settings-page.vue
 <!-- clickable div: fake semantics, unreachable by keyboard -->
 <div role="button" @click="open">Open settings</div>
 
@@ -1854,7 +1886,7 @@ The chrome is composed **once**, in `App.vue` around `RouterView` (or in the one
 around the routes that share it, when sign-in or a focused create renders without it, as the
 `create --template app` starter's `console-shell-page.vue` does), from the layout of the surface:
 
-```vue
+```vue App.vue
 <script setup>
   import ConsoleLayoutRoot from '@aziontech/ui/console-layout-root'
   import { navigation } from './navigation'
@@ -1871,7 +1903,7 @@ around the routes that share it, when sign-in or a focused create renders withou
 </template>
 ```
 
-- **Console:** `ConsoleLayout` — navigation rows `{ id, label, icon, href }` (an in-app `href` is
+- **Console:** `ConsoleLayout`: navigation rows `{ id, label, icon, href }` (an in-app `href` is
   followed with the app's router, no `@navigate` wiring needed) and the active row follows the
   route; `actions`, `account-menu`, `search`, `header-leading`, `breadcrumbs`, `notifications` and `tools` slots. A page
   opens the shared palette with `useConsoleLayout().openSearch()`
@@ -1880,11 +1912,11 @@ around the routes that share it, when sign-in or a focused create renders withou
   to offer `Collapse sidebar` in the palette (`search` slot + `@search-select`). A page sets its own
   trail, control crumb included, with `ConsoleLayout.Breadcrumb`, and a full-height workspace puts
   `data-layout-fill` on its root (never `calc(100dvh - …)`).
-- **Site:** `SiteLayout` — `navigation` and `footer` are the `SiteHeaderSection` and `SiteFooterSection` data. The
+- **Site:** `SiteLayout`: `navigation` and `footer` are the `SiteHeaderSection` and `SiteFooterSection` data. The
   site is dark: `<html data-theme="dark">`. `SiteFooterSection` binds its language select (the compact
   `LanguageSelect`, round flag and language tag; `languages` are BCP 47 tags) with
   `v-model:language`; switch the locale from that value.
-- **Docs:** `DocLayout` — the docs tree, section links, `outline-groups`, and `actions`,
+- **Docs:** `DocLayout`: the docs tree, section links, `outline-groups`, and `actions`,
   `navigation-footer`, `aside`, `footer` slots. The document scrolls. The page feeds the "On this
   page" rail by itself: every `DocHeading` with an `anchor` (level 2 or 3) and every
   `DocChangelogEntry` registers with the layout, in document order, so App.vue passes nothing per
@@ -1898,7 +1930,7 @@ the real navigation: copy one as your `App.vue` and replace its stand-in body wi
 `npx @aziontech/ui add shell/shell-console` writes the block into your views folder and prints the
 path (`src/views/console.vue`): move that file to `src/App.vue`, and skip the route it suggests.
 A page never renders its own `<main>`, `AppLayout`, `Sidebar`, `AppHeader`, `SiteHeaderSection`,
-`SiteFooterSection` or `Command`. Every platform block is a page body; the one exception is a screen with no rail — a
+`SiteFooterSection` or `Command`. Every platform block is a page body; the one exception is a screen with no rail: a
 create flow (`create/*`, headed by the `top-bar/top-bar-creation` bar) or a
 signed-out screen (`auth/auth-sign-in`): route it outside the layout (a route meta `App.vue` reads), and
 it keeps its own bar and `<main>` (`azion-ui-navigation`). An app with two surfaces (a marketing site
@@ -1932,8 +1964,12 @@ as kebab SFCs (`<name>-<part>.vue`). To go live,
 do not rewrite the block: render it from the routed page that owns the request and pass what the
 request returns (its `## Data` guidelines list the props and events):
 `<TableView :resources="rows" :loading="pending" :error="message" @refresh="load" @retry="load" />`.
-A data prop left out renders the sample; pass `[]` for none, and delete the `.sample.ts` file and
-its import once real data flows. A state variant (`--variant Empty`) is the same block with other
+A data prop left out renders the sample; pass `[]` for none. Once real data flows, drop the sample
+from the copy in four steps: (1) pass every data prop the `## Data` table lists from the page, (2)
+in the copy, replace each `?? sampleX` / `withDefaults` sample default with `[]` or `undefined`,
+(3) move any type the copy still imports from `<name>.sample.ts` into the page or a `types.ts`
+beside it, then delete the import and the file, and (4) run `vue-tsc` and the page check
+(`azion-ui page`); `azion-ui diff` now reports the copy as changed, which is expected. A state variant (`--variant Empty`) is the same block with other
 props, so it imports the primary instead of copying it. A marketing band is a page section, not a block (rule
 `azion-ui-sections`).
 
@@ -1945,8 +1981,8 @@ props, so it imports the primary instead of copying it. A marketing band is a pa
   binds the shortcut. `ConsoleLayout`, `SiteLayout` and `DocLayout` already carry it, wired to
   their palette (rule `azion-ui-header-search`, lint `azion-ui/require-header-search`).
 - **A docs home is `shell/shell-docs --variant Landing`.** It opens on `DocHero` (display
-  title with air above it, deck, `Get started` then `CopyPromptButton` — the dark "Copy prompt"
-  chip carrying the Claude, ChatGPT, Gemini and Cursor marks — and a note), then the first section
+  title with air above it, deck, `Get started` then `CopyPromptButton`: the dark "Copy prompt"
+  chip carrying the Claude, ChatGPT, Gemini and Cursor marks, and a note), then the first section
   opens on `DocAgentCard` ("Your AI agent, fluent in Azion" with the inline Copy prompt; "Prefer the
   guided route?" with the orange Agent setup over a halftone) above the Console, CLI and API
   `DocCard`s (`az az-azion`, `az az-azion-cli`, `az az-azion-api`). Framework templates use the
@@ -1989,7 +2025,7 @@ The working steps are skills you run, not pages to read. Structure and states fi
 - **Right component per moment:** `/azion-ui-ux-heuristics`
 - **Foundation:** `/azion-ui-quick-cleanup` (tokens, typography, spacing rhythm) ·
   `/azion-ui-theming-dark-mode`
-- **Polish:** `/azion-ui-motion-polish` → `/azion-ui-final-polish`
+- **Polish:** `/azion-ui-motion-polish` > `/azion-ui-final-polish`
 - **Verify:** `/azion-ui-verify` (real browser, both themes, several widths, axe), and use the
   page you built the way a person does: `npx @aziontech/ui page <url> 'type textbox "Name" "x"'
   'click button "Save"' 'expect text "was created"'` (or the MCP tool `check_page`) fills the
@@ -2010,16 +2046,17 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | A moment in time (created, updated, expires, ran at) | `Timestamp`; in a `DataTable` column, `TableCellTime`; inside a sentence, `useLocale().formatRelativeTime(date)` | a string such as `'Nov 10'` or `'5 minutes ago'` |
 | A monetary amount | `CurrencyAmount` | `'$' + value.toFixed(2)` |
 | A number, a file size, a percentage, a list of words | `FileSize` for a size on screen; the `useLocale()` formatters (`formatNumber`, `formatFileSize`, `formatList`) | `toFixed`, `toLocaleString` or a hand-made unit ladder |
-| The state of a resource (Active, Failed, Paused) | `StatusIndicator` | a coloured `Tag`, a coloured dot drawn by hand |
+| The state of a resource (Active, Failed, Paused) | `StatusIndicator`; in a `DataTable` column, `TableCellStatus` (it draws one); `loading` for a state that ends (Deploying) | a coloured `Tag`, a coloured dot drawn by hand |
 | How severe a finding is (critical, high, medium, low) | `SeverityTag` | a `Tag` with a hand-picked colour |
 | An HTTP method and status (`GET 200`) | `StatusCode` | a `Tag` |
-| A category or label word | `Tag` | a `Chip` (a chip is removable or selectable) |
+| A category, a label or a result word | `Tag`, also for a result word (Allowed, Blocked, Clean) | a `Chip` (a chip is removable or selectable) |
 | A count attached to something (unread, items in a section) | `Badge` | a `Tag` with a number |
 | The first value of a list and "+3" for the rest | `OverflowCount` | a truncated string |
 | A short value the reader pastes elsewhere (ID, CNAME, token name) | `CopyText` (the value shown) or `CopyButton` beside your own markup | a hand-written clipboard call |
+| A secret shown once at creation (token, access key, password) | The `SecretOnce` part of `account/account-personal-tokens` (`parts/secret-once.vue`): a dialog only its acknowledge button closes, the full value in a copy field, a warning `Alert` (Secret once in its guidelines) | a toast holding the value, a masked `CopyText`, a dialog Escape closes |
 | Code, config or JSON to read or copy | `CodeBlock` | a `pre` element, a read-only `Textarea` |
 | Build, deploy or runtime log lines | `LogViewer` | a `CodeBlock` |
-| The facts of one resource (ID, region, created at) | `KeyValueList` | a two-column `Table` |
+| The facts of one resource (ID, region, created at) | on the resource's own detail page, the summary card of `detail/detail-resource` (`SummaryFacts`, Created and Last modified as relative time); `KeyValueList` only in a drawer, dialog or settings card | a two-column `Table`; a `PageHeader` over a `Card` of `KeyValueList` as a resource page |
 | A person, or the people on something | `Avatar`, `AvatarGroup` | an `img` in a circle |
 | A key or a shortcut | `Kbd` | a styled `code` element |
 | A value a phone must pick up (an authenticator URI, a link) | `QrCode` | an image from a third-party service |
@@ -2078,27 +2115,27 @@ real components in a device-sized viewport in docs, `BrowserFrame`.
 Do not guess a component name or import path. Look it up.
 
 1. Ask the Azion UI MCP. The server exposes tools grounded in the exact Azion UI version this project installed. Arguments are JSON fields of the call; required ones are in bold, and `surface` is `app`, `site` or `docs` (console screens: `app`):
-   - `search_blocks` — **`query`** (the screen in plain words), `surface`, `fragments` (boolean). Start every screen here.
-   - `get_block` — **`id`**, `variant`, `sections` (`["guidelines"]` or `["sfc"]`).
-   - `suggest_component` — **`need`** (what you are building, e.g. `"a ranked top list"`), `surface`; the block, section or component that fits, with alternatives.
-   - `search_components` — **`query`**, `surface`.
-   - `get_component`, `get_import`, `get_usage_example`, `get_best_practices` — **`name`** (kebab-case, e.g. `"bar-list"`).
-   - `list_components` — `category`, `surface`, `cursor`, `limit`; `list_categories` — none; `list_tokens` — `category` (a group such as `bg`, or one token name such as `--bg-surface`; each semantic token comes with its light and dark value and its purpose); `list_assets` — `kind`, `query`.
-   - `validate_usage` — `import`, `classes`, `component`: confirm a subpath is real and a class string is allowed.
+   - `search_blocks`: **`query`** (the screen in plain words), `surface`, `fragments` (boolean). Start every screen here.
+   - `get_block`: **`id`**, `variant`, `sections` (`["guidelines"]` or `["sfc"]`).
+   - `suggest_component`: **`need`** (what you are building, e.g. `"a ranked top list"`), `surface`; the block, section or component that fits, with alternatives.
+   - `search_components`: **`query`**, `surface`.
+   - `get_component`, `get_import`, `get_usage_example`, `get_best_practices`: **`name`** (kebab-case, e.g. `"bar-list"`).
+   - `list_components`: `category`, `surface`, `cursor`, `limit`; `list_categories`: none; `list_tokens`: `category` (a group such as `bg`, or one token name such as `--bg-surface`; each semantic token comes with its light and dark value and its purpose); `list_assets`: `kind`, `query`.
+   - `validate_usage`: `import`, `classes`, `component`: confirm a subpath is real and a class string is allowed.
 2. No MCP? Read `node_modules/@aziontech/ui/llms/llms.txt`. It links one Markdown page per block (`llms/blocks/<id>.md`: guidelines, variants and the path of each file the block ships under `blocks/`), per component (`llms/components/<name>.md`: props, events, slots, examples, accessibility, do and don't, with the same data as JSON in `<name>.json`) and per foundation (`llms/foundations/`: tokens, color, typography, spacing, motion, i18n, RTL, devices). `llms-full.txt` is every page in one compact file (purpose, API tables, do and don't, first example; long notes cut to their first sentence), and each page holds the rest.
 3. Read the catalog directly. `node_modules/@aziontech/ui/catalog.json` has an `imports` object; every key is a real published subpath (`button`, `empty-state`, `table`, ...). If a subpath is not a key there, it does not exist.
 
 ## App-level setup (`setup` in the catalog)
 
-A few components need **one-time wiring in the app entry before first use** — the catalog entry (and `get_component` on the MCP) carries it in a `setup` field. When `setup` is non-null, apply it BEFORE emitting code that uses the component, and check whether the project already has it (do not duplicate).
+A few components need **one-time wiring in the app entry before first use**: the catalog entry (and `get_component` on the MCP) carries it in a `setup` field. When `setup` is non-null, apply it BEFORE emitting code that uses the component, and check whether the project already has it (do not duplicate).
 
-- **Toast**: fire-from-anywhere (`toast.success('Saved')`) only renders if a region is mounted. Wire the service once in the entry — `import { ToastPlugin } from '@aziontech/ui/toast'` and chain `.use(ToastPlugin)` onto `createApp()`; the plugin mounts the region automatically (options: `app.use(ToastPlugin, { duration: 6000 })`; leave `position` at its `bottom-end` default, where every app puts toasts). A manually mounted Toaster also counts — never add both blindly (the store keeps only the first region active, but one wiring is enough). `npx azion-ui doctor` flags toast usage with no wired region.
+- **Toast**: fire-from-anywhere (`toast.success('Saved')`) only renders if a region is mounted. Wire the service once in the entry: `import { ToastPlugin } from '@aziontech/ui/toast'` and chain `.use(ToastPlugin)` onto `createApp()`; the plugin mounts the region automatically (options: `app.use(ToastPlugin, { duration: 6000 })`; leave `position` at its `bottom-end` default, where every app puts toasts). A manually mounted Toaster also counts: never add both blindly (the store keeps only the first region active, but one wiring is enough). `npx azion-ui doctor` flags toast usage with no wired region.
 
-- **Theme (light or dark)**: with no `data-theme` the theme follows the device (`prefers-color-scheme`). An app that is always dark sets `data-theme="dark"` on `<html>` in `index.html` (`<html lang="en" data-theme="dark">`), so the first paint is dark, and an app that is always light sets `data-theme="light"`; a toggle writes `document.documentElement.dataset.theme` (`'dark'` / `'light'`), and a `.dark` class on an ancestor works too. Every token switches with it — never add per-theme classes (`/azion-ui-theming-dark-mode`).
+- **Theme (light or dark)**: with no `data-theme` the theme follows the device (`prefers-color-scheme`). An app that is always dark sets `data-theme="dark"` on `<html>` in `index.html` (`<html lang="en" data-theme="dark">`), so the first paint is dark, and an app that is always light sets `data-theme="light"`; a toggle writes `document.documentElement.dataset.theme` (`'dark'` / `'light'`), and a `.dark` class on an ancestor works too. Every token switches with it: never add per-theme classes (`/azion-ui-theming-dark-mode`).
 
 - **ConfigProvider (languages)**: mount it once at the app root; pass `locale` when the user chose one, or leave it unset to follow the device locale (`en-US` on the server and until mount, then `navigator.language`). Every built-in string a component ships (close buttons, pagination, empty states, assistive labels) then reads from the locale's catalog, and dates, numbers, file sizes and plurals format with `Intl` for that locale; `dir` follows the locale (`ar`, `he`, `fa`, `ur` are right-to-left). English is built in; Portuguese and Spanish are opt-in: import them from `@aziontech/ui/locales/pt-BR` and `@aziontech/ui/locales/es` and pass them through `catalogs` (`{ 'pt-BR': ptBR, es }`), or the provider falls back to English and warns in development. With no provider every component formats for the device locale and reads English text. Only what people read follows the locale: send the `v-model` value to your server (DatePicker a `Date`, DateRangePicker ISO 8601 instants, TagEditor `key`/`value` pairs), never a printed label. A label prop you pass still wins over the catalog; `messages` renames a built-in string for the whole app. Import it as `import ConfigProvider from '@aziontech/ui/config-provider'`.
 
-```vue
+```vue App.vue
 <!-- App.vue -->
 <script setup>
   import { es } from '@aziontech/ui/locales/es'
@@ -2123,11 +2160,11 @@ In your own components, `useLocale()` from `@aziontech/ui/use-locale` returns th
 ## Must Have
 
 - ✅ Flat import: `import Button from '@aziontech/ui/button'`.
-- ✅ PascalCase binding matching the last path segment: `@aziontech/ui/icon-button` -> `IconButton`.
+- ✅ PascalCase binding matching the last path segment: `@aziontech/ui/icon-button` > `IconButton`.
 - ✅ One `ConfigProvider` at the app root with the user's locale and the catalogs of every language the app offers.
 - ✅ Color, spacing, radius, and typography from `@aziontech/theme` tokens (`var(--primary)`, `var(--spacing-md)`, `text-button-lg`).
 - ✅ `import './azion-ui.css'` (the theme, the fonts and `./azion-ui.sources.css`, as `azion-ui init` writes it) and `import '@aziontech/icons'` once near the app entry (e.g. `src/main.ts`).
-- ✅ `azionUi()` from `@aziontech/ui/vite-plugin` in `vite.config`: it keeps `src/azion-ui.sources.css`, the Azion UI files Tailwind compiles, in step with your imports. Without Vite, run `npx @aziontech/ui css` after adding or removing an Azion UI import.
+- ✅ `azionUi()` from `@aziontech/ui/vite-plugin` in `vite.config`: it keeps `src/azion-ui.sources.css`, the Azion UI files Tailwind compiles, in step with your imports and keeps the package out of the dev pre-bundle. Without Vite, run `npx @aziontech/ui css` after adding or removing an Azion UI import.
 - ✅ The tree-shakeable `<name>-root` path (or specific sub-components) when you only need the root.
 - ✅ Icons via the `@aziontech/icons` font: side-effect import once (`import '@aziontech/icons'`) + the icon CSS classes.
 - ✅ Colour logos (`az-color az-<name>`) need no import: `./azion-ui.css` compiles the ones your sources name, so write the whole class in the code (`'az-color az-react'`, never `` `az-color az-${name}` ``). A logo named only in fetched data goes in `@source inline("az-react");` in `azion-ui.css`; the whole set (`import '@aziontech/icons/azionicons-color'`, about 85 KB gzip) is only for a page that shows every logo.
@@ -2145,7 +2182,7 @@ In your own components, `useLocale()` from `@aziontech/ui/use-locale` returns th
 - ❌ Restyling an Azion UI component: `<Button class="bg-(--primary)">`, `:class`, `style` on its tag. Use its props; put your classes on your own wrapper or in its slots. Only layout utilities (size, flex and grid placement, order, logical margins) may sit on the tag, each optionally behind a breakpoint prefix (`sm:` to `2xl:`): `w-full`, `h-full`, `max-w-*`, `min-w-*`, `max-h-*`, `min-h-*`, `flex-1`, `flex-auto`, `flex-initial`, `flex-none`, `grow`, `grow-*`, `basis-*`, `shrink-0`, `self-*`, `justify-self-*`, `place-self-*`, `order-*`, `col-span-*`, `col-start-*`, `col-end-*`, `row-span-*`, `row-start-*`, `row-end-*`, `m-*`, `mx-*`, `my-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`.
 - ❌ An illustration, diagram, figure or mark name guessed from a file in `src/` or from the page title: an unknown illustration renders a "PLACE DESIGN ASSET" placeholder, an unknown diagram or figure draws nothing.
 - ❌ `ai ai-<name>`, `ai-cor ai-<name>` or `ai-color ai-<name>`: the old base classes are gone in Azion UI 6. Use `az az-<name>` and, for a colour logo, `az-color az-<name>` (never `az-<name>-color`).
-- ❌ A default/namespace binding of `@aziontech/icons` (`import Icons from '@aziontech/icons'`) — it is a font; import it for side effects only.
+- ❌ A default/namespace binding of `@aziontech/icons` (`import Icons from '@aziontech/icons'`): it is a font; import it for side effects only.
 - ❌ A custom Button, Modal, Table, Tooltip, etc. when Azion UI ships one.
 - ❌ Passing a translated label to every instance (`aria-label="Fechar"` on each close button) instead of setting the locale on `ConfigProvider`.
 
@@ -2161,7 +2198,7 @@ Tokens style **your own** markup around a component. The component keeps its own
 it only through its props (`variant`, `size`); a class or style on its tag is restyling it (rule
 `azion-ui-style-override`):
 
-```vue
+```vue domain-settings.vue
 <script setup>
   import Button from '@aziontech/ui/button'
 </script>
@@ -2184,7 +2221,7 @@ it only through its props (`variant`, `size`); a class or style on its tag is re
 `Table` (and every other composition component) has two import shapes. Lead with the compound, the
 form the examples and blocks use; reach for the root path only when you render the root alone:
 
-```ts
+```ts list-page.vue
 import Table from '@aziontech/ui/table' // compound: Table.Row, Table.Cell, ...
 import TableRoot from '@aziontech/ui/table-root' // root only, no dot-notation parts
 import TableRow from '@aziontech/ui/table-row' // one part on its own
@@ -2195,7 +2232,7 @@ Bind each import to the PascalCase of its path: `table-root` is `TableRoot`, nev
 
 ### Lazy-load a heavy overlay
 
-```js
+```js settings-page.vue
 import { defineAsyncComponent } from 'vue'
 
 const Dialog = defineAsyncComponent(() => import('@aziontech/ui/dialog'))
@@ -2241,7 +2278,7 @@ site: your app does not serve it (lint `azion-ui/no-root-relative-asset`).
 
 ### App entry (styles + icons)
 
-```ts
+```ts main.ts
 // src/main.ts
 import './azion-ui.css' // the theme, the fonts and the Azion UI files this app imports
 import '@aziontech/icons'
@@ -2251,13 +2288,61 @@ import '@aziontech/icons'
 the stylesheet holds only the classes of the components you use. A bare `import '@aziontech/theme'`
 compiles no component class: the components render unstyled.
 
+```ts vite.config.ts
+import vue from '@vitejs/plugin-vue'
+import azionUi from '@aziontech/ui/vite-plugin'
+import { defineConfig } from 'vite'
+
+export default defineConfig({ plugins: [vue(), azionUi()] })
+```
+
+`azionUi()` also keeps `@aziontech/ui` out of Vite's dev pre-bundle (`optimizeDeps.exclude`). The
+package holds app-wide singletons (the toast store, the leave guard, the run store); a pre-bundled
+second copy splits them, and a page's `toast.*` never reaches the `Toaster` the shell mounted. Without
+the plugin, set `optimizeDeps: { exclude: ['@aziontech/ui'] }` yourself.
+
+```ts main.ts
+import { installAsyncRuns } from '@aziontech/ui/use-async-run'
+import { installLeaveGuard } from '@aziontech/ui/use-leave-guard'
+import { createRouter, createWebHistory } from 'vue-router'
+
+const router = createRouter({ history: createWebHistory(), routes: [] })
+installLeaveGuard(router)
+installAsyncRuns(router)
+```
+
+```vue App.vue
+<script setup lang="ts">
+  import { useRouterLinks } from '@aziontech/ui/use-router-links'
+
+  useRouterLinks()
+</script>
+```
+
+The two installs wire the app-wide leave guard and the long-run toasts to the router, and
+`useRouterLinks()` in `App.vue` sends every in-app `href` the components render (`Button`,
+`IconButton`, `Link`, a menu row, a plain `<a>`) through the router, so a link never reloads the page
+and the leave guard runs. A modified click, `target="_blank"`, `download`, an external URL, a
+`data-native` anchor and a click whose handler called `preventDefault()` stay with the browser
+(skill `azion-ui-navigation`, Commit navigation).
+
+Toasts stack above the bars pinned to the viewport bottom: a `SaveBar`, a `SelectionBar` and an
+open drawer's `PanelFooter` lift them by themselves. A bar of your own (a version bar, a sticky action row) calls
+`useBottomBarInset(barRef)` from `@aziontech/ui/use-bottom-bar-inset`, which publishes its height as
+`--bottom-bar-height` while it touches the bottom edge; `--toast-offset-bottom` stays yours for
+fixed app chrome.
+
+A routed page renders one root element. When the app wraps `RouterView` in a `<Transition>` (a
+page fade in the shell), Vue warns about, and does not animate, a page whose template has several
+roots or starts with a comment: wrap the page in one `<div>`.
+
 ## Quality Checklist
 
 Before you finish UI work in this project:
 
 - [ ] Every Azion UI import is flat (`@aziontech/ui/<name>`), no category, no `/src/`, no barrel.
 - [ ] Every binding is PascalCase of its subpath's last segment.
-- [ ] No hardcoded colors — all color/spacing/typography via `@aziontech/theme` tokens.
+- [ ] No hardcoded colors: all color/spacing/typography via `@aziontech/theme` tokens.
 - [ ] Icons imported individually; the whole set is never bulk-imported.
 - [ ] Root-only usage takes the `-root` path; heavy overlays are lazy-loaded.
 - [ ] No custom component reinvents something Azion UI already provides (checked via MCP or `catalog.json`).
@@ -2267,7 +2352,7 @@ Before you finish UI work in this project:
 
 ## Part B — using an Azion UI component in your project
 
-Install the ESLint plugin and enable the `recommended` preset — **every rule is `error`**, so
+Install the ESLint plugin and enable the `recommended` preset: **every rule is `error`**, so
 off-pattern usage fails your lint.
 
 ```js
@@ -2289,7 +2374,7 @@ export default [...ui.configs.recommended]
 **Discover the API before you write it:** the Azion UI MCP server (`npx -y @aziontech/ui-mcp@^6`, wired
 into `.mcp.json` by `init`) answers
 `list_components`, `get_component`, `list_tokens`, `suggest_component`, `get_best_practices`,
-and `validate_usage` — so an AI (or you) gets the right import / token / prop _before_ the lint
+and `validate_usage`, so an AI (or you) gets the right import / token / prop _before_ the lint
 has to reject the wrong one.
 
 ---
@@ -3661,12 +3746,14 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 - Put each filter above everything it changes: the year above the metrics, the category in the graph card over the graph and the history.
 - Say who locks a setting and why when the organization's identity provider manages it.
 - Keep every personal setting on this page, behind its tabs, with one `SaveBar`.
+- Apply Reduce motion across the whole app once it is saved, not only on this page.
 
 ## Don't
 
 - Don't add a highlights card, a large cover picture or organization directory widgets to the overview.
 - Don't let the user change a password or turn off multi-factor when the organization manages them.
 - Don't fake a save with a timer; persist on `@save`.
+- Don't drop the Reduce motion switch because the system setting exists: some people want less motion in the console only.
 - Don't send a password or a multi-factor change through `@save`; they have their own events.
 - Don't put Edit profile or copy-link buttons in the header; the tabs already edit in place.
 - Don't put an editable field in the rail; it shows saved values only.
@@ -4497,7 +4584,7 @@ A resource that is not deployed through projects and environments (a function, a
 
 ### Multi-target handoff
 
-A deploy whose environment goes live through several Deployment Settings, each settling on its own, hands its run to `create/create-deploy-progress-dialog`. Pass the chosen environment's settings as `targets` (`DeployDrawerTarget`: `id`, `name`, `environments`); with two or more, Deploy emits `submit` and then `handoff` with those targets, and closes. The page opens the progress dialog on them: `:items="targets"` (each starts Queued), `:statuses` and `:messages` keyed by target id as the deploy reports, `v-model:open` set on `handoff`. The run reports through the progress dialog's one entry in the package run store (`@aziontech/ui/use-async-run`), so the page starts no run of its own for a handed-off deploy; a single-target deploy keeps the drawer's run toast. `azion-ui add` copies one block, so add both and wire them in the page; the drawer's ProgressHandoff variant shows the drawer side and the progress dialog's Handoff variant the dialog side.
+A deploy whose environment goes live through several Deployment Settings, each settling on its own, hands its run to `create/create-deploy-progress-dialog`. Pass the chosen environment's settings as `targets` (`DeployDrawerTarget`: `id`, `name`, `environments`); with two or more, Deploy emits `submit` and then `handoff` with those targets, and closes. The page opens the progress dialog on them: `:items="targets"` (each starts Queued), `:statuses` and `:messages` keyed by target id as the deploy reports, `v-model:open` set on `handoff`. The run reports through the progress dialog's one entry in the package run store (`@aziontech/ui/use-async-run`), so the page starts no run of its own for a handed-off deploy; a single-target deploy keeps the drawer's run toast. `azion-ui add` copies one block, so add both and wire them in the page; the drawer's ProgressHandoff variant shows the drawer side and the progress dialog's Handoff variant the dialog side. Filling the dialog's `actions` slot replaces its own Show progress button, so put one back beside the drawer once a deploy is handed off: closing the dialog never stops the run, and Show progress reopens it.
 
 When the page already has its own Deploy button (a version page header, a save bar's Deploy), set `:trigger="false"` and open the drawer with `v-model:open`.
 
@@ -4631,7 +4718,7 @@ Slot: `actions`.
 
 A run whose rows are all queued has not started: the block raises no toast for it. Drop renders the block with its two Deployment Settings queued, opens its own confirm beside it, and on Deploy to production opens the progress dialog and moves the rows through the run.
 
-From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `handoff` (event, targets) and closes: pass those targets as `items` as they are, open the dialog, and report each one's progress through `statuses` and `messages`. The page starts no run toast of its own for it, since this block's run store entry reports it. The Handoff variant shows this side of it (the targets as the drawer emits them, each reported through `statuses`), and the drawer's ProgressHandoff variant the other (Deploy emits `handoff` when the environment has two or more Deployment Settings). A block copies only its own files, so the page that renders both wires the event to the dialog.
+From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `handoff` (event, targets) and closes: pass those targets as `items` as they are, open the dialog, and report each one's progress through `statuses` and `messages`. The page starts no run toast of its own for it, since this block's run store entry reports it. The Handoff variant shows this side of it (the targets as the drawer emits them, each reported through `statuses`), and the drawer's ProgressHandoff variant the other (Deploy emits `handoff` when the environment has two or more Deployment Settings). A block copies only its own files, so the page that renders both wires the event to the dialog. A page that puts the drawer in the `actions` slot keeps an outline Show progress button beside it (shown once a deploy is handed off), since the slot replaces the default one and the dialog must stay reopenable while the run goes on.
 
 `useDeployment` is the app's own module-scope deploy state (rows by id, `retry`, `redeploy`); the block reports it through the package run store. Then delete `sample.ts` and its import.
 
@@ -5492,7 +5579,7 @@ On the block page: [blocks/create/create-resource-picker.md](blocks/create/creat
 - Source: `blocks/create/create-ticket/create-ticket.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-ticket")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, AppHeader, `AppHeaderAccount`, Avatar, Brand, Breadcrumb, Button, Card, Combobox, ConfirmDialog, `FieldError`, FileTokenGroup, IconButton, Input, Item, Kbd, MarkdownEditor, MultiSelect, PageHeader, PriorityTag, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Toast, `use-escape-to-cancel`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
+- Components: Alert, AppHeader, `AppHeaderAccount`, `janeDoeAvatar`, `johnSmithAvatar`, `alexMorganAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `chrisTaylorAvatar`, Avatar, Brand, Breadcrumb, Button, Card, Combobox, ConfirmDialog, `FieldError`, FileTokenGroup, IconButton, Input, Item, Kbd, MarkdownEditor, MultiSelect, PageHeader, PriorityTag, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Toast, `use-escape-to-cancel`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`
 
 ## Asked as
@@ -7239,7 +7326,7 @@ On the block page: [blocks/detail/detail-deployment-logs.md](blocks/detail/detai
 - Surface: app
 - Source: `blocks/detail/detail-dns-zone/detail-dns-zone.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-dns-zone")`
-- Components: Alert, Button, Card, CollectionControls, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, `FieldDescription`, `FieldError`, FileDropzone, Input, `InputGroupRoot`, `ItemList`, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, SettingsGroup, SettingsRow, StatusIndicator, Switch, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, Tabs, Textarea, Toast, `use-collection`, `use-enter-from`, `use-file-picker`, `use-shortcuts`
+- Components: Alert, Button, Card, CollectionControls, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, `FieldDescription`, `FieldError`, FileDropzone, Input, `InputGroupRoot`, `ItemList`, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, SettingsGroup, SettingsRow, StatusIndicator, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, Tabs, Textarea, Toast, `use-collection`, `use-enter-from`, `use-file-picker`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-form`, `azion-ui-navigation`
 
 ## Asked as
@@ -7991,7 +8078,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 ### Resource
 
-- ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its `?tab=` address.
+- ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its child route.
 - Resource: the summary card alone, in its resource shape.
 - Loading: `loading` with no `resource` yet.
 - Error: `error` set.
@@ -8017,7 +8104,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 - Application: a whole application page body, with working tabs.
   It takes `application` (`ApplicationOverviewApplication`: name, host, deployment, version) and shows that application in the heading, the summary card, the topology node and the deploy drawer; left out, the sample `storefront-app` renders. Key it by the application, since it reads the name once for its toasts.
-- ApplicationBuild: an application page body with Overview, Versions, Build, Deployments and Settings.
+- ApplicationBuild: an application page body with Overview, Versions, Build, Deployments and Settings. Dragging files over the page raises the dashed drop target of `state/state-project-intake`; dropping them or Deploy opens a deploy `Drawer` naming the source, and the run reports through the state-async-submit toast with Edit and Redeploy. Leaving the Build tab with unsaved changes asks first in a `ConfirmDialog`. With no repository connected, the Git repository band holds the application's own connect card: a bordered `EmptyState`, Connect your repository, with Continue with GitHub centred under it (`ResourceBuildRepository` with `bordered`).
 
 ## Related
 
@@ -9120,7 +9207,7 @@ The blog list: the featured articles, the full index with filters, and the newsl
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block (the page → sections → example table is `contributing/docs/PATTERNS.md`).
+- A page of another type: start from its own `page/*` block (the page > sections > example table is `contributing/docs/PATTERNS.md`).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -9193,7 +9280,7 @@ The contact page: the sales form, the other channels and the questions before ge
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block (the page → sections → example table is `contributing/docs/PATTERNS.md`).
+- A page of another type: start from its own `page/*` block (the page > sections > example table is `contributing/docs/PATTERNS.md`).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -9268,7 +9355,7 @@ The site's home page: what Azion is, the solutions, proof and the closing call t
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block (the page → sections → example table is `contributing/docs/PATTERNS.md`).
+- A page of another type: start from its own `page/*` block (the page > sections > example table is `contributing/docs/PATTERNS.md`).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -9340,7 +9427,7 @@ The pricing page: the plans, how they compare, and the billing questions. The wh
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block (the page → sections → example table is `contributing/docs/PATTERNS.md`).
+- A page of another type: start from its own `page/*` block (the page > sections > example table is `contributing/docs/PATTERNS.md`).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -9412,7 +9499,7 @@ A product page, in the eight-band product pattern of rule `azion-ui-site-pages` 
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block (the page → sections → example table is `contributing/docs/PATTERNS.md`).
+- A page of another type: start from its own `page/*` block (the page > sections > example table is `contributing/docs/PATTERNS.md`).
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 
@@ -10190,7 +10277,7 @@ On the block page: [blocks/shell/shell-docs.md](blocks/shell/shell-docs.md).
 - A comparison table's yes/no glyphs are `aria-hidden` with a visually hidden `Yes` / `No` beside them; the agent name cell is a link with the mark `aria-hidden`.
 - One main landmark: the layout's.
 - One `h1` per article (the masthead or the hero); `DocHeading` levels follow it in order (2, then 3 under a 2), and outline entries target those ids.
-- Landmarks: the header is a banner, the rail and the outline are labelled navigation regions, the footer is contentinfo; `Tab` runs header → rail → article → outline → footer.
+- Landmarks: the header is a banner, the rail and the outline are labelled navigation regions, the footer is contentinfo; `Tab` runs through the header, the rail, the article, the outline and the footer, in that order.
 - Choosing an outline entry moves focus to its heading and clears the sticky header.
 
 ## States
@@ -10229,7 +10316,7 @@ On the block page: [blocks/shell/shell-docs.md](blocks/shell/shell-docs.md).
 
 site shell; marketing site layout; landing page layout; website layout; marketing page frame; layout do site; estrutura do site; página de marketing
 
-The marketing shell: one continuous frame — the site bar, a hero band that states the offer and the two next steps, every section stacked inside one framed container separated by hatched gaps, and the site footer closing the frame. The chrome is `SiteLayout`, composed once in the app around `RouterView` with the `SiteHeaderSection` and `SiteFooterSection` data; each page is only its sections, in the layout's slot.
+The marketing shell: one continuous frame: the site bar, a hero band that states the offer and the two next steps, every section stacked inside one framed container separated by hatched gaps, and the site footer closing the frame. The chrome is `SiteLayout`, composed once in the app around `RouterView` with the `SiteHeaderSection` and `SiteFooterSection` data; each page is only its sections, in the layout's slot.
 
 ## When to use
 
@@ -12636,21 +12723,22 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - A. Page heading — `PageHeader`, `Button` (required)
 - B. Property filter — `CollectionControls` (required)
 - C. Listing actions — `CollectionControls` (required)
-- D. Table preferences — `CollectionControls` (required)
-- E. Resource table — `Card`, `DataTable`, `DataTablePagination` (required)
-- F. Cell presets — `TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTime` (optional)
-- G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
-- H. Delete confirmation — `ConfirmDialog`, `Alert` (required)
-- I. No matching resources — `EmptyState`, `Button` (required)
-- J. Failed and empty listing — `Alert`, `Card`, `EmptyState`, `Button` (required)
+- D. Columns menu — `CollectionControls` (required)
+- E. View settings — `CollectionControls` (required)
+- F. Resource table — `Card`, `DataTable`, `DataTablePagination` (required)
+- G. Cell presets — `TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTime` (optional)
+- H. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+- I. Delete confirmation — `ConfirmDialog`, `Alert` (required)
+- J. No matching resources — `EmptyState`, `Button` (required)
+- K. Failed and empty listing — `Alert`, `Card`, `EmptyState`, `Button` (required)
 
 What each part takes: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 ## Data
 
-The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`. `DeploymentsPage` takes the same contract: `deployments`, `loading`, `error` (the danger `Alert` with Retry), `promoting` and `promoteError` (the Promote dialog spins, shows the refusal, and closes when `promoting` ends with no error), and emits `refresh`, `retry`, `open`, `redeploy` and `promote` with the DOM event first and the run second; it queues, promotes and navigates nothing itself. Its status labels and the reasons Promote to production is unavailable (`disabledReason`) come from the copy catalog. The Deployments variant plays the app: it answers Refresh, Redeploy and Promote from the sample runs in memory and says so in a toast.
+The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV, the Columns menu and View settings) is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`. `DeploymentsPage` takes the same contract: `deployments`, `loading`, `error` (the danger `Alert` with Retry), `promoting` and `promoteError` (the Promote dialog spins, shows the refusal, and closes when `promoting` ends with no error), and emits `refresh`, `retry`, `open`, `redeploy` and `promote` with the DOM event first and the run second; it queues, promotes and navigates nothing itself. Its status labels and the reasons Promote to production is unavailable (`disabledReason`) come from the copy catalog. The Deployments variant plays the app: it answers Refresh, Redeploy and Promote from the sample runs in memory and says so in a toast.
 
-Prop: `resources`, `title`, `description`, `noun`, `basePath`, `hrefFor`, `firstUse`, `docsHref`, `columns`, `properties`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `exportAll`, `filterableKeys`, `labels`.
+Prop: `resources`, `title`, `description`, `noun`, `plural`, `basePath`, `hrefFor`, `firstUse`, `docsHref`, `columns`, `properties`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `exportAll`, `filterableKeys`, `labels`.
 
 Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
@@ -12666,7 +12754,7 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 - Keep the controls row and the table in one band at the group gap; the heading sits one section step above.
 - Set `url: true` so the tokens, the sort and the page live in the query string and a filtered list can be shared or reloaded.
 - Give the list a `storageKey` of its own and lock the column that names the row.
-- Keep `CollectionPreferences` the last control of the row and every control on it medium.
+- Keep the Columns menu and View settings the last controls of the row (`preferences-type="menus"`), the columns grouped under General, Settings and Activity, and every control on the row medium.
 - Branch on `status`: `loading` shows the table's skeleton rows, `error` swaps the table for a danger `Alert` with Retry, `empty` swaps it for the empty listing, `no-match` fills the table's `#empty` slot with Clear filters.
 - Give every icon-only control a `Tooltip` and an `aria-label` with the same words.
 - Put Delete last in the row menu, in its own group, and always behind the confirmation dialog.
@@ -12675,7 +12763,7 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 - Don't add a search `Input`, a filter popover, a chip row or a row of `Select`s beside the `PropertyFilter`; one control narrows the list.
 - Don't filter, sort or page rows in a `computed` outside the collection, or pass `:data`, a non-manual `DataTablePagination` or a `TableSearch` `v-model` by hand beside `tableProps`; page with `<DataTablePagination v-bind="paginationProps" manual />` in the `pagination` slot.
-- Don't build a columns popover of `Switch`es; column visibility and order belong to `CollectionPreferences`.
+- Don't build a columns popover of `Switch`es or open the Preferences dialog here; column visibility belongs to the Columns menu and the table settings to View settings.
 - Don't wrap a bordered table in a padded card, or let the page scroll sideways for a wide table.
 - Don't add a second create button to the controls row.
 - Don't show the state-first-use screen when filters hide every row, or Clear filters when the source has none.
@@ -12690,9 +12778,9 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 - The layout owns the one `main` landmark; the `PageHeader` title is the page's only `h1`.
 - The `PropertyFilter` has an `aria-label` that matches its placeholder; each token's remove button names the token, and the match count is announced after each change.
 - Every icon-only button has an `aria-label`; decorative icons carry `aria-hidden="true"`.
-- Focus order follows reading order: heading actions, filter, Refresh, Download CSV, Preferences, table, pagination.
+- Focus order follows reading order: heading actions, filter, Refresh, Download CSV, Columns, View settings, table, pagination.
 - The delete dialog traps focus, is named by its title and labels its input by the prompt.
-- The preferences dialog traps focus, is named by its title and returns focus to its trigger when it closes.
+- The Columns menu moves with the arrow keys and toggles a column with Enter or Space; it and the View settings popover close on Esc and return focus to their trigger.
 - Sorting is announced by the table header; the row menu is reachable by keyboard and closes back to its trigger.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 - The rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, Enter opens the focused row as View details does (a click on the row itself does nothing; the name link op…
@@ -12700,9 +12788,9 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 ## States
 
-- Default: resources exist; the table shows them with the property filter, refresh, export, preferences, sorting and pagination wired, and filtering to nothing shows No matching resources with Clear filters.
+- Default: resources exist; the table shows them with the property filter, refresh, export, the Columns menu, View settings, sorting and pagination wired, and filtering to nothing shows No matching resources with Clear…
 - Empty: a list with no first-use screen, such as a list tab or a module with one way to create (`resources` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card with Create resourc…
-- Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
+- Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV, Columns and View settings are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project lin…
 - Server: the same page fed by `fetch` and `exportAll` (here in-memory answers over the sample records, `lib/sample-fetch.ts`); the table shows the server's page and total, Refresh, Retry and a finished delete fetch aga…
@@ -24376,9 +24464,9 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ## Don’t
 
-- Controls inside a `DataTable` toolbar slot that read the table's context → use `table-toolbar` with `table-refresh-button` and `table-export-button`.
-- A list with one free-text search and no properties → use `table-search` or `search-input`.
-- A list with no saved preferences (no `useCollection`) → compose `property-filter` and the buttons directly.
+- Controls inside a `DataTable` toolbar slot that read the table's context: use `table-toolbar` with `table-refresh-button` and `table-export-button`.
+- A list with one free-text search and no properties: use `table-search` or `search-input`.
+- A list with no saved preferences (no `useCollection`): compose `property-filter` and the buttons directly.
 
 ## Related
 
@@ -24400,6 +24488,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `showRefresh` | `boolean` | `true` | false | Shows Refresh. False for a list the page never reloads on demand. |
 | `preferencesType` | `'dialog' \| 'menus'` | `'dialog'` | false | How the preferences show: `dialog` (one Preferences dialog with a page size and a column order) or `menus` (a Columns menu and a View settings popover that apply each change at once). |
 | `showView` | `boolean` | `false` | false | With `menus`, shows the View section (List or Cards) in View settings; Appearance and Columns then show only in the list view. |
+| `columnGroups` | `CollectionControlsColumnGroup[]` | `[]` | false | With `menus`, the headings the Columns menu lists its columns under, in order; a column no group names goes to the last group. Empty, or one group with columns, lists them under Toggle columns. |
 
 ## Events
 
@@ -24425,13 +24514,14 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - Clear filters shows whenever the query holds a token: at zero matches too, unless `showClear` is false; while `loading` it always shows
 - `showDownload` false renders no Download and no reason; `showRefresh` false renders no Refresh
 - `preferencesType` `menus` replaces the preferences dialog with the Columns menu (checkbox items, one per hideable column; a column with `hideable: false` shows checked and disabled, Always shown) and the View settings…
+- With `columnGroups`, the Columns menu shows one labelled group per heading that holds a column, in the order given, each listing its columns in the table's order; a column no group names joins the last group, and a gr…
 - Below 40rem the Columns menu trigger is an icon button with the same name; above it, a labelled outline button
 - Download stays enabled while `loading` (a refresh with rows on screen): it writes the rows the person sees
 - A property outside `filterableKeys` is not offered and the note names it; a token already on it stays in the field and is never removed by the row
 
 ## Accessibility
 
-- Keyboard map: `Tab` moves leading control → filter → Refresh → Download → trailing controls → preferences (or Columns → View settings); `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut…
+- Keyboard map: `Tab` moves through the leading control, the filter, Refresh, Download, the trailing controls and the preferences (or Columns, then View settings), in that order; `Enter`/`Space` activates a button; `/`…
 - ARIA: the filter is named by `label`; Refresh, Download and View settings are icon buttons named by their locale text (the Columns trigger too below 40rem), the View settings popover is labelled by its trigger, Downlo…
 
 ## Examples
@@ -31115,15 +31205,16 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
 - Pass a plain list as `:options` (typed `SelectOptionItem<string>[]`, with `group` for headed sections) and leave `Select.Content` empty, but keep both parts: `<Select :options>` (or `SelectRoot`) with no `Select.Trigger` and `Select.Content` renders no control at all; write `Select.Item` children by hand only when a row needs the `#leading` or `#tag` slot. Bind a typed model so `displayValue` and `update:modelValue` take that type with no cast.
 - Drive `loading`, `error`, `moreRows` and `loadingMore` on `Select.Content` from the request that fetches the options, and fetch again on `retry` and `load-more`; the component fetches nothing.
 - Use `readonly` to show a fixed selection and `disabled` when the field is unavailable; neither opens the panel.
-- A switcher inside a line of text, such as the environment that ends a resource's breadcrumb (`Workloads › workload_01 › Production ⌄`), is `variant="ghost"` with `size="small"` and an `aria-label` on `Select.Trigger`: no border or fill until hover, sized to its value. Never put a bordered field in the header, and never restyle the trigger with `!` overrides.
+- A switcher inside a line of text, such as the environment that ends a resource's breadcrumb (`Workloads › workload_01 › Production ⌄`), is `variant="ghost"` with `size="small"` and an `aria-label` on `Select.Trigger`: no border or fill until hover, sized to its value. Never restyle the trigger with `!` overrides.
+- An outline Select in a toolbar or a header (inside a `header` element or `role="toolbar"`, beside outline `Button`s and `IconButton`s) draws the toolbar's border, `--border-default`, instead of the field outline `--border-input`, so the row keeps one border colour (styling "One outline per toolbar"); it needs no prop. Inside a form it keeps the field outline.
 - Keep `variant="ghost"` out of forms: it draws no border, so it cannot show the `invalid` border; a form field is the default `outline` inside a `Field`.
 
 ## Don’t
 
-- A select with a visible label and helper/error text in a form → put it inside a `field`; the trigger picks up the field's id, description and state.
-- The field is always multi-pick → use `multi-select`.
-- Two to seven options that fit on screen → use `radio-group` (`variant="card"` for cards).
-- The list triggers actions or navigation instead of holding a value → use `dropdown-menu`.
+- A select with a visible label and helper/error text in a form: put it inside a `field`; the trigger picks up the field's id, description and state.
+- The field is always multi-pick: use `multi-select`.
+- Two to seven options that fit on screen: use `radio-group` (`variant="card"` for cards).
+- The list triggers actions or navigation instead of holding a value: use `dropdown-menu`.
 
 ## Related
 
@@ -31162,8 +31253,8 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
 
 ## Sub-components
 
-- `select-trigger/select-trigger.vue` — Bordered trigger field (its value text carries `data-slot="value"`, so a composing component can style it) with an optional `#leading` slot before the value and an optional `#trai…
-- `select-content/select-content.vue` — Popover panel teleported to `body` and anchored with `usePlacement`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrolls its opti…
+- `select-trigger/select-trigger.vue`: Bordered trigger field (its value text carries `data-slot="value"`, so a composing component can style it) with an optional `#leading` slot before the value and an optional `#trail…
+- `select-content/select-content.vue`: Popover panel teleported to `body` and anchored with `usePlacement`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrolls its optio…
 
   | Prop               | Type      | Default | JSDoc                                                                                    |
   | ------------------ | --------- | ------- | ---------------------------------------------------------------------------------------- |
@@ -31175,10 +31266,10 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
   | `emptyDescription` | `string`  | `''`    | Supporting line under the empty title.                                                   |
   | `noMatch`          | `string`  | `''`    | Text shown when a search leaves no options. Empty uses the locale catalog.               |
 
-  Content events: `retry` `(event: MouseEvent)` — the Try again button of the failed state; `load-more` `(event: MouseEvent)` — the Load more button.
+  Content events: `retry` `(event: MouseEvent)`, the Try again button of the failed state; `load-more` `(event: MouseEvent)`, the Load more button.
 
-- `select-group/select-group.vue` — Section wrapper for a labelled group of options; renders a `text-label-sm` heading in `--text-muted` when `label` is set.
-- `select-item/select-item.vue` — Selectable option row with a trailing check when selected, an optional `icon` (an Azion icon class, default `''`), an optional leading `#leading` slot, the option label, and an optional…
+- `select-group/select-group.vue`: Section wrapper for a labelled group of options; renders a `text-label-sm` heading in `--text-muted` when `label` is set.
+- `select-item/select-item.vue`: Selectable option row with a trailing check when selected, an optional `icon` (an Azion icon class, default `''`), an optional leading `#leading` slot, the option label, and an optional…
 - `select-group/select-group.vue` `label` defaults to `''` (no heading, no `aria-label`).
 
 The compound `./select` also exports `useSelectContext` and the `SelectContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside `<Select>`.
@@ -31204,6 +31295,7 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 - `data-slot` on every part's root, named after its file: `select`, `select-trigger`, `select-content`, `select-group`, `select-item`, so an app can style a part from outside
 - List states (on `Select.Content`, rendered by `ListState`, `data-slot="list-state"` and `data-type` = `loading` | `error` | `empty` | `no-match` | `load-more`): `loading` and `error` replace the options; zero option r…
 - Long lists: without a `#search` slot, a list of more than 16 options mounts the first 16 (about two screens of the list) when it opens and the rest in chunks of 16 as they scroll near view; with a `#search` slot (whos…
+- `variant="outline"` inside a `header` or `role="toolbar"`: the trigger border is `--border-default` (the toolbar outline of the `Button`s and `IconButton`s beside it) instead of `--border-input`; `invalid` keeps `--da…
 - `variant="outline"`: the panel takes the trigger's width and at least `--container-3xs`, so a select in a narrow cell (a table column type, a grid filter) still opens a list that reads; a panel wider than its trigger…
 - `data-side` (`bottom` | `top`) and `data-align` (`start`) on the listbox panel mirror where it landed after flipping; `start` follows the text direction, so under `rtl` the panel lines up with the field's right edge
 

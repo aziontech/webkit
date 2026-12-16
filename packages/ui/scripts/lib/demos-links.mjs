@@ -137,7 +137,11 @@ export async function seedCheckers(load, seeds) {
 export async function resolveTarget(router, checkers, target) {
   const resolved = await followRedirects(router, target)
   const last = resolved.matched.at(-1)
-  if ((!last || isCatchAll(last)) && isDynamic(target) && patternMatches(router, target)) {
+  if (
+    (!last || isCatchAll(last)) &&
+    isDynamic(target) &&
+    (patternMatches(router, target) || patternMatches(router, resolved.path))
+  ) {
     return { ok: true, route: null }
   }
   if (!last || isCatchAll(last)) {

@@ -197,7 +197,7 @@
         >
           <TabRouteEmpty
             :label="tabLabel"
-            :href="`/resources/${resource.name}?tab=${activeTab}`"
+            :href="`/resources/${resource.name}/${activeTab}`"
             :labels="labels"
           />
         </div>

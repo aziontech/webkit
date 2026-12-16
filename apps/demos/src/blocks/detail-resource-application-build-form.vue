@@ -82,9 +82,7 @@
 
 <template>
   <div class="flex min-w-0 flex-col">
-    <div
-      class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
-    >
+    <div class="layout-column-form layout-boundary flex min-w-0 flex-col">
       <Subheader
         :title="copy.build"
         :description="connected ? copy.buildDescription : copy.applicationBuildNoRepository"
@@ -110,7 +108,9 @@
             :saving="saving"
             :connected-hint="copy.applicationRepositoryHint"
             :connect-hint="connectHint || copy.applicationConnectHint"
+            :connect-title="copy.applicationConnectTitle"
             :connect-description="copy.applicationConnectDescription"
+            bordered
             :labels="labels"
             @disconnect="(event: MouseEvent) => emit('disconnect', event)"
             @connect="(event: MouseEvent) => emit('connect', event)"

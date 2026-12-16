@@ -78,7 +78,7 @@
     >
       <TabRouteEmpty
         :label="tabLabel"
-        :href="`/services/service-01?tab=${activeTab}`"
+        :href="`/services/service-01/${activeTab}`"
       />
     </section>
 

@@ -12,7 +12,7 @@ ask the window. Two scales (both in `@aziontech/theme`, "Breakpoints and contain
 | How big is the window? | `--breakpoint-*` | `sm:` `md:` `lg:` `xl:` `2xl:` | the shell (sidebar ↔ drawer), overlays as sheets, page boundary |
 | How big is my box?     | `--container-*`  | `@container` + `@sm:` `@md:` … | everything inside a band, a card, a drawer, a split view        |
 
-```vue
+```vue usage-page.vue
 <template>
   <section class="@container/usage flex flex-col gap-(--layout-group-gap)">
     <div class="grid grid-cols-1 gap-(--spacing-md) @xl/usage:grid-cols-2">…</div>

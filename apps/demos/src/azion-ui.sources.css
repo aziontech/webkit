@@ -606,6 +606,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/card-list/card-list.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/card-list/types.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/collection-controls/collection-controls.vue";
+@source "../node_modules/@aziontech/ui/src/components/data/collection-controls/lib/column-groups.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/collection-controls/lib/lazy-parts.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/collection-controls/lib/menus.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/collection-controls/parts/collection-controls-columns-menu.vue";

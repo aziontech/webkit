@@ -4,8 +4,8 @@
 
 UI built on `@aziontech/ui` works in right-to-left languages (Arabic, Hebrew, Persian, Urdu)
 without a second stylesheet. The page sets `dir="rtl"` (on `<html>` or the app root) and the
-layout mirrors because nothing in it names a physical side. Text that is always left-to-right —
-code, URLs, domains, IDs, keyboard shortcuts — stays left-to-right inside it.
+layout mirrors because nothing in it names a physical side. Text that is always left-to-right:
+code, URLs, domains, IDs, keyboard shortcuts: stays left-to-right inside it.
 
 ## Do
 
@@ -51,7 +51,7 @@ code, URLs, domains, IDs, keyboard shortcuts — stays left-to-right inside it.
 
 ## Example
 
-```vue
+```vue domain-row.vue
 <script setup lang="ts">
   import { logicalArrowKey, useDirection } from '@aziontech/ui/use-direction'
 

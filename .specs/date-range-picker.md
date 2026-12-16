@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 20
 template: 2
-checksum: 9ff151390b6ebaee2137d66afcc0cfd1e2e7a9666d61382bc479192ea0327a78
+checksum: 41b8180a34b1eea1c6d0d171521115eca7bb0802a88439de9a67776791c3a7a2
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -168,7 +168,7 @@ Below 640 px the same `animate-popup-scale-in` / `animate-popup-scale-out` run f
 
 | Region          | Token (TOKENS.md)                                                          |
 | --------------- | -------------------------------------------------------------------------- |
-| trigger surface | `var(--bg-surface)`, `var(--border-default)`, hover `var(--border-strong)` |
+| trigger surface | `var(--bg-surface)`, `var(--border-input)` (`var(--border-default)` inside a `header` or `role="toolbar"`, the toolbar outline, decision F14-C-3), hover `var(--border-strong)` |
 | panel surface   | `var(--bg-surface-raised)`, `var(--shadow-sm)`, `var(--shape-card)`        |
 | selected option | `var(--bg-selected)`; hover `var(--bg-hover)`                              |
 | muted text      | `var(--text-muted)`                                                        |
