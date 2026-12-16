@@ -19,7 +19,7 @@
     },
     {
       "name": "Empty",
-      "summary": "The empty state, shown when the filter yields no visible items. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
+      "summary": "The search empty state, shown when the query leaves no visible items: a search icon, the no-match title, a line on how to widen the search and a Clear search action that empties the field and returns focus to it. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
       "file": "empty.vue"
     },
     {

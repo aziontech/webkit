@@ -19,10 +19,12 @@
   <CommandRoot
     v-model:open="open"
     shortcut=""
+    empty-title="No commands yet"
+    empty-description="Commands appear here once your project adds them."
   >
     <CommandInput placeholder="Search commands…" />
     <CommandList>
-      <CommandEmpty>No commands found.</CommandEmpty>
+      <CommandEmpty />
     </CommandList>
   </CommandRoot>
 </template>

@@ -26,6 +26,11 @@
       "name": "SaveOrDiscard",
       "summary": "The guard on a form that can be saved from the dialog: the `actions` slot replaces the two buttons with Keep editing, an outlined Discard changes and a primary Save changes.",
       "file": "save-or-discard.vue"
+    },
+    {
+      "name": "ScrollContent",
+      "summary": "A removal that lists every domain it affects: the title and description stay in the header, the list scrolls in the body and its edges fade while there is more to scroll to.",
+      "file": "scroll-content.vue"
     }
   ]
 }

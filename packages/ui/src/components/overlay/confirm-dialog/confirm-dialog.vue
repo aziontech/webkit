@@ -67,10 +67,10 @@
     cancel: [event: MouseEvent]
   }>()
 
-  defineSlots<{
+  const slots = defineSlots<{
     /** The control that opens the dialog. */
     trigger(): unknown
-    /** Body content under the description: a field, an alert. */
+    /** Body content under the header: a field, an alert, a list of what the action affects. */
     default(): unknown
     /** Replaces the Cancel and confirm buttons; receives a close function. */
     actions(props: { close: () => void }): unknown
@@ -99,6 +99,7 @@
   const phraseMatches = computed(
     () => !props.confirmationPhrase || typed.value.trim() === props.confirmationPhrase
   )
+  const hasBody = () => Boolean(slots.default) || props.confirmationPhrase !== ''
   const confirmDisabled = computed(() => props.disabled || !phraseMatches.value)
 
   watch(
@@ -162,15 +163,20 @@
       v-bind="contentAttrs"
       role="alertdialog"
     >
-      <PanelHeader class="w-full">
-        <DialogTitle :data-testid="`${testId}__title`">{{ title }}</DialogTitle>
+      <PanelHeader
+        class="w-full"
+        :class="hasBody() ? undefined : 'border-b-0 py-(--spacing-lg)'"
+      >
+        <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-xs)">
+          <DialogTitle :data-testid="`${testId}__title`">{{ title }}</DialogTitle>
+          <DialogDescription
+            :data-testid="`${testId}__description`"
+            v-if="description"
+            >{{ description }}</DialogDescription
+          >
+        </div>
       </PanelHeader>
-      <PanelBody>
-        <DialogDescription
-          :data-testid="`${testId}__description`"
-          v-if="description"
-          >{{ description }}</DialogDescription
-        >
+      <PanelBody v-if="hasBody()">
         <slot />
         <div
           v-if="confirmationPhrase"

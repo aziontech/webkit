@@ -4,13 +4,18 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Right-side large drawer with a trigger and header/body/footer panel regions. `Drawer.Content` renders the overlay and the header gets the close button on its own.",
+      "summary": "A `large` Cache settings drawer holding a form: title and description in `Drawer.Header`, one `Field.Set` with its `Field.Legend` and `Field.Description` over a `Field.Group` of `Field`s in `Drawer.Body`, and Cancel then Save in `Drawer.Footer`. The fieldset locks while saving and the form validates on submit. The header gets the close button on its own.",
       "file": "default.vue"
     },
     {
       "name": "Sizes",
       "summary": "Small (408px), medium (30% of the screen) and large (40%, the default and the widest) side by side.",
       "file": "sizes.vue"
+    },
+    {
+      "name": "Nested",
+      "summary": "Two drawers stacked, each its own form built from `Field.Set`, `Field.Group` and `Field`. The `large` Add domain drawer's Certificate `Select` ends in a Create certificate item in its `#footer`, which opens a `medium` drawer over it with the certificate's create form (two `Field.Set` sections split by a `Field.Separator`). Saving the child adds the certificate, selects it in the parent and closes, leaving the parent as it was. One nested drawer at most, never a third.",
+      "file": "nested.vue"
     },
     {
       "name": "Bottom",

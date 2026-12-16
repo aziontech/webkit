@@ -68,6 +68,7 @@
     :loading="state === 'loading'"
     :error="state === 'error' ? 'Could not load the projects.' : ''"
     :more-rows="state === 'ready' && shown < projects.length"
+    :more-count="projects.length - shown"
     empty-title="No projects yet"
     empty-description="Create a project to see it here."
     no-match="No project matches your search."

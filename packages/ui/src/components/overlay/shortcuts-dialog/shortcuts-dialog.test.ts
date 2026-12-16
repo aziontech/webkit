@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/shortcuts-dialog/default.vue'
 import { useShortcuts } from '../../../composables/use-shortcuts'
@@ -69,8 +69,31 @@ describe('ShortcutsDialog', () => {
     expect(keys).toEqual([apple ? '⌘' : 'Ctrl', 'S'])
   })
 
+  const SearchPage = defineComponent({
+    setup() {
+      const searchEl = ref<HTMLInputElement | null>(null)
+      const saved = ref(false)
+      useShortcuts([
+        { keys: '/', label: 'Focus search', handler: () => searchEl.value?.focus() },
+        {
+          keys: 'meta+s',
+          label: 'Save changes',
+          handler: () => {
+            saved.value = true
+          }
+        }
+      ])
+      return () =>
+        h('div', [
+          h('input', { ref: searchEl, 'aria-label': 'Search domains' }),
+          h('p', saved.value ? 'Changes saved.' : '')
+        ])
+    }
+  })
+
   it('does not open while typing in a field', async () => {
-    const { getByLabelText } = render(Default)
+    render(ShortcutsDialog)
+    const { getByLabelText } = render(SearchPage)
     await settle()
 
     await userEvent.click(getByLabelText('Search domains'))
@@ -89,7 +112,8 @@ describe('ShortcutsDialog', () => {
   })
 
   it('/ focuses the page search and the modifier shortcut works inside it', async () => {
-    const { getByLabelText, getByText } = render(Default)
+    render(ShortcutsDialog)
+    const { getByLabelText, getByText } = render(SearchPage)
     await settle()
 
     await userEvent.keyboard('/')

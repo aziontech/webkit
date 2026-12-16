@@ -3,7 +3,7 @@ name: confirm-dialog
 category: overlay
 structure: monolithic
 status: implemented
-checksum: e22147ae297f434a7dc047adc48ce1b1451e503032e73b6ba652be2088195e81
+checksum: 85997b470d96c5454a21742225ff93961e7d4f06cc005a94eefa9cc9bcedbc1b
 spec_version: 11
 created: 2026-11-10
 last_updated: 2026-12-07
@@ -104,7 +104,7 @@ A small confirmation dialog: a title, one sentence of description, and a Cancel 
 | Slot      | Scope                   | Notes                                                               |
 | --------- | ----------------------- | ------------------------------------------------------------------- |
 | `trigger` | —                       | The control that opens the dialog.                                  |
-| `default` | —                       | Body content under the description: a field, an alert.              |
+| `default` | —                       | Body content under the header: a field, an alert, a list of what the action affects. |
 | `actions` | `{ close: () => void }` | Replaces the Cancel and confirm buttons; receives a close function. |
 
 ## States
@@ -121,8 +121,8 @@ _none_: the open and close motion is owned by `dialog`.
 | Region      | Token (TOKENS.md)                                                          |
 | ----------- | -------------------------------------------------------------------------- |
 | actions gap | `var(--spacing-sm)`                                                        |
-| description | `.text-body-sm`, `var(--text-muted)` (`DialogDescription`)                 |
-| body        | `PanelBody`: `.text-body-sm`, `var(--spacing-lg)`, `min-h-24`              |
+| description | `.text-body-sm`, `var(--text-muted)` (`DialogDescription`), in the header under the title, `var(--spacing-xs)` apart |
+| body        | `PanelBody`: `.text-body-sm`, `var(--spacing-lg)`, `min-h-24`; rendered only with default slot content or `confirmationPhrase`, otherwise the header drops its bottom rule (the footer's top rule is the one divider) and pads `var(--spacing-lg)` above and below |
 | width       | `small`: `var(--container-sm)`; `medium`: `var(--container-xl)` (`Dialog`) |
 | phrase      | `code` `.text-label-code-sm` inside the sentence                           |
 
@@ -147,6 +147,7 @@ _none_
 - RunAgain: `variant="primary"`.
 - TypedConfirmation: `confirmation-phrase`: the confirm button enables once the resource name is typed.
 - SaveOrDiscard: the `actions` slot with three `medium` buttons in the `small` dialog; justified because the slot replaces the default footer.
+- ScrollContent: a long list in the default slot scrolls in the body with faded edges while the title and description stay in the header; justified because it is the only example whose body overflows.
 
 ## Constraints — DO NOT
 

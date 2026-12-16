@@ -717,6 +717,64 @@ describe('Drawer', () => {
       expect(drawerOpen.value).toBe(true)
     })
 
+    it('a nested drawer marks the drawer underneath as stacked until it closes', async () => {
+      const parentOpen = ref(true)
+      const childOpen = ref(false)
+      render(
+        defineComponent({
+          components: { Drawer, DrawerContent, DrawerTitle },
+          setup: () => ({ parentOpen, childOpen }),
+          template: `
+          <Drawer v-model:open="parentOpen">
+            <DrawerContent data-testid="parent">
+              <DrawerTitle>Add domain</DrawerTitle>
+              <button type="button" data-testid="create" @click="childOpen = true">Create certificate</button>
+            </DrawerContent>
+          </Drawer>
+          <Drawer v-model:open="childOpen" size="medium">
+            <DrawerContent data-testid="child"><DrawerTitle>Create certificate</DrawerTitle></DrawerContent>
+          </Drawer>
+        `
+        })
+      )
+      await settle()
+      expect(byTestId('parent__panel-shell')!.hasAttribute('data-stacked')).toBe(false)
+
+      await fireEvent.click(byTestId('create')!)
+      await settle()
+      expect(byTestId('parent__panel-shell')!.hasAttribute('data-stacked')).toBe(true)
+      expect(byTestId('child__panel-shell')!.hasAttribute('data-stacked')).toBe(false)
+
+      await fireEvent.keyDown(document, { key: 'Escape' })
+      await settle()
+      expect(childOpen.value).toBe(false)
+      expect(parentOpen.value).toBe(true)
+      expect(byTestId('parent__panel-shell')!.hasAttribute('data-stacked')).toBe(false)
+    })
+
+    it('the nested drawer renders its own overlay on the panel layer, after the drawer underneath', async () => {
+      render(
+        defineComponent({
+          components: { Drawer, DrawerContent, DrawerTitle },
+          template: `
+          <Drawer :default-open="true">
+            <DrawerContent data-testid="parent"><DrawerTitle>Add domain</DrawerTitle></DrawerContent>
+          </Drawer>
+          <Drawer :default-open="true" size="medium">
+            <DrawerContent data-testid="child"><DrawerTitle>Create certificate</DrawerTitle></DrawerContent>
+          </Drawer>
+        `
+        })
+      )
+      await settle()
+      const parentPanel = byTestId('parent')!
+      const childBackdrop = byTestId('child__backdrop')!
+      expect(childBackdrop.classList.contains('z-1001')).toBe(true)
+      expect(
+        parentPanel.compareDocumentPosition(childBackdrop) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+    })
+
     it('Escape while the confirm is loading closes nothing', async () => {
       const drawerOpen = ref(true)
       render(

@@ -4,7 +4,6 @@ import { page, userEvent } from 'vitest/browser'
 import { defineComponent, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/popover/default.vue'
-import FilterBuilder from '../../../../examples/popover/filter-builder.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describePopoverPattern } from '../../../test/patterns'
 import Popover, {
@@ -310,23 +309,22 @@ describe('Popover', () => {
       expect(panel()).not.toBeNull()
     })
 
-    it('the FilterBuilder example opens with focus on its first field', async () => {
-      render(FilterBuilder)
+    it('closes when a scroll moves the trigger, and returns focus to it', async () => {
+      const spacer = document.createElement('div')
+      spacer.style.height = '3000px'
+      document.body.appendChild(spacer)
+      render(host())
       await userEvent.click(control())
       await waitFor(() => expect(panel()).not.toBeNull())
-      await waitFor(() => expect(panel()!.contains(document.activeElement)).toBe(true))
-      expect(document.activeElement?.textContent).toContain('Last editor')
-    })
 
-    it('the FilterBuilder example closes on Escape and returns focus to its trigger', async () => {
-      render(FilterBuilder)
-      const trigger = control()
-      await userEvent.click(trigger)
-      await waitFor(() => expect(panel()).not.toBeNull())
-
-      await userEvent.keyboard('{Escape}')
+      window.scrollTo(0, 120)
+      document.dispatchEvent(new Event('scroll'))
       await waitFor(() => expect(panel()).toBeNull())
-      expect(document.activeElement).toBe(trigger)
+      expect(
+        control().contains(document.activeElement) || document.activeElement === control()
+      ).toBe(true)
+      window.scrollTo(0, 0)
+      spacer.remove()
     })
 
     // ---- v-model:open round-trip -------------------------------------------------

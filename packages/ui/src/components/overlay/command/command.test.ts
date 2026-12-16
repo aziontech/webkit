@@ -573,7 +573,8 @@ describe('Command', () => {
       const view = render(withOpener)
       await settle()
       view.getByTestId('opener').focus()
-      await userEvent.keyboard('{Control>}k{/Control}')
+      const modifier = /mac/i.test(navigator.platform) ? 'Meta' : 'Control'
+      await userEvent.keyboard(`{${modifier}>}k{/${modifier}}`)
       await settle()
       await vi.waitFor(() => expect(document.activeElement).toBe(input()))
       return view
@@ -1351,16 +1352,19 @@ describe('Command', () => {
       render(stated({ error: 'Could not load the commands.', onRetry }))
       await settle()
       expect(listState()).toHaveAttribute('data-type', 'error')
-      expect(listState()).toMatchTextContent('Could not load the commands.')
+      await vi.waitFor(() => expect(listState()).toMatchTextContent('Could not load the commands.'))
       await fireEvent.click(byTestId('command__list-state__retry')!)
       expect(onRetry).toHaveBeenCalledWith(expect.any(MouseEvent))
     })
 
     it('shows Load more after the rows, which emits load-more(event)', async () => {
       const onLoadMore = vi.fn()
-      render(stated({ moreRows: true, onLoadMore }))
+      render(stated({ moreRows: true, moreCount: 12, onLoadMore }))
       await settle()
       expect(listState()).toHaveAttribute('data-type', 'load-more')
+      expect(byTestId('command__list-state__load-more')).toMatchTextContent('Load 12 more')
+      expect(listState()!.classList.contains('data-[type=load-more]:px-0')).toBe(true)
+      expect(listState()!.classList.contains('data-[type=load-more]:pb-0')).toBe(true)
       await fireEvent.click(byTestId('command__list-state__load-more')!)
       expect(onLoadMore).toHaveBeenCalledWith(expect.any(MouseEvent))
     })
@@ -1369,8 +1373,8 @@ describe('Command', () => {
       render(stated({ shown: false, emptyTitle: 'No commands yet', emptyDescription: 'Add one.' }))
       await settle()
       expect(listState()).toHaveAttribute('data-type', 'empty')
-      expect(listState()).toMatchTextContent('No commands yet')
-      expect(listState()).toMatchTextContent('Add one.')
+      await vi.waitFor(() => expect(listState()).toMatchTextContent('No commands yet'))
+      await vi.waitFor(() => expect(listState()).toMatchTextContent('Add one.'))
     })
 
     it('shows the noMatch text, then the catalog text, when a query matches nothing', async () => {
@@ -1380,13 +1384,26 @@ describe('Command', () => {
       await fireEvent.update(input(), 'zzzz')
       await settle()
       expect(listState()).toHaveAttribute('data-type', 'no-match')
-      expect(listState()).toMatchTextContent('No command matches.')
+      await vi.waitFor(() => expect(listState()).toMatchTextContent('No command matches.'))
       view.unmount()
       render(stated())
       await settle()
       await fireEvent.update(input(), 'zzzz')
       await settle()
-      expect(listState()).toMatchTextContent('No results found.')
+      await vi.waitFor(() => expect(listState()).toMatchTextContent('No results found'))
+    })
+
+    it('the no-match state offers Clear search, which empties the query and refocuses the field', async () => {
+      render(stated())
+      await settle()
+      const field = byTestId('command-input')!.querySelector('input')!
+      await fireEvent.update(field, 'zzzz')
+      await settle()
+      await vi.waitFor(() => expect(byTestId('command__clear-search')).not.toBeNull())
+      await userEvent.click(byTestId('command__clear-search')!)
+      await settle()
+      expect(field.value).toBe('')
+      expect(document.activeElement).toBe(field)
     })
 
     it('a placed Command.Empty replaces the no-match line', async () => {
