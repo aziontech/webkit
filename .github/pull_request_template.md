@@ -29,8 +29,9 @@
 ## Request and spec
 
 - Closes #<!-- issue -->
-- Spec: `.specs/<name>.md` (`status: implemented`, `template: 2`) <!-- or the block folder: packages/ui/blocks/... -->
-- Spec review (`spec-reviewer`): <!-- approve after N rounds; paste the checklist, one row per item of contributing/agents/spec-reviewer.md -->
+- Spec: `.specs/<name>.md` (`status: implemented`; `template: 2` for a new spec) <!-- or the block folder: packages/ui/blocks/... -->
+- Spec review (`spec-reviewer`): <!-- approve after N rounds; paste the checklist, one row per item of contributing/agents/spec-reviewer.md. A change: change mode, touched sections only -->
+- Pre-existing gaps (not fixed here): <!-- a change only: the reviewer's `pre_existing` list, one line per section and gap; "None" when empty -->
 
 | Item                 | Result |
 | -------------------- | ------ |
@@ -44,6 +45,9 @@
 | accessibility        |        |
 | tokens               |        |
 | performance          |        |
+| code quality         |        |
+| events and slots     |        |
+| examples             |        |
 
 ## Gates
 

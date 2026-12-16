@@ -27,8 +27,12 @@ same on the issue (`gh issue comment`), and do nothing else.
   no raised budget, no `--no-verify`, no `eslint-disable`. A failing gate sends you back to the
   step that owns the defect (spec → 3, code → 5), at most twice; the third failure stops the run.
 - Log one JSON line per step to `contributing/logs/<run-id>.jsonl` (gitignored).
-- Changing an existing component runs the same flow from step 2 with the existing spec: bump
-  `spec_version`, move it to `template: 2`, and add a codemod entry under
+- Changing an existing component runs the same flow from step 2 with the existing spec, edited
+  in place as the "Change" section of `CONTRIBUTING.md` lists: the spec stays `implemented`, you
+  edit only the sections the change touches (each to today's template), bump `spec_version`,
+  recompute the `checksum`, and run `spec-reviewer` in change mode instead of steps 3 and 4. No
+  draft and approve round trip, and no forced move to `template: 2`: older gaps go in the PR under
+  "Pre-existing gaps (not fixed here)". Add a codemod entry under
   `packages/ui/src/cli/migrations/` for any breaking change.
 
 ## Step 1 — Read the request

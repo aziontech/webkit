@@ -104,6 +104,8 @@ spec (a review finding, a measured budget) bumps `spec_version`, goes back to a 
 changes the API, and gets a new checksum from `bodyChecksum` in
 [`spec.mjs`](../hooks/lib/spec.mjs), the function the hooks compare against. The
 third `return` on the same spec or brief stops the run; an `approve` on the third review passes.
+A change to an implemented spec skips this draft and approve round: the reviewer runs in change
+mode on the touched sections only (see [Change an existing component](#change-an-existing-component)).
 
 - **Do:** spawn a fresh reviewer after each revision.
 - **Don't:** approve your own spec, or edit it after approval without bumping `spec_version`.
@@ -150,7 +152,9 @@ browser, every state, the keyboard map, axe, focus trap and return for an overla
 `dir="rtl"` case. A test in another language renders under `ConfigProvider` with
 `catalogs: LOCALES` (from `src/test/locales`); without the catalogs every locale falls back to
 English. Every row of the spec's Props, v-model, Events, Slots, the `data-*` attributes of
-its States and the keys of its Accessibility section is named by a test.
+its States and the keys of its Accessibility section is named by a test. Adding text that
+names a `data-*` attribute to a spec's States section creates a new `spec-coverage` row, so a
+spec edit there needs a test that names that attribute in the same change.
 
 - **Do:** query by role and accessible name, and run the shared WAI-ARIA pattern check where the
   pattern exists.
@@ -191,7 +195,8 @@ entry with `node scripts/check-size.mjs <name>`; it counts every shared module t
 `pnpm --filter @aziontech/ui run gates`, with lint, types, format, size, the server render and the
 Vitest browser run of the new files. To replay the write-time hooks on this change only, pass the
 base: `node contributing/scripts/hooks-on-diff.mjs --base HEAD` (uncommitted work) or
-`--base <first commit>^`; the default diffs the whole branch against `main`. Add `--pipeline` for a
+`--base <first commit>^`, or `--base <the branch you started from>` for the whole branch. Without
+`--base` it uses its default and prints which base it used (`--help` lists the options). Add `--pipeline` for a
 new component: outside a Claude Code session `enforce-component-create` has no transcript to read
 and blocks every new `.vue` without it. A new block adds
 about 100 KB to the npm package (its files, `llms/blocks/` and the catalog), which the `toolkit`
@@ -247,6 +252,29 @@ and [`deprecation`](../rules/deprecation.md).
 
 **Checked by:** commitlint on the title, the `api-diff` and `migrations` gates, and the head of
 design's approval.
+
+## Change an existing component
+
+A change to a shipped component (an issue from **Change a component** or **Visual bug**) runs the
+steps above from step 2, with the existing spec edited in place. Owner decision RP-7: only the
+spec sections the change touches must meet today's template. Older gaps in the sections it does
+not touch are listed in the pull request under "Pre-existing gaps (not fixed here)", not fixed in
+it, and the spec review does not fail the change over them. The spec keeps its template version: a
+spec without `template: 2` is not moved to it on a change.
+
+The exact steps (status stays `implemented`, edit the touched sections, bump `spec_version`,
+recompute the `checksum`, `spec-reviewer` in change mode, then the code) are in
+[CONTRIBUTING, Change](../../CONTRIBUTING.md#change). There is no draft and approve round trip,
+and `spec-validate` writes nothing on an implemented spec.
+
+- **Do:** write every section you touch to today's template, and list the older gaps you saw in
+  the pull request.
+- **Don't:** set the spec back to `draft`, add `template: 2` without filling its four sections, or
+  fix untouched sections in the same change.
+
+**Checked by:** the `spec-integrity` gate (status and checksum), `api-diff` (a `spec_version`
+bump on any API change), `spec-coverage` (a test for every new States row) and the reviewer's
+change-mode verdict in the pull request.
 
 ## Demo flow
 
