@@ -583,6 +583,29 @@ describe('MediaSplit', () => {
     expect(classes.contains('rtl:group-hover/split:translate-x-0')).toBe(true)
   })
 
+  it('floors the actions on a centered band, setting only the copy on the middle', () => {
+    const { getByText } = render(MediaSplit, {
+      props: { title: TITLE, src: SRC, alt: ALT, align: 'center' },
+      slots: { actions: '<a href="/site/docs">Read the guide</a>' }
+    })
+
+    const copy = getByText(TITLE).parentElement!
+    expect(copy.classList.contains('group-data-[align=center]/split:my-auto')).toBe(true)
+    expect(
+      copy.parentElement!.classList.contains('group-data-[align=center]/split:justify-center')
+    ).toBe(false)
+  })
+
+  it('grows the chevron affordance to the large button on a large band', () => {
+    const { getByTestId } = render(MediaSplit, {
+      props: { title: TITLE, src: SRC, alt: ALT, mediaHref: '/site/docs', size: 'large' }
+    })
+
+    const classes = getByTestId(`${TESTID}__media-affordance`).classList
+    expect(classes.contains('group-data-[size=large]/split:h-10')).toBe(true)
+    expect(classes.contains('group-data-[size=large]/split:bottom-(--spacing-2xl)')).toBe(true)
+  })
+
   it('nudges the action glyph toward its own end on band hover in both directions', () => {
     const { getByText } = render(MediaSplit, {
       props: { title: TITLE, src: SRC, alt: ALT, mediaHref: '/site/docs' },

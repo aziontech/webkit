@@ -193,8 +193,7 @@
     'flex h-full flex-col justify-between gap-(--spacing-2xl) p-(--spacing-xl) ' +
     'group-data-[size=large]/split:p-(--spacing-2xl) ' +
     'group-data-[media]/split:group-data-[orientation=horizontal]/split:group-data-[size=large]/split:@min-[60rem]/media-split:@max-[72rem]/media-split:p-(--spacing-xl) ' +
-    'group-data-[fill=canvas]/split:bg-(--bg-canvas) group-data-[fill=surface]/split:bg-(--bg-surface) ' +
-    'group-data-[align=center]/split:justify-center'
+    'group-data-[fill=canvas]/split:bg-(--bg-canvas) group-data-[fill=surface]/split:bg-(--bg-surface)'
 
   const ACTIONS_CLASS =
     'flex flex-col items-stretch gap-(--spacing-sm) [&>*]:w-full ' +
@@ -214,7 +213,11 @@
     'pointer-events-none absolute end-(--spacing-xl) bottom-(--spacing-xl) z-20 inline-flex h-7 min-w-7 translate-x-1 items-center justify-center rounded-(--shape-button) ' +
     'bg-(--secondary) px-(--spacing-xs) text-button-md text-(--secondary-foreground) opacity-0 transition-[opacity,translate] duration-moderate-02 ease-expressive-entrance ' +
     'group-hover/split:translate-x-0 group-hover/split:opacity-100 group-focus-visible/media:translate-x-0 group-focus-visible/media:opacity-100 rtl:-translate-x-1 ' +
-    'rtl:group-hover/split:translate-x-0 rtl:group-focus-visible/media:translate-x-0 motion-reduce:transition-none'
+    'rtl:group-hover/split:translate-x-0 rtl:group-focus-visible/media:translate-x-0 motion-reduce:transition-none ' +
+    'group-data-[size=large]/split:end-(--spacing-2xl) group-data-[size=large]/split:bottom-(--spacing-2xl) ' +
+    'group-data-[size=large]/split:h-10 group-data-[size=large]/split:min-w-10 group-data-[size=large]/split:text-button-lg ' +
+    'group-data-[media]/split:group-data-[orientation=horizontal]/split:group-data-[size=large]/split:@min-[60rem]/media-split:@max-[72rem]/media-split:end-(--spacing-xl) ' +
+    'group-data-[media]/split:group-data-[orientation=horizontal]/split:group-data-[size=large]/split:@min-[60rem]/media-split:@max-[72rem]/media-split:bottom-(--spacing-xl)'
 </script>
 
 <template>
@@ -255,7 +258,7 @@
         >
           <div :class="COPY_CLASS">
             <div
-              class="flex max-w-(--container-md) flex-col gap-(--spacing-lg) group-data-[size=large]/split:max-w-(--container-lg)"
+              class="flex max-w-(--container-md) flex-col gap-(--spacing-lg) group-data-[size=large]/split:max-w-(--container-lg) group-data-[align=center]/split:my-auto"
             >
               <Eyebrow
                 v-if="eyebrow"
