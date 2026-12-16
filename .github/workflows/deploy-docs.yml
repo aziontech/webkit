@@ -69,10 +69,12 @@ jobs:
         run: pnpm build:icons
 
       - name: Build the demos for /demos/
-        run: pnpm build:demos:docs
+        run: |
+          pnpm --filter @aziontech/ui-mcp run build
+          pnpm --filter @aziontech/ui-demos run build:docs
 
       - name: Build the docs site (copies the demos into dist/demos)
-        run: pnpm build:docs
+        run: pnpm --filter @aziontech/ui-docs run build
 
       - name: Deploy the docs site to design.azion.run
         run: pnpm deploy:docs
