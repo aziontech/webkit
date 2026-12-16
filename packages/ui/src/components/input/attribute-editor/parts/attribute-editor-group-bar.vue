@@ -4,7 +4,7 @@
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
-  import Tooltip from '../../../overlay/tooltip/tooltip.vue'
+  import { LazyTooltip } from '../../../overlay/tooltip/lib/lazy-tooltip'
   import { AttributeEditorInjectionKey } from '../injection-key'
 
   defineOptions({ name: 'AttributeEditorGroupBar', inheritAttrs: false })
@@ -38,7 +38,7 @@
       @keydown="move.onGroupGripKeydown($event, groupIndex)"
     />
     <span class="flex-1" />
-    <Tooltip :content="t('attributeEditor.moveGroupUp', { index: groupIndex + 1 })">
+    <LazyTooltip :content="t('attributeEditor.moveGroupUp', { index: groupIndex + 1 })">
       <IconButton
         icon="az az-chevron-up"
         variant="outline"
@@ -49,8 +49,8 @@
         :data-testid="`${testId}__group-move-up`"
         @click="move.moveGroup(groupIndex, groupIndex - 1)"
       />
-    </Tooltip>
-    <Tooltip :content="t('attributeEditor.moveGroupDown', { index: groupIndex + 1 })">
+    </LazyTooltip>
+    <LazyTooltip :content="t('attributeEditor.moveGroupDown', { index: groupIndex + 1 })">
       <IconButton
         icon="az az-chevron-down"
         variant="outline"
@@ -61,6 +61,6 @@
         :data-testid="`${testId}__group-move-down`"
         @click="move.moveGroup(groupIndex, groupIndex + 1)"
       />
-    </Tooltip>
+    </LazyTooltip>
   </div>
 </template>

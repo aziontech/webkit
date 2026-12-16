@@ -4,7 +4,7 @@
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
-  import Tooltip from '../../../overlay/tooltip/tooltip.vue'
+  import { LazyTooltip } from '../../../overlay/tooltip/lib/lazy-tooltip'
   import Field from '../../field/field.vue'
   import FieldError from '../../field/field-error/field-error.vue'
   import FieldLabel from '../../field/field-label/field-label.vue'
@@ -153,7 +153,7 @@
               @pointercancel="drag.disarm"
               @keydown="move.onGripKeydown($event, index, groupIndex)"
             />
-            <Tooltip :content="t('attributeEditor.moveUp', place)">
+            <LazyTooltip :content="t('attributeEditor.moveUp', place)">
               <IconButton
                 icon="az az-chevron-up"
                 variant="outline"
@@ -164,8 +164,8 @@
                 :data-testid="`${testId}__move-up`"
                 @click="move.moveRow(index, groupIndex, index - 1)"
               />
-            </Tooltip>
-            <Tooltip :content="t('attributeEditor.moveDown', place)">
+            </LazyTooltip>
+            <LazyTooltip :content="t('attributeEditor.moveDown', place)">
               <IconButton
                 icon="az az-chevron-down"
                 variant="outline"
@@ -176,7 +176,7 @@
                 :data-testid="`${testId}__move-down`"
                 @click="move.moveRow(index, groupIndex, index + 1)"
               />
-            </Tooltip>
+            </LazyTooltip>
           </template>
           <RootSlot
             name="row-actions"
@@ -189,7 +189,7 @@
               removeLabel: removeText
             }"
           >
-            <Tooltip
+            <LazyTooltip
               v-if="removable"
               :content="removeText"
             >
@@ -201,7 +201,7 @@
                 :data-testid="`${testId}__remove`"
                 @click="remove($event)"
               />
-            </Tooltip>
+            </LazyTooltip>
             <span
               v-else
               aria-hidden="true"
