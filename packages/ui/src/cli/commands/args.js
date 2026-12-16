@@ -31,7 +31,8 @@ const VALUE_FLAGS = new Set([
   '--width',
   '--timeout',
   '--allow-host',
-  '--template'
+  '--template',
+  '--page'
 ])
 
 function splitValues(args) {
@@ -89,6 +90,7 @@ export function parseArgs(argv) {
     timeout: values['--timeout'],
     allowHost: values['--allow-host'],
     template: values['--template'],
+    pages: values['--page'],
     strict: flags.has('--strict')
   }
 }

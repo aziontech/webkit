@@ -41,7 +41,7 @@ Usage:
   npx @aziontech/ui create <name> [--template app|site|docs] [--no-ci]
   npx @aziontech/ui init [options]
   npx @aziontech/ui add <block-id> [--variant <name>] [--dest <dir|file.vue>] [options]
-  npx @aziontech/ui add flow/<name> [--dry-run] [--force] [--json]
+  npx @aziontech/ui add flow/<name> [--page <name,...>] [--dry-run] [--force] [--json]
   npx @aziontech/ui remove <block-id|path> [--dry-run] [--json]
   npx @aziontech/ui diff <block-id|path> [--rehash] [--json]
   npx @aziontech/ui search <query> [--json]
@@ -65,9 +65,12 @@ Commands:
   add             Start a screen: copy a block (the reviewed SFC) into the project, check
                    its imports against the installed ui, record it in azion-ui.blocks.json
                    and print the route entry to add.
-                   add flow/<name> installs a whole demo flow (its pages, the block
-                   copies they import and their glue in src/lib), byte for byte what the
-                   demo runs, and prints the routes to register; add flow lists them.
+                   add flow/<name> installs a demo flow (its pages, the block copies
+                   they import and their glue in src/lib), byte for byte what the demo
+                   runs, and writes their routes to src/router/flows/<name>.ts for the app
+                   router to import; --page narrows it to some of its pages (route name or
+                   path). A file that exists with other content is kept unless --force;
+                   add flow lists the flows.
   remove          Delete a copied block: its files (the primary, variants, data files and
                    guidelines; a path removes that one file) and its azion-ui.blocks.json
                    entry. Lists the app files that still import it and the route to drop.

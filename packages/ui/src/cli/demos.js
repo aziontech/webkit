@@ -39,7 +39,7 @@ function importedConstants(root, file, text, strings) {
   }
 }
 
-function moduleConstants(text, { root, file } = {}) {
+export function moduleConstants(text, { root, file } = {}) {
   const strings = new Map()
   const imports = new Map()
   if (root && file) importedConstants(root, file, text, strings)
@@ -69,7 +69,7 @@ function identifiers(text) {
   return [...String(text).matchAll(/\b([A-Za-z_$][\w$]*)\b/g)].map((m) => m[1])
 }
 
-function routeArray(text) {
+export function routeArray(text) {
   for (const statement of topLevelStatements(text)) {
     const at = /(?:RouteRecordRaw\[\]\s*=\s*|export\s+default\s+)\[/.exec(statement)
     if (at) return groupBody(statement, at.index + at[0].length - 1)
@@ -77,13 +77,13 @@ function routeArray(text) {
   return ''
 }
 
-function joinPath(parent, child) {
+export function joinPath(parent, child) {
   if (child.startsWith('/')) return child
   if (!child) return parent || '/'
   return `${parent.replace(/\/$/, '')}/${child}`
 }
 
-function componentImports(props, constants) {
+export function componentImports(props, constants) {
   const sources = [props.component, props.components].filter(Boolean).join('\n')
   const found = dynamicImports(sources)
   for (const name of identifiers(sources)) found.push(...(constants.imports.get(name) ?? []))
@@ -94,10 +94,15 @@ function isPage(props, path, page) {
   return page.length > 0 && !props.redirect && !props.children && !path.includes('(.*)')
 }
 
-function pageRecord(props, path, imports, strings) {
+function isCatchAll(props, path, page) {
+  return page.length > 0 && !props.redirect && path.includes('(.*)')
+}
+
+function pageRecord(props, path, imports, strings, parents) {
   const meta = objectProps(props.meta ?? '') ?? {}
   return {
     path,
+    parents,
     name: stringValue(props.name, strings),
     title: stringValue(meta.indexTitle, strings) ?? stringValue(meta.title, strings),
     example: stringValue(meta.example, strings),
@@ -106,7 +111,9 @@ function pageRecord(props, path, imports, strings) {
   }
 }
 
-function routeRecords(body, constants, parent = { path: '', imports: [] }) {
+const ROOT = { path: '', imports: [], parents: [] }
+
+function routeRecords(body, constants, parent = ROOT, wanted = isPage) {
   const records = []
   for (const element of splitTopLevel(body)) {
     const props = objectProps(element)
@@ -114,9 +121,13 @@ function routeRecords(body, constants, parent = { path: '', imports: [] }) {
     const path = joinPath(parent.path, stringValue(props.path, constants.strings) ?? '')
     const page = componentImports(props, constants)
     const imports = [...parent.imports, ...page]
-    if (isPage(props, path, page)) records.push(pageRecord(props, path, imports, constants.strings))
+    if (wanted(props, path, page)) {
+      records.push(pageRecord(props, path, imports, constants.strings, parent.parents))
+    }
     if (props.children?.startsWith('[')) {
-      records.push(...routeRecords(groupBody(props.children, 0), constants, { path, imports }))
+      const parents = [...parent.parents, path]
+      const child = { path, imports, parents }
+      records.push(...routeRecords(groupBody(props.children, 0), constants, child, wanted))
     }
   }
   return records
@@ -126,12 +137,13 @@ export function routeFile(area) {
   return `src/routes/${area}.ts`
 }
 
-export function readAreaRoutes(root, area) {
+export function readAreaRoutes(root, area, { catchAll = false } = {}) {
   const file = join(root, routeFile(area))
   if (!existsSync(file)) return []
   const text = readFileSync(file, 'utf8')
   const constants = moduleConstants(text, { root, file: routeFile(area) })
-  return routeRecords(routeArray(text), constants).map((record) => ({
+  const wanted = catchAll ? isCatchAll : isPage
+  return routeRecords(routeArray(text), constants, ROOT, wanted).map((record) => ({
     ...record,
     area,
     imports: record.imports
@@ -276,10 +288,21 @@ function flowFiles(root, records, byFile = blockFiles(root)) {
   }
 }
 
-export function resolveFlow(root, flow, byFile = blockFiles(root)) {
+const startsWith = (list, prefix) => prefix.every((path, index) => list[index] === path)
+
+export function flowRecords(root, flow) {
   const wanted = new Set(flow.routes)
-  const records = AREAS.flatMap((area) => readAreaRoutes(root, area)).filter((record) =>
+  const pages = AREAS.flatMap((area) => readAreaRoutes(root, area)).filter((record) =>
     wanted.has(record.path)
   )
-  return flowFiles(root, records, byFile)
+  const catchAlls = AREAS.flatMap((area) => readAreaRoutes(root, area, { catchAll: true })).filter(
+    (record) =>
+      record.parents.length > 0 && pages.some((page) => startsWith(page.parents, record.parents))
+  )
+  return { pages, catchAlls }
+}
+
+export function resolveFlow(root, flow, byFile = blockFiles(root)) {
+  const { pages, catchAlls } = flowRecords(root, flow)
+  return flowFiles(root, [...pages, ...catchAlls], byFile)
 }
