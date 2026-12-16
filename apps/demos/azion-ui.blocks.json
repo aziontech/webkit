@@ -4560,7 +4560,7 @@
           "path": "src/blocks/detail-resource-resource-build-git-mark.vue",
           "source": "blocks/detail/detail-resource/parts/resource-build-git-mark.vue",
           "variant": "Data",
-          "checksum": "sha256:255e6e86d2debe5b9e4a46d3e5a6e49e16e793b6c7cb2aab46e911b6a18f0732"
+          "checksum": "sha256:b64240c07f463346a433f0600a919929c8b295b1e6cfbcddeea3db94f501268d"
         },
         {
           "path": "src/blocks/detail-resource-resource-build-page.vue",
@@ -8982,7 +8982,7 @@
             "./parts/table-view-error.vue": "./view-table-table-view-error.vue",
             "./sample": "./view-table.sample"
           },
-          "checksum": "sha256:6c6774c4a8e2633608ed11e0c8f568fd2e0193d874458dc69cf23313b8c19e02"
+          "checksum": "sha256:f4939bf62a68653da2f9517f9919ecfbffdbb49139f91c0514fc04d8b18bc4b1"
         }
       ]
     },

@@ -291,6 +291,8 @@ Every column is one of three kinds:
   (or give it a `minWidth`), never `grow: 2`.
 
 ```ts deployments.ts
+import type { TableColumn } from '@aziontech/ui/table'
+
 const columns: TableColumn[] = [
   { accessorKey: 'version', header: 'Version', principal: true, hideable: false },
   { accessorKey: 'status', header: 'Status', minWidth: 128 },

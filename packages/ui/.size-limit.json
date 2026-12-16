@@ -96,7 +96,7 @@
   {
     "name": "date-range-picker",
     "path": "src/components/input/date-range-picker/date-range-picker.vue",
-    "limit": "62.4 KB",
+    "limit": "62.5 KB",
     "entryOnly": true
   },
   {
@@ -501,7 +501,7 @@
   {
     "name": "console-application-scene",
     "path": "src/assets/scenes/console-application/console-application-scene.vue",
-    "limit": "135.3 KB",
+    "limit": "135.4 KB",
     "entryOnly": true
   },
   {
@@ -1247,7 +1247,7 @@
   {
     "name": "language-select",
     "path": "src/components/input/language-select/language-select.vue",
-    "limit": "37 KB",
+    "limit": "37.1 KB",
     "entryOnly": true
   },
   {
@@ -2303,7 +2303,7 @@
   {
     "name": "select-trigger",
     "path": "src/components/input/select/select-trigger/select-trigger.vue",
-    "limit": "2.1 KB"
+    "limit": "2.15 KB"
   },
   {
     "name": "select-content",

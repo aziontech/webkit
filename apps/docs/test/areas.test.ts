@@ -265,7 +265,7 @@ test('every page the areas proposal lists is built, in its area and in its sideb
 
 // Team pages the owner opened before the SSO gate (ROADMAP 2.23): they show their content,
 // still noindex and out of search, until the gate covers them.
-const TEAM_OPEN = new Set(['/marketing/client-logos', '/marketing/recognitions'])
+const TEAM_OPEN = new Set(['/marketing/client-logos', '/marketing/recognitions', '/product-ui/demos'])
 
 test('a page still being written has its own body file with a Coming soon state', () => {
   for (const path of PLANNED_PAGES.map((page) => page.path)) {

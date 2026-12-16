@@ -701,8 +701,10 @@ save (decision F14-OD-2). The tabs are the **children of one nested route**, and
 page renders everything that stays: the trail, the hidden `h1` and `PageTabs`. Only the child's
 content changes, under one `Transition`:
 
+<!-- snippet: partial -->
+
 ```ts router.ts
-{
+const resourceRoute = {
   path: 'resources/:id',
   component: () => import('./pages/resource-page.vue'),
   children: [
@@ -711,6 +713,8 @@ content changes, under one `Transition`:
   ]
 }
 ```
+
+<!-- snippet: partial -->
 
 ```vue resource-page.vue
 <script setup lang="ts">

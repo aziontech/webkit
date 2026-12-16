@@ -7517,3 +7517,17 @@ Budget-raise: multi-select-content 31.55 KB → 31.6 KB (measured 31.57 KB): But
 Budget-raise: console-layout 105.15 KB → 105.2 KB (measured 105.15 KB): Button now extends its touch span to 24 px with a mouse for variant="link" and Timestamp keeps a 24/44 px hit area, and this entry carries Button or Timestamp (decisions F13-RF-VIS-16 to 21).
 
 Budget-raise: css-icons 16.45 KB → 16.5 KB (measured 16.47 KB gzip): the Button link-variant touch span classes (`pointer-fine:group-data-[variant=link]/button:*`), which this fixture compiles with the button (decision F13-RF-VIS-21).
+
+## Run F14, toolbar outline on Select and the date pickers (2026-12-16)
+
+Budget-raise: select 31.85 KB → 31.9 KB (measured 31.87 KB): an outline Select inside a header or toolbar draws the toolbar border, so one toolbar keeps one outline colour (decisions F14-OD-6, F14-C-2).
+
+Budget-raise: select-trigger 2.1 KB → 2.15 KB (measured 2.11 KB): the same toolbar outline class on the trigger (F14-C-2).
+
+Budget-raise: language-select 37 KB → 37.1 KB (measured 37.01 KB): it carries the Select trigger, which gained the toolbar outline (F14-C-2).
+
+Budget-raise: console-application-scene 135.3 KB → 135.4 KB (measured 135.31 KB): its toolbar carries the Select trigger and the date picker control, which gained the toolbar outline (F14-C-2, F14-C-3).
+
+Budget-raise: date-range-picker 62.4 KB → 62.5 KB (measured 62.42 KB): the picker control and its step buttons draw the toolbar border inside a header or toolbar (F14-C-3).
+
+Budget-raise: css-console 27.95 KB → 28 KB (measured 27.98 KB): the console fixture's stylesheet holds the toolbar outline variant of Select and the date picker control (`in-[header,[role=toolbar]]:border-(--border-default)`), and the CollectionControls column group headings (F14-C-1 to F14-C-3).

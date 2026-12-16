@@ -177,7 +177,7 @@ test('create --template app carries the console pages, their blocks and the mani
   ]) {
     assert.ok(existsSync(join(target, file)), file)
   }
-  assert.match(readFileSync(join(target, 'src/routes/app.ts'), 'utf8'), /path: '\/app'/)
+  assert.match(readFileSync(join(target, 'src/routes/app.ts'), 'utf8'), /path: '\/console'/)
   const manifest = JSON.parse(readFileSync(join(target, 'azion-ui.blocks.json'), 'utf8'))
   assert.ok(manifest.blocks['view/view-table'])
   for (const entry of Object.values(manifest.blocks)) {

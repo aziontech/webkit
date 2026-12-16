@@ -120,6 +120,8 @@
     </template>
     <template #cell-description="{ row }">
       <RawHtml
+        v-if="textColumn"
+        :lang="textLang"
         tag="span"
         class="text-body-sm text-(--text-default) [&_code]:rounded-(--shape-control) [&_code]:bg-(--bg-hover) [&_code]:px-(--spacing-2xs) [&_code]:text-label-code-sm [&_code]:text-(--text-default) [&_code]:inset-ring [&_code]:inset-ring-(--border-default) [&_code]:box-decoration-clone [&_code]:forced-colors:border"
         :html="String(row.description)"

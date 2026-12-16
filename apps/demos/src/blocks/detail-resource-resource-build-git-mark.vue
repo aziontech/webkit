@@ -1,3 +1,7 @@
+<script setup lang="ts">
+  defineOptions({ name: 'ResourceBuildGitMark' })
+</script>
+
 <template>
   <span class="relative flex size-10 items-center justify-center">
     <span

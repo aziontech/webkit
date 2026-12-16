@@ -974,7 +974,10 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'applications/:id/:tab',
-        redirect: (to) => ({ path: `/console/applications/${String(to.params.id)}`, query: to.query })
+        redirect: (to) => ({
+          path: `/console/applications/${String(to.params.id)}`,
+          query: to.query
+        })
       },
       {
         path: 'functions',

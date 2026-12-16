@@ -60,7 +60,10 @@
     preferencesType?: CollectionControlsPreferencesType
     /** With `menus`, shows the View section (List or Cards) in View settings; Appearance and Columns then show only in the list view. */
     showView?: boolean
-    /** With `menus`, the headings the Columns menu lists its columns under, in order; a column no group names goes to the last group. Empty, or one group with columns, lists them under Toggle columns. */
+    /**
+     * With `menus`, the headings the Columns menu lists its columns under, in order; a column no group names goes to the last
+     * group. Empty, or one group with columns, lists them under Toggle columns.
+     */
     columnGroups?: CollectionControlsColumnGroup[]
   }
 

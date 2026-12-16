@@ -375,7 +375,10 @@ test('the Generative UI page renders its tree example, the A2UI mapping and its 
   assert.match(pairs[0]?.do ?? '', /allow-list/)
   assert.match(pairs[0]?.dont ?? '', /v-html/)
   const html = parts.flatMap((part) => ('html' in part ? [part.html] : [])).join('')
-  assert.match(html, /a2uiComponentMap[\s\S]*<table[^>]*>[\s\S]*<a href="\/components\/button">Button<\/a>/)
+  assert.match(
+    html,
+    /a2uiComponentMap[\s\S]*<table[^>]*>[\s\S]*<a href="\/components\/button">Button<\/a>/
+  )
   assert.ok(toc.some((heading) => heading.id === 'a2ui'))
 })
 

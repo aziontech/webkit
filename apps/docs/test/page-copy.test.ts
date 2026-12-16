@@ -45,7 +45,7 @@ test('How it is built is an open section like Accessibility, never a disclosure'
   const page = read('pages/component-page.vue')
   assert.match(
     page,
-    /<DocHeading\s+anchor="how-it-is-built"\s+class="text-heading-md"\s*>\{\{ t\.howItIsBuilt \}\}<\/DocHeading>/
+    /<DocHeading\s+anchor="how-it-is-built"\s+class="text-heading-md"\s*>\{\{ t\.howItIsBuilt \}\}<\/DocHeading\s*>/
   )
   assert.doesNotMatch(page, /<details|<summary/)
 })

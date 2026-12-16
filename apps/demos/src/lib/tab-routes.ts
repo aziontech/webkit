@@ -2,7 +2,7 @@ import { computed, type WritableComputedRef } from 'vue'
 import type { RouteLocationNormalized, RouteLocationRaw } from 'vue-router'
 import { useRoute, useRouter } from 'vue-router'
 
-export const tabRouteName = (name: string, tabs: readonly string[], tab: string) =>
+const tabRouteName = (name: string, tabs: readonly string[], tab: string) =>
   tab === tabs[0] ? name : `${name}-${tab}`
 
 export function tabQueryRedirect(tabs: readonly string[], siblingTabs: readonly string[] = []) {

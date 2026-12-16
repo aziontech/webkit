@@ -57,8 +57,6 @@ export function splitTables(html: string): HtmlPart[] {
   return parts
 }
 
-export const hasTable = (html: string) => /<table\b/i.test(html)
-
 export const plainText = (html: string) =>
   html
     .replace(/<[^>]+>/g, '')

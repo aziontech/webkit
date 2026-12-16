@@ -31,7 +31,7 @@ const LANGS = ['vue', 'ts', 'js', 'json', 'bash', 'shell', 'css', 'html', 'md', 
 
 let highlighterPromise: Promise<Highlighter> | null = null
 
-export function highlighter(): Promise<Highlighter> {
+function highlighter(): Promise<Highlighter> {
   highlighterPromise ??= createHighlighter({
     themes: ['github-light-high-contrast', 'github-dark-high-contrast'],
     langs: LANGS
@@ -39,7 +39,7 @@ export function highlighter(): Promise<Highlighter> {
   return highlighterPromise
 }
 
-export function highlight(hl: Highlighter, code: string, lang: string): string {
+function highlight(hl: Highlighter, code: string, lang: string): string {
   const language = LANGS.includes(lang) ? lang : 'txt'
   return hl.codeToHtml(code, {
     lang: language,

@@ -102,6 +102,8 @@ the start, mirrored in right-to-left pages. `Tabs.Content` already does it. Cont
 itself (a tab that is a route, a `?tab=` body) reads the edge from `useEnterFrom` and sets it on the
 entering element, which picks its own utility:
 
+<!-- snippet: partial -->
+
 ```vue
 <script setup lang="ts">
   import { useEnterFrom } from '@aziontech/ui/use-enter-from'
