@@ -92,11 +92,11 @@ What Azion UI already has:
   loading, empty and error states. A row in a bucket list or a table cell needs a thin bar with no
   chart frame.
 - **`check:look-alikes`.** The check compares props, behaviour, classes and purpose. `meter` will
-  share `value`, `max` and `size` with `progress`, and the track looks alike. To keep it from reading
-  as a copy, the track and fill become one private part used by both components (the way
-  `date-picker` and `date-range-picker` share their parts), so the classes live in one place. If the
-  check still pairs them, the pair goes into the `accepted` list of
-  `packages/ui/scripts/look-alikes-baseline.json` with this decision as the reason.
+  share `value`, `max` and `size` with `progress`, and the track looks alike. The first draft of
+  this page had the two share one private track part. The owner dropped it on 2026-12-16
+  (F13-CA-3): `meter` draws its own track and fill (4, 8 and 12px, no animation) and `progress`
+  keeps its own (8, 12 and 16px, animated fill), so neither component's heights or motion change.
+  `check:look-alikes` scores the pair 19%, under its threshold, so no baseline entry is needed.
 - **The other choice for the owner.** If two exports for one bar is too many, the smaller change is
   to keep `progress` and document that a reading uses `gauge-chart`, and to accept that a bar for a
   quota is announced as a progress bar. This page recommends `meter`.
