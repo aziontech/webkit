@@ -19,6 +19,7 @@ Add this entry to the `sections` array of the page JSON. `_id` picks the block a
 - `steps[].title` names the stage; `steps[].description` says what happens in it.
 - `ariaLabel` names the list for screen readers.
 - `scenes.scene` names a registered scene drawn beside the list; leave it out for a full-width list.
+- `variant: "card"` sets the stages side by side as numbered cards (the "how it works" band), and `primaryAction` (`{ label, href, trailing? }`) adds a button beside the header; the card layout draws no scene.
 
 Example:
 

@@ -1,7 +1,13 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { useIntersectionObserver } from '@vueuse/core'
+  import { computed, ref, useAttrs, useTemplateRef } from 'vue'
 
-  import type { ModuleHeaderAlign } from '../../layout/module-header/module-header.vue'
+  import type {
+    ModuleHeaderAction,
+    ModuleHeaderAlign
+  } from '../../layout/module-header/module-header.vue'
+  import { sectionActions } from '../lib/section-actions'
+  import SectionActions from '../parts/section-actions.vue'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
@@ -19,6 +25,12 @@
     description: string
   }
 
+  /** How the stages are laid out: one numbered row each, or numbered cards side by side. */
+  export type StepsListSectionVariant = 'list' | 'card'
+
+  /** The button beside the header: `{ label, href, trailing?, target? }`. */
+  export type StepsListSectionAction = ModuleHeaderAction
+
   export interface StepsListSectionProps {
     /** In-page id set on the band so a `#hash` link can scroll to it. */
     anchor?: string
@@ -34,6 +46,10 @@
     steps?: StepsListSectionStep[]
     /** Accessible name of the ordered list; empty leaves the list unnamed inside the named band. */
     ariaLabel?: string
+    /** Layout of the stages: `list` stacks one numbered row per stage, `card` sets numbered cards side by side, joined by a rule that fills in when the band scrolls into view. */
+    variant?: StepsListSectionVariant
+    /** Button beside the header, secondary; shown only with a label and a link. */
+    primaryAction?: StepsListSectionAction
   }
 
   const props = withDefaults(defineProps<StepsListSectionProps>(), {
@@ -43,7 +59,9 @@
     description: '',
     titleAlign: 'center',
     steps: () => [],
-    ariaLabel: ''
+    ariaLabel: '',
+    variant: 'list',
+    primaryAction: undefined
   })
 
   const slots = defineSlots<{
@@ -58,6 +76,32 @@
   const filled = computed(() => props.title.length > 0 && props.steps.length > 0)
 
   const stepNumber = (index: number) => String(index + 1).padStart(2, '0')
+
+  const headerActions = computed(() => sectionActions(props.primaryAction, undefined))
+
+  const cardsEl = useTemplateRef<HTMLOListElement>('cardsEl')
+
+  const started = ref(false)
+
+  useIntersectionObserver(
+    cardsEl,
+    ([entry]) => {
+      if (!entry) return
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.4) started.value = true
+      else if (!entry.isIntersecting) started.value = false
+    },
+    { threshold: [0, 0.4] }
+  )
+
+  const emptyCells = (count: number, columns: number) => (columns - (count % columns)) % columns
+
+  const columns = computed(() =>
+    emptyCells(props.steps.length, 4) < emptyCells(props.steps.length, 3) ? 4 : 3
+  )
+
+  const ruleDelay = (index: number) => ({
+    '--steps-list-section-rule-delay': `calc(var(--transition-duration-slow-01) * ${index})`
+  })
 </script>
 
 <template>
@@ -65,7 +109,8 @@
     v-bind="$attrs"
     :data-testid="testId"
     data-slot="steps-list-section"
-    :data-scene="slots.scene ? '' : undefined"
+    :data-variant="variant"
+    :data-scene="slots.scene && variant === 'list' ? '' : undefined"
     :anchor="anchor"
     :label="title"
     :filled="filled"
@@ -75,7 +120,62 @@
     :align="titleAlign"
     marks="bottom"
   >
+    <template
+      v-if="headerActions.length"
+      #header-actions
+    >
+      <SectionActions :actions="headerActions" />
+    </template>
+
+    <ol
+      v-if="variant === 'card'"
+      ref="cardsEl"
+      :aria-label="ariaLabel || undefined"
+      :data-testid="`${testId}__list`"
+      :data-columns="columns"
+      :data-started="started || null"
+      data-slot="steps-list-section-list"
+      class="group/steps m-0 grid list-none grid-cols-1 gap-px bg-(--border-default) p-0 md:grid-cols-2 lg:data-[columns=3]:grid-cols-3 lg:data-[columns=4]:grid-cols-4"
+    >
+      <li
+        v-for="(step, index) in steps"
+        :key="step.title"
+        :data-testid="`${testId}__step`"
+        data-slot="steps-list-section-step"
+        class="flex min-h-48 min-w-0 flex-col gap-(--spacing-xl) bg-(--bg-canvas) p-(--spacing-xl) lg:p-(--spacing-lg)"
+      >
+        <div class="flex items-center gap-(--spacing-md)">
+          <span
+            aria-hidden="true"
+            data-slot="steps-list-section-number"
+            class="text-big-number-md text-(--text-muted) tabular-nums"
+          >
+            {{ stepNumber(index) }}
+          </span>
+          <span
+            v-if="index < steps.length - 1"
+            aria-hidden="true"
+            data-slot="steps-list-section-rule"
+            class="relative -me-(--spacing-lg) hidden h-px flex-1 bg-(--border-default) lg:block"
+          >
+            <span
+              :style="ruleDelay(index)"
+              class="absolute inset-0 origin-left scale-x-0 bg-(--primary) transition-[scale] duration-slow-01 ease-productive-entrance [transition-delay:var(--steps-list-section-rule-delay)] group-data-[started]/steps:scale-x-100 motion-reduce:transition-none rtl:origin-right"
+            />
+          </span>
+        </div>
+        <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
+          <h3 class="m-0 text-heading-xs text-balance text-(--text-default) lg:text-heading-sm">
+            {{ step.title }}
+          </h3>
+          <p class="m-0 text-body-md text-pretty text-(--text-muted)">
+            {{ step.description }}
+          </p>
+        </div>
+      </li>
+    </ol>
     <div
+      v-else
       :data-scene="slots.scene ? '' : undefined"
       class="grid gap-px bg-(--border-default) lg:data-[scene]:grid-cols-2"
     >
