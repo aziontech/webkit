@@ -15,10 +15,10 @@ The list of accepted types and the type-to-release-effect mapping must be **iden
 
 ## Canonical set (today — release-please semantics)
 
-- `feat` → **minor**
-- `fix` → **patch**
-- `!` after the type or a `BREAKING CHANGE:` footer → **major** (on any type)
-- A change to the API of a **preview** part (`stability: preview`) is a `feat`/`fix` → **minor**/**patch**, never `!`; it is named in the commit body (see [`deprecation.md`](./deprecation.md) § Preview parts)
+- `feat` → **minor**: a new component or block (it ships as preview), or a new optional prop, event or slot on an existing component.
+- `fix` → **patch**: a bug fix that leaves the public API as it is. **A `fix` must not change the public API** (owner decision 4d): `check:api-diff` fails a `fix` whose diff changes a prop, event, slot, model, part or export.
+- `!` after the type or a `BREAKING CHANGE:` footer → **major** (on any type). A breaking change to a **GA** part (a removed or renamed prop, event, slot, value or export; a changed type, default or payload; a new required prop) needs `!` in the PR title and the migration entry (a codemod entry in `packages/ui/src/cli/migrations/`, or a line in `packages/ui/MIGRATION_V<N>.md`); prefer a deprecation cycle ([`deprecation.md`](./deprecation.md)). `check:api-diff` fails a breaking change without `!`.
+- A change to the API of a **preview** part (`stability: preview`) is a `feat` → **minor**, never `!`; it is named in the commit body (see [`deprecation.md`](./deprecation.md) § Preview parts)
 - `chore` / `docs` / `style` / `refactor` / `perf` / `test` / `ci` / `revert` → **no release on their own**. They are accepted for hygiene and ride along in the next release cut by a `feat`/`fix`; release-please does not count them as releasable units.
 
 > **`hotfix` was removed from the enum (2026-07-26).** Its name implied a release, but release-please does not recognize the type, a silent trap for exactly the most urgent commits. It had zero uses in the repo's history, so it was dropped: commitlint now rejects it loudly, and urgent production fixes are committed as `fix`.
@@ -45,6 +45,7 @@ Make the edits **in the same PR**:
 
 - Don't add a type to the commands or to commitlint without updating CONTRIBUTING and the other command in the same PR.
 - Don't document a bump release-please won't produce (the old `chore`/`docs`/`style`/`refactor`/`perf` → patch table died with semantic-release).
+- Don't title an API change `fix`: a new optional prop, event or slot is `feat`, a break of a GA part is `!` (`check:api-diff` fails it).
 - Don't re-add `hotfix` (or any alias of `fix`): a type whose name implies a release but never produces one is a trap; urgent fixes are `fix`.
 - Don't reference `.releaserc` files; they were deleted with #798.
 - Don't put a breaking change only in a commit footer of a multi-commit PR; put `!` in the PR title (squash merge).

@@ -2,6 +2,26 @@
 
 Guidelines for contributors and coding agents working in the Azion UI monorepo.
 
+## Read the rules and skills yourself
+
+This applies to every agent, Claude Code or any other. Do not count on your tool to load a rule,
+a skill or an agent for you:
+
+1. Read [`rules/README.md`](rules/README.md), then every rule it lists that applies to the change.
+2. Whenever a step names a skill, open `contributing/skills/<name>/SKILL.md` and follow it
+   yourself, even if your tool did not load it.
+3. Whenever a step names an agent, use `contributing/agents/<name>.md` as that agent's brief.
+4. Never skip a step because a command did not trigger it. The flows in [`commands/`](commands/)
+   give the full path of every skill and agent file they use.
+5. Without Claude Code, run `node contributing/scripts/hooks-on-diff.mjs` after every write: it
+   runs the same checks the Claude Code hooks run.
+
+## The contributor prompt
+
+The prompt to hand an agent that contributes to Azion UI is in
+[`CONTRIBUTING.md`](../CONTRIBUTING.md#contribute-with-an-ai-agent), "Contribute with an AI agent".
+The same prompt is on the "Start contributing" card of the docs home page; the two stay identical.
+
 ## 1) Monorepo context
 
 This repository is a `pnpm` workspace with two top-level domains:

@@ -17,6 +17,10 @@ same on the issue (`gh issue comment`), and do nothing else.
 
 - One component per run. Nothing under `packages/ui/src/components/` is written before step 4
   approves the spec (`enforce-spec-exists` blocks it anyway).
+- Every step that names a skill or an agent gives the path of its file. Open that file and follow
+  it yourself, even if your tool did not load it: a skill is `contributing/skills/<name>/SKILL.md`,
+  an agent's brief is `contributing/agents/<name>.md`. Never skip a step because a command did not
+  trigger it.
 - Every phase that writes runs in an isolated sub-agent with the universal envelope
   (`contributing/agents/_README.md`). The spec is the contract: no prop, event, slot or import beyond it.
 - Never weaken a gate to get through it: no `--update` on a baseline, no edited or skipped test,
@@ -36,7 +40,7 @@ same on the issue (`gh issue comment`), and do nothing else.
    `contributing/rules/naming.md` (modifier first, noun last: `icon-button`; a `docs/` piece starts
    with `doc-`; a page section ends in `-section`; § 25 for how the docs list shows it).
    Otherwise stop and ask, on the issue, for the missing field.
-3. Create the branch with `/branch-create new component <name> #<n>`.
+3. Create the branch with `/branch-create new component <name> #<n>` (`contributing/commands/branch-create.md`).
 
 ## Step 2 — Research and reuse
 
@@ -52,7 +56,8 @@ same on the issue (`gh issue comment`), and do nothing else.
    ARIA it sets; the comparison already made is `packages/ui/docs/reviews/ui-sdk-behavior.md`.
    Benchmarks inform; they are never copied (`contributing/rules/migration.md`), and UI SDK is
    never a dependency.
-2. **Reuse.** Run the `reuse-auditor` sub-agent (`reuse-audit` skill); ask the Azion UI MCP
+2. **Reuse.** Run the `reuse-auditor` sub-agent (`contributing/agents/reuse-auditor.md`, skill
+   `contributing/skills/reuse-audit/SKILL.md`); ask the Azion UI MCP
    `search_components` and `suggest_component` with the intent in plain words; look the name and
    its synonyms up in `packages/ui/catalog.json#aliases`. Read the closest exports against
    the planned API: `check:look-alikes` fails a new pair that scores 35 % or more and where neither
@@ -65,9 +70,10 @@ same on the issue (`gh issue comment`), and do nothing else.
 
 ## Step 3 — Spec (draft)
 
-1. Run `/spec-create <name> --category <category>` in **Mode B**, with the issue and the research
+1. Run `/spec-create <name> --category <category>` (`contributing/commands/spec-create.md`, skill
+   `contributing/skills/spec-create/SKILL.md`) in **Mode B**, with the issue and the research
    notes as the answers to every question (or Mode A, `--figma <url>`, when the issue's Figma URL
-   field is filled). The `spec-creator` sub-agent copies `.specs/_template.md`, so the spec
+   field is filled). The `spec-creator` sub-agent (`contributing/agents/spec-creator.md`) copies `.specs/_template.md`, so the spec
    carries `template: 2` and must fill `## Internationalization`, `## Right-to-left`,
    `## Responsive` and `## Performance`.
 2. Exit condition: `.specs/<name>.md` exists with `status: draft`, `stability: preview` and no `TBD`. An unanswerable
@@ -79,15 +85,19 @@ same on the issue (`gh issue comment`), and do nothing else.
    issue and the research notes — never with this conversation.
 2. `return` → hand the findings to `spec-creator`, which revises the draft; spawn a **fresh**
    reviewer. Three returns on the same spec stop the run.
-3. `approve` → spawn `spec-validator` (`spec-validate` skill): schema, body, Constraints block,
+3. `approve` → spawn `spec-validator` (`contributing/agents/spec-validator.md`, skill
+   `contributing/skills/spec-validate/SKILL.md`): schema, body, Constraints block,
    template-2 sections; it writes the checksum and flips `status: draft → approved`.
 4. Exit condition: `status: approved`, checksum matches, and
    `pnpm --filter @aziontech/ui run check:spec-template` passes.
 
 ## Step 5 — Build
 
-1. `/component-create <name>`: scaffold (`component-scaffold`), examples, Code
-   Connect when a frame exists, echo cross-check, `component-validate`. Its hooks run on every
+1. `/component-create <name>` (`contributing/commands/component-create.md`): scaffold
+   (`contributing/agents/component-scaffolder.md`, skill `contributing/skills/component-scaffold/SKILL.md`), examples, Code
+   Connect when a frame exists (`contributing/agents/code-connect-writer.md`, skill
+   `contributing/skills/code-connect-write/SKILL.md`), echo cross-check (`contributing/agents/echo-reporter.md`, skill
+   `contributing/skills/echo-report/SKILL.md`), `component-validate` (`contributing/skills/component-validate/SKILL.md`). Its hooks run on every
    write. The code stays inside the `contributing/docs/CODE_QUALITY.md` § 3.1 limits (400-line `.vue`,
    200-line script, 60-line functions, 20 props and 5 models per root) and ships the § 3.5
    extension points; a native control or ARIA widget role it renders needs its owner entry in
@@ -102,7 +112,8 @@ same on the issue (`gh issue comment`), and do nothing else.
 5. Regenerate: `pnpm --filter @aziontech/ui build:catalog` (it writes `catalog.json`,
    `catalog/` and `llms/`; commit all three). The docs page
    (`/components/<name>`, `/frame/example/<name>/<file>`) and the visual test of the first example follow
-   from the files; its baseline comes from the `Visual baselines` workflow (`/baselines-regenerate`).
+   from the files; its baseline comes from the `Visual baselines` workflow (`/baselines-regenerate`, skill
+   `contributing/skills/baselines-regenerate/SKILL.md`).
    `check:complete` fails until `apps/visual/baselines/examples/<name>/default--light-1280.png`
    is committed, so dispatch it as soon as the examples are final.
 6. Exit condition: `/component-create` finished with `status: implemented` and the echo verdict
@@ -152,7 +163,7 @@ so a skipped one fails the PR anyway.
 ## Step 9 — Pull request
 
 1. Commit by context (Conventional Commits, `feat(ui): <name>`), push, and open the PR with
-   `/pr-open`, body generated from `.github/pull_request_template.md`:
+   `/pr-open` (`contributing/commands/pr-open.md`), body generated from `.github/pull_request_template.md`:
    - `Closes #<n>`, the spec path, the spec-reviewer checklist and verdict;
    - the gates table printed by `gates` and the results of the other step-6 commands;
    - the `ui-craft` report and the open findings;
