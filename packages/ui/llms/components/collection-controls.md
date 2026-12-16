@@ -22,18 +22,18 @@
 
 ## Don’t
 
-- Controls inside a `DataTable` toolbar slot that read the table's context → use `table-toolbar` with `table-refresh-button` and `table-export-button`.
-- A list with one free-text search and no properties → use `table-search` or `search-input`.
-- A list with no saved preferences (no `useCollection`) → compose `property-filter` and the buttons directly.
+- Controls inside a `DataTable` toolbar slot that read the table's context: use `table-toolbar` with `table-refresh-button` and `table-export-button`.
+- A list with one free-text search and no properties: use `table-search` or `search-input`.
+- A list with no saved preferences (no `useCollection`): compose `property-filter` and the buttons directly.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
-- `use-collection` — supplies `propertyFilterProps`, `preferencesProps`, `refresh` and `exportItems`; server mode is `fetch` (and `exportAll` for a full export); `propertyFiltering.filterableKeys` removes and announces the tokens the server cannot filter.
-- [property-filter](property-filter.md) — the filter field this row places first.
-- [collection-preferences](collection-preferences.md) — the cog this row places last.
-- `table-export-button` — the export control for inside a `DataTable` toolbar.
-- [data-table](data-table.md) — the table this row usually sits above; its `exportCsv` writes the CSV on `download`.
+- `use-collection`: supplies `propertyFilterProps`, `preferencesProps`, `refresh` and `exportItems`; server mode is `fetch` (and `exportAll` for a full export); `propertyFiltering.filterableKeys` removes and announces the tokens the server cannot filter.
+- [property-filter](property-filter.md): the filter field this row places first.
+- [collection-preferences](collection-preferences.md): the cog this row places last.
+- `table-export-button`: the export control for inside a `DataTable` toolbar.
+- [data-table](data-table.md): the table this row usually sits above; its `exportCsv` writes the CSV on `download`.
 
 ## Props
 
@@ -51,6 +51,7 @@
 | `showRefresh` | `boolean` | `true` | false | Shows Refresh. False for a list the page never reloads on demand. |
 | `preferencesType` | `'dialog' \| 'menus'` | `'dialog'` | false | How the preferences show: `dialog` (one Preferences dialog with a page size and a column order) or `menus` (a Columns menu and a View settings popover that apply each change at once). |
 | `showView` | `boolean` | `false` | false | With `menus`, shows the View section (List or Cards) in View settings; Appearance and Columns then show only in the list view. |
+| `columnGroups` | `CollectionControlsColumnGroup[]` | `[]` | false | With `menus`, the headings the Columns menu lists its columns under, in order; a column no group names goes to the last group. Empty, or one group with columns, lists them under Toggle columns. |
 
 ## Events
 
@@ -76,6 +77,7 @@
 - Clear filters shows whenever the query holds a token: at zero matches too, unless `showClear` is false; while `loading` it always shows
 - `showDownload` false renders no Download and no reason; `showRefresh` false renders no Refresh
 - `preferencesType` `menus` replaces the preferences dialog with the Columns menu (checkbox items, one per hideable column; a column with `hideable: false` shows checked and disabled, Always shown) and the View settings popover (View with `showView`, then Appearance: density, column lines, row stripes, wrap lines; Columns: resizable, movable; Reset columns); each change writes `preferencesProps` at once, and Reset columns clears the saved column order, visibility and widths
+- With `columnGroups`, the Columns menu shows one labelled group per heading that holds a column, in the order given, each listing its columns in the table's order; a column no group names joins the last group, and a group with no column is left out. With no groups, or a single group that holds every column, the one group reads Toggle columns
 - Below 40rem the Columns menu trigger is an icon button with the same name; above it, a labelled outline button
 - Download stays enabled while `loading` (a refresh with rows on screen): it writes the rows the person sees
 - A property outside `filterableKeys` is not offered and the note names it; a token already on it stays in the field and is never removed by the row
@@ -83,7 +85,7 @@
 ## Accessibility
 
 - Visible focus: owned by `property-filter`, `icon-button` and `collection-preferences` (`focus-ring`).
-- Keyboard map: `Tab` moves leading control → filter → Refresh → Download → trailing controls → preferences (or Columns → View settings); `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut, obeys the keyboard-shortcuts switch); `Esc` closes the filter suggestions, the preferences dialog, the Columns menu or the View settings popover (owned by them); the Columns menu moves with the arrow keys and toggles with `Enter`/`Space` (owned by `dropdown-menu`).
+- Keyboard map: `Tab` moves through the leading control, the filter, Refresh, Download, the trailing controls and the preferences (or Columns, then View settings), in that order; `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut, obeys the keyboard-shortcuts switch); `Esc` closes the filter suggestions, the preferences dialog, the Columns menu or the View settings popover (owned by them); the Columns menu moves with the arrow keys and toggles with `Enter`/`Space` (owned by `dropdown-menu`).
 - ARIA: the filter is named by `label`; Refresh, Download and View settings are icon buttons named by their locale text (the Columns trigger too below 40rem), the View settings popover is labelled by its trigger, Download's name changes with `downloadScope`; a disabled Download keeps focus with `aria-disabled` and its reason in `title`; Refresh sets `aria-busy` while `loading` (from `icon-button`); the note is plain text after the row, read in order, with no live region, and the filter field names it in `aria-describedby` (an id from `useId`), so a screen reader reads it when the field takes focus.
 - Contrast ≥4.5:1: the note is `--text-muted` on the page surface, a documented pair.
 - Touch target ≥44×44 px on a coarse pointer: owned by `icon-button` and the filter field.

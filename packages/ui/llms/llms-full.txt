@@ -12636,21 +12636,22 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - A. Page heading — `PageHeader`, `Button` (required)
 - B. Property filter — `CollectionControls` (required)
 - C. Listing actions — `CollectionControls` (required)
-- D. Table preferences — `CollectionControls` (required)
-- E. Resource table — `Card`, `DataTable`, `DataTablePagination` (required)
-- F. Cell presets — `TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTime` (optional)
-- G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
-- H. Delete confirmation — `ConfirmDialog`, `Alert` (required)
-- I. No matching resources — `EmptyState`, `Button` (required)
-- J. Failed and empty listing — `Alert`, `Card`, `EmptyState`, `Button` (required)
+- D. Columns menu — `CollectionControls` (required)
+- E. View settings — `CollectionControls` (required)
+- F. Resource table — `Card`, `DataTable`, `DataTablePagination` (required)
+- G. Cell presets — `TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTime` (optional)
+- H. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+- I. Delete confirmation — `ConfirmDialog`, `Alert` (required)
+- J. No matching resources — `EmptyState`, `Button` (required)
+- K. Failed and empty listing — `Alert`, `Card`, `EmptyState`, `Button` (required)
 
 What each part takes: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 ## Data
 
-The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`. `DeploymentsPage` takes the same contract: `deployments`, `loading`, `error` (the danger `Alert` with Retry), `promoting` and `promoteError` (the Promote dialog spins, shows the refusal, and closes when `promoting` ends with no error), and emits `refresh`, `retry`, `open`, `redeploy` and `promote` with the DOM event first and the run second; it queues, promotes and navigates nothing itself. Its status labels and the reasons Promote to production is unavailable (`disabledReason`) come from the copy catalog. The Deployments variant plays the app: it answers Refresh, Redeploy and Promote from the sample runs in memory and says so in a toast.
+The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV, the Columns menu and View settings) is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`. `DeploymentsPage` takes the same contract: `deployments`, `loading`, `error` (the danger `Alert` with Retry), `promoting` and `promoteError` (the Promote dialog spins, shows the refusal, and closes when `promoting` ends with no error), and emits `refresh`, `retry`, `open`, `redeploy` and `promote` with the DOM event first and the run second; it queues, promotes and navigates nothing itself. Its status labels and the reasons Promote to production is unavailable (`disabledReason`) come from the copy catalog. The Deployments variant plays the app: it answers Refresh, Redeploy and Promote from the sample runs in memory and says so in a toast.
 
-Prop: `resources`, `title`, `description`, `noun`, `basePath`, `hrefFor`, `firstUse`, `docsHref`, `columns`, `properties`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `exportAll`, `filterableKeys`, `labels`.
+Prop: `resources`, `title`, `description`, `noun`, `plural`, `basePath`, `hrefFor`, `firstUse`, `docsHref`, `columns`, `properties`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `exportAll`, `filterableKeys`, `labels`.
 
 Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
@@ -12666,7 +12667,7 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 - Keep the controls row and the table in one band at the group gap; the heading sits one section step above.
 - Set `url: true` so the tokens, the sort and the page live in the query string and a filtered list can be shared or reloaded.
 - Give the list a `storageKey` of its own and lock the column that names the row.
-- Keep `CollectionPreferences` the last control of the row and every control on it medium.
+- Keep the Columns menu and View settings the last controls of the row (`preferences-type="menus"`), the columns grouped under General, Settings and Activity, and every control on the row medium.
 - Branch on `status`: `loading` shows the table's skeleton rows, `error` swaps the table for a danger `Alert` with Retry, `empty` swaps it for the empty listing, `no-match` fills the table's `#empty` slot with Clear filters.
 - Give every icon-only control a `Tooltip` and an `aria-label` with the same words.
 - Put Delete last in the row menu, in its own group, and always behind the confirmation dialog.
@@ -12675,7 +12676,7 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 - Don't add a search `Input`, a filter popover, a chip row or a row of `Select`s beside the `PropertyFilter`; one control narrows the list.
 - Don't filter, sort or page rows in a `computed` outside the collection, or pass `:data`, a non-manual `DataTablePagination` or a `TableSearch` `v-model` by hand beside `tableProps`; page with `<DataTablePagination v-bind="paginationProps" manual />` in the `pagination` slot.
-- Don't build a columns popover of `Switch`es; column visibility and order belong to `CollectionPreferences`.
+- Don't build a columns popover of `Switch`es or open the Preferences dialog here; column visibility belongs to the Columns menu and the table settings to View settings.
 - Don't wrap a bordered table in a padded card, or let the page scroll sideways for a wide table.
 - Don't add a second create button to the controls row.
 - Don't show the state-first-use screen when filters hide every row, or Clear filters when the source has none.
@@ -12690,9 +12691,9 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 - The layout owns the one `main` landmark; the `PageHeader` title is the page's only `h1`.
 - The `PropertyFilter` has an `aria-label` that matches its placeholder; each token's remove button names the token, and the match count is announced after each change.
 - Every icon-only button has an `aria-label`; decorative icons carry `aria-hidden="true"`.
-- Focus order follows reading order: heading actions, filter, Refresh, Download CSV, Preferences, table, pagination.
+- Focus order follows reading order: heading actions, filter, Refresh, Download CSV, Columns, View settings, table, pagination.
 - The delete dialog traps focus, is named by its title and labels its input by the prompt.
-- The preferences dialog traps focus, is named by its title and returns focus to its trigger when it closes.
+- The Columns menu moves with the arrow keys and toggles a column with Enter or Space; it and the View settings popover close on Esc and return focus to their trigger.
 - Sorting is announced by the table header; the row menu is reachable by keyboard and closes back to its trigger.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 - The rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, Enter opens the focused row as View details does (a click on the row itself does nothing; the name link op…
@@ -12700,9 +12701,9 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 ## States
 
-- Default: resources exist; the table shows them with the property filter, refresh, export, preferences, sorting and pagination wired, and filtering to nothing shows No matching resources with Clear filters.
+- Default: resources exist; the table shows them with the property filter, refresh, export, the Columns menu, View settings, sorting and pagination wired, and filtering to nothing shows No matching resources with Clear…
 - Empty: a list with no first-use screen, such as a list tab or a module with one way to create (`resources` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card with Create resourc…
-- Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
+- Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV, Columns and View settings are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project lin…
 - Server: the same page fed by `fetch` and `exportAll` (here in-memory answers over the sample records, `lib/sample-fetch.ts`); the table shows the server's page and total, Refresh, Retry and a finished delete fetch aga…
@@ -24376,9 +24377,9 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ## Don’t
 
-- Controls inside a `DataTable` toolbar slot that read the table's context → use `table-toolbar` with `table-refresh-button` and `table-export-button`.
-- A list with one free-text search and no properties → use `table-search` or `search-input`.
-- A list with no saved preferences (no `useCollection`) → compose `property-filter` and the buttons directly.
+- Controls inside a `DataTable` toolbar slot that read the table's context: use `table-toolbar` with `table-refresh-button` and `table-export-button`.
+- A list with one free-text search and no properties: use `table-search` or `search-input`.
+- A list with no saved preferences (no `useCollection`): compose `property-filter` and the buttons directly.
 
 ## Related
 
@@ -24400,6 +24401,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `showRefresh` | `boolean` | `true` | false | Shows Refresh. False for a list the page never reloads on demand. |
 | `preferencesType` | `'dialog' \| 'menus'` | `'dialog'` | false | How the preferences show: `dialog` (one Preferences dialog with a page size and a column order) or `menus` (a Columns menu and a View settings popover that apply each change at once). |
 | `showView` | `boolean` | `false` | false | With `menus`, shows the View section (List or Cards) in View settings; Appearance and Columns then show only in the list view. |
+| `columnGroups` | `CollectionControlsColumnGroup[]` | `[]` | false | With `menus`, the headings the Columns menu lists its columns under, in order; a column no group names goes to the last group. Empty, or one group with columns, lists them under Toggle columns. |
 
 ## Events
 
@@ -24425,13 +24427,14 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - Clear filters shows whenever the query holds a token: at zero matches too, unless `showClear` is false; while `loading` it always shows
 - `showDownload` false renders no Download and no reason; `showRefresh` false renders no Refresh
 - `preferencesType` `menus` replaces the preferences dialog with the Columns menu (checkbox items, one per hideable column; a column with `hideable: false` shows checked and disabled, Always shown) and the View settings…
+- With `columnGroups`, the Columns menu shows one labelled group per heading that holds a column, in the order given, each listing its columns in the table's order; a column no group names joins the last group, and a gr…
 - Below 40rem the Columns menu trigger is an icon button with the same name; above it, a labelled outline button
 - Download stays enabled while `loading` (a refresh with rows on screen): it writes the rows the person sees
 - A property outside `filterableKeys` is not offered and the note names it; a token already on it stays in the field and is never removed by the row
 
 ## Accessibility
 
-- Keyboard map: `Tab` moves leading control → filter → Refresh → Download → trailing controls → preferences (or Columns → View settings); `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut…
+- Keyboard map: `Tab` moves through the leading control, the filter, Refresh, Download, the trailing controls and the preferences (or Columns, then View settings), in that order; `Enter`/`Space` activates a button; `/`…
 - ARIA: the filter is named by `label`; Refresh, Download and View settings are icon buttons named by their locale text (the Columns trigger too below 40rem), the View settings popover is labelled by its trigger, Downlo…
 
 ## Examples
@@ -31115,15 +31118,16 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
 - Pass a plain list as `:options` (typed `SelectOptionItem<string>[]`, with `group` for headed sections) and leave `Select.Content` empty, but keep both parts: `<Select :options>` (or `SelectRoot`) with no `Select.Trigger` and `Select.Content` renders no control at all; write `Select.Item` children by hand only when a row needs the `#leading` or `#tag` slot. Bind a typed model so `displayValue` and `update:modelValue` take that type with no cast.
 - Drive `loading`, `error`, `moreRows` and `loadingMore` on `Select.Content` from the request that fetches the options, and fetch again on `retry` and `load-more`; the component fetches nothing.
 - Use `readonly` to show a fixed selection and `disabled` when the field is unavailable; neither opens the panel.
-- A switcher inside a line of text, such as the environment that ends a resource's breadcrumb (`Workloads › workload_01 › Production ⌄`), is `variant="ghost"` with `size="small"` and an `aria-label` on `Select.Trigger`: no border or fill until hover, sized to its value. Never put a bordered field in the header, and never restyle the trigger with `!` overrides.
+- A switcher inside a line of text, such as the environment that ends a resource's breadcrumb (`Workloads › workload_01 › Production ⌄`), is `variant="ghost"` with `size="small"` and an `aria-label` on `Select.Trigger`: no border or fill until hover, sized to its value. Never restyle the trigger with `!` overrides.
+- An outline Select in a toolbar or a header (inside a `header` element or `role="toolbar"`, beside outline `Button`s and `IconButton`s) draws the toolbar's border, `--border-default`, instead of the field outline `--border-input`, so the row keeps one border colour (styling "One outline per toolbar"); it needs no prop. Inside a form it keeps the field outline.
 - Keep `variant="ghost"` out of forms: it draws no border, so it cannot show the `invalid` border; a form field is the default `outline` inside a `Field`.
 
 ## Don’t
 
-- A select with a visible label and helper/error text in a form → put it inside a `field`; the trigger picks up the field's id, description and state.
-- The field is always multi-pick → use `multi-select`.
-- Two to seven options that fit on screen → use `radio-group` (`variant="card"` for cards).
-- The list triggers actions or navigation instead of holding a value → use `dropdown-menu`.
+- A select with a visible label and helper/error text in a form: put it inside a `field`; the trigger picks up the field's id, description and state.
+- The field is always multi-pick: use `multi-select`.
+- Two to seven options that fit on screen: use `radio-group` (`variant="card"` for cards).
+- The list triggers actions or navigation instead of holding a value: use `dropdown-menu`.
 
 ## Related
 
@@ -31162,8 +31166,8 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
 
 ## Sub-components
 
-- `select-trigger/select-trigger.vue` — Bordered trigger field (its value text carries `data-slot="value"`, so a composing component can style it) with an optional `#leading` slot before the value and an optional `#trai…
-- `select-content/select-content.vue` — Popover panel teleported to `body` and anchored with `usePlacement`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrolls its opti…
+- `select-trigger/select-trigger.vue`: Bordered trigger field (its value text carries `data-slot="value"`, so a composing component can style it) with an optional `#leading` slot before the value and an optional `#trail…
+- `select-content/select-content.vue`: Popover panel teleported to `body` and anchored with `usePlacement`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrolls its optio…
 
   | Prop               | Type      | Default | JSDoc                                                                                    |
   | ------------------ | --------- | ------- | ---------------------------------------------------------------------------------------- |
@@ -31175,10 +31179,10 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
   | `emptyDescription` | `string`  | `''`    | Supporting line under the empty title.                                                   |
   | `noMatch`          | `string`  | `''`    | Text shown when a search leaves no options. Empty uses the locale catalog.               |
 
-  Content events: `retry` `(event: MouseEvent)` — the Try again button of the failed state; `load-more` `(event: MouseEvent)` — the Load more button.
+  Content events: `retry` `(event: MouseEvent)`, the Try again button of the failed state; `load-more` `(event: MouseEvent)`, the Load more button.
 
-- `select-group/select-group.vue` — Section wrapper for a labelled group of options; renders a `text-label-sm` heading in `--text-muted` when `label` is set.
-- `select-item/select-item.vue` — Selectable option row with a trailing check when selected, an optional `icon` (an Azion icon class, default `''`), an optional leading `#leading` slot, the option label, and an optional…
+- `select-group/select-group.vue`: Section wrapper for a labelled group of options; renders a `text-label-sm` heading in `--text-muted` when `label` is set.
+- `select-item/select-item.vue`: Selectable option row with a trailing check when selected, an optional `icon` (an Azion icon class, default `''`), an optional leading `#leading` slot, the option label, and an optional…
 - `select-group/select-group.vue` `label` defaults to `''` (no heading, no `aria-label`).
 
 The compound `./select` also exports `useSelectContext` and the `SelectContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside `<Select>`.
@@ -31204,6 +31208,7 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 - `data-slot` on every part's root, named after its file: `select`, `select-trigger`, `select-content`, `select-group`, `select-item`, so an app can style a part from outside
 - List states (on `Select.Content`, rendered by `ListState`, `data-slot="list-state"` and `data-type` = `loading` | `error` | `empty` | `no-match` | `load-more`): `loading` and `error` replace the options; zero option r…
 - Long lists: without a `#search` slot, a list of more than 16 options mounts the first 16 (about two screens of the list) when it opens and the rest in chunks of 16 as they scroll near view; with a `#search` slot (whos…
+- `variant="outline"` inside a `header` or `role="toolbar"`: the trigger border is `--border-default` (the toolbar outline of the `Button`s and `IconButton`s beside it) instead of `--border-input`; `invalid` keeps `--da…
 - `variant="outline"`: the panel takes the trigger's width and at least `--container-3xs`, so a select in a narrow cell (a table column type, a grid filter) still opens a list that reads; a panel wider than its trigger…
 - `data-side` (`bottom` | `top`) and `data-align` (`start`) on the listbox panel mirror where it landed after flipping; `start` follows the text direction, so under `rtl` the panel lines up with the field's right edge
 
