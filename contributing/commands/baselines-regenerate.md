@@ -4,7 +4,7 @@ Part of [Build a component or a block](../docs/BUILD_GUIDE.md), step 7 (examples
 
 Regenerate the **styled visual baselines** (`apps/visual/baselines/`) for a branch and land
 them on it, in CI or in the same container locally. Baselines are valid only when rendered in
-`mcr.microsoft.com/playwright:v1.65.2-noble`, the image the `governance.yml` `visual` job runs in.
+`mcr.microsoft.com/playwright:v1.66.0-noble`, the image the `governance.yml` `visual` job runs in.
 
 Run the **baselines-regenerate** skill (`contributing/skills/baselines-regenerate/SKILL.md`). It:
 

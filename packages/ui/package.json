@@ -151,7 +151,7 @@
     "eslint": "^10.17.0",
     "jscpd": "^4.3.0",
     "monaco-editor": "0.58.0",
-    "playwright": "1.65.2",
+    "playwright": "1.66.0",
     "stylelint": "^18.2.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.3",

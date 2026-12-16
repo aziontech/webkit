@@ -21,7 +21,7 @@ first example of every component (`/frame/example/<dir>/<file>`), the primary st
 (light 1280 and dark 390; a shot with no baseline yet reports as pending, `fixme`, until this flow
 records it), every state of the AI blocks, every demo route, and the geometry checks
 in `tests/geometry.spec.ts`. Baselines live in `apps/visual/baselines/` and are valid only when
-rendered in `mcr.microsoft.com/playwright:v1.65.2-noble` (the CI job runs in that image), so a run
+rendered in `mcr.microsoft.com/playwright:v1.66.0-noble` (the CI job runs in that image), so a run
 on a laptop outside the container would poison the folder. Regeneration happens in CI through the
 `Visual baselines` workflow
 ([`visual-baselines.yml`](../../../.github/workflows/visual-baselines.yml)) and the artifact is
@@ -104,7 +104,7 @@ A list longer than 50 files per group is cut to 50 lines plus `and <n> more`; th
 
 ## Rules
 
-- Never commit baselines rendered outside `mcr.microsoft.com/playwright:v1.65.2-noble`.
+- Never commit baselines rendered outside `mcr.microsoft.com/playwright:v1.66.0-noble`.
 - Never mix unrelated files into the baseline commit, and never commit a diff you cannot explain.
 - Regenerate **after** merging `main`.
 
