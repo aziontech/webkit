@@ -365,6 +365,11 @@ same binary CI runs (`scripts/lib/lychee.mjs`; Linux x64 only, elsewhere install
 When it can neither find nor download `lychee` outside CI (no network, another platform), it checks
 the source links, says why it skipped the external ones and exits 0; in CI (`CI` set) it fails.
 
+A route change inside the docs cross-fades the page with a view transition
+(`src/lib/route-view-transition.ts`, 150 ms, `ease-productive-entrance`), except on the first load,
+on a hash change within one page, in the example and block frames, under
+`prefers-reduced-motion: reduce` and in a browser without `document.startViewTransition`.
+
 `index.html` carries speculation rules: the browser prefetches a same-origin page once the reader
 hovers its link (`moderate`), skipping example and block frames (`/frame/`), static files and
 folders (`/llms/`, `/docs/`, `/media/`, `/logos/`, any path with an extension), downloads, links

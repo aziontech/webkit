@@ -135,3 +135,17 @@ body {
   max-width: 100%;
   min-width: min(320px, 100%);
 }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--transition-duration-moderate-01);
+  animation-timing-function: var(--ease-productive-entrance);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
