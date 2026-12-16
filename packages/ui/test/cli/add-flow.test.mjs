@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
 
-import { DEMO_ONLY } from '../../src/cli/create.js'
+import { appVersion, createStarter, DEMO_ONLY } from '../../src/cli/create.js'
 import { resolveFlow } from '../../src/cli/demos.js'
 import { readFlows } from '../../src/cli/flows.js'
 import { cleanup, cli, cliJson, makeProject, PKG_ROOT } from './lib/cli-project.mjs'
@@ -56,7 +65,7 @@ for (const flow of flows) {
         assert.ok(existsSync(join(dir, file)), `${file} was not written`)
         assert.equal(
           readFileSync(join(dir, file), 'utf8'),
-          readFileSync(join(DEMOS, file), 'utf8'),
+          appVersion(DEMOS, file, readFileSync(join(DEMOS, file), 'utf8'), 'demo'),
           `${file} differs from apps/demos/${file}`
         )
       }
@@ -121,4 +130,48 @@ test('add flow refuses to overwrite a changed file unless --force', () => {
   } finally {
     cleanup(dir)
   }
+})
+
+function createdApp(t, name) {
+  const parent = mkdtempSync(join(tmpdir(), 'azion-ui-add-flow-'))
+  t.after(() => rmSync(parent, { recursive: true, force: true }))
+  const dir = join(parent, name)
+  createStarter(dir, 'app', { source: DEMOS, init: false })
+  mkdirSync(join(dir, 'node_modules', '@aziontech'), { recursive: true })
+  symlinkSync(PKG_ROOT, join(dir, 'node_modules', '@aziontech', 'ui'), 'dir')
+  symlinkSync(
+    join(PKG_ROOT, '..', 'theme'),
+    join(dir, 'node_modules', '@aziontech', 'theme'),
+    'dir'
+  )
+  return dir
+}
+
+test('add flow installs into an app made with create and keeps its storage prefix', (t) => {
+  const dir = createdApp(t, 'acme-console')
+  const settings = join(dir, 'src/lib/settings.ts')
+  assert.ok(readFileSync(settings, 'utf8').includes("'acme-console:'"))
+  for (const id of ['flow/resources', 'flow/settings']) {
+    const run = cliJson(dir, 'add', id)
+    assert.equal(run.code, 0, run.stderr)
+  }
+  const text = readFileSync(settings, 'utf8')
+  assert.ok(text.includes("'acme-console:'"))
+  assert.ok(!text.includes('azion-ui-demos:'))
+})
+
+test('add flow still refuses a file the person edited in an app made with create', (t) => {
+  const dir = createdApp(t, 'acme-console')
+  const settings = join(dir, 'src/lib/settings.ts')
+  const edited = `${readFileSync(settings, 'utf8')}export const EDITED = true\n`
+  writeFileSync(settings, edited)
+  const run = cliJson(dir, 'add', 'flow/settings')
+  assert.notEqual(run.code, 0)
+  assert.match(`${run.stdout}${run.stderr}`, /src\/lib\/settings\.ts/)
+  assert.equal(readFileSync(settings, 'utf8'), edited)
+  const forced = cliJson(dir, 'add', 'flow/settings', '--force')
+  assert.equal(forced.code, 0, forced.stderr)
+  const text = readFileSync(settings, 'utf8')
+  assert.ok(!text.includes('EDITED'))
+  assert.ok(text.includes("'acme-console:'"))
 })

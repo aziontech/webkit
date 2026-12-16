@@ -87,7 +87,11 @@ function dropModule(text, binding) {
 
 function importLines(text) {
   return [...text.matchAll(/^[ \t]*import\s+([^'"\n]*?)\s*from\s+['"]([^'"]+)['"];?[ \t]*\n/gm)]
-    .map((match) => ({ line: match[0], binding: match[1].trim(), spec: match[2] }))
+    .map((match) => ({
+      line: match[0],
+      binding: match[1].trim(),
+      spec: match[2]
+    }))
     .concat(
       [...text.matchAll(/^[ \t]*import\s+['"]([^'"]+)['"];?[ \t]*\n/gm)].map((match) => ({
         line: match[0],
@@ -98,9 +102,8 @@ function importLines(text) {
 }
 
 function transformSource(root, file, text, template) {
-  const areas = TEMPLATES[template]
   const area = AREAS.find((name) => routeFile(name) === file)
-  if (area && !areas.includes(area)) return EMPTY_ROUTES
+  if (area && template && !TEMPLATES[template].includes(area)) return EMPTY_ROUTES
   let out = text
   for (const entry of importLines(text)) {
     if (!entry.spec.startsWith('.')) continue
@@ -232,20 +235,32 @@ function starterManifest(root, files, packageRoot = PACKAGE_ROOT) {
   for (const [id, entry] of Object.entries(manifest.blocks ?? {})) {
     const kept = (entry.files ?? [])
       .filter((copied) => files.has(copied.path))
-      .map((copied) => ({ ...copied, checksum: canonicalChecksum(packageRoot, copied) }))
+      .map((copied) => ({
+        ...copied,
+        checksum: canonicalChecksum(packageRoot, copied)
+      }))
     if (kept.length) blocks[id] = { ...entry, version: OWN.version, files: kept }
   }
   return { ...manifest, blocks }
 }
 
-function renameStorage(files, name) {
-  for (const [rel, text] of files) {
-    if (text.includes(DEMOS_STORAGE)) files.set(rel, text.split(DEMOS_STORAGE).join(`${name}:`))
-  }
-}
-
 function retitle(html, name) {
   return html.replace(/<title>[^<]*<\/title>/, `<title>${name}</title>`)
+}
+
+function renameForApp(file, text, name) {
+  const renamed = text.split(DEMOS_STORAGE).join(`${name}:`)
+  return file === 'index.html' ? retitle(renamed, name) : renamed
+}
+
+export function appName(projectDir) {
+  const path = join(projectDir, 'package.json')
+  const declared = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')).name : null
+  return typeof declared === 'string' && declared ? declared : basename(resolve(projectDir))
+}
+
+export function appVersion(source, file, text, name) {
+  return renameForApp(file, transformSource(source, file, text, null), name)
 }
 
 function isEmptyDir(dir) {
@@ -268,8 +283,8 @@ export function createStarter(
   if (!isEmptyDir(target)) throw new Error(`${target} already exists and is not empty.`)
   const name = basename(target)
   const files = starterFiles(source, template)
-  files.set('index.html', retitle(files.get('index.html') ?? '', name))
-  renameStorage(files, name)
+  files.set('index.html', files.get('index.html') ?? '')
+  for (const [rel, text] of files) files.set(rel, renameForApp(rel, text, name))
   const written = []
   const write = (rel, content) => {
     mkdirSync(dirname(join(target, rel)), { recursive: true })
