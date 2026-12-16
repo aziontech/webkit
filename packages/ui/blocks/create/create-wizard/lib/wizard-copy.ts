@@ -61,7 +61,7 @@ export const WIZARD_COPY = {
   countriesPlaceholder: 'US\nCA',
   countriesHelper: 'One or more countries, one two-letter ISO 3166-1 code per line, such as US.',
 
-  choosePolicy: 'Select a policy to continue',
+  choosePolicy: 'Choose a policy to continue',
   findPolicy: 'Find policy',
   policies: 'Policies',
   moduleOffTag: 'IP filtering off',
