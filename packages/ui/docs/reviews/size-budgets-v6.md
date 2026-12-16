@@ -7873,3 +7873,7 @@ Budget-raise: stats-section 9.65 KB → 9.7 KB (measured 9.65 KB): the 5.14 port
 Budget-raise: steps-list-section 4.6 KB → 9.55 KB (measured 9.52 KB): the card variant (the 5.x step-grid band) adds numbered cards, the header button through `primaryAction` (SectionActions and Button) and the rule that fills in on scroll (`useIntersectionObserver`).
 
 Budget-raise: connectors-section 11 KB → 12.3 KB (measured 12.23 KB): the budget came from the 5.14 port, measured on main; on ai the section builds against 6.0 SectionBand, Button and tailwind-merge 3.7.
+
+Budget-raise: css-button 11.9 KB → 11.95 KB (measured 11.92 KB without the anchored-popover reset): the theme sets `scrollbar-gutter: stable` on `html` so a scroll lock does not shift the page, and every app's stylesheet carries it. The `:where([data-anchored-popover])` reset in `@aziontech/ui/styles` adds about 0.03 KB more and is left to the overlay lane.
+
+Budget-raise: css-console 28 KB → 28.05 KB (measured 28.01 KB without the anchored-popover reset): the theme's `scrollbar-gutter: stable` and the `hidden="until-found"` and data-attribute enter classes of the Tabs panels. The anchored-popover reset is left to the overlay lane.

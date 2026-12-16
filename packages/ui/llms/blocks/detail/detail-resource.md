@@ -349,6 +349,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-resource/parts/build-branch-row.vue`
 - `blocks/detail/detail-resource/parts/build-command-row.vue`
 - `blocks/detail/detail-resource/parts/build-repository-row.vue`
+- `blocks/detail/detail-resource/parts/build-token-group.vue`
 - `blocks/detail/detail-resource/parts/application-build-overview.vue`
 - `blocks/detail/detail-resource/parts/application-build-page.vue`
 - `blocks/detail/detail-resource/parts/deploy-action.vue`
