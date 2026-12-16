@@ -8,12 +8,13 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "The numbered-stages band of a marketing page: a header, then a framed ordered list where each stage is one row with its two-digit number, name and sentence, and an optional scene beside the list. It is a page section: the site places it from a `{ _id: 'steps-list-section', props, scenes? }` entry and binds `props` straight onto it. It composes the shared `SectionBand` part (`module`, `module-header` and `registration-frame`), with `label` set to `title` and `marks=\"bottom\"`. Unlike `process-scroll-section`, the stages stay in one static column that reads top to bottom, with no horizontal track and no pinning.",
+ "purpose": "The numbered-stages band of a marketing page: a header, then a framed ordered list where each stage is one row with its two-digit number, name and sentence, and an optional scene beside the list. It is a page section: the site places it from a `{ _id: 'steps-list-section', props, scenes? }` entry and binds `props` straight onto it. It composes the shared `SectionBand` part (`module`, `module-header` and `registration-frame`), with `label` set to `title` and `marks=\"bottom\"`. Unlike `process-scroll-section`, the stages stay static, with no horizontal track and no pinning. The `list` variant stacks them in one column that reads top to bottom; the `card` variant (the \"how it works\" band, formerly `step-grid` on the 5.x branch) sets them side by side as numbered cards, three or four to a row, joined by a rule that fills in when the band scrolls into view, with an optional button beside the header.",
  "setup": null,
  "useWhen": [
   "Use StepsListSection to list the stages of a process in order, such as a hiring process, an onboarding path or a migration plan, placed from page JSON.",
   "Rendering page JSON, or you need a whole band with no custom content: the section (`steps-list-section`). Building an SFC by hand: compose `Module`, `ModuleHeader` and `RegistrationFrame` yourself.",
-  "Three to six stages that each fit one sentence, with an optional scene filling the other half."
+  "Three to six stages that each fit one sentence, with an optional scene filling the other half (`list`).",
+  "A short \"how it works\" process (apply, integrate, launch) that ends in one call to action: `variant=\"card\"` with `primaryAction`."
  ],
  "avoidWhen": [
   "For stages that each carry a picture or a long text and should scroll sideways as tall cards: use `process-scroll-section`.",
@@ -29,7 +30,8 @@
   "Name each stage with a noun phrase and keep its sentence to one line of intent.",
   "Give the band a scene (a registered scene in the entry's `scenes.scene`) when the list is short; the list runs full width without one.",
   "`descriptionWidth` from the sample is left out on purpose: no page data sets it, and the header keeps its default measure.",
-  "Set `ariaLabel` to name the list for screen readers (\"Hiring process stages\")."
+  "Set `ariaLabel` to name the list for screen readers (\"Hiring process stages\").",
+  "With `variant=\"card\"`, use three, four or six stages: the row takes three or four cards, whichever leaves fewer empty cells in the last row, and a name of one or two words reads best on a card."
  ],
  "props": [
   {
@@ -80,6 +82,20 @@
    "default": "''",
    "required": "false",
    "doc": "Accessible name of the ordered list; empty leaves the list unnamed inside the named band."
+  },
+  {
+   "name": "variant",
+   "type": "StepsListSectionVariant",
+   "default": "'list'",
+   "required": "false",
+   "doc": "Layout of the stages: `list` stacks one numbered row per stage, `card` sets numbered cards side by side, joined by a rule that fills in when the band scrolls into view."
+  },
+  {
+   "name": "primaryAction",
+   "type": "StepsListSectionAction",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Button beside the header, secondary; shown only with a label and a link."
   }
  ],
  "events": [],
@@ -87,7 +103,7 @@
   {
    "name": "scene",
    "scope": "—",
-   "notes": "The scene set beside the list from `lg` up and under it below; without it the list runs the full width."
+   "notes": "The scene set beside the list from `lg` up and under it below; without it the list runs the full width. The `card` variant draws no scene."
   }
  ],
  "styleSeam": false,
@@ -97,6 +113,10 @@
   {
    "name": "Default",
    "file": "examples/steps-list-section/default.vue"
+  },
+  {
+   "name": "Variants",
+   "file": "examples/steps-list-section/variants.vue"
   },
   {
    "name": "Site JSON",
