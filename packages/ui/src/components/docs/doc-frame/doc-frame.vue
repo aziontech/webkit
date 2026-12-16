@@ -3,12 +3,12 @@
     defaultDocument,
     useEventListener,
     useMediaQuery,
-    useMounted,
-    useScrollLock
+    useMounted
   } from '@vueuse/core'
   import { computed, nextTick, onMounted, ref, useAttrs, watch } from 'vue'
 
   import { useFocusTrap } from '../../../composables/use-focus-trap'
+  import { usePageScrollLock } from '../../../composables/use-page-scroll-lock'
   import { useTeleportReady } from '../../../composables/use-teleport-ready'
   import { usePortalLocale, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -140,7 +140,7 @@
 
   const armed = ref(false)
 
-  const isScrollLocked = useScrollLock(defaultDocument?.body)
+  usePageScrollLock(zoomed)
 
   const flipTransform = (from: DOMRect, to: DOMRect) => {
     if (!to.width || !to.height) return ''
@@ -192,9 +192,6 @@
     if (flip.value) zoomed.value = false
   }
 
-  watch(zoomed, (isOpen) => {
-    isScrollLocked.value = isOpen
-  })
 
   useFocusTrap(overlayEl, zoomed)
 

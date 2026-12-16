@@ -202,6 +202,7 @@ const emitBaseLayer = () =>
     '  html {',
     '    -webkit-font-smoothing: antialiased;',
     '    -moz-osx-font-smoothing: grayscale;',
+    '    scrollbar-gutter: stable;',
     '  }',
     '',
     '  body {',
