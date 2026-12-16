@@ -44,20 +44,22 @@ This is the same prompt as the Start building card on [design.azion.run](https:/
 Build my app with Azion UI (Vue 3). Follow these steps in order.
 
 1. Start from the demos.
-   - A new console app: run `npx @aziontech/ui create <name> --template app` (use `--template site` for a marketing site, `--template docs` for a documentation site). It copies the demo pages of this release and runs `init`.
-   - An existing Vue app: run `npx @aziontech/ui init`, then `npx @aziontech/ui add shell/shell-console` for the console layout.
+   - The whole console as the demos show it: run `npx @aziontech/ui create <name> --template app` (use `--template site` for a marketing site, `--template docs` for a documentation site). It copies every demo page of this release and runs `init`.
+   - Only some screens (most apps): create a Vue app with TypeScript and Vue Router (`npm create vue@latest <name>`), run `git init`, then `npx @aziontech/ui init` and `npx @aziontech/ui add shell/shell-console` for the console layout. Step 4 adds one flow per screen.
+   - An existing Vue app: run `git init` if it is not a repository yet, then `npx @aziontech/ui init` and `npx @aziontech/ui add shell/shell-console`.
 2. Before writing any UI, read `AGENTS.md`, the `azion-ui-usage` skill in `.agents/skills/` and the skill it points to for each task (for a console, `azion-ui-navigation` first), and the rules in `.agents/rules/`. Use the `azion-ui` MCP server for every lookup.
 3. Import correctly.
-   - Once, in `src/main.ts`: `import './azion-ui.css'` (the file `init` writes) and `import '@aziontech/icons'`. Mount one `ConfigProvider` at the app root and wire toasts with `.use(ToastPlugin)`.
+   - Once, in `src/main.ts`, keep what `create` or `init` already wired; otherwise add `import './azion-ui.css'` (the file `init` writes) and `import '@aziontech/icons'`, mount one `ConfigProvider` at the app root, and wire toasts with `.use(ToastPlugin)` unless a `<Toaster>` is already mounted.
    - One component per import, from its own path: `import Button from '@aziontech/ui/button'`. The binding is the last path segment in PascalCase (`@aziontech/ui/icon-button` is `IconButton`).
    - A component made of parts (Dialog, Table, Tabs): import the root once and use its parts with a dot (`<Dialog.Header>`). Import `@aziontech/ui/<name>-root` when you only need the root.
    - Never guess a path: get it from `get_import` or `get_component`. Never import from `@aziontech/ui` alone, from a category path (`@aziontech/ui/action/button`) or from `src/`.
    - Icons are `<i class="az az-<name>" />`. Colours, spacing and type come from `@aziontech/theme` tokens only: no hex values, no Tailwind colour names.
 4. For every screen, in this order:
-   - the demo flow that does it (`search_demos`, then `npx @aziontech/ui add flow/<name>`);
+   - the demo flow that does it (`search_demos`, or `npx @aziontech/ui add flow` to list them, then `npx @aziontech/ui add flow/<name>`);
    - otherwise the block (`search_blocks`, then `npx @aziontech/ui add <block-id>`);
    - otherwise existing components only, used exactly as `get_component` documents them.
    Never hand-build a control, and never edit a copied block: pass your content and data through its props and handle its events. A block that needs a change gets it upstream, then `add <block-id> --force`.
+   Demo flows run on sample data: replace the sample imports and the demo store in your own pages and glue (`src/pages`, `src/lib`) with your data, and pass it to the blocks through their props.
 5. If nothing existing fits, stop and tell me what is missing. Do not invent it.
 6. It is done only when `npx @aziontech/ui check --strict`, `npx vue-tsc --noEmit` and the build pass, and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed, so every pull request runs the same checks.
 ```
@@ -70,21 +72,22 @@ This is the same prompt as the Start contributing card on [design.azion.run](htt
 I want to contribute to Azion UI.
 
 1. Set up: clone `https://github.com/aziontech/webkit` and run `pnpm install`, which turns on the commit and push checks.
-2. Read before anything else, in this order: `AGENTS.md`, `contributing/AGENTS.md`, `contributing/rules/README.md` and every rule it lists that applies to the change, then `contributing/docs/BUILD_GUIDE.md`.
+2. Read before anything else, in this order: `AGENTS.md`, `contributing/AGENTS.md`, `contributing/rules/README.md` and `contributing/docs/BUILD_GUIDE.md`. Once you know the change, read every rule in `contributing/rules/` that applies to it.
 3. Skills and agents are not optional. Whenever a step names a skill, open `contributing/skills/<name>/SKILL.md` and follow it yourself, even if your tool did not load it. When a step names an agent, use `contributing/agents/<name>.md` as that agent's brief. Never skip a step because a command did not trigger it.
 4. Every change starts from a GitHub issue made with its template: New component, New block, New demo flow, Change a component or Visual bug.
 5. Follow the flow for the kind of change:
    - New component: `contributing/commands/component-new.md`.
    - New block: `contributing/commands/block-new.md`.
-   - Change or bug fix: the same flow from step 2 with the existing spec. Edit the spec first, then the code.
+   - Change or bug fix: the same flow from step 2 with the existing spec. Edit the spec first, as the "Change" section of `CONTRIBUTING.md` says (bump `spec_version`, recompute the checksum; only the sections you touch must meet today's template, and older gaps are listed in the PR, not fixed in it), then the code.
    - Demo flow (`apps/demos`): the "Demo flow" section of `contributing/docs/BUILD_GUIDE.md`. Pages are made only from block copies (`npx @aziontech/ui add <block> --dest src/blocks`); never edit a copy: change the block in `packages/ui/blocks/`, run `pnpm --filter @aziontech/ui build:catalog` and copy it again with `--force`. Add the route to `flows.json` and a task to `agent-tasks.json`. If no block draws what a page needs, build that block first with `block-new`.
 6. Pick the release type honestly; the PR title is the commit release-please reads.
    - `fix(ui): …` is a patch: a bug fix that leaves the public API as it is.
    - `feat(ui): …` is a minor: a new component or block (it ships as preview), or a new optional prop, event or slot on an existing component.
    - A breaking change to a GA component (a removed or renamed prop, event, slot, value or export; a changed type, default or payload; a new required prop) is a major: put `!` in the title (`feat(ui)!: …`), ship the migration entry, and prefer a deprecation cycle. A preview component may still change its API in a minor.
+   - `docs(ui): …` or `test(ui): …` releases nothing on its own: a change to examples, docs or tests only.
    - `check:api-diff` fails a `fix` that changes the API and a breaking change without `!`.
 7. Before the PR, all of these pass: `pnpm --filter @aziontech/ui run gates` (it also runs the browser tests of the components and blocks you touched); for a demo flow, `pnpm --filter @aziontech/ui check:demos`; the `ui-craft` review (`contributing/skills/ui-craft/SKILL.md`); and the usage check.
-8. Without Claude Code, run `node contributing/scripts/hooks-on-diff.mjs` after every write: it runs the same checks the Claude Code hooks run.
+8. Without Claude Code, run `node contributing/scripts/hooks-on-diff.mjs --base <the branch you started from>` after every write: it runs the same checks the Claude Code hooks run.
 9. Open the PR with the `contributing/commands/pr-open.md` flow (signed commits). Never use `--no-verify`. If a gate fails and you cannot fix it, stop and tell me.
 ```
 
@@ -102,20 +105,28 @@ The path for apps and screens that use the packages, in the order of the
 
 The `ui` CLI ships inside the `@aziontech/ui` package — there is no separate CLI to install.
 
-**A new app starts from the demos.** `create` writes a Vite + Vue app from the demo pages of this
-release and runs `init` in it:
+There are three starts, all from the demos.
+
+**The whole console as the demos show it.** `create` writes a Vite + Vue app from every demo page
+of this release and runs `init` in it:
 
 ```bash
 npx @aziontech/ui create my-app --template app   # --template site (marketing site), --template docs (documentation site)
 ```
 
-**An existing Vue app** adopts the design system with `init`, then takes the console layout as a
-block:
+**Only some screens (most apps).** Create a Vue app with TypeScript and Vue Router, make it a
+repository, then adopt the design system and take the console layout as a block; each screen then
+comes in as one demo flow:
 
 ```bash
+npm create vue@latest my-app
+cd my-app && git init
 npx @aziontech/ui init
 npx @aziontech/ui add shell/shell-console
 ```
+
+**An existing Vue app** runs `git init` if it is not a repository yet, then the same `init` and
+`add shell/shell-console`.
 
 `init` reads the project before it writes anything, never clobbers a file, and is safe to re-run. It records `@aziontech/ui`, `@aziontech/theme` and `@aziontech/icons` (plus the lint peers) in `package.json`, writes the ESLint, Stylelint and PostCSS configs, creates `src/azion-ui.css` as the single CSS entry (with `src/azion-ui.sources.css`, the Azion UI files the app imports, so the stylesheet holds only their classes; init adds the `@aziontech/ui/vite-plugin` plugin to `vite.config` to keep that list current), registers the Azion UI MCP server in `.mcp.json` so AI tools get the component catalog, writes the skills and rules to `.agents/` and the Azion UI block to `AGENTS.md`, adds a lint-on-commit hook, writes `.github/workflows/azion-ui.yml` (the same checks on every pull request; an existing file is never overwritten, `--no-ci` skips it), and prepends the entry imports to `src/main.*`. Preview the whole plan with `--dry-run`, and use `-y` for CI or scripted runs.
 
@@ -130,7 +141,7 @@ npx @aziontech/ui doctor
 
 ### Build each screen in this order
 
-1. **A demo flow** that does the job: `search_demos` in the MCP, then `npx @aziontech/ui add flow/<name>` (the pages, block copies and glue the demo runs).
+1. **A demo flow** that does the job: `search_demos` in the MCP (or `npx @aziontech/ui add flow` to list them), then `npx @aziontech/ui add flow/<name>` (the pages, block copies and glue the demo runs). A flow runs on sample data: replace the sample imports and the demo store in your own pages and glue (`src/pages`, `src/lib`) with your data, and pass it to the blocks through their props.
 2. **Otherwise a block**: `npx @aziontech/ui search <the screen in plain words>` (or `search_blocks`), then `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state). It copies the reviewed SFC into your views and records it in `azion-ui.blocks.json`. Never edit the copy: pass your content and data through its props and handle its events. A block that needs a change gets it upstream, then `add <block-id> --force` (`check --strict` fails an edited copy).
 3. **Otherwise existing components**, used exactly as `get_component` documents them (`suggest_component` finds one). Never hand-build a control.
 4. **Nothing fits?** Stop and report what is missing. Do not invent it.
@@ -141,7 +152,7 @@ A screen is done when `npx @aziontech/ui check --strict`, `npx vue-tsc --noEmit`
 
 ### Import components
 
-Once, in `src/main.ts`: `import './azion-ui.css'` and `import '@aziontech/icons'`, one `ConfigProvider` at the app root and `.use(ToastPlugin)` (`create` and `init` write the imports). Then one component per import, from its own path; take the path from `get_import` or `get_component`, never guess it:
+Once, in `src/main.ts`, keep what `create` or `init` already wired; otherwise add `import './azion-ui.css'` and `import '@aziontech/icons'`, one `ConfigProvider` at the app root and `.use(ToastPlugin)` unless a `<Toaster>` is already mounted. Then one component per import, from its own path; take the path from `get_import` or `get_component`, never guess it:
 
 ```vue App.vue
 <script setup>
@@ -208,8 +219,9 @@ The path for people and agents who maintain the design system itself, in the ord
 
 1. Clone the repo and run `pnpm install` (it turns on the commit and push checks).
 2. Read [`AGENTS.md`](./AGENTS.md), [`contributing/AGENTS.md`](./contributing/AGENTS.md),
-   [`contributing/rules/README.md`](./contributing/rules/README.md) and the rules it lists, then
-   [`contributing/docs/BUILD_GUIDE.md`](./contributing/docs/BUILD_GUIDE.md). Any agent reads the
+   [`contributing/rules/README.md`](./contributing/rules/README.md) and
+   [`contributing/docs/BUILD_GUIDE.md`](./contributing/docs/BUILD_GUIDE.md); once you know the
+   change, read every rule in `contributing/rules/` that applies to it. Any agent reads the
    rules in `contributing/rules/` and the skills in `contributing/skills/<name>/SKILL.md` itself: a
    command names the skill, and the agent opens and follows it even when its tool did not load it.
 3. Every change starts from an issue made with its template: New component, New block, New demo
@@ -217,18 +229,21 @@ The path for people and agents who maintain the design system itself, in the ord
 4. The flow by kind: a new component runs
    [`contributing/commands/component-new.md`](./contributing/commands/component-new.md), a new block
    [`contributing/commands/block-new.md`](./contributing/commands/block-new.md), a change or a fix the
-   same flow with the existing spec (spec first, then code), and a demo flow in `apps/demos` the
+   same flow with the existing spec (spec first: bump `spec_version`, recompute the checksum, and
+   only the sections you touch must meet today's template), and a demo flow in `apps/demos` the
    "Demo flow" section of the build guide (pages only from block copies; never edit a copy).
 5. The release type is honest, because the PR title is the commit release-please reads: `fix(ui):`
    is a patch and leaves the public API as it is; `feat(ui):` is a minor (a new component or block,
    which ships as preview, or a new optional prop, event or slot); a breaking change to a GA
    component is a major with `!` in the title and a migration entry. A preview component may still
-   change its API in a minor. `check:api-diff` fails a `fix` that changes the API and a breaking
+   change its API in a minor. `docs(ui):` or `test(ui):` (examples, docs or tests only) releases
+   nothing on its own. `check:api-diff` fails a `fix` that changes the API and a breaking
    change without `!`.
 6. Before the PR: `pnpm --filter @aziontech/ui run gates` (it also runs the browser tests of the
    components and blocks you touched), `pnpm --filter @aziontech/ui check:demos` for a demo flow,
    the `ui-craft` review and the usage check. Without Claude Code, run
-   `node contributing/scripts/hooks-on-diff.mjs` after every write. Open the PR with
+   `node contributing/scripts/hooks-on-diff.mjs --base <the branch you started from>` after every
+   write. Open the PR with
    [`contributing/commands/pr-open.md`](./contributing/commands/pr-open.md) (signed commits, never
    `--no-verify`); a gate you cannot fix stops the work.
 

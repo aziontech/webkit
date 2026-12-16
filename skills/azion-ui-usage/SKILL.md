@@ -26,23 +26,33 @@ enforced_by:
 Build in this order, every time. The `azion-ui` MCP server answers every lookup.
 
 1. **Start from the demos.**
-   - A new console app: `npx @aziontech/ui create <name> --template app` (`--template site` for a
-     marketing site, `--template docs` for a documentation site). It copies the demo pages of this
-     release and runs `init`.
-   - An existing Vue app: `npx @aziontech/ui init`, then `npx @aziontech/ui add shell/shell-console`
-     for the console layout.
+   - The whole console as the demos show it: `npx @aziontech/ui create <name> --template app`
+     (`--template site` for a marketing site, `--template docs` for a documentation site). It copies
+     every demo page of this release and runs `init`.
+   - Only some screens (most apps): create a Vue app with TypeScript and Vue Router
+     (`npm create vue@latest <name>`), run `git init`, then `npx @aziontech/ui init` and
+     `npx @aziontech/ui add shell/shell-console` for the console layout. Step 4 adds one flow per
+     screen.
+   - An existing Vue app: `git init` if it is not a repository yet, then `npx @aziontech/ui init` and
+     `npx @aziontech/ui add shell/shell-console`.
 2. **Read before writing UI:** `AGENTS.md`, this skill, the skill it points to for the task (for a
    console, `azion-ui-navigation` first) and the rules in `.agents/rules/`.
-3. **Import correctly** (§ Imports below): `./azion-ui.css` and `@aziontech/icons` once in
-   `src/main.ts`, one `ConfigProvider` at the app root, `.use(ToastPlugin)`; one component per import
+3. **Import correctly** (§ Imports below): in `src/main.ts`, keep what `create` or `init` already
+   wired; otherwise add `./azion-ui.css` and `@aziontech/icons` once, one `ConfigProvider` at the app
+   root and `.use(ToastPlugin)` unless a `<Toaster>` is already mounted. One component per import
    from its own flat path, never guessed.
 4. **For every screen, in this order:**
-   - the demo flow that does it: `search_demos`, then `npx @aziontech/ui add flow/<name>`;
+   - the demo flow that does it: `search_demos` (or `npx @aziontech/ui add flow` to list them), then
+     `npx @aziontech/ui add flow/<name>`;
    - otherwise the block: `search_blocks`, then `npx @aziontech/ui add <block-id>`;
    - otherwise existing components only, used exactly as `get_component` documents them.
 
    Never hand-build a control, and never edit a copied block's markup or classes: change only its
    content, pass your data through its props and handle its events.
+
+   Demo flows run on sample data: replace the sample imports and the demo store in your own pages and
+   glue (`src/pages`, `src/lib`) with your data, and pass it to the blocks through their props. Never
+   change the sample in a block copy.
 5. **If nothing existing fits, stop and report what is missing.** Do not invent it: no hand-made
    control, no guessed component, prop or import path.
 6. **Done** only when `npx @aziontech/ui check --strict`, `npx vue-tsc --noEmit` and the build pass,
@@ -114,7 +124,9 @@ Before composing anything, check whether the screen already runs in a demo flow:
 wired together (onboarding, support, sign-in, the resources list to delete). Find it with the MCP
 `search_demos` (`npx @aziontech/ui add flow` lists the flows, `catalog/demos.json` holds them) and
 install it with `npx @aziontech/ui add flow/<name>`: its pages, block copies and glue, exactly as the
-demo runs them.
+demo runs them. The flow runs on sample data until you replace it: swap the sample imports and the
+demo store in the pages and glue (`src/pages`, `src/lib`) for your own data, and leave the block
+copies as `add` wrote them.
 
 When no flow does it, check whether the screen exists as a block:
 `npx @aziontech/ui search <the screen in plain words>` ("login", "account settings", "delete
@@ -285,9 +297,10 @@ real components in a device-sized viewport in docs, `BrowserFrame`.
 
 ## Imports
 
-- Once, in `src/main.ts`: `import './azion-ui.css'` (the file `init` writes) and
-  `import '@aziontech/icons'`. Mount one `ConfigProvider` at the app root and wire toasts with
-  `.use(ToastPlugin)` (§ App-level setup).
+- Once, in `src/main.ts`, keep what `create` or `init` already wired; otherwise add
+  `import './azion-ui.css'` (the file `init` writes) and `import '@aziontech/icons'`, mount one
+  `ConfigProvider` at the app root, and wire toasts with `.use(ToastPlugin)` unless a `<Toaster>` is
+  already mounted (§ App-level setup).
 - One component per import, from its own path: `import Button from '@aziontech/ui/button'`. The
   binding is the last path segment in PascalCase (`@aziontech/ui/icon-button` is `IconButton`).
 - A component made of parts (Dialog, Table, Tabs): import the root once and use its parts with a dot

@@ -29,12 +29,18 @@ npx @aziontech/ui init
 `init` reads your project first and never clobbers existing files — run with `--dry-run`
 to preview the plan. Every command is described in `node_modules/@aziontech/ui/docs/toolkit/CLI.md`.
 
-Starting a new app instead? `create` writes one from the demo pages of this release and runs
-`init` in it, so it starts with the agent files and the MCP server:
+Want the whole console as the demos show it? `create` writes a new app from every demo page of
+this release and runs `init` in it, so it starts with the agent files and the MCP server:
 
 ```bash
 npx @aziontech/ui create my-app --template app   # or site, docs
 ```
+
+Need only some screens (most apps)? Start a Vue app with TypeScript and Vue Router
+(`npm create vue@latest my-app`), run `git init`, `npx @aziontech/ui init` and
+`npx @aziontech/ui add shell/shell-console`, then add one demo flow per screen
+(`npx @aziontech/ui add flow` lists them). A flow runs on sample data: replace it in your own
+pages and glue (`src/pages`, `src/lib`), never in the block copies.
 
 ### 2 · Add the theme CSS
 
@@ -149,6 +155,7 @@ The full pattern catalog, how to build a component by hand and how to use ours, 
 npx @aziontech/ui search delete confirmation   # blocks, components and examples
 npx @aziontech/ui view button                   # a component's API, or a block's guidelines + SFC
 npx @aziontech/ui add edit/edit-delete-dialog   # copy a block into src/views
+npx @aziontech/ui add flow          # list the demo flows
 npx @aziontech/ui add flow/support # install a whole demo flow: its pages, block copies and glue
 npx @aziontech/ui diff delete-dialog # your copy vs the canonical block
 npx @aziontech/ui remove delete-dialog # delete the copy and its azion-ui.blocks.json entry
@@ -172,20 +179,22 @@ in the repository's README.
 Build my app with Azion UI (Vue 3). Follow these steps in order.
 
 1. Start from the demos.
-   - A new console app: run `npx @aziontech/ui create <name> --template app` (use `--template site` for a marketing site, `--template docs` for a documentation site). It copies the demo pages of this release and runs `init`.
-   - An existing Vue app: run `npx @aziontech/ui init`, then `npx @aziontech/ui add shell/shell-console` for the console layout.
+   - The whole console as the demos show it: run `npx @aziontech/ui create <name> --template app` (use `--template site` for a marketing site, `--template docs` for a documentation site). It copies every demo page of this release and runs `init`.
+   - Only some screens (most apps): create a Vue app with TypeScript and Vue Router (`npm create vue@latest <name>`), run `git init`, then `npx @aziontech/ui init` and `npx @aziontech/ui add shell/shell-console` for the console layout. Step 4 adds one flow per screen.
+   - An existing Vue app: run `git init` if it is not a repository yet, then `npx @aziontech/ui init` and `npx @aziontech/ui add shell/shell-console`.
 2. Before writing any UI, read `AGENTS.md`, the `azion-ui-usage` skill in `.agents/skills/` and the skill it points to for each task (for a console, `azion-ui-navigation` first), and the rules in `.agents/rules/`. Use the `azion-ui` MCP server for every lookup.
 3. Import correctly.
-   - Once, in `src/main.ts`: `import './azion-ui.css'` (the file `init` writes) and `import '@aziontech/icons'`. Mount one `ConfigProvider` at the app root and wire toasts with `.use(ToastPlugin)`.
+   - Once, in `src/main.ts`, keep what `create` or `init` already wired; otherwise add `import './azion-ui.css'` (the file `init` writes) and `import '@aziontech/icons'`, mount one `ConfigProvider` at the app root, and wire toasts with `.use(ToastPlugin)` unless a `<Toaster>` is already mounted.
    - One component per import, from its own path: `import Button from '@aziontech/ui/button'`. The binding is the last path segment in PascalCase (`@aziontech/ui/icon-button` is `IconButton`).
    - A component made of parts (Dialog, Table, Tabs): import the root once and use its parts with a dot (`<Dialog.Header>`). Import `@aziontech/ui/<name>-root` when you only need the root.
    - Never guess a path: get it from `get_import` or `get_component`. Never import from `@aziontech/ui` alone, from a category path (`@aziontech/ui/action/button`) or from `src/`.
    - Icons are `<i class="az az-<name>" />`. Colours, spacing and type come from `@aziontech/theme` tokens only: no hex values, no Tailwind colour names.
 4. For every screen, in this order:
-   - the demo flow that does it (`search_demos`, then `npx @aziontech/ui add flow/<name>`);
+   - the demo flow that does it (`search_demos`, or `npx @aziontech/ui add flow` to list them, then `npx @aziontech/ui add flow/<name>`);
    - otherwise the block (`search_blocks`, then `npx @aziontech/ui add <block-id>`);
    - otherwise existing components only, used exactly as `get_component` documents them.
    Never hand-build a control, and never edit a copied block: pass your content and data through its props and handle its events. A block that needs a change gets it upstream, then `add <block-id> --force`.
+   Demo flows run on sample data: replace the sample imports and the demo store in your own pages and glue (`src/pages`, `src/lib`) with your data, and pass it to the blocks through their props.
 5. If nothing existing fits, stop and tell me what is missing. Do not invent it.
 6. It is done only when `npx @aziontech/ui check --strict`, `npx vue-tsc --noEmit` and the build pass, and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed, so every pull request runs the same checks.
 ```

@@ -16,16 +16,22 @@ them is optional):
 
 ### Build order: demo flow, then block, then components
 
-1. **Start from the demos.** New app: `npx @aziontech/ui create <name> --template app` (`site`,
-   `docs`). Existing Vue app: `npx @aziontech/ui init`, then `npx @aziontech/ui add shell/shell-console`.
-2. **Every screen, in this order:** the demo flow that does it (`search_demos`, then
-   `npx @aziontech/ui add flow/<name>`); otherwise the block (`search_blocks`, then
+1. **Start from the demos.** The whole console as the demos show it:
+   `npx @aziontech/ui create <name> --template app` (`site`, `docs`). Only some screens (most apps):
+   `npm create vue@latest <name>` (TypeScript, Vue Router), `git init`, `npx @aziontech/ui init`, then
+   `npx @aziontech/ui add shell/shell-console`. Existing Vue app: `git init` if it is not a repository
+   yet, then the same `init` and `add shell/shell-console`.
+2. **Every screen, in this order:** the demo flow that does it (`search_demos`, or
+   `npx @aziontech/ui add flow` to list them, then `npx @aziontech/ui add flow/<name>`); otherwise the block (`search_blocks`, then
    `npx @aziontech/ui add <block-id>`); otherwise existing components only, used exactly as
    `get_component` documents them. Never hand-build a control; never edit a copied block's markup or
-   classes: change only its content, pass your data through its props and handle its events.
+   classes: change only its content, pass your data through its props and handle its events. A flow
+   runs on sample data: replace the sample imports and the demo store in your own pages and glue
+   (`src/pages`, `src/lib`), never in the block copies.
 3. **Nothing fits? Stop and report what is missing.** Do not invent it.
-4. **Imports:** `./azion-ui.css` + `@aziontech/icons` once in `src/main.ts`, one `ConfigProvider`,
-   `.use(ToastPlugin)`; one component per flat path (`@aziontech/ui/icon-button` → `IconButton`),
+4. **Imports:** in `src/main.ts`, keep what `create` or `init` already wired; otherwise
+   `./azion-ui.css` + `@aziontech/icons` once, one `ConfigProvider`, `.use(ToastPlugin)` unless a
+   `<Toaster>` is already mounted; one component per flat path (`@aziontech/ui/icon-button` → `IconButton`),
    compound parts with a dot, `<name>-root` for the root alone; paths from `get_import` /
    `get_component`, never guessed, never `@aziontech/ui` alone, a category path or `src/`; icons
    `az az-<name>`; theme tokens only.
