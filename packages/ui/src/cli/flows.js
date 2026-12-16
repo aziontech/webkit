@@ -119,10 +119,10 @@ function routesFile(projectDir, source, flow, opts) {
   const recorded = recordedRoutes(projectDir, flow)
   const wanted = new Set([...recorded, ...flow.routes])
   const paths = opts.declared.routes.filter((path) => wanted.has(path))
-  const { pages, catchAlls } = flowRecords(source, { ...flow, routes: paths })
+  const { pages, fallbacks } = flowRecords(source, { ...flow, routes: paths })
   const content = flowRoutesSource(
     source,
-    [...pages, ...catchAlls].map((record) => record.path)
+    [...pages, ...fallbacks].map((record) => record.path)
   )
   const file = fileStatus(projectDir, flowRoutesPath(flow.name), content, [content], opts.force)
   const status = recorded.length && file.status === 'kept' ? 'update' : file.status
@@ -172,7 +172,7 @@ export function planAddFlow(projectDir, id, opts = {}) {
   }
 }
 
-export const flowWrites = (plan) =>
+const flowWrites = (plan) =>
   [...plan.files, plan.routesFile].filter((file) => WRITES.has(file.status))
 
 export function applyAddFlow(projectDir, plan) {

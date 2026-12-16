@@ -63,12 +63,12 @@ for (const flow of flows) {
       const expected = [...resolved.pages, ...resolved.blockFiles, ...resolved.glue].sort()
       const routesPath = flowRoutesPath(flow.name)
       assert.deepEqual([...run.json.written].sort(), [...expected, routesPath].sort())
-      const { pages, catchAlls } = flowRecords(DEMOS, flow)
+      const { pages, fallbacks } = flowRecords(DEMOS, flow)
       assert.equal(
         readFileSync(join(dir, routesPath), 'utf8'),
         flowRoutesSource(
           DEMOS,
-          [...pages, ...catchAlls].map((record) => record.path)
+          [...pages, ...fallbacks].map((record) => record.path)
         )
       )
       for (const file of expected) {

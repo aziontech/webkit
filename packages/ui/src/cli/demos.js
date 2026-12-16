@@ -295,14 +295,14 @@ export function flowRecords(root, flow) {
   const pages = AREAS.flatMap((area) => readAreaRoutes(root, area)).filter((record) =>
     wanted.has(record.path)
   )
-  const catchAlls = AREAS.flatMap((area) => readAreaRoutes(root, area, { catchAll: true })).filter(
+  const fallbacks = AREAS.flatMap((area) => readAreaRoutes(root, area, { catchAll: true })).filter(
     (record) =>
       record.parents.length > 0 && pages.some((page) => startsWith(page.parents, record.parents))
   )
-  return { pages, catchAlls }
+  return { pages, fallbacks }
 }
 
 export function resolveFlow(root, flow, byFile = blockFiles(root)) {
-  const { pages, catchAlls } = flowRecords(root, flow)
-  return flowFiles(root, [...pages, ...catchAlls], byFile)
+  const { pages, fallbacks } = flowRecords(root, flow)
+  return flowFiles(root, [...pages, ...fallbacks], byFile)
 }

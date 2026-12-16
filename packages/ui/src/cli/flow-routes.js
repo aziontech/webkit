@@ -12,7 +12,7 @@ import {
 } from './demos.js'
 import { groupBody, objectProps, splitTopLevel, stringValue } from './demos/source-parse.js'
 
-export const FLOW_ROUTES_DIR = 'src/router/flows'
+const FLOW_ROUTES_DIR = 'src/router/flows'
 
 const DEMO_META = new Set(['indexTitle', 'example'])
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/
@@ -141,7 +141,7 @@ function keptRecords(context, nodes, wanted, top) {
   })
 }
 
-export function flowRoutes(root, paths) {
+function flowRoutes(root, paths) {
   const wanted = new Set(paths)
   return AREAS.flatMap((area) => {
     const tree = areaTree(root, area)
