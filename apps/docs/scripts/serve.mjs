@@ -95,7 +95,8 @@ function locator(root, spa) {
     if (existsSync(`${file}.html`)) return `${file}.html`
     const shell = FRAME_SHELLS.find((path) => path !== pathname && pathname.startsWith(path))
     if (shell) return locate(shell)
-    if (DEMOS_APP.test(pathname) && !extname(pathname)) return locate('/demos/')
+    if (DEMOS_APP.test(pathname) && !extname(pathname) && pathname !== '/demos/')
+      return locate('/demos/')
     if (spa && !extname(pathname)) return join(root, 'index.html')
     return null
   }
