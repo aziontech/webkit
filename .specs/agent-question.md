@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 3
 template: 2
-checksum: ea18a76884e0c4592d972543554ba62473ada6ef598907ceb4b4b0f00232e4a6
+checksum: 7eefb1e4d216a3e76872274a6a43d834e42d6acce51c0c6a001c55dbfe4282e6
 created: 2026-11-19
 last_updated: 2026-12-04
 ---
@@ -232,9 +232,10 @@ _None._
 _Examples in `packages/ui/examples/agent-question/`:_
 
 - Default: three `choice` questions in a run, counted `Question n of 3` (the second takes several answers), with Back, Skip and Next, keeping each answer when the reader goes back; the last answer shows the receipt.
-- Types: the answer controls side by side: `choice`, `choice` with `multiple`, `text`, `confirm`. Justified: `type` picks the control, so this is the composite example of the axis.
 - Loading: `status="running"`: the answer is being sent.
-- Resolved: the outcomes that stay in the thread: `success`, `skipped`, `canceled`, and `error` with its line. Justified: `status` is the card's state axis, as in `tool-approval`'s Resolved example.
+- Success, Skipped, Canceled: one card per outcome that stays in the thread (`success` keeps the answer as text).
+- Error: `status="error"` with its line, the controls kept for a retry.
+- Choice, Multiple, Text, Confirm: one card per answer control (`choice`, `choice` with `multiple`, `text`, `confirm`).
 
 ## Constraints — DO NOT
 

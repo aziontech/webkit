@@ -9,18 +9,12 @@
       status: 'error',
       description: 'The purge quota for this hour is used up.'
     },
-    { key: 'retry', title: 'Retrying the purge', status: 'running' },
-    { key: 'deploy', title: 'Deploying the workload', status: 'canceled' },
-    { key: 'notify', title: 'Notifying the team', status: 'skipped' },
-    { key: 'report', title: 'Writing the report', status: 'pending' }
+    { key: 'report', title: 'Writing the report', status: 'canceled' }
   ]
 </script>
 
 <template>
   <div class="w-full max-w-(--container-3xl)">
-    <AgentActivity
-      :steps="steps"
-      default-open
-    />
+    <AgentActivity :steps="steps" />
   </div>
 </template>

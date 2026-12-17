@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 5d8ffe9d16aadf6a235c1a465e4a334cd44907c5ab550a3ad65ae74276f71fab
+checksum: 3a1390a503a4773dbb3f8359bca9aa67bbf6ddde43877741955b89ed81c4ca6a
 created: 2026-11-19
 last_updated: 2026-12-11
 ---
@@ -206,7 +206,8 @@ _None._
 ## Examples
 
 - Default (`default.vue`): an inline MCP Apps widget (a plan picker) that starts with `ui/initialize` and asks for a tool call; the example answers the handshake, checks the tool against an allow-list and answers with `post()`.
-- Resolved URL (`resolved-url.vue`): `ui://` resources with no inline HTML, resolved from a table the app owns: one it maps to an `https` URL, and one it does not know and blocks (the blocked state). Justified: the second way a resource is shown, and the blocked state the spec defines.
+- Resolved URL (`resolved-url.vue`): a `ui://` resource with no inline HTML, resolved from a table the app owns to an `https` URL. Justified: the second way a resource is shown.
+- Blocked (`blocked.vue`): a `ui://` resource the app's table does not know, so `resolveUrl` returns an empty string and the frame shows the blocked state. Justified: the blocked state the spec defines.
 - Loading (`loading.vue`): a resource whose `resolveUrl` never settles, so the loading state stays.
 
 ## Constraints — DO NOT

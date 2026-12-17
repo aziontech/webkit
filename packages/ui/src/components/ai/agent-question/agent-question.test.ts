@@ -3,6 +3,15 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
+import CanceledExample from '../../../../examples/agent-question/canceled.vue'
+import ChoiceExample from '../../../../examples/agent-question/choice.vue'
+import ConfirmExample from '../../../../examples/agent-question/confirm.vue'
+import ErrorExample from '../../../../examples/agent-question/error.vue'
+import LoadingExample from '../../../../examples/agent-question/loading.vue'
+import MultipleExample from '../../../../examples/agent-question/multiple.vue'
+import SkippedExample from '../../../../examples/agent-question/skipped.vue'
+import SuccessExample from '../../../../examples/agent-question/success.vue'
+import TextExample from '../../../../examples/agent-question/text.vue'
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import AgentQuestion from './agent-question.vue'
@@ -491,5 +500,60 @@ describe('AgentQuestion', () => {
     expect(queryByTestId('agent-question__counter')).toHaveTextContent('Question 2 of 3')
     await rerender({ ...base, questionNumber: 1, questionCount: 1 })
     expect(queryByTestId('agent-question__counter')).toBeNull()
+  })
+
+  it.each([
+    ['Loading', LoadingExample, 'running'],
+    ['Success', SuccessExample, 'success'],
+    ['Skipped', SkippedExample, 'skipped'],
+    ['Canceled', CanceledExample, 'canceled'],
+    ['Error', ErrorExample, 'error']
+  ])('renders exactly the status its name says in the %s example', (_, example, status) => {
+    const cards = render(example).getAllByTestId('agent-question')
+    expect(cards).toHaveLength(1)
+    expect(cards[0]).toHaveAttribute('data-status', status)
+  })
+
+  it('sends the answer in the Loading example and keeps the controls in the Error example', () => {
+    const sending = render(LoadingExample)
+    expect(sending.getByTestId('agent-question')).toHaveAttribute('aria-busy', 'true')
+    sending.unmount()
+    const failed = render(ErrorExample)
+    expect(failed.getAllByTestId('agent-question__error')[0]).toHaveTextContent(
+      'Enter a full domain, such as shop.example.com.'
+    )
+    expect(failed.getByRole('textbox')).toBeTruthy()
+  })
+
+  it.each([
+    ['Success', SuccessExample],
+    ['Skipped', SkippedExample],
+    ['Canceled', CanceledExample]
+  ])('replaces the controls with the outcome in the %s example', (_, example) => {
+    const { getByTestId, queryByTestId } = render(example)
+    expect(getByTestId('agent-question__outcome')).toBeTruthy()
+    expect(queryByTestId('agent-question__submit')).toBeNull()
+  })
+
+  it.each([
+    ['Choice', ChoiceExample, 'choice', 'radio'],
+    ['Multiple', MultipleExample, 'choice', 'checkbox'],
+    ['Text', TextExample, 'text', 'textbox']
+  ])(
+    'renders exactly the answer control its name says in the %s example',
+    (_, example, type, role) => {
+      const { getAllByTestId, getAllByRole } = render(example)
+      const cards = getAllByTestId('agent-question')
+      expect(cards).toHaveLength(1)
+      expect(cards[0]).toHaveAttribute('data-type', type)
+      expect(getAllByRole(role).length).toBeGreaterThan(0)
+    }
+  )
+
+  it('names what each answer does in the Confirm example', () => {
+    const { getByTestId, getByRole } = render(ConfirmExample)
+    expect(getByTestId('agent-question')).toHaveAttribute('data-type', 'confirm')
+    expect(getByRole('button', { name: 'Turn it on' })).toBeTruthy()
+    expect(getByRole('button', { name: 'Leave it off' })).toBeTruthy()
   })
 })

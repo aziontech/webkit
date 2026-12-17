@@ -3,6 +3,9 @@ import { render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref, type VNodeChild } from 'vue'
 
+import ErrorExample from '../../../../examples/chat-message/error.vue'
+import PendingExample from '../../../../examples/chat-message/pending.vue'
+import StreamingExample from '../../../../examples/chat-message/streaming.vue'
 import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
@@ -729,5 +732,27 @@ describe('ChatMessage', () => {
       log.scrollTop = 0
       await waitFor(() => expect(rows[0]!.querySelector('button')).not.toBeNull())
     })
+  })
+
+  it.each([
+    ['Pending', PendingExample, 'pending'],
+    ['Streaming', StreamingExample, 'streaming'],
+    ['Error', ErrorExample, 'error']
+  ])('renders exactly the status its name says in the %s example', (_, example, status) => {
+    const messages = render(example).getAllByTestId('chat-message')
+    expect(messages).toHaveLength(1)
+    expect(messages[0]).toHaveAttribute('data-status', status)
+  })
+
+  it('is busy with the loading text in the Pending example', () => {
+    const { getByTestId } = render(PendingExample)
+    expect(getByTestId('chat-message')).toHaveAttribute('aria-busy', 'true')
+    expect(getByTestId('chat-message__loading')).toMatchTextContent('Generating a response')
+  })
+
+  it('is busy with no actions in the Streaming example', () => {
+    const { getByTestId, queryByRole } = render(StreamingExample)
+    expect(getByTestId('chat-message')).toHaveAttribute('aria-busy', 'true')
+    expect(queryByRole('button')).toBeNull()
   })
 })

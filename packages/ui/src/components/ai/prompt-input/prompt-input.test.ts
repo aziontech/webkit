@@ -6,6 +6,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import DefaultExample from '../../../../examples/prompt-input/default.vue'
 import ShortcutMenus from '../../../../examples/prompt-input/shortcut-menus.vue'
+import StreamingExample from '../../../../examples/prompt-input/streaming.vue'
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
@@ -130,6 +131,17 @@ describe('PromptInput', () => {
       expect(stops[0]).toBeInstanceOf(MouseEvent)
     }
   )
+
+  it('opens on the streaming status in the Streaming example, and Stop returns it to ready', async () => {
+    const { container, getByRole, queryByRole } = render(StreamingExample)
+    const root = container.querySelector('[data-status]')
+    expect(root).toHaveAttribute('data-status', 'streaming')
+    expect(queryByRole('button', { name: 'Submit' })).toBeNull()
+    expect(getByRole('textbox')).not.toBeDisabled()
+    await userEvent.click(getByRole('button', { name: 'Stop generating' }))
+    expect(root).toHaveAttribute('data-status', 'ready')
+    expect(getByRole('button', { name: 'Submit' })).toBeTruthy()
+  })
 
   it.each(['pending', 'streaming'] as const)(
     'keeps Stop and submits beside it while %s with queueable',

@@ -2,7 +2,10 @@ import { render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 
+import BlockedExample from '../../../../examples/mcp-app-frame/blocked.vue'
 import DefaultExample from '../../../../examples/mcp-app-frame/default.vue'
+import LoadingExample from '../../../../examples/mcp-app-frame/loading.vue'
+import ResolvedUrlExample from '../../../../examples/mcp-app-frame/resolved-url.vue'
 import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import McpAppFrame, { type McpAppFrameMessage, type McpAppFrameResource } from './mcp-app-frame.vue'
@@ -315,5 +318,29 @@ describe('McpAppFrame', () => {
       props: { resource: { uri: 'ui://a/b', mimeType: 'text/uri-list' }, title }
     })
     await expectNoA11yViolations(blocked.container)
+  })
+
+  it('keeps the loading state with no frame in the Loading example', () => {
+    const { getAllByTestId, container } = render(LoadingExample)
+    const frames = getAllByTestId('mcp-app-frame')
+    expect(frames).toHaveLength(1)
+    expect(frames[0]).toHaveAttribute('data-loading')
+    expect(frames[0]).toHaveAttribute('aria-busy', 'true')
+    expect(container.querySelector('iframe')).toBeNull()
+  })
+
+  it('blocks the unknown resource in the Blocked example', async () => {
+    const { getAllByTestId, container } = render(BlockedExample)
+    const frames = getAllByTestId('mcp-app-frame')
+    expect(frames).toHaveLength(1)
+    await waitFor(() => expect(frames[0]).toHaveAttribute('data-error'))
+    expect(container.querySelector('iframe')).toBeNull()
+  })
+
+  it('loads the resolved https URL in the ResolvedUrl example', async () => {
+    const { getAllByTestId, container } = render(ResolvedUrlExample)
+    expect(getAllByTestId('mcp-app-frame')).toHaveLength(1)
+    await waitFor(() => expect(frameOf(container)).toHaveAttribute('src', 'https://example.com/'))
+    expect(getAllByTestId('mcp-app-frame')[0]).not.toHaveAttribute('data-error')
   })
 })

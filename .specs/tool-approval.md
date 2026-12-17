@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 9
 template: 2
-checksum: d736a6337aac888c17b51650677f861562666ebd6e1e2aad93a0d3cf9b6d9933
+checksum: 972b00b18051839cb18aec17897af5ef103e6d746bc3bf5648ae5f2e33735c13
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -243,7 +243,7 @@ _None._
 
 ## Examples
 
-_Examples in `packages/ui/examples/tool-approval/`: Default (pending), Irreversible (typed phrase), Editable (the reader corrects the arguments before approving; `invalid` while they do not parse; once approved the field stays read-only as the record: a state example for the `editable` and `invalid` props), Resolved (approved, denied, expired)._
+_Examples in `packages/ui/examples/tool-approval/`: Default (pending), Irreversible (typed phrase), Approved, Denied, Expired, Editable (the reader corrects the arguments before approving; `invalid` while they do not parse; once approved the field stays read-only as the record: a state example for the `editable` and `invalid` props)._
 
 ## Constraints — DO NOT
 

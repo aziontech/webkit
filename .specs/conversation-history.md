@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 16
 template: 2
-checksum: 5870c6d2dc51894ac349d432c3f35304dc39d4d8fe6f2f3a104ce4dd74275612
+checksum: d794b6b86b2bad12c53db64db57c1e6a42a3e2793d3e84522b7dd7166d6a2d7e
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -265,7 +265,8 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 ## Examples
 
 - Default: a chat page: the history beside the conversation, in a start-side `Drawer` on phones, with New chat, search, all five date groups and Delete that asks in a `ConfirmDialog`.
-- States: Empty and Loading.
+- Loading: the placeholder rows, busy.
+- Empty: the empty note.
 - Error: `error` set after a failed load, with search on: the danger line with the message and a Try again button bound to `@retry`, which clears the error and shows the loading rows; justified because a failed load is never shown as empty and is distinct from no match (roadmap 1.11).
 - Projects: three projects (one expanded), New project, Organize and Recents; adds a project on `project-create`.
 - RichRows: the toolbar (Search, New project, New chat), Pinned, rows with a tag, a description, the age and a running status, and every row and project action applied to the data, Rename inline.

@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 7
 template: 2
-checksum: 9c791488467410d46267578797f1c6d14e6d74963f74597600ca0a0816f90991
+checksum: fcf8013b3ea88555ddc1244bc5aa9360b7895b1f809f8dd8da1f19161c2be22d
 created: 2026-11-11
 last_updated: 2026-12-03
 ---
@@ -176,7 +176,7 @@ _None._
 
 ## Examples
 
-_Examples in `packages/ui/examples/tool-call/`: Default (every status, in lifecycle order: waiting, preparing, running, completed, failed, canceled, denied), With details (input and output, error open)._
+_Examples in `packages/ui/examples/tool-call/`: Default (running), one per status in lifecycle order: Pending (waiting), Streaming (preparing), Success (completed), Error (failed), Canceled, Denied; With details (input and output, error open)._
 
 ## Constraints — DO NOT
 

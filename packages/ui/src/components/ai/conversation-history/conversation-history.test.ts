@@ -13,10 +13,11 @@ import { page } from 'vitest/browser'
 import { h } from 'vue'
 
 import Default from '../../../../examples/conversation-history/default.vue'
+import EmptyExample from '../../../../examples/conversation-history/empty.vue'
 import ErrorExample from '../../../../examples/conversation-history/error.vue'
+import LoadingExample from '../../../../examples/conversation-history/loading.vue'
 import Projects from '../../../../examples/conversation-history/projects.vue'
 import RichRows from '../../../../examples/conversation-history/rich-rows.vue'
-import States from '../../../../examples/conversation-history/states.vue'
 import StatusGroups from '../../../../examples/conversation-history/status-groups.vue'
 import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -82,13 +83,20 @@ describe('ConversationHistory', () => {
     expect(next).toBe('e')
   })
 
-  it('shows loading and empty states', () => {
-    const view = render(States)
-    const [loading, empty] = view.getAllByRole('navigation')
-    expect(loading).toHaveAttribute('aria-busy', 'true')
-    expect(within(empty!).getByText('No conversations yet.')).toBeTruthy()
+  it('is busy in the Loading example', () => {
+    const navigations = render(LoadingExample).getAllByRole('navigation')
+    expect(navigations).toHaveLength(1)
+    expect(navigations[0]).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('shows the empty note in the Empty example', () => {
+    const navigations = render(EmptyExample).getAllByRole('navigation')
+    expect(navigations).toHaveLength(1)
+    const empty = navigations[0]!
+    expect(empty).not.toHaveAttribute('aria-busy')
+    expect(within(empty).getByText('No conversations yet.')).toBeTruthy()
     expect(
-      within(empty!).getByText(
+      within(empty).getByText(
         'Your chats with the assistant appear here after you ask it something.'
       )
     ).toBeTruthy()
@@ -166,8 +174,11 @@ describe('ConversationHistory', () => {
         'Migrate DNS records from another provider'
       )
     )
-    const states = render(States)
-    await expectNoA11yViolations(states.container)
+    for (const example of [LoadingExample, EmptyExample]) {
+      const state = render(example)
+      await expectNoA11yViolations(state.container)
+      state.unmount()
+    }
     await page.viewport(414, 896)
   })
 

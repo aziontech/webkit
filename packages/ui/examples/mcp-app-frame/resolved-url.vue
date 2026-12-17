@@ -5,31 +5,20 @@
     'ui://status/overview': 'https://example.com/'
   }
 
-  const known = {
+  const resource = {
     uri: 'ui://status/overview',
     mimeType: 'text/html;profile=mcp-app'
-  }
-
-  const unknown = {
-    uri: 'ui://unknown/report',
-    mimeType: 'text/uri-list',
-    text: 'https://example.org/report'
   }
 
   const resolveUrl = (resource) => widgetUrls[resource.uri] ?? ''
 </script>
 
 <template>
-  <div class="flex w-full max-w-(--container-3xl) flex-col gap-(--spacing-md)">
+  <div class="w-full max-w-(--container-3xl)">
     <McpAppFrame
-      :resource="known"
+      :resource="resource"
       :resolve-url="resolveUrl"
       title="Status overview from the status tool"
-    />
-    <McpAppFrame
-      :resource="unknown"
-      :resolve-url="resolveUrl"
-      title="Report from an unknown tool"
     />
   </div>
 </template>

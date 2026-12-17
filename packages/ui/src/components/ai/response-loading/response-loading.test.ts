@@ -2,6 +2,8 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
+import Bar from '../../../../examples/response-loading/bar.vue'
+import Default from '../../../../examples/response-loading/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -42,6 +44,15 @@ describe('ResponseLoading', () => {
     expect(bar.getByTestId('response-loading')).toHaveAttribute('data-variant', 'bar')
     expect(bar.getByTestId('response-loading__bar')).toHaveAttribute('aria-hidden', 'true')
     expect(bar.queryByTestId('response-loading__dots')).toBeNull()
+  })
+
+  it.each([
+    ['Default', Default, 'inline'],
+    ['Bar', Bar, 'bar']
+  ] as const)('renders the look its name says in the %s example', (_, example, variant) => {
+    const view = render(example)
+    expect(view.getAllByTestId('response-loading')).toHaveLength(1)
+    expect(view.getByTestId('response-loading')).toHaveAttribute('data-variant', variant)
   })
 
   it('pairs every animated dot with a reduced-motion escape', () => {

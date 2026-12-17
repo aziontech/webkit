@@ -6,7 +6,11 @@ import { describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
+import Canceled from '../../../../examples/subagent-card/canceled.vue'
 import Default from '../../../../examples/subagent-card/default.vue'
+import ErrorExample from '../../../../examples/subagent-card/error.vue'
+import Pending from '../../../../examples/subagent-card/pending.vue'
+import Success from '../../../../examples/subagent-card/success.vue'
 import WithMessages from '../../../../examples/subagent-card/with-messages.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import SubagentCard from './subagent-card.vue'
@@ -79,6 +83,25 @@ describe('SubagentCard', () => {
     expect(getByTestId('subagent-card')).toHaveAttribute('data-status', status)
     expect(getByRole('status')).toMatchTextContent(text)
   })
+
+  it.each([
+    ['Default', Default, 'running', 'Running'],
+    ['Pending', Pending, 'pending', 'Waiting'],
+    ['Success', Success, 'success', 'Completed'],
+    ['Error', ErrorExample, 'error', 'Failed'],
+    ['Canceled', Canceled, 'canceled', 'Stopped']
+  ] as const)(
+    'renders exactly the status its name says in the %s example',
+    async (_, example, status, text) => {
+      const view = render(example)
+      const cards = view.getAllByTestId('subagent-card')
+      expect(cards).toHaveLength(1)
+      expect(cards[0]).toHaveAttribute('data-status', status)
+      expect(view.getByRole('status')).toMatchTextContent(text)
+      expect(view.getByTestId('subagent-card__description').textContent?.trim()).not.toBe('')
+      await expectNoA11yViolations(view.container)
+    }
+  )
 
   it('shows the name as code, the title and the summary line', async () => {
     const { getByText, getByTestId, queryByTestId, rerender } = render(SubagentCard, {

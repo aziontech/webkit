@@ -4,18 +4,26 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "An inline MCP Apps widget, a plan picker, that starts with ui/initialize and asks for a tool call. The page answers the handshake, checks the tool against an allow-list and replies with post().",
+      "summary": "Use it to show the widget an MCP tool returns as inline HTML. A plan picker starts with ui/initialize and asks for a tool call. The page answers the handshake, checks the tool against an allow-list and replies with post().",
       "file": "default.vue"
     },
     {
-      "name": "Resolved URL",
-      "summary": "Two ui:// resources with no inline HTML: resolveUrl looks each uri up in a table the app owns, loads the known one from its https URL and blocks the unknown one, which shows the blocked state.",
-      "file": "resolved-url.vue"
+      "name": "Loading",
+      "group": "States",
+      "summary": "Use it to see the frame while it waits for the widget. A resource whose `resolveUrl` has not settled yet, so the frame keeps its loading state.",
+      "file": "loading.vue"
     },
     {
-      "name": "Loading",
-      "summary": "A resource whose resolveUrl has not settled yet, so the frame keeps its loading state.",
-      "file": "loading.vue"
+      "name": "Blocked",
+      "group": "States",
+      "summary": "Use it to see what the reader gets when the app does not know a resource. A ui:// resource with no inline HTML that `resolveUrl` does not find in the app's table: it returns an empty string, so the frame blocks it and shows the blocked state.",
+      "file": "blocked.vue"
+    },
+    {
+      "name": "ResolvedUrl",
+      "group": "Behavior",
+      "summary": "Use `resolveUrl` when a resource carries no inline HTML. It looks the uri up in a table the app owns and loads the known widget from its https URL.",
+      "file": "resolved-url.vue"
     }
   ]
 }

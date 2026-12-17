@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 85584a1ef4ea2044ff85334061dea494930982c137b0af6331035f81aaed9db8
+checksum: f3e69a747f353470d98e797f45042df823fc10e41f01d46144aa7dfacd6c8fcb
 created: 2026-11-19
 last_updated: 2026-12-11
 ---
@@ -193,7 +193,14 @@ _None._
 
 ## Examples
 
-_Examples in `packages/ui/examples/subagent-card/`: Default (every status as a static row, with elapsed time and a summary line), With messages (a running helper opened with its messages, `Stop`, a nested helper, and a failed helper with its task)._
+Examples in `packages/ui/examples/subagent-card/`, one per status in the order a run goes through them; each status card is a static row with elapsed time and a summary line.
+
+- Default: a running helper
+- Pending: a helper waiting to start
+- Success: a finished helper
+- Error: a failed helper
+- Canceled: a stopped helper
+- WithMessages: a running helper opened with its messages, `Stop`, a nested helper, and a failed helper with its task
 
 ## Constraints — DO NOT
 

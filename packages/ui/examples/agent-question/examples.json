@@ -4,23 +4,62 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Three questions in a row, counted `Question 1 of 3`: pick one environment, then every path to protect (checkboxes), then what to do with a blocked request. Each option is a card lettered A, B, C, and the letter picks it; Next sits in the footer, and the last answer applies the rules.",
+      "summary": "Use it when the agent needs several answers before it can go on. Three questions in a row, counted `Question 1 of 3`: pick one environment, then every path to protect (checkboxes), then what to do with a blocked request. Each option is a card lettered A, B, C, and the letter picks it; Next sits in the footer, and the last answer applies the rules.",
       "file": "default.vue"
     },
     {
-      "name": "Types",
-      "summary": "The answer controls: a choice between option cards, a choice that takes several answers (`multiple`, checkboxes), a one-line text answer, and a yes-or-no confirm whose buttons say what each answer does; every submit button names its outcome.",
-      "file": "types.vue"
-    },
-    {
       "name": "Loading",
-      "summary": "The answer is being sent: the field is inert and Submit shows its loading state until the run takes the answer.",
+      "group": "Statuses",
+      "summary": "Use `status=\"running\"` while the answer is being sent: the field is inert and Submit shows its loading state until the run takes the answer.",
       "file": "loading.vue"
     },
     {
-      "name": "Resolved",
-      "summary": "The outcomes that stay in the thread: answered with the answer in text, skipped, canceled, and a failed answer with its error line and the controls kept for a retry.",
-      "file": "resolved.vue"
+      "name": "Success",
+      "group": "Statuses",
+      "summary": "Use `status=\"success\"` once the run took the answer. The question stays in the thread as an outcome, with the answer in text.",
+      "file": "success.vue"
+    },
+    {
+      "name": "Skipped",
+      "group": "Statuses",
+      "summary": "Use `status=\"skipped\"` when the reader skipped the question. The outcome stays in the thread.",
+      "file": "skipped.vue"
+    },
+    {
+      "name": "Canceled",
+      "group": "Statuses",
+      "summary": "Use `status=\"canceled\"` when the run was canceled before the reader answered. The outcome stays in the thread.",
+      "file": "canceled.vue"
+    },
+    {
+      "name": "Error",
+      "group": "Statuses",
+      "summary": "Use `status=\"error\"` with `error` when the answer failed. The error line shows under the field and the controls stay for a retry.",
+      "file": "error.vue"
+    },
+    {
+      "name": "Choice",
+      "group": "Types",
+      "summary": "Use the default `type=\"choice\"` when the reader picks one answer from a short list of option cards. The submit button names its outcome.",
+      "file": "choice.vue"
+    },
+    {
+      "name": "Multiple",
+      "group": "Types",
+      "summary": "Use `multiple` on a choice that takes several answers; the options become checkboxes. The submit button names its outcome.",
+      "file": "multiple.vue"
+    },
+    {
+      "name": "Text",
+      "group": "Types",
+      "summary": "Use `type=\"text\"` when the answer is a value the agent could not find, typed in a one-line field. The submit button names its outcome.",
+      "file": "text.vue"
+    },
+    {
+      "name": "Confirm",
+      "group": "Types",
+      "summary": "Use `type=\"confirm\"` for a yes-or-no question. Its buttons say what each answer does (`submit-label`, `decline-label`).",
+      "file": "confirm.vue"
     }
   ]
 }

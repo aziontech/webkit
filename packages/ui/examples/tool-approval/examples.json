@@ -4,23 +4,39 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "The agent asks to run a deployment command: the question names it in code, the body lists exactly what will run as a `KeyValueList` whose values wrap, so a phone shows the whole command before Deploy, and Deny or Deploy decide; the card then shows the outcome in text.",
+      "group": "Variants",
+      "summary": "Use when the agent must ask before it runs a command, here a deployment: `variant=\"primary\"` and `status=\"pending\"`, the defaults. The question names the command in code, the body lists exactly what will run as a `KeyValueList` whose values wrap, so a phone shows the whole command before Deploy, and Deny or Deploy decide; the card then shows the outcome in text.",
       "file": "default.vue"
     },
     {
       "name": "Irreversible",
-      "summary": "A destructive request: the frame and the Delete button turn danger, and Delete stays disabled until the reader types the domain name.",
+      "group": "Variants",
+      "summary": "Use `variant=\"danger\"` for a request that cannot be undone, such as deleting a domain: the frame and the Delete button turn danger, and Delete stays disabled until the reader types the domain name (`confirmation-phrase`).",
       "file": "irreversible.vue"
     },
     {
-      "name": "Editable",
-      "summary": "The agent asks to purge two URLs and the reader corrects the list before approving: the arguments open in a code field, Purge stays disabled while the JSON does not parse, and once approved the field stays read-only with the arguments that ran.",
-      "file": "editable.vue"
+      "name": "Approved",
+      "group": "Statuses",
+      "summary": "Use `status=\"approved\"` for a request the reader allowed; the outcome reads Approved. After a decision the outcome stays in the thread in text with its status dot, in place of the buttons.",
+      "file": "approved.vue"
     },
     {
-      "name": "Resolved",
-      "summary": "The three outcomes that stay in the thread after a decision: Approved, Denied and Request expired, each in text with its status dot.",
-      "file": "resolved.vue"
+      "name": "Denied",
+      "group": "Statuses",
+      "summary": "Use `status=\"denied\"` for a request the reader refused; the outcome reads Denied, in text with its status dot.",
+      "file": "denied.vue"
+    },
+    {
+      "name": "Expired",
+      "group": "Statuses",
+      "summary": "Use `status=\"expired\"` for a request nobody answered in time, so it never stays pending; the outcome reads Request expired, in text with its status dot.",
+      "file": "expired.vue"
+    },
+    {
+      "name": "Editable",
+      "group": "Behavior",
+      "summary": "Use when the reader may correct the arguments before approving, here a list of URLs to purge: the arguments open in a code field, Purge stays disabled while the JSON does not parse, and once approved the field stays read-only with the arguments that ran.",
+      "file": "editable.vue"
     }
   ]
 }

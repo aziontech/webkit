@@ -3,6 +3,13 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick, ref } from 'vue'
 
+import Canceled from '../../../../examples/tool-call/canceled.vue'
+import Default from '../../../../examples/tool-call/default.vue'
+import Denied from '../../../../examples/tool-call/denied.vue'
+import ErrorExample from '../../../../examples/tool-call/error.vue'
+import Pending from '../../../../examples/tool-call/pending.vue'
+import Streaming from '../../../../examples/tool-call/streaming.vue'
+import Success from '../../../../examples/tool-call/success.vue'
 import PatternToolCallWithDetails from '../../../../examples/tool-call/with-details.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeDisclosurePattern } from '../../../test/patterns'
@@ -30,6 +37,32 @@ describe('ToolCall', () => {
     const { getByTestId, getByRole } = render(ToolCall, { props: { name: 'purge_urls', status } })
     expect(getByTestId('tool-call')).toHaveAttribute('data-status', status)
     expect(getByRole('status')).toMatchTextContent(text)
+  })
+
+  it.each([
+    ['Default', Default, 'running', 'Running'],
+    ['Pending', Pending, 'pending', 'Waiting'],
+    ['Streaming', Streaming, 'streaming', 'Preparing'],
+    ['Success', Success, 'success', 'Completed'],
+    ['Error', ErrorExample, 'error', 'Failed'],
+    ['Canceled', Canceled, 'canceled', 'Canceled'],
+    ['Denied', Denied, 'denied', 'Denied']
+  ] as const)(
+    'renders exactly the status its name says in the %s example',
+    async (_, example, status, text) => {
+      const view = render(example)
+      const calls = view.getAllByTestId('tool-call')
+      expect(calls).toHaveLength(1)
+      expect(calls[0]).toHaveAttribute('data-status', status)
+      expect(view.getByRole('status')).toMatchTextContent(text)
+      await expectNoA11yViolations(view.container)
+    }
+  )
+
+  it('opens the input and output of the WithDetails example, the failed call already open', () => {
+    const calls = render(PatternToolCallWithDetails).getAllByTestId('tool-call')
+    expect(calls.map((call) => call.getAttribute('data-status'))).toEqual(['success', 'error'])
+    expect(calls.map((call) => call.getAttribute('data-state'))).toEqual(['closed', 'open'])
   })
 
   it('tells preparing apart from running in text and busy state', async () => {

@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 15
 template: 2
-checksum: 19c5bffaa3a8d9cbb9fcb0834c9f6068054be2fb10d5a20627053207c02a2787
+checksum: 07f7b73a1470831a78473109aee2c945b50d0f2f5260038c306870148dee68ed
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -615,7 +615,7 @@ passed.
 
 ## Examples
 
-_Examples in `packages/ui/examples/prompt-input/`: Default (the full composer), Streaming (Stop), Character limit, With attachments and actions, Disabled (with `disabledReason`), Shortcut menus (`/` commands and `@` references), Queue (`queueable` with a `PromptQueue` above the composer)._
+_Examples in `packages/ui/examples/prompt-input/`: Default (the full composer), Streaming (Stop), Disabled (with `disabledReason`), With attachments and actions, Character limit, Shortcut menus (`/` commands and `@` references), Queue (`queueable` with a `PromptQueue` above the composer)._
 
 Default also stars two models and fills the model picker's `footer` with a speed `ToggleGroup`, an
 Ultracode toggle `Button` and `PromptInput.AccessPicker`.

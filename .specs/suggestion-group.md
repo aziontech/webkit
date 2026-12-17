@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 7
 template: 2
-checksum: 52b58c699d9eca1f965412510f298b136a66fd212b14a16c281a7195e96a6e84
+checksum: f040426e4bbf23216bbf6110ca69d9f0dedb7eeeeca2f5796b7c18b3fc0636d9
 created: 2026-11-11
 last_updated: 2026-12-02
 ---
@@ -149,7 +149,7 @@ _None._
 
 ## Examples
 
-_Examples in `packages/ui/examples/suggestion-group/`: Follow-up questions (horizontal), Support prompts (vertical), Ghost (a light list for a drawer or a phone)._
+_Examples in `packages/ui/examples/suggestion-group/`: Default (follow-up questions, horizontal), Ghost (a light list for a drawer or a phone), Support prompts (vertical)._
 
 ## Constraints — DO NOT
 

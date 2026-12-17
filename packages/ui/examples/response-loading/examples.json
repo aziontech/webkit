@@ -4,12 +4,14 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Processing: three pulsing dots beside `Generating a response`, shown only after the default one-second delay so a fast response never flickers.",
+      "group": "Variants",
+      "summary": "Use while a text response is being generated: `variant=\"inline\"`, the default, pulses three dots beside `Generating a response`, shown only after the default one-second delay so a fast response never flickers.",
       "file": "default.vue"
     },
     {
       "name": "Bar",
-      "summary": "Generating mixed content: an indeterminate bar under the loading text where a table is about to appear, with the text naming what is coming.",
+      "group": "Variants",
+      "summary": "Use `variant=\"bar\"` while mixed content is generated: an indeterminate bar under the loading text holds the place where a table is about to appear, with the text naming what is coming.",
       "file": "bar.vue"
     }
   ]

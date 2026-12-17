@@ -2,6 +2,9 @@ import userEvent from '@testing-library/user-event'
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Default from '../../../../examples/suggestion-group/default.vue'
+import Ghost from '../../../../examples/suggestion-group/ghost.vue'
+import SupportPrompts from '../../../../examples/suggestion-group/support-prompts.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import SuggestionGroup from './suggestion-group.vue'
 
@@ -67,6 +70,28 @@ describe('SuggestionGroup', () => {
     unmount()
     const ghost = render(SuggestionGroup, { props: { items, variant: 'ghost' } })
     expect(ghost.getByTestId('suggestion-group')).toHaveAttribute('data-variant', 'ghost')
+  })
+
+  it.each([
+    ['Default', Default, 'outline', 'horizontal'],
+    ['Ghost', Ghost, 'ghost', 'vertical'],
+    ['SupportPrompts', SupportPrompts, 'outline', 'vertical']
+  ] as const)(
+    'renders the look and the layout its name says in the %s example',
+    async (_, example, variant, orientation) => {
+      const view = render(example)
+      const group = view.getByTestId('suggestion-group')
+      expect(group).toHaveAttribute('data-variant', variant)
+      expect(group).toHaveAttribute('data-orientation', orientation)
+      expect(view.getAllByRole('button')).toHaveLength(3)
+      await expectNoA11yViolations(view.container)
+    }
+  )
+
+  it('sends the chosen follow-up question in the Default example', async () => {
+    const view = render(Default)
+    await userEvent.click(view.getByRole('button', { name: 'How do I purge a whole folder?' }))
+    expect(view.getByText('Sent: How do I purge a whole folder?')).toBeTruthy()
   })
 
   it('renders nothing without items', () => {

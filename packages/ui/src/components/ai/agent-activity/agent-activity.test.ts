@@ -2,8 +2,11 @@ import userEvent from '@testing-library/user-event'
 import { render } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import AgentActivityCanceled from '../../../../examples/agent-activity/canceled.vue'
 import AgentActivityDefault from '../../../../examples/agent-activity/default.vue'
-import AgentActivityStatuses from '../../../../examples/agent-activity/statuses.vue'
+import AgentActivityError from '../../../../examples/agent-activity/error.vue'
+import AgentActivityPending from '../../../../examples/agent-activity/pending.vue'
+import AgentActivitySuccess from '../../../../examples/agent-activity/success.vue'
 import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import type { AgentActivityStep } from './agent-activity.vue'
@@ -190,7 +193,19 @@ describe('AgentActivity', () => {
   })
 
   it('gives every status its word and mutes the ones that did not run', () => {
-    const { getAllByTestId } = render(AgentActivityStatuses)
+    const { getAllByTestId } = render(AgentActivity, {
+      props: {
+        defaultOpen: true,
+        steps: [
+          { key: 'search', title: 'Searching the docs', status: 'success' },
+          { key: 'purge', title: 'Purging the cache', status: 'error' },
+          { key: 'retry', title: 'Retrying the purge', status: 'running' },
+          { key: 'deploy', title: 'Deploying the workload', status: 'canceled' },
+          { key: 'notify', title: 'Notifying the team', status: 'skipped' },
+          { key: 'report', title: 'Writing the report', status: 'pending' }
+        ]
+      }
+    })
     const rows = getAllByTestId('agent-activity__step')
     const words = ['Done', 'Failed', 'Running', 'Canceled', 'Skipped', 'Pending']
     expect(rows.map((row) => row.getAttribute('data-status'))).toEqual([
@@ -223,7 +238,32 @@ describe('AgentActivity', () => {
     const collapsed = render(AgentActivityDefault, real)
     await expectNoA11yViolations(collapsed.container)
     collapsed.unmount()
-    const open = render(AgentActivityStatuses, real)
+    const open = render(AgentActivitySuccess, real)
     await expectNoA11yViolations(open.container)
+  })
+
+  it.each([
+    ['Default', AgentActivityDefault, 'running'],
+    ['Pending', AgentActivityPending, 'pending'],
+    ['Success', AgentActivitySuccess, 'success'],
+    ['Error', AgentActivityError, 'error'],
+    ['Canceled', AgentActivityCanceled, 'canceled']
+  ])('shows the run status its name says in the %s example', (_, example, status) => {
+    const { getByTestId } = render(example)
+    expect(getByTestId('agent-activity').getAttribute('data-status')).toBe(status)
+  })
+
+  it('shows the failed step and its reason on the collapsed line of the Error example', () => {
+    const { getAllByTestId } = render(AgentActivityError)
+    const rows = getAllByTestId('agent-activity__step')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchTextContent(/The purge quota for this hour is used up/)
+  })
+
+  it('lists a skipped step in the open Success example', () => {
+    const { getAllByTestId } = render(AgentActivitySuccess)
+    expect(
+      getAllByTestId('agent-activity__step').map((row) => row.getAttribute('data-status'))
+    ).toEqual(['success', 'success', 'skipped', 'success'])
   })
 })

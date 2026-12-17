@@ -3,6 +3,12 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
+import Approved from '../../../../examples/tool-approval/approved.vue'
+import Default from '../../../../examples/tool-approval/default.vue'
+import Denied from '../../../../examples/tool-approval/denied.vue'
+import Editable from '../../../../examples/tool-approval/editable.vue'
+import Expired from '../../../../examples/tool-approval/expired.vue'
+import Irreversible from '../../../../examples/tool-approval/irreversible.vue'
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ToolApproval from './tool-approval.vue'
@@ -237,8 +243,7 @@ describe('ToolApproval', () => {
     expect(title.classList.contains('[overflow-wrap:break-word]')).toBe(true)
     expect(title.classList.contains('[overflow-wrap:anywhere]')).toBe(false)
     view.unmount()
-    const { default: Example } = await import('../../../../examples/tool-approval/default.vue')
-    const example = render(Example)
+    const example = render(Default)
     const runs = Array.from(example.container.querySelectorAll('code .whitespace-nowrap')).map(
       (run) => run.textContent
     )
@@ -246,5 +251,47 @@ describe('ToolApproval', () => {
     expect(example.getByLabelText('Command to run').querySelector('code')?.textContent).toBe(
       'azion deploy --env production --workload storefront'
     )
+  })
+
+  it.each([
+    ['Default', Default, 'primary', 'pending'],
+    ['Irreversible', Irreversible, 'danger', 'pending'],
+    ['Approved', Approved, 'primary', 'approved'],
+    ['Denied', Denied, 'primary', 'denied'],
+    ['Expired', Expired, 'primary', 'expired']
+  ] as const)(
+    'renders exactly the look and status its name says in the %s example',
+    async (_, example, variant, status) => {
+      const view = render(example)
+      const cards = view.getAllByTestId('tool-approval')
+      expect(cards).toHaveLength(1)
+      expect(cards[0]).toHaveAttribute('data-variant', variant)
+      expect(cards[0]).toHaveAttribute('data-status', status)
+      if (status === 'pending') expect(view.getAllByRole('button').length).toBeGreaterThan(1)
+      else expect(view.queryByRole('button')).toBeNull()
+      await expectNoA11yViolations(view.container)
+    }
+  )
+
+  it('keeps Delete disabled in the Irreversible example until the domain is typed', async () => {
+    const view = render(Irreversible)
+    const remove = view.getByRole('button', { name: 'Delete' })
+    expect(remove).toBeDisabled()
+    await userEvent.type(view.getByLabelText('Type www.example.com to confirm'), 'www.example.com')
+    expect(remove).not.toBeDisabled()
+  })
+
+  it('blocks Purge while the JSON does not parse and keeps the ran arguments read-only in the Editable example', async () => {
+    const view = render(Editable)
+    const field = view.getByLabelText('Arguments')
+    const purge = view.getByRole('button', { name: 'Purge' })
+    expect(purge).not.toBeDisabled()
+    await userEvent.type(field, '{{')
+    expect(purge).toBeDisabled()
+    await userEvent.keyboard('{Backspace}')
+    expect(purge).not.toBeDisabled()
+    await userEvent.click(purge)
+    expect(view.getByTestId('tool-approval')).toHaveAttribute('data-status', 'approved')
+    expect(view.getByLabelText('Arguments')).toHaveAttribute('readonly')
   })
 })
