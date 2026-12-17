@@ -180,6 +180,23 @@ describe('Accordion', () => {
       expect(trigger(view, 'How does pricing work').getAttribute('aria-expanded')).toBe('true')
     })
 
+    it('marks a region opened by beforematch data-revealed and clears it when the item closes', async () => {
+      const view = render(host())
+      const pricing = closedRegions().find((region) =>
+        region.textContent?.includes('Pay only for what you use')
+      )
+      expect(pricing?.hasAttribute('data-revealed')).toBe(false)
+
+      pricing!.dispatchEvent(new Event('beforematch'))
+
+      await waitFor(() => expect(pricing!.hasAttribute('data-revealed')).toBe(true))
+      expect(pricing!.hasAttribute('hidden')).toBe(false)
+
+      await fireEvent.click(trigger(view, 'How does pricing work'))
+
+      await waitFor(() => expect(pricing!.hasAttribute('data-revealed')).toBe(false))
+    })
+
     it('keeps a disabled item out of find in page and closed on beforematch', async () => {
       const onUpdate = vi.fn()
       render(host({ 'onUpdate:modelValue': onUpdate }, { disablePricing: true }))
