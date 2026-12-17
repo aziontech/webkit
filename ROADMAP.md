@@ -1690,6 +1690,20 @@ cost in budget or time; ask the owner when a cost crosses 5%.
 | 10  | Text inside closed Accordion and Tabs panels found by the browser's find (`hidden="until-found"`)                                                                                        | In progress (2026-12-16 batch): spec change (OD-1216-6) |
 | 11  | Lower priority: scroll-state container queries in place of `use-scroll-edges`, the `search` element, `field-sizing`, `:user-invalid`, view transitions                                   | In progress (2026-12-16 batch): approved (OD-1216-6) |
 
+## Role prompts follow-ups (2026-12-17)
+
+The build and contributor prompts, the flow routes, the block content slots and the TagEditor fixes landed and are live on design.azion.run (version `v5-20261217005729`). What is left:
+
+| #   | Item                                                                                                                                                                              | Status                                    |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 1   | `detail/detail-resource`, `view/view-table` and `edit/edit-resource` still fall back to sample data when given none: render their empty state instead, like `shell/shell-console` | Open                                      |
+| 2   | Every flow `add flow` copies brings its own console shell route and page: share one shell route across the flows of an app                                                        | Open                                      |
+| 3   | Files several blocks share are still copied through their imports, once per block: copy each one once and point every block at it                                                 | Open                                      |
+| 4   | `shell/shell-console` parts `agent-history` and `account-switch-page` still carry their own sample data                                                                           | Open                                      |
+| 5   | At the 6.0 merge into `main`, change `DEPLOY_BRANCH` in `apps/docs/scripts/lib/deploy-guard.mjs` to `main`, or every docs deploy is refused                                       | Open: with M2.11                          |
+| 6   | The docs deploy needs Azion CLI 4.28.0 (4.26.2 fails with "Azion configuration not found"): pin the version in the deploy script and the README                                   | Open                                      |
+| 7   | The pre-existing CI failures on the branch (docs build budget, CI-only size rounding, axe 4.14, the visual and audit-probe failures)                                              | Tracked in "CI speed", rows 2, 3, 4 and 6 |
+
 ## How to keep it current
 
 When an item closes, delete its row in the same PR. The maintenance rules themselves live in
