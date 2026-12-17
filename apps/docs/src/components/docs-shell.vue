@@ -82,11 +82,6 @@
     () => AREAS.find((area) => area.id === activeArea(route.path))?.to ?? ''
   )
 
-  const sidebarLabel = computed(
-    () =>
-      sections.value.find((section) => section.to === activeSection.value)?.label ?? t.foundations
-  )
-
   const announcement = useRouteFocus()
 
   const whenIdle = (callback: () => void) => {
@@ -180,7 +175,7 @@
       >
         <DocsSidebar
           v-if="interactive && wide"
-          :label="sidebarLabel"
+          :label="t.navigation"
         />
       </div>
 
@@ -210,7 +205,7 @@
         </PanelHeader>
         <PanelBody>
           <div class="flex min-h-full flex-col gap-(--spacing-md)">
-            <SideNav levels="all" />
+            <SideNav />
             <div
               class="mt-auto flex flex-wrap items-center gap-(--spacing-xs)"
               data-docs-drawer-settings
