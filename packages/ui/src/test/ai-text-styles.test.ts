@@ -13,7 +13,7 @@ import PromptInputDefault from '../../examples/prompt-input/default.vue'
 import StreamingResponseDefault from '../../examples/streaming-response/default.vue'
 import StreamingResponseWithCitations from '../../examples/streaming-response/with-citations.vue'
 import ToolApprovalIrreversible from '../../examples/tool-approval/irreversible.vue'
-import ToolCallDefault from '../../examples/tool-call/default.vue'
+import ToolCallPending from '../../examples/tool-call/pending.vue'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
 
@@ -111,7 +111,7 @@ describe('AI text styles (styled)', () => {
   })
 
   it('keeps the tool name chip tall enough for its descenders and the title readable', async () => {
-    const view = await mount(ToolCallDefault)
+    const view = await mount(ToolCallPending)
     const chip = view.container.querySelector<HTMLElement>('code')!
     expect(chip.getBoundingClientRect().height).toBeGreaterThan(px(chip, 'fontSize') * 1.2)
     const title = chip.previousElementSibling as HTMLElement

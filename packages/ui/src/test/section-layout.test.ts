@@ -9,7 +9,7 @@ import HeroFormDefault from '../../examples/hero-form-section/default.vue'
 import HeroTopology from '../../examples/hero-section/topology.vue'
 import JobPostingDefault from '../../examples/job-posting-section/default.vue'
 import LogoWallRegistry from '../../examples/logo-wall-section/registry.vue'
-import MediaSplitProductMedia from '../../examples/media-split-section/product-media.vue'
+import MediaSplitIllustration from '../../examples/media-split-section/illustration.vue'
 import MediaSplitVertical from '../../examples/media-split-section/vertical.vue'
 import ProcessScrollPinned from '../../examples/process-scroll-section/pinned.vue'
 import SubjectGridDefault from '../../examples/subject-grid-section/default.vue'
@@ -81,7 +81,7 @@ describe('page section layouts (styled)', () => {
   })
 
   it('MediaSplitSection insets an illustration inside its media cell', async () => {
-    const root = await mountAt(MediaSplitProductMedia, 390)
+    const root = await mountAt(MediaSplitIllustration, 390)
     const art = await waitFor(() => {
       const found = root.querySelector('svg[data-testid="illustration"]')
       expect(found).not.toBeNull()

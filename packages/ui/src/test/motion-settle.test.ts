@@ -11,7 +11,7 @@ import HighlightButtonDefault from '../../examples/highlight-button/default.vue'
 import NetworkMapAnimated from '../../examples/network-map/animated.vue'
 import NetworkMapTraffic from '../../examples/network-map/traffic.vue'
 import ReasoningStreaming from '../../examples/reasoning/streaming.vue'
-import TextureVariants from '../../examples/texture/variants.vue'
+import TexturePixelate from '../../examples/texture/pixelate.vue'
 
 const LIMIT = 5000
 
@@ -21,7 +21,7 @@ const EXAMPLES: [string, Component][] = [
   ['highlight-button/default', HighlightButtonDefault],
   ['network-map/animated', NetworkMapAnimated],
   ['network-map/traffic', NetworkMapTraffic],
-  ['texture/variants', TextureVariants]
+  ['texture/pixelate', TexturePixelate]
 ]
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))

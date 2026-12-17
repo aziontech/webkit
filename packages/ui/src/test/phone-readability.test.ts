@@ -6,7 +6,7 @@ import type { Component } from 'vue'
 import { defineComponent, h, nextTick } from 'vue'
 
 import ChartDefault from '../../examples/chart/default.vue'
-import CodeBlockDiff from '../../examples/code-block/computed-diff.vue'
+import CodeBlockDiff from '../../examples/code-block/split-diff.vue'
 import CodeEditorDiff from '../../examples/code-editor/diff.vue'
 import LogViewerLevels from '../../examples/log-viewer/levels.vue'
 import MapView from '../../examples/map-chart/view.vue'

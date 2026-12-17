@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { h, nextTick } from 'vue'
 
-import JobPostingStates from '../../examples/job-posting-section/states.vue'
+import JobPostingSubmitted from '../../examples/job-posting-section/submitted.vue'
 import Button from '../components/action/button/button.vue'
 import FeedbackReasonDialog from '../components/ai/feedback-reason-dialog/feedback-reason-dialog.vue'
 import PanelFooter from '../components/overlay/panel/panel-footer.vue'
@@ -63,7 +63,7 @@ describe('PanelFooter on a phone (styled)', () => {
 
   it('keeps the job posting confirmation actions at their drawn height', async () => {
     await phone()
-    render(JobPostingStates)
+    render(JobPostingSubmitted)
     await fireEvent.click(screen.getByRole('button', { name: 'Show the confirmation' }))
     await nextTick()
     const dialog = await vi.waitFor(() => {

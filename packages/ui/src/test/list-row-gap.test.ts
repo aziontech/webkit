@@ -7,7 +7,7 @@ import { nextTick } from 'vue'
 
 import ComboboxDefault from '../../examples/combobox/default.vue'
 import ConversationHistoryProjects from '../../examples/conversation-history/projects.vue'
-import DropdownMenuStates from '../../examples/dropdown-menu/states.vue'
+import DropdownMenuSelected from '../../examples/dropdown-menu/selected.vue'
 import ItemOption from '../../examples/item/option.vue'
 import MultiSelectDefault from '../../examples/multi-select/default.vue'
 import SelectDefault from '../../examples/select/default.vue'
@@ -97,9 +97,9 @@ describe('a selected row and a highlighted row keep a visible gap', () => {
   })
 
   it('DropdownMenu', async () => {
-    const view = render(DropdownMenuStates)
+    const view = render(DropdownMenuSelected)
     await settle()
-    await userEvent.click(view.getByRole('button', { name: 'Open menu' }))
+    await userEvent.click(view.getByRole('button', { name: 'Sort by' }))
     await settle()
     const items = Array.from(
       document.body.querySelectorAll<HTMLElement>('[data-testid="dropdown-menu-item"]')

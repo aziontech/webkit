@@ -2806,14 +2806,30 @@
       "tap-target|button[data-testid=\"timestamp__text\"] \"Nov 21, 2026, 03:30:00 PM UTC\""
     ],
     "/frame/example/timestamp/default @desktop": [
-      "tap-target|button[data-testid=\"timestamp__text\"] \"5 minutes ago\"",
-      "tap-target|button[data-testid=\"timestamp__text\"] \"7:04 AM\"",
-      "tap-target|button[data-testid=\"timestamp__text\"] \"Nov 14, 2026, 07:04:31 AM EST\"",
-      "tap-target|button[data-testid=\"timestamp__text\"] \"Nov 14, 2026, 12:04:31 PM UTC\""
+      "tap-target|button[data-testid=\"timestamp__text\"] \"Nov 14, 2026, 07:04:31 AM EST\""
     ],
     "/frame/example/timestamp/default @phone": [
-      "tap-target-touch|button[data-testid=\"timestamp__text\"] \"5 minutes ago\"",
       "tap-target-touch|button[data-testid=\"timestamp__text\"] \"Nov 14, 2026, 07:04:31 AM EST\""
+    ],
+    "/frame/example/timestamp/relative @desktop": [
+      "tap-target|button[data-testid=\"timestamp__text\"] \"5 minutes ago\""
+    ],
+    "/frame/example/timestamp/relative @phone": [
+      "tap-target-touch|button[data-testid=\"timestamp__text\"] \"5 minutes ago\""
+    ],
+    "/frame/example/timestamp/time @desktop": [
+      "tap-target|button[data-testid=\"timestamp__text\"] \"7:04 AM\"",
+      "tap-target|button[data-testid=\"timestamp__text\"] \"7:07 AM\""
+    ],
+    "/frame/example/timestamp/time @phone": [
+      "tap-target-touch|button[data-testid=\"timestamp__text\"] \"7:04 AM\"",
+      "tap-target-touch|button[data-testid=\"timestamp__text\"] \"7:07 AM\""
+    ],
+    "/frame/example/timestamp/utc @desktop": [
+      "tap-target|button[data-testid=\"timestamp__text\"] \"Nov 14, 2026, 12:04:31 PM UTC\""
+    ],
+    "/frame/example/timestamp/utc @phone": [
+      "tap-target-touch|button[data-testid=\"timestamp__text\"] \"Nov 14, 2026, 12:04:31 PM UTC\""
     ],
     "/frame/example/trace/default @desktop": [
       "tap-target|button[data-testid=\"trace__view__option\"][role=radio] \"Timeline\"",

@@ -7,7 +7,10 @@ const examples = import.meta.glob<{ default: Component }>(
     '../../examples/container/with-modules.vue',
     '../../examples/module/divided.vue',
     '../../examples/module-header/sizes.vue',
-    '../../examples/module-header/alignments.vue',
+    '../../examples/module-header/start.vue',
+    '../../examples/module-header/split.vue',
+    '../../examples/module/center.vue',
+    '../../examples/module/split.vue',
     '../../examples/module-header/description-widths.vue',
     '../../examples/card-grid/default.vue',
     '../../examples/card-grid/divider-color.vue',
@@ -40,7 +43,7 @@ const NARRATION = [
 
 describe('layout example copy', () => {
   it('lists every example it guards', () => {
-    expect(Object.keys(examples)).toHaveLength(19)
+    expect(Object.keys(examples)).toHaveLength(22)
   })
 
   it.each(Object.entries(examples))(

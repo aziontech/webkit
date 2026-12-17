@@ -26,7 +26,7 @@ import DashboardGridEditing from '../../examples/dashboard-grid/editing.vue'
 import DatePickerDefault from '../../examples/date-picker/default.vue'
 import DocTableOfContentsDefault from '../../examples/doc-table-of-contents/default.vue'
 import DonutChartDefault from '../../examples/donut-chart/default.vue'
-import DropdownMenuStates from '../../examples/dropdown-menu/states.vue'
+import DropdownMenuSelected from '../../examples/dropdown-menu/selected.vue'
 import FileDropzoneDefault from '../../examples/file-dropzone/default.vue'
 import FooterDefault from '../../examples/footer/default.vue'
 import HighlightButtonSizes from '../../examples/highlight-button/sizes.vue'
@@ -326,7 +326,7 @@ describe('tap targets on a coarse pointer (styled)', () => {
       expect(option.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
       select.unmount()
 
-      const menu = await mount(DropdownMenuStates)
+      const menu = await mount(DropdownMenuSelected)
       await fireEvent.click(menu.container.querySelector<HTMLElement>('button')!)
       await settle()
       const item = document.body.querySelector<HTMLElement>('[role^="menuitem"]')!
