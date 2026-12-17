@@ -520,7 +520,7 @@
             "../hierarchy-model": "./account-hierarchy.hierarchy-model",
             "./hierarchy-resource-mark.vue": "./account-hierarchy-hierarchy-resource-mark.vue"
           },
-          "checksum": "sha256:44a47f609ec6e94846e4439021c16548d09f8a22def2df71aea1628dcfe5c75e"
+          "checksum": "sha256:c6547da82da58a6cfadb83744c6e8c6b02b2b0a0b847e945699c7a7cd10418f3"
         },
         {
           "path": "src/blocks/account-hierarchy-hierarchy-labels-drawer.vue",

@@ -8,7 +8,7 @@
 // does not fail its file, nor do the follow-ups it causes (the closing notice and shifted useId
 // values); any other mismatch does. The last test fails when a known mismatch no longer occurs,
 // so the entry is removed together with the fix.
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { commands } from 'vitest/browser'
 
 import { files, modules, useHydrationHost } from './hydration-shared'
@@ -24,6 +24,11 @@ let finished = 0
 
 describe('blocks and examples rendered in Node hydrate without mismatches', () => {
   const { hydrate } = useHydrationHost()
+
+  beforeAll(async () => {
+    const [first] = files[0]!
+    await Promise.all([commands.renderOnServer(first!), modules[`../../${first}`]()])
+  }, 120_000)
 
   it.each(files)('%s', async (file) => {
     const rendered = await commands.renderOnServer(file)

@@ -165,7 +165,7 @@
                 </KeyValueList.Item>
                 <KeyValueList.Item :label="copy.columnLastAccessed">{{
                   focused.lastAccessed
-                    ? formatDate(focused.lastAccessed, { dateStyle: 'medium' })
+                    ? formatDate(focused.lastAccessed, { dateStyle: 'medium', timeZone: 'UTC' })
                     : copy.noValue
                 }}</KeyValueList.Item>
                 <KeyValueList.Item :label="copy.monthToDate">

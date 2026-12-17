@@ -101,7 +101,9 @@
     return index < reached.value && index !== current.value ? 'success' : 'pending'
   }
 
-  const choosing = computed<boolean>(() => steps.value[shown.value]?.type === 'choice')
+  const choosing = computed<boolean>(
+    () => mounted.value && steps.value[shown.value]?.type === 'choice'
+  )
 
   const isLast = computed<boolean>(() => mounted.value && current.value === total.value - 1)
 
