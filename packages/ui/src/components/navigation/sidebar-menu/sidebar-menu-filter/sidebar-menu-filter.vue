@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onScopeDispose, ref, useAttrs } from 'vue'
+  import { computed, onScopeDispose, ref, useAttrs, watch } from 'vue'
 
   import { useElementListener } from '../../../../composables/use-element-listener'
   import { useTranslate } from '../../../../composables/use-translate'
@@ -106,6 +106,21 @@
   }
 
   useElementListener(rootEl, 'keydown', onKeydown)
+
+  watch(isVisible, (shown) => ctx.setFilterShown(shown), { immediate: true })
+  onScopeDispose(() => ctx.setFilterShown(false))
+
+  watch(
+    rootEl,
+    (el) => {
+      if (!el) return
+      const target =
+        el.querySelector<globalThis.HTMLElement>('[data-slot="icon-button"]') ??
+        el.querySelector<globalThis.HTMLElement>('input')
+      ctx.setBackElement(target)
+    },
+    { flush: 'post' }
+  )
 
   const onPick = (_event: globalThis.Event, value: string | number) => {
     const node = siblings.value.find((item) => item.id === value)

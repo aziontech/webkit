@@ -99,6 +99,10 @@ export interface SidebarMenuContext {
   filterHost: ShallowRef<globalThis.HTMLElement | null>
   /** Registers the filter anchor; only the level that is current may claim it. */
   setFilterHost: (el: globalThis.HTMLElement | null) => void
+  /** Whether `SidebarMenuFilter` shows on the current level; the Back trail steps aside while it does. */
+  filterShown: ComputedRef<boolean>
+  /** Set by `SidebarMenuFilter` when it shows or hides. */
+  setFilterShown: (shown: boolean) => void
   /** The data-driven tree the root renders; empty when the menu is composed by hand. */
   groups: ComputedRef<SidebarMenuGroupNode[]>
   /** Text that narrows the rows of the current level; cleared whenever the level changes. */

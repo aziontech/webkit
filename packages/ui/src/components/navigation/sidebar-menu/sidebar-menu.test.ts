@@ -1273,7 +1273,9 @@ describe('SidebarMenu', () => {
         )
       ].map((row) => row.textContent?.trim())
     const current = (container: Element) =>
-      container.querySelector('[data-testid="sidebar-menu-back__current"]')?.textContent?.trim()
+      container
+        .querySelector('[data-slot="sidebar-menu-sub-content"][data-state="open"]')
+        ?.getAttribute('aria-label')
 
     it('renders on a level with more than 20 rows, named by the level', async () => {
       const { container } = render(WithFilter)
@@ -1282,6 +1284,26 @@ describe('SidebarMenu', () => {
       expect(input.getAttribute('placeholder')).toBe('Filter…')
       expect(container.querySelector('[data-slot="sidebar-menu-filter"]')).not.toBeNull()
       await expectNoA11yViolations(container)
+    })
+
+    it('takes the place of the Back trail while it shows', async () => {
+      const { container } = render(WithFilter)
+      await field()
+      expect(container.querySelector('[data-slot="sidebar-menu-back"]')).toBeNull()
+      await userEvent.click(
+        document.querySelector<HTMLElement>('[data-testid="sidebar-menu-filter__picker"]')!
+      )
+      const blocks = await waitFor(() => {
+        const item = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')].find(
+          (row) => row.textContent?.includes('Blocks')
+        )
+        if (!item) throw new Error('no picker row yet')
+        return item
+      })
+      await userEvent.click(blocks)
+      await waitFor(() =>
+        expect(container.querySelector('[data-slot="sidebar-menu-back"]')).not.toBeNull()
+      )
     })
 
     it('narrows the rows as you type and says when nothing matches', async () => {

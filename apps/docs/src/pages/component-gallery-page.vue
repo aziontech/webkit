@@ -24,6 +24,7 @@
   import DocPageHeader from '../components/docs-page-header.vue'
   import GalleryExampleCard from '../components/gallery-example-card.vue'
   import PreviewNote from '../components/preview-note.vue'
+  import ScrollTitle from '../components/scroll-title.vue'
   import RawHtml from '../components/raw-html.vue'
   import TableOfContents from '../components/table-of-contents.vue'
   import { afterIdle } from '../lib/after-idle'
@@ -267,56 +268,52 @@
         @action-click="onMetaAction"
       >
         <template #title>
-          <div
-            class="flex w-full min-w-0 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-xs) sm:w-auto sm:flex-1"
-          >
-            <h1 class="m-0 min-w-0 text-heading-2xl text-(--text-default) sm:text-heading-xl">
-              {{ item.title }}
-            </h1>
-            <Tag
-              v-if="isPreview"
-              :label="t.stabilityPreview"
-              severity="info"
-              size="small"
-            />
-          </div>
-        </template>
-        <template
-          v-if="showQuickNav"
-          #actions
-        >
-          <nav
-            :aria-label="t.galleryPageNavigation"
-            class="flex shrink-0 items-center gap-(--spacing-xs)"
-            data-docs-quick-nav
-          >
-            <template
-              v-for="entry in quickNav"
-              :key="entry.key"
+          <div class="flex w-full min-w-0 items-center gap-(--spacing-sm) sm:flex-1">
+            <ScrollTitle>
+              <h1 class="m-0 text-heading-2xl text-(--text-default) sm:text-heading-xl">
+                {{ item.title }}
+              </h1>
+              <Tag
+                v-if="isPreview"
+                :label="t.stabilityPreview"
+                severity="info"
+                size="small"
+              />
+            </ScrollTitle>
+            <nav
+              v-if="showQuickNav"
+              :aria-label="t.galleryPageNavigation"
+              class="relative flex shrink-0 items-center gap-(--spacing-xs) before:pointer-events-none before:absolute before:inset-y-0 before:end-full before:w-(--spacing-lg) before:bg-linear-to-l before:from-(--bg-canvas) before:to-transparent rtl:before:bg-linear-to-r"
+              data-docs-quick-nav
             >
-              <Tooltip
-                v-if="entry.link"
-                :content="entry.link.label"
+              <template
+                v-for="entry in quickNav"
+                :key="entry.key"
               >
+                <Tooltip
+                  v-if="entry.link"
+                  :content="entry.link.label"
+                >
+                  <IconButton
+                    :icon="entry.icon"
+                    variant="outline"
+                    size="medium"
+                    :href="entry.link.href"
+                    :aria-label="entry.label"
+                  />
+                </Tooltip>
                 <IconButton
+                  v-else
                   :icon="entry.icon"
                   variant="outline"
                   size="medium"
-                  :href="entry.link.href"
+                  disabled
+                  :disabled-reason="entry.label"
                   :aria-label="entry.label"
                 />
-              </Tooltip>
-              <IconButton
-                v-else
-                :icon="entry.icon"
-                variant="outline"
-                size="medium"
-                disabled
-                :disabled-reason="entry.label"
-                :aria-label="entry.label"
-              />
-            </template>
-          </nav>
+              </template>
+            </nav>
+          </div>
         </template>
         <template #details>
           <div class="flex flex-col gap-(--spacing-xs)">

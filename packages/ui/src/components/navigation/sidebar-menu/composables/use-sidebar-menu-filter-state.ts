@@ -5,6 +5,8 @@ import type { SidebarMenuGroupNode, SidebarMenuRowFilter } from '../injection-ke
 export interface UseSidebarMenuFilterStateReturn {
   filterHost: ShallowRef<globalThis.HTMLElement | null>
   setFilterHost: (el: globalThis.HTMLElement | null) => void
+  filterShown: ComputedRef<boolean>
+  setFilterShown: (shown: boolean) => void
   query: ComputedRef<string>
   setQuery: (value: string) => void
   setRowFilter: (filter: SidebarMenuRowFilter | null) => void
@@ -17,6 +19,7 @@ export function useSidebarMenuFilterState(
 ): UseSidebarMenuFilterStateReturn {
   const filterHostEl = shallowRef<globalThis.HTMLElement | null>(null)
   const query = ref('')
+  const filterShown = ref(false)
   const rowFilter = shallowRef<SidebarMenuRowFilter | null>(null)
 
   watch(path, () => (query.value = ''))
@@ -25,6 +28,10 @@ export function useSidebarMenuFilterState(
     filterHost: filterHostEl,
     setFilterHost: (el) => {
       filterHostEl.value = el
+    },
+    filterShown: computed(() => filterShown.value),
+    setFilterShown: (shown) => {
+      filterShown.value = shown
     },
     query: computed(() => query.value),
     setQuery: (value) => {

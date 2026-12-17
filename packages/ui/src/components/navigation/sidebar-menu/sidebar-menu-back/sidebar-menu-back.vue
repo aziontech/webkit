@@ -34,7 +34,9 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'sidebar-menu-back')
 
-  const isVisible = computed(() => ctx.backHost.value !== null || props.href !== '')
+  const isVisible = computed(
+    () => (ctx.backHost.value !== null || props.href !== '') && !ctx.filterShown.value
+  )
 
   const destination = computed(() => {
     const levels = ctx.levels.value
