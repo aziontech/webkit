@@ -4,7 +4,7 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Hobby, Pro and Enterprise with the Monthly / Annual toggle; only the Pro price changes with it. The Enterprise button points at the page contact band.",
+      "summary": "Use the band to set the plans side by side on a pricing page: Hobby, Pro and Enterprise with the Monthly / Annual toggle; only the Pro price changes with it. The Enterprise button points at the page contact band.",
       "file": "default.vue"
     }
   ],

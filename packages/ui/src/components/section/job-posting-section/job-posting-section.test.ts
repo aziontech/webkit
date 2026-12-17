@@ -2,6 +2,9 @@ import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/job-posting-section/default.vue'
+import ErrorExample from '../../../../examples/job-posting-section/error.vue'
+import Loading from '../../../../examples/job-posting-section/loading.vue'
+import Submitted from '../../../../examples/job-posting-section/submitted.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import JobPostingSection from './job-posting-section.vue'
 
@@ -302,6 +305,38 @@ describe('JobPostingSection', () => {
     const { getByTestId } = render(Default)
 
     expect(getByTestId(TESTID)).toBeInTheDocument()
+  })
+
+  it('renders the Loading example with the controls disabled', () => {
+    const { container, getByTestId } = render(Loading)
+
+    expect(getByTestId(TESTID)).toHaveAttribute('data-loading', 'true')
+    expect(container.querySelector('fieldset')).toHaveAttribute('disabled')
+  })
+
+  it('renders the Error example with the failure alert and an editable form', () => {
+    const { container, getByRole, getByTestId } = render(ErrorExample)
+
+    expect(getByTestId(TESTID)).toHaveAttribute('data-failed', 'true')
+    expect(getByRole('alert')).toMatchTextContent(
+      'We could not send your application. Try again in a few minutes.'
+    )
+    expect(container.querySelector('fieldset')).not.toHaveAttribute('disabled')
+  })
+
+  it('opens the confirmation dialog from the button in the Submitted example', async () => {
+    const { getByRole, getByTestId } = render(Submitted)
+
+    expect(getByTestId(TESTID)).not.toHaveAttribute('data-failed')
+    await fireEvent.click(getByRole('button', { name: 'Show the confirmation' }))
+
+    await waitFor(() => expect(getByTestId(TESTID)).toHaveAttribute('data-submitted', 'true'))
+    const dialog = await waitFor(() => {
+      const panel = document.body.querySelector<HTMLElement>('[role="dialog"]')
+      expect(panel).not.toBeNull()
+      return panel as HTMLElement
+    })
+    expect(within(dialog).getByText('Application sent')).toBeInTheDocument()
   })
 
   it('has no a11y violations', async () => {

@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 7
 created: 2026-11-04
-last_updated: 2026-12-11
-checksum: 501edd0d89f291cd873b6d57c1666454636c583c2bee56d90a197f4d33f35b3b
+last_updated: 2026-12-17
+checksum: 3b4f10e55a576ce42bfad3a9d8c6e572864dd3fc90ce42aa11a1a6648bba12cd
 ---
 
 # ClientStoryColumnsSection — Component Spec
@@ -140,7 +140,7 @@ Three featured success stories side by side: each column is a client's mark on a
 ## Examples
 
 - Default
-- Reveal on hover: four client cards that open on hover or focus.
+- RevealHover: three client cards that open on hover or focus.
 
 ## Constraints — DO NOT
 

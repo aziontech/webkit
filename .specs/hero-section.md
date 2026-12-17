@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 17
 created: 2026-11-05
-last_updated: 2026-12-11
-checksum: 495e71245663ff146dafd4f9f17456ce57cc9d08b9b9b9c13f02a16eddf8e43a
+last_updated: 2026-12-17
+checksum: bc4bcce627ee6c184cbb353a1f61d9f60b30712cecda1f7f4f9f7fbbf7f03e60
 template: 2
 ---
 
@@ -181,8 +181,14 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 
 ## Examples
 
-- Default
-- Types: composite story rendering every `variant` stacked.
+- Default: `variant="title-band"` at `size="large"`.
+- Center: `variant="center"`, the screen-filling opening over the dot field.
+- CenterBand: `variant="center-band"`, the large site-wide band.
+- CompactBand: `variant="compact-band"`, the short site-wide band with a long title.
+- CopyBesideArt: `variant="copy-beside-art"`, an illustration beside the copy. One card per variant, because each layout is a different opening a reader copies.
+- CopyOnTopArt: `variant="copy-on-top-art"`, the copy over a scene in the bottom window.
+- Sizes: composite story rendering `medium` and `large` side by side, justified because `size` is an ordered scale.
+- WithBottomScene: justification: the `bottom` slot on a band layout (a console scene under a `center-band`) is a part no other example shows.
 - Image: justification: `image` is a part no other example shows (an image beside the copy instead of an illustration, with a custom `eyebrowPrefix`).
 - Topology: justification: `levels` is a part no other example shows (the `copy-on-top-art` scene drawn from data).
 - Arguments: justification: `items` is a part no other example shows (the argument grid under the band).

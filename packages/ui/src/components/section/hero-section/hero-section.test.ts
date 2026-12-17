@@ -1,6 +1,14 @@
-import { render, waitFor } from '@testing-library/vue'
+import { render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Center from '../../../../examples/hero-section/center.vue'
+import CenterBand from '../../../../examples/hero-section/center-band.vue'
+import CompactBand from '../../../../examples/hero-section/compact-band.vue'
+import CopyBesideArt from '../../../../examples/hero-section/copy-beside-art.vue'
+import CopyOnTopArt from '../../../../examples/hero-section/copy-on-top-art.vue'
+import Default from '../../../../examples/hero-section/default.vue'
+import Sizes from '../../../../examples/hero-section/sizes.vue'
+import WithBottomScene from '../../../../examples/hero-section/with-bottom-scene.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import HeroSection, { type HeroSectionLevel } from './hero-section.vue'
 
@@ -458,9 +466,8 @@ describe('HeroSection', () => {
       expect(getByText('Bottom scene')).toBeInTheDocument()
     })
 
-    it('has no axe violations in the sample bands example', async () => {
-      const { default: Bands } = await import('../../../../examples/hero-section/bands.vue')
-      const { container } = render(Bands)
+    it('has no axe violations in the WithBottomScene example', async () => {
+      const { container } = render(WithBottomScene)
       await expectNoA11yViolations(container)
     })
 
@@ -584,6 +591,33 @@ describe('HeroSection', () => {
 
         await expectNoA11yViolations(container)
       })
+    })
+  })
+
+  describe('examples', () => {
+    it.each([
+      ['Default', Default, 'title-band'],
+      ['Center', Center, 'center'],
+      ['CenterBand', CenterBand, 'center-band'],
+      ['CompactBand', CompactBand, 'compact-band'],
+      ['CopyBesideArt', CopyBesideArt, 'copy-beside-art'],
+      ['CopyOnTopArt', CopyOnTopArt, 'copy-on-top-art']
+    ])('renders exactly the layout its name says in the %s example', (_, example, variant) => {
+      const bands = render(example).getAllByTestId(TESTID)
+      expect(bands).toHaveLength(1)
+      expect(bands[0]).toHaveAttribute('data-variant', variant)
+    })
+
+    it('renders the whole size scale, medium then large, in the Sizes example', () => {
+      const heroes = render(Sizes).getAllByTestId(HERO_TESTID)
+      expect(heroes.map((hero) => hero.getAttribute('data-size'))).toEqual(['medium', 'large'])
+    })
+
+    it('draws a picture in the bottom window of a center band in the WithBottomScene example', () => {
+      const { getByTestId } = render(WithBottomScene)
+      const band = getByTestId(TESTID)
+      expect(band).toHaveAttribute('data-variant', 'center-band')
+      expect(within(band).getByTestId('console-trace-scene')).toBeInTheDocument()
     })
   })
 })

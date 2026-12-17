@@ -4,12 +4,13 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "The Contact page band: Sales and Support lanes, Support with its system status link, over three self-serve channels. A band with no lanes and no channels renders nothing.",
+      "summary": "Use it for the Contact page band: Sales and Support lanes, Support with its system status link, over three self-serve channels. A band with no lanes and no channels renders nothing.",
       "file": "default.vue"
     },
     {
-      "name": "Secondary action",
-      "summary": "The Sales lane leads with its action and adds an outlined second button; two channels share the frame under the lanes, and the band carries an anchor for #hash links.",
+      "name": "SecondaryAction",
+      "group": "Content",
+      "summary": "Use a lane's second action when it offers two ways in: the Sales lane leads with its action and adds an outlined second button. Two channels share the frame under the lanes, and the band carries an anchor for #hash links.",
       "file": "secondary-action.vue"
     }
   ],

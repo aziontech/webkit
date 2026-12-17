@@ -6,8 +6,8 @@ status: implemented
 spec_version: 9
 template: 2
 created: 2026-11-04
-last_updated: 2026-12-04
-checksum: a90f3dedc8223bc68289aab0231616487806bc228a8d39a9a488322174d0006b
+last_updated: 2026-12-17
+checksum: 809902700e64c3d0c183ffbbca5e536cda3f1dced94e2a610aa627b29235e6f9
 ---
 
 # LogoWallSection — Component Spec
@@ -160,8 +160,9 @@ No built-in strings: the title, the quote, the client names and the action label
 
 ## Examples
 
-- Default
-- Quote band: `variant="quote"`, the quote alone as a full-width band.
+- Default: `variant="wall"`, the logo wall with a signed quote in the aside.
+- QuoteBand: `variant="quote"`, the quote alone as a full-width band, in the `signed` register.
+- QuoteHighlight: `variant="quote"` with `quoteVariant="highlight"`, the featured register. One card per register, because each is a different quote a reader copies.
 - Registry: the wall and the quote mark built from client registry entries, and both actions; it shows the props this change adds.
 
 ## Constraints — DO NOT

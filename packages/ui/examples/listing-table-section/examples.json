@@ -4,7 +4,7 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "The Careers page's latest roles, with the button into the full list in the table footer. A band with no rows renders nothing, and one with no `primaryAction` drops its button.",
+      "summary": "Use it to show the latest few records with a way into the full list, as the Careers page does with its latest roles and the button in the table footer. A band with no rows renders nothing, and one with no `primaryAction` drops its button.",
       "file": "default.vue"
     }
   ],

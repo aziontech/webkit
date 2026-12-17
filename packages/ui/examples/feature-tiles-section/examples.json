@@ -4,17 +4,20 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "The band as the home page places it: the `artwork` layout with the overline, headline and lead over two picture tiles in the four-column frame. A band with no tiles renders nothing at all, and one with no title drops its header.",
+      "group": "Variants",
+      "summary": "Use `variant=\"artwork\"` (the default) for the reasons a home page gives: the overline, headline and lead over two picture tiles in the four-column frame, with marks on every corner. A band with no tiles renders nothing at all, and one with no title drops its header.",
       "file": "default.vue"
     },
     {
-      "name": "Variants",
-      "summary": "Both layouts stacked: the `artwork` band with its header and picture tiles in the four-column frame with marks on every corner, then the `illustrated` band with no header, an `anchor`, and three illustration tiles in the three-column frame with marks on the bottom rule.",
-      "file": "variants.vue"
+      "name": "Illustrated",
+      "group": "Variants",
+      "summary": "Use `variant=\"illustrated\"` for three reasons under a section that already has its heading: no header, three illustration tiles in the three-column frame with marks on the bottom rule, and an `anchor` for #hash links.",
+      "file": "illustrated.vue"
     },
     {
       "name": "Widgets",
-      "summary": "Four tiles drawn with product visuals (`widget`): each is the product's console UI built from real components, and plays its beat while the pointer is over its tile; on touch and under reduced motion it shows its finished state. New tiles take a widget, since illustrations are deprecated.",
+      "group": "Content",
+      "summary": "Use `widget` for every new tile, since illustrations are deprecated: each of the four tiles draws a product visual, the product's console UI built from real components, and plays its beat while the pointer is over its tile. On touch and under reduced motion it shows its finished state.",
       "file": "widgets.vue"
     }
   ],

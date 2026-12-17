@@ -6,8 +6,8 @@ status: implemented
 spec_version: 7
 template: 2
 created: 2026-11-05
-last_updated: 2026-11-24
-checksum: 98f243f3b81d2860d60fc0dcdc5ec282f8e801ed624b6c1f12c27e4424f5daa8
+last_updated: 2026-12-17
+checksum: b4a555adec4770824acc1110dadea71bee32a45614d08df5a6662b9124e67dd7
 ---
 
 # ArticleCardsSection — Component Spec
@@ -155,7 +155,7 @@ A titled row of three linked article cards on one hairline frame grid with no gu
 ## Examples
 
 - Default
-- Alignments: composite story rendering both `align` values stacked.
+- Center: `align="center"`, the heading centred under an overline over cards that draw their client marks. One card per `align` value; Default shows `start`.
 
 ## Constraints — DO NOT
 

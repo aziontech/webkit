@@ -3,6 +3,8 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
+import CardExample from '../../../../examples/steps-list-section/card.vue'
+import DefaultExample from '../../../../examples/steps-list-section/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import StepsListSection from './steps-list-section.vue'
 
@@ -213,5 +215,23 @@ describe('StepsListSection', () => {
       primaryAction: { label: 'Become a partner', href: 'https://example.com/partners' }
     })
     await expectNoA11yViolations(container)
+  })
+
+  describe('examples', () => {
+    it.each([
+      ['default', DefaultExample, 'list'],
+      ['card', CardExample, 'card']
+    ] as const)('renders the %s example with variant=%s', (_name, example, variant) => {
+      const { getByTestId, getAllByTestId } = render(example)
+
+      expect(getByTestId(TESTID)).toHaveAttribute('data-variant', variant)
+      expect(getAllByTestId(`${TESTID}__step`)).toHaveLength(4)
+    })
+
+    it('draws the header button in the card example', () => {
+      const { getByRole } = render(CardExample)
+
+      expect(getByRole('link', { name: /Become a partner/ })).toBeInTheDocument()
+    })
   })
 })

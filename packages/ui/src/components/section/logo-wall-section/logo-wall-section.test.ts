@@ -1,6 +1,9 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Default from '../../../../examples/logo-wall-section/default.vue'
+import QuoteBand from '../../../../examples/logo-wall-section/quote-band.vue'
+import QuoteHighlight from '../../../../examples/logo-wall-section/quote-highlight.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import LogoWallSection from './logo-wall-section.vue'
 
@@ -243,11 +246,26 @@ describe('LogoWallSection', () => {
       expect(queryByTestId(TESTID)).toBeNull()
     })
 
-    it('has no axe violations in the quote band example', async () => {
-      const { default: QuoteBand } =
-        await import('../../../../examples/logo-wall-section/quote-band.vue')
-      const { container } = render(QuoteBand)
+    it.each([
+      ['QuoteBand', QuoteBand],
+      ['QuoteHighlight', QuoteHighlight]
+    ])('has no axe violations in the %s example', async (_, example) => {
+      const { container } = render(example)
       await expectNoA11yViolations(container)
     })
+
+    it.each([
+      ['Default', Default, 'wall', ''],
+      ['QuoteBand', QuoteBand, 'quote', 'signed'],
+      ['QuoteHighlight', QuoteHighlight, 'quote', 'highlight']
+    ])(
+      'renders exactly the layout and register its name says in the %s example',
+      (_, example, variant, register) => {
+        const bands = render(example).getAllByTestId(TESTID)
+        expect(bands).toHaveLength(1)
+        expect(bands[0]).toHaveAttribute('data-variant', variant)
+        if (register) expect(bands[0]?.querySelector(`[data-variant="${register}"]`)).not.toBeNull()
+      }
+    )
   })
 })

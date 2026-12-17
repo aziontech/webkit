@@ -1,7 +1,10 @@
 import { render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import DefaultExample from '../../../../examples/media-split-section/default.vue'
+import Illustration from '../../../../examples/media-split-section/illustration.vue'
 import ProductMedia from '../../../../examples/media-split-section/product-media.vue'
+import Vertical from '../../../../examples/media-split-section/vertical.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import MediaSplitSection from './media-split-section.vue'
 
@@ -293,10 +296,17 @@ describe('MediaSplitSection', () => {
     expect(scene.getByTestId(SPLIT_TESTID).hasAttribute('data-media-padded')).toBe(false)
   })
 
-  it('has no a11y violations with a widget and with an illustration', async () => {
+  it('has no a11y violations with a widget', async () => {
     const { container, findByTestId } = render(ProductMedia)
 
     await findByTestId('console-mockup', {}, { timeout: 5000 })
+    await expectNoA11yViolations(container)
+  })
+
+  it('has no a11y violations with an illustration', async () => {
+    const { container, findByTestId } = render(Illustration)
+
+    await findByTestId('illustration', {}, { timeout: 5000 })
     await expectNoA11yViolations(container)
   })
 
@@ -310,5 +320,43 @@ describe('MediaSplitSection', () => {
     const second = getByRole('link', { name: secondaryAction.label })
     expect(second).toHaveAttribute('data-variant', 'outline')
     expect(second.querySelector('.az-github')).not.toBeNull()
+  })
+
+  describe('examples', () => {
+    it('renders the default example large, with the globe and no link', () => {
+      const { getByTestId, queryAllByRole } = render(DefaultExample)
+
+      expect(getByTestId(TESTID)).toBeInTheDocument()
+      expect(getByTestId(SPLIT_TESTID)).toHaveAttribute('data-size', 'large')
+      expect(getByTestId(SPLIT_TESTID).hasAttribute('data-media-padded')).toBe(false)
+      expect(queryAllByRole('link')).toHaveLength(0)
+    })
+
+    it('insets the widget in the product media example and links the band to its action', async () => {
+      const { getByTestId, findByTestId, getAllByRole } = render(ProductMedia)
+
+      await findByTestId('console-mockup', {}, { timeout: 5000 })
+      expect(getByTestId(SPLIT_TESTID).hasAttribute('data-media-padded')).toBe(true)
+      expect(getAllByRole('link').length).toBeGreaterThan(0)
+    })
+
+    it('insets the illustration and names it in the illustration example', async () => {
+      const { getByTestId, findByRole } = render(Illustration)
+
+      expect(getByTestId(SPLIT_TESTID).hasAttribute('data-media-padded')).toBe(true)
+      expect(
+        await findByRole(
+          'img',
+          { name: 'A chart of response status codes over time' },
+          { timeout: 5000 }
+        )
+      ).toBeInTheDocument()
+    })
+
+    it('stacks the media under the copy in the vertical example', () => {
+      const { getByTestId } = render(Vertical)
+
+      expect(getByTestId(SPLIT_TESTID)).toHaveAttribute('data-orientation', 'vertical')
+    })
   })
 })

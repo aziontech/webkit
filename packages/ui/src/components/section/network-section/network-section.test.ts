@@ -3,6 +3,11 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
+import BenefitsExample from '../../../../examples/network-section/benefits.vue'
+import ColumnsExample from '../../../../examples/network-section/columns.vue'
+import DefaultExample from '../../../../examples/network-section/default.vue'
+import GlobeExample from '../../../../examples/network-section/globe.vue'
+import StatsExample from '../../../../examples/network-section/stats.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import NetworkSection from './network-section.vue'
 
@@ -480,6 +485,33 @@ describe('NetworkSection', () => {
 
         await expectNoA11yViolations(view.container)
       })
+    })
+  })
+
+  describe('examples', () => {
+    it.each([
+      ['default', DefaultExample, 'outcomes'],
+      ['benefits', BenefitsExample, 'benefits'],
+      ['stats', StatsExample, 'stats'],
+      ['globe', GlobeExample, 'globe']
+    ] as const)('renders the %s example with variant=%s', (_name, example, variant) => {
+      const { getByTestId } = render(example)
+
+      expect(getByTestId(TESTID).getAttribute('data-variant')).toBe(variant)
+    })
+
+    it('keeps one claim off the narrow band and sets the anchor in the stats example', () => {
+      const { getByTestId, getByText } = render(StatsExample)
+
+      expect(getByTestId(TESTID)).toHaveAttribute('id', 'network-figures')
+      expect(getByText('99.99% uptime SLA').closest('li')).toHaveAttribute('data-mobile', 'hidden')
+    })
+
+    it('renders two to four outcome floors and two benefit floors in the columns example', () => {
+      const { getAllByTestId } = render(ColumnsExample)
+
+      const variants = getAllByTestId(TESTID).map((band) => band.getAttribute('data-variant'))
+      expect(variants).toEqual(['outcomes', 'outcomes', 'outcomes', 'benefits', 'benefits'])
     })
   })
 })

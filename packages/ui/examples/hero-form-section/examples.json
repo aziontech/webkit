@@ -4,38 +4,44 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "The Contact page. Submit with a required field empty or a malformed email to see the field messages; a valid form fires the `submit` action with the values and nothing is sent.",
+      "summary": "Use it for a page whose job is a form, such as the Contact page. Submit with a required field empty or a malformed email to see the field messages; a valid form fires the `submit` action with the values and nothing is sent.",
       "file": "default.vue"
     },
     {
-      "name": "UnderAttack",
-      "summary": "The same block with the incident `fields` and `items`: no role and no message, a website instead.",
-      "file": "under-attack.vue"
-    },
-    {
-      "name": "ScaleUp",
-      "summary": "The Scale Up page: no highlights and no client strip, a short headline that breaks over two lines, and a phone field that keeps its visible \"Phone\" label like every other field.",
-      "file": "scale-up.vue"
-    },
-    {
       "name": "Loading",
-      "summary": "While the site sends the values: the button spins and a submit is ignored.",
+      "group": "States",
+      "summary": "Set `loading` while the site sends the values: the button spins and a submit is ignored.",
       "file": "loading.vue"
     },
     {
       "name": "Submitted",
-      "summary": "The site reported the values as sent: the form gives way to a bordered confirmation of `messages.success` and `messages.successDescription` in the form's footprint.",
+      "group": "States",
+      "summary": "Set `submitted` when the site reported the values as sent: the form gives way to a bordered confirmation of `messages.success` and `messages.successDescription` in the form's footprint.",
       "file": "submitted.vue"
     },
     {
       "name": "Error",
-      "summary": "The site could not send the values: `messages.error` shows under the button and the form stays editable.",
+      "group": "States",
+      "summary": "Set `failed` when the site could not send the values: `messages.error` shows under the button and the form stays editable.",
       "file": "error.vue"
     },
     {
-      "name": "Contact line",
-      "summary": "The copy carries a phone line inline (`descriptionLink` + `descriptionAfter`) and two actions under it, then two `paragraphs` (the first opening on a bold lead); `messages.formTitle` heads the form.",
+      "name": "ContactLine",
+      "group": "Content",
+      "summary": "Use `descriptionLink` and `descriptionAfter` to carry a phone line inline in the copy, with two actions under it, then two `paragraphs` (the first opening on a bold lead); `messages.formTitle` heads the form.",
       "file": "contact-line.vue"
+    },
+    {
+      "name": "UnderAttack",
+      "group": "Compositions",
+      "summary": "Use the incident `fields` and `items` for an under-attack page: the same block with no role and no message, a website instead.",
+      "file": "under-attack.vue"
+    },
+    {
+      "name": "ScaleUp",
+      "group": "Compositions",
+      "summary": "Leave out the highlights and the client strip for a short page, as the Scale Up page does: no highlights and no client strip, a short headline that breaks over two lines, and a phone field that keeps its visible \"Phone\" label like every other field.",
+      "file": "scale-up.vue"
     }
   ],
   "site": [

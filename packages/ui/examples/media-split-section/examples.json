@@ -4,17 +4,25 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "The Careers values band: a large, centred copy cell with no actions beside the turning brand globe. Give it one action and the whole band becomes a link, two and it stays unlinked.",
+      "summary": "Use the band when a page makes one point beside one picture, like the Careers values band: a large, centred copy cell (`size=\"large\"`) with no actions beside the turning brand globe. Give it one action and the whole band becomes a link, two and it stays unlinked.",
       "file": "default.vue"
     },
     {
-      "name": "Product media",
-      "summary": "The band with a ConsoleMockup console screen as its picture (`widget`), inset in the media cell and playing its beat while the pointer is over the band, then with a registry `illustration` of the product's metrics that runs flush to the cell.",
+      "name": "ProductMedia",
+      "group": "Content",
+      "summary": "Use a ConsoleMockup console screen (`widget`) as the picture when the claim is about a product screen. It is inset in the media cell and plays its beat while the pointer is over the band. The lone action closes with the chevron and makes the whole band a link.",
       "file": "product-media.vue"
     },
     {
+      "name": "Illustration",
+      "group": "Content",
+      "summary": "Use a registry `illustration` of the product's metrics when a still picture tells the claim, with `illustrationAriaLabel` naming what it shows. It is inset in the media cell like a widget. With no action the band is not a link.",
+      "file": "illustration.vue"
+    },
+    {
       "name": "Vertical",
-      "summary": "A wide console scene stacked under the copy with `orientation=\"vertical\"` on a dots texture. The lone action is an outlined button closed by the chevron, and `linked` is off so the band itself stays unlinked while the scene plays.",
+      "group": "Layout",
+      "summary": "Use `orientation=\"vertical\"` for a wide console scene: it stacks under the copy, here on a dots texture. The lone action is an outlined button closed by the chevron, and `linked` is off so the band itself stays unlinked while the scene plays.",
       "file": "vertical.vue"
     }
   ],

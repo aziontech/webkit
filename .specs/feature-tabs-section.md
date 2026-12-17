@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 9
 created: 2026-11-05
-last_updated: 2026-12-04
-checksum: f3045ac449547bb48f73208801a01178fd63975d43d533b0b084e87543435771
+last_updated: 2026-12-17
+checksum: 55f324fdfe5c3fefcfc1a6f31dab3ae093d8d03de31366e08993856cd414b7bb
 ---
 
 # FeatureTabsSection — Component Spec
@@ -133,7 +133,7 @@ _none_
 
 - Default
 - Code: each tab opens a code file; the stage grows and draws the pixelate texture.
-- Live scene: one `ConsoleMockup` plays a different tab per feature through the band `scene` and the tab `value`s.
+- LiveScene: one `ConsoleMockup` plays a different tab per feature through the band `scene` and the tab `value`s.
 
 ## Constraints — DO NOT
 

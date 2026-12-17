@@ -1,6 +1,7 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import CenterExample from '../../../../examples/article-cards-section/center.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ArticleCardsSection from './article-cards-section.vue'
 
@@ -194,5 +195,13 @@ describe('ArticleCardsSection', () => {
     expect(first.isConnected).toBe(false)
     expect(cover.isConnected).toBe(true)
     expect(cover.querySelector('img[alt=""]')).toBeNull()
+  })
+
+  it('centres the heading under its eyebrow over client marks in the Center example', () => {
+    const { getByTestId, getByText, getByRole } = render(CenterExample)
+
+    expect(getByTestId(TESTID)).toHaveAttribute('data-align', 'center')
+    expect(getByText(EYEBROW)).toBeInTheDocument()
+    expect(getByRole('img', { name: 'Netshoes' })).toBeInTheDocument()
   })
 })

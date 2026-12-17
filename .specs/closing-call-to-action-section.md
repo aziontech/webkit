@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 10
 created: 2026-11-05
-last_updated: 2026-12-11
-checksum: 37c16d9c5a08e026c93b8eb12dfd32d3af8217690f98b93378c5516080bc51ec
+last_updated: 2026-12-17
+checksum: abe5ae8cd9e8ea14ada14776b5dcf7d3ecdcde46d92984de352ed830f107cee5
 template: 2
 ---
 
@@ -164,11 +164,13 @@ One built-in string pair: the typed line's pause control reads `common.pauseAnim
 
 ## Examples
 
-- Default
-- Types: composite story rendering the `panel` and `primary` values stacked.
+- Default: the `panel` close, the default variant.
+- Primary: `variant="primary"`, the loud close under its pixelated texture. One card per variant, because each layout closes a different kind of page.
+- Frame: `variant="frame"`, the bare closing frame of a page whose last band carries its own actions.
+- SingleAction: the `panel` close with one action (the Careers close).
 - Command: justification: the `command` line is a part no other example shows (the `primary` close with a copyable install command before its actions).
 - Audiences: justification: `audiences` is the one part that swaps content on input (a person or an agent), with the typed line under it; no other example reaches it.
-- Stacked: justification: `hatch` and `frame` change how bands close a page; a `panel` close with `hatch` off over a `primary` close, then a page ending on the bare `frame`.
+- Stacked: justification: `hatch` changes how bands close a page; a `panel` close with `hatch` off over a `primary` close.
 
 ## Constraints — DO NOT
 

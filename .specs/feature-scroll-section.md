@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 9
 created: 2026-11-04
-last_updated: 2026-12-04
-checksum: 9de3bb2fad723dfd9e084b4bf4a86a8e03793b1a85d4e6ca94335326a4f67e4e
+last_updated: 2026-12-17
+checksum: e4f39bcf44f5d472e2fa5b84c1552684230f64336a6a9a249d6ed848463077d7
 ---
 
 # FeatureScrollSection — Component Spec
@@ -128,7 +128,7 @@ _none_
 ## Examples
 
 - Default
-- Live scenes: each item draws a `ConsoleMockup` console fragment instead of an illustration.
+- LiveScenes: each item draws a `ConsoleMockup` console fragment instead of an illustration.
 - Code: each item pins a one-file code sample with a docs action, one opening in a new tab (justified: the code media is a render path the other examples do not reach).
 
 ## Constraints — DO NOT

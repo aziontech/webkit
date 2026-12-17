@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 11
 template: 2
-checksum: 65abf377d32d68b550fd7a1f044917b65968caefb6f4ed10037c571e80eadd4e
+checksum: 2d2948472e03489c079f65387dd1d0eb7c58f187b69bbd6c7b8ad51bb6b6b934
 created: 2026-11-14
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # JobPostingSection — Component Spec
@@ -217,7 +217,9 @@ Every other visible string and accessible name comes from the props (`title`, `a
 ## Examples
 
 - Default: a posting with four description sections, four facets, the rail and the application form with text, email, phone, file and URL fields.
-- States: the same posting with `failed` set under the form, and a button that sets `submitted` to open the confirmation dialog.
+- Loading: the same posting with `loading` set, the controls disabled.
+- Submitted: the same posting with a button that sets `submitted` to open the confirmation dialog.
+- Error: the same posting with `failed` set under the form. One card per state, because a site sets each one on its own.
 
 ## Constraints — DO NOT
 

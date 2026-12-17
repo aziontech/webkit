@@ -6,8 +6,8 @@ status: implemented
 spec_version: 6
 template: 2
 created: 2026-11-04
-last_updated: 2026-12-11
-checksum: 1616454100101409092c7b406709e8947b9061cba0e53cb9a0e7d419c3c32984
+last_updated: 2026-12-17
+checksum: 928c696dc98c463850ce3a0bae2fb2ba772c9446e701fc190588b6e0a0ee7687
 ---
 
 # ClientMosaicSection — Component Spec
@@ -168,7 +168,7 @@ No built-in strings: the story lines, the client names and `linkLabel` are conte
 ## Examples
 
 - Default
-- Ordered cells: the home mosaic built from `cells`: interleaved stories and marks with their own spans, a stacked lockup, knockout marks on `white` and `primary`, and an `anchor`.
+- OrderedCells: the home mosaic built from `cells`: interleaved stories and marks with their own spans, a stacked lockup, knockout marks on `white` and `primary`, and an `anchor`.
 
 ## Constraints — DO NOT
 

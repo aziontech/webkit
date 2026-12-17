@@ -3,6 +3,10 @@ import { fireEvent, render } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
+import FrameExample from '../../../../examples/closing-call-to-action-section/frame.vue'
+import PrimaryExample from '../../../../examples/closing-call-to-action-section/primary.vue'
+import SingleActionExample from '../../../../examples/closing-call-to-action-section/single-action.vue'
+import StackedExample from '../../../../examples/closing-call-to-action-section/stacked.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ClosingCallToActionSection, {
   type ClosingCallToActionSectionAudience,
@@ -459,5 +463,41 @@ describe('ClosingCallToActionSection', () => {
       expect(link).toHaveAttribute('target', '_blank')
       expect(link).toHaveAttribute('rel', 'noopener noreferrer')
     }
+  })
+
+  describe('examples', () => {
+    it('renders the loud close with both actions in the Primary example', () => {
+      const { getByTestId, getAllByRole } = render(PrimaryExample)
+
+      expect(getByTestId(TESTID)).toHaveAttribute('data-variant', 'primary')
+      expect(getByTestId('call-to-action')).toHaveAttribute('data-variant', 'primary')
+      expect(getAllByRole('link')).toHaveLength(2)
+    })
+
+    it('draws the bare closing frame in the Frame example', () => {
+      const { getByTestId, queryByRole } = render(FrameExample)
+
+      expect(getByTestId(TESTID)).toHaveAttribute('data-variant', 'frame')
+      expect(getByTestId(TESTID).querySelector('[data-hatch="true"]')).not.toBeNull()
+      expect(queryByRole('heading')).toBeNull()
+    })
+
+    it('renders one action on the panel in the SingleAction example', () => {
+      const { getByTestId, getAllByRole } = render(SingleActionExample)
+
+      expect(getByTestId(TESTID)).toHaveAttribute('data-variant', 'panel')
+      expect(getAllByRole('link').map((link) => link.textContent?.trim())).toEqual([
+        'See open roles'
+      ])
+    })
+
+    it('draws one closing frame under two stacked closings in the Stacked example', () => {
+      const { getAllByTestId } = render(StackedExample)
+
+      const bands = getAllByTestId(TESTID)
+      expect(bands.map((band) => band.getAttribute('data-variant'))).toEqual(['panel', 'primary'])
+      expect(bands[0].querySelector('[data-hatch="true"]')).toBeNull()
+      expect(bands[1].querySelector('[data-hatch="true"]')).not.toBeNull()
+    })
   })
 })

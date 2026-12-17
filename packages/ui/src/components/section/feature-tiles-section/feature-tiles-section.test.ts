@@ -1,6 +1,8 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Default from '../../../../examples/feature-tiles-section/default.vue'
+import Illustrated from '../../../../examples/feature-tiles-section/illustrated.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import FeatureTilesSection from './feature-tiles-section.vue'
 
@@ -236,5 +238,16 @@ describe('FeatureTilesSection', () => {
     const { container } = band({ variant: 'illustrated', tiles: illustratedTiles })
 
     await expectNoA11yViolations(container)
+  })
+
+  it.each([
+    ['Default', Default, 'artwork', 2],
+    ['Illustrated', Illustrated, 'illustrated', 3]
+  ])('renders exactly the layout its name says in the %s example', (_, example, variant, tiles) => {
+    const { getAllByTestId } = render(example)
+    const bands = getAllByTestId(TESTID)
+    expect(bands).toHaveLength(1)
+    expect(bands[0]).toHaveAttribute('data-variant', variant)
+    expect(getAllByTestId(TILE_TESTID)).toHaveLength(tiles)
   })
 })

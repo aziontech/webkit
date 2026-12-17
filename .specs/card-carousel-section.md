@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: 16ba6b6a6876a26a7249f5ba141303ab5e47358a58bfb563b9da6151dc2dcf28
+checksum: 27f23b8108d41dd561688d1c1c9ad92a75681834d945d22cbb37b6b03bbcb287
 created: 2026-11-12
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # CardCarouselSection — Component Spec
@@ -175,7 +175,7 @@ It is a page section (the site places it from a `{ _id: 'card-carousel-section',
 ## Examples
 
 - Default: six use-case cards with an overline, a heading, a sentence and a "See example" link, under an eyebrowed title.
-- Plain cards: industries without overline or link (justified: the unlinked card is a separate render path with no hover state and no link label).
+- Plain: industries without overline or link (justified: the unlinked card is a separate render path with no hover state and no link label).
 
 ## Constraints — DO NOT
 

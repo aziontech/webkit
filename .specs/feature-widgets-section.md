@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 10
 created: 2026-11-04
-last_updated: 2026-12-11
-checksum: b6050e5f1cd35b5b64157f2673397102e70e98874d1f393a2905d25e1351f48b
+last_updated: 2026-12-17
+checksum: 9eaed2184ee6bcabf9b707ab9e2ccd23c6a0eab205d883b74961aaea3e0cbf6a
 ---
 
 # FeatureWidgetsSection — Component Spec
@@ -143,7 +143,7 @@ _none_
 ## Examples
 
 - Default
-- Live scenes: each cell draws a `ConsoleMockup` fragment that plays while the pointer is over it; one cell carries a link and a copy button.
+- LiveScenes: each cell draws a `ConsoleMockup` fragment that plays while the pointer is over it; one cell carries a link and a copy button.
 
 ## Constraints — DO NOT
 

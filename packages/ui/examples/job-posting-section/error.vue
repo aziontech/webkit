@@ -1,7 +1,5 @@
 <script setup>
-  import Button from '@aziontech/ui/button'
   import JobPostingSection from '@aziontech/ui/job-posting-section'
-  import { nextTick, ref } from 'vue'
 
   const form = {
     anchor: 'apply',
@@ -37,42 +35,23 @@
     done: 'Done',
     browse: 'Browse files'
   }
-
-  const submitted = ref(false)
-
-  const confirm = async () => {
-    submitted.value = false
-    await nextTick()
-    submitted.value = true
-  }
 </script>
 
 <template>
-  <div class="flex flex-col gap-(--spacing-md)">
-    <div class="flex">
-      <Button
-        label="Show the confirmation"
-        variant="outline"
-        size="medium"
-        @click="confirm"
-      />
-    </div>
-    <JobPostingSection
-      area="Engineering"
-      title="Senior Platform Engineer"
-      apply-label="Apply for this position"
-      :facets="[{ label: 'Engineering', icon: 'az az-sitemap' }]"
-      :sections="[
-        {
-          title: 'About the role',
-          blocks: [{ type: 'text', text: 'You will build the tools our engineers ship with.' }]
-        }
-      ]"
-      :form="form"
-      :messages="messages"
-      :secondary-action="{ label: 'See open positions', href: '/careers' }"
-      :submitted="submitted"
-      failed
-    />
-  </div>
+  <JobPostingSection
+    area="Engineering"
+    title="Senior Platform Engineer"
+    apply-label="Apply for this position"
+    :facets="[{ label: 'Engineering', icon: 'az az-sitemap' }]"
+    :sections="[
+      {
+        title: 'About the role',
+        blocks: [{ type: 'text', text: 'You will build the tools our engineers ship with.' }]
+      }
+    ]"
+    :form="form"
+    :messages="messages"
+    :secondary-action="{ label: 'See open positions', href: '/careers' }"
+    failed
+  />
 </template>

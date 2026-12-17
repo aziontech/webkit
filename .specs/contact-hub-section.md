@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 6
 created: 2026-11-05
-last_updated: 2026-12-11
-checksum: 4f0fd245d9db114d2ed52e17db65f013c139c03bc88479b5927f0436aec3ed44
+last_updated: 2026-12-17
+checksum: b4eab196908aeca7de52176b2ac12155f19505025db35c1a1f3392e1ce8a10cf
 ---
 
 # ContactHubSection — Component Spec
@@ -133,7 +133,7 @@ The band under the Contact title band: the team lanes side by side (Sales and Su
 ## Examples
 
 - Default
-- Secondary action: a lane with a second, outlined button after its lead action, with an `anchor` on the band.
+- SecondaryAction: a lane with a second, outlined button after its lead action, with an `anchor` on the band.
 
 ## Constraints — DO NOT
 

@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 14
 template: 2
-checksum: 9fdefa807aa64d986a164bc795258a633d4bf9b73ba272e7198ebddc69421bb3
+checksum: 640c70c41ebac8fee078ea3944754631777a6d3cae8537bf5f7f706de60cd086
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # CapabilityGridSection — Component Spec
@@ -151,8 +151,8 @@ _none_
 ## Examples
 
 - Default: three capabilities with a title and an action.
-- Points: six capabilities with bullet points at four columns.
-- Left title: `titleAlign: 'start'` sets the header at the start edge over the grid.
+- Points: four capabilities with bullet points at four columns.
+- TitleStart: `titleAlign: 'start'` sets the header at the start edge over the grid.
 - Links: use cases without points, each cell linking to its page.
 
 ## Constraints — DO NOT

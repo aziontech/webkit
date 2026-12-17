@@ -4,12 +4,12 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "The band as the Functions page places it: the two-command deploy, then a curl to the domain the CLI hands back, under the headline and its install button. An empty `session` renders nothing at all.",
+      "summary": "Use the band to show a command-line flow, as the Functions page does: the two-command deploy, then a curl to the domain the CLI hands back, under the headline and its install button. An empty `session` renders nothing at all.",
       "file": "default.vue"
     },
     {
       "name": "Script",
-      "summary": "The recorded `deploy` session typed live by the terminal widget: `script` picks `start` or `deploy` and wins over `session`. The stage rises in the first time it scrolls into view, and is drawn at rest under reduced motion.",
+      "summary": "Use `script` to type a recorded session live in the terminal widget, here `deploy`: `script` picks `start` or `deploy` and wins over `session`. The stage rises in the first time it scrolls into view, and is drawn at rest under reduced motion.",
       "file": "script.vue"
     }
   ],

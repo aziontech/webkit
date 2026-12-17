@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 15
 created: 2026-11-05
-last_updated: 2026-12-16
-checksum: 9c5782f04b253da8d25348a3de726fa1aa9ffefba6c788cebe67b93db7bb3ce0
+last_updated: 2026-12-17
+checksum: 8819bb750f67cd98391a815b131557fb952bf471ab4c06a9f7c5ca3a5a614a50
 template: 2
 ---
 
@@ -209,12 +209,12 @@ No built-in strings: every label, placeholder, message and action is a prop from
 ## Examples
 
 - Default
-- UnderAttack: the same block with the incident `fields` and `items`
-- ScaleUp (site): no highlights or client strip, a two-line headline and a phone field labelled by its placeholder through `visuallyHiddenLabel`
 - Loading
 - Submitted
 - Error
-- Contact line: justification: `descriptionLink`, `descriptionAfter` and the two actions are parts no other example shows (a phone line inline in the description, actions under the copy, no highlights so the copy stays sticky); it also carries `paragraphs` and `messages.formTitle`, the sample's contact-landing copy.
+- ContactLine: justification: `descriptionLink`, `descriptionAfter` and the two actions are parts no other example shows (a phone line inline in the description, actions under the copy, no highlights so the copy stays sticky); it also carries `paragraphs` and `messages.formTitle`, the sample's contact-landing copy.
+- UnderAttack: the same block with the incident `fields` and `items`
+- ScaleUp (site): no highlights or client strip, a two-line headline and a phone field that keeps its visible label like every other field
 
 ## Constraints — DO NOT
 

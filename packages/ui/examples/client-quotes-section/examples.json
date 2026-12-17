@@ -4,12 +4,12 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "The band as the site places it: six customer quotes in a framed carousel, each with its client mark and signature, and one call to action under the tabs. A band with no items renders nothing at all.",
+      "summary": "Use the band for customer quotes, as the site places it: six quotes in a framed carousel, each with its client mark and signature, and one call to action under the tabs. A band with no items renders nothing at all.",
       "file": "default.vue"
     },
     {
       "name": "Still",
-      "summary": "`autoplay` off holds one quote, and `v-model` (the selected index) opens the band on the second client. Use it when the page must not move or must lead with a given customer.",
+      "summary": "Turn `autoplay` off when the page must not move, and set `v-model` (the selected index) when it must lead with a given customer: this band holds one quote and opens on the second client.",
       "file": "still.vue"
     }
   ],

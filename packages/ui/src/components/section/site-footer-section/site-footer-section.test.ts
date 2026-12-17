@@ -2,6 +2,8 @@ import userEvent from '@testing-library/user-event'
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import ContentExample from '../../../../examples/site-footer-section/content.vue'
+import DefaultExample from '../../../../examples/site-footer-section/default.vue'
 import LanguageExample from '../../../../examples/site-footer-section/language.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import SiteFooterSection from './site-footer-section.vue'
@@ -234,5 +236,22 @@ describe('SiteFooterSection', () => {
     const { container } = footer()
 
     await expectNoA11yViolations(container)
+  })
+
+  describe('examples', () => {
+    it.each([
+      ['default', DefaultExample, 'site'],
+      ['content', ContentExample, 'content']
+    ] as const)('renders the %s example with variant=%s', (_name, example, variant) => {
+      const { getByTestId } = render(example)
+
+      expect(getByTestId(TESTID).getAttribute('data-variant')).toBe(variant)
+    })
+
+    it('has no a11y violations in the content example', async () => {
+      const { container } = render(ContentExample)
+
+      await expectNoA11yViolations(container)
+    })
   })
 })

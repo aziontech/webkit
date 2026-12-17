@@ -4,23 +4,26 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Three capabilities in a framed grid under a section title with one action. A grid with no items renders nothing.",
+      "summary": "Use the band to list a few capabilities, here three in a framed grid under a section title with one action. A grid with no items renders nothing.",
       "file": "default.vue"
     },
     {
       "name": "Points",
-      "summary": "Four capabilities at four columns, each with two bullet points under its sentence.",
+      "group": "Content",
+      "summary": "Use `item.points` when each capability needs detail: four capabilities at four columns, each with two bullet points under its sentence.",
       "file": "points.vue"
     },
     {
-      "name": "Left title",
-      "summary": "`titleAlign: 'start'` sets the section title at the start edge over the grid; the capabilities stay `h3` under the band's `h2`.",
-      "file": "title-start.vue"
+      "name": "Links",
+      "group": "Content",
+      "summary": "Use `item.href` when each capability has its own page: six use cases with no points, each heading block linking to the use case's page; the title sits at the start edge.",
+      "file": "links.vue"
     },
     {
-      "name": "Links",
-      "summary": "Six use cases with no points, each `item.href` linking its heading block to the use case's page; the title sits at the start edge.",
-      "file": "links.vue"
+      "name": "TitleStart",
+      "group": "Layout",
+      "summary": "Use `titleAlign: 'start'` to set the section title at the start edge over the grid; the capabilities stay `h3` under the band's `h2`.",
+      "file": "title-start.vue"
     }
   ],
   "site": [

@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 6
 created: 2026-11-04
-last_updated: 2026-12-07
-checksum: d63fc410ea425ce3012e71286dcc47d96b3311dbd52505323541de55973278aa
+last_updated: 2026-12-17
+checksum: e4190897d94f8160768055cc7db40c922344c69b4cd11829cfd9a1bcb7d0ab32
 ---
 
 # FeatureTilesSection — Component Spec
@@ -121,8 +121,8 @@ _none_ of its own: a tile's widget plays the beat `console-mockup` owns, with th
 
 ## Examples
 
-- Default
-- Types: composite story rendering both `variant` values stacked.
+- Default: `variant="artwork"`, the header over two picture tiles.
+- Illustrated: `variant="illustrated"`, three illustration tiles with no header and an `anchor`. One card per variant, because each layout is a different band a reader copies.
 - Widgets: four tiles drawn with product visuals (`widget`), the pictures new tiles take now that illustrations are deprecated (justified: `widget` is a render path the default does not reach).
 
 ## Constraints — DO NOT

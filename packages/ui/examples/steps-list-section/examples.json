@@ -4,17 +4,20 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Four onboarding stages under a centred header, each a numbered row with its name and one sentence; with no scene the list runs the full width.",
+      "group": "Variants",
+      "summary": "Use `list`, the default, to stack one numbered row per stage, each with its name and one sentence, here four onboarding stages under a centred header. With no scene the list runs the full width.",
       "file": "default.vue"
     },
     {
-      "name": "Variants",
-      "summary": "The `card` variant: four publishing stages as numbered cards side by side, joined by a rule that fills in as the band scrolls into view, with a button beside the header.",
-      "file": "variants.vue"
+      "name": "Card",
+      "group": "Variants",
+      "summary": "Use `card` when a few stages read best side by side: four publishing stages as numbered cards, joined by a rule that fills in as the band scrolls into view, with a button beside the header.",
+      "file": "card.vue"
     },
     {
-      "name": "Site JSON",
-      "summary": "The Careers entry of the marketing site's page JSON, rendered by `SitePage` with no code: `_id` picks the band, `props` bind onto it and `scenes.scene` names the registered `BrandGlobeScene` drawn beside the list.",
+      "name": "SiteJson",
+      "group": "Compositions",
+      "summary": "Use page JSON when the marketing site builds the band with no code, like the Careers entry rendered by `SitePage`: `_id` picks the band, `props` bind onto it and `scenes.scene` names the registered `BrandGlobeScene` drawn beside the list.",
       "file": "page-entry.vue",
       "json": "site-careers.json"
     }
