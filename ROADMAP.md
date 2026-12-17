@@ -1702,8 +1702,7 @@ The batch is on `feat/webkit-ai-ready` and live as `v5-20261217023133`. These wa
 | 3   | `scrollbar-gutter: stable` sits on the docs pages only (`html:not([data-frame])`), not in the theme as OD-1216-6 said: in the theme it left a blank strip in example frames and console shells. `usePageScrollLock` still keeps modals from shifting the page | Owner question |
 | 4   | Events explorer default columns drop Remote address, so every shown column fits at 1280 px; it stays one click away in the fields panel                                                                                    | Owner question |
 | 5   | `performance-menus` Command 1k passes alone with about 7% margin and fails under load: keep it in `KNOWN_FAILURES.md` as load-only                                                                                         | Owner question |
-| 6   | Remove the batch's agent worktrees under `.claude/worktrees` (everything in them is on this branch)                                                                                                                        | Owner question |
-| 7   | Review the eight `minimumReleaseAgeExclude` entries pnpm 12 added                                                                                                                                                          | Open           |
+| 6   | Review the eight `minimumReleaseAgeExclude` entries pnpm 12 added                                                                                                                                                          | Open           |
 
 ## Role prompts follow-ups (2026-12-17)
 
