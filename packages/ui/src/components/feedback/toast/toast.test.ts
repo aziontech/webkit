@@ -3,9 +3,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent as keyboardUser } from 'vitest/browser'
 import { createApp, defineComponent, h, nextTick } from 'vue'
 
+import Closable from '../../../../examples/toast/closable.vue'
+import DangerExample from '../../../../examples/toast/danger.vue'
 import Default from '../../../../examples/toast/default.vue'
+import InfoExample from '../../../../examples/toast/info.vue'
+import LoadingExample from '../../../../examples/toast/loading.vue'
 import ProgressExample from '../../../../examples/toast/progress.vue'
-import Severities from '../../../../examples/toast/severities.vue'
+import SuccessExample from '../../../../examples/toast/success.vue'
+import WarningExample from '../../../../examples/toast/warning.vue'
+import WithAction from '../../../../examples/toast/with-action.vue'
+import WithDescription from '../../../../examples/toast/with-description.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { tabbableIn } from '../../../utils/tabbable'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -492,18 +499,65 @@ describe('Toast', () => {
       })
     })
 
-    describe('severities example copy', () => {
-      it('gives every severity a message that fits it', async () => {
-        const { getByRole } = render(Severities)
-        const titles: Record<string, string> = {
-          Success: 'Deployment finished',
-          Warning: 'Request limit at 90%',
-          Error: 'Deploy failed'
+    describe('each example raises the toast its name says', () => {
+      const raise = async (example: unknown) => {
+        const view = render(example as Parameters<typeof render>[0])
+        await nextTick()
+        await nextTick()
+        ;(view.container.querySelector('[data-testid="button"]') as HTMLElement).click()
+        let item: HTMLElement | null = null
+        await vi.waitFor(() => {
+          item = document.body.querySelector<HTMLElement>('[data-testid="toast-item"]')
+          expect(item).toBeTruthy()
+        })
+        return item as unknown as HTMLElement
+      }
+
+      it.each([
+        ['Default', Default, 'neutral', 'Application deleted'],
+        ['Info', InfoExample, 'info', 'Maintenance on March 4'],
+        ['Success', SuccessExample, 'success', 'Deployment finished'],
+        ['Warning', WarningExample, 'warning', 'Request limit at 90%'],
+        ['Danger', DangerExample, 'danger', 'Deploy failed']
+      ] as const)(
+        'the %s example raises a %s toast with a message that fits it',
+        async (_, example, severity, title) => {
+          const item = await raise(example)
+          expect(item.getAttribute('data-severity')).toBe(severity)
+          expect(item.hasAttribute('data-loading')).toBe(false)
+          expect(item.textContent).toContain(title)
         }
-        for (const [label, title] of Object.entries(titles)) {
-          getByRole('button', { name: label }).click()
-          await vi.waitFor(() => expect(document.body.textContent).toContain(title))
-        }
+      )
+
+      it('the Loading example raises a neutral toast with a spinner that stays', async () => {
+        const item = await raise(LoadingExample)
+        expect(item.getAttribute('data-severity')).toBe('neutral')
+        expect(item.hasAttribute('data-loading')).toBe(true)
+        expect(item.textContent).toContain('Deploying acme-store')
+      })
+
+      it('the Progress example raises a toast with a progress bar named by its message', async () => {
+        const item = await raise(ProgressExample)
+        expect(
+          document.body.querySelector('[role="progressbar"]')?.getAttribute('aria-label')
+        ).toBe('Uploading site-assets.zip')
+        expect(item.textContent).toContain('Cancel')
+      })
+
+      it('the WithDescription example raises a title and a description line', async () => {
+        const item = await raise(WithDescription)
+        expect(within(item).getByTestId('toast-title').textContent).toContain('Cache purge started')
+        expect(within(item).getByTestId('toast-description')).toBeTruthy()
+      })
+
+      it('the WithAction example raises an Undo action', async () => {
+        const item = await raise(WithAction)
+        expect(within(item).getByRole('button', { name: 'Undo' })).toBeTruthy()
+      })
+
+      it('the Closable example raises a toast with a close control', async () => {
+        const item = await raise(Closable)
+        expect(within(item).getByTestId('toast-close')).toBeTruthy()
       })
     })
 

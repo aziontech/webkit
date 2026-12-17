@@ -4,27 +4,31 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "A list with no rows yet: the empty title and its description.",
+      "summary": "Use it when a list has no rows yet: the empty title and its description.",
       "file": "default.vue"
     },
     {
       "name": "Sizes",
-      "summary": "One search narrows a picker panel and a list: the no-match state at both sizes, one line in the panel (small) and the centred block under the list (medium), with a description and Clear search in `no-match-actions` that brings the rows back.",
+      "group": "Sizes",
+      "summary": "One search narrows a picker panel and a list: the no-match state at both sizes. Use small (one line) inside a picker panel and medium (the centred block) under a table or a list; the medium one adds a description and Clear search in `no-match-actions`, which brings the rows back.",
       "file": "sizes.vue"
     },
     {
       "name": "Loading",
-      "summary": "The loading row, announced once through the page's live region.",
+      "group": "States",
+      "summary": "Use `loading` while the rows load: the loading row, announced once through the page's live region.",
       "file": "loading.vue"
     },
     {
       "name": "Error",
-      "summary": "A failed load with its message; Try again emits `retry` and loads the list again.",
+      "group": "States",
+      "summary": "Use `error` when the load failed: the message shows with Try again, which emits `retry` and loads the list again.",
       "file": "error.vue"
     },
     {
       "name": "WithLoadMore",
-      "summary": "Rows above a Load more button; a click emits `load-more`, shows the loading-more row and appends the next rows.",
+      "group": "States",
+      "summary": "Use `more-rows` when more rows exist after the last one: rows above a Load more button; a click emits `load-more`, shows the loading-more row and appends the next rows.",
       "file": "with-load-more.vue"
     }
   ]

@@ -1,10 +1,10 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Circle from '../../../../examples/skeleton/circle.vue'
 import Default from '../../../../examples/skeleton/default.vue'
 import OnSurfaces from '../../../../examples/skeleton/on-surfaces.vue'
 import Static from '../../../../examples/skeleton/static.vue'
-import Types from '../../../../examples/skeleton/variants.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Skeleton from './skeleton.vue'
 
@@ -98,13 +98,19 @@ describe('Skeleton', () => {
     expect(el.hasAttribute('data-animated')).toBe(true)
   })
 
-  it('renders the composed Types story with both geometries', () => {
-    const { getAllByTestId } = render(Types)
-    const variants = getAllByTestId('skeleton').map((el) => el.getAttribute('data-variant'))
+  it.each([
+    ['Default', Default, 'rectangle'],
+    ['Circle', Circle, 'circle']
+  ] as const)(
+    'renders exactly the geometry its name says in the %s example',
+    (_, example, variant) => {
+      const placeholders = render(example).getAllByTestId('skeleton')
 
-    expect(variants).toContain('rectangle')
-    expect(variants).toContain('circle')
-  })
+      expect(placeholders).toHaveLength(1)
+      expect(placeholders[0]?.getAttribute('data-variant')).toBe(variant)
+      expect(placeholders[0]?.hasAttribute('data-animated')).toBe(true)
+    }
+  )
 
   it('renders the composed Static story without the animated attribute', () => {
     const { getByTestId } = render(Static)

@@ -1,9 +1,13 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Danger from '../../../../examples/status-indicator/danger.vue'
 import Default from '../../../../examples/status-indicator/default.vue'
+import Info from '../../../../examples/status-indicator/info.vue'
+import Live from '../../../../examples/status-indicator/live.vue'
 import Loading from '../../../../examples/status-indicator/loading.vue'
-import Status from '../../../../examples/status-indicator/status.vue'
+import Neutral from '../../../../examples/status-indicator/neutral.vue'
+import Warning from '../../../../examples/status-indicator/warning.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import StatusIndicator from './status-indicator.vue'
 
@@ -127,20 +131,34 @@ describe('StatusIndicator', () => {
     await expectNoA11yViolations(container)
   })
 
-  it('renders the Status story fixture with all variants', () => {
-    const { getAllByTestId } = render(Status)
+  it.each([
+    ['Default', Default, 'success', 'Healthy'],
+    ['Neutral', Neutral, 'neutral', 'Stopped'],
+    ['Info', Info, 'info', 'Updating'],
+    ['Warning', Warning, 'warning', 'Degraded'],
+    ['Danger', Danger, 'danger', 'Failed']
+  ] as const)(
+    'renders exactly the severity its name says in the %s example',
+    (_, example, severity, label) => {
+      const indicators = render(example).getAllByTestId('status-indicator')
 
-    // The composite story renders one indicator per status option.
-    expect(getAllByTestId('status-indicator').length).toBe(STATUSES.length)
-  })
+      expect(indicators).toHaveLength(1)
+      expect(indicators[0]?.getAttribute('data-severity')).toBe(severity)
+      expect(indicators[0]?.hasAttribute('data-loading')).toBe(false)
+      expect(
+        indicators[0]?.querySelector('[data-testid="status-indicator__label"]')?.textContent?.trim()
+      ).toBe(label)
+    }
+  )
 
-  it('shows only the shared severity scale in the Status example, without alt', () => {
-    const { getAllByTestId } = render(Status)
-
-    const severities = getAllByTestId('status-indicator').map((el) =>
-      el.getAttribute('data-severity')
-    )
-    expect(severities).toEqual([...STATUSES])
+  it('covers the whole shared severity scale across the severity examples', () => {
+    const severities = [Default, Neutral, Info, Warning, Danger].map((example) => {
+      const view = render(example)
+      const severity = view.getByTestId('status-indicator').getAttribute('data-severity')
+      view.unmount()
+      return severity
+    })
+    expect([...severities].sort()).toEqual([...STATUSES].sort())
   })
 
   it('renders the Loading story fixture with a spinner and busy state', async () => {
@@ -163,6 +181,14 @@ describe('StatusIndicator', () => {
     return rerender({ live: false }).then(() => {
       expect(getByTestId('status-indicator__dot').hasAttribute('data-live')).toBe(false)
     })
+  })
+
+  it('renders the Live example with a pulsing dot and no busy state', () => {
+    const { getByTestId } = render(Live)
+
+    expect(getByTestId('status-indicator__dot').hasAttribute('data-live')).toBe(true)
+    expect(getByTestId('status-indicator').hasAttribute('aria-busy')).toBe(false)
+    expect(getByTestId('status-indicator__label').textContent?.trim()).toBe('Streaming')
   })
 
   it('shows the spinner, not a pulsing dot, when loading and live are both set', () => {

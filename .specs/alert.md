@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-892
   node_id: 478:892
-checksum: cf9a7aad4427b5bfa2b36d3c4f4658e0370574c235e6db731c65c9e7ce541bfa
+checksum: a5995b9e411b4445e95872a945de9e01c882136aad33877f5b62779bbfa9d104
 created: 2026-05-22
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # Alert — Component Spec
@@ -217,11 +217,11 @@ Inline feedback banner that communicates status, alerts, or progress. Presents a
 
 ## Examples
 
-- Default
-- Types
+- Default: `severity="info"`, the default.
+- Success, Warning, Danger: one example per remaining `severity` value.
 - Sizes
-- WithLinks: the inline-link anatomy is the reason this component was reshaped; the default slot's link handling is not reachable from any arg-driven story, so it needs its own composite story.
-- WithTitle: justified: `title` adds a second text level (a bold heading over the copy) that none of the other examples shows; one alert per severity a console raises with a headline and a sentence of detail.
+- WithTitle: justified: `title` adds a second text level (a bold heading over the copy) that none of the other examples shows; a headline and a sentence of detail with an inline link, an action and the close control.
+- WithLinks: the inline-link anatomy is the reason this component was reshaped; the default slot's link handling is not reachable from any arg-driven story, so it needs its own example.
 - Closable
 - AutoDismiss
 

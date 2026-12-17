@@ -3,25 +3,53 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 
 import Animated from '../../../../examples/outcome-icon/animated.vue'
+import Danger from '../../../../examples/outcome-icon/danger.vue'
 import Default from '../../../../examples/outcome-icon/default.vue'
+import Neutral from '../../../../examples/outcome-icon/neutral.vue'
 import Sizes from '../../../../examples/outcome-icon/sizes.vue'
+import Warning from '../../../../examples/outcome-icon/warning.vue'
+import WithLabel from '../../../../examples/outcome-icon/with-label.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import OutcomeIcon from './outcome-icon.vue'
 
 describe('OutcomeIcon', () => {
-  it('names each severity from the catalog', () => {
-    const view = render(Default)
-    for (const name of ['Succeeded', 'Failed', 'Needs attention', 'Not set']) {
-      expect(view.getByRole('img', { name })).toBeTruthy()
+  const SEVERITY_EXAMPLES = [
+    ['Default', Default, 'success', 'Succeeded'],
+    ['Danger', Danger, 'danger', 'Failed'],
+    ['Warning', Warning, 'warning', 'Needs attention'],
+    ['Neutral', Neutral, 'neutral', 'Not set']
+  ] as const
+
+  it.each(SEVERITY_EXAMPLES)(
+    'renders exactly the severity its name says in the %s example, named from the catalog',
+    (_, example, severity, name) => {
+      const marks = render(example).getAllByTestId('outcome-icon')
+      expect(marks).toHaveLength(1)
+      expect(marks[0]?.getAttribute('data-severity')).toBe(severity)
+      expect(marks[0]?.getAttribute('data-size')).toBe('medium')
+      expect(marks[0]?.getAttribute('aria-label')).toBe(name)
     }
-  })
+  )
 
   it('draws a distinct glyph per severity', () => {
-    const view = render(Default)
-    const glyphs = view.getAllByTestId('outcome-icon__glyph').map((path) => path.getAttribute('d'))
+    const glyphs = SEVERITY_EXAMPLES.map(([, example]) => {
+      const view = render(example)
+      const d = view.getByTestId('outcome-icon__glyph').getAttribute('d')
+      view.unmount()
+      return d
+    })
     expect(new Set(glyphs).size).toBe(4)
+  })
+
+  it('renders the whole size scale in the Sizes example', () => {
+    const marks = render(Sizes).getAllByTestId('outcome-icon')
+    expect(marks.map((mark) => mark.getAttribute('data-size'))).toEqual([
+      'small',
+      'medium',
+      'large'
+    ])
   })
 
   it('prefers ariaLabel and maps size to data-size', () => {
@@ -67,7 +95,7 @@ describe('OutcomeIcon', () => {
   })
 
   it('has no axe violations', async () => {
-    for (const example of [Default, Sizes, Animated]) {
+    for (const example of [Default, Danger, Warning, Neutral, Sizes, Animated, WithLabel]) {
       const view = render(example)
       await expectNoA11yViolations(view.container)
       view.unmount()

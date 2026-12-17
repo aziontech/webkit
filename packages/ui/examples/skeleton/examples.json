@@ -4,23 +4,27 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Default rectangular placeholder with a shimmer.",
+      "group": "Variants",
+      "summary": "The default `rectangle`, a rounded block with a shimmer. Use it in place of text lines, cards and media while they load.",
       "file": "default.vue"
     },
     {
-      "name": "Variants",
-      "summary": "Both geometries side by side: a `rectangle` and a `circle`.",
-      "file": "variants.vue"
-    },
-    {
-      "name": "OnSurfaces",
-      "summary": "The same placeholder on the three surfaces a skeleton sits on: the canvas, a surface and a raised surface. The fill is `var(--bg-placeholder)`, a translucent role rather than an opaque surface, so it composites over whatever sits behind it and holds its contrast on every layer — in both themes. Built from a surface token instead, a placeholder is only legible on the one surface it was picked against.",
-      "file": "on-surfaces.vue"
+      "name": "Circle",
+      "group": "Variants",
+      "summary": "`variant=\"circle\"` for a round element while it loads, such as an avatar. Set `height` equal to `width`.",
+      "file": "circle.vue"
     },
     {
       "name": "Static",
-      "summary": "Non-shimmering placeholder when `animated: false` (also the reduced-motion fallback).",
+      "group": "States",
+      "summary": "A placeholder without the shimmer, with `animated` set to `false`. Use it only for static captures, such as screenshots; every skeleton already holds still under reduced motion, so keep `animated` on everywhere else.",
       "file": "static.vue"
+    },
+    {
+      "name": "OnSurfaces",
+      "group": "Layout",
+      "summary": "Use any surface behind a skeleton: here the same placeholder sits on the canvas, a surface and a raised surface. The fill is `var(--bg-placeholder)`, a translucent role rather than an opaque surface, so it composites over whatever sits behind it and holds its contrast on every layer, in both themes. Built from a surface token instead, a placeholder is only legible on the one surface it was picked against.",
+      "file": "on-surfaces.vue"
     }
   ]
 }

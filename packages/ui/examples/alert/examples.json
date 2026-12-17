@@ -4,38 +4,57 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Default info message: leading icon, one line of copy, and an action.",
+      "group": "Severities",
+      "summary": "A neutral note the person should read, such as a finished deploy: `severity=\"info\"`, the default, with a leading icon, one line of copy and an action.",
       "file": "default.vue"
     },
     {
-      "name": "Severities",
-      "summary": "All severity variants stacked.",
-      "file": "severities.vue"
+      "name": "Success",
+      "group": "Severities",
+      "summary": "`severity=\"success\"` when something the person started worked, such as an issued certificate.",
+      "file": "success.vue"
+    },
+    {
+      "name": "Warning",
+      "group": "Severities",
+      "summary": "`severity=\"warning\"` when something needs attention before it fails, such as a function close to its time limit.",
+      "file": "warning.vue"
+    },
+    {
+      "name": "Danger",
+      "group": "Severities",
+      "summary": "`severity=\"danger\"` when something failed, such as a deploy that never reached the edge. Pair it with an action that leads to the cause.",
+      "file": "danger.vue"
     },
     {
       "name": "Sizes",
-      "summary": "Both size tokens. `small` is a 32px banner with 8px inline padding and `.text-label-sm` copy; `medium` (the default) is 36px with 12px inline padding and `.text-label-md`. Block padding stays 6px in both, and the leading icon is 14px at either size. A trailing action or close control tightens the end edge to 8px, takes the matching Button/IconButton size, and lets the banner grow past the floor.",
+      "group": "Sizes",
+      "summary": "Both size tokens side by side. Use `small` (a 32px banner with 8px inline padding and `.text-label-sm` copy) in dense panels; `medium` (the default) is 36px with 12px inline padding and `.text-label-md`. Block padding stays 6px in both, and the leading icon is 14px at either size. A trailing action or close control tightens the end edge to 8px, takes the matching Button/IconButton size, and lets the banner grow past the floor.",
       "file": "sizes.vue"
     },
     {
+      "name": "WithTitle",
+      "group": "Content",
+      "summary": "Use a bold `title` over the copy when the message needs a headline: the title says what happened, the copy says what it means or what to do. It works at every severity, with `label` or the default slot, an action and the close control.",
+      "file": "with-title.vue"
+    },
+    {
       "name": "WithLinks",
-      "summary": "Copy passed through the default slot may carry inline anchors. The message region styles every descendant `a` with the `.text-link` token — underlined, token-colored, and focusable — so a plain `<a href>` needs no wrapper component.",
+      "group": "Content",
+      "summary": "Use the default slot when the copy needs inline links. The message region styles every descendant `a` with the `.text-link` token, underlined, token-colored and focusable, so a plain `<a href>` needs no wrapper component.",
       "file": "with-links.vue"
     },
     {
       "name": "Closable",
-      "summary": "Closable message with a dismiss control on the trailing edge.",
+      "group": "Behavior",
+      "summary": "Add `closable` when the person may dismiss the message: a close control sits on the trailing edge.",
       "file": "closable.vue"
     },
     {
       "name": "AutoDismiss",
-      "summary": "Auto-dismisses after 5 seconds when `life` is greater than zero.",
+      "group": "Behavior",
+      "summary": "Set `life` above zero for a passing confirmation that leaves on its own, here after 5 seconds.",
       "file": "auto-dismiss.vue"
-    },
-    {
-      "name": "WithTitle",
-      "summary": "A bold `title` over the copy, one per severity: the title says what happened, the copy says what it means or what to do. Works with `label`, the default slot, an action and the close control.",
-      "file": "with-title.vue"
     }
   ]
 }

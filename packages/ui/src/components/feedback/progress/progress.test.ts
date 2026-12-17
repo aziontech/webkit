@@ -5,8 +5,15 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { commands } from 'vitest/browser'
 import type { Component } from 'vue'
 
+import Danger from '../../../../examples/progress/danger.vue'
 import Default from '../../../../examples/progress/default.vue'
 import Indeterminate from '../../../../examples/progress/indeterminate.vue'
+import Info from '../../../../examples/progress/info.vue'
+import Neutral from '../../../../examples/progress/neutral.vue'
+import Rounded from '../../../../examples/progress/rounded.vue'
+import Sizes from '../../../../examples/progress/sizes.vue'
+import Success from '../../../../examples/progress/success.vue'
+import Warning from '../../../../examples/progress/warning.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Progress from './progress.vue'
 
@@ -186,6 +193,40 @@ describe('Progress', () => {
     const bar = getByRole('progressbar')
     expect(bar.getAttribute('aria-busy')).toBe('true')
     expect(bar.getAttribute('data-indeterminate')).toBe('true')
+  })
+
+  it.each([
+    ['Default', Default, 'flat'],
+    ['Rounded', Rounded, 'rounded']
+  ] as const)(
+    'renders exactly the variant its name says in the %s example',
+    (_, example, variant) => {
+      const bars = render(example).getAllByRole('progressbar')
+      expect(bars).toHaveLength(1)
+      expect(bars[0]?.getAttribute('data-variant')).toBe(variant)
+      expect(bars[0]?.hasAttribute('data-severity')).toBe(false)
+    }
+  )
+
+  it.each([
+    ['Neutral', Neutral, 'neutral'],
+    ['Info', Info, 'info'],
+    ['Success', Success, 'success'],
+    ['Warning', Warning, 'warning'],
+    ['Danger', Danger, 'danger']
+  ] as const)(
+    'renders exactly the severity its name says in the %s example',
+    (_, example, severity) => {
+      const bars = render(example).getAllByRole('progressbar')
+      expect(bars).toHaveLength(1)
+      expect(bars[0]?.getAttribute('data-severity')).toBe(severity)
+      expect(bars[0]?.hasAttribute('data-indeterminate')).toBe(false)
+    }
+  )
+
+  it('renders the whole height scale in the Sizes example', () => {
+    const bars = render(Sizes).getAllByRole('progressbar')
+    expect(bars.map((bar) => bar.getAttribute('data-size'))).toEqual(['small', 'medium', 'large'])
   })
 
   describe('indeterminate under reduced motion', () => {

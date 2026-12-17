@@ -1,8 +1,5 @@
 <script setup>
   import UploadProgress from '@aziontech/ui/upload-progress'
-  import { ref } from 'vue'
-
-  const open = ref(false)
 
   const items = [
     { id: 'a', name: 'reports/2026-10.csv', size: 18_200, status: 'success' },
@@ -14,7 +11,6 @@
 <template>
   <div class="w-full max-w-(--container-xs)">
     <UploadProgress
-      v-model:open="open"
       :items="items"
       operation="move"
       :floating="false"

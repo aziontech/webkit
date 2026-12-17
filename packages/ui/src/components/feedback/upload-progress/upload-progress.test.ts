@@ -3,7 +3,9 @@ import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
+import Collapsed from '../../../../examples/upload-progress/collapsed.vue'
 import Default from '../../../../examples/upload-progress/default.vue'
+import Delete from '../../../../examples/upload-progress/delete.vue'
 import Finished from '../../../../examples/upload-progress/finished.vue'
 import Move from '../../../../examples/upload-progress/move.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -130,14 +132,29 @@ describe('UploadProgress', () => {
     expect(cancels[0]![1]).toBe('2')
   })
 
+  it.each([
+    ['Default', Default, 'Uploading 1 of 4 files'],
+    ['Move', Move, 'Moving 1 of 3 files'],
+    ['Delete', Delete, 'Deleting 1 of 3 files']
+  ] as const)(
+    'names the operation its name says in the %s example, with the list open',
+    (_, example, title) => {
+      const view = render(example)
+      expect(view.getByTestId('upload-progress__title').textContent?.trim()).toBe(title)
+      expect(view.getByTestId('upload-progress').getAttribute('data-state')).toBe('open')
+      expect(view.getByTestId('upload-progress').getAttribute('data-status')).toBe('running')
+    }
+  )
+
   it('collapses the list with the toggle', async () => {
-    const view = render(Move)
+    const view = render(Collapsed)
     const toggle = view.getByRole('button', { name: 'Show files' })
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
     const list = document.getElementById(toggle.getAttribute('aria-controls') ?? '')
     expect(list?.style.display).toBe('none')
+    expect(view.getByTestId('upload-progress').getAttribute('data-state')).toBe('closed')
     expect(view.getByTestId('upload-progress__title').textContent?.trim()).toBe(
-      'Moving 1 of 3 files'
+      'Uploading 1 of 3 files'
     )
     await fireEvent.click(toggle)
     expect(view.getByRole('button', { name: 'Hide files' }).getAttribute('aria-expanded')).toBe(
@@ -233,7 +250,7 @@ describe('UploadProgress', () => {
   })
 
   it('has no axe violations', async () => {
-    for (const example of [Default, Finished, Move]) {
+    for (const example of [Default, Move, Delete, Finished, Collapsed]) {
       const view = render(example)
       await expectNoA11yViolations(view.container)
       view.unmount()

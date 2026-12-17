@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, h, nextTick, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
+import Danger from '../../../../examples/alert/danger.vue'
 import Default from '../../../../examples/alert/default.vue'
+import Success from '../../../../examples/alert/success.vue'
+import Warning from '../../../../examples/alert/warning.vue'
 import WithTitle from '../../../../examples/alert/with-title.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Alert from './alert.vue'
@@ -487,6 +490,19 @@ describe('Alert', () => {
     )
   })
 
+  it.each([
+    ['Default', Default, 'info'],
+    ['Success', Success, 'success'],
+    ['Warning', Warning, 'warning'],
+    ['Danger', Danger, 'danger']
+  ])('renders exactly the severity its name says in the %s example', (_, example, severity) => {
+    const alerts = render(example).getAllByTestId('alert')
+
+    expect(alerts).toHaveLength(1)
+    expect(alerts[0]?.getAttribute('data-severity')).toBe(severity)
+    expect(alerts[0]?.querySelector('[data-slot="alert-actions"]')).not.toBeNull()
+  })
+
   const boxOf = (width: number) => {
     const host = document.createElement('div')
     host.style.width = `${width}px`
@@ -632,7 +648,7 @@ describe('Alert', () => {
     it('renders the WithTitle example with no a11y violations', async () => {
       const { container, getAllByTestId } = render(WithTitle)
 
-      expect(getAllByTestId('alert__title')).toHaveLength(4)
+      expect(getAllByTestId('alert__title')).toHaveLength(1)
       await expectNoA11yViolations(container)
     })
   })
