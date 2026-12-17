@@ -208,7 +208,7 @@ describe('screen-reader smoke · form blocks', () => {
             - listitem:
               - text: Name
               - paragraph: Give a unique and descriptive name to identify the service.
-              - textbox "Name":
+              - textbox "Name" [required]:
                 - /placeholder: ""
                 - text: checkout-web
           - heading "Delivery settings" [level=2]
@@ -225,7 +225,7 @@ describe('screen-reader smoke · form blocks', () => {
             - listitem:
               - text: HTTP ports
               - paragraph: The ports the service listens on for HTTP traffic.
-              - combobox "HTTP ports": 80 (default)
+              - combobox "HTTP ports" [required]: 80 (default)
           - heading "Features" [level=2]
           - list:
             - listitem:
@@ -252,12 +252,12 @@ describe('screen-reader smoke · form blocks', () => {
             - listitem:
               - text: Origin
               - paragraph: The origin that serves this service’s content. Origins are shared across the account, so anyone on it can change one.
-              - combobox "Origin" [invalid]: web-origin-prod
+              - combobox "Origin" [invalid] [required]: web-origin-prod
               - alert: This origin no longer exists.
             - listitem:
               - text: Host header
               - paragraph: Identify a virtualhost sent in the Host header to the origin.
-              - textbox "Host header":
+              - textbox "Host header" [required]:
                 - /placeholder: ""
                 - text: "\${host}"
           - heading "Cache expiration policies" [level=2]
@@ -301,13 +301,13 @@ describe('screen-reader smoke · form blocks', () => {
               - text: Name
               - paragraph: Identifies the domain in this list. It is not the hostname.
               - group:
-                - textbox "Name":
+                - textbox "Name" [required]:
                   - /placeholder: My domain
             - listitem:
               - text: Domain name
               - paragraph: The root hostname this domain answers for, without a subdomain.
               - group:
-                - textbox "Domain name":
+                - textbox "Domain name" [required]:
                   - /placeholder: example.com
           - heading "Tags" [level=2]
           - button "More information"

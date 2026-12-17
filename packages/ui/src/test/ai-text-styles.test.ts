@@ -119,12 +119,9 @@ describe('AI text styles (styled)', () => {
     expect(px(title, 'fontSize')).toBeGreaterThanOrEqual(14)
   })
 
-  it.each([
-    [440, false],
-    [800, true]
-  ])(
-    'keeps the composer on one row in a %ipx host, showing the model name: %s',
-    async (width, named) => {
+  it.each([440, 800])(
+    'keeps attach, the field and voice on one row in a %ipx host, and names the model in the footer',
+    async (width) => {
       await page.viewport(1280, 900)
       const view = render({
         render: () => h('div', { style: `width: ${width}px` }, [h(PromptInputDefault)])
@@ -133,12 +130,13 @@ describe('AI text styles (styled)', () => {
       await frame()
       const textarea = view.getByTestId('prompt-input__textarea')
       const trigger = await view.findByTestId('prompt-input-model-picker')
+      const attach = view.getByTestId('prompt-input-attach-button')
       const submit = view.getByTestId('prompt-input__voice')
       const top = (el: Element) => el.getBoundingClientRect().top
-      expect(Math.abs(top(trigger) - top(textarea))).toBeLessThan(12)
+      expect(Math.abs(top(attach) - top(textarea))).toBeLessThan(12)
       expect(Math.abs(top(submit) - top(textarea))).toBeLessThan(12)
       const label = trigger.querySelector<HTMLElement>('.truncate')!
-      expect(label.getBoundingClientRect().width > 1).toBe(named)
+      expect(label.getBoundingClientRect().width).toBeGreaterThan(1)
       expect(trigger.textContent).toContain(label.textContent!.trim())
     }
   )

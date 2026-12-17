@@ -202,7 +202,6 @@
         :disabled="disabled && !reasoned"
         :aria-disabled="reasoned || undefined"
         :title="reasoned ? disabledReason : undefined"
-        :aria-label="copied ? doneLabel : idleLabel"
         :aria-describedby="worksWith ? describedBy : undefined"
         :class="BUTTON_CLASS"
         @click="onClick"
@@ -229,11 +228,12 @@
           <span class="grid min-w-0">
             <span
               :data-testid="`${testId}__label`"
+              :aria-hidden="copied || undefined"
               class="truncate [grid-area:1/1] group-data-[state=copied]/copy-prompt:invisible"
               >{{ idleLabel }}</span
             >
             <span
-              aria-hidden="true"
+              :aria-hidden="copied ? undefined : 'true'"
               class="invisible inline-flex items-center gap-(--spacing-2xs) [grid-area:1/1] group-data-[state=copied]/copy-prompt:visible"
             >
               <i

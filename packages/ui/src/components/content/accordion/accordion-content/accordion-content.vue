@@ -77,7 +77,7 @@
   useEventListener(regionEl, 'transitionend', onTransitionend)
   useEventListener(regionEl, 'transitioncancel', onTransitionend)
 
-  useEventListener(regionEl, 'beforematch', () => {
+  const onBeforematch = () => {
     if (itemCtx.open.value || itemCtx.disabled.value) return
     revealed.value = true
     ctx.toggle(itemCtx.value)
@@ -86,7 +86,7 @@
       revealed.value = false
       regionEl.value.setAttribute('hidden', 'until-found')
     })
-  })
+  }
 
   const BODY_CLASS =
     'flex-1 data-[padded]:px-[var(--accordion-inset,var(--spacing-md))] data-[padded]:pt-(--spacing-xs) data-[padded]:pb-(--spacing-md) ' +
@@ -114,6 +114,7 @@
     :data-revealed="revealed || null"
     :data-size="ctx.size.value"
     :class="[REGION_CLASS, attrs.class]"
+    @beforematch="onBeforematch"
   >
     <div class="flex min-h-0 flex-col overflow-hidden">
       <div

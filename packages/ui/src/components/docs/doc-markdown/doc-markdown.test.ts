@@ -151,7 +151,7 @@ describe('DocMarkdown', () => {
 
   it('renders a Tabs tag as Tabs with one tab and panel per Tab title', async () => {
     const user = userEvent.setup()
-    const { container, findByRole, getByRole } = mount(
+    const { container, findByRole, getByRole, getByText } = mount(
       [
         '<Tabs>',
         '  <Tab title="Console">Open Settings, then Domains.</Tab>',
@@ -164,10 +164,17 @@ describe('DocMarkdown', () => {
     expect(container.querySelector('[data-testid="tabs"]')?.hasAttribute('data-doc-block')).toBe(
       true
     )
-    expect((await findByRole('tabpanel')).textContent).toContain('Open Settings, then Domains.')
+    expect((await findByRole('tabpanel', { name: 'Console' })).textContent).toContain(
+      'Open Settings, then Domains.'
+    )
     await user.click(getByRole('tab', { name: 'CLI' }))
     expect(getByRole('tab', { name: 'CLI' }).getAttribute('aria-selected')).toBe('true')
-    expect(getByRole('tabpanel').textContent).toContain('Run the link command.')
+    expect(getByRole('tabpanel', { name: 'CLI' })).not.toHaveAttribute('hidden')
+    expect(getByRole('tabpanel', { name: 'CLI' }).textContent).toContain('Run the link command.')
+    expect(getByText('Open Settings, then Domains.').closest('[role="tabpanel"]')).toHaveAttribute(
+      'hidden',
+      'until-found'
+    )
     await expectNoA11yViolations(container)
   })
 

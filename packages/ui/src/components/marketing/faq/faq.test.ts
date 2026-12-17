@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { render, waitFor } from '@testing-library/vue'
+import { render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
 
@@ -71,10 +71,10 @@ describe('Faq', () => {
   })
 
   it('starts with every answer closed', () => {
-    const { getAllByRole, queryByText } = band()
+    const { getAllByRole, getByText } = band()
 
     for (const item of items) {
-      expect(queryByText(item.answer)).toBeNull()
+      expect(getByText(item.answer)).not.toBeVisible()
     }
     for (const trigger of getAllByRole('button')) {
       expect(trigger.getAttribute('aria-expanded')).toBe('false')
@@ -82,16 +82,16 @@ describe('Faq', () => {
   })
 
   it('reveals the answer of the clicked question and leaves the others closed', async () => {
-    const { getByRole, getByText, queryByText } = band()
+    const { getByRole, getByText } = band()
 
     await userEvent.click(getByRole('button', { name: items[1].question }))
 
-    await waitFor(() => expect(getByText(items[1].answer)).toBeInTheDocument())
+    await waitFor(() => expect(getByText(items[1].answer)).toBeVisible())
     expect(getByRole('button', { name: items[1].question }).getAttribute('aria-expanded')).toBe(
       'true'
     )
-    expect(queryByText(items[0].answer)).toBeNull()
-    expect(queryByText(items[2].answer)).toBeNull()
+    expect(getByText(items[0].answer)).not.toBeVisible()
+    expect(getByText(items[2].answer)).not.toBeVisible()
   })
 
   it('lets the answer slot replace the rendered answer and hands it the item', async () => {
@@ -111,7 +111,7 @@ describe('Faq', () => {
   })
 
   it('keeps a block-level answer inside the padded answer column', async () => {
-    const { getByRole, getByTestId } = render(Faq, {
+    const { getByRole, getAllByTestId } = render(Faq, {
       props: { title: TITLE, items },
       slots: {
         answer: () => [h('p', 'Two steps:'), h('ul', [h('li', 'Build'), h('li', 'Deploy')])]
@@ -120,8 +120,12 @@ describe('Faq', () => {
 
     await userEvent.click(getByRole('button', { name: items[0].question }))
 
-    const list = await waitFor(() => getByRole('list'))
-    const answer = getByTestId('faq__answer')
+    const answer = await waitFor(() => {
+      const open = getAllByTestId('faq__answer').find((part) => part.checkVisibility())
+      expect(open).toBeTruthy()
+      return open!
+    })
+    const list = within(answer).getByRole('list')
     expect(answer.tagName).toBe('DIV')
     expect(answer.contains(list)).toBe(true)
     expect(answer.querySelector('p')?.textContent).toBe('Two steps:')

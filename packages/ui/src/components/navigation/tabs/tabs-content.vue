@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import { useEventListener } from '@vueuse/core'
   import { computed, inject, nextTick, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
 
   import { useHoldsTabbable } from '../../../composables/use-holds-tabbable'
@@ -55,14 +54,14 @@
     entering.value = active && !wasActive
   })
 
-  useEventListener(panelEl, 'beforematch', () => {
+  const onBeforematch = () => {
     if (isActive.value || disabled.value) return
     context.setValue(props.value)
     void nextTick(() => {
       entering.value = false
       if (!isActive.value) panelEl.value?.setAttribute('hidden', 'until-found')
     })
-  })
+  }
 
   const PANEL_CLASS =
     'flex w-full flex-1 flex-col data-[entering]:data-[enter-from=end]:animate-content-enter-from-end ' +
@@ -88,6 +87,7 @@
     :data-state="isActive ? 'active' : 'inactive'"
     :aria-labelledby="tabId"
     :hidden="isActive ? undefined : disabled ? true : 'until-found'"
+    @beforematch="onBeforematch"
   >
     <div
       :data-enter-from="context.enterFrom.value ?? undefined"

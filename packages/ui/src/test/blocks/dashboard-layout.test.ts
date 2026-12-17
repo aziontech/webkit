@@ -102,7 +102,7 @@ describe('dashboard blocks layout', () => {
   it.each(['ltr', 'rtl'] as const)(
     'keeps Open alerts on the page column below the desktop split (%s)',
     async (dir) => {
-      await page.viewport(768, 900)
+      await page.viewport(1024, 900)
       document.documentElement.dir = dir
       document.body.style.margin = '0'
       const view = render(ServiceMonitoring)

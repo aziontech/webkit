@@ -19,7 +19,7 @@ describe('the empty prompt composer on a phone', () => {
       await frame()
       await frame()
       const textarea = view.getByTestId('prompt-input__textarea')
-      const box = view.getByTestId('prompt-input__box').getBoundingClientRect()
+      const box = view.getByTestId('prompt-input__frame').getBoundingClientRect()
       const field = textarea.getBoundingClientRect()
       expect(field.width).toBeGreaterThanOrEqual(160)
       expect(field.right).toBeLessThanOrEqual(box.right + 1)

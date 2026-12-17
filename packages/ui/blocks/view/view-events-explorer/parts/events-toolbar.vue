@@ -84,7 +84,7 @@
         data-testid="events-filter"
       />
     </div>
-    <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
+    <div class="ms-auto flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
       <div class="w-44 shrink-0">
         <Select
           v-model="period"

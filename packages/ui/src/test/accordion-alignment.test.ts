@@ -42,8 +42,14 @@ const mount = async (props: Record<string, unknown>, padded = true) => {
   return view
 }
 
+const openContent = (view: ReturnType<typeof render>) =>
+  view.getAllByTestId('accordion-content').find((content) => content.dataset.state === 'open')!
+
+const answerBody = (content: HTMLElement) =>
+  content.querySelector(':scope > div > [data-icon-position]') as HTMLElement
+
 const contentStart = (content: HTMLElement) => {
-  const body = content.firstElementChild as HTMLElement
+  const body = answerBody(content)
   return body.getBoundingClientRect().left + parseFloat(getComputedStyle(body).paddingLeft)
 }
 
@@ -55,10 +61,10 @@ describe('Accordion alignment and dividers (styled)', () => {
     for (const iconPosition of ['trailing', 'leading']) {
       it(`starts the answer on the question's left edge (${size}, ${iconPosition})`, async () => {
         const view = await mount({ size, iconPosition })
-        const content = view.getByTestId('accordion-content')
+        const content = openContent(view)
         const trigger = view.getAllByTestId('accordion-trigger')[1]!
         expect(Math.abs(contentStart(content) - labelStart(trigger))).toBeLessThanOrEqual(1)
-        const body = content.firstElementChild as HTMLElement
+        const body = answerBody(content)
         expect(parseFloat(getComputedStyle(body).paddingTop)).toBeGreaterThan(0)
         expect(parseFloat(getComputedStyle(body).paddingBottom)).toBeGreaterThan(0)
       })
@@ -111,7 +117,7 @@ describe('Accordion alignment and dividers (styled)', () => {
 
   it('leaves edge-to-edge content flush when padded is false', async () => {
     const view = await mount({}, false)
-    const body = view.getByTestId('accordion-content').firstElementChild as HTMLElement
+    const body = answerBody(openContent(view))
     expect(getComputedStyle(body).paddingLeft).toBe('0px')
     expect(getComputedStyle(body).paddingBottom).toBe('0px')
   })

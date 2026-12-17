@@ -16,8 +16,13 @@
     (locale) => void loadAzionUiCatalog(locale),
     { immediate: true }
   )
-  useHead({ htmlAttrs: { lang: computed(() => settings.locale) } })
   const route = useRoute()
+  useHead({
+    htmlAttrs: {
+      lang: computed(() => settings.locale),
+      'data-frame': computed(() => (route.meta.bare === true ? '' : undefined))
+    }
+  })
 
   const router = useRouter()
 
