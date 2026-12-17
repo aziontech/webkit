@@ -3,9 +3,16 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 
+import Api from '../../../../examples/message-thread/api.vue'
+import Chat from '../../../../examples/message-thread/chat.vue'
 import Default from '../../../../examples/message-thread/default.vue'
+import Email from '../../../../examples/message-thread/email.vue'
+import EventExample from '../../../../examples/message-thread/event.vue'
 import Loading from '../../../../examples/message-thread/loading.vue'
-import Types from '../../../../examples/message-thread/types.vue'
+import Note from '../../../../examples/message-thread/note.vue'
+import Phone from '../../../../examples/message-thread/phone.vue'
+import Reply from '../../../../examples/message-thread/reply.vue'
+import Web from '../../../../examples/message-thread/web.vue'
 import WithEarlierMessages from '../../../../examples/message-thread/with-earlier-messages.vue'
 import WithQuotedText from '../../../../examples/message-thread/with-quoted-text.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -14,6 +21,23 @@ import MessageThread, {
   MessageThreadItem,
   useMessageThreadContext
 } from './index'
+
+const Types = defineComponent({
+  components: { MessageThread, MessageThreadItem },
+  template: `
+    <MessageThread aria-label="Ticket 2187 conversation">
+      <MessageThreadItem type="reply" author="Priya Patel" from="customer" channel="chat" timestamp="2026-11-09T14:05:00Z">
+        My site returns a 502 error since this morning.
+      </MessageThreadItem>
+      <MessageThreadItem type="note" author="John Smith" from="agent" timestamp="2026-11-09T14:09:00Z">
+        The origin for acme-store is timing out. Escalating to the networking team.
+      </MessageThreadItem>
+      <MessageThreadItem type="event" timestamp="2026-11-09T14:10:00Z">
+        John Smith assigned the ticket to Networking
+      </MessageThreadItem>
+    </MessageThread>
+  `
+})
 
 const announcer = (): string => document.querySelector('[data-azion-announcer]')?.textContent ?? ''
 
@@ -301,12 +325,55 @@ describe('MessageThread', () => {
   })
 
   describe('accessibility', () => {
-    it('has no axe violations on the default, types, earlier messages and loading examples', async () => {
-      for (const example of [Default, Types, WithEarlierMessages, Loading]) {
+    it('has no axe violations on the default, type, earlier messages and loading examples', async () => {
+      for (const example of [Default, Reply, Note, EventExample, WithEarlierMessages, Loading]) {
         const view = render(example)
         await expectNoA11yViolations(view.container)
         view.unmount()
       }
+    })
+  })
+
+  describe('documented examples', () => {
+    it.each([
+      ['Reply', Reply, 'reply'],
+      ['Note', Note, 'note'],
+      ['Event', EventExample, 'event']
+    ])('renders one item of the type its name says in the %s example', (_, example, type) => {
+      const items = render(example).getAllByTestId('message-thread-item')
+      expect(items).toHaveLength(1)
+      expect(items[0]!.getAttribute('data-type')).toBe(type)
+    })
+
+    it.each([
+      ['Email', Email, 'email', 'via Email'],
+      ['Chat', Chat, 'chat', 'via Chat'],
+      ['Phone', Phone, 'phone', 'via Phone'],
+      ['Web', Web, 'web', 'via Web form'],
+      ['ViaApi', Api, 'api', 'via API']
+    ])('writes the channel of the %s example beside its glyph', (_, example, channel, words) => {
+      const view = render(example)
+      const item = view.getByTestId('message-thread-item')
+      expect(item.getAttribute('data-channel')).toBe(channel)
+      const label = view.getByTestId('message-thread-item__channel')
+      expect(label.textContent!.trim()).toBe(words)
+      expect(label.querySelector('i')).not.toBeNull()
+    })
+
+    it('lists the To recipient in the Email example', () => {
+      expect(render(Email).getByTestId('message-thread-item__recipients').textContent).toContain(
+        'support@example.com'
+      )
+    })
+
+    it('marks the thread busy in the Loading example', () => {
+      const root = render(Loading).getByTestId('message-thread')
+      expect(root.getAttribute('aria-busy')).toBe('true')
+    })
+
+    it('starts the quoted text closed in the QuotedText example', () => {
+      const view = render(WithQuotedText)
+      expect(view.getByTestId('message-thread-item__quoted').hidden).toBe(true)
     })
   })
 })

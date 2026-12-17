@@ -198,6 +198,16 @@ describe('OverflowCount', () => {
     expect(view.getByText('+2')).toBeTruthy()
   })
 
+  it('opens the LongList example with a search box and the first 10 of 33 tags', async () => {
+    const view = render(LongList)
+    expect(view.getByText('+33')).toBeTruthy()
+    await fireEvent.click(trigger().querySelector('button') ?? trigger())
+    await waitFor(() => expect(byTestId('overflow-count__summary')).not.toBeNull())
+    expect(byTestId('overflow-count__search')).not.toBeNull()
+    expect(byTestId('overflow-count__summary')!.textContent).toContain('10 of 33 tags')
+    expect(allByTestId('overflow-count__item')).toHaveLength(10)
+  })
+
   it('has no axe violations, closed and open', async () => {
     for (const example of [Default, LongList]) {
       const view = render(example)

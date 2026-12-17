@@ -4,23 +4,45 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "The default AZION wordmark lockup.",
+      "group": "Variants",
+      "summary": "The AZION wordmark lockup, `variant=\"default\"`. Use it wherever the logo has room, such as a header.",
       "file": "default.vue"
     },
     {
-      "name": "Variants",
-      "summary": "All brand lockups side by side: default (AZION wordmark), reduced (the \"A\" glyph), extended (wordmark over \"technologies\"), and tagline (wordmark beside the tagline), each at the large size and captioned with its value.",
-      "file": "variants.vue"
+      "name": "Reduced",
+      "group": "Variants",
+      "summary": "`variant=\"reduced\"`, the \"A\" glyph alone, for tight spaces.",
+      "file": "reduced.vue"
+    },
+    {
+      "name": "Extended",
+      "group": "Variants",
+      "summary": "`variant=\"extended\"`, the wordmark over \"technologies\". In the default `color` treatment the mark stays orange and the \"technologies\" line takes the text color, so it reads on white and on dark.",
+      "file": "extended.vue"
+    },
+    {
+      "name": "Tagline",
+      "group": "Variants",
+      "summary": "`variant=\"tagline\"`, the wordmark beside the tagline, where the line has room for both. It shrinks to fit a narrow container.",
+      "file": "tagline.vue"
+    },
+    {
+      "name": "Monochrome",
+      "group": "Variants",
+      "summary": "`treatment=\"monochrome\"` inks the mark in one color, black on light and white on dark, for a surface where the orange mark does not fit. `treatment` works on every lockup; here the extended one at the large size.",
+      "file": "monochrome.vue"
+    },
+    {
+      "name": "Knockout",
+      "group": "Variants",
+      "summary": "`treatment=\"knockout\"` inks the mark in the label color of an orange fill, for a logo set on `--primary`.",
+      "file": "knockout.vue"
     },
     {
       "name": "Sizes",
-      "summary": "The lockup at each size token \u2014 small (16px), medium (24px), and large (32px) tall \u2014 with width scaling to preserve the aspect ratio.",
+      "group": "Sizes",
+      "summary": "The whole scale side by side: `small` (16px), `medium` (24px, the default) and `large` (32px) tall. The width scales with the height, so every lockup keeps its aspect ratio.",
       "file": "sizes.vue"
-    },
-    {
-      "name": "Treatments",
-      "summary": "The mark inked three ways: color (the orange mark, with the tagline in the text color so it reads on white and on dark), monochrome (black on light, white on dark) and knockout (on an orange fill), each tile captioned with its treatment and the extended lockup at the large size.",
-      "file": "treatments.vue"
     }
   ]
 }

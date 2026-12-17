@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 6
 template: 2
-checksum: 4955c2a4fa0959e5e8a23966ddedbdbaebe24e6f0a24dcc6df17193ca554a559
+checksum: 61c8f098308a72e66fd6a8e2b95cef52ba252396623229abee1ed1359ebe02c6
 created: 2026-11-23
-last_updated: 2026-12-15
+last_updated: 2026-12-17
 ---
 
 # Timeline — Component Spec
@@ -283,7 +283,8 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 
 - Default: the activity of one support ticket, newest first: SLA breached (danger, icon), status changed, assigned to an agent with a note in the default slot, ticket opened by the customer. File `default.vue`.
 - Groups: a deployment history grouped by day with `Timeline.Group`, each deploy's outcome as its severity. File `groups.vue`.
-- Severities: composite example, one item per `severity` value, dot and icon markers side by side. File `severities.vue`.
+- Neutral, Info, Success, Warning, Danger: one dot event per `severity` value, one file each (`neutral.vue`, `info.vue`, `success.vue`, `warning.vue`, `danger.vue`).
+- WithIcon: events with an `icon` marker, one glyph per severity. File `with-icon.vue`.
 - Sizes: composite example, the same three events at `small` and `medium`. File `sizes.vue`.
 - Loading: the placeholder items while the history loads. File `loading.vue`.
 - Empty: a history with no events, with the page's `emptyTitle` and `emptyDescription`. File `empty.vue`. Justified: the empty state is a state the component owns (roadmap 1.11).

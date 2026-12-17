@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: e876a07bac436fc6f50431781152779feb624368e2820fcd04509fc133d44241
+checksum: 8639c023033f722355e8bef13c1f8ebea6a4e799538a193c957cb21554d5fe0e
 created: 2026-11-14
-last_updated: 2026-12-10
+last_updated: 2026-12-17
 ---
 
 # StatusCode — Component Spec
@@ -137,8 +137,12 @@ _none_: the method and the code are data and are never translated; the component
 
 ## Examples
 
-- Default: the five status classes side by side, with and without a method.
+- Default: a `GET` that returned `200` (`default.vue`).
+- Informational, Redirect, ClientError, ServerError: one request per other status class, one file each (`informational.vue`, `redirect.vue`, `client-error.vue`, `server-error.vue`).
 - Sizes: both sizes side by side.
+- Invalid: a value that is not a status, rendered muted as written (`invalid.vue`).
+- Empty: no code, rendered as a dash (`empty.vue`).
+- WithoutMethod: a code with no method (`without-method.vue`).
 - Request log: StatusCode in the `#cell-status` slot of a data-driven `Table` of requests, the column it is built for. Justified addition: the component exists for logs tables, and only the composed table shows how the neutral 2xx rows let the 4xx and 5xx rows stand out.
 
 ## Constraints — DO NOT

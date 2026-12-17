@@ -7,9 +7,9 @@ spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=6482-17218
   node_id: 6482:17218
-checksum: cdbc18d5a100c13ce4d4f2bde57751091abb54011ba594764fdc7aec6e24391f
+checksum: 3b2156389f93a4b06f55e59433085571b642976d4be30d9119ec910741fd7488
 created: 2026-11-10
-last_updated: 2026-12-10
+last_updated: 2026-12-17
 ---
 
 # Eyebrow — Component Spec
@@ -130,8 +130,8 @@ Overline is the short uppercase label set above a headline to name the section, 
 ## Examples
 
 - Default
-- Prefixes: every preset `prefix` (`//`, `<>`, `</>`) side by side. Justified: `prefix` is a string union rather than a `kind`, and the three glyphs are the component's main visual axis.
-- Cursor: the blinking cursor with and without a prefix. Justified: `cursor` adds an animated element that the Default story does not show.
+- Slashes, Angle brackets, Closing tag: one story per preset `prefix` (`//`, `<>`, `</>`). Justified: `prefix` is a string union rather than a `kind`, and the three glyphs are the component's main visual axis.
+- Cursor: the blinking cursor after a prefixed label. Justified: `cursor` adds an animated element that the Default story does not show.
 
 ## Constraints — DO NOT
 

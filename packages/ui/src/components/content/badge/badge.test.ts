@@ -1,8 +1,14 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import DangerExample from '../../../../examples/badge/danger.vue'
 import Default from '../../../../examples/badge/default.vue'
-import Severities from '../../../../examples/badge/severities.vue'
+import Info from '../../../../examples/badge/info.vue'
+import Neutral from '../../../../examples/badge/neutral.vue'
+import Secondary from '../../../../examples/badge/secondary.vue'
+import Sizes from '../../../../examples/badge/sizes.vue'
+import Success from '../../../../examples/badge/success.vue'
+import Warning from '../../../../examples/badge/warning.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Badge from './badge.vue'
 
@@ -11,15 +17,28 @@ const VARIANTS = ['primary', 'secondary'] as const
 const SIZES = ['small', 'medium', 'large'] as const
 
 describe('Badge', () => {
-  it('sets every count of the Severities example beside a word that says what it counts', () => {
-    const badges = render(Severities).getAllByTestId('badge')
-    const words = badges.map((badge) =>
-      badge.parentElement?.textContent?.replace(badge.textContent ?? '', '').trim()
-    )
+  it.each([
+    ['Secondary', Secondary, 'secondary'],
+    ['Neutral', Neutral, 'neutral'],
+    ['Info', Info, 'info'],
+    ['Success', Success, 'success'],
+    ['Warning', Warning, 'warning'],
+    ['Danger', DangerExample, 'danger']
+  ])(
+    'renders exactly the look its name says in the %s example, beside a word',
+    (_, example, look) => {
+      const badges = render(example).getAllByTestId('badge')
+      expect(badges).toHaveLength(1)
+      const badge = badges[0] as HTMLElement
+      expect(badge.getAttribute('data-severity') ?? badge.getAttribute('data-variant')).toBe(look)
+      const word = badge.parentElement?.textContent?.replace(badge.textContent ?? '', '').trim()
+      expect(word).toBeTruthy()
+    }
+  )
 
-    expect(badges).toHaveLength(SEVERITIES.length + VARIANTS.length)
-    expect(words.every(Boolean)).toBe(true)
-    expect(new Set(words).size).toBe(words.length)
+  it('renders the whole scale in order in the Sizes example', () => {
+    const badges = render(Sizes).getAllByTestId('badge')
+    expect(badges.map((badge) => badge.getAttribute('data-size'))).toEqual([...SIZES])
   })
 
   it('renders the value fallback text inside the value sub-element when no slot is given', () => {

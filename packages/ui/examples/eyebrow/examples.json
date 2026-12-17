@@ -4,17 +4,31 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Default overline label without prefix or cursor.",
+      "summary": "Use for the short label above a section heading, such as the product or the theme of the band: the label alone, with no prefix and no cursor.",
       "file": "default.vue"
     },
     {
-      "name": "Prefixes",
-      "summary": "All preset prefixes side by side: `//`, `<>`, and `</>`.",
-      "file": "prefixes.vue"
+      "name": "Slashes",
+      "group": "Content",
+      "summary": "Use `prefix=\"//\"` to give the label the look of a code comment, such as a product band for developers. It is one of the three preset prefixes (`//`, `<>`, `</>`); empty, the default, renders none.",
+      "file": "slashes.vue"
+    },
+    {
+      "name": "AngleBrackets",
+      "group": "Content",
+      "summary": "Use `prefix=\"<>\"` for a band about code or open source.",
+      "file": "angle-brackets.vue"
+    },
+    {
+      "name": "ClosingTag",
+      "group": "Content",
+      "summary": "Use `prefix=\"</>\"` for a band about building, such as one aimed at developers.",
+      "file": "closing-tag.vue"
     },
     {
       "name": "Cursor",
-      "summary": "Blinking terminal-style cursor at the end of the text, shown with and without a prefix.",
+      "group": "Behavior",
+      "summary": "Use `cursor` for a terminal look: a blinking cursor at the end of the text. It works with or without a prefix; here it follows `//`.",
       "file": "cursor.vue"
     }
   ]

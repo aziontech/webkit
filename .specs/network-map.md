@@ -4,9 +4,9 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 0a5baa77d2117cd26ddcd35f575a0a771c8bbec89895f9bdb838ab87ce2a2296
+checksum: 5f7d887ca96d8f79b740133a135e81b82df8589e93fd4b9fccf878b3e5c432b3
 created: 2026-09-26
-last_updated: 2026-12-09
+last_updated: 2026-12-17
 ---
 
 # Network Map — Component Spec
@@ -152,10 +152,10 @@ The canvas reads these from the computed colour of the root and the canvas, so i
 
 ## Examples
 
-`projection`, `region`, `density` and `fade` are this component's multi-option axes, its equivalent of `kind`, so each gets one composite story in place of Types / Sizes. `cities` (with `replaceCities` and `labels`) gets one story because a custom list is the main way a consumer changes the content. `animated` is the one state prop, so it gets the one state story, and `traffic` gets one because it only shows its packets in motion. `position`, `scale`, `offsetX`, `offsetY`, `opacity` and `duration` are left to the Default story's controls, since they are continuous ranges or placements.
+`projection` is the type axis, so each value gets its own story (Default is `map`, Globe is `globe`). `density` is an ordered scale, so it gets one comparison story; `region` (twelve views) and `fade` (seven mask edges, several of them picture edges named `left` / `right`) each get one composite story to pick from. `cities` (with `replaceCities` and `labels`) gets one story because a custom list is the main way a consumer changes the content. `animated` is the one state prop, so it gets the one state story, and `traffic` gets one because it only shows its packets in motion. `position`, `scale`, `offsetX`, `offsetY`, `opacity` and `duration` are left to the Default story's controls, since they are continuous ranges or placements.
 
 - Default
-- Projections: composite story rendering `map` and `globe` side by side on the same region, with hubs named and traffic on.
+- Globe: `projection="globe"` framing Latin America, with hubs named and traffic on.
 - Regions: composite story rendering every named `region` on the globe.
 - Densities: composite story rendering every `density` value side by side.
 - Cities: a custom city list with `replaceCities` and `labels="all"` over the Atlantic.

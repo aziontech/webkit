@@ -7,16 +7,10 @@
 
 <template>
   <ConfigProvider :now="NOW">
-    <div class="flex flex-wrap items-center gap-(--spacing-sm)">
-      <Countdown
-        deadline="2026-11-24T17:00:00Z"
-        label="First reply"
-      />
-      <Countdown
-        deadline="2026-11-25T18:00:00Z"
-        label="Resolution"
-        paused
-      />
-    </div>
+    <Countdown
+      deadline="2026-11-25T18:00:00Z"
+      label="Resolution"
+      paused
+    />
   </ConfigProvider>
 </template>

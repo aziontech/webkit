@@ -2,7 +2,12 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
-import Priorities from '../../../../examples/priority-tag/priorities.vue'
+import Default from '../../../../examples/priority-tag/default.vue'
+import Low from '../../../../examples/priority-tag/low.vue'
+import Medium from '../../../../examples/priority-tag/medium.vue'
+import NoPriority from '../../../../examples/priority-tag/none.vue'
+import Sizes from '../../../../examples/priority-tag/sizes.vue'
+import Urgent from '../../../../examples/priority-tag/urgent.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -132,16 +137,24 @@ describe('PriorityTag', () => {
     expect(root.lastElementChild).toBe(getByTestId('priority-tag__label'))
   })
 
-  it('renders every level of the priorities example', () => {
-    const { getAllByTestId } = render(Priorities)
+  it.each([
+    ['Default', Default, 'high'],
+    ['Urgent', Urgent, 'urgent'],
+    ['Medium', Medium, 'medium'],
+    ['Low', Low, 'low'],
+    ['None', NoPriority, 'none']
+  ])('renders exactly the level its name says in the %s example', async (_, example, level) => {
+    const { getAllByTestId, container } = render(example)
+    const tags = getAllByTestId('priority-tag')
+    expect(tags).toHaveLength(1)
+    expect(tags[0]).toHaveAttribute('data-priority', level)
+    await expectNoA11yViolations(container)
+  })
 
-    expect(getAllByTestId('priority-tag').map((el) => el.dataset.priority)).toEqual([
-      'urgent',
-      'high',
-      'medium',
-      'low',
-      'none'
-    ])
+  it('renders the whole scale, small then medium, at one level in the Sizes example', () => {
+    const tags = render(Sizes).getAllByTestId('priority-tag')
+    expect(tags.map((tag) => tag.dataset.size)).toEqual(['small', 'medium'])
+    expect(new Set(tags.map((tag) => tag.dataset.priority)).size).toBe(1)
   })
 
   it('has no axe violations on the default render', async () => {

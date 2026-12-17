@@ -2,8 +2,16 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
+import ClientError from '../../../../examples/status-code/client-error.vue'
 import Default from '../../../../examples/status-code/default.vue'
+import Empty from '../../../../examples/status-code/empty.vue'
+import Informational from '../../../../examples/status-code/informational.vue'
+import Invalid from '../../../../examples/status-code/invalid.vue'
+import Redirect from '../../../../examples/status-code/redirect.vue'
 import RequestLog from '../../../../examples/status-code/request-log.vue'
+import ServerError from '../../../../examples/status-code/server-error.vue'
+import Sizes from '../../../../examples/status-code/sizes.vue'
+import WithoutMethod from '../../../../examples/status-code/without-method.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import StatusCode from './status-code.vue'
 
@@ -96,5 +104,52 @@ describe('StatusCode', () => {
     await expectNoA11yViolations(container)
     const log = render(RequestLog)
     await expectNoA11yViolations(log.container)
+  })
+
+  it.each([
+    ['Default', Default, 'success', 'neutral'],
+    ['Informational', Informational, 'informational', 'neutral'],
+    ['Redirect', Redirect, 'redirect', 'neutral'],
+    ['ClientError', ClientError, 'client-error', 'warning'],
+    ['ServerError', ServerError, 'server-error', 'danger'],
+    ['Invalid', Invalid, 'invalid', 'neutral'],
+    ['Empty', Empty, 'invalid', 'neutral']
+  ])(
+    'renders the %s example in the %s class with the %s severity',
+    async (_, example, statusClass, severity) => {
+      const { getAllByTestId, container } = render(example)
+      const codes = getAllByTestId('status-code')
+      expect(codes).toHaveLength(1)
+      expect(codes[0]).toHaveAttribute('data-status-class', statusClass)
+      expect(codes[0]).toHaveAttribute('data-severity', severity)
+      await expectNoA11yViolations(container)
+    }
+  )
+
+  it('shows a method in the status examples and only a muted value in the Invalid one', () => {
+    for (const example of [Default, Informational, Redirect, ClientError, ServerError]) {
+      const { getByTestId, unmount } = render(example)
+      expect(getByTestId('status-code__method')).toBeInTheDocument()
+      unmount()
+    }
+    const invalid = render(Invalid)
+    expect(invalid.getByTestId('status-code__code')).toHaveAttribute('data-invalid')
+    expect(invalid.getByTestId('status-code__code')).toMatchTextContent('n/a')
+  })
+
+  it('shows a dash in the Empty example', () => {
+    const { getByTestId } = render(Empty)
+    expect(getByTestId('status-code__code')).toMatchTextContent('—')
+  })
+
+  it('shows the code alone in the WithoutMethod example', () => {
+    const { getByTestId, queryByTestId } = render(WithoutMethod)
+    expect(getByTestId('status-code__code')).toMatchTextContent('201')
+    expect(queryByTestId('status-code__method')).toBeNull()
+  })
+
+  it('renders the whole scale, small then medium, on one request in the Sizes example', () => {
+    const codes = render(Sizes).getAllByTestId('status-code')
+    expect(codes.map((code) => code.dataset.size)).toEqual(['small', 'medium'])
   })
 })

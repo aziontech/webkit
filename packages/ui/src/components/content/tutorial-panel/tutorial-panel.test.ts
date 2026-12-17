@@ -554,6 +554,21 @@ describe('TutorialPanel', () => {
       expect(openDialogs()).toHaveLength(0)
     })
 
+    it('reports the panel busy with skeleton lines in the Loading example', async () => {
+      const { container } = render(LoadingExample)
+      await tick()
+      expect(container.querySelector('[aria-busy="true"]')).toBeTruthy()
+      expect(container.querySelector('[data-testid="tutorial-panel__start"]')).toBeNull()
+    })
+
+    it('shows the completion screen with Restart and the feedback link in the Completed example', async () => {
+      const view = render(CompletedExample)
+      await tick()
+      expect(view.getByTestId('tutorial-panel').getAttribute('data-view')).toBe('complete')
+      expect(view.getByTestId('tutorial-panel__restart')).toBeTruthy()
+      expect(view.getByRole('link', { name: /Tell us how this tutorial went/ })).toBeTruthy()
+    })
+
     it('shows one primary button in the default example', async () => {
       const { container } = render(DefaultExample)
       await tick()

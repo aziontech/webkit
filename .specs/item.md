@@ -5,8 +5,8 @@ structure: composition
 status: implemented
 spec_version: 7
 created: 2026-05-24
-last_updated: 2026-12-11
-checksum: b7a834fdbb4b607ca7b80eb0d2f3b2647362e610dbf9686f6a6903781c86cf30
+last_updated: 2026-12-17
+checksum: ff9429ce61f7fe99d57f7e6ed4d9585655c6542e1eb1414475e1d5b1f8660928
 ---
 
 # Item — Component Spec
@@ -199,7 +199,7 @@ Versatile flex row for title, description, media, and actions. Mirrors the shadc
 - Default
 - Outline
 - Muted
-- Small
+- Sizes: composite story rendering `medium` and `small` side by side.
 - WithIconMedia: `ItemMedia` with `type="icon"` and a leading icon (security-style row).
 - WithAvatar: `ItemMedia` wrapping `Avatar` for profile list rows.
 - WithImageMedia: `ItemMedia` with `type="image"` and a thumbnail image.

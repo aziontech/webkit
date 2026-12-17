@@ -7,23 +7,10 @@
 
 <template>
   <ConfigProvider :now="NOW">
-    <div class="flex flex-wrap items-center gap-(--spacing-sm)">
-      <Countdown
-        deadline="2026-12-24T09:00:00Z"
-        type="expiry"
-        label="Certificate"
-      />
-      <Countdown
-        deadline="2026-11-25T09:00:00Z"
-        type="expiry"
-        label="API key"
-        :warning-threshold="2 * 86_400_000"
-      />
-      <Countdown
-        deadline="2026-11-23T09:00:00Z"
-        type="expiry"
-        label="Trial"
-      />
-    </div>
+    <Countdown
+      deadline="2026-12-24T09:00:00Z"
+      type="expiry"
+      label="Certificate"
+    />
   </ConfigProvider>
 </template>

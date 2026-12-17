@@ -4,16 +4,37 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "The same moment in each format: local time, UTC, a relative phrase and the time alone (for a row under a date header). Activate one to open the panel with UTC, local, relative and raw values, each with a copy button.",
+      "group": "Types",
+      "summary": "The default `format=\"local\"`: the date and time in the app's time zone, for audit records, logs and most places a moment shows. Activate it to open the panel with the UTC, local, relative and raw values, each with a copy button.",
       "file": "default.vue"
     },
     {
-      "name": "Time zone",
-      "summary": "A labelled time zone field (a `Select` fed through `options`) bound to the provider's `time-zone`: changing it changes every local time below at once, and the panel adds your browser's time when the zones differ.",
+      "name": "Utc",
+      "group": "Types",
+      "summary": "`format=\"utc\"` shows the date and time in UTC, for logs and requests where people compare times across regions.",
+      "file": "utc.vue"
+    },
+    {
+      "name": "Relative",
+      "group": "Types",
+      "summary": "`format=\"relative\"` shows a phrase such as `5 minutes ago` that updates every minute, for recent activity where the age matters more than the exact time.",
+      "file": "relative.vue"
+    },
+    {
+      "name": "Time",
+      "group": "Types",
+      "summary": "`format=\"time\"` shows the time alone, for a row under a date header that already names the day.",
+      "file": "time.vue"
+    },
+    {
+      "name": "TimeZone",
+      "group": "Behavior",
+      "summary": "Use it when people pick the zone they read times in. A labelled time zone field (a `Select` fed through `options`) is bound to the provider's `time-zone`: changing it changes every local time below at once, and the panel adds your browser's time when the zones differ.",
       "file": "time-zone.vue"
     },
     {
-      "name": "Log details",
+      "name": "LogDetails",
+      "group": "Compositions",
       "summary": "Timestamps in the details panel of one request, beside its status code, where people copy the exact UTC value into a query.",
       "file": "log-details.vue"
     }

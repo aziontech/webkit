@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: c219d8c10e9ee45a93c2611b7d8336a7c9b100421e9adb7644e9cbc98701c0af
+checksum: 25f1c4f621b2ccc3ad1ae2f4ee0b4ff67d38e41c43dc9d54b08cafa30123c1ca
 created: 2026-11-23
-last_updated: 2026-11-23
+last_updated: 2026-12-17
 ---
 
 # PriorityTag — Component Spec
@@ -159,8 +159,8 @@ _none_
 
 ## Examples
 
-- Default: one tag driven by the controls, file `default.vue`.
-- Priorities: composite example rendering every `priority` value side by side, from urgent to none (`priorities.vue`; the axis is `priority`, so it replaces Variants).
+- Default: one tag at `priority="high"`, file `default.vue`.
+- Urgent, Medium, Low, None: one tag per other `priority` value, one file each (`urgent.vue`, `medium.vue`, `low.vue`, `none.vue`); the axis is `priority`, so it stands in for Variants.
 - Sizes: composite example rendering both `size` values for one level (`sizes.vue`).
 
 ## Constraints — DO NOT

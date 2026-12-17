@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 3d7563802d2a4807411551c40c9d15c66637c341ee52b9bf29bdab66e2174652
+checksum: c2459f59299c185607d0c0699f40eca4cc641f1cbced95aad53ff7ecbd2317e2
 created: 2026-07-23
-last_updated: 2026-11-27
+last_updated: 2026-12-17
 ---
 
 # Kbd — Component Spec
@@ -148,10 +148,12 @@ _none_
 
 - Default
 - Sizes: composite story rendering every `size` value side-by-side.
-- Keys: a `keys` list drawn both ways (`combined` and `separate`), the arrow pair and the Return glyph. Justified addition: `keys`, `variant` and the new named keys are public API no other story shows.
-- Combinations: composite story rendering representative shortcuts (single key, `meta` + key, `meta` + `shift` + key, a named key like `Esc`). Justified addition: the modifier props (`meta`/`ctrl`/`shift`/`alt`) are the component's primary feature and compose along multiple boolean axes at once, there is no single `variant` axis, so a composite that shows real combinations (and the OS-aware glyphs) is the only way to document the core behavior.
+- Separate: a `keys` list drawn with `variant="separate"`, one keycap per key; the non-default `variant` value.
+- Keys: a `keys` list drawn as one `combined` keycap. Justified addition: `keys` is public API no other story shows.
+- Combinations: composite story rendering representative shortcuts (single key, `meta` + key, `meta` + `shift` + key, a named key like `Esc`). Justified addition: the modifier props (`meta`/`ctrl`/`shift`/`alt`) are the component's primary feature and compose along multiple boolean axes at once, not one value axis, so a composite that shows real combinations (and the OS-aware glyphs) is the only way to document the core behavior.
+- NavigationHint: a footer hint with the arrow pair as separate small keycaps, the Return glyph and Esc from `keyName`, and the left and right arrows to switch tabs. Justified addition: the named keys and the small size in their real composition.
 
-<!-- Types story omitted: Kbd has no `variant` axis. Loading/Disabled omitted: Kbd declares neither prop and is non-interactive. -->
+<!-- Loading/Disabled omitted: Kbd declares neither prop and is non-interactive. -->
 
 ## Constraints — DO NOT
 

@@ -4,32 +4,37 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Default card with a title header and body content in the default slot.",
+      "summary": "Use to frame one short summary, such as the status of a workload: a title header and the body in the default slot.",
       "file": "default.vue"
     },
     {
       "name": "Header",
-      "summary": "An action rendered through the `header` slot stays visible, aligned to the end of the header; the custom title keeps the card title style (`text-title-sm`).",
+      "group": "Content",
+      "summary": "Use when the header needs its own layout, such as a title with an action that opens the record. An action rendered through the `header` slot stays visible, aligned to the end of the header; the custom title keeps the card title style (`text-title-sm`).",
       "file": "header.vue"
     },
     {
       "name": "Footer",
-      "summary": "Filling the `footer` slot renders the footer bar with actions or metadata.",
+      "group": "Content",
+      "summary": "Use to give the card actions or metadata, such as Save and Cancel under a settings form. Filling the `footer` slot renders the footer bar.",
       "file": "footer.vue"
     },
     {
       "name": "Flush",
-      "summary": "Set `padded=false` for edge-to-edge content: here an `Item.List` of domains whose rows bring their own padding and whose dividers run to the card edges.",
+      "group": "Layout",
+      "summary": "Use for edge-to-edge content, such as a list of domains: set `padded=false`, so the rows of an `Item.List` bring their own padding and their dividers run to the card edges.",
       "file": "flush.vue"
     },
     {
       "name": "Link",
-      "summary": "Set `href` and the whole card is one link: the root renders as an anchor with its own focus ring, and the card's text, title first, is the link's name. Keep buttons and other links out of a linked card.",
+      "group": "Behavior",
+      "summary": "Use when the whole card opens one page, such as a template in a gallery. Set `href` and the root renders as an anchor with its own focus ring, and the card's text, title first, is the link's name. Keep buttons and other links out of a linked card.",
       "file": "link.vue"
     },
     {
-      "name": "Page JSON",
-      "summary": "The same content in the marketing site's page JSON: `Card` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"` and `texture: \"none\"`, so nothing is painted behind it) and `SitePage` renders the entry with no code. The card body is a text child of the scene.",
+      "name": "PageJson",
+      "group": "Compositions",
+      "summary": "Use to put a card on a marketing page with no code. `Card` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"` and `texture: \"none\"`, so nothing is painted behind it) and `SitePage` renders the entry. The card body is a text child of the scene.",
       "file": "page-entry.vue",
       "json": "page-entry.json"
     }

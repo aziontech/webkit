@@ -7,6 +7,7 @@ import { h } from 'vue'
 
 import Default from '../../../../examples/audio-player/default.vue'
 import Disabled from '../../../../examples/audio-player/disabled.vue'
+import Downloadable from '../../../../examples/audio-player/downloadable.vue'
 import ErrorExample from '../../../../examples/audio-player/error.vue'
 import Loading from '../../../../examples/audio-player/loading.vue'
 import PlaybackRates from '../../../../examples/audio-player/playback-rates.vue'
@@ -110,7 +111,7 @@ describe('AudioPlayer', () => {
     expect(view.getByRole('slider', { name: 'Volume' }).getAttribute('aria-valuetext')).toBe('100%')
   })
 
-  it('cycles the playback speed and offers a named download link', async () => {
+  it('cycles the playback speed in the PlaybackRates example', async () => {
     const user = userEvent.setup()
     const view = render(PlaybackRates)
     const speed = view.getByRole('button', { name: 'Playback speed 1×' })
@@ -122,6 +123,13 @@ describe('AudioPlayer', () => {
     await user.click(view.getByRole('button', { name: 'Playback speed 1.5×' }))
     await user.click(view.getByRole('button', { name: 'Playback speed 2×' }))
     expect(view.getByRole('button', { name: 'Playback speed 0.75×' })).toBeTruthy()
+    expect(view.queryByTestId(`${TEST_ID}__download`)).toBeNull()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('offers a named download link in the Downloadable example', async () => {
+    const view = render(Downloadable)
+    expect(view.queryByRole('button', { name: /Playback speed/ })).toBeNull()
 
     const download = view.getByRole('link', { name: 'Download Weekly traffic report' })
     expect(download.getAttribute('download')).toBe('weekly-traffic-report.webm')

@@ -4,6 +4,14 @@ import { render } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 
+import Animated from '../../../../examples/network-map/animated.vue'
+import Cities from '../../../../examples/network-map/cities.vue'
+import Default from '../../../../examples/network-map/default.vue'
+import Densities from '../../../../examples/network-map/densities.vue'
+import Fades from '../../../../examples/network-map/fades.vue'
+import Globe from '../../../../examples/network-map/globe.vue'
+import Regions from '../../../../examples/network-map/regions.vue'
+import Traffic from '../../../../examples/network-map/traffic.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { NETWORK_MAP_CITIES, NETWORK_MAP_VIEWS } from './lib/cities'
 import { haloRadius } from './lib/draw'
@@ -282,6 +290,62 @@ describe('NetworkMap', () => {
       const halo = haloRadius(context, projection.radius, projection.cx, projection.cy)
       expect(projection.cy - halo).toBeGreaterThanOrEqual(-0.001)
       expect(projection.cx + halo).toBeLessThanOrEqual(240.001)
+    })
+  })
+
+  describe('documented examples', () => {
+    const rootsOf = (example: Parameters<typeof render>[0]) =>
+      render(example).getAllByTestId(TESTID)
+
+    it.each([
+      ['Default', Default, 'map'],
+      ['Globe', Globe, 'globe']
+    ])('draws the %s example in the %s projection', (_, example, projection) => {
+      const roots = rootsOf(example)
+      expect(roots).toHaveLength(1)
+      expect(roots[0]).toHaveAttribute('data-projection', projection)
+    })
+
+    it('frames Latin America in the Globe example', () => {
+      expect(rootsOf(Globe)[0]).toHaveAttribute('data-region', 'latin-america')
+    })
+
+    it('renders the whole density scale in the Densities example', () => {
+      expect(rootsOf(Densities).map((root) => root.getAttribute('data-density'))).toEqual([
+        'none',
+        'low',
+        'medium',
+        'high'
+      ])
+    })
+
+    it('renders every fade in the Fades example', () => {
+      expect(rootsOf(Fades).map((root) => root.getAttribute('data-fade'))).toEqual([...FADES])
+    })
+
+    it('renders every named region in the Regions example', () => {
+      const regions = rootsOf(Regions).map((root) => root.getAttribute('data-region'))
+      expect(regions).toEqual(Object.keys(NETWORK_MAP_VIEWS))
+    })
+
+    it.each([
+      ['Cities', Cities],
+      ['Traffic', Traffic],
+      ['Animated', Animated]
+    ])('draws one globe over its region in the %s example', (_, example) => {
+      const roots = rootsOf(example)
+      expect(roots).toHaveLength(1)
+      expect(roots[0]).toHaveAttribute('data-projection', 'globe')
+    })
+
+    it('draws the Traffic example over the Atlantic at high density', () => {
+      const root = rootsOf(Traffic)[0]
+      expect(root).toHaveAttribute('data-region', 'atlantic')
+      expect(root).toHaveAttribute('data-density', 'high')
+    })
+
+    it('draws the Cities example over the Atlantic', () => {
+      expect(rootsOf(Cities)[0]).toHaveAttribute('data-region', 'atlantic')
     })
   })
 })

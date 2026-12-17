@@ -4,6 +4,7 @@ import { defineComponent, h } from 'vue'
 
 import Brands from '../../../../examples/payment-brand/brands.vue'
 import Default from '../../../../examples/payment-brand/default.vue'
+import Sizes from '../../../../examples/payment-brand/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -127,5 +128,18 @@ describe('PaymentBrand', () => {
     const plate = getByTestId('payment-brand')
     expect(plate.classList.contains('rounded-(--radius-sm)')).toBe(true)
     expect(plate.classList.contains('rounded-(--shape-control)')).toBe(false)
+  })
+
+  it('renders the whole scale, small then medium, on one brand in the Sizes example', () => {
+    const plates = render(Sizes).getAllByTestId('payment-brand')
+    expect(plates.map((plate) => plate.dataset.size)).toEqual(['small', 'medium'])
+    expect(new Set(plates.map((plate) => plate.dataset.brand))).toEqual(new Set(['mastercard']))
+  })
+
+  it('renders every drawn mark and the generic glyph at one size in the Brands example', () => {
+    const plates = render(Brands).getAllByTestId('payment-brand')
+    expect(plates).toHaveLength(10)
+    expect(new Set(plates.map((plate) => plate.dataset.size))).toEqual(new Set(['medium']))
+    expect(plates.filter((plate) => plate.dataset.glyph === 'generic')).toHaveLength(1)
   })
 })

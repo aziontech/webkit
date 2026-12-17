@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: 60f556801922fdba283a9c0e7441c49ed11f87660633426588fdc40490217ad7
+checksum: c90372cb77e30b195058af14042c66c392710a43eb08a18664f8be885a60c36c
 created: 2026-11-16
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # Copy Text — Component Spec
@@ -159,6 +159,7 @@ CopyText shows one code value (a CSS custom property, a utility class, a CNAME, 
 - Default
 - Sizes: composite example rendering `small` and `medium` side by side.
 - Long value: a long CNAME in a narrow container, to show truncation without wrapping. Justified: truncation is the main layout behaviour of the component and the reason it replaces the hand-rolled chip.
+- Wrap lines: the same kind of value with `wrapLines`, shown whole on more lines. Justified: `wrapLines` is the other layout path of the value.
 
 ## Constraints — DO NOT
 

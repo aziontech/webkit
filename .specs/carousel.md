@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 8
 template: 2
-checksum: 0d6bab13e66e82be4c165dfb4e3cfb7065d9e537a485e7310d051f91121fb20c
+checksum: 5b3c6df2da06547337a5ea91e095eccc1f41f3658b66e206e5592b582e5d5292
 created: 2026-09-22
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # Carousel — Component Spec
@@ -191,9 +191,11 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Examples
 
-- Default
+- Default: the `strip` variant, five large quote cards that overflow the row.
+- Cards: `variant="cards"`, quote cards separated by a gutter and rounded.
+- Sizes: composite story rendering `Carousel.Item` at `small`, `medium` and `large` side by side.
 - Peek: narrow quote cards that overflow the row so one lands under the trailing fade (justified: a carousel whose content fits shows no scrolling and no enabled control, so the default alone never exercises the component's purpose)
-- Titled cards: `variant="cards"` with the band's title in the `header` slot and the controls at the end of the title row (justified: the header slot and the card layout are the two behaviours the default does not show)
+- Titled cards: the band's title in the `header` slot and the controls at the end of the title row, over `variant="cards"` (justified: the header slot is a behaviour the other stories do not show)
 - Markdown: three `<Quote />` slides in `<CarouselItem>` tags inside a `<Carousel>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 ## Constraints — DO NOT

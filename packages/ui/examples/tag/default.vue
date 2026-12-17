@@ -4,7 +4,7 @@
 
 <template>
   <Tag
-    label="Label"
+    label="Owner"
     variant="primary"
     size="medium"
   />

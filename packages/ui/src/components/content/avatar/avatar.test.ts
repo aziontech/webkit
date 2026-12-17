@@ -1,9 +1,17 @@
 import { render, waitFor, within } from '@testing-library/vue'
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import Away from '../../../../examples/avatar/away.vue'
+import Busy from '../../../../examples/avatar/busy.vue'
+import Circle from '../../../../examples/avatar/circle.vue'
 import Default from '../../../../examples/avatar/default.vue'
+import Offline from '../../../../examples/avatar/offline.vue'
+import Online from '../../../../examples/avatar/online.vue'
 import Pattern from '../../../../examples/avatar/pattern.vue'
-import Presence from '../../../../examples/avatar/presence.vue'
+import PatternColors from '../../../../examples/avatar/pattern-colors.vue'
+import Sizes from '../../../../examples/avatar/sizes.vue'
+import WithIcon from '../../../../examples/avatar/with-icon.vue'
+import WithImage from '../../../../examples/avatar/with-image.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Avatar from './avatar.vue'
 
@@ -300,7 +308,20 @@ describe('Avatar', () => {
   it('has no accessibility violations for the pattern example', async () => {
     const { container, getAllByTestId } = render(Pattern)
 
-    await waitFor(() => expect(getAllByTestId('avatar__pattern')).toHaveLength(6))
+    await waitFor(() => expect(getAllByTestId('avatar__pattern')).toHaveLength(3))
+    await expectNoA11yViolations(container)
+  })
+
+  it('paints the PatternColors example only with the colors it passes', async () => {
+    const { container, getAllByTestId } = render(PatternColors)
+
+    await waitFor(() => expect(getAllByTestId('avatar__pattern')).toHaveLength(3))
+    const fills = Array.from(container.querySelectorAll<SVGElement>('rect, path')).map(
+      (node) => node.style.fill
+    )
+    for (const fill of fills) {
+      expect(['var(--accent)', 'var(--info)', 'var(--success)']).toContain(fill)
+    }
     await expectNoA11yViolations(container)
   })
 
@@ -382,11 +403,46 @@ describe('Avatar', () => {
     expect(getByTestId('avatar__presence').classList.contains('end-0')).toBe(true)
   })
 
-  it('has no accessibility violations for the presence example', async () => {
-    const { container, getAllByTestId } = render(Presence)
+  it.each([
+    ['Online', Online, 'online', 'Jane Doe, online'],
+    ['Away', Away, 'away', 'John Smith, away'],
+    ['Busy', Busy, 'busy', 'Priya Patel, busy'],
+    ['Offline', Offline, 'offline', 'Sam Lee, offline']
+  ] as const)(
+    'draws exactly the presence its name says in the %s example',
+    async (_, example, presence, name) => {
+      const { container, getAllByTestId } = render(example)
 
-    expect(getAllByTestId('avatar__presence')).toHaveLength(10)
-    expect(getAllByTestId('avatar')[1]).toHaveAttribute('aria-label', 'John Smith, away')
+      const avatars = getAllByTestId('avatar')
+      expect(avatars).toHaveLength(1)
+      expect(avatars[0]).toHaveAttribute('data-presence', presence)
+      expect(avatars[0]).toHaveAttribute('aria-label', name)
+      await expectNoA11yViolations(container)
+    }
+  )
+
+  it('renders the Circle example round', () => {
+    expect(render(Circle).getByTestId('avatar')).toHaveAttribute('data-variant', 'circle')
+  })
+
+  it('renders the whole scale in order in the Sizes example', () => {
+    const sizes = render(Sizes)
+      .getAllByTestId('avatar')
+      .map((avatar) => avatar.getAttribute('data-size'))
+    expect(sizes).toEqual([...SIZES])
+  })
+
+  it('renders the WithIcon example as the icon fallback', async () => {
+    const { container, getByTestId } = render(WithIcon)
+    expect(getByTestId('avatar')).toHaveAttribute('data-content', 'icon')
+    expect(getByTestId('avatar__icon').className).toContain('az-user')
+    await expectNoA11yViolations(container)
+  })
+
+  it('renders the WithImage example as a named photo', async () => {
+    const { container, getByTestId } = render(WithImage)
+    expect(getByTestId('avatar')).toHaveAttribute('data-content', 'image')
+    expect(getByTestId('avatar__image')).toHaveAttribute('alt', 'Jane Doe')
     await expectNoA11yViolations(container)
   })
 })

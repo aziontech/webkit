@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: d85ed34f427f3be54013d336f31332e2f9d85706cbffc56d6429ddd9668e3d0a
+checksum: 4d8db965e0e2e8a23b285de223a5fbd7626eb20adbeb2fb1edcf6e9c7f09a930
 created: 2026-11-14
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # Timestamp — Component Spec
@@ -166,7 +166,10 @@ _none_
 
 ## Examples
 
-- Default: one timestamp in each format, with a fixed `now` and time zone on the provider.
+- Default: `format="local"`, with a fixed `now` and time zone on the provider (every format example fixes both).
+- Utc: `format="utc"`.
+- Relative: `format="relative"`.
+- Time: `format="time"`, in rows under a date header.
 - Time zone: a `Select` of time zones bound to the provider's `time-zone` above a few timestamps; changing the zone changes every local time at once. Justified addition: the app-wide time zone is the component's second job and only a composed picker shows it.
 - Log details: Timestamp inside a `KeyValueList` panel of one request, next to a `StatusCode`, where people copy the UTC value into a query. Justified addition: it shows the copyable panel in the context it is built for.
 

@@ -1,10 +1,16 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Accent from '../../../../examples/tag/accent.vue'
+import Contrast from '../../../../examples/tag/contrast.vue'
+import DangerExample from '../../../../examples/tag/danger.vue'
 import Default from '../../../../examples/tag/default.vue'
+import Info from '../../../../examples/tag/info.vue'
 import LinkExample from '../../../../examples/tag/link.vue'
-import Severities from '../../../../examples/tag/severities.vue'
-import Variants from '../../../../examples/tag/variants.vue'
+import Neutral from '../../../../examples/tag/neutral.vue'
+import Sizes from '../../../../examples/tag/sizes.vue'
+import Success from '../../../../examples/tag/success.vue'
+import Warning from '../../../../examples/tag/warning.vue'
 import WithIcon from '../../../../examples/tag/with-icon.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Tag from './tag.vue'
@@ -153,14 +159,30 @@ describe('Tag', () => {
   })
 
   it.each([
-    ['Severities', Severities, SEVERITIES],
-    ['Variants', Variants, VARIANTS]
-  ])('renders every look of its set once in the %s example', (_, example, set) => {
-    const looks = render(example)
-      .getAllByTestId('tag')
-      .map((tag) => tag.getAttribute('data-severity') ?? tag.getAttribute('data-variant'))
+    ['Default', Default, 'primary'],
+    ['Accent', Accent, 'accent'],
+    ['Contrast', Contrast, 'contrast'],
+    ['Neutral', Neutral, 'neutral'],
+    ['Info', Info, 'info'],
+    ['Success', Success, 'success'],
+    ['Warning', Warning, 'warning'],
+    ['Danger', DangerExample, 'danger']
+  ])('renders exactly the look its name says in the %s example', (_, example, look) => {
+    const tags = render(example).getAllByTestId('tag')
+    expect(tags).toHaveLength(1)
+    expect(tags[0]?.getAttribute('data-severity') ?? tags[0]?.getAttribute('data-variant')).toBe(
+      look
+    )
+  })
 
-    expect([...looks].sort()).toEqual([...set].sort())
+  it('renders the whole scale, each size with and without an icon, in the Sizes example', () => {
+    const tags = render(Sizes).getAllByTestId('tag')
+    expect(tags.map((tag) => tag.getAttribute('data-size'))).toEqual([
+      'medium',
+      'medium',
+      'small',
+      'small'
+    ])
   })
 
   it.each([['WithIcon', WithIcon]])(

@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 73b06a944ba83b30f8f9f0e2c42974483d1ee463d11d6e596aff3e74983c7885
+checksum: 17af2b6aa1f2a8ddcdd6c2691ef1d35dd3c41bf23818f0806d9e857498ca8703
 created: 2026-11-23
-last_updated: 2026-11-23
+last_updated: 2026-12-17
 ---
 
 # Countdown — Component Spec
@@ -185,10 +185,14 @@ The root is a `Tag`; its `data-severity` and `data-size` come from Tag.
 
 ## Examples
 
-- Default: the three states side by side with a fixed `now`: remaining (`Due in 5h`), warning (`Due in 45m`) and overdue (`Overdue by 15m`), each labelled `First reply`.
-- Paused: a paused SLA next to a running one, as a ticket header shows it while it waits on the customer.
-- Expiry: `type="expiry"` for a certificate, an API key and a trial: `Expires in 30 days`, `Expires tomorrow`, `Expired yesterday`.
+- Default: a remaining `type="due"` countdown with a fixed `now` (`Due in 5h`), labelled `First reply`.
+- Expiry: `type="expiry"` for a certificate: `Expires in 4 weeks`.
 - Sizes: `small` and `medium`.
+- Warning: `Due in 45m`, under the default threshold.
+- Overdue: `Overdue by 15m`.
+- Paused: a paused resolution SLA, as a ticket header shows it while it waits on the customer.
+- Invalid: an empty deadline, rendered as a muted dash.
+- Warning threshold: an API key with a two-day `warningThreshold`: `Expires tomorrow` in warning.
 - Ticket list: Countdown in a small table of tickets (Acme sample data) with the first-reply SLA per row. Justified addition: the SLA column is the job it is built for, and only a composed list shows several states at once.
 
 ## Constraints — DO NOT

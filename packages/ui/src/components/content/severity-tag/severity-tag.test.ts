@@ -2,6 +2,12 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
+import Critical from '../../../../examples/severity-tag/critical.vue'
+import Default from '../../../../examples/severity-tag/default.vue'
+import High from '../../../../examples/severity-tag/high.vue'
+import Low from '../../../../examples/severity-tag/low.vue'
+import Medium from '../../../../examples/severity-tag/medium.vue'
+import Sizes from '../../../../examples/severity-tag/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -106,5 +112,25 @@ describe('SeverityTag', () => {
   it.each(LEVELS)('has no axe violations at level %s', async (level) => {
     const { container } = render(SeverityTag, { props: { severity: level } })
     await expectNoA11yViolations(container)
+  })
+
+  it.each([
+    ['Default', Default, 'info'],
+    ['Critical', Critical, 'critical'],
+    ['High', High, 'high'],
+    ['Medium', Medium, 'medium'],
+    ['Low', Low, 'low']
+  ])('renders exactly the level its name says in the %s example', async (_, example, level) => {
+    const { getAllByTestId, container } = render(example)
+    const tags = getAllByTestId('severity-tag')
+    expect(tags).toHaveLength(1)
+    expect(tags[0]).toHaveAttribute('data-severity', level)
+    await expectNoA11yViolations(container)
+  })
+
+  it('renders the whole scale, small then medium, at one level in the Sizes example', () => {
+    const tags = render(Sizes).getAllByTestId('severity-tag')
+    expect(tags.map((tag) => tag.dataset.size)).toEqual(['small', 'medium'])
+    expect(new Set(tags.map((tag) => tag.dataset.severity)).size).toBe(1)
   })
 })

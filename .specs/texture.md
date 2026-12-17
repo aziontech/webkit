@@ -4,9 +4,9 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: 630d1dc99dfe05b737232f6176fffeb8e9327aadaf3590043d780ebe02883f1d
+checksum: ecb12c65599dcb58dbe58b92ffc5b2a7bf7e2706add68194db06c781c0b25ece
 created: 2026-09-23
-last_updated: 2026-11-18
+last_updated: 2026-12-17
 ---
 
 # Texture Material — Component Spec
@@ -129,9 +129,10 @@ Both waves drift once on mount, easing to a stop within 4.8 seconds (WCAG 2.2.2 
 
 ## Examples
 
-- Default
-- Variants: composite story rendering every `variant` value side by side
-- Sizes: composite story rendering every `size` value side by side
+- Default: `variant="dots"` in a positioned box (`default.vue`).
+- Grid, Lines, Dither, Pixelate: one layer per other `variant` value, one file each (`grid.vue`, `lines.vue`, `dither.vue`, `pixelate.vue`).
+- Sizes: composite story rendering every `size` value side by side.
+- Fades: every `fade` value but `none`, one box each (`fades.vue`).
 
 ## Constraints — DO NOT
 

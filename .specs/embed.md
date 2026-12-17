@@ -4,9 +4,9 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: a6d5130f109582457a8b411d01c7089ef7c079192dda9bb049e5b9af4f16abcd
+checksum: 6256b86dcb520b01599e19da61d6067dc8d2fa1d37dc8a8a325bc523cc3ec4a2
 created: 2026-09-22
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # Embed — Component Spec
@@ -114,8 +114,10 @@ _none_
 
 ## Examples
 
-- Default
-- Ratios: composite story rendering every `ratio` value one under the other
+- Default: the `video` ratio.
+- Square: `ratio="square"`.
+- Wide: `ratio="wide"`.
+- Unavailable: an `http` `src`, rendered as the title in muted text.
 - Markdown: the Default content as a `<Embed>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 - Page JSON: the Default embed as an `Embed` scene in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
 

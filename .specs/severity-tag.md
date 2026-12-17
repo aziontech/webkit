@@ -4,9 +4,9 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 3a59d5d7aea8702cee364a9df7083a61411a7addd6f56befca5f4c47367fac1e
+checksum: f5c6be638a3a5c7b4500e35293fbf2f394ae5fb123581f30951edc18a685dfbb
 created: 2026-11-10
-last_updated: 2026-11-17
+last_updated: 2026-12-17
 ---
 
 # SeverityTag — Component Spec
@@ -119,9 +119,9 @@ _none_
 
 ## Examples
 
-- Default: one tag at the default level.
-- Levels: composite story rendering every `severity` value side by side, in order from critical to info. It replaces Types because the variant axis is `severity`, not `kind`.
-- Sizes: composite story rendering both `size` values for one level.
+- Default: one tag at the default level, `info` (`default.vue`).
+- Critical, High, Medium, Low: one tag per other `severity` value, one file each (`critical.vue`, `high.vue`, `medium.vue`, `low.vue`); the axis is `severity`, so it stands in for Variants.
+- Sizes: composite story rendering both `size` values for one level (`sizes.vue`).
 
 ## Constraints — DO NOT
 

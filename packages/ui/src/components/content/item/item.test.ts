@@ -10,8 +10,10 @@ import Inline from '../../../../examples/item/inline.vue'
 import Muted from '../../../../examples/item/muted.vue'
 import Option from '../../../../examples/item/option.vue'
 import Outline from '../../../../examples/item/outline.vue'
-import Small from '../../../../examples/item/small.vue'
+import Sizes from '../../../../examples/item/sizes.vue'
+import WithAvatar from '../../../../examples/item/with-avatar.vue'
 import WithIconMedia from '../../../../examples/item/with-icon-media.vue'
+import WithImageMedia from '../../../../examples/item/with-image-media.vue'
 import WithLink from '../../../../examples/item/with-link.vue'
 import WithList from '../../../../examples/item/with-list.vue'
 import WithListLinks from '../../../../examples/item/with-list-links.vue'
@@ -331,13 +333,44 @@ describe('Item', () => {
 
       it.each([
         ['Outline', Outline, 'outline', 'medium'],
-        ['Muted', Muted, 'muted', 'medium'],
-        ['Small', Small, 'outline', 'small']
+        ['Default', Default, 'default', 'medium'],
+        ['Muted', Muted, 'muted', 'medium']
       ])('%s story sets the root variant/size from its args', (_name, Story, variant, size) => {
         const { getByTestId } = render(Story)
         const root = getByTestId('item')
         expect(root.getAttribute('data-variant')).toBe(variant)
         expect(root.getAttribute('data-size')).toBe(size)
+      })
+
+      it('renders the whole size scale side by side in the Sizes example', () => {
+        const rows = render(Sizes).getAllByTestId('item')
+        expect(rows.map((row) => row.getAttribute('data-size'))).toEqual(['medium', 'small'])
+      })
+
+      it('marks every row of the Inline example inline', () => {
+        const rows = render(Inline).getAllByTestId('item')
+        expect(rows.length).toBeGreaterThan(1)
+        expect(rows.every((row) => row.getAttribute('data-variant') === 'inline')).toBe(true)
+      })
+
+      it('renders every row of the Option example as an option button', () => {
+        const rows = render(Option).getAllByTestId('item')
+        expect(rows.every((row) => row.getAttribute('data-variant') === 'option')).toBe(true)
+        expect(rows.every((row) => row.tagName === 'BUTTON')).toBe(true)
+      })
+
+      it.each([
+        ['WithAvatar', WithAvatar, 'default'],
+        ['WithIconMedia', WithIconMedia, 'icon'],
+        ['WithImageMedia', WithImageMedia, 'image']
+      ])('frames the media of the %s example with its own type', (_name, Story, type) => {
+        const { getByTestId } = render(Story)
+        expect(getByTestId('item-media').getAttribute('data-type')).toBe(type)
+      })
+
+      it('renders each row of the WithLink example as a link', () => {
+        const rows = render(WithLink).getAllByTestId('item')
+        expect(rows.every((row) => row.tagName === 'A' && row.hasAttribute('href'))).toBe(true)
       })
 
       it('Groups story wraps rows in a role="list" and renders separators from context', () => {

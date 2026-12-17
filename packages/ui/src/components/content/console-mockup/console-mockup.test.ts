@@ -16,8 +16,10 @@ import {
 } from 'vue'
 import { renderToString, type SSRContext } from 'vue/server-renderer'
 
+import Bare from '../../../../examples/console-mockup/bare.vue'
 import Default from '../../../../examples/console-mockup/default.vue'
-import Types from '../../../../examples/console-mockup/variants.vue'
+import StillFragment from '../../../../examples/console-mockup/still-fragment.vue'
+import WindowExample from '../../../../examples/console-mockup/window.vue'
 import ObjectStorageBrowser from '../../../assets/visuals/object-storage-browser-fragment.vue'
 import WorkloadDeployFragment from '../../../assets/visuals/workload-deploy-fragment.vue'
 import { createMessageHelpers } from '../../../composables/use-translate'
@@ -143,8 +145,11 @@ describe('ConsoleMockup', () => {
       expect(frame.getAttribute('data-fade')).toBe('bottom')
     })
 
-    it('renders both plates in the Types story', async () => {
-      const view = render(Types)
+    it.each([
+      ['Window', WindowExample, 'window'],
+      ['Bare', Bare, 'bare']
+    ])('plates every widget of the %s example as its name says', async (_, example, plate) => {
+      const view = render(example)
 
       await expect
         .poll(
@@ -160,11 +165,18 @@ describe('ConsoleMockup', () => {
           { timeout: 3000 }
         )
         .toEqual([
-          ['workload-topology', null, 'window'],
-          ['workload-topology', null, 'bare'],
-          ['edge-dns-record', 'window', 'window'],
-          ['edge-dns-record', 'bare', 'bare']
+          ['workload-topology', null, plate],
+          ['edge-dns-record', plate, plate]
         ])
+    })
+
+    it('draws the fragment without its collaborator cursor in the StillFragment example', async () => {
+      const view = render(StillFragment)
+      const frame = await frameOf(view)
+
+      expect(view.getByTestId(TESTID).getAttribute('data-name')).toBe('data-stream-source')
+      expect(frame.textContent).toContain('Data Source')
+      expect(frame.textContent).not.toContain('Priya')
     })
 
     it('frames a fragment the registry plates as a window, titled with its module', async () => {

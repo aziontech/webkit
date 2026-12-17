@@ -8,19 +8,9 @@
 
 <template>
   <ConfigProvider :now="NOW">
-    <div class="flex flex-wrap items-center gap-(--spacing-sm)">
-      <Countdown
-        :deadline="NOW + 5 * HOUR"
-        label="First reply"
-      />
-      <Countdown
-        :deadline="NOW + 0.75 * HOUR"
-        label="First reply"
-      />
-      <Countdown
-        :deadline="NOW - 0.25 * HOUR"
-        label="First reply"
-      />
-    </div>
+    <Countdown
+      :deadline="NOW + 5 * HOUR"
+      label="First reply"
+    />
   </ConfigProvider>
 </template>

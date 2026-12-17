@@ -4,7 +4,10 @@ import { commands } from 'vitest/browser'
 import { defineComponent, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/accordion/default.vue'
+import Disabled from '../../../../examples/accordion/disabled.vue'
+import LeadingChevron from '../../../../examples/accordion/leading-chevron.vue'
 import Multiple from '../../../../examples/accordion/multiple.vue'
+import Sizes from '../../../../examples/accordion/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeAccordionPattern } from '../../../test/patterns'
 import Accordion, {
@@ -614,6 +617,33 @@ describe('Accordion', () => {
       const texts = regions().map((region) => region.textContent ?? '')
       expect(texts.join(' ')).toContain('Azion runs your code at the edge')
       expect(texts.join(' ')).toContain('Pay only for what you use')
+    })
+  })
+
+  describe('examples', () => {
+    it('puts the chevron before the title in the LeadingChevron example', async () => {
+      const view = render(LeadingChevron)
+
+      expect(view.getByTestId('accordion').getAttribute('data-icon-position')).toBe('leading')
+      for (const button of view.getAllByRole('button')) {
+        expect(button.getAttribute('data-icon-position')).toBe('leading')
+      }
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('renders the whole scale in order in the Sizes example', () => {
+      const sizes = render(Sizes)
+        .getAllByTestId('accordion')
+        .map((root) => root.getAttribute('data-size'))
+      expect(sizes).toEqual(['medium', 'large'])
+    })
+
+    it('disables exactly the middle item in the Disabled example', () => {
+      const view = render(Disabled)
+      const disabled = view
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-disabled') === 'true')
+      expect(disabled).toEqual([false, true, false])
     })
   })
 

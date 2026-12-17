@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 4
 template: 2
-checksum: 1cf900e2290f4711ec702c133507bde1606c8ca7aa06b3c0facb5a4313316fff
+checksum: cf112ac55c45e1dc3ac821f8b35d67c01df268a8225376d13914a2139051c36a
 created: 2026-11-23
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # MessageThread — Component Spec
@@ -318,10 +318,10 @@ _None._
 ## Examples
 
 - Default: the first example, file `default.vue`: a customer email with recipients, an attachment and quoted text, an agent reply with a Reply button and a More menu holding Forward, and a status event line.
-- Types: `types.vue`: one item of each `type` (`reply`, `note`, `event`) side by side; the component has a `type` prop.
-- Channels: `channels.vue`: one reply per `channel` value (email, chat, phone, web, api), the channel axis of the Item; kept apart from `types.vue` because channel applies to replies only, so crossing it with `type` would show five near-identical cards.
-- Earlier messages: `with-earlier-messages.vue`: a ten-message thread whose middle six sit in a closed `MessageThread.Group`; justified because the collapsed middle is the thread's own state and is shown nowhere else.
-- Quoted text: `with-quoted-text.vue`: an email reply whose quoted history starts closed; justified because the quoted toggle is the Item's `v-model:quotedOpen` and only shows when the slot is used.
+- Reply, Note, Event: `reply.vue`, `note.vue`, `event.vue`: one card per `type` value (`reply`, `note`, `event`), each a single item; the component has a `type` prop.
+- Email, Chat, Phone, Web, ViaApi: `email.vue`, `chat.vue`, `phone.vue`, `web.vue`, `api.vue`: one reply card per `channel` value, the channel axis of the Item; not crossed with `type` because channel applies to replies only.
+- EarlierMessages: `with-earlier-messages.vue`: a ten-message thread whose middle six sit in a closed `MessageThread.Group`; justified because the collapsed middle is the thread's own state and is shown nowhere else.
+- QuotedText: `with-quoted-text.vue`: an email reply whose quoted history starts closed; justified because the quoted toggle is the Item's `v-model:quotedOpen` and only shows when the slot is used.
 - Loading: `loading.vue`: the root with `loading`.
 
 ## Constraints — DO NOT

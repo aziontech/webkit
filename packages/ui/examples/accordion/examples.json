@@ -4,37 +4,43 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Single-mode accordion with one item open via `default-value`.",
+      "summary": "Questions and answers, or any list of sections a reader opens one at a time: single mode, with one item open via `default-value` and the chevron trailing.",
       "file": "default.vue"
     },
     {
       "name": "Sizes",
-      "summary": "`medium` and `large` sizes side by side.",
+      "group": "Sizes",
+      "summary": "The whole scale side by side: `medium` (the default) and `large`. `size` sets the header height and the type size of every item.",
       "file": "sizes.vue"
     },
     {
-      "name": "IconPosition",
-      "summary": "`trailing` and `leading` chevron placement side by side.",
-      "file": "icon-position.vue"
-    },
-    {
       "name": "Disabled",
-      "summary": "The middle item carries the per-item `disabled` prop and cannot toggle.",
+      "group": "States",
+      "summary": "An item that cannot open yet: the middle item carries the per-item `disabled` prop and cannot toggle.",
       "file": "disabled.vue"
     },
     {
-      "name": "WithLogViewer",
-      "summary": "Real composition: the `Accordion.Content` slot takes any component. Here each deploy item wraps a full `LogViewer` (header and content) over a deploy log.",
-      "file": "with-log-viewer.vue"
+      "name": "LeadingChevron",
+      "group": "Icons",
+      "summary": "`icon-position=\"leading\"` puts the chevron before the title of every item. `trailing` is the default, shown in Default.",
+      "file": "leading-chevron.vue"
     },
     {
       "name": "Multiple",
-      "summary": "`type=\"multiple\"` with two items open at once via an array `default-value`.",
+      "group": "Behavior",
+      "summary": "`type=\"multiple\"` when readers compare sections: items open independently, here two at once via an array `default-value`.",
       "file": "multiple.vue"
     },
     {
-      "name": "Page JSON",
-      "summary": "The same content in the marketing site's page JSON: `Accordion` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"` and `texture: \"none\"`, so nothing is painted behind it) and `SitePage` renders the entry with no code. Its items are the scene's `children`: each `AccordionItem` holds an `AccordionTrigger` and an `AccordionContent`, and their text is a text child.",
+      "name": "WithLogViewer",
+      "group": "Compositions",
+      "summary": "A list of runs, each opening onto its own detail: the `Accordion.Content` slot takes any component. Here each deploy item wraps a full `LogViewer` (header and content) over a deploy log.",
+      "file": "with-log-viewer.vue"
+    },
+    {
+      "name": "PageJson",
+      "group": "Compositions",
+      "summary": "To put the same content in the marketing site's page JSON: `Accordion` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"` and `texture: \"none\"`, so nothing is painted behind it) and `SitePage` renders the entry with no code. Its items are the scene's `children`: each `AccordionItem` holds an `AccordionTrigger` and an `AccordionContent`, and their text is a text child.",
       "file": "page-entry.vue",
       "json": "page-entry.json"
     }

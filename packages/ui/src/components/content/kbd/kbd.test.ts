@@ -2,6 +2,12 @@ import { render } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 
+import Combinations from '../../../../examples/kbd/combinations.vue'
+import Default from '../../../../examples/kbd/default.vue'
+import Keys from '../../../../examples/kbd/keys.vue'
+import NavigationHint from '../../../../examples/kbd/navigation-hint.vue'
+import Separate from '../../../../examples/kbd/separate.vue'
+import Sizes from '../../../../examples/kbd/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -162,6 +168,45 @@ describe('Kbd', () => {
         props: { keys: ['arrow-left', 'arrow-right'], variant: 'separate' }
       })
       await expectNoA11yViolations(container)
+    })
+  })
+
+  describe('documented examples', () => {
+    it.each([
+      ['Default', Default, 'combined'],
+      ['Keys', Keys, 'combined'],
+      ['Separate', Separate, 'separate']
+    ])('draws the %s example as one %s keycap root', (_, example, variant) => {
+      const roots = render(example).getAllByTestId('kbd')
+      expect(roots).toHaveLength(1)
+      expect(roots[0]).toHaveAttribute('data-variant', variant)
+    })
+
+    it('draws one nested keycap per key in the Separate example', () => {
+      expect(render(Separate).getAllByTestId('kbd__key')).toHaveLength(3)
+    })
+
+    it('renders the whole scale in the Sizes example', () => {
+      const roots = render(Sizes).getAllByTestId('kbd')
+      expect(roots.map((root) => root.getAttribute('data-size'))).toEqual(['small', 'medium'])
+    })
+
+    it('renders four distinct shortcuts in the Combinations example', () => {
+      const roots = render(Combinations).getAllByTestId('kbd')
+      expect(roots).toHaveLength(4)
+      expect(new Set(roots.map((root) => root.textContent)).size).toBe(4)
+    })
+
+    it('draws the navigation keys small beside their words in the NavigationHint example', async () => {
+      const view = render(NavigationHint)
+      const roots = view.getAllByTestId('kbd')
+      expect(roots.slice(0, 3).every((root) => root.getAttribute('data-size') === 'small')).toBe(
+        true
+      )
+      expect(roots[0]).toHaveAttribute('data-variant', 'separate')
+      expect(view.getByText('to navigate')).toBeTruthy()
+      expect(view.getByText('to switch tabs')).toBeTruthy()
+      await expectNoA11yViolations(view.container)
     })
   })
 })

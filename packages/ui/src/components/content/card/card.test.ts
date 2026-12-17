@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/card/default.vue'
+import Flush from '../../../../examples/card/flush.vue'
 import Footer from '../../../../examples/card/footer.vue'
+import HeaderExample from '../../../../examples/card/header.vue'
 import LinkCard from '../../../../examples/card/link.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Card from './card.vue'
@@ -172,6 +174,21 @@ describe('Card', () => {
     expect(getByRole('link', { name: /Read the caching guide/ }).textContent?.trim()).not.toMatch(
       /:$/
     )
+  })
+
+  it('replaces the default header layout with the header slot in the Header example', () => {
+    const { getByTestId, getByRole, queryByTestId } = render(HeaderExample)
+    const header = getByTestId(`${TESTID}__header`)
+    expect(queryByTestId(`${TESTID}__title`)).toBeNull()
+    expect(header.contains(getByRole('heading', { level: 2, name: 'Staging' }))).toBe(true)
+    expect(header.contains(getByRole('button', { name: 'Open staging' }))).toBe(true)
+  })
+
+  it('drops the content padding in the Flush example', () => {
+    const { getByTestId } = render(Flush)
+    const content = getByTestId(`${TESTID}__content`)
+    expect(content.hasAttribute('data-padded')).toBe(false)
+    expect(content.querySelectorAll('[data-testid="item"]')).toHaveLength(2)
   })
 
   describe('on devices', () => {

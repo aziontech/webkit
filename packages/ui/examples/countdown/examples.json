@@ -4,27 +4,56 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "The first-reply SLA of a ticket in its three states: time left, warning when under an hour is left, and overdue once the deadline has passed. Each state changes the icon and the words as well as the colour.",
+      "group": "Types",
+      "summary": "Use for a task or an SLA with a deadline, such as the first reply to a ticket: `type=\"due\"`, the default, says `Due in 5h` with a clock icon while more than the warning threshold is left.",
       "file": "default.vue"
     },
     {
-      "name": "Paused",
-      "summary": "A paused resolution SLA next to a running first-reply SLA, as a ticket header shows them while the ticket waits on the customer.",
-      "file": "paused.vue"
-    },
-    {
       "name": "Expiry",
-      "summary": "`type=\"expiry\"` for a certificate, an API key with a two-day warning window and a trial that ended yesterday.",
+      "group": "Types",
+      "summary": "Use `type=\"expiry\"` for something that stops working, such as a certificate, an API key or a trial: it says `Expires in 4 weeks`, and `Expired yesterday` once the date has passed.",
       "file": "expiry.vue"
     },
     {
       "name": "Sizes",
-      "summary": "The small and medium sizes.",
+      "group": "Sizes",
+      "summary": "The whole scale side by side: `small` (20px) for a table row or a dense list, `medium` (24px, the default) in a ticket header.",
       "file": "sizes.vue"
     },
     {
-      "name": "Ticket list",
-      "summary": "The first-reply SLA of each ticket in a table, small size: overdue, warning, paused and due tomorrow in one list.",
+      "name": "Warning",
+      "group": "States",
+      "summary": "Shown when under an hour is left, the default `warning-threshold`: the countdown turns to warning with a triangle icon, so the state changes the icon and the words as well as the colour.",
+      "file": "warning.vue"
+    },
+    {
+      "name": "Overdue",
+      "group": "States",
+      "summary": "Shown once the deadline has passed: the countdown turns to danger with an alert icon and says by how much, `Overdue by 15m`.",
+      "file": "overdue.vue"
+    },
+    {
+      "name": "Paused",
+      "group": "States",
+      "summary": "Use `paused` while the clock is stopped, such as a resolution SLA while the ticket waits on the customer: it says `Paused` with a pause icon and stays neutral, whatever the deadline. A ticket header shows it next to the running first-reply SLA.",
+      "file": "paused.vue"
+    },
+    {
+      "name": "Invalid",
+      "group": "States",
+      "summary": "Shown when the deadline is empty or cannot be read, such as a ticket with no SLA: a muted dash and no tag, even when `paused` is set.",
+      "file": "invalid.vue"
+    },
+    {
+      "name": "WarningThreshold",
+      "group": "Behavior",
+      "summary": "Use `warning-threshold` to warn earlier when a deadline needs more time to act on, such as an API key with a two-day warning window: it already says `Expires tomorrow` in warning. `0` stays neutral until the deadline passes.",
+      "file": "warning-threshold.vue"
+    },
+    {
+      "name": "TicketList",
+      "group": "Compositions",
+      "summary": "Use in the SLA column of a ticket table: the first-reply SLA of each ticket at the small size, with overdue, warning, paused and due tomorrow in one list.",
       "file": "ticket-list.vue"
     }
   ]

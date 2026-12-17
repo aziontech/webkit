@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: dd2a090102b9ce369298ea667b1242ac3aeb7b4f99ce1cfba746b93fa790cd5a
+checksum: 7c5bd33e1ded7486ab075b394dd762dee3c0d6d1c2acbed2444811643254fd1f
 created: 2026-11-19
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # VideoPlayer — Component Spec
@@ -169,10 +169,12 @@ The video never plays on its own: there is no autoplay, so nothing moves until t
 
 ## Examples
 
-The component has no `variant` or `size`; its axis is `status`, so one composite Statuses example shows the generating and error states side by side next to the Default (ready) example.
+The component has no `variant` or `size`; its axis is `status`, so each status has its own example.
 
-- Default: a ready video with a poster and an English caption track.
-- Statuses: the pending, running (with a percentage) and error (with Try again) states side by side.
+- Default: `status="success"`, a ready video with a poster and an English caption track.
+- Pending: `status="pending"`, waiting to generate.
+- Running: `status="running"` with a percentage.
+- Error: `status="error"` with the app's message and Try again.
 
 ## Constraints — DO NOT
 

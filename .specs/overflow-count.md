@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: f31b7e841b266581f09b16ba879930d82bb1613039da4d0b7504cb74b446ed75
+checksum: c2fbfdeb79737ca292f72d8170aab1580d20092ae2f2b932bc7ab07c39472265
 created: 2026-11-11
-last_updated: 2026-12-12
+last_updated: 2026-12-17
 ---
 
 # OverflowCount — Component Spec
@@ -154,7 +154,7 @@ _none_
 ## Examples
 
 - Default: a domain cell: the first domain, then `+3` with links.
-- Long list: 34 tags: search past 7, Load more in batches of 10, the no-match line.
+- LongList: 34 tags: search past 7, Load more in batches of 10, the no-match line.
 
 ## Constraints — DO NOT
 

@@ -3,11 +3,11 @@ name: integration-card
 category: content
 structure: monolithic
 status: implemented
-spec_version: 2
+spec_version: 3
 template: 2
-checksum: a375247ca93adc212427757fb3a6616f40b4e8fad8658fc01c8274d0b28fb624
+checksum: 0556909a69fc4c0cd60d3a5a39d4e302074a84ca74f3f78d254d6f8f739070bc
 created: 2026-11-16
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # IntegrationCard — Component Spec
@@ -179,6 +179,7 @@ A catalog tile laid out from props: a logo mark, the item name, its vendor, a sh
 
 - Default: a tile with a vendor, a badge and an Install action
 - Installed: `installed` with a Configure action (justified: the installed state is the tile's second state)
+- Link: `href` makes the title, and so the whole tile, a link to the integration's page instead of a `select` button (justified: the tile's second target kind)
 - Featured: a row of three `featured` tiles (justified: `featured` is a boolean layout of the tile)
 - Vendor logo: `logoName="github"` draws the vendor logo through `ThirdPartyLogo`.
 - Markdown: the Default content as a `<IntegrationCard>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).

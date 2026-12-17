@@ -2,7 +2,11 @@ import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 
+import Cards from '../../../../examples/carousel/cards.vue'
 import Default from '../../../../examples/carousel/default.vue'
+import Peek from '../../../../examples/carousel/peek.vue'
+import Sizes from '../../../../examples/carousel/sizes.vue'
+import TitledCards from '../../../../examples/carousel/titled-cards.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeCarouselPattern } from '../../../test/patterns'
 import CarouselItem from './carousel-item/carousel-item.vue'
@@ -461,6 +465,52 @@ describe('Carousel', () => {
 
     it('has no a11y violations as titled cards', async () => {
       const { container } = render(host({ ariaLabel: 'Customer stories', variant: 'cards' }))
+
+      await expectNoA11yViolations(container)
+    })
+  })
+
+  describe('examples', () => {
+    const itemsOf = (view: ReturnType<typeof render>) => view.getAllByTestId(ITEM_TESTID)
+
+    it.each([
+      ['Default', Default, 'strip'],
+      ['Cards', Cards, 'cards'],
+      ['TitledCards', TitledCards, 'cards']
+    ])('lays the %s example out with the %s variant', (_, example, variant) => {
+      const view = render(example)
+
+      expect(view.getByTestId(TESTID)).toHaveAttribute('data-variant', variant)
+      for (const item of itemsOf(view)) expect(item).toHaveAttribute('data-variant', variant)
+    })
+
+    it('renders the whole item scale in the Sizes example', () => {
+      const sizes = itemsOf(render(Sizes)).map((item) => item.getAttribute('data-size'))
+
+      expect(sizes).toEqual(['small', 'medium', 'large'])
+    })
+
+    it('sizes every card small in the Peek example', () => {
+      const sizes = itemsOf(render(Peek)).map((item) => item.getAttribute('data-size'))
+
+      expect(sizes).toHaveLength(5)
+      expect(new Set(sizes)).toEqual(new Set(['small']))
+    })
+
+    it('puts the title and the controls on one row in the TitledCards example', () => {
+      const view = render(TitledCards)
+      const heading = view.getByRole('heading', { name: 'See how to use' })
+      const row = heading.closest('[data-header]') as globalThis.HTMLElement
+
+      expect(row.contains(view.getByTestId(PREVIOUS_TESTID))).toBe(true)
+      expect(row.contains(view.getByTestId(NEXT_TESTID))).toBe(true)
+    })
+
+    it.each([
+      ['Cards', Cards],
+      ['Sizes', Sizes]
+    ])('has no a11y violations in the %s example', async (_, example) => {
+      const { container } = render(example)
 
       await expectNoA11yViolations(container)
     })

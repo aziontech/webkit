@@ -3,10 +3,10 @@ name: key-value-list
 category: content
 structure: composition
 status: implemented
-checksum: 97a2167396d0139fab37095b6fa307e6d3de8157bc51fa12246b00c3ecf19d2a
+checksum: 17c17d45345428feea5eb3510da90eca41b88d9e4d3a0d3773b956cc82e8a9ac
 spec_version: 8
 created: 2026-11-10
-last_updated: 2026-12-15
+last_updated: 2026-12-17
 ---
 
 # KeyValueList — Component Spec
@@ -261,9 +261,11 @@ Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `br
 - Columns: composite: the same facts at `columns` 2, 3 and 4 stacked in one frame (the `Types` equivalent for the `columns` axis).
 - Groups: two to three `KeyValueList.Group` columns (General, Networking, Source) with an `info` `Hint` on one key and one empty value.
 - Loading: `loading: true` on the Default facts.
+- EmptyValue: a domain setting with two unset items showing the empty-value marker; the per-Item empty state.
+- WithHint: one key with an `info` `Hint`; the `info` slot on its own.
 - Split: a subscription plan card with `variant="split"` (Plan price, Billing period, Next invoice, Payment method); justified because `variant` changes the layout of every pair.
 - Markdown: the workload facts as `<KeyValueList>` with `<KeyValueListItem>` tags rendered by `DocMarkdown`, values with a `StatusIndicator` tag and a link, and one empty value. Justified: the docs channel (RV-K2-1).
-- Page JSON: the same facts as a `KeyValueList` scene with item `children`, text values and a `StatusIndicator` status in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
+- PageJson: the same facts as a `KeyValueList` scene with item `children`, text values and a `StatusIndicator` status in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
 
 Justification: KeyValueList has a two-value `variant` axis (`Split` shows the non-default one) and no `size` axis; its other axes are `columns` (shown as the composite `Columns` story) and the Group shape, a distinct anatomy the consumer must see composed. `Loading` is the state story for the declared `loading` prop.
 

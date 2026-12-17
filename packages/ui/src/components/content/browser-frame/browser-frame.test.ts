@@ -2,6 +2,8 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
+import Breakpoints from '../../../../examples/browser-frame/breakpoints.vue'
+import LongAddress from '../../../../examples/browser-frame/long-address.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import BrowserFrame from './browser-frame.vue'
 
@@ -280,5 +282,25 @@ describe('BrowserFrame', () => {
       props: { address: 'https://www.azion.com/en/pricing' }
     })
     await expectNoA11yViolations(container)
+  })
+
+  it('pins the mobile, tablet and desktop sizes in the Breakpoints example', () => {
+    const { getAllByTestId } = render(Breakpoints)
+    const sizes = (id: string) =>
+      getAllByTestId(id).map((handle) => handle.getAttribute('aria-valuenow'))
+
+    expect(getAllByTestId('browser-frame')).toHaveLength(3)
+    expect(sizes('browser-frame__width-handle')).toEqual(['375', '768', '1280'])
+    expect(sizes('browser-frame__height-handle')).toEqual(['812', '1024', '800'])
+  })
+
+  it('keeps the last 12 characters of the address visible in the LongAddress example', () => {
+    const { getByTestId } = render(LongAddress)
+    const head = getByTestId('browser-frame__address').querySelector('.truncate')
+    const tail = head?.nextElementSibling
+
+    expect(head?.textContent).toMatch(/^https:\/\/www\.azion\.com\/en\/documentation/)
+    expect(tail?.textContent).toBe('nfiguration/')
+    expect(tail?.classList.contains('shrink-0')).toBe(true)
   })
 })

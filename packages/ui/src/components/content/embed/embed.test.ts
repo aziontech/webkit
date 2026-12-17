@@ -2,6 +2,10 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
+import Default from '../../../../examples/embed/default.vue'
+import Square from '../../../../examples/embed/square.vue'
+import Unavailable from '../../../../examples/embed/unavailable.vue'
+import Wide from '../../../../examples/embed/wide.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { UNSAFE_URLS } from '../../../test/unsafe-urls'
 import Embed from './embed.vue'
@@ -152,5 +156,33 @@ describe('Embed', () => {
     const { container } = render(Embed, { props })
 
     await expectNoA11yViolations(container)
+  })
+
+  it.each([
+    ['Default', Default, 'video'],
+    ['Square', Square, 'square'],
+    ['Wide', Wide, 'wide']
+  ])(
+    'frames the document at the ratio its name says in the %s example',
+    async (_, example, ratio) => {
+      const view = render(example)
+      await nextTick()
+
+      expect(view.getByTestId(TESTID)).toHaveAttribute('data-ratio', ratio)
+      expect(view.container.querySelector('iframe')?.getAttribute('src')).toBe(
+        'https://example.com'
+      )
+      await expectNoA11yViolations(view.container)
+    }
+  )
+
+  it('renders the title as text and frames nothing in the Unavailable example', async () => {
+    const view = render(Unavailable)
+    await nextTick()
+
+    expect(view.container.querySelector('iframe')).toBeNull()
+    expect(view.getByTestId(`${TESTID}__unavailable`)).toMatchTextContent(
+      'A placeholder document served over http'
+    )
   })
 })

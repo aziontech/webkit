@@ -4,12 +4,13 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "An authenticator `otpauth://` URI drawn as a QR code, named after what the scan does, with the setup key as text and a `CopyButton` beside it for people who cannot scan.",
+      "summary": "Use to hand a link or a secret to a phone, such as adding an account to an authenticator app: an `otpauth://` URI drawn as a QR code, named after what the scan does. Give the setup key as text with a `CopyButton` beside it for people who cannot scan.",
       "file": "default.vue"
     },
     {
       "name": "Sizes",
-      "summary": "The same short link at `small` (128 px), `medium` (160 px) and `large` (224 px); the code stays dark on a light plate in both themes.",
+      "group": "Sizes",
+      "summary": "The whole scale side by side on the same short link: `small` (128 px), `medium` (160 px) and `large` (224 px). The code stays dark on a light plate in both themes.",
       "file": "sizes.vue"
     }
   ]

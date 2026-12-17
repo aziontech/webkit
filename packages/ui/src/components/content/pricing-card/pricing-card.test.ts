@@ -2,8 +2,13 @@ import { render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
 
+import ActionsMiddle from '../../../../examples/pricing-card/actions-middle.vue'
+import Aligned from '../../../../examples/pricing-card/aligned.vue'
+import Animated from '../../../../examples/pricing-card/animated.vue'
 import Default from '../../../../examples/pricing-card/default.vue'
+import Ghost from '../../../../examples/pricing-card/ghost.vue'
 import Slots from '../../../../examples/pricing-card/slots.vue'
+import WithTag from '../../../../examples/pricing-card/with-tag.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -343,5 +348,39 @@ describe('PricingCard', () => {
     expect(list.closest('[data-slot="plan-feature-list"]')).not.toBeNull()
     expect(view.getAllByTestId('plan-feature-list__item')).toHaveLength(4)
     await expectNoA11yViolations(view.container)
+  })
+
+  it.each([
+    ['Default', Default, 'contained', 'bottom', 'outline'],
+    ['Ghost', Ghost, 'ghost', 'bottom', 'outline'],
+    ['ActionsMiddle', ActionsMiddle, 'contained', 'middle', 'secondary'],
+    ['WithTag', WithTag, 'contained', 'bottom', 'primary']
+  ])(
+    'renders the %s example as a %s card with %s actions and a %s default action',
+    async (_, example, variant, actionsPosition, action) => {
+      const { getAllByTestId, getByTestId, container } = render(example)
+      const cards = getAllByTestId(ROOT)
+      expect(cards).toHaveLength(1)
+      expect(cards[0]).toHaveAttribute('data-variant', variant)
+      expect(cards[0]).toHaveAttribute('data-actions-position', actionsPosition)
+      expect(getByTestId(`${ROOT}__action`)).toHaveAttribute('data-variant', action)
+      await expectNoA11yViolations(container)
+    }
+  )
+
+  it('shows the highlight tag in the WithTag example', () => {
+    const { getByTestId } = render(WithTag)
+    expect(getByTestId(`${ROOT}__tag`)).toMatchTextContent('Popular')
+  })
+
+  it('lines up three equal-height tiers in the Aligned example', () => {
+    const cards = render(Aligned).getAllByTestId(ROOT)
+    expect(cards).toHaveLength(3)
+    expect(cards.every((card) => card.getAttribute('data-equal-height') === 'true')).toBe(true)
+  })
+
+  it('animates the price in the Animated example', () => {
+    const { getByTestId } = render(Animated)
+    expect(getByTestId(ROOT)).toHaveAttribute('data-animated', 'true')
   })
 })

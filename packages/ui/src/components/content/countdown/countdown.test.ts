@@ -3,7 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/countdown/default.vue'
+import Expiry from '../../../../examples/countdown/expiry.vue'
+import Invalid from '../../../../examples/countdown/invalid.vue'
+import Overdue from '../../../../examples/countdown/overdue.vue'
+import Paused from '../../../../examples/countdown/paused.vue'
+import Sizes from '../../../../examples/countdown/sizes.vue'
 import TicketList from '../../../../examples/countdown/ticket-list.vue'
+import Warning from '../../../../examples/countdown/warning.vue'
+import WarningThreshold from '../../../../examples/countdown/warning-threshold.vue'
 import { ptBR } from '../../../locales/pt-BR'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -219,12 +226,47 @@ describe('Countdown', () => {
     expect(root).not.toHaveAttribute('role')
   })
 
-  it('renders the examples with no accessibility violation', async () => {
-    const view = render(Default)
-    expect(view.container.querySelectorAll('[data-testid="countdown"]')).toHaveLength(3)
-    await expectNoA11yViolations(view.container)
-    view.unmount()
+  it.each([
+    ['Default', Default, 'due', 'neutral', 'Due in 5h'],
+    ['Expiry', Expiry, 'expiry', 'neutral', 'Expires in 4 weeks'],
+    ['Warning', Warning, 'due', 'warning', 'Due in 45m'],
+    ['Overdue', Overdue, 'due', 'danger', 'Overdue by 15m'],
+    ['Paused', Paused, 'due', 'neutral', 'Paused'],
+    ['WarningThreshold', WarningThreshold, 'expiry', 'warning', 'Expires tomorrow']
+  ])(
+    'renders one countdown of the type and state its name says in the %s example',
+    async (_, example, type, severity, phrase) => {
+      const view = render(example)
+      const roots = view.getAllByTestId('countdown')
+      expect(roots).toHaveLength(1)
+      expect(roots[0]).toHaveAttribute('data-type', type)
+      expect(roots[0]).toHaveAttribute('data-severity', severity)
+      expect(visible()).toBe(phrase)
+      await expectNoA11yViolations(view.container)
+    }
+  )
 
+  it('marks the paused clock in the Paused example', () => {
+    render(Paused)
+    expect(screen.getByTestId('countdown')).toHaveAttribute('data-paused')
+    expect(screen.getByTestId('countdown__icon')).toHaveClass('az-circle-pause')
+  })
+
+  it('renders a muted dash in the Invalid example', () => {
+    render(Invalid)
+    const root = screen.getByTestId('countdown')
+    expect(root).toHaveAttribute('data-invalid')
+    expect(root).toMatchTextContent('—')
+  })
+
+  it('renders the whole scale in the Sizes example', () => {
+    const sizes = render(Sizes)
+      .getAllByTestId('countdown')
+      .map((root) => root.getAttribute('data-size'))
+    expect(sizes).toEqual(['small', 'medium'])
+  })
+
+  it('renders the TicketList example with no accessibility violation', async () => {
     const list = render(TicketList)
     const severities = [...list.container.querySelectorAll('[data-testid="countdown"]')].map((el) =>
       el.getAttribute('data-severity')

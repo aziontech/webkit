@@ -4,12 +4,12 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Sizes from zero bytes to gigabytes, each passed as a raw `bytes` count.",
+      "summary": "Use wherever a file or an object shows its size, such as a table cell. Pass the raw `bytes` count; it prints sizes from zero bytes to gigabytes.",
       "file": "default.vue"
     },
     {
       "name": "Unknown",
-      "summary": "No `bytes`: the translated unknown-size placeholder, in muted text.",
+      "summary": "Use when the size is not known yet or never will be. With no `bytes` it prints the translated unknown-size placeholder, in muted text.",
       "file": "unknown.vue"
     }
   ]

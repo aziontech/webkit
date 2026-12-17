@@ -2,9 +2,12 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 
 import Default from '../../../../examples/brand/default.vue'
+import Extended from '../../../../examples/brand/extended.vue'
+import Knockout from '../../../../examples/brand/knockout.vue'
+import Monochrome from '../../../../examples/brand/monochrome.vue'
+import Reduced from '../../../../examples/brand/reduced.vue'
 import Sizes from '../../../../examples/brand/sizes.vue'
-import Treatments from '../../../../examples/brand/treatments.vue'
-import Types from '../../../../examples/brand/variants.vue'
+import Tagline from '../../../../examples/brand/tagline.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Brand from './brand.vue'
 
@@ -127,18 +130,21 @@ describe('Brand', () => {
     expect(root.querySelector('svg')).toHaveAttribute('viewBox', KIND_VIEWBOX.default)
   })
 
-  it('renders all four lockups in the composed Types story fixture', () => {
-    const { getAllByTestId } = render(Types)
-
-    const roots = getAllByTestId('brand')
-    expect(roots).toHaveLength(4)
-    expect(roots.map((r) => r.getAttribute('data-variant'))).toEqual([
-      'default',
-      'reduced',
-      'extended',
-      'tagline'
-    ])
-  })
+  it.each([
+    ['Reduced', Reduced, 'reduced'],
+    ['Extended', Extended, 'extended'],
+    ['Tagline', Tagline, 'tagline']
+  ] as const)(
+    'renders exactly the lockup its name says in the %s example',
+    async (_, example, variant) => {
+      const roots = render(example).getAllByTestId('brand')
+      expect(roots).toHaveLength(1)
+      const root = roots[0] as HTMLElement
+      expect(root).toHaveAttribute('data-variant', variant)
+      expect(root).toHaveAttribute('data-size', 'large')
+      expect(await drawing(root)).toHaveAttribute('viewBox', KIND_VIEWBOX[variant])
+    }
+  )
 
   it('renders all three sizes in the composed Sizes story fixture', () => {
     const { getAllByTestId } = render(Sizes)
@@ -182,12 +188,18 @@ describe('Brand', () => {
     await expectNoA11yViolations(container)
   })
 
-  it('renders the three treatments in the composed Treatments fixture', () => {
-    const { getAllByTestId } = render(Treatments)
-    expect(getAllByTestId('brand').map((r) => r.getAttribute('data-treatment'))).toEqual([
-      'color',
-      'monochrome',
-      'knockout'
-    ])
-  })
+  it.each([
+    ['Monochrome', Monochrome, 'monochrome'],
+    ['Knockout', Knockout, 'knockout']
+  ] as const)(
+    'renders exactly the treatment its name says in the %s example',
+    async (_, example, treatment) => {
+      const view = render(example)
+      const roots = view.getAllByTestId('brand')
+      expect(roots).toHaveLength(1)
+      expect(roots[0]).toHaveAttribute('data-treatment', treatment)
+      await drawing(view.container)
+      await expectNoA11yViolations(view.container)
+    }
+  )
 })

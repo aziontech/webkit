@@ -4,7 +4,9 @@ import { userEvent } from 'vitest/browser'
 import { h, nextTick } from 'vue'
 
 import Default from '../../../../examples/video-player/default.vue'
-import Statuses from '../../../../examples/video-player/statuses.vue'
+import ErrorExample from '../../../../examples/video-player/error.vue'
+import Pending from '../../../../examples/video-player/pending.vue'
+import Running from '../../../../examples/video-player/running.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -156,28 +158,45 @@ describe('VideoPlayer', () => {
     if (button) expect(button.getAttribute('aria-label')).toBe('Enter full screen')
   })
 
-  it('shows the generating and error states with no controls', async () => {
-    const view = render(Statuses)
-    const [pending, running, failed] = view.getAllByTestId(TEST_ID) as [
-      HTMLElement,
-      HTMLElement,
-      HTMLElement
-    ]
+  it.each([
+    ['Default', Default, 'success'],
+    ['Pending', Pending, 'pending'],
+    ['Running', Running, 'running'],
+    ['Error', ErrorExample, 'error']
+  ])('renders exactly the status its name says in the %s example', (_, example, status) => {
+    const players = render(example).getAllByTestId(TEST_ID)
+    expect(players).toHaveLength(1)
+    expect(players[0]?.getAttribute('data-status')).toBe(status)
+  })
 
-    expect(pending.getAttribute('data-status')).toBe('pending')
+  it('shows the waiting state with no controls in the Pending example', async () => {
+    const view = render(Pending)
+    const pending = view.getByTestId(TEST_ID)
     expect(pending.getAttribute('aria-busy')).toBe('true')
     const waiting = pending.querySelector(`[data-testid="${TEST_ID}__generating"]`) as HTMLElement
     expect(waiting.hasAttribute('aria-live')).toBe(false)
     expect(waiting.textContent).toContain('Waiting to generate')
     expect(pending.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBeNull()
+    expect(pending.querySelector('video')).toBeNull()
+    expect(pending.querySelector('button')).toBeNull()
+    await expectNoA11yViolations(view.container)
+  })
 
-    expect(running.getAttribute('data-status')).toBe('running')
+  it('shows the percentage with no controls in the Running example', async () => {
+    const view = render(Running)
+    const running = view.getByTestId(TEST_ID)
     const bar = running.querySelector('[role="progressbar"]') as HTMLElement
     expect(bar.getAttribute('aria-label')).toBe('Generating video')
     expect(bar.getAttribute('aria-valuenow')).toBe('42')
     expect(running.textContent).toContain('42%')
+    expect(running.querySelector('video')).toBeNull()
+    expect(running.querySelector('button')).toBeNull()
+    await expectNoA11yViolations(view.container)
+  })
 
-    expect(failed.getAttribute('data-status')).toBe('error')
+  it('shows the message and Try again in the Error example, and retries into pending', async () => {
+    const view = render(ErrorExample)
+    const failed = view.getByTestId(TEST_ID)
     expect(failed.hasAttribute('aria-busy')).toBe(false)
     expect(failed.textContent).toContain('The model stopped before the video was done')
     const failure = failed.querySelector(`[data-testid="${TEST_ID}__error"]`) as HTMLElement
@@ -186,12 +205,7 @@ describe('VideoPlayer', () => {
     expect(failure.querySelector('h1, h2, h3, h4, h5, h6')?.textContent?.trim()).toBe(
       'The video could not load'
     )
-
-    for (const root of [pending, running, failed]) {
-      expect(root.querySelector('video')).toBeNull()
-    }
-    expect(pending.querySelector('button')).toBeNull()
-    expect(running.querySelector('button')).toBeNull()
+    expect(failed.querySelector('video')).toBeNull()
     expect(failed.querySelectorAll('button')).toHaveLength(1)
     await expectNoA11yViolations(view.container)
 

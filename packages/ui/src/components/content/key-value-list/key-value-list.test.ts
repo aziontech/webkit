@@ -4,8 +4,13 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
+import Columns from '../../../../examples/key-value-list/columns.vue'
 import Default from '../../../../examples/key-value-list/default.vue'
+import EmptyValue from '../../../../examples/key-value-list/empty-value.vue'
+import Groups from '../../../../examples/key-value-list/groups.vue'
+import Loading from '../../../../examples/key-value-list/loading.vue'
 import Split from '../../../../examples/key-value-list/split.vue'
+import WithHint from '../../../../examples/key-value-list/with-hint.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { useKeyValueListContext } from './composables/use-key-value-list-context'
 import KeyValueList, {
@@ -387,6 +392,45 @@ describe('KeyValueList', () => {
       const term = row.querySelector('dt') as HTMLElement
       const value = row.querySelector('dd') as HTMLElement
       expect(value.getBoundingClientRect().right).toBeLessThan(term.getBoundingClientRect().left)
+    })
+  })
+
+  describe('documented examples', () => {
+    it.each([
+      ['Default', Default, 'stacked'],
+      ['Split', Split, 'split']
+    ])('lays out the %s example as %s', (_, example, variant) => {
+      expect(render(example).getByTestId('key-value-list').getAttribute('data-variant')).toBe(
+        variant
+      )
+    })
+
+    it('marks the Loading example busy, with a skeleton for each value', () => {
+      const view = render(Loading)
+      expect(view.getByTestId('key-value-list').getAttribute('aria-busy')).toBe('true')
+      expect(view.getAllByTestId('skeleton')).toHaveLength(itemsOf(view).length)
+    })
+
+    it('shows the empty-value marker on the unset items of the EmptyValue example', async () => {
+      const view = render(EmptyValue)
+      const values = itemsOf(view).map((item) => item.querySelector('dd')?.textContent ?? '')
+      expect(values.map((value) => value.includes('Not set'))).toEqual([false, true, true])
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('renders the hint inside the term in the WithHint example', () => {
+      const term = itemsOf(render(WithHint))[0].querySelector('dt') as HTMLElement
+      expect(term.textContent).toContain('Region')
+      expect(term.querySelector('[data-testid="hint"]')).not.toBeNull()
+    })
+
+    it('renders 2, 3 and 4 columns in the Columns example', () => {
+      const lists = render(Columns).getAllByTestId('key-value-list')
+      expect(lists.map((list) => list.getAttribute('data-columns'))).toEqual(['2', '3', '4'])
+    })
+
+    it('renders one group per column in the Groups example', () => {
+      expect(render(Groups).getAllByTestId('key-value-list-group')).toHaveLength(3)
     })
   })
 })

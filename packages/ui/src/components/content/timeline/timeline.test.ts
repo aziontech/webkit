@@ -4,11 +4,18 @@ import { cleanup, fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
+import DangerExample from '../../../../examples/timeline/danger.vue'
 import Default from '../../../../examples/timeline/default.vue'
 import Empty from '../../../../examples/timeline/empty.vue'
 import ErrorExample from '../../../../examples/timeline/error.vue'
 import Groups from '../../../../examples/timeline/groups.vue'
+import Info from '../../../../examples/timeline/info.vue'
 import Loading from '../../../../examples/timeline/loading.vue'
+import Neutral from '../../../../examples/timeline/neutral.vue'
+import Sizes from '../../../../examples/timeline/sizes.vue'
+import Success from '../../../../examples/timeline/success.vue'
+import Warning from '../../../../examples/timeline/warning.vue'
+import WithIcon from '../../../../examples/timeline/with-icon.vue'
 import WithMarker from '../../../../examples/timeline/with-marker.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -326,5 +333,43 @@ describe('Timeline', () => {
     const failed = render(ErrorExample)
     await failed.findByRole('button', { name: 'Try again' })
     await expectNoA11yViolations(failed.container)
+  })
+
+  it.each([
+    ['Neutral', Neutral, 'neutral'],
+    ['Info', Info, 'info'],
+    ['Success', Success, 'success'],
+    ['Warning', Warning, 'warning'],
+    ['Danger', DangerExample, 'danger']
+  ])(
+    'renders one dot event in the severity its name says in the %s example',
+    async (_, example, severity) => {
+      const { getAllByTestId, container } = render(example)
+      const events = getAllByTestId('timeline-item')
+      expect(events).toHaveLength(1)
+      expect(events[0]).toHaveAttribute('data-severity', severity)
+      expect(events[0]).toHaveAttribute('data-marker', 'dot')
+      await expectNoA11yViolations(container)
+    }
+  )
+
+  it('gives every event its own glyph in the WithIcon example', async () => {
+    const { getAllByTestId, container } = render(WithIcon)
+    const events = getAllByTestId('timeline-item')
+    expect(events.map((event) => event.dataset.marker)).toEqual(Array(5).fill('icon'))
+    expect(new Set(events.map((event) => event.dataset.severity)).size).toBe(5)
+    const glyphs = events.map((event) => event.querySelector('i')?.className)
+    expect(new Set(glyphs).size).toBe(5)
+    await expectNoA11yViolations(container)
+  })
+
+  it('renders the whole scale, small then medium, in the Sizes example', () => {
+    const lists = render(Sizes).getAllByTestId('timeline')
+    expect(lists.map((list) => list.dataset.size)).toEqual(['small', 'medium'])
+  })
+
+  it('draws a custom marker in the WithMarker example', () => {
+    const events = render(WithMarker).getAllByTestId('timeline-item')
+    expect(events.every((event) => event.dataset.marker === 'custom')).toBe(true)
   })
 })

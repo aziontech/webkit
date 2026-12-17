@@ -4,9 +4,9 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 9
-checksum: 1d0b012fb0cfc02c479c552c607747de680ae08bf608f3b7fda730199c4e5b7a
+checksum: b9a16ddbe789379ae264c2a051973afa15ef355f0d09d490bc5108f3f714ab1b
 created: 2026-05-22
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # Card Pricing — Component Spec
@@ -176,8 +176,9 @@ _none_
 
 ## Examples
 
-- Default
-- Variants (`actionsPosition` × `variant`)
+- Default: `variant="contained"`, `actionsPosition="bottom"`.
+- Ghost: `variant="ghost"` (`ghost.vue`).
+- ActionsMiddle: `actionsPosition="middle"` (`actions-middle.vue`).
 - Aligned (a row of three tiers with uneven copy)
 - WithTag
 - Slots

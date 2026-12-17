@@ -4,17 +4,62 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "One code from each status class, with and without a method: 1xx to 3xx stay neutral, 4xx take the warning colour, 5xx the danger colour, and a value that is not a status renders muted.",
+      "group": "Statuses",
+      "summary": "Use for the outcome of a request in a log or a detail panel: a `GET` that returned `200`. A 2xx code stays neutral, so the rows that went wrong stand out.",
       "file": "default.vue"
     },
     {
+      "name": "Informational",
+      "group": "Statuses",
+      "summary": "Use for a 1xx interim response, such as `101` when a connection switches to WebSocket. It stays neutral, like 2xx and 3xx.",
+      "file": "informational.vue"
+    },
+    {
+      "name": "Redirect",
+      "group": "Statuses",
+      "summary": "Use for a 3xx response that sends the client elsewhere, such as `301`. It stays neutral.",
+      "file": "redirect.vue"
+    },
+    {
+      "name": "ClientError",
+      "group": "Statuses",
+      "summary": "Use for a 4xx response, a request the client got wrong, such as a `POST` that returned `404`. It takes the warning colour.",
+      "file": "client-error.vue"
+    },
+    {
+      "name": "ServerError",
+      "group": "Statuses",
+      "summary": "Use for a 5xx response, a failure on the server, such as a `PUT` that returned `503`. It takes the danger colour.",
+      "file": "server-error.vue"
+    },
+    {
       "name": "Sizes",
-      "summary": "Both sizes side by side on the same request.",
+      "group": "Sizes",
+      "summary": "Both sizes side by side on the same request: `small` (20px) for a dense table, `medium` (24px, the default) elsewhere.",
       "file": "sizes.vue"
     },
     {
-      "name": "Request log",
-      "summary": "StatusCode in the status column of a request log, where the neutral 2xx rows let the client and server errors stand out.",
+      "name": "Invalid",
+      "group": "States",
+      "summary": "Use when the value is not an HTTP status, such as `n/a` from a log source: it renders muted, as written.",
+      "file": "invalid.vue"
+    },
+    {
+      "name": "Empty",
+      "group": "States",
+      "summary": "Use for a request with no status yet: an empty `code` shows a dash, muted, so the column keeps its shape.",
+      "file": "empty.vue"
+    },
+    {
+      "name": "WithoutMethod",
+      "group": "Content",
+      "summary": "Use where the method is shown elsewhere or does not matter: leave `method` empty and the code shows alone, here `201`.",
+      "file": "without-method.vue"
+    },
+    {
+      "name": "RequestLog",
+      "group": "Compositions",
+      "summary": "Use in the status column of a request log, where the neutral 2xx rows let the client and server errors stand out.",
       "file": "request-log.vue"
     }
   ]

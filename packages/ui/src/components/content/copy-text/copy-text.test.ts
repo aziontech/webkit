@@ -7,6 +7,7 @@ import { h } from 'vue'
 import Default from '../../../../examples/copy-text/default.vue'
 import LongValue from '../../../../examples/copy-text/long-value.vue'
 import Sizes from '../../../../examples/copy-text/sizes.vue'
+import WrapLines from '../../../../examples/copy-text/wrap-lines.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -52,6 +53,23 @@ describe('CopyText', () => {
       expect(shown.children).toHaveLength(0)
       expect(shown.classList.contains('wrap-anywhere')).toBe(true)
       expect(shown.getAttribute('dir')).toBe('ltr')
+    })
+
+    it('renders the whole scale in the Sizes example', () => {
+      const { getAllByTestId } = render(Sizes)
+      expect(getAllByTestId('copy-text').map((root) => root.getAttribute('data-size'))).toEqual([
+        'small',
+        'medium'
+      ])
+    })
+
+    it('wraps the whole value in the WrapLines example', () => {
+      const { getByTestId, getByRole } = render(WrapLines)
+      expect(getByTestId('copy-text').hasAttribute('data-wrap')).toBe(true)
+      expect(getByTestId('copy-text__value').textContent).toBe(
+        'acme-store-production-europe-west.example.com'
+      )
+      expect(getByRole('button', { name: 'Copy CNAME' })).toBeTruthy()
     })
 
     it.each(['ltr', 'rtl'])(
@@ -192,7 +210,8 @@ describe('CopyText', () => {
     it.each([
       ['default', Default],
       ['sizes', Sizes],
-      ['long value', LongValue]
+      ['long value', LongValue],
+      ['wrap lines', WrapLines]
     ])('%s example has no violations', async (_name, example) => {
       const { container } = render(example)
       await expectNoA11yViolations(container)

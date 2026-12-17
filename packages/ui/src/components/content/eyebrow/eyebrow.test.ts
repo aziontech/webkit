@@ -1,9 +1,11 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import AngleBrackets from '../../../../examples/eyebrow/angle-brackets.vue'
+import ClosingTag from '../../../../examples/eyebrow/closing-tag.vue'
 import Cursor from '../../../../examples/eyebrow/cursor.vue'
 import Default from '../../../../examples/eyebrow/default.vue'
-import Prefixes from '../../../../examples/eyebrow/prefixes.vue'
+import Slashes from '../../../../examples/eyebrow/slashes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Eyebrow from './eyebrow.vue'
 
@@ -159,29 +161,31 @@ describe('Eyebrow', () => {
     expect(getByText('Platform')).toBeInTheDocument()
   })
 
-  it('composes the Cursor story: blinking cursor with and without a prefix', () => {
-    const { getByText, container } = render(Cursor)
+  it('composes the Cursor story: a blinking cursor after a prefixed label', () => {
+    const { getByText, getAllByTestId, container } = render(Cursor)
 
-    // First instance: prefix + text; second: text only, still with its cursor.
+    expect(getAllByTestId('eyebrow')).toHaveLength(1)
     expect(getByText('Developer platform')).toBeInTheDocument()
     expect(getByText('//')).toBeInTheDocument()
-    expect(getByText('Pricing')).toBeInTheDocument()
-    expect(container.querySelectorAll('.animate-blink-settle')).toHaveLength(2)
+    expect(getAllByTestId('eyebrow')[0]).toHaveAttribute('data-cursor')
+    expect(container.querySelectorAll('.animate-blink-settle')).toHaveLength(1)
   })
 
-  it('composes the Prefixes story with all three preset prefixes rendered', () => {
-    const { getByText } = render(Prefixes)
+  it.each([
+    ['Slashes', Slashes, '//', 'Functions'],
+    ['AngleBrackets', AngleBrackets, '<>', 'Open source'],
+    ['ClosingTag', ClosingTag, '</>', 'Built for developers']
+  ])('renders the one prefix its name says in the %s example', (_, example, prefix, label) => {
+    const { getAllByTestId, getByText, container } = render(example)
 
-    expect(getByText('//')).toBeInTheDocument()
-    expect(getByText('Functions')).toBeInTheDocument()
-    expect(getByText('<>')).toBeInTheDocument()
-    expect(getByText('Open source')).toBeInTheDocument()
-    expect(getByText('</>')).toBeInTheDocument()
-    expect(getByText('Built for developers')).toBeInTheDocument()
+    expect(getAllByTestId('eyebrow')).toHaveLength(1)
+    expect(getByText(prefix)).toBeInTheDocument()
+    expect(getByText(label)).toBeInTheDocument()
+    expect(container.querySelector('.animate-blink-settle')).toBeNull()
   })
 
   it('writes the example labels in sentence case and leaves the capitals to the component', () => {
-    for (const example of [Default, Cursor, Prefixes]) {
+    for (const example of [Default, Cursor, Slashes, AngleBrackets, ClosingTag]) {
       const { getAllByTestId, unmount } = render(example)
       for (const root of getAllByTestId('eyebrow')) {
         const text = root.textContent?.replace(/\/\/|<\/?>/g, '').trim() ?? ''

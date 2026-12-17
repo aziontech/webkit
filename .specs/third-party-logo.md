@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 7039879288feb71d762f62c59e1b0a99006c0bd498fb3c5d2636c66a813a5afd
+checksum: 965d53b39103b702184ca77a406022dfecb9799cf48722fc6aeb72be72d99180
 created: 2026-11-14
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # Third Party Logo — Component Spec
@@ -157,9 +157,11 @@ No built-in strings: the accessible name and the wordmark are the `name` the con
 
 ## Examples
 
-- Default: a client from the registry with its light/dark pair.
+- Default: a client from the registry with its light/dark pair, in the `color` ink.
+- Monochrome, TextInk, Knockout: the same client pair in each other ink, one file each (`monochrome.vue`, `text-ink.vue` for `current`, `knockout.vue` on a `--primary` fill).
 - Sizes: `small`, `medium` and `large` on the same client pair and a wordmark.
-- Types: the four inks (`color`, `monochrome`, `current`, `knockout`) on the same row of marks: a client pair, a single `light` artwork file inverted on the light theme, a coding agent and a wordmark with no file.
+- LightArtwork: a single `light` artwork file, inverted on the light theme (`light-artwork.vue`).
+- Wordmark: a name with no file, drawn as a wordmark (`wordmark.vue`).
 - Markdown: a logo as a `<ThirdPartyLogo />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 ## Constraints — DO NOT

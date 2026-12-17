@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: 908cc60a4266471237eddf6e7d6112a9881ea4830cc10e014efd2fe4772bcafe
+checksum: 9f7d9a201c91483b1db86c20b27c1b19f0d462d3e274a5e0899e63756b73d59c
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # PaymentBrand — Component Spec
@@ -138,7 +138,8 @@ _none_
 ## Examples
 
 - Default: a Visa plate before `Ending in 4242`.
-- Brands: every drawn mark plus the generic glyph, at both sizes.
+- Sizes: `small` and `medium` side by side on one brand.
+- Brands: every drawn mark plus the generic glyph, at the default size.
 
 ## Constraints — DO NOT
 

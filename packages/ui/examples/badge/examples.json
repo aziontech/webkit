@@ -4,17 +4,50 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "A single badge driven by the controls.",
+      "group": "Variants",
+      "summary": "A count on an icon, an avatar or a button, or beside a heading: `variant=\"primary\"` at `size=\"medium\"`, the defaults. Use it for the one count a view singles out.",
       "file": "default.vue"
     },
     {
-      "name": "Severities",
-      "summary": "Both variants and every severity side by side.",
-      "file": "severities.vue"
+      "name": "Secondary",
+      "group": "Variants",
+      "summary": "`variant=\"secondary\"` for a count that sits beside the primary one, such as drafts. Set every count beside a word that says what it counts.",
+      "file": "secondary.vue"
+    },
+    {
+      "name": "Neutral",
+      "group": "Severities",
+      "summary": "`severity=\"neutral\"` for a count with no outcome, such as archived items. A severity wins over `variant` when both are set.",
+      "file": "neutral.vue"
+    },
+    {
+      "name": "Info",
+      "group": "Severities",
+      "summary": "`severity=\"info\"` for a count of things to read, such as updates.",
+      "file": "info.vue"
+    },
+    {
+      "name": "Success",
+      "group": "Severities",
+      "summary": "`severity=\"success\"` for a count of good outcomes, such as passed checks.",
+      "file": "success.vue"
+    },
+    {
+      "name": "Warning",
+      "group": "Severities",
+      "summary": "`severity=\"warning\"` for a count that needs attention, such as warnings.",
+      "file": "warning.vue"
+    },
+    {
+      "name": "Danger",
+      "group": "Severities",
+      "summary": "`severity=\"danger\"` for a count of failures, such as errors.",
+      "file": "danger.vue"
     },
     {
       "name": "Sizes",
-      "summary": "All sizes side by side.",
+      "group": "Sizes",
+      "summary": "The whole scale side by side: `small` (20px), `medium` (24px, the default) and `large` (30px). Pick the step that matches the text beside the count; every size grows with the text size.",
       "file": "sizes.vue"
     }
   ]

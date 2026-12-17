@@ -6,6 +6,8 @@ import { defineComponent, h } from 'vue'
 import Default from '../../../../examples/integration-card/default.vue'
 import Featured from '../../../../examples/integration-card/featured.vue'
 import Installed from '../../../../examples/integration-card/installed.vue'
+import LinkExample from '../../../../examples/integration-card/link.vue'
+import VendorLogo from '../../../../examples/integration-card/vendor-logo.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -204,5 +206,32 @@ describe('IntegrationCard', () => {
     one.unmount()
     const two = render(Installed)
     await expectNoA11yViolations(two.container)
+  })
+
+  it('renders the Installed example with the Installed tag and Configure, selecting through the title', () => {
+    const view = render(Installed)
+
+    expect(view.getByTestId('integration-card__installed')).toMatchTextContent('Installed')
+    expect(view.getByRole('button', { name: 'Configure' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Waiting Room' })).toBeTruthy()
+  })
+
+  it('renders the Link example as a link to the integration page', async () => {
+    const view = render(LinkExample)
+
+    expect(view.getByRole('link', { name: 'Waiting Room' })).toHaveAttribute(
+      'href',
+      '#waiting-room'
+    )
+    expect(view.queryByRole('button', { name: 'Waiting Room' })).toBeNull()
+    expect(view.queryByTestId('integration-card__installed')).toBeNull()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('draws the vendor mark in the VendorLogo example', async () => {
+    const view = render(VendorLogo)
+
+    expect(await view.findByTestId('integration-card__vendor-logo')).toBeTruthy()
+    expect(view.getByTestId('integration-card__logo').hasAttribute('data-wordmark')).toBe(true)
   })
 })

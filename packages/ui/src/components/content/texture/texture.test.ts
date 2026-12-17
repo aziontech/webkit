@@ -1,6 +1,13 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Default from '../../../../examples/texture/default.vue'
+import Dither from '../../../../examples/texture/dither.vue'
+import Fades from '../../../../examples/texture/fades.vue'
+import Grid from '../../../../examples/texture/grid.vue'
+import Lines from '../../../../examples/texture/lines.vue'
+import Pixelate from '../../../../examples/texture/pixelate.vue'
+import Sizes from '../../../../examples/texture/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Texture from './texture.vue'
 
@@ -101,5 +108,36 @@ describe('Texture', () => {
   it.each(VARIANTS)('has no accessibility violations rendering %s', async (variant) => {
     const { container } = render(Texture, { props: { variant: variant } })
     await expectNoA11yViolations(container)
+  })
+
+  it.each([
+    ['Default', Default, 'dots'],
+    ['Grid', Grid, 'grid'],
+    ['Lines', Lines, 'lines'],
+    ['Dither', Dither, 'dither'],
+    ['Pixelate', Pixelate, 'pixelate']
+  ])('paints exactly the texture its name says in the %s example', (_, example, variant) => {
+    const layers = render(example).getAllByTestId(TESTID)
+    expect(layers).toHaveLength(1)
+    expect(layers[0]).toHaveAttribute('data-variant', variant)
+    expect(layers[0]).toHaveAttribute('data-size', 'medium')
+    expect(layers[0]).toHaveAttribute('data-fade', 'none')
+  })
+
+  it('renders the whole scale, small to large, in the Sizes example', () => {
+    const layers = render(Sizes).getAllByTestId(TESTID)
+    expect(layers.map((layer) => layer.dataset.size)).toEqual(['small', 'medium', 'large'])
+  })
+
+  it('renders every fade but none in the Fades example', () => {
+    const layers = render(Fades).getAllByTestId(TESTID)
+    expect(layers.map((layer) => layer.dataset.fade)).toEqual([
+      'bottom',
+      'top',
+      'left',
+      'right',
+      'edges',
+      'vignette'
+    ])
   })
 })

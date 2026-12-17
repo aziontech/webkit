@@ -7,12 +7,11 @@
   <IntegrationCard
     class="w-full max-w-[400px]"
     title="Waiting Room"
-    vendor="Tidewater"
+    vendor="Acme Inc."
     logo="az az-hourglass"
     description="Queue visitors during a traffic surge and let them in as capacity frees up."
     :badges="[{ label: 'Application' }]"
     installed
-    href="#waiting-room"
   >
     <template #actions>
       <Button

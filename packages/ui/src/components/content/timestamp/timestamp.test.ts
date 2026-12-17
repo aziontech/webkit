@@ -5,7 +5,10 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/timestamp/default.vue'
 import LogDetails from '../../../../examples/timestamp/log-details.vue'
+import Relative from '../../../../examples/timestamp/relative.vue'
+import Time from '../../../../examples/timestamp/time.vue'
 import TimeZone from '../../../../examples/timestamp/time-zone.vue'
+import Utc from '../../../../examples/timestamp/utc.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import Timestamp from './timestamp.vue'
@@ -228,6 +231,24 @@ describe('Timestamp', () => {
     await user.click(log.getAllByRole('button')[0] as HTMLElement)
     await expectNoA11yViolations(panel() as HTMLElement)
   })
+  it.each([
+    ['Default', Default, 'local', 'Nov 14, 2026, 07:04:31 AM EST'],
+    ['Utc', Utc, 'utc', 'Nov 14, 2026, 12:04:31 PM UTC'],
+    ['Relative', Relative, 'relative', '5 minutes ago'],
+    ['Time', Time, 'time', '7:04 AM']
+  ])(
+    'renders exactly the format its name says in the %s example',
+    async (_, example, format, text) => {
+      const view = render(example)
+      const roots = view.getAllByTestId('timestamp')
+      expect(new Set(roots.map((root) => root.getAttribute('data-format')))).toEqual(
+        new Set([format])
+      )
+      expect(roots[0]?.querySelector('time')?.textContent?.trim()).toBe(text)
+      await expectNoA11yViolations(view.container)
+    }
+  )
+
   it('labels the time zone picker with a visible label in the time zone example', async () => {
     const view = render(TimeZone)
     expect(view.getByText('Time zone')).toBeVisible()

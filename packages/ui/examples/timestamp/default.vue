@@ -11,32 +11,6 @@
     :now="NOW"
     time-zone="America/New_York"
   >
-    <dl
-      class="grid grid-cols-[auto_1fr] items-baseline gap-x-(--spacing-md) gap-y-(--spacing-sm) text-body-sm text-(--text-default)"
-    >
-      <dt class="text-label-sm text-(--text-muted)">Local</dt>
-      <dd><Timestamp :value="VALUE" /></dd>
-      <dt class="text-label-sm text-(--text-muted)">UTC</dt>
-      <dd>
-        <Timestamp
-          :value="VALUE"
-          format="utc"
-        />
-      </dd>
-      <dt class="text-label-sm text-(--text-muted)">Relative</dt>
-      <dd>
-        <Timestamp
-          :value="VALUE"
-          format="relative"
-        />
-      </dd>
-      <dt class="text-label-sm text-(--text-muted)">Time</dt>
-      <dd>
-        <Timestamp
-          :value="VALUE"
-          format="time"
-        />
-      </dd>
-    </dl>
+    <p class="text-body-sm text-(--text-default)">Last deployed <Timestamp :value="VALUE" /></p>
   </ConfigProvider>
 </template>
