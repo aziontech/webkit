@@ -45,8 +45,9 @@ describe('DocAccordionGroup', () => {
     const { getAllByRole } = render(Default)
     const [first, second] = getAllByRole('button')
     second.focus()
+    await expect.poll(() => document.activeElement).toBe(second)
     await userEvent.keyboard('{Enter}')
-    expect(second).toHaveAttribute('aria-expanded', 'true')
+    await expect.poll(() => second.getAttribute('aria-expanded')).toBe('true')
     expect(first).toHaveAttribute('aria-expanded', 'false')
   })
 
