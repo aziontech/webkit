@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: 8f8f41fce1ccf66dc996a1482009bdcf389c4ad834af2d2be997114233eb4af1
+checksum: 70fa2d3c2148c455e905e7fc99f91d8863e4f64a5115e44827d3edba828d3489
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # GaugeChart — Component Spec
@@ -210,9 +210,11 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 ## Examples
 
 - Default: a cache hit ratio with no bands, so the arc takes the first categorical slot.
-- Bands: CPU usage with three named status bands; the one example with semantic colors.
 - Sizes: composite: small, medium and large dials.
-- States: composite: loading, empty and error (the gauge has no `disabled`; its three data states share one frame, as in the examples).
+- Loading: `loading`, the Skeleton at the dial ratio.
+- Empty: a null `value` with `emptyDescription`: the gray half ring.
+- Error: `error` with a `retry` listener: the failed placeholder and Try again.
+- Bands: CPU usage with three named status bands; the one example with semantic colors.
 - Markdown: the same data as a `<GaugeChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
 - Page JSON: the same data as a `GaugeChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 

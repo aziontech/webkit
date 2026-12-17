@@ -3,7 +3,7 @@ name: donut-chart
 category: chart
 structure: monolithic
 status: implemented
-checksum: bc848eb9b5e51c380152ddf26fdfe36de7a16fd10d6a30745006746a32e04852
+checksum: a82972e872341776f21d00c89192174100435e502a8a33d9dce7c77ba007ad45
 spec_version: 5
 created: 2026-10-20
 last_updated: 2026-12-11
@@ -169,10 +169,11 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 ## Examples
 
 - Default: donut of the top countries with the total in the center.
-- Types: composite: `donut` and `pie` side by side.
+- Pie: `type="pie"`, the solid disc with no center readout.
 - Sizes: composite: `small`, `medium`, `large`.
 - Loading: `loading`.
-- Empty: composite: every slice zero, once with the default copy and once filtered to nothing with a Clear filters action.
+- Empty: every slice zero, with its own copy.
+- NoMatch: filtered to nothing, with a Clear filters action.
 - Error: `error` set; Try again shows because the example listens to `retry`.
 - Markdown: the same data as a `<DonutChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
 - Page JSON: the same data as a `DonutChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).

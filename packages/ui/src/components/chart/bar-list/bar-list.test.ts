@@ -1,6 +1,10 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Empty from '../../../../examples/bar-list/empty.vue'
+import Interactive from '../../../../examples/bar-list/interactive.vue'
+import Loading from '../../../../examples/bar-list/loading.vue'
+import WithLinks from '../../../../examples/bar-list/with-links.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import BarList from './bar-list.vue'
 
@@ -224,5 +228,37 @@ describe('BarList', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.queryByRole('alert')).toBeNull()
     expect(view.getAllByRole('listitem')).toHaveLength(3)
+  })
+
+  it('renders the skeleton and marks the list busy in the Loading example', () => {
+    const loading = render(Loading)
+    expect(loading.getByTestId('bar-list')).toHaveAttribute('aria-busy', 'true')
+    expect(loading.getByTestId('bar-list').hasAttribute('data-loading')).toBe(true)
+    expect(loading.queryAllByTestId('bar-list__row')).toHaveLength(0)
+  })
+
+  it('renders the empty placeholder in the Empty example', () => {
+    const view = render(Empty)
+    expect(view.getByTestId('bar-list__empty')).toBeTruthy()
+    expect(view.queryAllByTestId('bar-list__row')).toHaveLength(0)
+  })
+
+  it('renders every row as a link in the WithLinks example', async () => {
+    const view = render(WithLinks)
+    const links = view.getAllByRole('link')
+    expect(links).toHaveLength(5)
+    expect(links[0]?.getAttribute('href')).toBe('#/analytics?path=/home')
+    expect(view.queryByRole('button')).toBeNull()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('renders every row as a button that reports the chosen path in the Interactive example', async () => {
+    const view = render(Interactive)
+    const buttons = view.getAllByRole('button')
+    expect(buttons).toHaveLength(5)
+    expect(view.queryByRole('link')).toBeNull()
+    await fireEvent.click(buttons[1] as HTMLElement)
+    expect(view.getByText('Selected: /documentation')).toBeTruthy()
+    await expectNoA11yViolations(view.container)
   })
 })

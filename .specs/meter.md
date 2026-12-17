@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 1aba58d2aa89145e3fc2c3a92ad48da4b813edc8cade59200e8bb03358b6883f
+checksum: dedd213a8d83da51de5868f451802a317cd692732cb8c89b2228589385e1cdb5
 created: 2026-12-07
-last_updated: 2026-12-10
+last_updated: 2026-12-17
 ---
 
 # Meter — Component Spec
@@ -137,8 +137,10 @@ Use Meter for one reading inside a known range: storage used against a limit, a 
 ## Examples
 
 - Default
-- Thresholds: composite story with four quotas under the same bands, one past its limit (the state story for `thresholds` and `data-over`).
+- Warning: a quota at 81% under bands from 75% warning and 90% danger.
+- Danger: a quota at 96% under the same bands.
 - Sizes: composite story rendering `small`, `medium`, `large`.
+- OverLimit: a reading past its limit (the state story for `data-over`).
 - In table: a small meter named by `aria-label` in each row of a bucket list. Justified because the table cell without a visible label is one of the two main uses and changes how the meter is named.
 
 ## Constraints — DO NOT

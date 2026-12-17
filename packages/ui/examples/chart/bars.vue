@@ -35,31 +35,16 @@
 </script>
 
 <template>
-  <div class="grid grid-cols-1 gap-(--spacing-lg) lg:grid-cols-2">
-    <Chart
-      :series="series"
-      :labels="labels"
-      aria-label="Requests stacked as areas"
-    >
-      <Chart.Grid />
-      <Chart.Axis type="y" />
-      <Chart.Axis type="x" />
-      <Chart.Area stacked />
-      <Chart.Crosshair />
-      <Chart.Tooltip />
-      <Chart.Legend />
-    </Chart>
-    <Chart
-      :series="series"
-      :labels="labels"
-      aria-label="Requests stacked as bars"
-    >
-      <Chart.Grid />
-      <Chart.Axis type="y" />
-      <Chart.Axis type="x" />
-      <Chart.Bar stacked />
-      <Chart.Tooltip />
-      <Chart.Legend />
-    </Chart>
-  </div>
+  <Chart
+    :series="series"
+    :labels="labels"
+    aria-label="Requests as grouped bars"
+  >
+    <Chart.Grid />
+    <Chart.Axis type="y" />
+    <Chart.Axis type="x" />
+    <Chart.Bar />
+    <Chart.Tooltip />
+    <Chart.Legend />
+  </Chart>
 </template>

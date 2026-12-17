@@ -4,9 +4,10 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
-import KindsExample from '../../../../examples/stat-tile/variants.vue'
+import SansExample from '../../../../examples/stat-tile/sans.vue'
 import BesideCardExample from '../../../../examples/stat-tile-group/beside-card.vue'
 import DefaultExample from '../../../../examples/stat-tile-group/default.vue'
+import MissingDataExample from '../../../../examples/stat-tile-group/missing-data.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import StatTile from '../stat-tile/stat-tile.vue'
 import StatTileGroup from './stat-tile-group.vue'
@@ -127,12 +128,12 @@ describe('StatTileGroup', () => {
     for (const cell of cells) expect(cell).toHaveAttribute('data-grouped')
   })
 
-  it('has no axe violations in the Default example and the StatTile Kinds example', async () => {
+  it('has no axe violations in the Default example and the StatTile Sans example', async () => {
     const strip = render(DefaultExample)
     await expectNoA11yViolations(strip.container)
     strip.unmount()
-    const kinds = render(KindsExample)
-    await expectNoA11yViolations(kinds.container)
+    const sans = render(SansExample)
+    await expectNoA11yViolations(sans.container)
   })
 
   it('renders the BesideCard example: the strip and its neighbour card share one row', async () => {
@@ -152,5 +153,14 @@ describe('StatTileGroup', () => {
       .getAllByTestId('stat-tile')
       .find((el) => el.textContent?.includes('Data offload'))!
     expect(tile.querySelector('[data-trend]')?.getAttribute('data-trend')).toBe('bad')
+  })
+
+  it('renders the MissingData example with a labelled placeholder band in every cell without history', () => {
+    const view = render(MissingDataExample)
+    const bands = view
+      .getAllByTestId('stat-tile__empty')
+      .map((band) => band.getAttribute('data-band'))
+    expect(bands).toEqual(expect.arrayContaining(['not-enough-data', 'no-data', 'error']))
+    expect(view.getAllByTestId('stat-tile__sparkline')).toHaveLength(2)
   })
 })

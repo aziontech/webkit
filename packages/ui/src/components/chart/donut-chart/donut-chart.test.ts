@@ -257,4 +257,38 @@ describe('DonutChart', () => {
     expect(view.queryByRole('alert')).toBeNull()
     expect(view.getByTestId('donut-chart__ring')).toBeTruthy()
   })
+  it.each([
+    ['Default', () => import('../../../../examples/donut-chart/default.vue'), 'donut'],
+    ['Pie', () => import('../../../../examples/donut-chart/pie.vue'), 'pie']
+  ])('draws the type its name says in the %s example', async (_name, load, type) => {
+    const view = render((await load()).default)
+    expect(view.getByTestId('donut-chart').getAttribute('data-type')).toBe(type)
+  })
+
+  it('renders the whole size scale in the Sizes example', async () => {
+    const { default: Example } = await import('../../../../examples/donut-chart/sizes.vue')
+    const view = render(Example)
+    const sizes = view.getAllByTestId('donut-chart').map((root) => root.getAttribute('data-size'))
+    expect(sizes).toEqual(['small', 'medium', 'large'])
+  })
+
+  it.each([
+    [
+      'Empty',
+      () => import('../../../../examples/donut-chart/empty.vue'),
+      'No threats in this range',
+      0
+    ],
+    [
+      'NoMatch',
+      () => import('../../../../examples/donut-chart/no-match.vue'),
+      'No threats match these filters',
+      1
+    ]
+  ])('shows the empty state in the %s example', async (_name, load, title, actions) => {
+    const view = render((await load()).default)
+    expect(view.getByTestId('donut-chart').hasAttribute('data-empty')).toBe(true)
+    expect(view.getByTestId('donut-chart__empty__title').textContent).toContain(title)
+    expect(view.queryAllByRole('button', { name: 'Clear filters' })).toHaveLength(actions)
+  })
 })

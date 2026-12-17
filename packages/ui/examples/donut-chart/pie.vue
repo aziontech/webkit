@@ -36,17 +36,9 @@
 </script>
 
 <template>
-  <div class="flex flex-wrap gap-(--spacing-xl)">
-    <DonutChart
-      :series="series"
-      type="donut"
-      total-label="Blocked threats"
-      aria-label="Donut"
-    />
-    <DonutChart
-      :series="series"
-      type="pie"
-      aria-label="Pie"
-    />
-  </div>
+  <DonutChart
+    :series="series"
+    type="pie"
+    aria-label="Top WAF threat requests by country"
+  />
 </template>

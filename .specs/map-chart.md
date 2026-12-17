@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: 29a82e3647f6aa60e2289587f2ddbf13c97ddb394b1e64c8ea05e3b5a3d79d15
+checksum: febf19c9ec54895ade768cffefa74e6495daca865663829895ea77d7a3d671ad
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # MapChart — Component Spec
@@ -200,10 +200,13 @@ The function props (`formatValue`) and the events stay Vue; `valueFormat` names 
 ## Examples
 
 - Default: requests by country.
+- Loading: `loading`, the Skeleton at the map ratio.
+- Empty: no data with `emptyDescription`: the gray dot field.
+- Error: `error` with a `retry` listener: the failed placeholder and Try again.
+- TableView: `tableView` shows the data table in place of the map.
 - Points: requests by data center as bubbles.
-- View: South America with countries and bubbles.
-- States: composite: loading, empty, error and table view in one frame (the four data states, as in the chart).
 - Value format: the countries as percentages with `valueFormat="percent"`.
+- View: South America with countries and bubbles.
 - Markdown: the same data as a `<MapChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
 - Page JSON: the same data as a `MapChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 

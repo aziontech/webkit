@@ -4,7 +4,11 @@ import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
-import States from '../../../../examples/gauge-chart/states.vue'
+import Bands from '../../../../examples/gauge-chart/bands.vue'
+import Empty from '../../../../examples/gauge-chart/empty.vue'
+import ErrorExample from '../../../../examples/gauge-chart/error.vue'
+import Loading from '../../../../examples/gauge-chart/loading.vue'
+import Sizes from '../../../../examples/gauge-chart/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import GaugeChart from './gauge-chart.vue'
 
@@ -114,7 +118,6 @@ describe('GaugeChart', () => {
   })
 
   it('sets a unit word in the sans text face, not the display figure face', async () => {
-    const Sizes = (await import('../../../../examples/gauge-chart/sizes.vue')).default
     const view = render(Sizes)
     const figures = view.getAllByTestId('gauge-chart__figure').map((el) => el.textContent?.trim())
     const units = view.getAllByTestId('gauge-chart__unit').map((el) => el.textContent?.trim())
@@ -158,12 +161,58 @@ describe('GaugeChart', () => {
     expect(label.getBoundingClientRect().height).toBeLessThan(lineHeight * 1.5)
   })
 
-  it('offers Try again in the States example error and draws the data once it is pressed', async () => {
-    const view = render(States)
+  it('offers Try again in the Error example and draws the data once it is pressed', async () => {
+    const view = render(ErrorExample)
     const retry = view.getByRole('button', { name: 'Try again' })
     expect(view.getByRole('alert').textContent).toContain("Couldn't load")
     await fireEvent.click(retry)
     expect(view.queryByRole('alert')).toBeNull()
     expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
+  })
+
+  it('renders the Sizes example as the whole scale, small to large', () => {
+    const sizes = render(Sizes)
+      .getAllByTestId('gauge-chart')
+      .map((root) => root.getAttribute('data-size'))
+    expect(sizes).toEqual(['small', 'medium', 'large'])
+  })
+
+  it('renders the Loading example as the loading dial, busy and named', () => {
+    const view = render(Loading)
+    const root = view.getByTestId('gauge-chart')
+    expect(root.hasAttribute('data-loading')).toBe(true)
+    expect(root.getAttribute('aria-busy')).toBe('true')
+    expect(view.getByTestId('gauge-chart__loading')).toBeTruthy()
+  })
+
+  it('renders the Empty example as the empty dial with its description', () => {
+    const view = render(Empty)
+    expect(view.getByTestId('gauge-chart').hasAttribute('data-empty')).toBe(true)
+    expect(view.getByTestId('gauge-chart__empty').textContent).toContain(
+      'No request reached this application in the last hour.'
+    )
+    expect(view.queryByRole('meter')).toBeNull()
+  })
+
+  it('renders the Error example as the failed dial, never as empty', () => {
+    const root = render(ErrorExample).getByTestId('gauge-chart')
+    expect(root.hasAttribute('data-error')).toBe(true)
+    expect(root.hasAttribute('data-empty')).toBe(false)
+  })
+
+  it('holds the previous reading and marks the gauge busy while refetching', () => {
+    const view = render(GaugeChart, {
+      props: { value: 74, label: 'Cache hit ratio', refetching: true }
+    })
+    const root = view.getByTestId('gauge-chart')
+    expect(root.hasAttribute('data-refetching')).toBe(true)
+    expect(root.getAttribute('aria-busy')).toBe('true')
+    expect(view.getByRole('meter').getAttribute('aria-valuenow')).toBe('74')
+  })
+
+  it('renders the Bands example in the color and name of the band the reading falls in', () => {
+    const meter = render(Bands).getByRole('meter', { name: 'CPU usage' })
+    expect(meter.getAttribute('data-severity')).toBe('warning')
+    expect(meter.getAttribute('aria-valuetext')).toBe('74%, Busy')
   })
 })

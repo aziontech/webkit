@@ -2,6 +2,10 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { h, nextTick } from 'vue'
 
+import Bar from '../../../../examples/spark-chart/bar.vue'
+import Default from '../../../../examples/spark-chart/default.vue'
+import Line from '../../../../examples/spark-chart/line.vue'
+import Sizes from '../../../../examples/spark-chart/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import SparkChart from './spark-chart.vue'
 
@@ -136,5 +140,20 @@ describe('SparkChart', () => {
     decorative.unmount()
     const labelled = mount({ type: 'bar', ariaLabel: 'Requests over the last hour' })
     await expectNoA11yViolations(labelled.container)
+  })
+
+  it.each([
+    ['Default', Default, 'area'],
+    ['Line', Line, 'line'],
+    ['Bar', Bar, 'bar']
+  ] as const)('renders the %s example as its type', (_name, example, type) => {
+    expect(render(example).getByTestId('spark-chart').getAttribute('data-type')).toBe(type)
+  })
+
+  it('renders the Sizes example as the whole scale, small to large', () => {
+    const sizes = render(Sizes)
+      .getAllByTestId('spark-chart')
+      .map((root) => root.getAttribute('data-size'))
+    expect(sizes).toEqual(['small', 'medium', 'large'])
   })
 })

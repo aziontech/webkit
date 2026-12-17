@@ -3,7 +3,7 @@ name: chart-card
 category: chart
 structure: composition
 status: implemented
-checksum: 1a60bb9fb40bcfdcd52eff85f44dd9b3edfe72eb85c49894e7b46b97b159592d
+checksum: 6a2bda33a737383686611294471d0d509df572c93f3ec93c736d4c7227844383
 spec_version: 7
 created: 2026-10-20
 last_updated: 2026-12-13
@@ -232,8 +232,8 @@ A pointer resize follows the pointer 1:1 with no transition; it is direct manipu
 ## Examples
 
 - Default: a padded card around a chart, with title, description and footer.
-- Content: composite: padded and unpadded (`:padded="false"`) content side by side.
 - WithControls: aggregation and variation tags plus the options menu (Copy query, Download CSV) in `ChartCard.Action`.
+- Unpadded: unpadded (`:padded="false"`) content for an edge-to-edge plot.
 - Resizable: `resizable` in a 12-column grid, span and height bound with `v-model`; the description reports the span.
 - Draggable: three cards in a 12-column grid, reordered by drag and by keyboard.
 

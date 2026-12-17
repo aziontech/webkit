@@ -3,7 +3,7 @@ name: chart
 category: chart
 structure: composition
 status: implemented
-checksum: 6defa17a92d9f8e306c0c523b7f1974ce9658644ec9477b98780fb5da57d260d
+checksum: 3ec9f4e696e45a53009a43f3629106598d9f3abc4196b1b0f7647211bd4f5b8a
 spec_version: 18
 template: 2
 created: 2026-10-20
@@ -366,18 +366,21 @@ The entrance is a composition assembling on first paint with a per-series stagge
 The stories share one WAF fixture so every canvas tells the same story.
 
 - Default: the Threats vs requests chart on the default categorical palette (no series sets `color`): area plus two lines, grid, axes, crosshair, tooltip, legend.
-- Forms: composite: the same series as lines, as areas, as bars.
-- Stacked: stacked areas and stacked bars of allowed / blocked / logged.
-- MultiSeries: ten hosts, so the ninth and tenth fold into Other; legend with totals.
-- StatusColors: composite: the one example with semantic colors. A blocked series in `danger` beside an allowed series on its slot, and a count per findings level on the severity ramp.
+- SeverityColors: a count per findings level on the severity ramp.
+- StatusColors: a blocked series in `danger` beside an allowed series on its slot.
+- Bars: the same series as grouped bars.
+- StackedAreas: stacked areas of allowed / blocked / logged.
+- StackedBars: stacked bars of allowed / blocked / logged.
 - Horizontal: ordered horizontal bars with value labels (top countries).
 - Mixed: requests as bars and cached requests as a line on one axis.
 - Scatter: response time by object size on a linear label scale.
-- Brush: a stacked event-volume histogram (`Chart.Bar type="histogram" stacked`) whose selected span filters a log.
 - Threshold: p95 latency with an SLO reference line in `danger` and the normal range as a band (`Chart.Reference`).
 - TooltipTotal: the event-volume histogram, its tooltip with a Total row and a footer hint (`Chart.Tooltip total` + `#footer`).
+- MultiSeries: ten hosts, so the ninth and tenth fold into Other; legend with totals.
+- Brush: a stacked event-volume histogram (`Chart.Bar type="histogram" stacked`) whose selected span filters a log.
 - Loading: `loading`.
-- Empty: composite: the three reasons a range comes back empty, each with its own copy: nothing in the range, filters that match nothing (with a Clear filters action), and a source not set up yet (with a setup link).
+- Empty: nothing in the range, with its own copy.
+- NoMatch: filters that match nothing, with a Clear filters action.
 - Error: `error` set; Try again shows because the example listens to `retry`.
 - Refetching: `refetching`, the previous render held.
 - TableView: `tableView`, the accessible twin made visible.

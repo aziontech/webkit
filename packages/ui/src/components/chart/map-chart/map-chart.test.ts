@@ -2,7 +2,11 @@ import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { h, ref } from 'vue'
 
-import States from '../../../../examples/map-chart/states.vue'
+import Empty from '../../../../examples/map-chart/empty.vue'
+import ErrorExample from '../../../../examples/map-chart/error.vue'
+import Loading from '../../../../examples/map-chart/loading.vue'
+import TableView from '../../../../examples/map-chart/table-view.vue'
+import View from '../../../../examples/map-chart/view.vue'
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import MapChart from './map-chart.vue'
@@ -183,12 +187,57 @@ describe('MapChart', () => {
     }
   })
 
-  it('offers Try again in the States example error and draws the data once it is pressed', async () => {
-    const view = render(States)
+  it('offers Try again in the Error example and draws the data once it is pressed', async () => {
+    const view = render(ErrorExample)
     const retry = view.getByRole('button', { name: 'Try again' })
     expect(view.getByRole('alert').textContent).toContain("Couldn't load")
     await fireEvent.click(retry)
     expect(view.queryByRole('alert')).toBeNull()
     expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
+  })
+
+  it('renders the Loading example as the loading map', () => {
+    const view = render(Loading)
+    expect(view.getByTestId('map-chart').hasAttribute('data-loading')).toBe(true)
+    expect(view.getByTestId('map-chart__loading')).toBeTruthy()
+  })
+
+  it('renders the Empty example as the empty map with its description', () => {
+    const view = render(Empty)
+    expect(view.getByTestId('map-chart').hasAttribute('data-empty')).toBe(true)
+    expect(view.getByTestId('map-chart__empty').textContent).toContain(
+      'No request matched the filters in this range.'
+    )
+  })
+
+  it('renders the Error example as the failed map, never as empty', () => {
+    const root = render(ErrorExample).getByTestId('map-chart')
+    expect(root.hasAttribute('data-error')).toBe(true)
+    expect(root.hasAttribute('data-empty')).toBe(false)
+  })
+
+  it('holds the previous render and marks the map busy while refetching', () => {
+    const view = render(MapChart, {
+      props: {
+        regions: [{ id: 'BR', value: 48200 }],
+        refetching: true,
+        ariaLabel: 'Requests by country'
+      }
+    })
+    const root = view.getByTestId('map-chart')
+    expect(root.hasAttribute('data-refetching')).toBe(true)
+    expect(root.getAttribute('aria-busy')).toBe('true')
+    expect(root.hasAttribute('data-loading')).toBe(false)
+    expect(view.getByTestId('map-chart__plot')).toBeTruthy()
+  })
+
+  it('renders the TableView example as the data table in place of the map', () => {
+    const view = render(TableView)
+    expect(view.getByTestId('map-chart').hasAttribute('data-table-view')).toBe(true)
+    expect(view.getByTestId('map-chart__table').textContent).toContain('Brazil')
+  })
+
+  it('renders the View example framed on South America', () => {
+    expect(render(View).getByTestId('map-chart').getAttribute('data-view')).toBe('south-america')
   })
 })

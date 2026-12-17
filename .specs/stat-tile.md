@@ -3,10 +3,10 @@ name: stat-tile
 category: chart
 structure: monolithic
 status: implemented
-checksum: 9d3daf065d39307a2e5a507363cd9a2d8a2efb623500294a9ec7c5a8c0ade3f8
+checksum: 3602757b12880684355602e23646806aaed95774691c7221af9cbf36fcd7f095
 spec_version: 15
 created: 2026-10-20
-last_updated: 2026-12-06
+last_updated: 2026-12-17
 ---
 
 # StatTile — Component Spec
@@ -164,13 +164,16 @@ _No events: a tile is content; wrap it in a link or button to make it interactiv
 
 ## Examples
 
-- Default: a tile with a delta and a sparkline.
-- Deltas: composite: a good rise, a bad rise with `inverse`, a flat change, no delta.
-- CountUp: a value that changes on a button press; excluded from visual regression because the count-up is timer driven, Default is its static sibling.
+- Default: a tile with a delta and a sparkline, `variant="mono"`; the rise is bad with `inverse`.
+- Sans: `variant="sans"`, the large heading figure.
+- GoodDelta: a good rise.
+- FlatDelta: a flat change.
 - Loading: `loading`.
 - Empty: `value` null with no delta and no trend: a dash, announced as No value, over the gray placeholder curve marked No data.
+- Error: `error`, with and without a trend: a dash and the band or tag marked Couldn't load.
 - NotEnoughData: a trend with one point: the gray placeholder curve marked Not enough data.
-- Variants: composite: the same figures with `variant="mono"` and `variant="sans"`; justified because the figure face is the prop and only a side-by-side row shows both.
+- WithoutDelta: no `delta`: the figure alone.
+- CountUp: a value that changes on a button press; excluded from visual regression because the count-up is timer driven, Default is its static sibling.
 - Markdown: the same data as a `<StatTile>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
 - Page JSON: the same data as a `StatTile` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 

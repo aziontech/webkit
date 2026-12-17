@@ -1,6 +1,8 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import EmptyExample from '../../../../examples/tracker/empty.vue'
+import LoadingExample from '../../../../examples/tracker/loading.vue'
 import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Tracker, { type TrackerItem } from './tracker.vue'
@@ -159,6 +161,17 @@ describe('Tracker', () => {
 
     await fireEvent.keyDown(root, { key: 'ArrowRight' })
     expect(announced()).toBe('')
+  })
+
+  it('draws the Loading example as a busy Skeleton strip and the Empty example as one no-data block', () => {
+    const loading = render(LoadingExample)
+    expect(loading.getByTestId('tracker').getAttribute('aria-busy')).toBe('true')
+    expect(loading.getByTestId('tracker__loading')).toBeTruthy()
+    loading.unmount()
+    const empty = render(EmptyExample)
+    const blocks = empty.getAllByTestId('tracker__block')
+    expect(blocks).toHaveLength(1)
+    expect(blocks[0]?.getAttribute('data-severity')).toBe('none')
   })
 
   it('renders one neutral block and announces No data when empty', async () => {

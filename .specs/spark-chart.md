@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 4
 created: 2026-11-10
-last_updated: 2026-12-11
-checksum: d40b802ac6abede53ccd3f6dbced1b4518a8a9aa7e86248c0e559a311a272591
+last_updated: 2026-12-17
+checksum: 6ce6acf5a98affc61673855b010432423aec184921326bfeba436c5193eeb408
 ---
 
 # SparkChart — Component Spec
@@ -124,8 +124,9 @@ _No slots._
 
 ## Examples
 
-- Default: an area spark.
-- Types: composite: `area`, `line`, `bar` side by side.
+- Default: an area spark (`type="area"`, the default).
+- Line: `type="line"`.
+- Bar: `type="bar"`.
 - Sizes: composite: `small`, `medium`, `large`.
 - Cards: a list of marquee rows (name, SparkChart, value, delta); justified because a spark is only legible beside its number, and this is the reference composition.
 - Markdown: the same data as a `<SparkChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).

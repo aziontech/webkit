@@ -1,8 +1,17 @@
-import { render } from '@testing-library/vue'
+import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
+import CountUp from '../../../../examples/stat-tile/count-up.vue'
+import Default from '../../../../examples/stat-tile/default.vue'
+import Empty from '../../../../examples/stat-tile/empty.vue'
 import ErrorExample from '../../../../examples/stat-tile/error.vue'
+import FlatDelta from '../../../../examples/stat-tile/flat-delta.vue'
+import GoodDelta from '../../../../examples/stat-tile/good-delta.vue'
+import Loading from '../../../../examples/stat-tile/loading.vue'
+import NotEnoughData from '../../../../examples/stat-tile/not-enough-data.vue'
+import Sans from '../../../../examples/stat-tile/sans.vue'
+import WithoutDelta from '../../../../examples/stat-tile/without-delta.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ChartCard from '../chart-card/index'
 import StatTile from './stat-tile.vue'
@@ -298,5 +307,55 @@ describe('StatTile', () => {
       const alone = render(StatTile, { props: { label: 'Requests', value: 1 } })
       expect(alone.getAllByTestId('stat-tile').at(-1)?.hasAttribute('data-carded')).toBe(false)
     })
+  })
+
+  it.each([
+    ['Default', Default, 'mono'],
+    ['Sans', Sans, 'sans']
+  ] as const)('renders the %s example in its variant', (_name, example, variant) => {
+    expect(render(example).getByTestId('stat-tile')).toHaveAttribute('data-variant', variant)
+  })
+
+  it.each([
+    ['Default', Default, 'bad', 'danger'],
+    ['GoodDelta', GoodDelta, 'good', 'success'],
+    ['FlatDelta', FlatDelta, 'flat', 'neutral']
+  ] as const)('renders the %s example with a %s delta', (_name, example, trend, severity) => {
+    const view = render(example)
+    const tag = view.getByTestId('stat-tile__delta-tag')
+    expect(tag.getAttribute('data-trend')).toBe(trend)
+    expect(tag.getAttribute('data-severity')).toBe(severity)
+  })
+
+  it('renders the WithoutDelta example with the figure alone', () => {
+    const view = render(WithoutDelta)
+    expect(view.queryByTestId('stat-tile__delta')).toBeNull()
+    expect(view.queryByTestId('stat-tile__empty')).toBeNull()
+  })
+
+  it('renders the Loading example busy, with Skeleton lines', () => {
+    const root = render(Loading).getByTestId('stat-tile')
+    expect(root).toHaveAttribute('data-loading')
+    expect(root).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('renders the Empty example as a dash, the charted tile over the No data band', () => {
+    const view = render(Empty)
+    const values = view.getAllByTestId('stat-tile__value').map((el) => el.textContent?.trim())
+    expect(values).toEqual(['–', '–'])
+    expect(view.getAllByTestId('stat-tile__empty')).toHaveLength(1)
+    expect(view.getByTestId('stat-tile__empty')).toHaveAttribute('data-band', 'no-data')
+  })
+
+  it('renders the NotEnoughData example with the Not enough data band', () => {
+    const view = render(NotEnoughData)
+    expect(view.getByTestId('stat-tile__empty')).toHaveAttribute('data-band', 'not-enough-data')
+    expect(view.getByTestId('stat-tile__empty-label').textContent).toContain('Not enough data')
+  })
+
+  it('counts the CountUp example to the new value when Refresh is pressed', async () => {
+    const view = render(CountUp)
+    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
+    await vi.waitFor(() => expect(view.getByText(/52\.4K/, { selector: '.sr-only' })).toBeTruthy())
   })
 })

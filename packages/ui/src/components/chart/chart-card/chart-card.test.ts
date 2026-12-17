@@ -5,6 +5,8 @@ import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
+import Default from '../../../../examples/chart-card/default.vue'
+import Unpadded from '../../../../examples/chart-card/unpadded.vue'
 import WithControls from '../../../../examples/chart-card/with-controls.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Chart, { ChartLine } from '../chart/index'
@@ -446,5 +448,12 @@ describe('ChartCard', () => {
     )
     expect(click).toHaveBeenCalled()
     click.mockRestore()
+  })
+  it.each([
+    ['Default', Default, false],
+    ['Unpadded', Unpadded, true]
+  ])('pads the content as its name says in the %s example', (_name, example, flush) => {
+    const view = render(example)
+    expect(view.getByTestId('chart-card-content').hasAttribute('data-flush')).toBe(flush)
   })
 })

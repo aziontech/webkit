@@ -1,9 +1,12 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Danger from '../../../../examples/meter/danger.vue'
 import Default from '../../../../examples/meter/default.vue'
 import InTable from '../../../../examples/meter/in-table.vue'
-import Thresholds from '../../../../examples/meter/thresholds.vue'
+import OverLimit from '../../../../examples/meter/over-limit.vue'
+import Sizes from '../../../../examples/meter/sizes.vue'
+import Warning from '../../../../examples/meter/warning.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Meter from './meter.vue'
 
@@ -96,10 +99,38 @@ describe('Meter', () => {
   })
 
   it('has no axe violations in its examples', async () => {
-    for (const example of [Default, Thresholds, InTable]) {
+    for (const example of [Default, Warning, Danger, OverLimit, InTable]) {
       const { container, unmount } = render(example)
       await expectNoA11yViolations(container)
       unmount()
     }
+  })
+
+  it('renders the Default example with no band severity', () => {
+    expect(render(Default).getByTestId('meter').hasAttribute('data-severity')).toBe(false)
+  })
+
+  it.each([
+    ['Warning', Warning, 'warning'],
+    ['Danger', Danger, 'danger']
+  ] as const)('renders the %s example in its severity', (_name, example, severity) => {
+    const view = render(example)
+    expect(view.getByTestId('meter').getAttribute('data-severity')).toBe(severity)
+    expect(view.getByTestId('meter').hasAttribute('data-over')).toBe(false)
+  })
+
+  it('renders the OverLimit example past its limit with the real value', () => {
+    const view = render(OverLimit)
+    expect(view.getByTestId('meter').hasAttribute('data-over')).toBe(true)
+    expect(view.getByRole('meter').getAttribute('aria-valuetext')).toBe(
+      '112% of 100%, At the limit'
+    )
+  })
+
+  it('renders the Sizes example as the whole scale, small to large', () => {
+    const sizes = render(Sizes)
+      .getAllByTestId('meter')
+      .map((root) => root.getAttribute('data-size'))
+    expect(sizes).toEqual(['small', 'medium', 'large'])
   })
 })

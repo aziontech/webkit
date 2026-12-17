@@ -902,6 +902,94 @@ describe('Chart', () => {
     })
   })
 
+  describe('Chart examples show what their names say', () => {
+    const barStarts = (view: ReturnType<typeof render>) =>
+      [...view.getByTestId('chart-bar').querySelectorAll('g[data-series] path')].map((path) =>
+        Math.round(Number(/^M([-\d.]+)/.exec(path.getAttribute('d') ?? '')?.[1]))
+      )
+    const strokeTop = (view: ReturnType<typeof render>, id: string) => {
+      const path = view
+        .getByTestId('chart-area')
+        .querySelector(`g[data-series="${id}"] path[stroke]`)
+      return Number(/^M[-\d.]+,([-\d.]+)/.exec(path?.getAttribute('d') ?? '')?.[1])
+    }
+
+    it('draws grouped bars side by side in the Bars example', async () => {
+      const view = render((await import('../../../../examples/chart/bars.vue')).default)
+      await measured(view)
+      expect(view.getByTestId('chart-bar').getAttribute('data-type')).toBe('default')
+      expect(view.queryByTestId('chart-line')).toBeNull()
+      await vi.waitFor(() => {
+        const starts = barStarts(view)
+        expect(starts).toHaveLength(36)
+        expect(new Set(starts).size).toBe(36)
+      })
+    })
+
+    it('stacks the segments of each bucket in one column in the StackedBars example', async () => {
+      const view = render((await import('../../../../examples/chart/stacked-bars.vue')).default)
+      await measured(view)
+      await vi.waitFor(() => {
+        const starts = barStarts(view)
+        expect(starts).toHaveLength(36)
+        expect(new Set(starts).size).toBe(12)
+      })
+    })
+
+    it('stacks each area on the one below it in the StackedAreas example', async () => {
+      const view = render((await import('../../../../examples/chart/stacked-areas.vue')).default)
+      await measured(view)
+      expect(view.queryByTestId('chart-bar')).toBeNull()
+      await vi.waitFor(() => {
+        expect(strokeTop(view, 'threat')).toBeLessThan(strokeTop(view, 'blocked'))
+        expect(strokeTop(view, 'blocked')).toBeLessThan(strokeTop(view, 'allowed'))
+      })
+    })
+
+    it('paints each findings level from the severity ramp in the SeverityColors example', async () => {
+      const view = render((await import('../../../../examples/chart/severity-colors.vue')).default)
+      await measured(view)
+      await vi.waitFor(() => {
+        for (const level of ['critical', 'high', 'medium', 'low']) {
+          const path = view.getByTestId('chart-bar').querySelector(`g[data-series="${level}"] path`)
+          expect(path?.getAttribute('fill')).toBe(`var(--severity-${level})`)
+        }
+      })
+    })
+
+    it('gives only the blocked series a status color in the StatusColors example', async () => {
+      const view = render((await import('../../../../examples/chart/status-colors.vue')).default)
+      await measured(view)
+      const stroke = (id: string) =>
+        view
+          .getByTestId('chart-line')
+          .querySelector(`g[data-series="${id}"] path[stroke]`)
+          ?.getAttribute('stroke')
+      await vi.waitFor(() => {
+        expect(stroke('blocked')).toBe('var(--chart-status-danger)')
+        expect(stroke('allowed')).toBe('var(--chart-series-1)')
+      })
+    })
+
+    it('shows the empty state with no action in the Empty example', async () => {
+      const view = render((await import('../../../../examples/chart/empty.vue')).default)
+      expect(view.getByTestId('chart').hasAttribute('data-empty')).toBe(true)
+      expect(view.getByTestId('chart__empty__title').textContent).toContain(
+        'No requests in this range'
+      )
+      expect(view.queryByRole('button')).toBeNull()
+    })
+
+    it('shows the empty state with a Clear filters action in the NoMatch example', async () => {
+      const view = render((await import('../../../../examples/chart/no-match.vue')).default)
+      expect(view.getByTestId('chart').hasAttribute('data-empty')).toBe(true)
+      expect(view.getByTestId('chart__empty__title').textContent).toContain(
+        'No requests match these filters'
+      )
+      expect(view.getByRole('button', { name: 'Clear filters' })).toBeTruthy()
+    })
+  })
+
   it('shows the failed-load cause with a Try again action in its error example', async () => {
     const { default: Example } = await import('../../../../examples/chart/error-state.vue')
     const view = render(Example)
