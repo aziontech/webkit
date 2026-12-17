@@ -29,7 +29,7 @@
   {
     "name": "doc-layout",
     "path": "src/components/docs/doc-layout/doc-layout.vue",
-    "limit": "88.45 KB",
+    "limit": "91.95 KB",
     "entryOnly": true
   },
   {
@@ -96,7 +96,7 @@
   {
     "name": "date-range-picker",
     "path": "src/components/input/date-range-picker/date-range-picker.vue",
-    "limit": "63.15 KB",
+    "limit": "66.85 KB",
     "entryOnly": true
   },
   {
@@ -528,7 +528,7 @@
   {
     "name": "article-body-section",
     "path": "src/components/section/article-body-section/article-body-section.vue",
-    "limit": "57.65 KB",
+    "limit": "61.1 KB",
     "entryOnly": true
   },
   {
@@ -595,7 +595,7 @@
   {
     "name": "site-header-section",
     "path": "src/components/section/site-header-section/site-header-section.vue",
-    "limit": "66.2 KB",
+    "limit": "69.8 KB",
     "entryOnly": true
   },
   {
@@ -630,7 +630,7 @@
   {
     "name": "feature-widgets-section",
     "path": "src/components/section/feature-widgets-section/feature-widgets-section.vue",
-    "limit": "16.85 KB",
+    "limit": "16.9 KB",
     "entryOnly": true
   },
   {
@@ -1005,7 +1005,7 @@
   {
     "name": "tutorial-panel-hotspot",
     "path": "src/components/content/tutorial-panel/tutorial-panel-hotspot/tutorial-panel-hotspot.vue",
-    "limit": "15 KB"
+    "limit": "18.7 KB"
   },
   {
     "name": "help-panel",

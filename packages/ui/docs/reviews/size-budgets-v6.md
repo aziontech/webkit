@@ -8013,3 +8013,21 @@ Budget-raise: hover-card-root 5.1 KB → 8.15 KB (measured 8.08 KB): the overlay
 Budget-raise: popover 12.1 KB → 15.1 KB (measured 15.03 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
 
 Budget-raise: popover-root 5.7 KB → 8.8 KB (measured 8.71 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+## Entries the overlay lane left over budget (2026-12-17)
+
+Measured with `check-size.mjs` and compared module by module with a build of 659201fe05 against the same dependencies; each limit is the measurement plus about 0.03 KB, rounded up to 0.05 KB.
+
+Budget-raise: doc-layout 88.45 KB → 91.95 KB (measured 91.89 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel; and its dialogs and drawers (the search dialog, the mobile navigation) lock the page scroll through the new `usePageScrollLock` in `useModalOverlay` (about 0.4 KB).
+
+Budget-raise: date-range-picker 63.15 KB → 66.85 KB (measured 66.81 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: article-body-section 57.65 KB → 61.1 KB (measured 61.04 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel; and a menu item is revealed inside its own list instead of by scrolling the page (`use-menu-root` menu items). Splitting the runs part out of the section kept about 0.6 KB off.
+
+Budget-raise: site-header-section 66.2 KB → 69.8 KB (measured 69.75 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel; and its mobile navigation drawer locks the page scroll through the new `usePageScrollLock` in `useModalOverlay`.
+
+Budget-raise: tutorial-panel-hotspot 15 KB → 18.7 KB (measured 18.64 KB): the hotspot's popover moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor).
+
+Budget-raise: feature-widgets-section 16.85 KB → 16.9 KB (measured 16.85 KB, 0.004 KB over): the entry imports its 378 lazy widget scenes by file name, and the scenes that open a popover or a menu now carry the shared useAnchoredPopover, so their content-hashed file names changed; the entry's own code is byte for byte the same.
+
+Budget-raise: css-icons 16.5 KB → 16.55 KB (measured 16.50 KB gzip, a few bytes over): the theme sets `scrollbar-gutter: stable` on `html` (see css-button) and `@aziontech/ui/styles` adds the `:where([data-anchored-popover])` reset of the shared useAnchoredPopover, both in the stylesheet of an app that imports Button and the icons.

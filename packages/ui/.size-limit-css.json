@@ -29,6 +29,6 @@
     "imports": ["button"],
     "entries": ["@aziontech/icons"],
     "markup": "<i class=\"az az-check\"></i><i class=\"az-color az-github\"></i>",
-    "limit": "16.5 KB"
+    "limit": "16.55 KB"
   }
 ]
