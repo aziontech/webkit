@@ -10,6 +10,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import CollapsibleExample from '../../../../examples/search-trigger/collapsible.vue'
 import DefaultExample from '../../../../examples/search-trigger/default.vue'
 import DisabledExample from '../../../../examples/search-trigger/disabled.vue'
+import DisabledReasonExample from '../../../../examples/search-trigger/disabled-reason.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -275,6 +276,17 @@ describe('SearchTrigger', () => {
       collapsible.unmount()
       const disabled = render(DisabledExample)
       expect(disabled.getByRole('button', { name: 'Search' })).toBeDisabled()
+    })
+
+    it('keeps the DisabledReason example focusable with its reason', async () => {
+      const reason = 'Search is available once the docs finish indexing.'
+      const view = render(DisabledReasonExample)
+      const button = view.getByRole('button', { name: 'Search' })
+      expect(button.hasAttribute('disabled')).toBe(false)
+      expect(button).toHaveAttribute('aria-disabled', 'true')
+      expect(button).toHaveAttribute('title', reason)
+      expect(button).toHaveAccessibleDescription(reason)
+      await expectNoA11yViolations(view.container)
     })
 
     it('reads the label from the provider locale', () => {

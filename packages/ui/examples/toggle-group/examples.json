@@ -4,27 +4,49 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Five generic options with the first selected.",
+      "summary": "Switch between views of the same data, such as the metrics of a dashboard: five options with the first selected.",
       "file": "default.vue"
     },
     {
-      "name": "WithDisabledOption",
-      "summary": "Four options with one disabled segment showing the lock affordance.",
-      "file": "with-disabled-option.vue"
-    },
-    {
       "name": "Sizes",
-      "summary": "The three steps: 28px, 32px and 40px tall. Pick the one the row it sits in already uses — a group 6px off its neighbour reads as a rendering mistake.",
+      "group": "Sizes",
+      "summary": "The three steps: 28px, 32px and 40px tall. Pick the one the row it sits in already uses: a group 6px off its neighbour reads as a rendering mistake.",
       "file": "sizes.vue"
     },
     {
+      "name": "Disabled",
+      "group": "States",
+      "summary": "The whole choice is unavailable: `disabled` disables every option: the selected one keeps its fill, so the current choice still shows, and every label dims.",
+      "file": "disabled.vue"
+    },
+    {
+      "name": "WithDisabledOption",
+      "group": "States",
+      "summary": "One choice is unavailable for now: four options with one disabled segment, which arrow navigation skips. `disabled` alone draws no lock.",
+      "file": "with-disabled-option.vue"
+    },
+    {
+      "name": "WithLockedOption",
+      "group": "States",
+      "summary": "A choice that a plan or a permission blocks: set `locked: true` beside `disabled: true` on that option: it draws the trailing lock and adds Locked to the option's name for screen readers.",
+      "file": "with-locked-option.vue"
+    },
+    {
       "name": "Icons",
-      "summary": "An option can carry an icon. The first group shows icon and label (Fast); the second is icon-only with `show-labels` false, where each label stays as the segment's accessible name and hover title.",
+      "group": "Icons",
+      "summary": "An option can carry an icon beside its label, such as the bolt on Fast, to mark the one option that differs.",
       "file": "icons.vue"
     },
     {
+      "name": "IconOnly",
+      "group": "Icons",
+      "summary": "Use where the glyphs are well known, such as a List and Grid view switch. With `show-labels` false each label stays as the segment's accessible name and hover title.",
+      "file": "icon-only.vue"
+    },
+    {
       "name": "Fluid",
-      "summary": "By default the group hugs its labels (top). `fluid` gives it the container width and lets the options divide that row between them (bottom) — which is what a two-answer question at the head of a form card wants, instead of two pills bunched at the left with dead space beside them.",
+      "group": "Layout",
+      "summary": "A two-answer question at the head of a form card. By default the group hugs its labels; `fluid` gives it the container width and lets the options divide that row between them, instead of two pills bunched at the left with dead space beside them.",
       "file": "fluid.vue"
     }
   ]

@@ -4,9 +4,13 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/toggle-group/default.vue'
+import Disabled from '../../../../examples/toggle-group/disabled.vue'
 import Fluid from '../../../../examples/toggle-group/fluid.vue'
+import IconOnly from '../../../../examples/toggle-group/icon-only.vue'
 import Icons from '../../../../examples/toggle-group/icons.vue'
+import Sizes from '../../../../examples/toggle-group/sizes.vue'
 import WithDisabledOption from '../../../../examples/toggle-group/with-disabled-option.vue'
+import WithLockedOption from '../../../../examples/toggle-group/with-locked-option.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeRadioGroupPattern } from '../../../test/patterns'
 import ToggleGroup from './toggle-group.vue'
@@ -58,13 +62,19 @@ describe('ToggleGroup', () => {
     }
   })
 
-  it('draws an option icon beside its label, and keeps the label as the name when icon-only', async () => {
+  it('draws an option icon beside its label in the Icons example', async () => {
     const { container, getAllByRole } = render(Icons)
-    const [standard, fast, list, grid] = getAllByRole('radio')
+    const [standard, fast] = getAllByRole('radio')
     expect(standard!.querySelector('i')).toBeNull()
     expect(fast!.querySelector('i.az-bolt')).toHaveAttribute('aria-hidden', 'true')
     expect(fast).toHaveAccessibleName('Fast')
     expect(fast).not.toHaveAttribute('title')
+    await expectNoA11yViolations(container)
+  })
+
+  it('keeps the label as the name and title of each segment in the IconOnly example', async () => {
+    const { container, getAllByRole } = render(IconOnly)
+    const [list, grid] = getAllByRole('radio')
     expect(list!.querySelector('i.az-list')).toBeTruthy()
     expect(list).toHaveAccessibleName('List')
     expect(list).toHaveAttribute('title', 'List')
@@ -73,6 +83,37 @@ describe('ToggleGroup', () => {
     await fireEvent.click(grid!)
     expect(grid).toHaveAttribute('aria-checked', 'true')
     await expectNoA11yViolations(container)
+  })
+
+  it('renders the whole scale in order in the Sizes example', () => {
+    const groups = render(Sizes).getAllByTestId('toggle-group')
+    expect(groups.map((group) => group.getAttribute('data-size'))).toEqual([
+      'small',
+      'medium',
+      'large'
+    ])
+  })
+
+  it('disables every option in the Disabled example', () => {
+    const view = render(Disabled)
+    expect(view.getByTestId('toggle-group').hasAttribute('data-disabled')).toBe(true)
+    view
+      .getAllByRole('radio')
+      .forEach((radio) => expect((radio as HTMLButtonElement).disabled).toBe(true))
+  })
+
+  it('draws the lock on the blocked option only in the WithLockedOption example', async () => {
+    const view = render(WithLockedOption)
+    const locks = view.getAllByTestId('toggle-group__option-lock')
+    expect(locks).toHaveLength(1)
+    const locked = locks[0]!.closest('button')!
+    expect(locked).toHaveAccessibleName('90 days Locked')
+    expect((locked as HTMLButtonElement).disabled).toBe(true)
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('fills the row in the Fluid example', () => {
+    expect(render(Fluid).getByTestId('toggle-group').getAttribute('data-fluid')).toBe('true')
   })
 
   it('defaults data-size to large', () => {

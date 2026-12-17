@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest'
 import Default from '../../../../examples/highlight-button/default.vue'
 import Disabled from '../../../../examples/highlight-button/disabled.vue'
 import DisabledReason from '../../../../examples/highlight-button/disabled-reason.vue'
+import Icon from '../../../../examples/highlight-button/icon.vue'
 import Loading from '../../../../examples/highlight-button/loading.vue'
+import Sizes from '../../../../examples/highlight-button/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import HighlightButton from './highlight-button.vue'
 
@@ -199,6 +201,22 @@ describe('HighlightButton', () => {
     it('Loading story renders the spinner', () => {
       const { getByTestId } = render(Loading)
       expect(getByTestId('highlight-button__loading')).toBeTruthy()
+    })
+
+    it('Sizes story renders the whole scale in order', () => {
+      const buttons = render(Sizes).getAllByRole('button')
+      expect(buttons.map((button) => button.getAttribute('data-size'))).toEqual([
+        'small',
+        'medium',
+        'large'
+      ])
+    })
+
+    it('Icon story draws one button with its glyph hidden from the name', () => {
+      const buttons = render(Icon).getAllByRole('button')
+      expect(buttons).toHaveLength(1)
+      expect(buttons[0]).toHaveAccessibleName('Generate')
+      expect(buttons[0]!.querySelector('i.az-bolt')).toBeTruthy()
     })
   })
 

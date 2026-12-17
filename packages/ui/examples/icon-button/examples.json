@@ -4,38 +4,63 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Default primary icon button at large size.",
+      "group": "Variants",
+      "summary": "The main icon-only action of a view, such as Add: `variant=\"primary\"` at `size=\"large\"`, the defaults. Every IconButton needs an `aria-label`, its accessible name.",
       "file": "default.vue"
     },
     {
-      "name": "Variants",
-      "summary": "All variants side by side.",
-      "file": "variants.vue"
+      "name": "Secondary",
+      "group": "Variants",
+      "summary": "A second icon action beside the primary one, such as Edit.",
+      "file": "secondary.vue"
+    },
+    {
+      "name": "Outline",
+      "group": "Variants",
+      "summary": "A neutral icon action in a toolbar or a card header, beside other outlined controls, such as Refresh.",
+      "file": "outline.vue"
+    },
+    {
+      "name": "Ghost",
+      "group": "Variants",
+      "summary": "A low-emphasis icon action inside a row or a panel, such as a More actions menu trigger.",
+      "file": "ghost.vue"
+    },
+    {
+      "name": "Danger",
+      "group": "Variants",
+      "summary": "An icon action that destroys data, such as Delete; pair it with a confirmation.",
+      "file": "danger.vue"
     },
     {
       "name": "Sizes",
-      "summary": "All size variants side by side.",
+      "group": "Sizes",
+      "summary": "The whole scale side by side: `small` (28px) for dense rows, `medium` (32px) beside medium fields and in page headers, `large` (40px, the default) for the main action of a view.",
       "file": "sizes.vue"
     },
     {
-      "name": "IconTransition",
-      "summary": "`icon-transition` animates the swap when `icon` changes at runtime, here between show and hide; the name stays \"Show token\" and `aria-pressed` carries the state. With a static icon it adds nothing.",
-      "file": "icon-transition.vue"
-    },
-    {
       "name": "Loading",
-      "summary": "Loading adopts the disabled visual treatment for clarity: a spinner replaces the icon and activation is blocked while the async action runs.",
+      "group": "States",
+      "summary": "Use while the action runs. Loading adopts the disabled visual treatment for clarity: a spinner replaces the icon and activation is blocked while the async action runs.",
       "file": "loading.vue"
     },
     {
       "name": "Disabled",
-      "summary": "Disabled state.",
+      "group": "States",
+      "summary": "The action is unavailable. When the person can fix the cause, give the reason with `disabled-reason` instead.",
       "file": "disabled.vue"
     },
     {
       "name": "DisabledReason",
+      "group": "States",
       "summary": "`disabled-reason` says why the action is unavailable: the button stays focusable, and the reason is also shown beside it so keyboard and touch users can read it.",
       "file": "disabled-reason.vue"
+    },
+    {
+      "name": "IconTransition",
+      "group": "Behavior",
+      "summary": "Use for a toggle whose glyph changes, such as show and hide. `icon-transition` animates the swap when `icon` changes at runtime; the name stays \"Show token\" and `aria-pressed` carries the state. With a static icon it adds nothing.",
+      "file": "icon-transition.vue"
     }
   ]
 }

@@ -9,6 +9,8 @@ import AgentsExample from '../../../../examples/copy-prompt-button/agents.vue'
 import ClosableExample from '../../../../examples/copy-prompt-button/closable.vue'
 import DefaultExample from '../../../../examples/copy-prompt-button/default.vue'
 import DisabledExample from '../../../../examples/copy-prompt-button/disabled.vue'
+import DisabledReasonExample from '../../../../examples/copy-prompt-button/disabled-reason.vue'
+import LabelOnlyExample from '../../../../examples/copy-prompt-button/label-only.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -256,8 +258,23 @@ describe('CopyPromptButton', () => {
     expect(a.getByRole('button', { name: 'Copy prompt' })).toBeTruthy()
     a.unmount()
     const b = render(AgentsExample)
-    expect(b.getAllByRole('button', { name: 'Copy prompt' })).toHaveLength(2)
+    expect(b.getAllByRole('button', { name: 'Copy prompt' })).toHaveLength(1)
+    expect(b.getByRole('button', { name: 'Copy prompt' })).toHaveAccessibleDescription(
+      'Works with Claude, GitHub Copilot, and Devin Desktop'
+    )
     b.unmount()
+    const e = render(LabelOnlyExample)
+    expect(e.getByRole('button', { name: 'Copy prompt' })).not.toHaveAttribute('aria-describedby')
+    expect(e.queryByTestId('copy-prompt-button__agents')).toBeNull()
+    e.unmount()
+    const f = render(DisabledReasonExample)
+    const reasoned = f.getByRole('button', { name: 'Copy prompt' })
+    expect(reasoned).toHaveAttribute('aria-disabled', 'true')
+    expect(reasoned).toHaveAttribute(
+      'title',
+      'The prompt is ready after you create your first application.'
+    )
+    f.unmount()
     const c = render(DisabledExample)
     expect(c.getByRole('button', { name: 'Copy prompt' })).toBeDisabled()
     c.unmount()

@@ -6,15 +6,15 @@
   <div class="flex flex-wrap items-center gap-(--spacing-md)">
     <Button
       size="small"
-      label="Button"
+      label="Small"
     />
     <Button
       size="medium"
-      label="Button"
+      label="Medium"
     />
     <Button
       size="large"
-      label="Button"
+      label="Large"
     />
   </div>
 </template>

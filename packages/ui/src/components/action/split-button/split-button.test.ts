@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent } from 'vue'
 
 import Default from '../../../../examples/split-button/default.vue'
+import Disabled from '../../../../examples/split-button/disabled.vue'
 import DisabledReason from '../../../../examples/split-button/disabled-reason.vue'
+import Loading from '../../../../examples/split-button/loading.vue'
+import Outline from '../../../../examples/split-button/outline.vue'
+import Secondary from '../../../../examples/split-button/secondary.vue'
+import Sizes from '../../../../examples/split-button/sizes.vue'
 import WithShortcut from '../../../../examples/split-button/with-shortcut.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeMenuPattern } from '../../../test/patterns'
@@ -324,6 +329,44 @@ describe('SplitButton', () => {
       expect(view.getByTestId('split-button__more').getAttribute('aria-label')).toBe(
         'More actions for Save'
       )
+    })
+  })
+
+  describe('documented examples', () => {
+    it.each([
+      ['Default', Default, 'primary'],
+      ['Secondary', Secondary, 'secondary'],
+      ['Outline', Outline, 'outline']
+    ])(
+      'renders exactly the variant its name says in the %s example',
+      async (_, example, variant) => {
+        const view = render(example)
+        const roots = view.getAllByTestId('split-button')
+        expect(roots).toHaveLength(1)
+        expect(roots[0]!.getAttribute('data-variant')).toBe(variant)
+        await expectNoA11yViolations(view.container)
+      }
+    )
+
+    it('renders the whole scale in order in the Sizes example', () => {
+      const roots = render(Sizes).getAllByTestId('split-button')
+      expect(roots.map((root) => root.getAttribute('data-size'))).toEqual([
+        'small',
+        'medium',
+        'large'
+      ])
+    })
+
+    it('blocks both segments in the Loading example', () => {
+      const view = render(Loading)
+      expect(view.getByTestId('split-button').hasAttribute('data-loading')).toBe(true)
+      expect((view.getByTestId('split-button__more') as HTMLButtonElement).disabled).toBe(true)
+    })
+
+    it('disables both segments in the Disabled example', () => {
+      const view = render(Disabled)
+      expect((view.getByTestId('split-button__primary') as HTMLButtonElement).disabled).toBe(true)
+      expect((view.getByTestId('split-button__more') as HTMLButtonElement).disabled).toBe(true)
     })
   })
 

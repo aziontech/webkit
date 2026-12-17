@@ -1,9 +1,16 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Danger from '../../../../examples/icon-button/danger.vue'
 import Default from '../../../../examples/icon-button/default.vue'
+import Disabled from '../../../../examples/icon-button/disabled.vue'
 import DisabledReason from '../../../../examples/icon-button/disabled-reason.vue'
+import Ghost from '../../../../examples/icon-button/ghost.vue'
 import IconTransition from '../../../../examples/icon-button/icon-transition.vue'
+import Loading from '../../../../examples/icon-button/loading.vue'
+import Outline from '../../../../examples/icon-button/outline.vue'
+import Secondary from '../../../../examples/icon-button/secondary.vue'
+import Sizes from '../../../../examples/icon-button/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { UNSAFE_URLS } from '../../../test/unsafe-urls'
 import IconButton from './icon-button.vue'
@@ -263,6 +270,41 @@ describe('IconButton', () => {
   it('renders the composed Default story', () => {
     const { getByTestId } = render(Default)
     expect(getByTestId('icon-button')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['Default', Default, 'primary'],
+    ['Secondary', Secondary, 'secondary'],
+    ['Outline', Outline, 'outline'],
+    ['Ghost', Ghost, 'ghost'],
+    ['Danger', Danger, 'danger']
+  ])('renders exactly the variant its name says in the %s example', async (_, example, variant) => {
+    const { container, getAllByTestId } = render(example)
+    const buttons = getAllByTestId('icon-button')
+    expect(buttons).toHaveLength(1)
+    expect(buttons[0]!.getAttribute('data-variant')).toBe(variant)
+    expect(buttons[0]!.getAttribute('aria-label')).not.toBe('')
+    await expectNoA11yViolations(container)
+  })
+
+  it('renders the whole scale in order in the Sizes example', () => {
+    const buttons = render(Sizes).getAllByTestId('icon-button')
+    expect(buttons.map((button) => button.getAttribute('data-size'))).toEqual([
+      'small',
+      'medium',
+      'large'
+    ])
+  })
+
+  it('shows the spinner and marks the button inert in the Loading example', () => {
+    const { getByTestId } = render(Loading)
+    expect(getByTestId('icon-button__loading')).toBeTruthy()
+    expect(getByTestId('icon-button').hasAttribute('data-inert')).toBe(true)
+  })
+
+  it('renders a disabled button in the Disabled example', () => {
+    const button = render(Disabled).getByRole('button', { name: 'Add' })
+    expect((button as HTMLButtonElement).disabled).toBe(true)
   })
 
   describe('accessible name', () => {

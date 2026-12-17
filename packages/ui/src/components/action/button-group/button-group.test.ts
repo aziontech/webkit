@@ -3,6 +3,8 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/button-group/default.vue'
+import Outline from '../../../../examples/button-group/outline.vue'
+import Sizes from '../../../../examples/button-group/sizes.vue'
 import WithOverflow from '../../../../examples/button-group/with-overflow.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeToolbarPattern } from '../../../test/patterns'
@@ -182,11 +184,29 @@ describe('ButtonGroup', () => {
   })
 
   it('renders the examples without axe violations', async () => {
-    for (const example of [Default, WithOverflow]) {
+    for (const example of [Default, Outline, Sizes, WithOverflow]) {
       const { container, unmount } = render(example)
       await expectNoA11yViolations(container)
       unmount()
     }
+  })
+
+  it.each([
+    ['Default', Default, 'ghost'],
+    ['Outline', Outline, 'outline']
+  ])('renders exactly the variant its name says in the %s example', (_, example, variant) => {
+    const toolbars = render(example).getAllByRole('toolbar')
+    expect(toolbars).toHaveLength(1)
+    expect(toolbars[0]!.getAttribute('data-variant')).toBe(variant)
+  })
+
+  it('renders the whole scale in order in the Sizes example', () => {
+    const toolbars = render(Sizes).getAllByRole('toolbar')
+    expect(toolbars.map((toolbar) => toolbar.getAttribute('data-size'))).toEqual([
+      'small',
+      'medium',
+      'large'
+    ])
   })
 
   describe('accessible name', () => {

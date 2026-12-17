@@ -2,6 +2,13 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
+import BesideValue from '../../../../examples/copy-button/beside-value.vue'
+import Default from '../../../../examples/copy-button/default.vue'
+import Disabled from '../../../../examples/copy-button/disabled.vue'
+import DisabledReason from '../../../../examples/copy-button/disabled-reason.vue'
+import Outline from '../../../../examples/copy-button/outline.vue'
+import Sizes from '../../../../examples/copy-button/sizes.vue'
+import WithLinkIcon from '../../../../examples/copy-button/with-link-icon.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -319,6 +326,59 @@ describe('CopyButton', () => {
     it.each(sizes)('renders an accessible button for size=%s', (size) => {
       const { getByRole } = render(CopyButton, { props: { value: 'token', size } })
       expect(getByRole('button', { name: 'Copy' }).getAttribute('data-size')).toBe(size)
+    })
+  })
+
+  describe('documented examples', () => {
+    it.each([
+      ['Default', Default, 'ghost', 'Copy URL'],
+      ['Outline', Outline, 'outline', 'Copy command']
+    ])(
+      'renders exactly the variant its name says in the %s example',
+      async (_, example, variant, name) => {
+        const view = render(example)
+        expect(view.getByRole('button', { name }).getAttribute('data-variant')).toBe(variant)
+        await expectNoA11yViolations(view.container)
+      }
+    )
+
+    it('renders the whole scale in order in the Sizes example', () => {
+      const buttons = render(Sizes).getAllByRole('button', { name: 'Copy URL' })
+      expect(buttons.map((button) => button.getAttribute('data-size'))).toEqual([
+        'small',
+        'medium',
+        'large'
+      ])
+    })
+
+    it('disables the button in the Disabled example', () => {
+      const button = render(Disabled).getByRole('button', { name: 'Copy URL' })
+      expect((button as HTMLButtonElement).disabled).toBe(true)
+    })
+
+    it('keeps the button focusable with its reason in the DisabledReason example', async () => {
+      const reason = 'Only an account owner can copy the API token.'
+      const view = render(DisabledReason)
+      const button = view.getByRole('button', { name: 'Copy token' })
+      expect((button as HTMLButtonElement).disabled).toBe(false)
+      expect(button.getAttribute('aria-disabled')).toBe('true')
+      expect(button.getAttribute('title')).toBe(reason)
+      expect(view.getByText(reason)).toBeTruthy()
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('draws the link glyph in the WithLinkIcon example', () => {
+      const button = render(WithLinkIcon).getByRole('button', { name: 'Copy link to this section' })
+      expect(button.querySelector('i.az-link')).toBeTruthy()
+      expect(button.querySelector('i.az-copy')).toBeNull()
+    })
+
+    it('copies the value it shows in the BesideValue example', async () => {
+      const write = stubClipboardResolved()
+      const view = render(BesideValue)
+      expect(view.getByText('acme-store.example.com')).toBeTruthy()
+      await fireEvent.click(view.getByRole('button', { name: 'Copy domain' }))
+      await waitFor(() => expect(write).toHaveBeenCalledWith('acme-store.example.com'))
     })
   })
 })

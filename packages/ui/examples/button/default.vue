@@ -6,6 +6,6 @@
   <Button
     variant="primary"
     size="large"
-    label="Button"
+    label="Deploy"
   />
 </template>

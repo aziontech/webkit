@@ -10,14 +10,8 @@
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-(--spacing-sm)">
-    <CopyPromptButton
-      :value="prompt"
-      :agents="agents"
-    />
-    <CopyPromptButton
-      :value="prompt"
-      :agents="[]"
-    />
-  </div>
+  <CopyPromptButton
+    :value="prompt"
+    :agents="agents"
+  />
 </template>

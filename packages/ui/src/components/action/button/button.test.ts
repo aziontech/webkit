@@ -5,17 +5,17 @@ import { afterEach, describe, expect, it } from 'vitest'
 import Default from '../../../../examples/button/default.vue'
 import Disabled from '../../../../examples/button/disabled.vue'
 import DisabledReason from '../../../../examples/button/disabled-reason.vue'
-import Icon from '../../../../examples/button/icon.vue'
 import Inline from '../../../../examples/button/inline.vue'
+import LinkVariant from '../../../../examples/button/link.vue'
 import Loading from '../../../../examples/button/loading.vue'
-import Types from '../../../../examples/button/variants.vue'
+import WithLeadingMark from '../../../../examples/button/with-leading-mark.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { UNSAFE_URLS } from '../../../test/unsafe-urls'
 import Button from './button.vue'
 
 describe('Button', () => {
-  it('draws the brand mark of the Icon example through the leading slot', () => {
-    const view = render(Icon)
+  it('draws the brand mark of the WithLeadingMark example through the leading slot', () => {
+    const view = render(WithLeadingMark)
     const mark = view.container.querySelector('.az-azion')
     expect(mark).not.toBeNull()
     expect(mark!.closest('[data-testid="button"]')?.textContent).toContain('Deploy now')
@@ -175,9 +175,9 @@ describe('Button', () => {
       }
     })
 
-    it('has no axe violations beside the other variants', async () => {
-      const { container, getByRole } = render(Types)
-      expect(getByRole('button', { name: 'Link button' }).getAttribute('data-variant')).toBe('link')
+    it('has no axe violations in the Link example', async () => {
+      const { container, getByRole } = render(LinkVariant)
+      expect(getByRole('button', { name: 'View logs' }).getAttribute('data-variant')).toBe('link')
       await expectNoA11yViolations(container)
     })
   })
@@ -434,7 +434,7 @@ describe('Button', () => {
   describe('documented examples (the example file runs in-test)', () => {
     it('Default story mounts an enabled button', () => {
       const { getByRole } = render(Default)
-      expect(getByRole('button', { name: 'Button' }).tagName).toBe('BUTTON')
+      expect(getByRole('button', { name: 'Deploy' }).tagName).toBe('BUTTON')
     })
 
     it('Disabled story is disabled', () => {

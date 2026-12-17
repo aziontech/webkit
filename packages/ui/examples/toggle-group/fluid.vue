@@ -8,16 +8,11 @@
 </script>
 
 <template>
-  <div class="flex w-full max-w-(--container-lg) flex-col gap-(--spacing-md)">
+  <div class="w-full max-w-(--container-lg)">
     <ToggleGroup
       :options="options"
       default-value="new"
-      aria-label="Hug its labels"
-    />
-    <ToggleGroup
-      :options="options"
-      default-value="new"
-      aria-label="Fill the row"
+      aria-label="Repository"
       fluid
     />
   </div>
