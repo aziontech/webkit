@@ -61,6 +61,26 @@ html:not([data-frame]) {
   text-decoration: none;
 }
 
+.docs-html [data-docs-heading-anchor],
+[data-slot='table-cell'] .docs-html a {
+  position: relative;
+}
+
+.docs-html [data-docs-heading-anchor]::before,
+[data-slot='table-cell'] .docs-html a::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block: min(0rem, calc(50% - var(--size-6) / 2));
+}
+
+@media (pointer: coarse) {
+  .docs-html [data-docs-heading-anchor]::before,
+  [data-slot='table-cell'] .docs-html a::before {
+    inset-block: min(0rem, calc(50% - var(--size-11) / 2));
+  }
+}
+
 .docs-html [data-docs-heading-anchor] > span {
   text-decoration-color: var(--border-strong);
   text-underline-offset: 4px;

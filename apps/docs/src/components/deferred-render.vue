@@ -22,19 +22,33 @@
   let observer: IntersectionObserver | null = null
   let cancel: (() => void) | null = null
 
+  function show() {
+    observer?.disconnect()
+    observer = null
+    cancel?.()
+    cancel = null
+    shown.value = true
+    document.removeEventListener('keydown', onKeydown, true)
+  }
+
+  function onKeydown(event: KeyboardEvent) {
+    if (event.key === 'Tab') show()
+  }
+
   onMounted(() => {
     if (shown.value) return
     if (!placeholderEl.value || typeof IntersectionObserver !== 'function') {
       shown.value = true
       return
     }
+    document.addEventListener('keydown', onKeydown, true)
     observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting) || cancel) return
         observer?.disconnect()
         observer = null
         cancel = scheduleMount(() => {
-          shown.value = true
+          show()
           return nextTick()
         })
       },
@@ -46,6 +60,7 @@
   onScopeDispose(() => {
     observer?.disconnect()
     cancel?.()
+    document.removeEventListener('keydown', onKeydown, true)
   })
 </script>
 
