@@ -3,10 +3,9 @@
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import SettingsRow from '@aziontech/ui/settings-row'
-  import Textarea from '@aziontech/ui/textarea'
   import { reactive } from 'vue'
 
-  const form = reactive({ companyName: '', taxId: '', billingEmails: '' })
+  const form = reactive({ companyName: '', taxId: '' })
 </script>
 
 <template>
@@ -33,18 +32,6 @@
             size="large"
             class="w-full"
             aria-label="Tax ID"
-          />
-        </SettingsRow>
-        <SettingsRow
-          title="Billing emails"
-          description="Billing is forwarded to every address listed here. Separate each one with a semicolon ( ; )."
-          variant="stacked"
-        >
-          <Textarea
-            v-model="form.billingEmails"
-            class="w-full"
-            :rows="3"
-            aria-label="Billing emails"
           />
         </SettingsRow>
       </Item.List>

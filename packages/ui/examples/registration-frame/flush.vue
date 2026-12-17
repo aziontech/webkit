@@ -3,38 +3,15 @@
 </script>
 
 <template>
-  <div class="flex flex-col gap-(--spacing-2xl)">
-    <div>
-      <RegistrationFrame>
-        <div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-          Stacked — first frame
-        </div>
-      </RegistrationFrame>
-      <RegistrationFrame
-        flush
-        marks="bottom"
-      >
-        <div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-          flush — shares the rule above
-        </div>
-      </RegistrationFrame>
-    </div>
-
-    <div class="flex">
-      <RegistrationFrame class="flex-1">
-        <div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-          Row — first frame
-        </div>
-      </RegistrationFrame>
-      <RegistrationFrame
-        flush="start"
-        marks="end"
-        class="flex-1"
-      >
-        <div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">
-          flush="start" — shares the rule beside
-        </div>
-      </RegistrationFrame>
-    </div>
+  <div>
+    <RegistrationFrame>
+      <div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">Build</div>
+    </RegistrationFrame>
+    <RegistrationFrame
+      flush
+      marks="bottom"
+    >
+      <div class="p-(--spacing-lg) text-center text-body-md text-(--text-muted)">Deploy</div>
+    </RegistrationFrame>
   </div>
 </template>

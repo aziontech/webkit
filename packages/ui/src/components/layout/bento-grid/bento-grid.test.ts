@@ -2,7 +2,9 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent } from 'vue'
 
+import Default from '../../../../examples/bento-grid/default.vue'
 import Mosaic from '../../../../examples/bento-grid/mosaic.vue'
+import Spans from '../../../../examples/bento-grid/spans.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import BentoGridCell from './bento-grid-cell/bento-grid-cell.vue'
 import BentoGrid from './index'
@@ -234,6 +236,30 @@ describe('BentoGrid', () => {
         slots: { default: 'Tile' }
       })
       expect(queryByRole('link')).toBeNull()
+    })
+  })
+
+  describe('documented examples', () => {
+    it('lays four single cells in two columns in the Default example', () => {
+      const view = render(Default)
+      expect(view.getByTestId(TESTID)).toHaveAttribute('data-columns', '2')
+      const spans = view.getAllByTestId(CELL_TESTID).map((cell) => cell.getAttribute('data-span'))
+      expect(spans).toEqual(['1', '1', '1', '1'])
+    })
+
+    it('leads with a full-width cell in the Spans example', () => {
+      const spans = render(Spans)
+        .getAllByTestId(CELL_TESTID)
+        .map((cell) => cell.getAttribute('data-span'))
+      expect(spans).toEqual(['full', '1', '1', '1', '1'])
+    })
+
+    it('claims both axes on four columns in the Mosaic example', () => {
+      const view = render(Mosaic)
+      expect(view.getByTestId(TESTID)).toHaveAttribute('data-columns', '4')
+      const first = view.getAllByTestId(CELL_TESTID)[0]
+      expect(first).toHaveAttribute('data-span', '2')
+      expect(first).toHaveAttribute('data-rows', '2')
     })
   })
 })

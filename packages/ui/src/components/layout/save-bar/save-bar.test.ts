@@ -194,6 +194,19 @@ describe('SaveBar', () => {
     ).toBeTruthy()
   })
 
+  it.each([
+    ['Default', Default, 'floating'],
+    ['Docked', Docked, 'docked'],
+    ['Plain', Plain, 'plain'],
+    ['Fade', Fade, 'fade'],
+    ['Centered', Centered, 'centered']
+  ])('renders exactly the variant its name says in the %s example', (_, example, variant) => {
+    const bars = within(render(example).container as HTMLElement).getAllByTestId('save-bar')
+
+    expect(bars).toHaveLength(1)
+    expect(bars[0]?.getAttribute('data-variant')).toBe(variant)
+  })
+
   it('the Default and Docked examples clear the bar on Discard and bring it back (A7-R3-19)', async () => {
     for (const example of [Default, Docked]) {
       const view = within(render(example).container as HTMLElement)

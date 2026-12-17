@@ -2,6 +2,13 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent } from 'vue'
 
+import Balanced from '../../../../examples/card-grid/balanced.vue'
+import Columns from '../../../../examples/card-grid/columns.vue'
+import Default from '../../../../examples/card-grid/default.vue'
+import Divider from '../../../../examples/card-grid/divider.vue'
+import DividerColor from '../../../../examples/card-grid/divider-color.vue'
+import Frame from '../../../../examples/card-grid/frame.vue'
+import Gap from '../../../../examples/card-grid/gap.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import CardGridCell from './card-grid-cell/card-grid-cell.vue'
 import CardGrid from './index'
@@ -257,6 +264,59 @@ describe('CardGrid', () => {
     it('has no accessibility violations', async () => {
       const { container } = render(framed())
       await expectNoA11yViolations(container)
+    })
+  })
+
+  describe('documented examples', () => {
+    it.each([
+      ['Default', Default, 'frame'],
+      ['Gap', Gap, 'gap'],
+      ['Divider', Divider, 'divider'],
+      ['DividerColor', DividerColor, 'divider']
+    ])('renders the register its name says in the %s example', (_, example, register) => {
+      const grids = render(example).getAllByTestId(TESTID)
+      expect(grids).toHaveLength(1)
+      expect(grids[0]).toHaveAttribute('data-variant', register)
+    })
+
+    it('draws the muted hairline in the DividerColor example', () => {
+      expect(render(DividerColor).getByTestId(TESTID)).toHaveAttribute(
+        'data-divider-color',
+        'muted'
+      )
+    })
+
+    it('holds self-contained cards in the Gap example', () => {
+      const grid = render(Gap).getByTestId(TESTID)
+      expect(grid.querySelectorAll('[data-testid="card"]')).toHaveLength(3)
+    })
+
+    it('carries both fills and an unpadded link cell in the Frame example', () => {
+      const view = render(Frame)
+      const fills = view
+        .getAllByTestId(CELL_TESTID)
+        .map((cell) => cell.querySelector('[data-variant]')?.getAttribute('data-variant'))
+      expect(fills).toEqual(['canvas', 'surface', 'none'])
+      expect(view.getByRole('link', { name: /Start building for free/ })).toBeTruthy()
+    })
+
+    it('compares two column counts in the Columns example', () => {
+      const grids = render(Columns).getAllByTestId(TESTID)
+      expect(grids.map((grid) => grid.getAttribute('data-columns'))).toEqual(['2', '4'])
+    })
+
+    it('renders two, four, five and seven cells balanced in the Balanced example', () => {
+      const grids = render(Balanced).getAllByTestId(TESTID)
+      expect(grids.map((grid) => grid.getAttribute('data-count'))).toEqual(['2', '4', '5', '7'])
+      expect(grids.every((grid) => grid.getAttribute('data-layout') === 'balanced')).toBe(true)
+    })
+
+    it('has no accessibility violations in the Gap and Divider examples', async () => {
+      for (const example of [Gap, Divider]) {
+        const view = render(example)
+        await expectNoA11yViolations(view.container)
+        view.unmount()
+      }
     })
   })
 })

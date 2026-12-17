@@ -1,6 +1,9 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Center from '../../../../examples/module/center.vue'
+import Default from '../../../../examples/module/default.vue'
+import Split from '../../../../examples/module/split.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Module from './module.vue'
 
@@ -79,5 +82,16 @@ describe('Module', () => {
       slots: { default: '<p>body</p>' }
     })
     await expectNoA11yViolations(container)
+  })
+
+  it.each([
+    ['Default', Default, 'start'],
+    ['Center', Center, 'center'],
+    ['Split', Split, 'split']
+  ])('renders exactly the layout its name says in the %s example', (_, example, align) => {
+    const roots = render(example).getAllByTestId(TESTID)
+
+    expect(roots).toHaveLength(1)
+    expect(roots[0]).toHaveAttribute('data-align', align)
   })
 })

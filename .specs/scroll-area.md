@@ -6,9 +6,9 @@ status: implemented
 spec_version: 4
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit
-checksum: ac807755084425660560555e0139bcd1c2cca467d7808f365ca4babedacc7c6d
+checksum: 641f1f76b102d5afb79f9fa48a0e8b6f7c7de076700025e024334a051ab32efb
 created: 2026-05-22
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # Scroll Area — Component Spec
@@ -119,8 +119,8 @@ _none_
 
 ## Examples
 
-- Default
-- Orientations
+- Default: `orientation="vertical"`, the default: a deployment log.
+- Horizontal, Both: one example per remaining `orientation` value.
 - Fade
 
 ## Constraints — DO NOT

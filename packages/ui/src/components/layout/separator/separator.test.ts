@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/separator/default.vue'
-import Orientations from '../../../../examples/separator/orientations.vue'
+import Vertical from '../../../../examples/separator/vertical.vue'
 import WithLabel from '../../../../examples/separator/with-label.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Separator from './separator.vue'
@@ -121,13 +121,16 @@ describe('Separator', () => {
       expect(getByTestId(`${TESTID}__label`)).toMatchTextContent('OR')
     })
 
-    it('renders the Orientations story with one horizontal and one vertical divider', () => {
-      const { getAllByTestId } = render(Orientations)
-      const [horizontal, vertical] = getAllByTestId(TESTID)
+    it('renders the Vertical example with every divider on the vertical axis', async () => {
+      const { container, getAllByTestId } = render(Vertical)
+      const dividers = getAllByTestId(TESTID)
 
-      expect(horizontal).toHaveAttribute('data-orientation', 'horizontal')
-      expect(vertical).toHaveAttribute('aria-orientation', 'vertical')
-      expect(vertical).toHaveAttribute('data-orientation', 'vertical')
+      expect(dividers).toHaveLength(2)
+      for (const divider of dividers) {
+        expect(divider).toHaveAttribute('aria-orientation', 'vertical')
+        expect(divider).toHaveAttribute('data-orientation', 'vertical')
+      }
+      await expectNoA11yViolations(container)
     })
   })
 

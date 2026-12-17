@@ -1,7 +1,13 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
-import { h, nextTick, ref } from 'vue'
+import { type Component, h, nextTick, ref } from 'vue'
 
+import Compact from '../../../../examples/app-layout/compact.vue'
+import Default from '../../../../examples/app-layout/default.vue'
+import FullHeightPage from '../../../../examples/app-layout/full-height-page.vue'
+import HelpOpen from '../../../../examples/app-layout/help-open.vue'
+import Notifications from '../../../../examples/app-layout/notifications.vue'
+import SplitPanelSide from '../../../../examples/app-layout/split-panel-side.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import AppLayout from './app-layout.vue'
 
@@ -334,6 +340,48 @@ describe('AppLayout', () => {
   it('has no axe violations with every region open', async () => {
     const { container } = render(layout({ toolsOpen: true, splitPanelOpen: true }))
     await expectNoA11yViolations(container)
+  })
+
+  describe('documented examples', () => {
+    const hosted = (example: Component, width: number) => ({
+      render: () => h('div', { style: { width: `${width}px` } }, [h(example)])
+    })
+
+    it('renders the navigation and the open split panel in the Default example', () => {
+      const root = render(hosted(Default, 1200)).getByTestId('app-layout')
+      expect(root.dataset.navigation).toBe('open')
+      expect(root.dataset.splitPanel).toBe('open')
+    })
+
+    it('stacks two closable alerts above the breadcrumbs in the Notifications example', async () => {
+      const view = render(hosted(Notifications, 1200))
+      const region = view.getByTestId('app-layout__notifications')
+      expect(region.querySelectorAll('[data-testid="alert"]')).toHaveLength(2)
+      expect(view.getByTestId('app-layout__breadcrumbs')).toBeTruthy()
+    })
+
+    it('fills the body under the breadcrumbs with an empty state in the FullHeightPage example', () => {
+      const view = render(hosted(FullHeightPage, 1200))
+      const body = view.getByTestId('app-layout__body')
+      expect(body.querySelector('[data-testid="empty-state"]')).not.toBeNull()
+    })
+
+    it('opens the split panel beside the list in the SplitPanelSide example', () => {
+      const root = render(hosted(SplitPanelSide, 1200)).getByTestId('app-layout')
+      expect(root.dataset.splitPanel).toBe('open')
+      expect(root.dataset.splitPanelPosition).toBe('side')
+    })
+
+    it('opens the help in the tools region on a wide layout in the HelpOpen example', async () => {
+      const root = render(hosted(HelpOpen, 1200)).getByTestId('app-layout')
+      await waitFor(() => expect(root.dataset.tools).toBe('open'))
+    })
+
+    it('goes compact inside a narrow host in the Compact example', async () => {
+      const root = render(hosted(Compact, 360)).getByTestId('app-layout')
+      await waitFor(() => expect(root.hasAttribute('data-compact')).toBe(true))
+      expect(root.dataset.splitPanelPosition).toBe('bottom')
+    })
   })
 
   describe('right-to-left', () => {

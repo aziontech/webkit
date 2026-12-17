@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 8
 template: 2
-checksum: 4338afd1a38e268228da5ca70b4f526d815ff580980320fa62b30aa1af46dc38
+checksum: 9940cfaf5cd21a0968456aefb06484103fc16f7e5179c6d9df0e4a3607cbd878
 created: 2026-11-12
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # SiteLayout — Component Spec
@@ -157,7 +157,7 @@ The marketing site's chrome, composed once in the app: `SiteHeaderSection` on to
 ## Examples
 
 - Default: the layout with the azion.com navigation and footer and a framed page of sections.
-- Nav overlay: justification: `navOverlay` changes the layout (the bar floats over the first band), which no other example shows.
+- NavigationOverlay: justification: `navOverlay` changes the layout (the bar floats over the first band), which no other example shows.
 
 ## Constraints — DO NOT
 

@@ -4,33 +4,38 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Every region at once: the navigation rail, the global header with a help button, a flash message, the breadcrumbs, the page, the split panel under it with the selected service, and a help button that opens the help panel in the tools region.",
+      "summary": "Use as the frame of a console screen: every region at once. The navigation rail, the global header with a help button, a flash message, the breadcrumbs, the page, the split panel under it with the selected service, and a help button that opens the help panel in the tools region.",
       "file": "default.vue"
     },
     {
-      "name": "FullHeightPage",
-      "summary": "Breadcrumbs over a page body that fills the screen: the main is min-h-full and centres an empty state in the height left under the breadcrumbs, with no scroll.",
-      "file": "full-height-page.vue"
-    },
-    {
-      "name": "HelpOpen",
-      "summary": "When the layout is at least 768px wide (its compact width), the tools region opens with a help panel for the page; the help button in the header closes and reopens it. On a narrower layout the help starts closed and the same button opens it as a drawer.",
-      "file": "help-open.vue"
-    },
-    {
-      "name": "SplitPanelSide",
-      "summary": "A list whose selected row opens the split panel beside it. Its position and size are kept under a storage key, so the reader finds the panel where they left it after a reload.",
-      "file": "split-panel-side.vue"
-    },
-    {
       "name": "Notifications",
-      "summary": "Two flash alerts stacked in the notifications region above the breadcrumbs; each one closes on its own.",
+      "group": "Content",
+      "summary": "Use to tell the person about something that happened or will happen to the whole page: two flash alerts stacked in the notifications region above the breadcrumbs; each one closes on its own.",
       "file": "notifications.vue"
     },
     {
+      "name": "FullHeightPage",
+      "group": "Layout",
+      "summary": "Use when the page body must fill the screen, such as an empty state: breadcrumbs over a main that is min-h-full and centres the empty state in the height left under the breadcrumbs, with no scroll.",
+      "file": "full-height-page.vue"
+    },
+    {
+      "name": "SplitPanelSide",
+      "group": "Layout",
+      "summary": "Use for a list whose selected row opens its details beside it: the split panel sits at the side. Its position and size are kept under a storage key, so the reader finds the panel where they left it after a reload.",
+      "file": "split-panel-side.vue"
+    },
+    {
       "name": "Compact",
-      "summary": "The same frame inside a narrow host: the layout measures its own width, so the navigation and the help turn into drawers opened from the header, and the split panel stays at the bottom.",
+      "group": "Layout",
+      "summary": "Use when the frame sits in a narrow host, such as a phone or a side frame: the layout measures its own width, so the navigation and the help turn into drawers opened from the header, and the split panel stays at the bottom.",
       "file": "compact.vue"
+    },
+    {
+      "name": "HelpOpen",
+      "group": "Behavior",
+      "summary": "Use when a page opens with its help showing: when the layout is at least 768px wide (its compact width), the tools region opens with a help panel for the page; the help button in the header closes and reopens it. On a narrower layout the help starts closed and the same button opens it as a drawer.",
+      "file": "help-open.vue"
     }
   ]
 }

@@ -552,6 +552,11 @@ describe('AppHeader', () => {
       expect(getByTestId('app-header-end')).toBeTruthy()
     })
 
+    it('Default story renders the content variant', () => {
+      const { getByTestId } = render(DefaultHeader)
+      expect(getByTestId('app-header').getAttribute('data-variant')).toBe('content')
+    })
+
     it('Default story has no a11y violations', async () => {
       const { container } = render(DefaultHeader)
       await expectNoA11yViolations(container)

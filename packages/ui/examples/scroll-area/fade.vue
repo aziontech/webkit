@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <div class="flex flex-wrap items-start gap-(--spacing-6)">
+  <div class="flex flex-wrap items-start gap-(--spacing-lg)">
     <div
       class="w-[280px] overflow-hidden rounded-(--shape-control) border border-(--border-default)"
     >

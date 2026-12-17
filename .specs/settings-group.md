@@ -3,11 +3,11 @@ name: settings-group
 category: layout
 structure: monolithic
 status: implemented
-checksum: f619dd07926e77e5ddf65e482f6ded77aabe85596e826af8832e680ce51fa746
+checksum: 7c460cfb8bd531fea690c869f64bdb840995fe04488aec30565a17f7c4819bae
 spec_version: 13
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # SettingsGroup — Component Spec
@@ -186,9 +186,9 @@ _none_
 ## Examples
 
 - Default: one anchored band.
+- WithInfo: a help button in the `info` slot of a collapsible band, opening a `HelpPanel` in a non-modal `Drawer`; justified because the slot's place outside the disclosure is the contract.
 - Stacked: two bands stacked; justified because the stacking margin is part of the contract.
 - Collapsible: the Advanced disclosure, closed; justified because the disclosure is a distinct rendered state.
-- WithInfo: a help button in the `info` slot of a collapsible band, opening a `HelpPanel` in a non-modal `Drawer`; justified because the slot's place outside the disclosure is the contract.
 
 ## Constraints — DO NOT
 

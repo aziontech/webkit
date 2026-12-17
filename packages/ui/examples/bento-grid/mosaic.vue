@@ -8,7 +8,7 @@
 
 <template>
   <BentoGridRoot
-    columns="4"
+    :columns="4"
     aria-label="The platform, in one block"
   >
     <BentoGridCell

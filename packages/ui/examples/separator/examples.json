@@ -4,18 +4,20 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Default horizontal hairline. Switch `orientation` and type a `label` to see it update live.",
+      "summary": "Use to divide two blocks of content in a column: a horizontal hairline (`orientation=\"horizontal\"`, the default) spanning its container width.",
       "file": "default.vue"
     },
     {
       "name": "WithLabel",
-      "summary": "Separator carrying a centered label (\"OR\"); the hairline splits around the text. Provide the label via the `label` prop or the default slot.",
+      "group": "Content",
+      "summary": "Use a label to name the choice between two alternatives, such as \"OR\" between two sign-in methods: the hairline splits around the centred text. Provide the label via the `label` prop or the default slot.",
       "file": "with-label.vue"
     },
     {
-      "name": "Orientations",
-      "summary": "Both orientations side by side: a horizontal hairline spanning its container width and a vertical hairline spanning its container height.",
-      "file": "orientations.vue"
+      "name": "Vertical",
+      "group": "Layout",
+      "summary": "Use `orientation=\"vertical\"` to divide items in a row, such as the facts of a resource summary: the hairline spans its container height, so the parent supplies it.",
+      "file": "vertical.vue"
     }
   ]
 }

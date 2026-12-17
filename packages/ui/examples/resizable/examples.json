@@ -4,23 +4,26 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "One flexible pane and one sized pane, divided by a handle. Drag the edge, or focus it and use the arrow keys.",
+      "summary": "Use to let a reader size two panes side by side, such as code beside its logs: one flexible pane and one sized pane, divided by a handle. Drag the edge, or focus it and use the arrow keys. `orientation=\"horizontal\"`, the default, divides the panes with a vertical rail.",
       "file": "default.vue"
     },
     {
-      "name": "Orientations",
-      "summary": "The axis is this component’s only variant. A horizontal group divides side-by-side panes with a vertical rail; a vertical group stacks them and the rail runs across.",
-      "file": "orientations.vue"
-    },
-    {
       "name": "Collapsed",
-      "summary": "A collapsible pane renders at zero length and stays mounted, so its content keeps its state. The control that brings it back lives OUTSIDE it — a control that only exists inside the thing it hides cannot reopen it.",
+      "group": "States",
+      "summary": "Use `collapsible` with `v-model:open` for a pane the reader can hide, such as a preview. A collapsed pane renders at zero length and stays mounted, so its content keeps its state. The control that brings it back lives outside it: a control that only exists inside the thing it hides cannot reopen it.",
       "file": "collapsed.vue"
     },
     {
       "name": "Disabled",
-      "summary": "A disabled handle stays in place and stays announced, so the edge does not vanish from under a reader — it simply no longer moves.",
+      "group": "States",
+      "summary": "Use `disabled` on a handle while a layout must hold still. A disabled handle stays in place and stays announced, so the edge does not vanish from under a reader; it simply no longer moves.",
       "file": "disabled.vue"
+    },
+    {
+      "name": "Vertical",
+      "group": "Layout",
+      "summary": "Use `orientation=\"vertical\"` to stack panes, such as an editor over a terminal: the rail runs across. The axis is this component's only variant.",
+      "file": "vertical.vue"
     }
   ]
 }

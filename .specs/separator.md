@@ -7,9 +7,9 @@ spec_version: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=479-886
   node_id: 479:886
-checksum: 6934e0b206cb3b7ac7f53fae0a15ae31f6306d4b56d0f10dcf4979cbb2b08ba3
+checksum: b883d35c88ba58525aa11c1857e9be6d37404869dbd12923fc1a711fcdd28f6a
 created: 2026-06-25
-last_updated: 2026-11-15
+last_updated: 2026-12-17
 ---
 
 # Separator — Component Spec
@@ -107,11 +107,9 @@ _none_
 
 ## Examples
 
-All stories share one reactive render that binds both `orientation` and `label`, so every control updates the canvas live.
-
-- Default: reactive playground; the `orientation` and `label` controls drive a single divider.
+- Default: a horizontal divider, the default `orientation`.
 - WithLabel: horizontal divider with a centered `label` ("OR") in the middle. Exercises the `label` prop / default slot.
-- Vertical: vertical divider with a centered `label` ("OR") in the middle (the parent supplies the height); covers the `vertical` orientation with a label.
+- Vertical: vertical dividers between the facts of a resource summary (the parent supplies the height); covers the `vertical` orientation.
 
 ## Constraints — DO NOT
 

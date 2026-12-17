@@ -4,10 +4,10 @@ category: layout
 structure: monolithic
 status: implemented
 spec_version: 6
-checksum: ca5ee4bb612cecf5b0107c60d54d1ce099f5be6e0a9bef7acd2675b1177baa0f
+checksum: 25ebe1e6378cc303b0d560696ecf623babfe5f0703da2e60c60fb9f4f8852034
 style_seam: true
 created: 2026-08-11
-last_updated: 2026-12-12
+last_updated: 2026-12-17
 ---
 
 # Frame Box — Component Spec
@@ -124,10 +124,11 @@ _none_
 ## Examples
 
 - Default
-- Borders: composite story rendering every `borders` value side-by-side (justified: the difference between `all`/`x`/`y`/`none` is only legible when the four are compared in one frame)
-- Marks: composite story rendering the `marks` keywords, a single corner and an explicit list side-by-side (justified: which corners are drawn is the axis a stack depends on, and the forms are only readable in comparison)
 - Hatch: the `hatch` texture on (mutually-exclusive boolean state of the `hatch` prop)
-- Flush: a vertical stack and a horizontal row, each with the second frame flushed against the first (justified: a shared edge is invisible on a single frame, and the story is what proves `flush` works on both axes)
+- BordersX, BordersY, BordersList, BordersNone: one example per `borders` form other than the default `all`: the start and end rules of a column, the two dividing rules of a full-bleed band, an explicit list of sides for a grid cell, and no rules inside a grid that draws them.
+- MarksTop, MarksStart, MarksCorner, MarksList, MarksNone: one example per `marks` form other than the default `all`: the top pair a stack needs, the start pair of a row, a single corner, an explicit list of corners, and no marks.
+- Flush: a vertical stack, the second frame flushed against the first (justified: a shared edge is invisible on a single frame, and the example is what proves the rule is drawn once)
+- FlushStart: a horizontal row, the second frame flushed on its start side (justified: it proves `flush` works on the horizontal axis too)
 
 ## Constraints — DO NOT
 

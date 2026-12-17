@@ -2,10 +2,11 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick, ref } from 'vue'
 
-import Kinds from '../../../../examples/module-header/alignments.vue'
 import Default from '../../../../examples/module-header/default.vue'
 import DescriptionWidths from '../../../../examples/module-header/description-widths.vue'
 import Sizes from '../../../../examples/module-header/sizes.vue'
+import Split from '../../../../examples/module-header/split.vue'
+import Start from '../../../../examples/module-header/start.vue'
 import WithActions from '../../../../examples/module-header/with-actions.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ModuleHeader from './module-header.vue'
@@ -183,14 +184,15 @@ describe('ModuleHeader', () => {
       expect(getByRole('heading', { level: 2 })).toMatchTextContent('Everything runs at the edge')
     })
 
-    it('renders the Kinds story with one header per layout', () => {
-      const { getAllByTestId } = render(Kinds)
+    it.each([
+      ['Default', Default, 'center'],
+      ['Start', Start, 'start'],
+      ['Split', Split, 'split']
+    ])('renders exactly the layout its name says in the %s example', (_, example, align) => {
+      const roots = render(example).getAllByTestId(TESTID)
 
-      expect(getAllByTestId(TESTID).map((el) => el.getAttribute('data-align'))).toEqual([
-        'center',
-        'start',
-        'split'
-      ])
+      expect(roots).toHaveLength(1)
+      expect(roots[0]).toHaveAttribute('data-align', align)
     })
 
     it('renders the Sizes story with one header per step', () => {

@@ -8,6 +8,7 @@ import CompactRows from '../../../../examples/settings-row/compact-rows.vue'
 import Default from '../../../../examples/settings-row/default.vue'
 import Nested from '../../../../examples/settings-row/nested.vue'
 import Stackable from '../../../../examples/settings-row/stackable.vue'
+import Stacked from '../../../../examples/settings-row/stacked.vue'
 import WithHint from '../../../../examples/settings-row/with-hint.vue'
 import WithMessage from '../../../../examples/settings-row/with-message.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -153,7 +154,7 @@ describe('SettingsRow', () => {
   it('renders the examples', async () => {
     expect(
       within(render(Default).container as HTMLElement).getAllByTestId('settings-row')
-    ).toHaveLength(3)
+    ).toHaveLength(2)
     expect(
       within(render(CompactRows).container as HTMLElement).getAllByRole('switch')
     ).toHaveLength(2)
@@ -183,8 +184,19 @@ describe('SettingsRow', () => {
     )
   })
 
+  it.each([
+    ['Default', Default, 'field'],
+    ['CompactRows', CompactRows, 'compact'],
+    ['Stacked', Stacked, 'stacked']
+  ])('renders only the variant its name says in the %s example', (_, example, variant) => {
+    const rows = within(render(example).container as HTMLElement).getAllByTestId('settings-row')
+
+    expect(new Set(rows.map((row) => row.dataset['rowVariant']))).toEqual(new Set([variant]))
+  })
+
   it('has no accessibility violations', async () => {
     await expectNoA11yViolations(render(Default).container)
+    await expectNoA11yViolations(render(Stacked).container)
     await expectNoA11yViolations(render(Nested).container)
     await expectNoA11yViolations(render(WithHint).container)
   })

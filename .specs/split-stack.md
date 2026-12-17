@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 3
 created: 2026-09-26
-last_updated: 2026-12-11
-checksum: b8be5a0911c7818fe0f492aba5d8a84e5fea46c486f23e1f1a923c549ca17b1e
+last_updated: 2026-12-17
+checksum: b9f7e196a90adf251763204af3a14ea2b954281b9fce2c309ee2e870dab232a0
 ---
 
 # Band Stack — Component Spec
@@ -134,7 +134,7 @@ _None._ The pin start reads `--layout-header-height`, the height `app-header` dr
 ## Examples
 
 - Default: three `media-split` bands at `size="large"`, not pinned, so the two frames of each band and the shared hairlines are the only thing on show.
-- Sticky: the same run with `sticky` and `flush` on. It sets `parameters.layout: 'fullscreen'`; a story cannot scroll itself, so the canvas shows the resting state and the reader scrolls the Docs page to see the pile form.
+- Sticky: the same run with `sticky` and `flush` on; the example cannot scroll itself, so it shows the resting state and the reader scrolls the page to see the pile form.
 
 ## Constraints — DO NOT
 

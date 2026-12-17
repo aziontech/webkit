@@ -3,7 +3,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, defineComponent, h, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
+import Both from '../../../../examples/scroll-area/both.vue'
 import Default from '../../../../examples/scroll-area/default.vue'
+import Horizontal from '../../../../examples/scroll-area/horizontal.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ScrollArea from './scroll-area.vue'
 
@@ -529,6 +531,18 @@ describe('ScrollArea', () => {
     expect(getAllByRole('listitem').length).toBeGreaterThan(5)
     expect(container.textContent).toContain('Deployed to production')
     expect(container.textContent).not.toMatch(/Jokester|jester/)
+    await expectNoA11yViolations(container)
+  })
+
+  it.each([
+    ['Horizontal', Horizontal, 'horizontal'],
+    ['Both', Both, 'both']
+  ])('scrolls on the axis its name says in the %s example', async (_, example, orientation) => {
+    const { container, getAllByTestId } = render(example)
+    const areas = getAllByTestId('scroll-area')
+
+    expect(areas).toHaveLength(1)
+    expect(areas[0]?.getAttribute('data-orientation')).toBe(orientation)
     await expectNoA11yViolations(container)
   })
 })

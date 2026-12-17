@@ -4,33 +4,38 @@
   "examples": [
     {
       "name": "ListPage",
-      "summary": "A first-level list page: medium h1, one-line description, and the medium actions on the right, the outlined Documentation and the primary create action at one height; on a phone they stack, each at full width.",
+      "summary": "Use on a first-level list page: medium h1, one-line description, and the medium actions on the right, the outlined Documentation and the primary create action at one height. On a phone they stack, each at full width.",
       "file": "default.vue"
     },
     {
-      "name": "SettingsPage",
-      "summary": "A settings sub-page or the heading of a tab: small title and description, no actions. On a tab of a tabbed resource page the page's h1 is the resource name, so the tab's title is an h2 (`heading-level=\"2\"`).",
-      "file": "settings-page.vue"
-    },
-    {
       "name": "Sizes",
-      "summary": "The three heading scales: large for a creation hub headline, medium for a first-level page, small for detail tabs and settings sub-pages.",
+      "group": "Sizes",
+      "summary": "Pick `size` by the depth of the page: `large` for a creation hub headline, `medium` for a first-level page, `small` for detail tabs and settings sub-pages.",
       "file": "sizes.vue"
     },
     {
-      "name": "DetailPage",
-      "summary": "A detail header outside `ConsoleLayout`: the `breadcrumbs` trail above, a decorative `icon` before the title, status tags in `meta` beside it, the actions on the right and the section `tabs` across the bottom. Inside the console a tabbed resource page opens on `PageTabs` instead.",
-      "file": "detail-page.vue"
-    },
-    {
       "name": "RichDescription",
-      "summary": "The `description` slot carries inline actions — Buttons with `variant=\"link\"` — when one plain sentence is not enough.",
+      "group": "Content",
+      "summary": "Use the `description` slot when one plain sentence is not enough and the description needs inline actions, such as Buttons with `variant=\"link\"`.",
       "file": "rich-description.vue"
     },
     {
       "name": "WithInfo",
-      "summary": "Page help: `ConsoleLayout.ToolsTrigger` first in the `meta` slot puts the `Info` link right after the title, on the same line. Inside `ConsoleLayout` it opens the page's `HelpPanel` in the tools region; here, rendered alone, it only emits `click`.",
+      "group": "Content",
+      "summary": "Use to offer page help beside the title. `ConsoleLayout.ToolsTrigger` first in the `meta` slot puts the `Info` link right after the title, on the same line. Inside `ConsoleLayout` it opens the page's `HelpPanel` in the tools region; rendered alone, as here, it only emits `click`.",
       "file": "with-info.vue"
+    },
+    {
+      "name": "SettingsPage",
+      "group": "Compositions",
+      "summary": "Use on a settings sub-page or as the heading of a tab: small title and description, no actions. On a tab of a tabbed resource page the page's h1 is the resource name, so the tab's title is an h2 (`heading-level=\"2\"`).",
+      "file": "settings-page.vue"
+    },
+    {
+      "name": "DetailPage",
+      "group": "Compositions",
+      "summary": "Use on a detail page outside `ConsoleLayout`: the `breadcrumbs` trail above, a decorative `icon` before the title, status tags in `meta` beside it, the actions on the right and the section `tabs` across the bottom. Inside the console a tabbed resource page opens on `PageTabs` instead.",
+      "file": "detail-page.vue"
     }
   ]
 }

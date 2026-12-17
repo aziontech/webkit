@@ -1,11 +1,19 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 
-import Borders from '../../../../examples/registration-frame/borders.vue'
+import BordersList from '../../../../examples/registration-frame/borders-list.vue'
+import BordersNone from '../../../../examples/registration-frame/borders-none.vue'
+import BordersX from '../../../../examples/registration-frame/borders-x.vue'
+import BordersY from '../../../../examples/registration-frame/borders-y.vue'
 import Default from '../../../../examples/registration-frame/default.vue'
 import Flush from '../../../../examples/registration-frame/flush.vue'
+import FlushStart from '../../../../examples/registration-frame/flush-start.vue'
 import Hatch from '../../../../examples/registration-frame/hatch.vue'
-import Marks from '../../../../examples/registration-frame/marks.vue'
+import MarksCorner from '../../../../examples/registration-frame/marks-corner.vue'
+import MarksList from '../../../../examples/registration-frame/marks-list.vue'
+import MarksNone from '../../../../examples/registration-frame/marks-none.vue'
+import MarksStart from '../../../../examples/registration-frame/marks-start.vue'
+import MarksTop from '../../../../examples/registration-frame/marks-top.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import RegistrationFrame, { type RegistrationFrameProps } from './registration-frame.vue'
 
@@ -231,18 +239,16 @@ describe('RegistrationFrame', () => {
       expect(getByText('Framed content')).toBeInTheDocument()
     })
 
-    it('renders the Borders story with one frame per borders value', () => {
-      const { getAllByTestId } = render(Borders)
-      const frames = getAllByTestId(TESTID)
+    it.each([
+      ['BordersX', BordersX, ['end', 'start']],
+      ['BordersY', BordersY, ['bottom', 'top']],
+      ['BordersList', BordersList, ['start', 'top']],
+      ['BordersNone', BordersNone, []]
+    ])('draws exactly the rules its name says in the %s example', (_, example, expected) => {
+      const frames = render(example).getAllByTestId(TESTID)
 
-      expect(frames.map((frame) => sides(frame, 'data-borders'))).toEqual([
-        ['bottom', 'end', 'start', 'top'],
-        ['end', 'start'],
-        ['bottom', 'top'],
-        ['top'],
-        ['start', 'top'],
-        []
-      ])
+      expect(frames).toHaveLength(1)
+      expect(sides(frames[0], 'data-borders')).toEqual(expected)
     })
 
     it('renders the Hatch story with the texture on', () => {
@@ -251,31 +257,36 @@ describe('RegistrationFrame', () => {
       expect(getByTestId(TESTID)).toHaveAttribute('data-hatch', 'true')
     })
 
-    it('renders the Marks story with one frame per marks value', () => {
-      const { getAllByTestId } = render(Marks)
-      const frames = getAllByTestId(TESTID)
+    it.each([
+      ['MarksTop', MarksTop, ['top-end', 'top-start']],
+      ['MarksStart', MarksStart, ['bottom-start', 'top-start']],
+      ['MarksCorner', MarksCorner, ['top-end']],
+      ['MarksList', MarksList, ['bottom-end', 'top-start']],
+      ['MarksNone', MarksNone, []]
+    ])('draws exactly the corners its name says in the %s example', (_, example, expected) => {
+      const frames = render(example).getAllByTestId(TESTID)
 
-      expect(frames.map((frame) => sides(frame, 'data-marks'))).toEqual([
-        ['bottom-end', 'bottom-start', 'top-end', 'top-start'],
-        ['top-end', 'top-start'],
-        ['bottom-start', 'top-start'],
-        ['top-end'],
-        ['bottom-end', 'top-start'],
-        []
-      ])
+      expect(frames).toHaveLength(1)
+      expect(sides(frames[0], 'data-marks')).toEqual(expected)
+      expect(frames[0].querySelectorAll('span[aria-hidden="true"]')).toHaveLength(expected.length)
     })
 
-    it('renders the Flush story with a vertical and a horizontal shared edge', () => {
-      const { getAllByTestId } = render(Flush)
-      const [stackTop, stackBottom, rowLeft, rowRight] = getAllByTestId(TESTID)
+    it('renders the Flush story as a stack sharing one top rule', () => {
+      const [above, below] = render(Flush).getAllByTestId(TESTID)
 
-      expect(stackTop).not.toHaveAttribute('data-flush')
-      expect(stackBottom).toHaveAttribute('data-flush', 'top')
-      expect(sides(stackBottom, 'data-borders')).toEqual(['bottom', 'end', 'start'])
+      expect(above).not.toHaveAttribute('data-flush')
+      expect(below).toHaveAttribute('data-flush', 'top')
+      expect(sides(below, 'data-borders')).toEqual(['bottom', 'end', 'start'])
+      expect(sides(below, 'data-marks')).toEqual(['bottom-end', 'bottom-start'])
+    })
 
-      expect(rowLeft).not.toHaveAttribute('data-flush')
-      expect(rowRight).toHaveAttribute('data-flush', 'start')
-      expect(sides(rowRight, 'data-borders')).toEqual(['bottom', 'end', 'top'])
+    it('renders the FlushStart story as a row sharing one start rule', () => {
+      const [first, second] = render(FlushStart).getAllByTestId(TESTID)
+
+      expect(first).not.toHaveAttribute('data-flush')
+      expect(second).toHaveAttribute('data-flush', 'start')
+      expect(sides(second, 'data-borders')).toEqual(['bottom', 'end', 'top'])
+      expect(sides(second, 'data-marks')).toEqual(['bottom-end', 'top-end'])
     })
   })
 })

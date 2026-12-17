@@ -4,12 +4,12 @@ category: layout
 structure: monolithic
 status: implemented
 spec_version: 8
-checksum: 29feb187664f6cd6224ae563a73c19c59b7f47bc0258bc1755e6273c6f6e0f3a
+checksum: b3a0f3affbe2cd170f15ee16fb9128a238d2714e1ce7fd48351e8cdc4f352d38
 figma:
   url: https://www.figma.com/design/QEbHSTFDWfh4VHkBp6NWN3/Azion.com?node-id=8869-10008
   node_id: 8869:10008
 created: 2026-08-11
-last_updated: 2026-11-17
+last_updated: 2026-12-17
 ---
 
 # Spacer — Component Spec
@@ -121,8 +121,8 @@ _none_
 
 ## Examples
 
-- Default: one gap between two stub sections, so the shared rules and the vertical air are both visible (justified: an empty frame rendered alone shows nothing; the neighbours are what the story is about)
-- Sizes: composite story rendering every `size` value between stub sections
+- Default: one gap between two stub sections, so the shared rules and the vertical air are both visible (justified: an empty frame rendered alone shows nothing; the neighbours are what the example is about)
+- Sizes: composite example rendering every `size` value between stub sections
 - Hatch: the `hatch` texture on (mutually-exclusive boolean state of the `hatch` prop)
 
 ## Constraints — DO NOT

@@ -4,6 +4,7 @@ import { nextTick, ref } from 'vue'
 
 import ConsoleFooter from '../../../../examples/footer/console.vue'
 import DefaultFooter from '../../../../examples/footer/default.vue'
+import SitePlacementFooter from '../../../../examples/footer/site-placement.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Footer from './index'
 
@@ -219,6 +220,16 @@ describe('Footer', () => {
       site.unmount()
       const consoleBar = render(Footer, { props: { variant: 'console' } })
       expect(consoleBar.getByTestId('footer').getAttribute('data-variant')).toBe('console')
+    })
+
+    it.each([
+      ['Default', DefaultFooter, 'content'],
+      ['SitePlacement', SitePlacementFooter, 'site'],
+      ['Console', ConsoleFooter, 'console']
+    ])('renders exactly the placement its name says in the %s example', (_, example, variant) => {
+      const footers = render(example).getAllByTestId('footer')
+      expect(footers).toHaveLength(1)
+      expect(footers[0]?.getAttribute('data-variant')).toBe(variant)
     })
 
     it('draws no rule above itself in the content placement', () => {

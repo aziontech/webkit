@@ -4,10 +4,10 @@ category: layout
 structure: monolithic
 status: implemented
 spec_version: 6
-checksum: 89e7df9dcaa9c85a4843f4b5b2e8826d1b121cbc28e3ac9bbebbe50e54e6c30b
+checksum: 2c87f81dc3cd84913cbf8179577e5906370ca4514b45c2b4e6501f256a657095
 style_seam: true
 created: 2026-09-23
-last_updated: 2026-11-17
+last_updated: 2026-12-17
 ---
 
 # Module — Component Spec
@@ -121,7 +121,7 @@ _none_
 ## Examples
 
 - Default
-- Alignments: composite story rendering the header layouts side-by-side (justified: the layouts differ only in where the copy sits, which is legible only in comparison)
+- Center, Split: one example per remaining `align` value (the default is `start`); the layouts differ only in where the copy sits.
 - Divided: a stack of two modules with the first undivided (justified: a shared edge is invisible on a single module, and the story is what proves the rule is drawn once)
 - Padded: the module with an edge-to-edge body (mutually-exclusive boolean state of the `padded` prop)
 

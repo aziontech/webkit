@@ -4,12 +4,12 @@ category: layout
 structure: monolithic
 status: implemented
 spec_version: 9
-checksum: 37db30db841d615d6a3b9f1e1717905bd96f4e1d21dbd0fc4c88df9b1c29bb8d
+checksum: 5b6d120473d21dc0d087cc19b0d718478892d7954f77b0a934a418f10352c241
 figma:
   url: https://www.figma.com/design/QEbHSTFDWfh4VHkBp6NWN3/Azion.com?node-id=7495-24338
   node_id: 7495:24338
 created: 2026-08-11
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # Module Header — Component Spec
@@ -145,9 +145,9 @@ _none_
 
 ## Examples
 
-- Default
-- Alignments: composite story rendering every `align` value stacked, so the three layouts can be compared (justified: the difference between the layouts is structural)
+- Default: `align="center"`, the default.
 - Sizes: composite story rendering every `size` value stacked, so the three steps of the headline scale can be compared
+- Start, Split: one example per remaining `align` value; the difference between the layouts is structural.
 - WithActions: an `actions` row under the description (justified: the slot owns its own responsive layout, which no prop-driven story shows)
 - DescriptionWidths: composite story rendering the horizontal layout with every `descriptionWidth` value stacked, so the two column spans can be compared
 

@@ -3,10 +3,10 @@ name: settings-row
 category: layout
 structure: monolithic
 status: implemented
-checksum: 284233b23178b2d0762cfbbc025e5c9e856ea5dc41285891823649135f8ad3c7
+checksum: 456ed9a7fa4cda5b5d2917cd94e97f0987137bdef6e7aaa1f3b3db85eb605dca
 spec_version: 11
 created: 2026-11-10
-last_updated: 2026-12-12
+last_updated: 2026-12-17
 ---
 
 # SettingsRow — Component Spec
@@ -150,12 +150,13 @@ _none_
 
 ## Examples
 
-- SettingsCard: field and stacked rows.
+- Default: field rows, `variant="field"`, the default.
 - CompactRows: switches and a button; justified because `compact` changes where the control sits. The button row sets `stackable`, so on a phone the button drops under the copy while the switches stay at the end side.
+- Stacked: a textarea row; justified because `stacked` puts the control under the copy at the full measure.
 - WithMessage: a field with its required message; justified because the message placement is part of the contract.
-- Nested: `depth` 1 and 2; justified because the indent rule is a distinct rendered state.
 - WithHint: a row whose one-sentence description is backed by a longer `hint` beside the title; justified because the Hint glyph is a distinct rendered state.
-- Stackable: a drawer-width card whose Origin URL row sets `stackable` beside a default row; justified because the earlier stacking point is a distinct rendered state.
+- Nested: `depth` 1 and 2; justified because the indent rule is a distinct rendered state.
+- Stackable: a drawer-width card whose Address row sets `stackable` beside a default row; justified because the earlier stacking point is a distinct rendered state.
 
 ## Constraints — DO NOT
 

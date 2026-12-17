@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3735-14866
   node_id: 3735:14866
-checksum: ab923b4c0fc3cba6585709a58985fa9908daaa2e77f1c3958a82f4fa0fe67d28
+checksum: 40001206fd77cb6e2e90537c616f79012cf475e9684bc6eda34bb1e300a4c603
 created: 2026-05-22
-last_updated: 2026-12-15
+last_updated: 2026-12-17
 ---
 
 # Sidebar — Component Spec
@@ -684,6 +684,10 @@ canvas the tokens fall back to.
   carrying the account identity and its menu. Deliberately **one** complete example rather than a
   ladder of header-only / footer-only variants: the regions are independent and each is visible
   here, while what actually needs demonstrating is how the parts sit together.
+- With Secondary: **justified addition.** The `secondary` slot holding a usage summary between the
+  navigation and the footer band, with a compact control in the icon rail (`{ rail }`): the region
+  and its rail swap are not reachable from any other example.
+
 - Resizable: **justified addition.** The rail gesture is stateful and continuous: dragging the
   trailing edge, crossing the snap boundary into a collapse, the trigger at the bottom, and the edge
   affordance that brings it back. None of that is expressible as an args delta on a static story,
@@ -692,10 +696,6 @@ canvas the tokens fall back to.
 - Icon Rail: **justified addition.** `collapsible="icon"` with `shortcut`, starting collapsed: the
   icon rail, its tooltips, the `{ rail }` footer scope and the Ctrl+B toggle are a distinct
   presentation and interaction that no args delta on Default shows.
-
-- With Secondary: **justified addition.** The `secondary` slot holding a usage summary between the
-  navigation and the footer band, with a compact control in the icon rail (`{ rail }`): the region
-  and its rail swap are not reachable from any other example.
 
 - Column: **justified addition.** `collapsible="column"` beside a bar the example owns: the host's
   toggle, the column closing to nothing, the continuous drag below the minimum and the separator

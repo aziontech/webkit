@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/subheader/default.vue'
 import Sizes from '../../../../examples/subheader/sizes.vue'
+import WithActions from '../../../../examples/subheader/with-actions.vue'
 import WithInfo from '../../../../examples/subheader/with-info.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Subheader from './subheader.vue'
@@ -99,6 +100,16 @@ describe('Subheader', () => {
     expect(
       within(render(Sizes).container as HTMLElement).getAllByRole('heading', { level: 2 })
     ).toHaveLength(2)
+    expect(
+      Array.from(render(Sizes).container.querySelectorAll('[data-testid="subheader"]'), (root) =>
+        root.getAttribute('data-size')
+      )
+    ).toEqual(['medium', 'small'])
+    expect(
+      within(render(WithActions).container as HTMLElement).getByRole('button', {
+        name: 'Add payment method'
+      })
+    ).toBeTruthy()
     expect(
       within(render(WithInfo).container as HTMLElement).getByRole('button', {
         name: 'Help: Domains'

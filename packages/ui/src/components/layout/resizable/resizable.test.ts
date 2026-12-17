@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Collapsed from '../../../../examples/resizable/collapsed.vue'
+import Vertical from '../../../../examples/resizable/vertical.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../config-provider/config-provider.vue'
@@ -353,5 +354,14 @@ describe('Resizable', () => {
     expect(toggle.getAttribute('data-variant')).toBe('outline')
     await fireEvent.click(toggle)
     expect(view.getByRole('button', { name: 'Hide the preview' })).toBeTruthy()
+  })
+
+  it('stacks the panes on the vertical axis in the Vertical example', async () => {
+    const view = render(Vertical)
+    const root = view.getByTestId('resizable')
+
+    expect(root.getAttribute('data-orientation')).toBe('vertical')
+    expect(view.getByRole('separator').getAttribute('aria-orientation')).toBe('horizontal')
+    await expectNoA11yViolations(view.container)
   })
 })

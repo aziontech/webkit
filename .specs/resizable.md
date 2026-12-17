@@ -4,11 +4,11 @@ category: layout
 structure: composition
 status: implemented
 spec_version: 7
-checksum: f3e967451985e420f9c632a4c453aa95e96cf2058dbfe8f078b7ea21cca06362
+checksum: f5b4d360efd0d0b756ba85359088d150ced29090b0d9a50962b5bdffff800770
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit
 created: 2026-08-16
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # Resizable Panel — Component Spec
@@ -203,12 +203,12 @@ _none_
 
 ## Examples
 
-- Default
-- Orientations: composite story rendering a horizontal group and a vertical group side by side. The axis is this component's only variant axis, so it takes the place a `Types` story would.
-- Collapsed: the state story for `collapsible` + `v-model:open`, showing a pane at zero length and the control outside it that brings it back.
-- Disabled: the state story for the handle's `disabled` prop.
+- Default: `orientation="horizontal"`, the default: side-by-side panes divided by a vertical rail.
+- Collapsed: the state example for `collapsible` + `v-model:open`, showing a pane at zero length and the control outside it that brings it back.
+- Disabled: the state example for the handle's `disabled` prop.
+- Vertical: `orientation="vertical"`, panes stacked with the rail running across. The axis is this component's only variant axis, so it takes the place a `Types` example would.
 
-There is no `Sizes` story: the component has no `size` prop, because a pane's length is data the reader sets rather than a token the author picks.
+There is no `Sizes` example: the component has no `size` prop, because a pane's length is data the reader sets rather than a token the author picks.
 
 ## Constraints — DO NOT
 

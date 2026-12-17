@@ -3,11 +3,11 @@ name: save-bar
 category: layout
 structure: monolithic
 status: implemented
-checksum: 23ec0247e3a2d4988a15ead859f0cf7f21be1f9a32cbe2f3ac8347ebdd70fe85
+checksum: da90a935a105d77ff3f3d0ff2f227de7fea12b7de498a9b9a3c81af9cec0cafe
 spec_version: 11
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-15
+last_updated: 2026-12-17
 ---
 
 # SaveBar — Component Spec
@@ -183,7 +183,7 @@ The status sentence and the action labels come from the consumer's slots. One bu
 
 ## Examples
 
-- Floating: the dirty-state bar over a scroll region.
+- Default: `variant="floating"`, the default: the dirty-state bar over a scroll region.
 - Docked: the bar on its own row; justified because `variant` changes the layout.
 - Plain: the form footer; justified because `variant` changes the surface and width.
 - Fade: the wizard step footer with Back in `leading`; justified because `variant` changes the surface and keeps one row.
