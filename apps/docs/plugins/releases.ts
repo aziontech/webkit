@@ -11,7 +11,7 @@ const VERSION = /^(\d+)\.(\d+)\.(\d+)\.md$/
 
 const versionParts = (version: string) => version.split('.').map(Number)
 
-export function compareVersions(a: string, b: string): number {
+function compareVersions(a: string, b: string): number {
   const left = versionParts(a)
   const right = versionParts(b)
   for (let index = 0; index < 3; index += 1) {
@@ -40,7 +40,7 @@ export function frontMatter(source: string): Record<string, string> {
   )
 }
 
-export const releaseAnchor = (version: string) => `v${version.replaceAll('.', '-')}`
+const releaseAnchor = (version: string) => `v${version.replaceAll('.', '-')}`
 
 function scopeIds(part: DocPart, prefix: string): DocPart {
   if (!('html' in part)) return part

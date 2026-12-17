@@ -237,7 +237,7 @@ export function areaPageCrumbs(t: AreaLabels, page: AreaPage, title: string): Cr
   return withoutSelf([area, ...website, { label: title }], page.path)
 }
 
-export function areaCard(t: AreaLabels, to: string): AreaCard {
+function areaCard(t: AreaLabels, to: string): AreaCard {
   const fixed = FIXED_CARDS[to]
   if (fixed) {
     const { title, text } = fixed(t)
