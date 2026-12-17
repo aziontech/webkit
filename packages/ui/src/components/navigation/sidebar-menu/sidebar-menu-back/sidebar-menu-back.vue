@@ -89,9 +89,11 @@
     'hover:text-(--text-default) hover:underline focus-visible:text-(--text-default) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none focus-ring'
 
-  const rootClass = computed(() => cn(ROOT_CLASS, attrs.class as string | undefined))
+  const consumerClass = computed(() => attrs.class as string | undefined)
 
-  const trailClass = computed(() => cn(TRAIL_CLASS, attrs.class as string | undefined))
+  const rootClass = computed(() => cn(ROOT_CLASS, consumerClass.value))
+
+  const trailClass = computed(() => cn(TRAIL_CLASS, consumerClass.value))
 
   const onCrumbClick = (depth: number) => ctx.popTo(depth)
 
