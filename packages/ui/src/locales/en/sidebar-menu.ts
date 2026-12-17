@@ -2,6 +2,7 @@ export const sidebarMenu = {
   label: 'Menu',
   back: 'Back',
   backTo: 'Back to {label}',
+  path: 'Menu path',
   open: 'Open submenu',
   openNamed: 'Open {label} menu',
   collapse: 'Collapse',

@@ -1053,6 +1053,7 @@ export const ptBR: Messages = {
     label: 'Menu',
     back: 'Voltar',
     backTo: 'Voltar para {label}',
+    path: 'Caminho do menu',
     open: 'Abrir submenu',
     openNamed: 'Abrir menu {label}',
     collapse: 'Recolher',

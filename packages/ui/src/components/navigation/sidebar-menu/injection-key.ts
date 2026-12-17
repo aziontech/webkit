@@ -77,6 +77,8 @@ export interface SidebarMenuContext {
   registerLevel: (id: string, label: string, trigger: globalThis.HTMLElement | null) => void
   /** Pops the deepest level and restores focus to the trigger that pushed it. */
   pop: () => void
+  /** Keeps the first `depth` levels of the stack, pops the rest, and restores focus to the trigger of the outermost level it removed. */
+  popTo: (depth: number) => void
   /** Registers the Back button so a push can move focus to it. */
   setBackElement: (el: globalThis.HTMLElement | null) => void
   /**

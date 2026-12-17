@@ -19,6 +19,7 @@ export interface UseSidebarMenuLevelsReturn {
   registerLevel: (id: string, label: string, trigger: globalThis.HTMLElement | null) => void
   push: (level: SidebarMenuLevel, trigger: globalThis.HTMLElement | null) => void
   pop: () => void
+  popTo: (depth: number) => void
   setBackElement: (el: globalThis.HTMLElement | null) => void
   playEnter: () => void
 }
@@ -52,16 +53,19 @@ export function useSidebarMenuLevels(path: Ref<string[]>): UseSidebarMenuLevelsR
     nextTick(() => backEl.value?.focus())
   }
 
-  const pop = () => {
-    const current = path.value[path.value.length - 1]
-    if (current === undefined) return
-    const trigger = triggers.get(current) ?? null
-    triggers.delete(current)
-    path.value = path.value.slice(0, -1)
-    leaving.value = [...leaving.value, current]
+  const popTo = (depth: number) => {
+    const keep = Math.max(0, depth)
+    if (keep >= path.value.length) return
+    const removed = path.value.slice(keep)
+    const trigger = triggers.get(removed[0]) ?? null
+    for (const id of removed) triggers.delete(id)
+    path.value = path.value.slice(0, keep)
+    leaving.value = [...leaving.value, ...removed]
     start('pop')
     nextTick(() => trigger?.focus())
   }
+
+  const pop = () => popTo(path.value.length - 1)
 
   return {
     levels: computed(() => path.value.map((id) => ({ id, label: labels.value[id] ?? '' }))),
@@ -74,6 +78,7 @@ export function useSidebarMenuLevels(path: Ref<string[]>): UseSidebarMenuLevelsR
     },
     push,
     pop,
+    popTo,
     setBackElement: (el) => {
       backEl.value = el
     },

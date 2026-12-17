@@ -6,7 +6,7 @@
   import { useRoute, useRouter } from 'vue-router'
 
   import { activeArea } from '../lib/active-area'
-  import { format, messages } from '../lib/i18n'
+  import { messages } from '../lib/i18n'
   import { nav } from '../lib/nav'
   import { fullSidebarTree } from '../lib/sidebar-tree'
 
@@ -18,12 +18,6 @@
   const area = computed(() => activeArea(current.value))
 
   const tree = computed(() => fullSidebarTree(nav, messages, area.value, current.value))
-
-  const backTarget = computed(() => (path.value.length > 1 ? '' : tree.value.label))
-
-  const backLabel = computed(() =>
-    backTarget.value ? format(messages.backTo, { label: backTarget.value }) : undefined
-  )
 
   const path = ref<string[]>([...tree.value.path])
   const openKeys = ref<string[]>([])
@@ -78,16 +72,6 @@
     role="presentation"
     @navigate="onNavigate"
   >
-    <SidebarMenuBack
-      v-if="backLabel"
-      key="named"
-      :label="backTarget"
-    >
-      {{ backLabel }}
-    </SidebarMenuBack>
-    <SidebarMenuBack
-      v-else
-      key="level"
-    />
+    <SidebarMenuBack :label="tree.label" />
   </SidebarMenuRoot>
 </template>

@@ -157,9 +157,7 @@
     props.sections.map((section) => ({ ...section, url: hrefOf(section) ?? '#' }))
   )
 
-  const backLabel = computed(() =>
-    menuPath.value.length > 1 ? '' : props.rootLabel || t('docLayout.root')
-  )
+  const backLabel = computed(() => props.rootLabel || t('docLayout.root'))
 
   const { outline, activeHeading, jumpTo } = useDocLayoutOutline(headerEl)
 

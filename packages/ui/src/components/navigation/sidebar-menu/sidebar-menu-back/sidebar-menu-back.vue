@@ -13,9 +13,9 @@
   })
 
   export interface SidebarMenuBackProps {
-    /** Names the destination Back returns to, overriding the level below it on the stack. Set it to name the menu root, which has no trigger to name itself. */
+    /** Names the menu root: the first crumb of the trail, and the destination of the single Back row from the first level. The root has no trigger to name itself. */
     label?: string
-    /** The page Back links to. Set, Back renders an anchor that follows it instead of leaving the level, and renders at the root level too. */
+    /** The page Back links to. Set, Back renders a single anchor row that follows it instead of the trail, and renders at the root level too. */
     href?: string
   }
 
@@ -38,7 +38,7 @@
 
   const destination = computed(() => {
     const levels = ctx.levels.value
-    return props.label || (levels.length > 1 ? levels[levels.length - 2].label : '')
+    return levels.length > 1 ? levels[levels.length - 2].label : props.label
   })
 
   const text = computed(() =>
@@ -48,6 +48,20 @@
   )
 
   const { rail, tip } = useSidebarMenuTip(text)
+
+  const isTrail = computed(() => !props.href && !rail.value)
+
+  const rootLabel = computed(() => props.label || t('sidebarMenu.label'))
+
+  const crumbs = computed(() => {
+    const levels = ctx.levels.value
+    return [
+      { id: '', label: rootLabel.value, depth: 0 },
+      ...levels.slice(0, -1).map((level, index) => ({ ...level, depth: index + 1 }))
+    ]
+  })
+
+  const current = computed(() => ctx.levels.value[ctx.levels.value.length - 1]?.label ?? '')
 
   const ROOT_CLASS =
     'group relative flex h-8 pointer-coarse:min-h-11 w-full shrink-0 items-center gap-(--spacing-xs) ' +
@@ -67,7 +81,19 @@
     'az az-chevron-left size-4 shrink-0 leading-none text-[length:inherit] text-(--text-muted) ' +
     'group-hover:text-(--text-default) group-focus-visible:text-(--text-default) rtl:-scale-x-100'
 
+  const TRAIL_CLASS = 'relative mb-(--spacing-sm) flex w-full min-w-0 shrink-0 flex-col'
+
+  const CRUMB_CLASS =
+    'inline-flex min-h-8 pointer-coarse:min-h-11 items-center rounded-(--shape-control) px-(--spacing-2xs) ' +
+    'text-start text-label-md text-(--text-muted) underline-offset-4 ' +
+    'hover:text-(--text-default) hover:underline focus-visible:text-(--text-default) ' +
+    'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none focus-ring'
+
   const rootClass = computed(() => cn(ROOT_CLASS, attrs.class as string | undefined))
+
+  const trailClass = computed(() => cn(TRAIL_CLASS, attrs.class as string | undefined))
+
+  const onCrumbClick = (depth: number) => ctx.popTo(depth)
 
   const registerElement = (el: globalThis.Element | ComponentPublicInstance | null) => {
     ctx.setBackElement(el as globalThis.HTMLElement | null)
@@ -80,7 +106,57 @@
     :to="ctx.backHost.value ?? 'body'"
     :disabled="ctx.backHost.value === null"
   >
+    <nav
+      v-if="isTrail"
+      data-slot="sidebar-menu-back"
+      v-bind="$attrs"
+      :aria-label="t('sidebarMenu.path')"
+      :data-testid="testId"
+      :class="trailClass"
+    >
+      <ol class="flex min-w-0 flex-wrap items-center">
+        <template
+          v-for="(crumb, index) in crumbs"
+          :key="crumb.depth"
+        >
+          <li class="flex min-w-0 items-center">
+            <button
+              :ref="index === crumbs.length - 1 ? registerElement : undefined"
+              type="button"
+              :data-testid="`${testId}__crumb`"
+              :class="CRUMB_CLASS"
+              @click="onCrumbClick(crumb.depth)"
+            >
+              {{ crumb.label }}
+            </button>
+          </li>
+          <li
+            aria-hidden="true"
+            class="flex items-center"
+          >
+            <i class="az az-chevron-right size-4 shrink-0 leading-none text-(--text-muted)" />
+          </li>
+        </template>
+        <li class="flex min-w-0 items-center">
+          <span
+            aria-current="location"
+            :data-testid="`${testId}__current`"
+            class="inline-flex min-h-8 pointer-coarse:min-h-11 min-w-0 items-center px-(--spacing-2xs) text-title-sm text-(--text-default)"
+          >
+            <span class="truncate">{{ current }}</span>
+          </span>
+        </li>
+      </ol>
+      <p
+        aria-hidden="true"
+        :data-testid="`${testId}__title`"
+        class="px-(--spacing-2xs) pt-(--spacing-2xs) text-title-md text-(--text-default)"
+      >
+        {{ current }}
+      </p>
+    </nav>
     <div
+      v-else
       :data-rail="rail ? '' : undefined"
       class="relative mb-(--spacing-sm) w-full shrink-0 data-[rail]:flex data-[rail]:justify-center"
     >

@@ -34,6 +34,25 @@ describe('useSidebarMenuLevels', () => {
     scope.stop()
   })
 
+  it('pops several levels at once and refocuses the outermost removed trigger', async () => {
+    const outer = document.createElement('button')
+    const inner = document.createElement('button')
+    document.body.append(outer, inner)
+    const { path, levels, scope } = setup()
+    levels.push({ id: 'product', label: 'Product UI' }, outer)
+    levels.push({ id: 'components', label: 'Components' }, inner)
+    levels.popTo(0)
+    expect(path.value).toEqual([])
+    expect(levels.isLevelMounted('components')).toBe(true)
+    await Promise.resolve()
+    expect(document.activeElement).toBe(outer)
+    levels.popTo(3)
+    expect(path.value).toEqual([])
+    outer.remove()
+    inner.remove()
+    scope.stop()
+  })
+
   it('names a registered level and plays the enter motion from the path', () => {
     const { levels, scope } = setup(['zones'])
     levels.registerLevel('zones', 'Zones', null)

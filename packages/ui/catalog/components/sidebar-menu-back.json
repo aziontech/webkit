@@ -5,14 +5,14 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Names the destination Back returns to, overriding the level below it on the stack. Set it to name the menu root, which has no trigger to name itself."
+   "doc": "Names the menu root: the first crumb of the trail, and the destination of the single Back row from the first level. The root has no trigger to name itself."
   },
   {
    "name": "href",
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "The page Back links to. Set, Back renders an anchor that follows it instead of leaving the level, and renders at the root level too."
+   "doc": "The page Back links to. Set, Back renders a single anchor row that follows it instead of the trail, and renders at the root level too."
   }
  ]
 }

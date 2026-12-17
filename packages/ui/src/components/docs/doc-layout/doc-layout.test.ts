@@ -392,24 +392,24 @@ describe('DocLayout', () => {
       }
     ]
 
-    const back = (view: ReturnType<typeof mount>) =>
-      within(view.getByTestId('doc-layout__navigation')).getByTestId('sidebar-menu-back')
+    const crumbs = (view: ReturnType<typeof mount>) =>
+      within(view.getByTestId('doc-layout__navigation'))
+        .getAllByTestId('sidebar-menu-back__crumb')
+        .map((el) => el.textContent?.trim())
 
-    it('names the docs root on the first drill level', async () => {
+    it('names the docs root as the first crumb', async () => {
       const view = mount({ navigation: drill, activeKey: 'privacy' })
-      await waitFor(() => expect(back(view).textContent?.trim()).toBe('Back to Docs'))
+      await waitFor(() => expect(crumbs(view)).toEqual(['Docs']))
     })
 
     it('takes rootLabel over the locale default', async () => {
       const view = mount({ navigation: drill, activeKey: 'privacy', rootLabel: 'API reference' })
-      await waitFor(() => expect(back(view).textContent?.trim()).toBe('Back to API reference'))
+      await waitFor(() => expect(crumbs(view)).toEqual(['API reference']))
     })
 
-    it('names the parent row on a deeper level', async () => {
+    it('lists the parent row after the root on a deeper level', async () => {
       const view = mount({ navigation: drill, activeKey: 'privacy-2024' })
-      await waitFor(() =>
-        expect(back(view).textContent?.trim()).toBe('Back to Agreements and Policies')
-      )
+      await waitFor(() => expect(crumbs(view)).toEqual(['Docs', 'Agreements and Policies']))
     })
   })
 })

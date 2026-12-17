@@ -157,6 +157,20 @@ const nested = (backProps = '', props: Record<string, unknown> = {}) =>
 const arrow = (view: ReturnType<typeof render>, label: string) =>
   view.getByRole('button', { name: `Open ${label} menu` })
 
+const crumbs = (view: ReturnType<typeof render>) =>
+  view.queryAllByTestId('sidebar-menu-back__crumb').map((el) => el.textContent?.trim() ?? '')
+
+const crumb = (view: ReturnType<typeof render>, label: string) => {
+  const found = view
+    .getAllByTestId('sidebar-menu-back__crumb')
+    .find((el) => el.textContent?.trim() === label)
+  if (!found) throw new Error(`no crumb ${label}`)
+  return found
+}
+
+const currentLevel = (view: ReturnType<typeof render>) =>
+  view.getByTestId('sidebar-menu-back__current').textContent?.trim()
+
 const arrowOfKind = (view: ReturnType<typeof render>, type: string) => {
   const row = view
     .getAllByTestId('sidebar-menu-sub-trigger')
@@ -618,9 +632,12 @@ describe('SidebarMenu', () => {
       expect(paths[0]).toHaveLength(1)
 
       const back = await waitFor(() => view.getByTestId('sidebar-menu-back'))
-      expect(back.textContent?.trim()).toBe('Back')
-      expect(back.hasAttribute('aria-label')).toBe(false)
-      await waitFor(() => expect(document.activeElement).toBe(back))
+      expect(back.tagName).toBe('NAV')
+      expect(back.getAttribute('aria-label')).toBe('Menu path')
+      expect(crumbs(view)).toEqual(['Menu'])
+      expect(currentLevel(view)).toBe('Settings')
+      const root = crumb(view, 'Menu')
+      await waitFor(() => expect(document.activeElement).toBe(root))
 
       const level = view.getByRole('group', { name: 'Settings' })
       expect(level.getAttribute('data-type')).toBe('drill')
@@ -638,7 +655,7 @@ describe('SidebarMenu', () => {
         expect(group.hasAttribute('inert')).toBe(true)
       }
 
-      await userEvent.click(back)
+      await userEvent.click(root)
 
       await waitFor(() => expect(paths[1]).toEqual([]))
       await waitFor(() => expect(view.queryByTestId('sidebar-menu-back')).toBeNull())
@@ -660,35 +677,56 @@ describe('SidebarMenu', () => {
     it('a stack supplied through v-model:path names its level and offers Back', async () => {
       const view = render(restored())
 
-      const back = await waitFor(() => view.getByTestId('sidebar-menu-back'))
-      expect(back.textContent?.trim()).toBe('Back')
+      await waitFor(() => view.getByTestId('sidebar-menu-back'))
+      expect(crumbs(view)).toEqual(['Menu'])
+      expect(currentLevel(view)).toBe('Settings')
       expect(view.getByRole('group', { name: 'Settings' })).toBeTruthy()
       expect(view.getByRole('link', { name: 'General' })).toBeTruthy()
     })
 
-    it('the back button names the level a pop lands on', async () => {
+    it('the trail lists every level above the current one, and a crumb returns to its level', async () => {
       const view = render(nested())
 
       await userEvent.click(arrow(view, 'Settings'))
-      const back = await waitFor(() => view.getByTestId('sidebar-menu-back'))
-      expect(back.textContent?.trim()).toBe('Back')
+      await waitFor(() => expect(currentLevel(view)).toBe('Settings'))
+      expect(crumbs(view)).toEqual(['Menu'])
+      expect(view.getByTestId('sidebar-menu-back__title').textContent?.trim()).toBe('Settings')
+      expect(view.getByTestId('sidebar-menu-back__title').getAttribute('aria-hidden')).toBe('true')
+      expect(view.getByTestId('sidebar-menu-back__current').getAttribute('aria-current')).toBe(
+        'location'
+      )
 
       await userEvent.click(await waitFor(() => arrow(view, 'Security')))
-      await waitFor(() => expect(back.textContent?.trim()).toBe('Back to Settings'))
+      await waitFor(() => expect(crumbs(view)).toEqual(['Menu', 'Settings']))
+      expect(currentLevel(view)).toBe('Security')
+      await waitFor(() => expect(document.activeElement).toBe(crumb(view, 'Settings')))
 
-      await userEvent.click(back)
-      await waitFor(() =>
-        expect(view.getByTestId('sidebar-menu-back').textContent?.trim()).toBe('Back')
-      )
+      await userEvent.click(crumb(view, 'Settings'))
+      await waitFor(() => expect(currentLevel(view)).toBe('Settings'))
+      expect(crumbs(view)).toEqual(['Menu'])
     })
 
-    it('label names the destination when it is the menu root', async () => {
+    it('the root crumb leaves every level at once and refocuses the row that opened the first', async () => {
+      const paths: string[][] = []
+      const view = render(nested('', { 'onUpdate:path': (value: string[]) => paths.push(value) }))
+
+      await userEvent.click(arrow(view, 'Settings'))
+      await userEvent.click(await waitFor(() => arrow(view, 'Security')))
+      await waitFor(() => expect(crumbs(view)).toEqual(['Menu', 'Settings']))
+
+      await userEvent.click(crumb(view, 'Menu'))
+
+      await waitFor(() => expect(paths[paths.length - 1]).toEqual([]))
+      await waitFor(() => expect(view.queryByTestId('sidebar-menu-back')).toBeNull())
+      await waitFor(() => expect(document.activeElement).toBe(arrow(view, 'Settings')))
+    })
+
+    it('label names the menu root, the first crumb', async () => {
       const view = render(nested('label="app"'))
 
       await userEvent.click(arrow(view, 'Settings'))
 
-      const back = await waitFor(() => view.getByTestId('sidebar-menu-back'))
-      expect(back.textContent?.trim()).toBe('Back to app')
+      await waitFor(() => expect(crumbs(view)).toEqual(['app']))
     })
 
     it('with an href, Back is a link at the root level that names its page', async () => {
@@ -807,7 +845,7 @@ describe('SidebarMenu', () => {
     it('a stack supplied through v-model:path restores focus to its trigger on pop', async () => {
       const view = render(restored())
 
-      await userEvent.click(await waitFor(() => view.getByTestId('sidebar-menu-back')))
+      await userEvent.click(await waitFor(() => crumb(view, 'Menu')))
 
       await waitFor(() => expect(globalThis.document.activeElement).toBe(arrow(view, 'Settings')))
     })

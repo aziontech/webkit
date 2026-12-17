@@ -1054,6 +1054,7 @@ export const es: Messages = {
     label: 'Menú',
     back: 'Volver',
     backTo: 'Volver a {label}',
+    path: 'Ruta del menú',
     open: 'Abrir submenú',
     openNamed: 'Abrir menú {label}',
     collapse: 'Contraer',

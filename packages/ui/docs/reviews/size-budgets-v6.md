@@ -8039,3 +8039,23 @@ Budget-raise: css-console 28.05 KB → 28.1 KB (measured 28.05 KB gzip): the cha
 Budget-raise: tag-editor 26.75 KB → 26.8 KB (measured 26.76 KB): the tag limit message is a one/other plural, so a limit of one reads "limit of 1 tag", and TagEditor passes the limit as its count.
 
 Budget-raise: schema-form 75.2 KB → 75.25 KB (measured 75.20 KB): its tag field is TagEditor, which gained the one/other limit message.
+
+## SidebarMenu drill trail (2026-12-17, OD-1217-1)
+
+Budget-raise: console-layout-root 108.55 KB → 109.1 KB (measured 109.06 KB): its rail renders `SidebarMenu.Back`, which gained the drill trail.
+
+Budget-raise: site-layout 101.15 KB → 101.7 KB (measured 101.65 KB): it composes SiteHeaderSection, whose phone menu renders the new drill trail.
+
+Budget-raise: doc-layout 91.95 KB → 92.45 KB (measured 92.42 KB): its menu renders `SidebarMenu.Back`, which gained the drill trail.
+
+Budget-raise: site-header-section 69.8 KB → 70.3 KB (measured 70.28 KB): its phone menu renders `SidebarMenu.Back`, which gained the drill trail.
+
+Budget-raise: locales-es 16.15 KB → 16.2 KB (measured 16.15 KB): the `sidebarMenu.path` string names the new trail.
+
+Budget-raise: console-layout 109.2 KB → 109.7 KB (measured 109.67 KB): its rail renders `SidebarMenu.Back`, which gained the drill trail.
+
+Budget-raise: sidebar-menu 23.6 KB → 24.15 KB (measured 24.12 KB): its compound attaches `Back`, which gained the drill trail, and its level stack gained `popTo`, which pops several levels at once.
+
+Budget-raise: sidebar-menu-root 23 KB → 23.05 KB (measured 23.01 KB): its level stack gained `popTo`, which the trail's crumbs call to pop several levels at once.
+
+Budget-raise: sidebar-menu-back 13.3 KB → 13.9 KB (measured 13.87 KB): `SidebarMenu.Back` draws the trail of the levels above the current one (`Menu › Product UI › Components`, each crumb returning to its level) over the level's title, beside the single row it keeps for the icon rail and link mode.
