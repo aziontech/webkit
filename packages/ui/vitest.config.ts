@@ -12,6 +12,7 @@ import { DurationSequencer } from './src/test/duration-sequencer'
 import { emulateMedia } from './src/test/emulate-media'
 import { emulateTouch } from './src/test/emulate-touch'
 import { freePort } from './src/test/free-port'
+import { holdRequests, releaseRequests } from './src/test/hold-requests'
 import { LOAD_SENSITIVE_SUITES } from './src/test/load-sensitive'
 import { renderOnServer } from './src/test/server-render'
 import { StallWatchdog } from './src/test/stall-watchdog'
@@ -71,6 +72,8 @@ export default defineConfig({
         ariaSnapshot,
         emulateMedia,
         emulateTouch,
+        holdRequests,
+        releaseRequests,
         renderOnServer,
         styleTraceStart,
         styleTraceStop
