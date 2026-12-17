@@ -8,6 +8,7 @@ import { loadManifest as loadIconManifest } from '../../icons/scripts/lib/icons-
 import { getSection, parseSpecFile } from '../../../contributing/hooks/lib/spec.mjs'
 import { hydratePart } from '../src/catalog/catalog.js'
 import { composableExports } from './lib/composable-docs.mjs'
+import { sentenceTitle } from './lib/sentence-title.mjs'
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const PKG_ROOT = resolve(SCRIPT_DIR, '..')
@@ -163,6 +164,33 @@ function binding(name) {
 const REPO_URL = 'https://github.com/aziontech/webkit/blob/main'
 const SITE_URL = 'https://design.azion.com'
 
+const GENERATIVE_UI_PAGES = [
+  ['controlled', 'The model calls a tool and your app draws its own component with the result.'],
+  ['trees', 'The JSON tree a model writes, and what GenerativeView does with each node.'],
+  ['catalog', 'Which components and props a model may use, and how to narrow them for one app.'],
+  ['actions', 'Why a tree is untrusted, what never runs, and how an action meets your allow-list.'],
+  ['chat', 'The render_ui convention in the chat blocks, and the MCP tools a model writes with.'],
+  ['a2ui', 'Read A2UI 1.0 views through an adapter, and offer the Azion UI catalog to an agent.']
+]
+
+const DOC_PAGE_LINKS = {
+  'SURFACES.md': 'surfaces.md',
+  'GENERATIVE_UI.md': 'generative-ui.md',
+  'AI.md': `${SITE_URL}/ai`,
+  ...Object.fromEntries(
+    GENERATIVE_UI_PAGES.map(([slug]) => [`generative-ui/${slug}.md`, `generative-ui-${slug}.md`])
+  )
+}
+
+function docPage(file) {
+  const md = readRepo(`packages/ui/docs/${file}`) ?? ''
+  return md.replace(/\]\((\.{1,2}\/[^)#\s]+)(#[^)\s]*)?\)/g, (m, target, hash = '') => {
+    const resolved = posix.normalize(posix.join(posix.dirname(file), target))
+    const page = DOC_PAGE_LINKS[resolved]
+    return page ? `](${page}${hash})` : m
+  })
+}
+
 function specLinks(md, names) {
   return String(md)
     .split(/(^\s*```[^\n]*\n[\s\S]*?^\s*```[^\n]*$)/m)
@@ -175,7 +203,7 @@ function apiJson(api, names) {
   for (const [key, value] of Object.entries(api)) {
     linked[key] =
       key === 'examples'
-        ? value.map((x) => ({ name: x.name, file: x.file }))
+        ? value.map(({ sfc, ...x }) => x)
         : JSON.parse(specLinks(JSON.stringify(value), names))
   }
   return JSON.stringify(linked, null, 1) + '\n'
@@ -663,15 +691,48 @@ function componentApi(catalog, name) {
     assets: Object.entries(catalog.assets || {})
       .filter(([, meta]) => (meta.usedBy || []).includes(name))
       .map(([kind]) => ({ kind, page: assetPagePath(kind) })),
-    examples: catalog.examples(name).map((x) => ({ name: x.name, file: x.file, sfc: x.sfc })),
+    examples: catalog.examples(name).map((x) => ({
+      name: x.name,
+      title: x.title ?? sentenceTitle(x.name),
+      ...(x.group ? { group: x.group } : {}),
+      summary: x.summary ?? '',
+      file: x.file,
+      sfc: x.sfc
+    })),
     docs: `components/${name}.md`
   }
+}
+
+const EXAMPLES_LEAD = 'Each example ships in `@aziontech/ui`: open its file for the code.'
+const COMPACT_EXAMPLE_MAX_CHARS = 8000
+
+function exampleGroups(examples) {
+  if (!examples.some((x) => x.group)) return [{ group: null, examples }]
+  const groups = new Map()
+  for (const x of examples) {
+    const group = x.group || ''
+    if (!groups.has(group)) groups.set(group, [])
+    groups.get(group).push(x)
+  }
+  return [...groups].map(([group, list]) => ({ group, examples: list }))
+}
+
+function exampleEntry(x, depth, inline) {
+  const out = [`${'#'.repeat(depth)} ${x.title}`, '']
+  if (x.summary) out.push(x.summary, '')
+  out.push(inline ? code(x.sfc) : `File: \`${x.file}\``, '')
+  return out
 }
 
 function exampleSection(api, name, { full, inline }) {
   const out = ['## Examples', '']
   if (!full) {
-    out.push(`### ${api.examples[0].name}`, '', code(api.examples[0].sfc), '')
+    const first =
+      api.examples.find((x) => x.sfc && x.sfc.length <= COMPACT_EXAMPLE_MAX_CHARS) ??
+      api.examples[0]
+    out.push(`### ${first.title}`, '')
+    if (first.summary) out.push(first.summary, '')
+    out.push(code(first.sfc), '')
     if (api.examples.length > 1)
       out.push(
         `${api.examples.length - 1} more example(s) in [components/${name}.md](components/${name}.md).`,
@@ -679,16 +740,11 @@ function exampleSection(api, name, { full, inline }) {
       )
     return out
   }
-  if (inline) {
-    for (const x of api.examples) out.push(`### ${x.name}`, '', code(x.sfc), '')
-    return out
+  if (!inline) out.push(EXAMPLES_LEAD, '')
+  for (const { group, examples } of exampleGroups(api.examples)) {
+    if (group) out.push(`### ${group}`, '')
+    for (const x of examples) out.push(...exampleEntry(x, group ? 4 : 3, inline))
   }
-  out.push(
-    `Each example ships in \`@aziontech/ui\`: open its file for the code.`,
-    '',
-    bullets(api.examples.map((x) => `${x.name}: \`${x.file}\``)),
-    ''
-  )
   return out
 }
 
@@ -1254,28 +1310,37 @@ function foundations(catalog) {
       body: [withoutTitle(usage ?? ''), withoutTitle(section(guidelines, /^## Part B/))]
     },
     {
-      slug: 'ways-to-use',
-      title: 'Ways to use a component',
+      slug: 'surfaces',
+      title: 'Surfaces',
       summary:
-        'One component, four ways in: an app in Vue, a docs page in Markdown, a site page in JSON and an AI agent, with the kinds of component each way takes.',
-      body: [withoutTitle(readRepo('packages/ui/docs/WAYS_TO_USE.md') ?? '')],
+        'Where one component renders: a Vue app, Generative UI, a docs page in MDX and a site page in JSON, with the kinds of component each surface takes.',
+      body: [withoutTitle(docPage('SURFACES.md'))],
       compact: [
-        section(readRepo('packages/ui/docs/WAYS_TO_USE.md'), /^## The four ways in/),
-        section(readRepo('packages/ui/docs/WAYS_TO_USE.md'), /^## Which components take/),
-        'The same StatTile in each way, in full: `foundations/ways-to-use.md`.'
+        section(docPage('SURFACES.md'), /^## The four surfaces/),
+        section(docPage('SURFACES.md'), /^## Which components render where/),
+        'The same StatTile on each surface, in full: `foundations/surfaces.md`.'
       ]
     },
     {
       slug: 'generative-ui',
       title: 'Generative UI',
       summary:
-        'A model answers with Azion UI components: the controlled, declarative and open-ended levels, the tree, the generative catalog, actions, the chat convention, the MCP tools and the A2UI adapter.',
-      body: [withoutTitle(readRepo('packages/ui/docs/GENERATIVE_UI.md') ?? '')],
+        'A model answers with Azion UI components: the controlled, declarative and open-ended levels side by side, when to pick each, and the pages of the section.',
+      body: [withoutTitle(docPage('GENERATIVE_UI.md'))],
       compact: [
-        section(readRepo('packages/ui/docs/GENERATIVE_UI.md'), /^## Three levels/),
-        'The tree format, the catalog, safety, actions, the `render_ui` chat convention, the MCP tools and the A2UI mapping, in full: `foundations/generative-ui.md`.'
+        section(docPage('GENERATIVE_UI.md'), /^## Three levels/),
+        "When to pick each level and the Do and Don't of the section, in full: `foundations/generative-ui.md`. The tree, the catalog, actions, the chat and MCP tools and A2UI each have their own `foundations/generative-ui-*.md` page."
       ]
-    }
+    },
+    ...GENERATIVE_UI_PAGES.map(([slug, summary]) => {
+      const md = docPage(`generative-ui/${slug}.md`)
+      return {
+        slug: `generative-ui-${slug}`,
+        title: `Generative UI: ${/^#\s+(.+)$/m.exec(md)?.[1] ?? slug}`,
+        summary,
+        body: [withoutTitle(md)]
+      }
+    })
   ]
   pages.push(...assetPages(catalog))
   const render = (p, body) =>

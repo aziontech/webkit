@@ -382,13 +382,21 @@ async function main() {
     {
       title: 'Get a runnable usage example',
       description:
-        'A runnable single-file component: a script-setup block with the tree-shakeable import and a ' +
-        'template using the PascalCase tag with example props from the component API. Paste-and-run.',
+        'A runnable single-file component from the component examples (the same file the docs ' +
+        'site shows), with its title, group and summary saying when to use it. Returns examples: ' +
+        'every example of the component (stem, title, group, summary), so you can pick one and ' +
+        'call again with example. Without example it returns the first one. Paste-and-run.',
       inputSchema: {
-        name: z.string().describe('Component name (kebab-case), e.g. "button" or "table".')
+        name: z.string().describe('Component name (kebab-case), e.g. "button" or "table".'),
+        example: z
+          .string()
+          .optional()
+          .describe(
+            'One example: its file stem from examples (e.g. "outline", "with-icon") or its name ("WithIcon").'
+          )
       }
     },
-    async ({ name }) => json(getUsageExample(catalog, name))
+    async ({ name, example }) => json(getUsageExample(catalog, name, { example }))
   )
 
   tool(

@@ -143,6 +143,26 @@ test('the server answers over stdio from the installed @aziontech/ui catalog', a
   assert.match(demos.matches[0].starter, /^npx @aziontech\/ui create \S+ --template app$/)
   assert.ok(demos.matches[0].tests.some((entry) => entry.kind === 'visual'))
 
+  const usage = async (args) =>
+    JSON.parse(
+      (await server.request('tools/call', { name: 'get_usage_example', arguments: args })).result
+        .content[0].text
+    )
+  const firstUsage = await usage({ name: 'button' })
+  assert.equal(firstUsage.example.stem, 'default')
+  const outlineListing = firstUsage.examples.find((entry) => entry.stem === 'outline')
+  assert.equal(outlineListing.title, 'Outline')
+  assert.equal(outlineListing.group, 'Variants')
+  assert.ok(outlineListing.summary)
+  const outline = await usage({ name: 'button', example: 'outline' })
+  assert.equal(outline.ok, true)
+  assert.deepEqual(outline.example, outlineListing)
+  assert.match(outline.sfc, /variant="outline"/)
+  assert.equal((await usage({ name: 'button', example: 'WithIcon' })).example.title, 'With icon')
+  const missing = await usage({ name: 'button', example: 'nope' })
+  assert.equal(missing.ok, false)
+  assert.equal(missing.examples.length, firstUsage.examples.length)
+
   const call = await server.request('tools/call', {
     name: 'get_import',
     arguments: { name: 'button' }

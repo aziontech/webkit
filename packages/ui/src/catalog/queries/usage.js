@@ -44,8 +44,44 @@ function exampleProps(props) {
   return chosen.map((p) => ({ name: p.name, attr: exampleAttr(p) }))
 }
 
-function exampleFromStory(comp) {
-  const [example] = comp.examples
+const given = (value) => value != null && String(value).length > 0
+
+const exampleStem = (file) =>
+  String(file || '')
+    .split('/')
+    .pop()
+    .replace(/\.vue$/, '')
+
+function exampleListing(ex) {
+  return {
+    stem: exampleStem(ex.file),
+    name: ex.name,
+    title: ex.title ?? ex.name,
+    ...(ex.group ? { group: ex.group } : {}),
+    summary: ex.summary || ''
+  }
+}
+
+function findExample(examples, wanted) {
+  const key = String(wanted).trim().toLowerCase()
+  return examples.find((ex) =>
+    [exampleStem(ex.file), ex.name, ex.title].some((v) => String(v ?? '').toLowerCase() === key)
+  )
+}
+
+function exampleFromStory(comp, wanted) {
+  const examples = comp.examples.map(exampleListing)
+  const example = wanted == null ? comp.examples[0] : findExample(comp.examples, wanted)
+  if (!example) {
+    return {
+      ok: false,
+      available: true,
+      found: true,
+      name: comp.name,
+      error: `${comp.name} has no example "${wanted}". Pass one of the stems in examples.`,
+      examples
+    }
+  }
   return {
     ok: true,
     available: true,
@@ -53,9 +89,12 @@ function exampleFromStory(comp) {
     name: comp.name,
     binding: comp.binding,
     source: `example ${example.name}`,
+    example: exampleListing(example),
+    file: example.file,
     sfc: example.sfc,
-    otherExamples: comp.examples.slice(1).map((ex) => ex.name),
-    note: 'Taken from the component examples (the same SFC the docs site shows). get_component returns every example.'
+    otherExamples: comp.examples.filter((ex) => ex !== example).map((ex) => ex.name),
+    examples,
+    note: 'Taken from the component examples (the same SFC the docs site shows). Pass example (a stem from examples) for another one; get_component returns every example.'
   }
 }
 
@@ -88,12 +127,12 @@ function generatedExample(catalog, comp) {
   }
 }
 
-export function getUsageExample(catalog, name, { fromStory = true } = {}) {
+export function getUsageExample(catalog, name, { fromStory = true, example } = {}) {
   if (!catalog.available) return NOT_AVAILABLE
   const comp = getComponent(catalog, name)
   if (!comp.found) return comp
   return fromStory && comp.examples.length
-    ? exampleFromStory(comp)
+    ? exampleFromStory(comp, given(example) ? example : undefined)
     : generatedExample(catalog, comp)
 }
 
@@ -138,8 +177,6 @@ function importProblems(catalog, importPath) {
   const problem = azionUiImportProblem(catalog, raw)
   return problem ? [problem] : []
 }
-
-const given = (value) => value != null && String(value).length > 0
 
 function styleProblems(catalog, component, classes) {
   if (!given(component) || !given(classes)) return []

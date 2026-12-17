@@ -136,7 +136,18 @@ test('a component page carries the API, guidance, accessibility and code', () =>
     assert.match(page, /import Button from '@aziontech\/ui\/button'/)
   }
   assert.match(inlineFiles['components/button.md'], /```vue\n/)
-  assert.match(files['components/button.md'], /^- Default: `examples\/button\/default\.vue`$/m)
+  assert.match(
+    files['components/button.md'],
+    /^### Variants\n\n#### Default\n\nThe primary action[^\n]*\n\nFile: `examples\/button\/default\.vue`$/m
+  )
+  assert.match(
+    inlineFiles['components/button.md'],
+    /^#### With icon\n\nAn icon and a label[^\n]*\n\n```vue\n/m
+  )
+  const exampleCount = JSON.parse(
+    readFileSync(new URL('../../examples/button/examples.json', import.meta.url), 'utf8')
+  ).examples.length
+  assert.equal(files['components/button.md'].match(/^File: `examples\//gm).length, exampleCount)
 })
 
 test('a block page carries guidelines, variants and the primary SFC', () => {
@@ -163,7 +174,9 @@ test('the shipped pages name the shipped block and example files instead of inli
     if (!/^(blocks|components)\/.*\.md$/.test(file)) continue
     assert.doesNotMatch(page, /^## Code \(/m, file)
     const named = [
-      ...page.matchAll(/^- (?:[A-Za-z0-9]+: )?`((?:blocks|examples)\/[^`]+\.(?:vue|ts))`/gm)
+      ...page.matchAll(
+        /^(?:- |File: )(?:[A-Za-z0-9]+: )?`((?:blocks|examples)\/[^`]+\.(?:vue|ts))`/gm
+      )
     ]
     for (const [, path] of named) {
       assert.ok(existsSync(new URL(`../../${path}`, import.meta.url)), `${file} names ${path}`)

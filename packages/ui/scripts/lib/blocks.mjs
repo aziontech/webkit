@@ -2,12 +2,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, normalize, relative } from 'node:path'
 
 import { GUIDELINE_FILE, guidelinesSummary } from './guidelines.mjs'
+import { sentenceTitle } from './sentence-title.mjs'
 
 const PKG_PREFIX = '@aziontech/ui/'
 const BLOCK_STABILITIES = ['preview', 'ga']
-
-const EXAMPLES_PER_COMPONENT = 3
-const EXAMPLE_MAX_CHARS = 8000
 
 export function kebab(segment) {
   return String(segment)
@@ -217,12 +215,13 @@ export function readExamples(pkgRoot, knownSubpaths) {
     const list = (manifest.examples || [])
       .map((e) => ({
         name: e.name,
+        title: sentenceTitle(e.name),
+        ...(e.group ? { group: e.group } : {}),
         summary: e.summary || '',
         file: `examples/${sub}/${e.file}`,
         sfc: readText(join(root, sub, e.file))
       }))
-      .filter((e) => e.sfc && e.sfc.length <= EXAMPLE_MAX_CHARS)
-      .slice(0, EXAMPLES_PER_COMPONENT)
+      .filter((e) => e.sfc)
     if (list.length) out[id] = list
   }
   return out

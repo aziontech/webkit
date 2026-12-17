@@ -192,7 +192,7 @@ test('readBlocks rejects a block whose id does not match its folder', () => {
   }
 })
 
-test('readExamples keeps the first examples under the size cap, only for real exports', () => {
+test('readExamples keeps every example with a file, in order, only for real exports', () => {
   const pkg = mkdtempSync(join(tmpdir(), 'examples-'))
   try {
     const dir = join(pkg, 'examples/button')
@@ -212,7 +212,7 @@ test('readExamples keeps the first examples under the size cap, only for real ex
     assert.deepEqual(Object.keys(out), ['button'])
     assert.deepEqual(
       out.button.map((e) => e.name),
-      ['default', 'types', 'sizes']
+      ['default', 'huge', 'types', 'sizes', 'icons']
     )
   } finally {
     rmSync(pkg, { recursive: true, force: true })
