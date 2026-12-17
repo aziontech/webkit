@@ -745,6 +745,15 @@ export const ptBR: Messages = {
   docPageHeader: {
     lastUpdated: 'Atualizado em'
   },
+  docPager: {
+    label: 'Páginas anterior e seguinte',
+    previous: 'Anterior: {title}',
+    next: 'Próxima: {title}',
+    noPrevious: 'Não há página anterior',
+    noNext: 'Não há próxima página',
+    previousPage: 'Página anterior',
+    nextPage: 'Próxima página'
+  },
   docPreviousNext: {
     label: 'Navegação entre páginas',
     previous: 'Anterior',

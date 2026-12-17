@@ -319,6 +319,11 @@
     "entryOnly": true
   },
   {
+    "name": "doc-pager",
+    "path": "src/components/docs/doc-pager/doc-pager.vue",
+    "limit": "13.55 KB"
+  },
+  {
     "name": "doc-previous-next",
     "path": "src/components/docs/doc-previous-next/doc-previous-next.vue",
     "limit": "2.14 KB"
@@ -326,7 +331,7 @@
   {
     "name": "doc-page-header",
     "path": "src/components/docs/doc-page-header/doc-page-header.vue",
-    "limit": "43.55 KB",
+    "limit": "44.9 KB",
     "entryOnly": true
   },
   {
@@ -1215,7 +1220,7 @@
   {
     "name": "config-provider",
     "path": "src/components/layout/config-provider/config-provider.vue",
-    "limit": "17.7 KB"
+    "limit": "17.75 KB"
   },
   {
     "name": "locales-pt-BR",
@@ -1225,7 +1230,7 @@
   {
     "name": "locales-es",
     "path": "src/locales/es.ts",
-    "limit": "16.2 KB"
+    "limit": "16.25 KB"
   },
   {
     "name": "locales-console-mockup-pt-BR",

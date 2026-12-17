@@ -1863,6 +1863,7 @@ Use it to render a docs page from its Markdown source: frontmatter, headings, a 
 - Let `lastUpdated` come from the page's own frontmatter. It is the author's claim that the content changed, not the file's mtime.
 - Put the current page last in `breadcrumbs`; it is marked `active` for you.
 - Use `title` and `details` for a page ABOUT something (a tool, a product): its mark and maker are a title, and its facts belong between the deck and the meta line.
+- Put the title's line controls (a `DocPager`, one icon button) in the `actions` slot and keep them compact: they never shrink, so every pixel they take is a pixel the title scrolls under on a phone.
 - Fill the `description` slot only when the deck needs markup: a command the reader copies (`npx @aziontech/ui add <id>`) sits in `code`, a reference is a link. A plain sentence stays the `description` prop.
 
 ## Don’t
@@ -1873,7 +1874,7 @@ Use it to render a docs page from its Markdown source: frontmatter, headings, a 
 
 ## Related
 
-`DocProse`, `DocTableOfContents`, `Button` / `Tooltip` / `Separator`.
+`DocProse`, `DocTableOfContents`, `DocPager`, `Button` / `Tooltip` / `Separator`.
 
 ## Props
 
@@ -1898,7 +1899,7 @@ Use it to render a docs page from its Markdown source: frontmatter, headings, a 
 | `breadcrumbs` | — | The trail; replaces the built-in `Breadcrumb` fed by the `breadcrumbs` prop. |
 | `title` | — | The page's name; replaces the built-in `h1`, for a title that is more than a string. |
 | `description` | — | Rich deck content (a link, an inline command in `code`); the `description` prop is its plain-text fallback. |
-| `actions` | — | A control on the title's line. Empty by default; the meta line carries the page's actions. |
+| `actions` | — | A control on the title's line (a `DocPager`); filled, the title keeps one line beside it at every width. Empty by default; the meta line carries the page's actions. |
 | `details` | — | Rows between the deck and the meta line — a page's own facts, tags or references. |
 
 ## States
@@ -1907,14 +1908,23 @@ Use it to render a docs page from its Markdown source: frontmatter, headings, a 
 - Each region renders only when it has content: no breadcrumb, deck, or meta line appears empty.
 - `data-undated` on the meta line when there is no date: the line then starts with a `text` button, whose label sits one spacing step inside its own box, so the row is pulled left by exactly that padding to keep the ink…
 - The rules between entries render from `md` up only.
-- Below `sm` a passed `actions` control leaves the title's line and stacks under it at its natural width; from `sm` up the two share one row.
+- Without the `actions` slot the title region is as before: the `h1` (or the `title` slot) takes the line and wraps.
+- With the `actions` slot filled, the title region and the actions share ONE line at every width, phone included (decision OD-1217-9).
+- The scroller is a private part (`parts/`, not exported) that the root renders only while the `actions` slot is filled.
+- `data-overflow-end` on the scroller while text is hidden past its inline end edge; `data-overflow-start` while it is scrolled away from its inline start.
+- If the `actions` slot is filled only after the header mounted, the part mounts then and starts measuring; if the slot empties, the part unmounts, its observer is disconnected and the title wraps again.
+- A change of `title` (the next page of a single-page app, same header instance) resets the scroller to its inline start (`scrollLeft = 0`) and measures again, so the new title opens at its beginning with fresh attributes.
+- The fade is one CSS mask on the scroller: a single `linear-gradient` from transparent to opaque over `var(--doc-page-header-title-fade-start)` at the start and back to transparent over `var(--doc-page-header-title-fad…
+- The faded letters are a deliberate overflow cue, not text that has to meet contrast: the full title is the `h1`'s text, read whole by assistive technology, and reached by scrolling.
 - Below `md` the last-updated line takes its own row and the meta actions wrap under it, each row pulled `-ms-(--spacing-xs)` so every action's glyph starts on the date's edge.
 
 ## Accessibility
 
-- Keyboard map: `Tab` reaches the breadcrumb links and then each meta-line entry in reading order; a `tip` opens on focus, not on hover alone, so a definition is never pointer-only.
+- Keyboard map: `Tab` reaches the breadcrumb links, then the title scroller only while its title overflows (`tabindex="0"` then, no `tabindex` otherwise, so a title that fits is not a tab stop), then the `actions` contr…
 - ARIA: the root is a `header`. The title is the page's single `h1`, so authored content must start at `h2`. The "last updated" glyph is decorative (`aria-hidden`) because the words "Last updated" sit beside it, and an ISO date is wrapped in `<time datetime>` after the words "Last updated" so the machine-readable value survives formatting; a ready-made string ("Updated this morning") renders alone, with neither the prefix nor a `time` element.
 - The ISO date is parsed and rendered in **UTC** on purpose: read as local time, a bare `2026-06-30` becomes the 29th for every reader west of Greenwich.
+- The fade is a mask, never a colour: it reveals the canvas behind it, so it matches both themes, and under forced colours the text stays readable with no gradient painted over it.
+- Extension points: `data-slot="doc-page-header"` and the `data-testid` fallback `doc-page-header` on the root, `data-slot="doc-page-header-title"` and `${testId}__title` on the scroller, the exported `DocPageHeaderProps`; a consumer `class` reaches the root through `$attrs`.
 - An action with `target: '_blank'` gets an `aria-label` of its label plus ` (opens in a new tab)` (`common.newTab`), so it announces that it opens a new tab.
 
 ## Examples
@@ -1959,7 +1969,98 @@ Use the full masthead at the top of a docs page: trail, title, deck and the meta
 </template>
 ```
 
-5 more example(s) in [components/doc-page-header.md](components/doc-page-header.md).
+6 more example(s) in [components/doc-page-header.md](components/doc-page-header.md).
+
+---
+
+<!-- components/doc-pager.md -->
+
+# Doc Pager
+
+> The compact previous / next pair for the header of a documentation page: two outline arrow buttons that sit on the title's line, each a link to the neighbouring page, each with a tooltip naming the destination. A side with no neighbour stays in place as a disabled arrow that says why, so the arrows never shift between pages.
+
+- Import: `import DocPager from '@aziontech/ui/doc-pager'`
+- Category: docs · Surface: docs · Structure: monolithic
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+
+## When to use
+
+- In the `actions` slot of `DocPageHeader`, to step to the previous or next page of a docs section without scrolling to the foot of the page.
+- On a component, block or reference page that sits in an ordered list (a sidebar group), where the neighbours are known.
+- Next to a page title in any docs header that must keep the title and the arrows on one line, phone included.
+
+## Do
+
+- Pass the same `previous` and `next` objects to DocPager in the header and to `DocPreviousNext` at the foot, so both point at the same pages.
+- Pass the destination's real title in `label`; it fills the accessible name and the tooltip (`Previous: <title>` / `Next: <title>`).
+- To reword the arrows' names, pass `previousAriaLabel` / `nextAriaLabel` with a `{title}` placeholder; `previousLabel` / `nextLabel` on `DocPreviousNext` are its visible eyebrows, a different concept.
+- Leave a side `null` at the ends of a list rather than looping around; the arrow stays in place, disabled, with its reason.
+- Handle `navigate` when the app routes client-side; the `href` keeps the link real for everyone else.
+- Do not add `rtl:rotate-180` or a mirror class to the arrows: the stylesheet already mirrors them in right-to-left.
+
+## Don’t
+
+- At the foot of a page, where the reader has finished and wants to see the next title: use `DocPreviousNext`.
+- To page through rows of a data set: use `Pagination`, which owns a page number and a total.
+- To move between the steps of a task or a form: use `Stepper` or `Wizard`.
+- On a page with no reading order (a landing page, a search result): leave the header without arrows.
+
+## Related
+
+`DocPreviousNext`, `DocPageHeader`, `IconButton`, `Tooltip`, `Pagination`.
+
+## Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `previous` | `DocPreviousNextLink \| null` | `null` | false | The page before this one; `null` renders the previous arrow disabled. |
+| `next` | `DocPreviousNextLink \| null` | `null` | false | The page after this one; `null` renders the next arrow disabled. |
+| `previousAriaLabel` | `string` | `''` | false | Accessible name and tooltip of the previous arrow; `{title}` is filled with the destination title. Empty uses the catalog (`Previous: {title}`). |
+| `nextAriaLabel` | `string` | `''` | false | Accessible name and tooltip of the next arrow; `{title}` is filled with the destination title. Empty uses the catalog (`Next: {title}`). |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the `nav` landmark; write it as the aria-label attribute. Empty uses the catalog (`Previous and next pages`). |
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `navigate` | `(event: MouseEvent, page: DocPreviousNextLink)` | Fired when an enabled arrow is activated; `page` is the side that was clicked. Event first, per `event-payloads.md`. Never fired by a disabled arrow. |
+
+## States
+
+- Visual states of each arrow come from `IconButton`: `default`, `hover`, `active`, `focus-visible`, `disabled`.
+- A side with no neighbour (`null`) renders a disabled `IconButton` with `disabledReason` (`No previous page` / `No next page`): it stays focusable (`aria-disabled`), keeps its place and size, carries no tooltip and no…
+- The pair never shrinks or wraps: the root is `inline-flex shrink-0` with a fixed `--spacing-sm` gap, so a title beside it gives way first.
+- No `data-*` state on the root: the component holds no state of its own.
+
+## Accessibility
+
+- Keyboard map: `Tab` reaches the previous arrow, then the next one (a disabled arrow stays in the tab order, `aria-disabled`, so its reason can be read); `Enter` follows an enabled arrow.
+- ARIA: the root is a `nav` named from the catalog (`Previous and next pages`), overridable with `aria-label`.
+- Extension points (`contributing/docs/CODE_QUALITY.md` § 3.5): `data-slot="doc-pager"` and the `data-testid` fallback `doc-pager` on the root, inner parts `doc-pager__previous` / `doc-pager__next`; the exported `DocPagerProps`; a consumer `class` reaches the root `nav` through `$attrs` (Vue attribute fallthrough, no `cn`: no root utility is meant to be overridden).
+
+## Examples
+
+### Default
+
+Use it in the `actions` slot of `DocPageHeader` on a page in the middle of a list. Each arrow links to its neighbour and names it in a tooltip. An app that routes in-page listens to `navigate`, which carries the click and the page.
+
+```vue
+<script setup>
+  import DocPager from '@aziontech/ui/doc-pager'
+
+  const onNavigate = (event, page) => page
+</script>
+
+<template>
+  <DocPager
+    :previous="{ label: 'Avatar', href: '/components/avatar' }"
+    :next="{ label: 'ButtonGroup', href: '/components/button-group' }"
+    @navigate="onNavigate"
+  />
+</template>
+```
+
+2 more example(s) in [components/doc-pager.md](components/doc-pager.md).
 
 ---
 

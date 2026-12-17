@@ -24,6 +24,7 @@ export const NOT_CONTENT = {
   'docs/doc-layout': 'Page chrome: the docs shell.',
   'docs/doc-markdown': 'The Markdown renderer itself.',
   'docs/doc-page-header': 'Page chrome: built from the frontmatter.',
+  'docs/doc-pager': 'Page chrome: built from the navigation.',
   'docs/doc-previous-next': 'Page chrome: built from the navigation.',
   'docs/doc-prose': 'Page chrome: the prose frame DocMarkdown renders into.',
   'docs/doc-table-of-contents': 'Page chrome: built from the headings.',

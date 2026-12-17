@@ -745,6 +745,15 @@ export const es: Messages = {
   docPageHeader: {
     lastUpdated: 'Actualizado el'
   },
+  docPager: {
+    label: 'Páginas anterior y siguiente',
+    previous: 'Anterior: {title}',
+    next: 'Siguiente: {title}',
+    noPrevious: 'No hay página anterior',
+    noNext: 'No hay página siguiente',
+    previousPage: 'Página anterior',
+    nextPage: 'Página siguiente'
+  },
   docPreviousNext: {
     label: 'Navegación entre páginas',
     previous: 'Anterior',

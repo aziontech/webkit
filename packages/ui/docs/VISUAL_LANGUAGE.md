@@ -6,7 +6,7 @@ the output differs: a product visual or a scene is a Vue component, a diagram is
 backdrop is a pattern. Because they share one standard, they look like one family,
 follow light and dark, and stay current when the product changes.
 
-The bank itself, every name you can use, is in **Marketing › Assets** (`/marketing/assets`). This page
+The bank itself, every name you can use, is in **Marketing › Assets**, one page per kind (`/marketing/assets/<kind>`). This page
 is the standard those assets are built to.
 
 ## The kinds

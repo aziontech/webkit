@@ -40,6 +40,13 @@
    "group": "Compositions",
    "summary": "Use the slots for a page about something with an identity, such as an agent or an integration. Five regions are slots over their built-ins. `breadcrumbs` replaces the `breadcrumbs` prop: the built-in renders the same component, but an application's trail must push a route instead of loading the document. `title` replaces the `title` prop: a prose page's name is a string, while a page about something is an identity, a mark beside the name and the maker above it. That is a title, so it goes where the `h1` goes rather than into a band of its own. `details` holds the rows a page carries between its deck and its meta line: the subject's facts as tags, or the references a reader might want instead of the body. `description` replaces the `description` prop: a deck that carries a command the reader copies puts it in `code`. `actions` holds a control on the title's line, empty by default, because a masthead's built-in action region is the meta line below. Everything the slots do not replace stays shared: the order, the rhythm, the type scale, and the one column every row starts on.",
    "file": "examples/doc-page-header/slots.vue"
+  },
+  {
+   "name": "WithPager",
+   "title": "With pager",
+   "group": "Compositions",
+   "summary": "Put a `DocPager` in the `actions` slot of a component page to step to the previous or next page from the title's line. With the slot filled, the title and the arrows share one line at every width, phone included. A title too long for the line keeps one line and scrolls sideways under the arrows, and its clipped end fades while more of it is hidden; once scrolled, its start fades too. The arrows never shrink.",
+   "file": "examples/doc-page-header/with-pager.vue"
   }
  ]
 }

@@ -50,7 +50,7 @@ const CATEGORY_TITLES = {
   marketing: 'Marketing',
   navigation: 'Navigation',
   overlay: 'Overlay',
-  section: 'Page sections'
+  section: 'Website sections'
 }
 
 function stripComments(text) {

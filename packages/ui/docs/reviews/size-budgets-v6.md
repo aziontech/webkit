@@ -8113,3 +8113,9 @@ Budget-raise: sidebar-menu 24.9 KB → 24.95 KB (measured 24.91 KB): the root ho
 Budget-raise: sidebar-menu-root 23.35 KB → 23.4 KB (measured 23.37 KB): the same filterShown flag in the root context (OD-1217-8).
 
 Budget-raise: locales-pt-BR 16 KB → 16.1 KB (measured 16.03 KB): the Portuguese catalog gained the three `sidebarMenu` filter strings (OD-1217-5).
+
+Budget-raise: doc-page-header 43.55 KB → 44.9 KB (measured 44.86 KB): with the `actions` slot filled the title keeps one line and scrolls sideways under the controls, measured by the shared useScrollEdges in a private title part that fades the clipped edges and makes the scroller focusable only while it overflows (OD-1217-9).
+
+Budget-raise: config-provider 17.7 KB → 17.75 KB (measured 17.71 KB): the English catalog it bundles gained the seven `docPager` strings of the new DocPager (OD-1217-9).
+
+Budget-raise: locales-es 16.2 KB → 16.25 KB (measured 16.23 KB): the Spanish catalog gained the seven `docPager` strings (OD-1217-9).

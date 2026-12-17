@@ -1,20 +1,24 @@
+import '../../../test/reflow.css'
+
 import { fireEvent, render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+import { defineComponent, h } from 'vue'
 
 import Actions from '../../../../examples/doc-page-header/actions.vue'
 import Default from '../../../../examples/doc-page-header/default.vue'
 import Slots from '../../../../examples/doc-page-header/slots.vue'
+import WithPager from '../../../../examples/doc-page-header/with-pager.vue'
 import WithoutDate from '../../../../examples/doc-page-header/without-date.vue'
 import WithoutMeta from '../../../../examples/doc-page-header/without-meta.vue'
 import WrittenDate from '../../../../examples/doc-page-header/written-date.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import DocPageHeader, { type DocPageHeaderAction } from './doc-page-header.vue'
 
-// contributing/rules/testing.md: Vitest browser mode (real Chromium) loads NO Tailwind, so the
-// closing rule, the column layout and the meta line's left compensation emit nothing here —
-// the visual gate owns those. What is real without CSS: which regions render, the heading
-// level, the date formatting (pure JS), the time element's machine-readable value, which
-// element each meta entry becomes (anchor vs button), and the event payload.
+// contributing/rules/testing.md: a styled suite (reflow.css), so the title line's geometry and
+// its overflow are real. What it checks without pixels: which regions render, the heading level,
+// the date formatting (pure JS), the time element's machine-readable value, which element each
+// meta entry becomes (anchor vs button), and the event payload.
 
 const CRUMBS = [{ label: 'Docs', href: '/docs' }, { label: 'Deploy an application' }]
 
@@ -243,8 +247,9 @@ describe('DocPageHeader', () => {
         props: { title: 'Deploy an application' },
         slots: { actions: '<button type="button">Ask an agent</button>' }
       })
-      const row = getByTestId('doc-page-header').querySelector('h1')?.parentElement
+      const row = getByTestId('doc-page-header__title').parentElement
       expect(row?.contains(getByText('Ask an agent'))).toBe(true)
+      expect(row?.contains(getByTestId('doc-page-header').querySelector('h1'))).toBe(true)
     })
 
     it('puts details between the deck and the meta line', () => {
@@ -258,6 +263,154 @@ describe('DocPageHeader', () => {
       const meta = rows.findIndex((row) => row.querySelector('time'))
       expect(deck).toBeLessThan(facts)
       expect(facts).toBeLessThan(meta)
+    })
+  })
+
+  describe('the title line with actions (OD-1217-9)', () => {
+    const LONG = 'CompetitorComparisonSectionWithAVeryLongName'
+    const ACTIONS = '<button type="button" style="width: 72px">Arrows</button>'
+
+    const at390 = async (run: () => Promise<void>) => {
+      await page.viewport(390, 844)
+      try {
+        await run()
+      } finally {
+        await page.viewport(414, 896)
+      }
+    }
+
+    it('keeps the title and the actions on one line at 390px', async () => {
+      await at390(async () => {
+        const { getByTestId, getByText } = render(DocPageHeader, {
+          props: { title: LONG },
+          slots: { actions: ACTIONS }
+        })
+        const scroller = getByTestId('doc-page-header__title')
+        const heading = scroller.querySelector('h1')!
+        const control = getByText('Arrows')
+        const lineHeight = Number.parseFloat(getComputedStyle(heading).lineHeight)
+        expect(heading.getBoundingClientRect().height).toBeLessThanOrEqual(lineHeight + 1)
+        const a = scroller.getBoundingClientRect()
+        const b = control.getBoundingClientRect()
+        expect(Math.abs(a.top + a.height / 2 - (b.top + b.height / 2))).toBeLessThanOrEqual(2)
+        expect(a.right).toBeLessThanOrEqual(b.left)
+        expect(b.width).toBe(72)
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390)
+      })
+    })
+
+    it('keeps room under the line for the descenders without growing the row', async () => {
+      await at390(async () => {
+        const { getByTestId } = render(DocPageHeader, {
+          props: { title: 'Typography and spacing' },
+          slots: { actions: ACTIONS }
+        })
+        const scroller = getByTestId('doc-page-header__title')
+        const heading = scroller.querySelector('h1')!
+        const style = getComputedStyle(scroller)
+        expect(Number.parseFloat(style.paddingBottom)).toBeGreaterThan(0)
+        expect(style.marginBottom).toBe(`-${style.paddingBottom}`)
+        expect(scroller.scrollHeight).toBeLessThanOrEqual(scroller.clientHeight + 1)
+        const row = scroller.parentElement!.getBoundingClientRect()
+        expect(row.height).toBeLessThanOrEqual(heading.getBoundingClientRect().height + 1)
+      })
+    })
+
+    it('makes an overflowing title focusable and fades its end, then its start once scrolled', async () => {
+      await at390(async () => {
+        const { getByTestId, rerender } = render(DocPageHeader, {
+          props: { title: LONG },
+          slots: { actions: ACTIONS }
+        })
+        const scroller = getByTestId('doc-page-header__title')
+        await vi.waitFor(() => expect(scroller).toHaveAttribute('data-overflow-end'))
+        expect(scroller).toHaveAttribute('tabindex', '0')
+        expect(scroller).not.toHaveAttribute('data-overflow-start')
+        expect(getComputedStyle(scroller).maskImage).toContain('linear-gradient')
+        expect(
+          getComputedStyle(scroller).getPropertyValue('--doc-page-header-title-fade-end').trim()
+        ).not.toBe('0%')
+
+        scroller.scrollLeft = 60
+        scroller.dispatchEvent(new Event('scroll'))
+        await vi.waitFor(() => expect(scroller).toHaveAttribute('data-overflow-start'))
+
+        await rerender({ title: 'Button' })
+        await vi.waitFor(() => expect(scroller).not.toHaveAttribute('data-overflow-end'))
+        expect(scroller).not.toHaveAttribute('data-overflow-start')
+        expect(scroller).not.toHaveAttribute('tabindex')
+        expect(scroller.scrollLeft).toBe(0)
+      })
+    })
+
+    it('scrolls the focused title with ArrowRight and ArrowLeft, natively', async () => {
+      await at390(async () => {
+        const { getByTestId } = render(DocPageHeader, {
+          props: { title: LONG },
+          slots: { actions: ACTIONS }
+        })
+        const scroller = getByTestId('doc-page-header__title')
+        expect(scroller).toHaveAttribute('data-slot', 'doc-page-header-title')
+        await vi.waitFor(() => expect(scroller).toHaveAttribute('tabindex', '0'))
+        scroller.focus()
+        await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}')
+        let last = -1
+        await vi.waitFor(
+          () => {
+            const now = scroller.scrollLeft
+            const settled = now > 0 && now === last
+            last = now
+            expect(settled).toBe(true)
+          },
+          { interval: 100, timeout: 3000 }
+        )
+        const scrolled = scroller.scrollLeft
+        await userEvent.keyboard('{ArrowLeft}')
+        await vi.waitFor(() => expect(scroller.scrollLeft).toBeLessThan(scrolled))
+      })
+    })
+
+    it('measures the same edges in right-to-left', async () => {
+      await at390(async () => {
+        const Rtl = defineComponent({
+          render: () =>
+            h('div', { dir: 'rtl' }, [
+              h(
+                DocPageHeader,
+                { title: LONG },
+                { actions: () => h('button', { type: 'button' }, 'Arrows') }
+              )
+            ])
+        })
+        const { getByTestId, getByText } = render(Rtl)
+        const scroller = getByTestId('doc-page-header__title')
+        await vi.waitFor(() => expect(scroller).toHaveAttribute('data-overflow-end'))
+        expect(scroller).not.toHaveAttribute('data-overflow-start')
+        scroller.scrollLeft = -60
+        scroller.dispatchEvent(new Event('scroll'))
+        await vi.waitFor(() => expect(scroller).toHaveAttribute('data-overflow-start'))
+        const control = getByText('Arrows').getBoundingClientRect()
+        expect(control.right).toBeLessThanOrEqual(scroller.getBoundingClientRect().left)
+      })
+    })
+
+    it('leaves the title as it was without the actions slot', async () => {
+      await at390(async () => {
+        const { getByTestId, queryByTestId } = render(DocPageHeader, { props: { title: LONG } })
+        expect(queryByTestId('doc-page-header__title')).toBeNull()
+        const heading = getByTestId('doc-page-header').querySelector('h1')!
+        expect(getComputedStyle(heading).whiteSpace).not.toBe('nowrap')
+      })
+    })
+
+    it('renders the WithPager example with no violations', async () => {
+      await at390(async () => {
+        const { container, getByTestId } = render(WithPager)
+        const scroller = getByTestId('doc-page-header__title')
+        await vi.waitFor(() => expect(scroller).toHaveAttribute('data-overflow-end'))
+        expect(getByTestId('doc-pager')).toBeInTheDocument()
+        await expectNoA11yViolations(container)
+      })
     })
   })
 

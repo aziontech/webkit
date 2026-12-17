@@ -8,6 +8,7 @@
   import type { BreadcrumbItemData } from '../../navigation/breadcrumb/breadcrumb.vue'
   import Breadcrumb from '../../navigation/breadcrumb/breadcrumb.vue'
   import { LazyTooltip } from '../../overlay/tooltip/lib/lazy-tooltip'
+  import DocPageHeaderTitle from './parts/doc-page-header-title.vue'
 
   defineOptions({ name: 'DocPageHeader', inheritAttrs: false })
 
@@ -60,7 +61,7 @@
     breadcrumbs(): unknown
     /** The page's name; replaces the built-in `h1`, for a title that is more than a string. */
     title(): unknown
-    /** A control on the title's line. Empty by default; the meta line carries the page's actions. */
+    /** A control on the title's line (a DocPager); filled, the title keeps one line beside it at every width. Empty by default; the meta line carries the page's actions. */
     actions(): unknown
     /** Rich deck content such as a link or an inline command in code; the description prop is its plain-text fallback. */
     description(): unknown
@@ -71,7 +72,10 @@
   const attrs = useAttrs()
   const { t, formatDate } = useLocale({ docPageHeader: en.docPageHeader, common: en.common })
 
-  const testId = computed(() => (attrs['data-testid'] as string) ?? 'doc-page-header')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'doc-page-header'
+  })
 
   const DECK_CLASS =
     'm-0 text-body-md text-(--text-default) [&_code]:rounded-(--shape-control) [&_code]:inset-ring [&_code]:inset-ring-(--border-default) ' +
@@ -116,16 +120,32 @@
       />
     </slot>
     <div
-      class="flex flex-col items-start gap-(--spacing-md) sm:flex-row sm:items-center sm:justify-between sm:gap-10"
+      v-if="$slots['actions']"
+      class="flex items-center gap-(--spacing-md)"
+    >
+      <DocPageHeaderTitle
+        :title="title"
+        :test-id="testId"
+      >
+        <slot name="title">
+          <h1 class="m-0 text-heading-2xl text-(--text-default) sm:text-heading-xl">
+            {{ title }}
+          </h1>
+        </slot>
+      </DocPageHeaderTitle>
+      <div class="flex shrink-0 items-center">
+        <slot name="actions" />
+      </div>
+    </div>
+    <div
+      v-else
+      class="flex flex-col items-start"
     >
       <slot name="title">
-        <h1
-          class="m-0 w-full min-w-0 text-heading-2xl text-(--text-default) sm:w-auto sm:flex-1 sm:text-heading-xl"
-        >
+        <h1 class="m-0 w-full min-w-0 text-heading-2xl text-(--text-default) sm:text-heading-xl">
           {{ title }}
         </h1>
       </slot>
-      <slot name="actions" />
     </div>
     <p
       v-if="$slots['description'] || description"

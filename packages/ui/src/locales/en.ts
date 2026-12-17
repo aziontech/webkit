@@ -56,6 +56,7 @@ import { docCallout } from './en/doc-callout'
 import { docFrame } from './en/doc-frame'
 import { docLayout } from './en/doc-layout'
 import { docPageHeader } from './en/doc-page-header'
+import { docPager } from './en/doc-pager'
 import { docPreviousNext } from './en/doc-previous-next'
 import { docPrompt } from './en/doc-prompt'
 import { docProse } from './en/doc-prose'
@@ -236,6 +237,7 @@ export {
   docFrame,
   docLayout,
   docPageHeader,
+  docPager,
   docPreviousNext,
   docPrompt,
   docProse,
@@ -417,6 +419,7 @@ export const en = {
   docFrame,
   docLayout,
   docPageHeader,
+  docPager,
   docPreviousNext,
   docPrompt,
   docProse,

@@ -816,6 +816,7 @@
 @source "../node_modules/@aziontech/ui/src/components/docs/doc-markdown/lib/render-doc-markdown.ts";
 @source "../node_modules/@aziontech/ui/src/components/docs/doc-markdown/parse-doc-markdown.ts";
 @source "../node_modules/@aziontech/ui/src/components/docs/doc-page-header/doc-page-header.vue";
+@source "../node_modules/@aziontech/ui/src/components/docs/doc-page-header/parts/doc-page-header-title.vue";
 @source "../node_modules/@aziontech/ui/src/components/docs/doc-previous-next/doc-previous-next.vue";
 @source "../node_modules/@aziontech/ui/src/components/docs/doc-prompt/doc-prompt.vue";
 @source "../node_modules/@aziontech/ui/src/components/docs/doc-prose/doc-prose.vue";

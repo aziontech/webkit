@@ -22,6 +22,7 @@
  "related": [
   "`DocProse`: the body below it. The masthead's `h1` is chrome, so authored content starts at `h2`.",
   "`DocTableOfContents`: the rail beside the body, which lists those `h2`s.",
+  "`DocPager`: the compact previous / next arrows a component page puts in the `actions` slot, on the title's line (decision OD-1217-9). Its pair at the foot of the page is `DocPreviousNext`.",
   "`Button` / `Tooltip` / `Separator`: the meta line's entries: a quiet `text` button (an anchor when the entry has an `href`), the sentence its label has no room for, and the rule between two of them."
  ],
  "bestPractices": [
@@ -30,6 +31,7 @@
   "Let `lastUpdated` come from the page's own frontmatter. It is the author's claim that the content changed, not the file's mtime.",
   "Put the current page last in `breadcrumbs`; it is marked `active` for you.",
   "Use `title` and `details` for a page ABOUT something (a tool, a product): its mark and maker are a title, and its facts belong between the deck and the meta line.",
+  "Put the title's line controls (a `DocPager`, one icon button) in the `actions` slot and keep them compact: they never shrink, so every pixel they take is a pixel the title scrolls under on a phone.",
   "Fill the `description` slot only when the deck needs markup: a command the reader copies (`npx @aziontech/ui add <id>`) sits in `code`, a reference is a link. A plain sentence stays the `description` prop."
  ],
  "props": [
@@ -95,7 +97,7 @@
   {
    "name": "actions",
    "scope": "—",
-   "notes": "A control on the title's line. Empty by default; the meta line carries the page's actions."
+   "notes": "A control on the title's line (a `DocPager`); filled, the title keeps one line beside it at every width. Empty by default; the meta line carries the page's actions."
   },
   {
    "name": "details",
@@ -146,6 +148,13 @@
    "group": "Compositions",
    "summary": "Use the slots for a page about something with an identity, such as an agent or an integration. Five regions are slots over their built-ins. `breadcrumbs` replaces the `breadcrumbs` prop: the built-in renders the same component, but an application's trail must push a route instead of loading the document. `title` replaces the `title` prop: a prose page's name is a string, while a page about something is an identity, a mark beside the name and the maker above it. That is a title, so it goes where the `h1` goes rather than into a band of its own. `details` holds the rows a page carries between its deck and its meta line: the subject's facts as tags, or the references a reader might want instead of the body. `description` replaces the `description` prop: a deck that carries a command the reader copies puts it in `code`. `actions` holds a control on the title's line, empty by default, because a masthead's built-in action region is the meta line below. Everything the slots do not replace stays shared: the order, the rhythm, the type scale, and the one column every row starts on.",
    "file": "examples/doc-page-header/slots.vue"
+  },
+  {
+   "name": "WithPager",
+   "title": "With pager",
+   "group": "Compositions",
+   "summary": "Put a `DocPager` in the `actions` slot of a component page to step to the previous or next page from the title's line. With the slot filled, the title and the arrows share one line at every width, phone included. A title too long for the line keeps one line and scrolls sideways under the arrows, and its clipped end fades while more of it is hidden; once scrolled, its start fades too. The arrows never shrink.",
+   "file": "examples/doc-page-header/with-pager.vue"
   }
  ],
  "docs": "components/doc-page-header.md"

@@ -333,6 +333,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [DocLayout](components/doc-layout.md): The documentation chrome, composed once in the app: a sticky header (at the inline start the compact menu button, the Azion Docs mark and the section links; an empty `AppHeader.Center` spacer; at the inline end `Searc…
 - [DocMarkdown](components/doc-markdown.md): Renders a documentation page written in Markdown with Mintlify-style MDX component tags into the documentation components.
 - [DocPageHeader](components/doc-page-header.md): The masthead of a documentation page: where the reader is (the breadcrumb), what the page is (the title), what they can do with it (a Copy Page control that hands the page to an AI tool: or, through the `actions` slot…
+- [DocPager](components/doc-pager.md): Preview. The compact previous / next pair for the header of a documentation page: two outline arrow buttons that sit on the title's line, each a link to the neighbouring page, each with a tooltip naming the destination.
 - [DocPreviousNext](components/doc-previous-next.md): The previous / next pair that closes a documentation page.
 - [DocPrompt](components/doc-prompt.md): DocPrompt renders text the reader is meant to **run, not read**: the block a documentation page uses when the next step is "say this to your agent".
 - [DocProse](components/doc-prose.md): The typography contract every documentation page inherits.
@@ -462,7 +463,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [ShortcutsDialog](components/shortcuts-dialog.md): The list of every keyboard shortcut the current screen offers, opened with `?` (Shift+/) as the console keyboard standard asks.
 - [Tooltip](components/tooltip.md): Surfaces a short hint anchored to a trigger element when the user hovers, focuses, or long-presses it.
 
-## Components: Page sections
+## Components: Website sections
 
 - [ArchitectureTabsSection](components/architecture-tabs-section.md): The architecture band of a product page: a horizontal section title with one large button, over a row of up to five tabs whose active tab draws its named diagram the full width of the frame.
 - [ArticleBodySection](components/article-body-section.md): The reading page of an article.
