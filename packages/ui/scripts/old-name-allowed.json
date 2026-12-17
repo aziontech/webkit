@@ -14,7 +14,8 @@
     "^packages/ui/MIGRATION_V6\\.md$",
     "^packages/ui/scripts/check-old-name\\.mjs$",
     "^scripts/test-engines\\.mjs$",
-    "^packages/ui/test/standards/test-engines\\.test\\.mjs$"
+    "^packages/ui/test/standards/test-engines\\.test\\.mjs$",
+    "^scripts/release-notes\\.mjs$"
   ],
   "patterns": [
     "::?-webkit-[\\w-]*",
