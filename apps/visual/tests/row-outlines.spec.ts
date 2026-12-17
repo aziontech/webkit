@@ -23,7 +23,7 @@ const pages: { name: string; path: string; modes: Mode[] }[] = [
 
 for (const { name, path, modes } of pages) {
   for (const mode of modes) {
-    test(`one outline per toolbar ${name} ${label(mode)}`, async ({ page }) => {
+    test(`one outline per row ${name} ${label(mode)}`, async ({ page }) => {
       await prepare(page, mode)
       await page.goto(`${DOCS}${path}${query(mode)}`)
       await settle(page)

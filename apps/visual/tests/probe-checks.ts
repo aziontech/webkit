@@ -7,10 +7,10 @@ import { expect, type Page } from '@playwright/test'
 import { findDoubledLines } from './doubled-lines'
 import { findShortEmptyStates } from './empty-fill'
 import { findTightRegions } from './region-gaps'
+import { findMixedRowOutlines } from './row-outlines'
 import { findTextOnLines } from './text-on-line'
 import { findGraphicsOnTexture } from './texture-backdrop'
 import { findMixedToolbarHeights } from './toolbar-heights'
-import { findMixedToolbarOutlines } from './toolbar-outlines'
 
 type Assert = typeof expect
 
@@ -74,13 +74,13 @@ export async function expectOneOutline(page: Page, assert: Assert = expect) {
   await assert
     .poll(
       async () =>
-        (await page.evaluate(findMixedToolbarOutlines)).map(
+        (await page.evaluate(findMixedRowOutlines)).map(
           (pair) =>
-            `${pair.toolbar}: ${pair.first} (${pair.firstColor}) | ${pair.second} (${pair.secondColor}), ${pair.height}px`
+            `${pair.row}: ${pair.first} (${pair.firstBorder}) | ${pair.second} (${pair.secondBorder}), ${pair.height}px, gap ${pair.gap}px`
         ),
       {
         message:
-          'side-by-side outlined controls in one toolbar draw two border colours: a header control takes the toolbar outline, only a text field keeps the field outline',
+          'side-by-side outlined controls in one row draw two border colours: a control beside an outline button takes --border-default, only a text field or a labelled form field keeps the field outline',
         timeout: 10_000
       }
     )

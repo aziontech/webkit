@@ -38,6 +38,7 @@ import requireComposableScopeCleanup from './rules/require-composable-scope-clea
 import requireConfirmDestructive from './rules/require-confirm-destructive.js'
 import requireContainerWidth from './rules/require-container-width.js'
 import requireHeaderSearch from './rules/require-header-search.js'
+import requireInputGroupField from './rules/require-input-group-field.js'
 import requireReadonlyComposableReturn from './rules/require-readonly-composable-return.js'
 import requireStableSlotForwarding from './rules/require-stable-slot-forwarding.js'
 import requireTagSeverity from './rules/require-tag-severity.js'
@@ -85,7 +86,8 @@ const rules = {
   'no-tabs-in-page-header': noTabsInPageHeader,
   'require-confirm-destructive': requireConfirmDestructive,
   'require-tag-severity': requireTagSeverity,
-  'prefer-table-cell-category': preferTableCellCategory
+  'prefer-table-cell-category': preferTableCellCategory,
+  'require-input-group-field': requireInputGroupField
 }
 
 const FILES = [
@@ -159,7 +161,8 @@ const RECOMMENDED = {
   'no-tabs-in-page-header': 'warn',
   'require-confirm-destructive': 'warn',
   'require-tag-severity': 'warn',
-  'prefer-table-cell-category': 'error'
+  'prefer-table-cell-category': 'error',
+  'require-input-group-field': 'error'
 }
 
 export const HEURISTIC_RULES = Object.freeze([

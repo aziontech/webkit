@@ -8,7 +8,7 @@ import { parseArgs } from 'node:util'
 import { chromium } from '@playwright/test'
 
 import { blocks, exampleGroups, stem } from '../tests/lib.ts'
-import { findMixedToolbarOutlines } from '../tests/toolbar-outlines.ts'
+import { findMixedRowOutlines } from '../tests/row-outlines.ts'
 
 const { values } = parseArgs({
   options: {
@@ -89,7 +89,7 @@ async function worker() {
         timeout: 30_000
       })
       await page.evaluate(() => document.fonts.ready)
-      const lines = await page.evaluate(findMixedToolbarOutlines)
+      const lines = await page.evaluate(findMixedRowOutlines)
       if (lines.length > 0) failures.push({ route, width, theme, lines })
     } catch (error) {
       failures.push({ route, width, theme, error: String(error).slice(0, 120) })
@@ -110,11 +110,11 @@ for (const failure of failures.sort(
   for (const pair of failure.lines ?? []) {
     count++
     console.log(
-      `  ${pair.toolbar}: ${pair.first} (${pair.firstColor}) | ${pair.second} (${pair.secondColor}), ${pair.height}px`
+      `  ${pair.row}: ${pair.first} (${pair.firstBorder}) | ${pair.second} (${pair.secondBorder}), ${pair.height}px, gap ${pair.gap}px`
     )
   }
 }
 console.log(
-  `${jobs.length} pages checked, ${failures.filter((f) => f.lines).length} with mixed toolbar outlines, ${count} mixed pairs, ${failures.filter((f) => f.error).length} errors`
+  `${jobs.length} pages checked, ${failures.filter((f) => f.lines).length} with mixed row outlines, ${count} mixed pairs, ${failures.filter((f) => f.error).length} errors`
 )
 process.exitCode = count > 0 || failures.some((f) => f.error) ? 1 : 0

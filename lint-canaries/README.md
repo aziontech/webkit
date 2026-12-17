@@ -36,14 +36,14 @@ lint-canaries/
     typescript/           # §4 — @typescript-eslint/*, unused-imports/no-unused-vars
     import-hygiene/       # §5 — simple-import-sort/*, import/*, unused-imports/no-unused-imports
     clean-code/           # §6 — no-console, no-debugger, prefer-const
-    Azion UI/               # azion-ui/* rules from the package ESLint plugin (no-physical-direction, its gradient case)
+    Azion UI/               # azion-ui/* rules from the package ESLint plugin (no-physical-direction, its gradient case, prefer-table-cell-category, require-input-group-field)
     blocks/               # blocks/no-literal-copy, the repo rule over packages/ui/blocks (F12-LB-1)
   stylelint/              # §7 — one .css per rule
   oxfmt/                  # §8 — files that must stay "unformatted"
   commitlint/             # §10 — one wrong commit message per .txt
 ```
 
-61 canaries: 43 ESLint · 9 Stylelint · 2 Oxfmt · 7 commitlint.
+62 canaries: 44 ESLint · 9 Stylelint · 2 Oxfmt · 7 commitlint.
 
 ## Why these files never break the normal pipeline
 

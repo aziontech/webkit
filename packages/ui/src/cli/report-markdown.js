@@ -39,7 +39,10 @@ const RULE_PURPOSE = {
     'content inside an Azion UI component with no default slot, never rendered',
   'require-stable-slot-forwarding':
     'slot forwarded behind a slots check on a component in a list, so every row re-renders',
-  'prefer-hint': 'hand-made help (a typed ?, an info icon in a Tooltip) or a paragraph in a Tooltip'
+  'prefer-hint':
+    'hand-made help (a typed ?, an info icon in a Tooltip) or a paragraph in a Tooltip',
+  'require-input-group-field':
+    'InputGroup with no text field, drawing the field outline around a button-like row'
 }
 
 const TEMPLATE_ONLY_RULES = [
@@ -55,7 +58,8 @@ const TEMPLATE_ONLY_RULES = [
   'prefer-table-cell-category',
   'no-dropped-children',
   'prefer-hint',
-  'require-stable-slot-forwarding'
+  'require-stable-slot-forwarding',
+  'require-input-group-field'
 ]
 
 function bare(rule) {

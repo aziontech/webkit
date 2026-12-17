@@ -132,6 +132,10 @@ const ESLINT_CANARIES = [
     file: 'eslint/azion-ui/prefer-table-cell-category.vue',
     rule: 'azion-ui/prefer-table-cell-category'
   },
+  {
+    file: 'eslint/azion-ui/require-input-group-field.vue',
+    rule: 'azion-ui/require-input-group-field'
+  },
   // ESLint — repo rules for blocks
   { file: 'eslint/blocks/no-literal-copy.vue', rule: 'blocks/no-literal-copy' }
 ]

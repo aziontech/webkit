@@ -147,6 +147,7 @@ export default [
       'azion-ui/no-physical-direction': 'error',
       'azion-ui/prefer-table-cell-category': 'error',
       'azion-ui/require-stable-slot-forwarding': 'error',
+      'azion-ui/require-input-group-field': 'error',
       'vue/no-undef-components': ['error', { ignorePatterns: ['^Router(Link|View)$'] }]
     }
   },

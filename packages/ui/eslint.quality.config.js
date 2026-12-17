@@ -94,7 +94,8 @@ export default [
     rules: {
       'azion-ui/no-unowned-element': ['error', { owners: true }],
       'azion-ui/no-hardcoded-motion': 'error',
-      'azion-ui/prefer-hint': 'error'
+      'azion-ui/prefer-hint': 'error',
+      'azion-ui/require-input-group-field': 'error'
     }
   },
   blockCopyConfig('blocks')

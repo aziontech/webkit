@@ -154,19 +154,21 @@ sets these variables on the dashboard's root element, and every chart inside re-
   `:style` or `[--chart-series-1:…]` classes; `azion-ui/no-style-override` allows exactly these
   variables (`CHART_PALETTE_VARIABLES` in `@aziontech/ui/eslint-plugin`) and nothing else.
 
-## One outline per toolbar
+## One outline per row
 
-Outlined controls side by side in a header or a toolbar share one border colour: the toolbar's
-`--border-default`, the outline of `IconButton variant="outline"`, `Button variant="outline"` and
-`SearchTrigger`. `--border-input` is the form field outline; it belongs to a text field you type in
-and to a field in a form, never to a button-like control in a header. A header language switch is
-`LanguageSelect variant="ghost"`, not a field-sized `Select`; a header switcher of any other kind is
-`Select variant="ghost"`.
+Outlined controls side by side in one row (a header, a toolbar, a card header, a filter bar) share
+one border colour: the button outline `--border-default`, the outline of
+`IconButton variant="outline"`, `Button variant="outline"`, `SearchTrigger` and `ToggleGroup`.
+`--border-input` is the form field outline; it belongs to a text field you type in and to a labelled
+field in a form, never to a button-like control beside outline buttons. A header language switch is
+`LanguageSelect variant="ghost"`, not a field-sized `Select`; a switcher of any other kind in a row
+of buttons is `Select variant="ghost"`. An `InputGroup` frames a text field: a picker, a value or
+icon buttons without one sit in a plain row instead (`azion-ui/require-input-group-field`).
 
 - **Do:** a search field, a ghost `LanguageSelect`, outline icon buttons: one border colour in the row.
 - **Don't:** a field-sized `Select` (`--border-input`) between outline icon buttons (`--border-default`).
 
-The styled visual suite checks it on every docs page, example and block (`toolbar-outlines.spec.ts`).
+The styled visual suite checks it on every docs page, example and block (`row-outlines.spec.ts`).
 
 ## One height per toolbar row
 
