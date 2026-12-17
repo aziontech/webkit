@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, onScopeDispose, ref, useAttrs } from 'vue'
 
+  import { useElementListener } from '../../../../composables/use-element-listener'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
@@ -104,6 +105,8 @@
     }
   }
 
+  useElementListener(rootEl, 'keydown', onKeydown)
+
   const onPick = (_event: globalThis.Event, value: string | number) => {
     const node = siblings.value.find((item) => item.id === value)
     if (node && node.id !== currentLevel.value?.id) ctx.swap({ id: node.id, label: node.label })
@@ -125,7 +128,6 @@
       role="search"
       :data-testid="testId"
       :class="ROOT_CLASS"
-      @keydown="onKeydown"
     >
       <div class="flex w-full min-w-0 items-center gap-(--spacing-2xs)">
         <Input
