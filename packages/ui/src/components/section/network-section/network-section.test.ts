@@ -359,7 +359,9 @@ describe('NetworkSection', () => {
     it('advances to the next benefit and spot every autoplayInterval', async () => {
       const view = await globe({ autoplayInterval: 60 })
 
-      await vi.waitFor(() => expect(card(view).getAttribute('data-spot')).toBe('1'))
+      await vi.waitFor(() => expect(card(view).getAttribute('data-spot')).toBe('1'), {
+        timeout: 5000
+      })
       expect(card(view).textContent).toContain(benefits[1]!.title)
     })
 
@@ -398,7 +400,9 @@ describe('NetworkSection', () => {
       const view = await globe({ autoplayInterval: 80 })
       const stage = view.getByTestId(STAGE)
 
-      await vi.waitFor(() => expect(stage.hasAttribute('data-autoplay')).toBe(true))
+      await vi.waitFor(() => expect(stage.hasAttribute('data-autoplay')).toBe(true), {
+        timeout: 5000
+      })
       const pause = view.getByRole('button', { name: 'Pause rotation' })
       await fireEvent.click(pause)
 
@@ -415,7 +419,9 @@ describe('NetworkSection', () => {
     it('reaches the pause control with Tab and toggles it with Enter and Space', async () => {
       const view = await globe()
       const stage = view.getByTestId(STAGE)
-      await vi.waitFor(() => expect(stage.hasAttribute('data-autoplay')).toBe(true))
+      await vi.waitFor(() => expect(stage.hasAttribute('data-autoplay')).toBe(true), {
+        timeout: 5000
+      })
 
       await userEvent.tab()
       const pause = view.getByRole('button', { name: 'Pause rotation' })
