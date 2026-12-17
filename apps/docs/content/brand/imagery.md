@@ -30,7 +30,7 @@ The brand uses three quiet patterns behind content: sparse dots, dense dots and 
 
 Product visuals, scenes, diagrams, backdrops and brand marks are one asset system, all built in code to one standard. Only the output differs: a product visual or a scene is a live component, a diagram is data. Illustrations are deprecated: no new page takes one.
 
-- **The bank:** every asset by name is in [Marketing › Assets](/marketing/assets). Use them as they are; the theme repaints them for light and dark.
+- **The bank:** every asset by name is in [Marketing › Assets](/marketing/assets/product-visuals), one page per kind. Use them as they are; the theme repaints them for light and dark.
 - **The standard:** how they are built (color roles, canvas, motion, content) is in [Foundations › Visual language](/foundations/visual-language).
 - **Which kind:** a picture of a screen is a product visual; a concept or how pieces connect is a diagram; a whole workflow played out is a scene; depth behind words is a backdrop.
 

@@ -11,7 +11,7 @@
     type WebsiteIndex
   } from '../lib/areas'
   import { messages, pageTitle } from '../lib/i18n'
-  import { componentGroups, websiteBlocks, websiteComponents } from '../lib/nav'
+  import { componentGroups, websiteBlocks, websiteComponents, websiteIndexCrumbs } from '../lib/nav'
 
   const route = useRoute()
   const t = messages
@@ -19,11 +19,7 @@
   const view = computed(() => route.meta.websiteIndex as WebsiteIndex)
   const title = computed(() => t[WEBSITE_INDEX_LABEL[view.value]])
 
-  const breadcrumbs = computed(() => [
-    { label: t.areaMarketing, href: '/marketing' },
-    ...(view.value === 'docs' ? [] : [{ label: t.areaWebsite, href: '/marketing/website' }]),
-    { label: title.value }
-  ])
+  const breadcrumbs = computed(() => websiteIndexCrumbs(t, title.value))
 
   const groups = computed(() =>
     view.value === 'frame'

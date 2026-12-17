@@ -92,7 +92,6 @@
       {
         heading: m.areaMarketing,
         items: [
-          page('/marketing', m.areaMarketing, m.marketingIntro),
           ...areaPages('marketing'),
           ...WEBSITE_INDEXES.map((view) =>
             page(websiteIndexPath(view), m[WEBSITE_INDEX_LABEL[view]], '')

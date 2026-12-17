@@ -12,6 +12,7 @@ export type DocCode = Highlighted & { lang: string; file?: string }
 export type DocPart = { html: string } | { pair: DocPair } | { code: DocCode }
 export type DocHeading = { id: string; text: string; depth: number }
 export type MarkdownDoc = { parts: DocPart[]; title: string; toc?: DocHeading[] }
+export type ReleaseNotes = { version: string; date: string; parts: DocPart[] }
 export type GuidelinesDoc = {
   title: string
   lead: string

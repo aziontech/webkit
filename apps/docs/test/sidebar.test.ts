@@ -10,15 +10,29 @@ import {
 import { buildIndex, navIndex } from '../plugins/content.ts'
 import {
   AREA_MENUS,
+  AREA_PAGES,
   AREA_SECTIONS,
   type AreaId,
   areaOf,
+  ASSET_KINDS,
+  assetKindPath,
   isWebsiteCategory,
-  type MenuArea
+  type MenuArea,
+  VISUAL_CATEGORIES,
+  WEBSITE_INDEX_LABEL,
+  WEBSITE_INDEXES,
+  websiteIndexPath
 } from '../src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
-import type { Messages } from '../src/lib/i18n.ts'
-import { createNav } from '../src/lib/nav-build.ts'
+import { type Messages, messages } from '../src/lib/i18n.ts'
+import {
+  areaPageCrumbs,
+  assetCrumbs,
+  componentCrumbs,
+  type Crumb,
+  createNav,
+  websiteIndexCrumbs
+} from '../src/lib/nav-build.ts'
 import { PATTERN_REFERENCES, PATTERN_SLUGS, patternHref } from '../src/lib/patterns.ts'
 import { fullSidebarTree, levelId, sidebarTree } from '../src/lib/sidebar-tree.ts'
 
@@ -49,8 +63,11 @@ const ROUTES = [
   '/brand/logo',
   '/brand/messaging',
   '/brand/interface-text',
-  '/marketing',
   '/marketing/slides',
+  '/marketing/assets/product-visuals',
+  '/marketing/assets/product-visuals/dns',
+  '/marketing/assets/scenes',
+  '/marketing/assets/backdrops',
   '/marketing/events',
   '/foundations/messages',
   '/foundations/sample-data',
@@ -114,10 +131,10 @@ test('the first sidebar level holds only the area’s own pages, in their order 
     brand.groups.map((group) => group.label),
     ['areaBrand', 'areaContent']
   )
-  const marketing = sidebarTree(nav, t, 'marketing', '/marketing')
+  const marketing = sidebarTree(nav, t, 'marketing', '/marketing/website')
   assert.deepEqual(
     marketing.groups.map((group) => group.label),
-    ['areaMarketing', 'marketingTemplates']
+    ['marketingWebsite', 'assets', 'marketingTemplates']
   )
   const foundations = rows(sidebarTree(nav, t, 'foundations', '/foundations').groups)
   assert.deepEqual(
@@ -134,7 +151,9 @@ test('a page with children is a drill row whose level opens with that page', () 
     '/marketing/website/sections': 'marketing',
     '/marketing/website/elements': 'marketing',
     '/marketing/website/frame': 'marketing',
-    '/marketing/docs': 'marketing'
+    '/marketing/docs': 'marketing',
+    '/marketing/assets/product-visuals': 'marketing',
+    '/marketing/assets/scenes': 'marketing'
   }
   for (const [to, id] of Object.entries(drills)) {
     const { groups } = sidebarTree(nav, t, id, to)
@@ -192,7 +211,8 @@ test('the phone menu holds every area as a level, and opens on the page that is 
   )
   assert.deepEqual(full('/').path, [])
   assert.equal(full('/').activeKey, '/')
-  assert.ok(root.every((node) => !node.groups || !node.href || node.id === levelId('/product-ui')))
+  const opensPage = new Set([levelId('/product-ui'), levelId('/marketing')])
+  assert.ok(root.every((node) => !node.groups || !node.href || opensPage.has(node.id)))
   assert.deepEqual(full('/foundations/color').path, ['level:/foundations'])
   assert.deepEqual(full('/components/button').path, ['level:/product-ui', 'level:/components'])
   assert.equal(full('/components/button').activeKey, '/components/button')
@@ -285,4 +305,149 @@ test('Product UI opens on Get started, with no Overview row', () => {
   assert.equal(product.href, '/product-ui')
   const brand = full.groups[0]!.items.find((node) => node.id === levelId('/brand'))!
   assert.equal(brand.href, undefined)
+})
+
+const SCENES = [
+  '/components/assets/console-application-scene',
+  '/components/assets/console-trace-scene',
+  '/components/assets/runtime-api-scene'
+]
+
+test('Marketing opens on Building a website, in three labelled sections, with no Overview row', () => {
+  const full = fullSidebarTree(nav, t, 'marketing', '/marketing/website')
+  const marketing = full.groups[0]!.items.find((node) => node.id === levelId('/marketing'))!
+  assert.equal(marketing.href, '/marketing/website')
+  assert.equal(marketing.type, 'drill')
+  assert.deepEqual(
+    (marketing.groups ?? []).map((group) => group.label),
+    ['marketingWebsite', 'assets', 'marketingTemplates']
+  )
+  const first = rows(marketing.groups ?? [])
+  assert.equal(first[0]?.href, '/marketing/website')
+  assert.ok(!first.some((node) => node.label === 'overview'))
+  assert.ok(!everyNode(marketing.groups ?? []).some((node) => node.href === '/marketing'))
+  assert.ok(!everyNode(marketing.groups ?? []).some((node) => node.href === '/marketing/assets'))
+  assert.deepEqual(
+    (marketing.groups ?? [])[0]!.items.map((node) => node.href),
+    ['/marketing/website', '/marketing/website/rules', undefined, undefined, undefined, undefined]
+  )
+  assert.deepEqual(full.path, ['level:/marketing'])
+  assert.equal(full.activeKey, '/marketing/website')
+  const own = sidebarTree(nav, t, 'marketing', '/marketing/website')
+  assert.deepEqual(
+    own.groups[0]!.items.map((node) => node.href),
+    [
+      '/marketing/website',
+      '/marketing/website/rules',
+      '/marketing/website/sections',
+      '/marketing/website/elements',
+      '/marketing/website/frame',
+      '/marketing/docs'
+    ]
+  )
+})
+
+test('Assets lists its kinds directly; Scenes is a level with its page and the three scene pages', () => {
+  const { groups } = sidebarTree(nav, t, 'marketing', '/marketing/assets/scenes')
+  const assets = groups[1]!.items
+  assert.deepEqual(
+    assets.map((node) => node.href),
+    [
+      '/marketing/assets/product-visuals',
+      '/marketing/assets/scenes',
+      '/marketing/assets/backdrops',
+      '/marketing/assets/diagrams',
+      '/marketing/assets/illustrations'
+    ]
+  )
+  assert.equal(assets.at(-1)?.tagValue, 'deprecated')
+  const scenes = assets[1]!
+  assert.equal(scenes.type, 'drill')
+  assert.deepEqual(
+    rows(scenes.groups ?? []).map((node) => node.href),
+    ['/marketing/assets/scenes', ...SCENES]
+  )
+  assert.ok(!(scenes.groups ?? []).some((group) => group.label === 'Scenes'))
+  const visuals = assets[0]!
+  assert.equal(rows(visuals.groups ?? [])[0]?.href, '/marketing/assets/product-visuals')
+  assert.ok(rows(visuals.groups ?? []).some((node) => node.href?.endsWith('/product-visuals/dns')))
+  for (const route of SCENES) {
+    assert.equal(area(route), 'marketing', route)
+    const own = tree(route)
+    assert.deepEqual(own.path, [levelId('/marketing/assets/scenes')], route)
+    assert.equal(own.activeKey, route)
+    const full = fullSidebarTree(nav, t, area(route), route)
+    assert.deepEqual(full.path, [levelId('/marketing'), levelId('/marketing/assets/scenes')], route)
+  }
+})
+
+test('a scene page sits under Marketing › Assets › Scenes in its breadcrumb', () => {
+  assert.deepEqual(componentCrumbs(t, 'scenes', 'ConsoleTraceScene'), [
+    { label: 'areaMarketing', href: '/marketing/website' },
+    { label: 'assets', href: '/marketing/assets/product-visuals' },
+    { label: 'Scenes', href: '/marketing/assets/scenes' },
+    { label: 'ConsoleTraceScene' }
+  ])
+  assert.deepEqual(componentCrumbs(t, 'action'), [
+    { label: 'components', href: '/components' },
+    { label: 'Actions' }
+  ])
+})
+
+test('every breadcrumb links each crumb but the last', () => {
+  const trails: [string, Crumb[]][] = [
+    ...index.components.map((item): [string, Crumb[]] => [
+      item.name,
+      componentCrumbs(t, item.category, item.title)
+    ]),
+    ...WEBSITE_INDEXES.map((view): [string, Crumb[]] => [
+      view,
+      websiteIndexCrumbs(t, t[WEBSITE_INDEX_LABEL[view]])
+    ]),
+    ...AREA_PAGES.map((page): [string, Crumb[]] => [page.path, areaPageCrumbs(t, page, 'Title')]),
+    ['assets', assetCrumbs(t, null)],
+    ...ASSET_KINDS.map((kind): [string, Crumb[]] => [kind, assetCrumbs(t, kind)]),
+    ...VISUAL_CATEGORIES.map(({ id, title }): [string, Crumb[]] => [
+      id,
+      assetCrumbs(t, 'product-visuals', title)
+    ])
+  ]
+  for (const [name, trail] of trails)
+    for (const crumb of trail.slice(0, -1)) assert.ok(crumb.href, `${name}: ${crumb.label}`)
+})
+
+test('no breadcrumb links to the page it sits on', () => {
+  const trails: [string, Crumb[]][] = [
+    ...WEBSITE_INDEXES.map((view): [string, Crumb[]] => [
+      websiteIndexPath(view),
+      websiteIndexCrumbs(t, t[WEBSITE_INDEX_LABEL[view]])
+    ]),
+    ...AREA_PAGES.map((page): [string, Crumb[]] => [page.path, areaPageCrumbs(t, page, 'Title')]),
+    ...ASSET_KINDS.map((kind): [string, Crumb[]] => [assetKindPath(kind), assetCrumbs(t, kind)])
+  ]
+  for (const [path, trail] of trails)
+    for (const crumb of trail) assert.notEqual(crumb.href, path, `${path}: ${crumb.label}`)
+  assert.deepEqual(
+    assetCrumbs(t, 'product-visuals').map((crumb) => crumb.label),
+    ['areaMarketing', 'Product visuals']
+  )
+})
+
+test('the Marketing sections read Website, Assets and Azion Kit', () => {
+  assert.equal(messages.marketingWebsite, 'Website')
+  assert.equal(messages.marketingTemplates, 'Azion Kit')
+  assert.equal(messages.buildingWebsite, 'Building a website')
+})
+
+test('every Website page reads Marketing › Website › its title', () => {
+  const rules = AREA_PAGES.find((page) => page.path === '/marketing/website/rules')
+  assert.ok(rules)
+  assert.deepEqual(
+    areaPageCrumbs(t, rules, 'Website rules').map((crumb) => crumb.label),
+    ['areaMarketing', 'marketingWebsite', 'Website rules']
+  )
+  assert.deepEqual(
+    websiteIndexCrumbs(t, 'Website sections').map((crumb) => crumb.label),
+    ['areaMarketing', 'marketingWebsite', 'Website sections']
+  )
 })

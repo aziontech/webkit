@@ -1,11 +1,12 @@
 import type { SidebarMenuGroupNode, SidebarMenuNode } from '@aziontech/ui/sidebar-menu'
 
 import {
+  AREA_SECTIONS,
   type AreaId,
   AREAS,
-  ASSET_KINDS,
-  ASSET_LIBRARY,
   assetKindPath,
+  type MenuArea,
+  OPENS_ITS_PAGE,
   VISUAL_CATEGORIES,
   visualCategoryPath,
   WEBSITE_INDEXES,
@@ -13,7 +14,6 @@ import {
 } from './areas.ts'
 import type { Messages } from './i18n.ts'
 import {
-  areaCard,
   areaGroups,
   categoryLabel,
   foundationGroups,
@@ -94,25 +94,20 @@ function websiteLevel(
   ])
 }
 
-function assetLevel(t: Messages, nav: Nav): SidebarMenuGroupNode[] {
+const visualsLevel = (t: Messages): SidebarMenuGroupNode[] =>
+  toGroups(t, [
+    {
+      label: '',
+      items: VISUAL_CATEGORIES.map(({ id, title }) => ({
+        label: title,
+        to: visualCategoryPath(id)
+      }))
+    }
+  ])
+
+const scenesLevel = (t: Messages, nav: Nav): SidebarMenuGroupNode[] => {
   const scenes = nav.componentGroups().find((group) => group.id === 'scenes')?.items ?? []
-  const kinds = ASSET_KINDS.map((kind) => {
-    const row = leaf(t, { label: areaCard(t, assetKindPath(kind)).title, to: assetKindPath(kind) })
-    return kind === 'illustrations' ? { ...row, tagValue: t.deprecated } : row
-  })
-  return [
-    { items: kinds },
-    ...toGroups(t, [
-      {
-        label: areaCard(t, assetKindPath('product-visuals')).title,
-        items: VISUAL_CATEGORIES.map(({ id, title }) => ({
-          label: title,
-          to: visualCategoryPath(id)
-        }))
-      },
-      ...(scenes.length ? [{ label: categoryLabel('scenes'), items: scenes }] : [])
-    ])
-  ]
+  return scenes.length ? toGroups(t, [{ label: '', items: scenes }]) : []
 }
 
 function levelsOf(t: Messages, nav: Nav, area: AreaId | ''): Map<string, SidebarMenuGroupNode[]> {
@@ -127,7 +122,8 @@ function levelsOf(t: Messages, nav: Nav, area: AreaId | ''): Map<string, Sidebar
       ...WEBSITE_INDEXES.map(
         (view) => [websiteIndexPath(view), websiteLevel(t, nav, view)] as const
       ),
-      [ASSET_LIBRARY, assetLevel(t, nav)] as const
+      [assetKindPath('product-visuals'), visualsLevel(t)] as const,
+      [assetKindPath('scenes'), scenesLevel(t, nav)] as const
     ])
   return new Map()
 }
@@ -155,12 +151,26 @@ function areaTree(nav: Nav, t: Messages, area: AreaId | ''): SidebarMenuGroupNod
     label: root.label,
     items: root.items.map((row) => {
       const level = levels.get(row.to)
-      return level ? drill(t, row, level) : leaf(t, row)
+      if (level?.length) return drill(t, row, level)
+      return row.to === assetKindPath('illustrations')
+        ? { ...leaf(t, row), tagValue: t.deprecated }
+        : leaf(t, row)
     })
   }))
 }
 
-const OPENS_ITS_PAGE: AreaId = 'product-ui'
+const ownFirstLabel = (id: AreaId) =>
+  id in AREA_SECTIONS && Boolean(AREA_SECTIONS[id as MenuArea][0]?.label)
+
+function areaNode(t: Messages, nav: Nav, id: AreaId, to: string): SidebarMenuNode {
+  const groups = areaTree(nav, t, id).map((group, index) =>
+    index === 0 && !ownFirstLabel(id) ? { ...group, label: '' } : group
+  )
+  const row = { label: t[AREA_ROW_LABEL[id]], to }
+  const home = OPENS_ITS_PAGE[id]
+  if (!home) return drill(t, row, groups)
+  return { id: levelId(to), label: row.label, href: home, type: 'drill', groups }
+}
 
 const drillOnly = (node: SidebarMenuNode): SidebarMenuNode => {
   if (!node.groups) return node
@@ -177,21 +187,16 @@ export function fullSidebarTree(
   area: AreaId | '',
   route: string
 ): SidebarTree {
-  const nodes = AREAS.map((entry) => {
-    const groups = areaTree(nav, t, entry.id).map((group, index) =>
-      index === 0 ? { ...group, label: '' } : group
-    )
-    return {
-      id: entry.id,
-      node: drill(t, { label: t[AREA_ROW_LABEL[entry.id]], to: entry.to }, groups)
-    }
-  })
+  const nodes = AREAS.map((entry) => ({
+    id: entry.id,
+    node: areaNode(t, nav, entry.id, entry.to)
+  }))
   const groups: SidebarMenuGroupNode[] = [
     {
       items: [
         { id: '/', label: t.homeNav, href: '/' },
         ...nodes.map(({ id, node }) =>
-          id === OPENS_ITS_PAGE ? { ...drillOnly(node), href: node.href } : drillOnly(node)
+          OPENS_ITS_PAGE[id] ? { ...drillOnly(node), href: node.href } : drillOnly(node)
         )
       ]
     }

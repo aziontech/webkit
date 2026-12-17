@@ -3,17 +3,20 @@ import {
   AREA_MENUS,
   AREA_PAGES,
   AREA_SECTIONS,
+  areaHome,
   type AreaId,
+  type AreaPage,
   AREAS,
   ASSET_KIND_COPY,
   ASSET_KINDS,
-  ASSET_LIBRARY_LEAD,
+  type AssetKind,
   assetKindPath,
   FOUNDATIONS_CONTENT,
   isWebsiteCategory,
   type MenuArea,
   PAGE_FRAME_COMPONENTS,
   PLANNED_PAGES,
+  RELEASES_PATH,
   VISUAL_CATEGORIES,
   visualCategoryPath,
   WEBSITE_BLOCKS,
@@ -86,7 +89,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   chart: 'Charts',
   docs: 'Docs',
   input: 'Inputs',
-  section: 'Page sections'
+  section: 'Website sections'
 }
 
 export function categoryLabel(category: string): string {
@@ -157,7 +160,6 @@ const FIXED_CARDS: Record<string, (t: AreaLabels) => Omit<AreaCard, 'to'>> = {
     text: t.planned.brandOverview.summary
   }),
   '/brand/logo': (t) => ({ title: t.logo, text: t.brandLead }),
-  '/marketing/assets': (t) => ({ title: t.assets, text: ASSET_LIBRARY_LEAD }),
   ...Object.fromEntries(
     ASSET_KINDS.map((kind) => [
       assetKindPath(kind),
@@ -175,12 +177,64 @@ const FIXED_CARDS: Record<string, (t: AreaLabels) => Omit<AreaCard, 'to'>> = {
     text: t.planned.contentVoice.summary
   }),
   '/product-ui': (t) => ({ title: t.getStarted, text: t.productUiIntro }),
+  [RELEASES_PATH]: (t) => ({
+    title: t.planned.productUiReleases.title,
+    text: t.planned.productUiReleases.summary
+  }),
   '/components': (t) => ({ title: t.components, text: '' }),
   '/blocks': (t) => ({ title: t.blocks, text: '' }),
   '/patterns': (t) => ({ title: t.patterns, text: t.patternsLead }),
-  '/marketing': (t) => ({ title: t.overview, text: t.marketingIntro }),
-  '/marketing/website': (t) => ({ title: t.areaWebsite, text: t.websiteIntro }),
+  '/marketing/website': (t) => ({ title: t.buildingWebsite, text: t.websiteIntro }),
   '/ai': (t) => ({ title: t.overview, text: t.aiPageSummary })
+}
+
+export type Crumb = { label: string; href?: string }
+
+const WEBSITE_HOME = '/marketing/website'
+
+const marketingCrumbs = (t: AreaLabels): Crumb[] => [
+  { label: t.areaMarketing, href: areaHome('marketing') }
+]
+
+const assetsCrumb = (t: AreaLabels): Crumb => ({
+  label: t.assets,
+  href: assetKindPath(ASSET_KINDS[0])
+})
+
+export function componentCrumbs(t: AreaLabels, category: string, title = ''): Crumb[] {
+  if (category === 'scenes')
+    return [
+      ...marketingCrumbs(t),
+      assetsCrumb(t),
+      { label: ASSET_KIND_COPY.scenes.title, href: assetKindPath('scenes') },
+      ...(title ? [{ label: title }] : [])
+    ]
+  return [{ label: t.components, href: '/components' }, { label: categoryLabel(category) }]
+}
+
+export const websiteIndexCrumbs = (t: AreaLabels, title: string): Crumb[] => [
+  ...marketingCrumbs(t),
+  { label: t.marketingWebsite, href: WEBSITE_HOME },
+  { label: title }
+]
+
+const withoutSelf = (trail: Crumb[], path: string): Crumb[] =>
+  trail.filter((crumb, at) => at === trail.length - 1 || crumb.href !== path)
+
+export function assetCrumbs(t: AreaLabels, kind: AssetKind | null, category = ''): Crumb[] {
+  const trail = [...marketingCrumbs(t), assetsCrumb(t)]
+  if (!kind) return trail
+  const kindTitle = ASSET_KIND_COPY[kind].title
+  if (!category) return withoutSelf([...trail, { label: kindTitle }], assetKindPath(kind))
+  return [...trail, { label: kindTitle, href: assetKindPath(kind) }, { label: category }]
+}
+
+export function areaPageCrumbs(t: AreaLabels, page: AreaPage, title: string): Crumb[] {
+  const area = { label: t[AREA_LABEL[page.area]], href: areaHome(page.area) }
+  const website = page.path.startsWith(`${WEBSITE_HOME}/`)
+    ? [{ label: t.marketingWebsite, href: WEBSITE_HOME }]
+    : []
+  return withoutSelf([area, ...website, { label: title }], page.path)
 }
 
 export function areaCard(t: AreaLabels, to: string): AreaCard {

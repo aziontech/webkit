@@ -92,11 +92,6 @@ const en = {
   howItIsBuilt: 'How it is built',
   galleryExamples: '{count} examples',
   galleryLayout: 'Example layout',
-  galleryPreviousPage: 'Previous: {name}',
-  galleryNextPage: 'Next: {name}',
-  galleryPageNavigation: 'Component pages',
-  galleryFirstPage: 'This is the first component',
-  galleryLastPage: 'This is the last component',
   galleryTwoColumns: 'Two columns',
   galleryOneColumn: 'One column',
   galleryViewCode: 'View code',
@@ -368,16 +363,15 @@ const en = {
   areaBrand: 'Brand',
   areaContent: 'Content',
   areaProductUi: 'Product UI',
-  areaWebsite: 'Website',
   areaMarketing: 'Marketing',
-  marketingTemplates: 'Azion team',
+  marketingWebsite: 'Website',
+  buildingWebsite: 'Building a website',
+  marketingTemplates: 'Azion Kit',
   brandIntro: 'Who Azion is, visually.',
   contentIntro: 'How Azion writes.',
   foundationsIntro: 'The visual and behavior base every surface shares.',
   productUiIntro: 'Azion UI, the library the Azion Console is built from.',
   websiteIntro: 'Building azion.com and the docs site.',
-  marketingIntro:
-    'The website, the docs site, and the slides, documents and posts the Azion team makes.',
   brandDownloads: 'Downloads',
   brandDownloadsLead: 'Every logo file in SVG, public for anyone to download.',
   brandDownloadsFonts:
@@ -386,6 +380,11 @@ const en = {
   brandDownloadsFile: 'Download {name}',
   templatesComingSoon: 'Coming soon, for the Azion team',
   comingSoon: 'Coming soon',
+  releasesEmptyTitle: 'No release notes yet',
+  releasesEmptyDescription:
+    'Each version of Azion UI gets its notes here when it is published. Until then, the changelog on GitHub lists every change.',
+  releasesChangelog: 'Read the changelog on GitHub',
+  releasedOn: 'Released on {date}',
   demosOpen: 'Open the demo',
   demosCopyCommand: 'Copy the install command',
   demosConsole: 'Console',
@@ -501,12 +500,7 @@ const en = {
     productUiReleases: {
       title: 'Releases',
       summary: 'What changed in each version.',
-      lead: 'What changed in each version of Azion UI, and the migration guide to 6.0.'
-    },
-    websitePageFiles: {
-      title: 'Writing a page file',
-      summary: 'How an editor writes a page as data.',
-      lead: 'For editors: how a page is written as data, with the list of sections and the fields of each one, and one full example.'
+      lead: 'What changed in each version of Azion UI for the people who build with it: new, improved and fixed components, blocks, demos and patterns, newest first.'
     },
     templatesSlides: {
       title: 'Slide decks',
@@ -548,14 +542,13 @@ const en = {
   getStarted: 'Get started',
   overview: 'Overview',
   backTo: 'Back to {label}',
-  pageSections: 'Page sections',
-  pageSectionsLead:
+  websiteSections: 'Website sections',
+  websiteSectionsLead:
     'Ready bands for azion.com pages, each named by the id a page writes in its sections.',
-  pageElements: 'Page elements',
-  pageElementsLead:
-    'Pieces you compose by hand into a page: heroes, quotes, stats, media and scenes.',
-  pageFrame: 'Page frame',
-  pageFrameLead:
+  websiteElements: 'Website elements',
+  websiteElementsLead: 'Pieces you compose by hand into a page: heroes, quotes, stats and media.',
+  websiteFrame: 'Website frame',
+  websiteFrameLead:
     'The column, module, spacer and split stack a page is framed with. They are listed in Layout too.',
   docsPieces: 'Docs site pieces',
   docsPiecesLead:
@@ -575,6 +568,12 @@ const en = {
   breakpoints: 'Breakpoints',
   containersAndMeasures: 'Containers and layout measures',
   assetsRenderedBy: 'Rendered by',
+  scenesLead:
+    'A scene is the main picture of a band or a hero: a whole workflow played out. A site section takes one in its scene slot, or by name in page data.',
+  sceneShows: 'What it shows',
+  sceneUse: 'When to use it',
+  sceneName: 'Name',
+  sceneProps: 'Props and examples',
   assetsNameCountOne: '{count} name',
   assetsNameCount: '{count} names',
   assetsBuiltTo: 'built to',

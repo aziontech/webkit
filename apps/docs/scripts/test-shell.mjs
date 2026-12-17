@@ -292,7 +292,7 @@ await check('the phone drawer lists the five areas', PHONE, async (page, open) =
     .getByRole('dialog')
     .locator('a[href^="/"]')
     .evaluateAll((list) => list.map((el) => el.getAttribute('href')))
-  for (const to of ['/brand', '/foundations', '/product-ui', '/marketing', '/ai'])
+  for (const to of ['/brand', '/foundations', '/product-ui', '/marketing/website', '/ai'])
     if (!labels.includes(to)) return `no ${to} in the drawer`
   for (const to of ['/content', '/website', '/templates'])
     if (labels.includes(to)) return `the retired ${to} is still in the drawer`
@@ -314,7 +314,10 @@ await check('an old address forwards to its new area', DESKTOP, async (page, ope
     ['/website', '/marketing/website'],
     ['/website/sections', '/marketing/website/sections'],
     ['/website/docs', '/marketing/docs'],
-    ['/templates', '/marketing'],
+    ['/templates', '/marketing/website'],
+    ['/marketing', '/marketing/website'],
+    ['/marketing/assets', '/marketing/assets/product-visuals'],
+    ['/marketing/website/page-files', '/marketing/website'],
     ['/templates/slides', '/marketing/slides'],
     ['/templates/fonts', '/brand/typography']
   ]) {
@@ -350,8 +353,6 @@ await check(
   async (page, open) => {
     for (const [path, title, team] of [
       ['/foundations/messages', 'Messages and errors', false],
-      ['/product-ui/releases', 'Releases', false],
-      ['/marketing/website/page-files', 'Writing a page file', false],
       ['/marketing/social', 'Social', true],
       ['/marketing/events', 'Events', true]
     ]) {

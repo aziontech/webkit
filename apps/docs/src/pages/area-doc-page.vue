@@ -6,9 +6,10 @@
   import DocPageHeader from '../components/docs-page-header.vue'
   import MarkdownParts from '../components/markdown-parts.vue'
   import TableOfContents from '../components/table-of-contents.vue'
-  import { AREA_LABEL, AREA_PAGES, AREAS } from '../lib/areas'
+  import { AREA_PAGES } from '../lib/areas'
   import { cached, keys } from '../lib/data'
   import { messages, pageTitle } from '../lib/i18n'
+  import { areaPageCrumbs } from '../lib/nav'
   import type { MarkdownDoc } from '../lib/types'
   import NotFound from './not-found-page.vue'
 
@@ -34,15 +35,7 @@
     ...(doc.value?.toc ?? [])
   ])
 
-  const breadcrumbs = computed(() => {
-    const current = page.value
-    if (!current) return []
-    const area = AREAS.find((item) => item.id === current.area)
-    const label = t[AREA_LABEL[current.area]]
-    return area && area.to !== current.path
-      ? [{ label, href: area.to }, { label: title.value }]
-      : [{ label }, { label: title.value }]
-  })
+  const breadcrumbs = computed(() => (page.value ? areaPageCrumbs(t, page.value, title.value) : []))
 
   const metaActions = computed(() =>
     page.value?.llms

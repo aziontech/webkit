@@ -27,7 +27,7 @@
   import { useRouteFocus } from '../composables/use-route-focus'
   import { activeArea } from '../lib/active-area'
   import { afterIdle } from '../lib/after-idle'
-  import { AREA_LABEL, AREAS } from '../lib/areas'
+  import { AREA_LABEL, areaHome, AREAS } from '../lib/areas'
   import { messages } from '../lib/i18n'
   import { searchOpen } from '../lib/search-open'
   import { settings } from '../lib/settings'
@@ -67,7 +67,7 @@
 
   const sections = computed(() =>
     AREAS.map((area) => ({
-      to: area.to,
+      to: areaHome(area.id),
       label: t[AREA_LABEL[area.id]]
     }))
   )
@@ -78,9 +78,10 @@
     () => COPY_ROUTES.has(String(route.name)) || typeof route.meta.areaPage === 'string'
   )
 
-  const activeSection = computed(
-    () => AREAS.find((area) => area.id === activeArea(route.path))?.to ?? ''
-  )
+  const activeSection = computed(() => {
+    const id = activeArea(route.path)
+    return id ? areaHome(id) : ''
+  })
 
   const announcement = useRouteFocus()
 

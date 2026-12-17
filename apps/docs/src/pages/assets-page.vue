@@ -25,14 +25,15 @@
   import {
     ASSET_KIND_COPY,
     ASSET_KINDS,
-    ASSET_LIBRARY,
-    ASSET_LIBRARY_LEAD,
     type AssetKind,
     assetKindPath,
+    SCENE_PAGES,
+    SCENE_USE,
     VISUAL_CATEGORIES,
     visualCategoryPath
   } from '../lib/areas'
   import { format, messages, pageTitle } from '../lib/i18n'
+  import { assetCrumbs } from '../lib/nav'
   import type { DocsNamedAsset } from '../lib/types'
   import NotFound from './not-found-page.vue'
 
@@ -49,7 +50,6 @@
     if (category.value === 'missing') return 'missing'
     if (category.value) return 'product-visuals'
     const param = route.params.kind
-    if (param === undefined) return null
     return (ASSET_KINDS as readonly string[]).includes(String(param))
       ? (String(param) as AssetKind)
       : 'missing'
@@ -64,30 +64,20 @@
   )
 
   const title = computed(() => shownCategory.value?.title ?? copy.value?.title ?? t.assets)
-  const lead = computed(
-    () => shownCategory.value?.summary ?? copy.value?.summary ?? ASSET_LIBRARY_LEAD
-  )
+  const lead = computed(() => shownCategory.value?.summary ?? copy.value?.summary ?? '')
 
   useHead({
     title: computed(() => pageTitle(title.value)),
     meta: [{ name: 'description', content: lead }]
   })
 
-  const breadcrumbs = computed(() => [
-    { label: t.areaMarketing, href: '/marketing' },
-    ...(copy.value
-      ? [{ label: t.assets, href: ASSET_LIBRARY }, ...kindCrumbs()]
-      : [{ label: t.assets }])
-  ])
-
-  function kindCrumbs() {
-    if (!copy.value) return []
-    if (!shownCategory.value) return [{ label: copy.value.title }]
-    return [
-      { label: copy.value.title, href: assetKindPath('product-visuals') },
-      { label: shownCategory.value.title }
-    ]
-  }
+  const breadcrumbs = computed(() =>
+    assetCrumbs(
+      t,
+      kind.value && kind.value !== 'missing' ? kind.value : null,
+      shownCategory.value?.title
+    )
+  )
 
   const counts: Record<AssetKind, number> = {
     illustrations: assets.illustrations.length,
@@ -96,13 +86,6 @@
     diagrams: assets.diagrams.length,
     backdrops: assets.backdrops.length
   }
-
-  const overview = ASSET_KINDS.map((item) => ({
-    kind: item,
-    to: assetKindPath(item),
-    count: counts[item],
-    ...ASSET_KIND_COPY[item]
-  }))
 
   const visualCategories = VISUAL_CATEGORIES.map((item) => ({
     ...item,
@@ -171,11 +154,11 @@
     'brand-globe-scene': { component: BrandGlobeScene }
   }
 
-  const SCENE_PAGES = new Set([
-    'console-application-scene',
-    'console-trace-scene',
-    'runtime-api-scene'
-  ])
+  const sceneTitle = (name: string) =>
+    name
+      .split('-')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join('')
 
   const RENDERER_PAGES: Partial<Record<AssetKind, { label: string; to: string }[]>> = {
     illustrations: [{ label: 'Illustration', to: '/components/illustration' }],
@@ -193,7 +176,7 @@
   <NotFound v-if="kind === 'missing'" />
   <div
     v-else
-    class="flex w-full flex-col gap-(--spacing-2xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
+    class="flex w-full flex-col gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
   >
     <DocPageHeader
       :title="title"
@@ -201,67 +184,7 @@
       :breadcrumbs="breadcrumbs"
     />
 
-    <template v-if="kind === null">
-      <section
-        class="flex max-w-3xl flex-col gap-(--spacing-sm)"
-        aria-labelledby="assets-standard"
-      >
-        <h2
-          id="assets-standard"
-          class="text-heading-md"
-        >
-          One standard, one bank
-        </h2>
-        <p class="text-body-md text-(--text-muted)">
-          Every asset here is code, built with an agent from the same tokens and parts. Only the
-          output differs: a product visual or a scene is a component, a diagram is data, a backdrop
-          is a pattern. Illustrations are deprecated: no new page takes one. The rules they share
-          are in
-          <Link
-            inline
-            href="/foundations/visual-language"
-            >Foundations › Visual language</Link
-          >; how they are added is the <code class="text-code-sm">asset-create</code> skill. Pages
-          take an asset only by its registered name.
-        </p>
-      </section>
-      <ul class="grid grid-cols-1 gap-(--spacing-sm) sm:grid-cols-2 xl:grid-cols-3">
-        <li
-          v-for="item in overview"
-          :key="item.kind"
-          class="flex"
-        >
-          <Card
-            class="w-full"
-            :href="item.to"
-          >
-            <div class="flex flex-col gap-(--spacing-xs)">
-              <div class="flex items-center justify-between gap-(--spacing-xs)">
-                <span class="text-heading-sm">{{ item.title }}</span>
-                <span class="flex items-center gap-(--spacing-2xs)">
-                  <Tag
-                    v-if="item.deprecated"
-                    :label="t.deprecated"
-                    severity="warning"
-                    size="small"
-                  />
-                  <Tag
-                    :label="String(item.count)"
-                    size="small"
-                  />
-                </span>
-              </div>
-              <p class="text-body-sm text-(--text-muted)">{{ item.summary }}</p>
-              <p class="text-body-xs text-(--text-muted)">
-                <code class="text-code-sm">{{ item.renderer }}</code>
-              </p>
-            </div>
-          </Card>
-        </li>
-      </ul>
-    </template>
-
-    <template v-else-if="copy">
+    <template v-if="copy">
       <p
         v-if="RENDERER_PAGES[kind]"
         class="text-body-sm text-(--text-muted)"
@@ -466,45 +389,52 @@
         </section>
       </template>
 
-      <ul
+      <div
         v-else-if="kind === 'scenes'"
-        class="grid grid-cols-1 gap-(--spacing-md) xl:grid-cols-2"
+        class="flex flex-col gap-(--layout-section-gap)"
       >
-        <li
+        <p class="max-w-2xl text-body-md text-(--text-muted)">{{ t.scenesLead }}</p>
+        <section
           v-for="item in assets.scenes"
           :key="item.name"
-          class="flex"
+          class="flex flex-col gap-(--spacing-sm)"
+          :aria-labelledby="`scene-${item.name}`"
         >
-          <Card class="w-full">
-            <div class="flex flex-col gap-(--spacing-xs)">
-              <div
-                class="relative flex aspect-video items-center justify-center overflow-hidden rounded-(--shape-control) bg-(--bg-canvas)"
-              >
-                <DeferredRender v-if="SCENES[item.name]">
-                  <component
-                    :is="SCENES[item.name]!.component"
-                    v-bind="SCENES[item.name]!.props"
-                    class="size-full"
-                  />
-                </DeferredRender>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-(--spacing-xs)">
-                <CopyText
-                  :value="item.name"
-                  size="small"
-                />
-                <Link
-                  v-if="SCENE_PAGES.has(item.name)"
-                  :href="`/components/assets/${item.name}`"
-                >
-                  Props and examples
-                </Link>
-              </div>
-              <p class="text-body-sm text-(--text-muted)">{{ item.label }}</p>
-            </div>
-          </Card>
-        </li>
-      </ul>
+          <h2
+            :id="`scene-${item.name}`"
+            class="text-heading-md"
+          >
+            {{ sceneTitle(item.name) }}
+          </h2>
+          <div
+            class="relative flex aspect-video max-w-4xl items-center justify-center overflow-hidden rounded-(--shape-card) border-(length:--border-width-default) border-(--border-default) bg-(--bg-canvas)"
+          >
+            <DeferredRender v-if="SCENES[item.name]">
+              <component
+                :is="SCENES[item.name]!.component"
+                v-bind="SCENES[item.name]!.props"
+                class="size-full"
+              />
+            </DeferredRender>
+          </div>
+          <dl class="grid max-w-3xl grid-cols-1 gap-(--spacing-xs) sm:grid-cols-[10rem_1fr]">
+            <dt class="text-label-md text-(--text-default)">{{ t.sceneShows }}</dt>
+            <dd class="text-body-md text-(--text-muted)">{{ item.label }}.</dd>
+            <dt class="text-label-md text-(--text-default)">{{ t.sceneUse }}</dt>
+            <dd class="text-body-md text-(--text-muted)">{{ SCENE_USE[item.name] }}</dd>
+            <dt class="text-label-md text-(--text-default)">{{ t.sceneName }}</dt>
+            <dd>
+              <CopyText
+                :value="item.name"
+                size="small"
+              />
+            </dd>
+          </dl>
+          <p v-if="SCENE_PAGES[item.name]">
+            <Link :href="SCENE_PAGES[item.name]">{{ t.sceneProps }}</Link>
+          </p>
+        </section>
+      </div>
 
       <ul
         v-else-if="kind === 'diagrams'"

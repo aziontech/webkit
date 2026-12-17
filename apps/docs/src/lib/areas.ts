@@ -1,3 +1,4 @@
+import { messages } from './i18n.ts'
 import { PATTERNS } from './patterns.ts'
 
 export type AreaId = 'brand' | 'foundations' | 'product-ui' | 'marketing' | 'ai'
@@ -19,6 +20,14 @@ export const AREAS: Area[] = [
   { id: 'marketing', to: '/marketing' },
   { id: 'ai', to: '/ai' }
 ]
+
+export const OPENS_ITS_PAGE: Partial<Record<AreaId, string>> = {
+  'product-ui': '/product-ui',
+  marketing: '/marketing/website'
+}
+
+export const areaHome = (id: AreaId) =>
+  OPENS_ITS_PAGE[id] ?? AREAS.find((area) => area.id === id)?.to ?? '/'
 
 export const WEBSITE_CATEGORIES = ['section', 'marketing', 'scenes', 'docs']
 
@@ -246,11 +255,14 @@ export const AREA_PAGES: AreaPage[] = [
     llms: `/llms/foundations/generative-ui-${slug}.md`,
     copy
   })),
-  fromPattern('site-pages', '/marketing/website', 'marketing'),
+  {
+    ...fromPattern('site-pages', '/marketing/website', 'marketing'),
+    title: messages.buildingWebsite
+  },
   {
     path: '/marketing/website/rules',
     area: 'marketing',
-    title: 'Page rules',
+    title: 'Website rules',
     summary:
       'What an Azion web page may put on its column: sections, hero, frame, assets and copy.',
     markdown: 'rules/azion-ui-site-pages.md',
@@ -304,16 +316,16 @@ export const websiteIndexPath = (view: WebsiteIndex) =>
 const WEBSITE_INDEX_PATHS = WEBSITE_INDEXES.map(websiteIndexPath)
 
 export const WEBSITE_INDEX_LABEL = {
-  sections: 'pageSections',
-  elements: 'pageElements',
-  frame: 'pageFrame',
+  sections: 'websiteSections',
+  elements: 'websiteElements',
+  frame: 'websiteFrame',
   docs: 'docsPieces'
 } as const satisfies Record<WebsiteIndex, string>
 
 export const WEBSITE_INDEX_LEAD = {
-  sections: 'pageSectionsLead',
-  elements: 'pageElementsLead',
-  frame: 'pageFrameLead',
+  sections: 'websiteSectionsLead',
+  elements: 'websiteElementsLead',
+  frame: 'websiteFrameLead',
   docs: 'docsPiecesLead'
 } as const satisfies Record<WebsiteIndex, string>
 
@@ -344,13 +356,14 @@ export type PlannedKey =
   | 'aiGenerativeUiA2ui'
   | 'productUiDemos'
   | 'productUiReleases'
-  | 'websitePageFiles'
   | 'templatesSlides'
   | 'templatesDocuments'
   | 'templatesSpreadsheets'
   | 'templatesSocial'
   | 'templatesEvents'
   | 'templatesLogos'
+
+export const RELEASES_PATH = '/product-ui/releases'
 
 export type PlannedPage = {
   path: string
@@ -369,8 +382,6 @@ const template = (slug: string, key: PlannedKey): PlannedPage => ({
 export const PLANNED_PAGES: PlannedPage[] = [
   { path: '/foundations/messages', area: 'foundations', key: 'contentMessages' },
   { path: '/product-ui/demos', area: 'product-ui', key: 'productUiDemos' },
-  { path: '/product-ui/releases', area: 'product-ui', key: 'productUiReleases' },
-  { path: '/marketing/website/page-files', area: 'marketing', key: 'websitePageFiles' },
   template('social', 'templatesSocial'),
   template('events', 'templatesEvents'),
   template('logos', 'templatesLogos')
@@ -378,18 +389,21 @@ export const PLANNED_PAGES: PlannedPage[] = [
 
 export type MenuArea = 'brand' | 'product-ui' | 'marketing' | 'ai'
 
-export type MenuSection = { label?: 'areaContent' | 'marketingTemplates'; paths: string[] }
+export type MenuSection = {
+  label?: 'areaContent' | 'marketingWebsite' | 'assets' | 'marketingTemplates'
+  paths: string[]
+}
 
 export const ASSET_KINDS = [
   'product-visuals',
   'scenes',
-  'diagrams',
   'backdrops',
+  'diagrams',
   'illustrations'
 ] as const
 export type AssetKind = (typeof ASSET_KINDS)[number]
 
-export const ASSET_LIBRARY = '/marketing/assets'
+const ASSET_LIBRARY = '/marketing/assets'
 export const assetKindPath = (kind: AssetKind) => `${ASSET_LIBRARY}/${kind}`
 
 export const VISUAL_CATEGORIES = [
@@ -450,13 +464,9 @@ export const visualCategoryPath = (category: VisualCategory) =>
   `${assetKindPath('product-visuals')}/${category}`
 
 const ASSET_PATHS = [
-  ASSET_LIBRARY,
   ...ASSET_KINDS.map(assetKindPath),
   ...VISUAL_CATEGORIES.map(({ id }) => visualCategoryPath(id))
 ]
-
-export const ASSET_LIBRARY_LEAD =
-  'Every product visual, scene, diagram and backdrop Azion UI ships, built in code to one visual language. Pick by name; never draw your own. Logos are in Marketing › Logos.'
 
 export const ASSET_KIND_COPY: Record<
   AssetKind,
@@ -497,6 +507,22 @@ export const ASSET_KIND_COPY: Record<
     renderer: 'Illustration',
     deprecated: true
   }
+}
+
+export const SCENE_PAGES: Record<string, string> = {
+  'console-application-scene': '/components/assets/console-application-scene',
+  'console-trace-scene': '/components/assets/console-trace-scene',
+  'runtime-api-scene': '/components/assets/runtime-api-scene'
+}
+
+export const SCENE_USE: Record<string, string> = {
+  'console-application-scene':
+    'A band about one Application feature, such as the rules engine or cache. Pass the tab the band is about.',
+  'console-trace-scene':
+    'A band about what happens to one request or one function run, in a MediaTabs media slot or a ConsoleShowcaseSection panel.',
+  'runtime-api-scene': 'The hero of the Functions page, or a band about the runtime APIs.',
+  'brand-globe-scene':
+    'A hero or a closing band about the global network. It takes no props, so it has no props page.'
 }
 
 const plannedIn = (area: AreaId) =>
@@ -544,22 +570,22 @@ export const AREA_SECTIONS: Record<MenuArea, MenuSection[]> = {
         '/components',
         '/blocks',
         '/patterns',
-        ...plannedIn('product-ui')
+        ...plannedIn('product-ui'),
+        RELEASES_PATH
       ]
     }
   ],
   marketing: [
     {
+      label: 'marketingWebsite',
       paths: [
-        '/marketing',
         '/marketing/website',
         '/marketing/website/rules',
         ...WEBSITE_INDEX_PATHS.filter((path) => path.startsWith('/marketing/website/')),
-        '/marketing/website/page-files',
-        websiteIndexPath('docs'),
-        ASSET_LIBRARY
+        websiteIndexPath('docs')
       ]
     },
+    { label: 'assets', paths: ASSET_KINDS.map(assetKindPath) },
     {
       label: 'marketingTemplates',
       paths: [
@@ -593,10 +619,10 @@ export const AREA_ROUTES = [
   '/brand/logo',
   '/brand/voice-and-tone',
   '/foundations/icons',
-  '/marketing',
   ...ASSET_PATHS,
   ...AREA_PAGES.map((page) => page.path),
   ...PLANNED_PAGES.map((page) => page.path),
+  RELEASES_PATH,
   ...WEBSITE_INDEX_PATHS
 ]
 
@@ -632,8 +658,11 @@ export const MOVED: Record<string, string> = {
   '/website/elements': '/marketing/website/elements',
   '/website/frame': '/marketing/website/frame',
   '/website/docs': '/marketing/docs',
-  '/website/page-files': '/marketing/website/page-files',
-  '/templates': '/marketing',
+  '/website/page-files': '/marketing/website',
+  '/marketing': '/marketing/website',
+  '/marketing/website/page-files': '/marketing/website',
+  '/marketing/assets': assetKindPath('product-visuals'),
+  '/templates': '/marketing/website',
   '/templates/slides': '/marketing/slides',
   '/templates/documents': '/marketing/documents',
   '/templates/spreadsheets': '/marketing/spreadsheets',
@@ -648,7 +677,9 @@ export const ASSETS_HASH_TARGETS: Record<string, string> = {
 }
 
 export function assetsTarget(hash: string): string {
-  return Object.hasOwn(ASSETS_HASH_TARGETS, hash) ? ASSETS_HASH_TARGETS[hash] : ASSET_LIBRARY
+  return Object.hasOwn(ASSETS_HASH_TARGETS, hash)
+    ? ASSETS_HASH_TARGETS[hash]
+    : assetKindPath('product-visuals')
 }
 
 function startsWith(path: string, prefix: string) {

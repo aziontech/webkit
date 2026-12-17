@@ -12,7 +12,7 @@ import { dirname, extname, join, normalize, relative } from 'node:path'
 
 import type { Plugin, ResolvedConfig } from 'vite'
 
-import { ASSET_LIBRARY, ASSETS_HASH_TARGETS, MOVED, WEBSITE_CATEGORIES } from '../src/lib/areas.ts'
+import { ASSETS_HASH_TARGETS, assetsTarget, MOVED, WEBSITE_CATEGORIES } from '../src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
 import { MOVED_FROM_FOUNDATIONS } from '../src/lib/patterns.ts'
 import type { DocsLogoFile } from '../src/lib/types.ts'
@@ -42,6 +42,7 @@ import {
   THEME,
   walk
 } from './paths.ts'
+import { buildReleases, RELEASES_DIR } from './releases.ts'
 
 const INDEX = 'virtual:docs-index'
 const NAV = 'virtual:docs-nav'
@@ -58,6 +59,7 @@ const BLOCK_LOADERS = 'virtual:docs-block-loaders'
 const BLOCK = 'virtual:docs-block-files:'
 const MARKDOWN_LOADERS = 'virtual:docs-markdown-loaders'
 const LOGO_FILE_EXPORTS = 'virtual:docs-logo-files'
+const RELEASES = 'virtual:docs-releases'
 const LOGO_FILE_TARGET =
   /^\.\/src\/assets\/logos\/((?:clients|investors|partners)\/[^/]+\.(?:svg|png|webp))$/
 const EXAMPLES_DIR = packageContent(AZION_UI, 'examples')
@@ -161,7 +163,7 @@ export function redirectPages(
     )
   },
   hashed: Record<string, [string, Record<string, string>]> = {
-    '/assets': [ASSET_LIBRARY, ASSETS_HASH_TARGETS]
+    '/assets': [assetsTarget(''), ASSETS_HASH_TARGETS]
   }
 ): RedirectPage[] {
   return [
@@ -294,6 +296,7 @@ export function docsPlugin(): Plugin {
         id === BLOCK_LOADERS ||
         id === MARKDOWN_LOADERS ||
         id === LOGO_FILE_EXPORTS ||
+        id === RELEASES ||
         id.startsWith(COMPONENT) ||
         id.startsWith(EXAMPLES) ||
         id.startsWith(BLOCK)
@@ -365,6 +368,10 @@ export function docsPlugin(): Plugin {
       }
       if (id === `\0${MARKDOWN_LOADERS}`) return markdownLoaders()
       if (id === `\0${LOGO_FILE_EXPORTS}`) return logoFileModule()
+      if (id === `\0${RELEASES}`) {
+        this.addWatchFile(RELEASES_DIR)
+        return `export default ${JSON.stringify(await buildReleases())}`
+      }
       if (id.startsWith(`\0${BLOCK}`)) {
         const dir = id.slice(BLOCK.length + 1)
         this.addWatchFile(join(BLOCKS_DIR, dir, 'block.json'))

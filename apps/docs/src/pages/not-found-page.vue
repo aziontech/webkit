@@ -16,7 +16,7 @@
     { to: '/brand', label: t.areaBrand },
     { to: '/foundations', label: t.foundations },
     { to: '/product-ui', label: t.areaProductUi },
-    { to: '/marketing', label: t.areaMarketing }
+    { to: '/marketing/website', label: t.areaMarketing }
   ])
 </script>
 

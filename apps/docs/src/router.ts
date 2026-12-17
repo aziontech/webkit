@@ -5,6 +5,7 @@ import {
   assetsTarget,
   MOVED,
   PLANNED_PAGES,
+  RELEASES_PATH,
   WEBSITE_INDEXES,
   websiteIndexPath
 } from './lib/areas'
@@ -80,11 +81,6 @@ export const routes: RouteRecordRaw[] = [
     meta: { websiteIndex: name }
   })),
   {
-    path: '/marketing/assets',
-    name: 'assets',
-    component: () => import('./pages/assets-page.vue')
-  },
-  {
     path: '/marketing/assets/:kind',
     name: 'asset-kind',
     component: () => import('./pages/assets-page.vue')
@@ -95,9 +91,9 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('./pages/assets-page.vue')
   },
   {
-    path: '/marketing',
-    name: 'marketing',
-    component: () => import('./pages/marketing-page.vue')
+    path: RELEASES_PATH,
+    name: 'releases',
+    component: () => import('./pages/releases-page.vue')
   },
   ...PLANNED_PAGES.map((page) => ({
     path: page.path,

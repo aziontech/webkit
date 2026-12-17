@@ -1,10 +1,9 @@
 <script setup lang="ts">
   import DocHeading from '@aziontech/ui/doc-heading'
+  import DocPager from '@aziontech/ui/doc-pager'
   import DocPreviousNext from '@aziontech/ui/doc-previous-next'
-  import IconButton from '@aziontech/ui/icon-button'
   import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { useHead } from '@unhead/vue'
   import {
     computed,
@@ -24,14 +23,13 @@
   import DocPageHeader from '../components/docs-page-header.vue'
   import GalleryExampleCard from '../components/gallery-example-card.vue'
   import PreviewNote from '../components/preview-note.vue'
-  import ScrollTitle from '../components/scroll-title.vue'
   import RawHtml from '../components/raw-html.vue'
   import TableOfContents from '../components/table-of-contents.vue'
   import { afterIdle } from '../lib/after-idle'
   import { componentMarkdown, copyText } from '../lib/copy'
   import { cached, index, keys } from '../lib/data'
   import { format, messages, pageTitle } from '../lib/i18n'
-  import { categoryLabel, componentGroups } from '../lib/nav'
+  import { componentCrumbs, componentGroups } from '../lib/nav'
   import { restorePackageManager, syncPackageManager } from '../lib/settings'
   import type { ComponentDoc } from '../lib/types'
   import { exampleStem, usageExampleCall } from '../lib/usage-example'
@@ -203,9 +201,6 @@
     return items
   })
 
-  const QUICK_NAV_PAGES = new Set(['button', 'avatar'])
-  const showQuickNav = computed(() => QUICK_NAV_PAGES.has(name.value))
-
   const neighbours = computed(() => {
     const path = `/components/${name.value}`
     const flat =
@@ -219,22 +214,6 @@
       ? { previous: null, next: null }
       : { previous: link(flat[at - 1]), next: link(flat[at + 1]) }
   })
-
-  const quickNav = computed(() =>
-    [
-      { key: 'previous', icon: 'az az-arrow-left', link: neighbours.value.previous },
-      { key: 'next', icon: 'az az-arrow-right', link: neighbours.value.next }
-    ].map((entry) => ({
-      ...entry,
-      label: entry.link
-        ? format(entry.key === 'previous' ? t.galleryPreviousPage : t.galleryNextPage, {
-            name: entry.link.label
-          })
-        : entry.key === 'previous'
-          ? t.galleryFirstPage
-          : t.galleryLastPage
-    }))
-  )
 
   let stopSync = () => {}
   onScopeDispose(() => stopSync())
@@ -260,60 +239,28 @@
       <DocPageHeader
         :title="item.title"
         :description="item.purpose"
-        :breadcrumbs="[
-          { label: t.components, href: '/components' },
-          { label: categoryLabel(item.category) }
-        ]"
+        :breadcrumbs="componentCrumbs(t, item.category, item.title)"
         :meta-actions="metaActions"
         @action-click="onMetaAction"
       >
         <template #title>
-          <div class="flex w-full min-w-0 items-center gap-(--spacing-sm) sm:flex-1">
-            <ScrollTitle>
-              <h1 class="m-0 text-heading-2xl text-(--text-default) sm:text-heading-xl">
-                {{ item.title }}
-              </h1>
-              <Tag
-                v-if="isPreview"
-                :label="t.stabilityPreview"
-                severity="info"
-                size="small"
-              />
-            </ScrollTitle>
-            <nav
-              v-if="showQuickNav"
-              :aria-label="t.galleryPageNavigation"
-              class="relative flex shrink-0 items-center gap-(--spacing-xs) before:pointer-events-none before:absolute before:inset-y-0 before:end-full before:w-(--spacing-lg) before:bg-linear-to-l before:from-(--bg-canvas) before:to-transparent rtl:before:bg-linear-to-r"
-              data-docs-quick-nav
-            >
-              <template
-                v-for="entry in quickNav"
-                :key="entry.key"
-              >
-                <Tooltip
-                  v-if="entry.link"
-                  :content="entry.link.label"
-                >
-                  <IconButton
-                    :icon="entry.icon"
-                    variant="outline"
-                    size="medium"
-                    :href="entry.link.href"
-                    :aria-label="entry.label"
-                  />
-                </Tooltip>
-                <IconButton
-                  v-else
-                  :icon="entry.icon"
-                  variant="outline"
-                  size="medium"
-                  disabled
-                  :disabled-reason="entry.label"
-                  :aria-label="entry.label"
-                />
-              </template>
-            </nav>
+          <div class="flex items-center gap-(--spacing-sm)">
+            <h1 class="m-0 text-heading-2xl text-(--text-default) sm:text-heading-xl">
+              {{ item.title }}
+            </h1>
+            <Tag
+              v-if="isPreview"
+              :label="t.stabilityPreview"
+              severity="info"
+              size="small"
+            />
           </div>
+        </template>
+        <template #actions>
+          <DocPager
+            :previous="neighbours.previous"
+            :next="neighbours.next"
+          />
         </template>
         <template #details>
           <div class="flex flex-col gap-(--spacing-xs)">

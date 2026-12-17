@@ -10,6 +10,6 @@ The owner of Azion Design writes and approves this text himself (OD-1201-4). It 
 | `brand/logo-files/` | Every lockup in every ink as a clean SVG, generated from the library's drawings (`pnpm build:logo-files`)                          |
 | `content/`          | Voice and tone, messaging, writing style: the Content section of Brand, at `/brand/<page>`                                         |
 | `foundations/`      | The Foundations overview, at `/foundations`                                                                                        |
-| `templates/`        | The deck, document and spreadsheet models of Marketing › Templates, at `/marketing/<page>`, and the agent skill (`agent-skill.md`) |
+| `templates/`        | The deck, document and spreadsheet models of Marketing › Azion Kit, at `/marketing/<page>`, and the agent skill (`agent-skill.md`) |
 
 The color values live once, as data, in `@aziontech/theme/brand-palette`; the logo files are rebuilt from `packages/ui/src/svg/azion/` and `test/brand-content.test.ts` fails when they drift. `test/brand-content.test.ts` holds the Markdown to the Do / Don't vocabulary.

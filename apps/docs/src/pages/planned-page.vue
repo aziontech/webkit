@@ -4,7 +4,7 @@
   import { useRoute } from 'vue-router'
 
   import DocPageHeader from '../components/docs-page-header.vue'
-  import { AREA_LABEL, AREAS, PLANNED_PAGES, plannedBody } from '../lib/areas'
+  import { AREA_LABEL, areaHome, PLANNED_PAGES, plannedBody } from '../lib/areas'
   import { messages, pageTitle } from '../lib/i18n'
   import NotFound from './not-found-page.vue'
 
@@ -24,9 +24,11 @@
 
   const breadcrumbs = computed(() => {
     const current = page.value
-    const area = AREAS.find((item) => item.id === current?.area)
-    if (!current || !area || !copy.value) return []
-    return [{ label: t[AREA_LABEL[area.id]], href: area.to }, { label: copy.value.title }]
+    if (!current || !copy.value) return []
+    return [
+      { label: t[AREA_LABEL[current.area]], href: areaHome(current.area) },
+      { label: copy.value.title }
+    ]
   })
 
   useHead({

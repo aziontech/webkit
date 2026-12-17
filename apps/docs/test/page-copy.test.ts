@@ -56,7 +56,7 @@ test('How it is built is an open section like Accessibility, never a disclosure'
 test('the not-found page offers search and the site areas, not only the start', () => {
   const page = read('pages/not-found-page.vue')
   assert.match(page, /@click="searchOpen = true"/)
-  for (const to of ['/brand', '/foundations', '/product-ui', '/marketing'])
+  for (const to of ['/brand', '/foundations', '/product-ui', '/marketing/website'])
     assert.ok(page.includes(`'${to}'`), to)
   assert.match(
     read('components/docs-shell.vue'),
@@ -107,6 +107,7 @@ test('a page still being written takes every word from the catalog', () => {
   const files = [
     'pages/planned-page.vue',
     'components/planned-notice.vue',
+    'pages/releases-page.vue',
     ...vueFiles('pages/planned/')
   ]
   assert.ok(files.length >= 10)

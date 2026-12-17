@@ -7,8 +7,11 @@
   import { useInteractive } from '../composables/use-interactive'
 
   const props = withDefaults(
-    defineProps<{ metaActions?: NonNullable<DocPageHeaderProps['metaActions']> }>(),
-    { metaActions: () => [] }
+    defineProps<{
+      title?: string
+      metaActions?: NonNullable<DocPageHeaderProps['metaActions']>
+    }>(),
+    { title: '', metaActions: () => [] }
   )
 
   defineSlots<{
@@ -23,7 +26,10 @@
 </script>
 
 <template>
-  <DocPageHeader :meta-actions="interactive ? metaActions : []">
+  <DocPageHeader
+    :title="title"
+    :meta-actions="interactive ? metaActions : []"
+  >
     <template
       v-if="$slots['title']"
       #title

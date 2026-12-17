@@ -15,6 +15,7 @@ import {
   AREA_PAGES,
   AREA_ROUTES,
   AREA_SECTIONS,
+  areaHome,
   areaOf,
   AREAS,
   ASSETS_HASH_TARGETS,
@@ -58,7 +59,28 @@ test('the header carries the five areas in order', () => {
     AREAS.map((item) => item.id),
     ['brand', 'foundations', 'product-ui', 'marketing', 'ai']
   )
-  for (const item of AREAS) assert.ok(prerendered.has(item.to), item.to)
+  for (const item of AREAS) assert.ok(prerendered.has(areaHome(item.id)), item.to)
+  assert.equal(areaHome('marketing'), '/marketing/website')
+  assert.equal(areaHome('product-ui'), '/product-ui')
+  assert.equal(areaHome('brand'), '/brand')
+})
+
+test('Marketing has no overview: its old overviews and the page-files page forward', () => {
+  assert.equal(MOVED['/marketing'], '/marketing/website')
+  assert.equal(MOVED['/marketing/assets'], '/marketing/assets/product-visuals')
+  assert.equal(MOVED['/marketing/website/page-files'], '/marketing/website')
+  for (const from of ['/marketing', '/marketing/assets', '/marketing/website/page-files'])
+    assert.ok(!prerendered.has(from), from)
+  assert.ok(!PLANNED_PAGES.some((page) => page.path === '/marketing/website/page-files'))
+  assert.ok(!existsSync(new URL('../src/pages/marketing-page.vue', import.meta.url)))
+  assert.ok(
+    !existsSync(new URL('../src/pages/planned/marketing-website-page-files.vue', import.meta.url))
+  )
+  const router = read('src/router.ts')
+  assert.doesNotMatch(router, /marketing-page\.vue/)
+  assert.doesNotMatch(router, /path: '\/marketing(\/assets)?',/)
+  assert.doesNotMatch(read('src/lib/i18n.ts'), /websitePageFiles|marketingIntro/)
+  assert.doesNotMatch(read('src/pages/assets-page.vue'), /kind === null/)
 })
 
 test('every moved address forwards to a page that is built, and is no longer built itself', () => {
@@ -66,7 +88,7 @@ test('every moved address forwards to a page that is built, and is no longer bui
     assert.ok(prerendered.has(to), `${from} -> ${to}`)
     assert.ok(!prerendered.has(from), from)
   }
-  assert.equal(assetsTarget(''), '/marketing/assets')
+  assert.equal(assetsTarget(''), '/marketing/assets/product-visuals')
   assert.equal(assetsTarget('#brand'), '/brand/logo')
   assert.equal(assetsTarget('#illustrations'), '/marketing/assets/illustrations')
   assert.equal(assetsTarget('#icons'), '/foundations/icons')
@@ -92,8 +114,8 @@ const RETIRED = {
   '/website/elements': '/marketing/website/elements',
   '/website/frame': '/marketing/website/frame',
   '/website/docs': '/marketing/docs',
-  '/website/page-files': '/marketing/website/page-files',
-  '/templates': '/marketing',
+  '/website/page-files': '/marketing/website',
+  '/templates': '/marketing/website',
   '/templates/slides': '/marketing/slides',
   '/templates/documents': '/marketing/documents',
   '/templates/spreadsheets': '/marketing/spreadsheets',
@@ -132,16 +154,22 @@ test('the build writes a static forward for every old address', () => {
 
 test('an address the client forwards by hash, or from the foundations, also has a static page', () => {
   const pages = new Map(redirectPages().map(([from, to, byHash]) => [from, { to, byHash }]))
-  assert.deepEqual(pages.get('/assets'), { to: '/marketing/assets', byHash: ASSETS_HASH_TARGETS })
+  assert.deepEqual(pages.get('/assets'), {
+    to: '/marketing/assets/product-visuals',
+    byHash: ASSETS_HASH_TARGETS
+  })
   for (const hash of Object.keys(ASSETS_HASH_TARGETS))
     assert.equal(pages.get('/assets')?.byHash?.[hash], assetsTarget(hash))
   for (const slug of MOVED_FROM_FOUNDATIONS)
     assert.equal(pages.get(`/foundations/${slug}`)?.to, `/patterns/${slug}`)
-  const html = redirectPage('/marketing/assets', ASSETS_HASH_TARGETS)
-  assert.match(html, /<meta http-equiv="refresh" content="0; url=\/marketing\/assets">/)
+  const html = redirectPage('/marketing/assets/product-visuals', ASSETS_HASH_TARGETS)
   assert.match(
     html,
-    /location\.replace\(\(\{"#brand":"\/brand\/logo",[^)]*\}\[location\.hash\] \|\| "\/marketing\/assets"\) \+ location\.search \+ location\.hash\)/
+    /<meta http-equiv="refresh" content="0; url=\/marketing\/assets\/product-visuals">/
+  )
+  assert.match(
+    html,
+    /location\.replace\(\(\{"#brand":"\/brand\/logo",[^)]*\}\[location\.hash\] \|\| "\/marketing\/assets\/product-visuals"\) \+ location\.search \+ location\.hash\)/
   )
 })
 
@@ -170,9 +198,9 @@ test('each address belongs to the area its content is about', () => {
   }
 })
 
-test('the 21 docs-site pieces sit under Marketing', () => {
+test('the 22 docs-site pieces sit under Marketing', () => {
   const docs = components.filter((item) => item.category === 'docs')
-  assert.equal(docs.length, 21)
+  assert.equal(docs.length, 22)
   for (const item of docs) assert.equal(area(`/components/${item.name}`), 'marketing', item.name)
 })
 
@@ -203,15 +231,17 @@ const PROPOSAL = {
     '/product-ui/releases'
   ],
   marketing: [
-    '/marketing',
     '/marketing/website',
     '/marketing/website/rules',
     '/marketing/website/sections',
     '/marketing/website/elements',
     '/marketing/website/frame',
-    '/marketing/website/page-files',
     '/marketing/docs',
-    '/marketing/assets',
+    '/marketing/assets/product-visuals',
+    '/marketing/assets/scenes',
+    '/marketing/assets/backdrops',
+    '/marketing/assets/diagrams',
+    '/marketing/assets/illustrations',
     '/marketing/slides',
     '/marketing/documents',
     '/marketing/spreadsheets',
@@ -252,7 +282,7 @@ test('every page the areas proposal lists is built, in its area and in its sideb
   assert.deepEqual(AREA_SECTIONS.brand[1], { label: 'areaContent', paths: BRAND_CONTENT })
   assert.deepEqual(
     AREA_SECTIONS.marketing.map((section) => section.label),
-    [undefined, 'marketingTemplates']
+    ['marketingWebsite', 'assets', 'marketingTemplates']
   )
   const tree = read('src/lib/sidebar-tree.ts')
   assert.match(tree, /return areaGroups\(t, area\)/)
@@ -326,7 +356,7 @@ test('a Marketing template is a team-only notice: no files, no downloads, no ind
   const team = PLANNED_PAGES.filter((entry) => entry.team)
   assert.deepEqual(
     [...OFFICE_TEMPLATES, ...team.map((entry) => entry.path)],
-    AREA_SECTIONS.marketing[1]?.paths
+    AREA_SECTIONS.marketing[2]?.paths
   )
   for (const item of team) {
     assert.equal(item.area, 'marketing', item.path)

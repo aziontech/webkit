@@ -10,7 +10,7 @@ Use this skill whenever you make or change an Azion slide deck, document or spre
 
 ## The model
 
-Each format has one model on the Azion Design site, in Marketing › Templates, with every value an agent needs (canvas, grid, theme slots, named styles, layouts, charts, tables, file name) and a "Spec for agents" block with the same values as data. The template pages are for the Azion team, behind Azion SSO, so an agent cannot fetch them on its own: keep a copy of each model next to this file.
+Each format has one model on the Azion Design site, in Marketing › Azion Kit, with every value an agent needs (canvas, grid, theme slots, named styles, layouts, charts, tables, file name) and a "Spec for agents" block with the same values as data. The template pages are for the Azion team, behind Azion SSO, so an agent cannot fetch them on its own: keep a copy of each model next to this file.
 
 | You are making                       | Model file next to this skill | Where to download it (Azion SSO)                        |
 | ------------------------------------ | ----------------------------- | ------------------------------------------------------- |

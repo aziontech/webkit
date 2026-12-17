@@ -21,7 +21,8 @@
       "virtual:docs-example-loaders": ["./src/lib/virtual/docs-example-loaders.d.ts"],
       "virtual:docs-block-loaders": ["./src/lib/virtual/docs-block-loaders.d.ts"],
       "virtual:docs-markdown-loaders": ["./src/lib/virtual/docs-markdown-loaders.d.ts"],
-      "virtual:docs-logo-files": ["./src/lib/virtual/docs-logo-files.d.ts"]
+      "virtual:docs-logo-files": ["./src/lib/virtual/docs-logo-files.d.ts"],
+      "virtual:docs-releases": ["./src/lib/virtual/docs-releases.d.ts"]
     }
   },
   "include": ["src/**/*", "plugins/**/*", "test/**/*", "vite.config.ts"]
