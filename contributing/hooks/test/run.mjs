@@ -747,6 +747,17 @@ group('hook: validate-references.mjs', () => {
     })
     assertEqual(r.code, 0)
   })
+  test('a named virtual module resolves, as Vite plugins serve it (exit 0)', () => {
+    const r = runHook('contributing/hooks/validate-references.mjs', {
+      tool_name: 'Write',
+      tool_input: {
+        file_path: resolve(ROOT, 'apps/docs/src/pages/zz-page.vue'),
+        content:
+          '<script setup lang="ts">\n  import FILES from \'virtual:docs-logo-files\'\n</script>\n'
+      }
+    })
+    assertEqual(r.code, 0)
+  })
   test('a block sample.ts may import types from its page before the page exists (exit 0)', () => {
     const r = runHook('contributing/hooks/validate-references.mjs', {
       tool_name: 'Write',
