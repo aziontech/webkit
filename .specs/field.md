@@ -4,9 +4,9 @@ category: input
 structure: composition
 status: implemented
 spec_version: 14
-checksum: 09dd5ab50f328344ead155101123c2d8ff86e1ee3c1455ea08e1256a9cb893d1
+checksum: ab11fc582b7cbf4adfff0bba0b3fb916ddc6eb9caf27da1a6f84f18479dc1878
 created: 2026-11-10
-last_updated: 2026-12-05
+last_updated: 2026-12-17
 ---
 
 # Field — Component Spec
@@ -231,12 +231,16 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 The field's examples live in `packages/ui/examples/field/` and render on the docs site (`/components/<name>`):
 
 - Default: label, input, description.
-- DescriptionAndError: a required, invalid field with both a description and an error.
+- Required: a required field whose label carries a `hint` (the state example for `required`).
+- Disabled: a disabled field (the state example for `disabled`).
+- Invalid: an invalid field with both a description and an error (the state example for `invalid`).
+- Readonly: a read-only ID whose description shows the lock (the state example for `readonly`).
 - Horizontal: checkbox and switch beside their labels.
+- Responsive: settings rows with `orientation="responsive"` that stack in a narrow container and sit side by side in a wide one.
 - ChoiceCard: checkbox and switch choice cards (the v5 `*-block` variants).
 - Fieldset: `Field.Set` + `Field.Legend` grouping radio choices and fields.
 - InputGroup: `InputGroup` + `InputGroup.Input` inside a Field.
-- RequiredAndDisabled: a required field whose label carries a `hint`, and a disabled field (the state examples for `required` and `disabled`).
+- Validation: a form validated on submit that moves focus to the first invalid field.
 
 ## Constraints — DO NOT
 

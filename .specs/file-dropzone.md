@@ -3,10 +3,10 @@ name: file-dropzone
 category: input
 structure: monolithic
 status: implemented
-checksum: cc0f0d41953dade202c037c85ce3e0a8a26de8efdb309363495c27b58ac38110
+checksum: 5f458ff7141c2acd966f9f690fbdfcbd289349d59ccce6c8c0cc54d6ff4566a9
 spec_version: 11
 created: 2026-11-10
-last_updated: 2026-12-09
+last_updated: 2026-12-17
 ---
 
 # FileDropzone — Component Spec
@@ -232,6 +232,8 @@ Canonical layout, with two justified deviations: there is no `size` prop (no Siz
 - Overlay: `variant="overlay"` inside a positioned `Card` (`class="relative"`) with a min height, and placeholder card content under it. The copy offers an Upload button (through `useFilePicker`) first and drag second, since a touch screen cannot drag; the file names from Upload and `drop` are listed in the card. Justified because the overlay's placement and window-level behavior cannot be shown in Default.
 - Accept: `variant="inline"`, `accept="image/*"`, with a Browse images button (through `useFilePicker` with the same `accept`) in the default slot, the keyboard and touch path; picked files are sorted into the same accepted and rejected lists, rendered under the dropzone from the `drop` and `reject` payloads. Justified because `reject` is half of the event contract and needs a visible demonstration.
 - Disabled: `disabled: true` on the Default composition, with the slotted Button also disabled.
+- Invalid: a required certificate upload inside a `Field` with `invalid` and a `Field.Error` until a file arrives (the state example for `invalid`).
+- Folders: `directories` with a Browse folder button through `useFilePicker({ directory: true })`, listing the picked and dropped files in a `FileTokenGroup` by their relative paths. Justified because folder walking is behavior no other example shows.
 
 ## Open questions
 

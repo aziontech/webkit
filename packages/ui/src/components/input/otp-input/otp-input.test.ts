@@ -3,9 +3,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { createApp, defineComponent, h, nextTick, ref } from 'vue'
 
+import Alphanumeric from '../../../../examples/otp-input/alphanumeric.vue'
 import Default from '../../../../examples/otp-input/default.vue'
+import Disabled from '../../../../examples/otp-input/disabled.vue'
 import Groups from '../../../../examples/otp-input/groups.vue'
-import States from '../../../../examples/otp-input/states.vue'
+import Invalid from '../../../../examples/otp-input/invalid.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -168,13 +170,38 @@ describe('OtpInput', () => {
     expect(field()).toHaveAttribute('aria-label', 'Código de uso único')
   })
 
-  it('marks invalid and disabled from the Field', async () => {
-    const view = render(States)
+  it('marks invalid from the Field in the Invalid example', async () => {
+    const view = render(Invalid)
     await nextTick()
-    const inputs = view.getAllByLabelText('Authentication code') as HTMLInputElement[]
-    expect(inputs[0]).toHaveAttribute('aria-invalid', 'true')
-    expect(inputs[0]).toHaveAccessibleDescription(/That code is not valid/)
-    expect(inputs[1]).toBeDisabled()
+    const input = view.getByLabelText('Authentication code')
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(input).toHaveAccessibleDescription(/That code is not valid/)
+    expect(document.body.querySelector('[data-testid="otp-input"]')).toHaveAttribute('data-invalid')
+  })
+
+  it('disables the field from the Field in the Disabled example', async () => {
+    const view = render(Disabled)
+    await nextTick()
+    expect(view.getByLabelText('Authentication code')).toBeDisabled()
+    expect(document.body.querySelector('[data-testid="otp-input"]')).toHaveAttribute(
+      'data-disabled'
+    )
+  })
+
+  it('draws a separator every 3 boxes in the Groups example', () => {
+    render(Groups)
+    expect(boxes()).toHaveLength(6)
+    expect(document.body.querySelectorAll('[data-testid="otp-input__separator"]')).toHaveLength(1)
+  })
+
+  it('keeps letters in upper case across 8 boxes in the Alphanumeric example', async () => {
+    const view = render(Alphanumeric)
+    await userEvent.click(view.getByLabelText('Recovery code'))
+    await userEvent.keyboard('ab12-cd34')
+    await nextTick()
+    expect(field().value).toBe('AB12CD34')
+    expect(boxes()).toHaveLength(8)
+    expect(document.body.querySelectorAll('[data-testid="otp-input__separator"]')).toHaveLength(1)
   })
 
   it('focuses on mount with autofocus', () => {
@@ -219,7 +246,7 @@ describe('OtpInput', () => {
   })
 
   it('has no axe violations', async () => {
-    for (const Example of [Default, Groups, States]) {
+    for (const Example of [Default, Alphanumeric, Invalid, Disabled, Groups]) {
       const { container } = render(Example)
       await expectNoA11yViolations(container)
       cleanup()

@@ -7,11 +7,14 @@ import { defineComponent, nextTick, ref } from 'vue'
 
 import ChoiceCard from '../../../../examples/field/choice-card.vue'
 import Default from '../../../../examples/field/default.vue'
-import DescriptionAndError from '../../../../examples/field/description-and-error.vue'
+import DisabledExample from '../../../../examples/field/disabled.vue'
 import Fieldset from '../../../../examples/field/fieldset.vue'
 import Horizontal from '../../../../examples/field/horizontal.vue'
 import InputGroupExample from '../../../../examples/field/input-group.vue'
-import RequiredAndDisabled from '../../../../examples/field/required-and-disabled.vue'
+import InvalidExample from '../../../../examples/field/invalid.vue'
+import ReadonlyExample from '../../../../examples/field/readonly.vue'
+import RequiredExample from '../../../../examples/field/required.vue'
+import Responsive from '../../../../examples/field/responsive.vue'
 import Validation from '../../../../examples/field/validation.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
@@ -372,8 +375,12 @@ describe('Field', () => {
   describe('a11y', () => {
     it.each([
       ['Default', Default],
-      ['DescriptionAndError', DescriptionAndError],
+      ['Required', RequiredExample],
+      ['Disabled', DisabledExample],
+      ['Invalid', InvalidExample],
+      ['Readonly', ReadonlyExample],
       ['Horizontal', Horizontal],
+      ['Responsive', Responsive],
       ['ChoiceCard', ChoiceCard],
       ['Fieldset', Fieldset],
       ['InputGroup', InputGroupExample]
@@ -415,9 +422,9 @@ describe('Field', () => {
     })
   })
 
-  describe('Field.Label hint and the RequiredAndDisabled example', () => {
+  describe('Field.Label hint and the Required example', () => {
     it('renders the hint glyph beside a label with hint, described by the hint text', async () => {
-      const view = render(RequiredAndDisabled)
+      const view = render(RequiredExample)
       const glyph = await view.findByRole('button', { name: 'More information' })
       expect(glyph).toHaveAccessibleDescription(
         "The name appears in the console and in the application's default domain."
@@ -425,7 +432,7 @@ describe('Field', () => {
     })
 
     it("keeps the hint glyph out of the labelled control's name (A7-R1-7)", async () => {
-      const view = render(RequiredAndDisabled)
+      const view = render(RequiredExample)
       const glyph = await view.findByRole('button', { name: 'More information' })
       expect(glyph.closest('label')).toBeNull()
       expect(glyph.closest('[data-slot="field-label-row"]')).not.toBeNull()
@@ -452,17 +459,52 @@ describe('Field', () => {
         document.body.querySelector('[data-testid="field-label__hint__panel"]')?.textContent
       ).toContain('Values are encrypted at rest.')
     })
+  })
 
-    it('marks the first input required and disables the second', () => {
-      const view = render(RequiredAndDisabled)
-      const inputs = view.getAllByRole('textbox') as HTMLInputElement[]
-      expect(inputs[0]!.required).toBe(true)
-      expect(inputs[1]!.disabled).toBe(true)
+  describe('each state example shows the state its name says', () => {
+    it('marks the field and its input required in the Required example', () => {
+      const view = render(RequiredExample)
+      expect(view.getByTestId('field')).toHaveAttribute('data-required')
+      expect(
+        (view.getByRole('textbox', { name: 'Application name' }) as HTMLInputElement).required
+      ).toBe(true)
+      expect(view.getByTestId('field-label__required-text').textContent).toBe('Required')
     })
 
-    it('has no axe violations', async () => {
-      const view = render(RequiredAndDisabled)
-      await expectNoA11yViolations(view.container)
+    it('disables the field and its input in the Disabled example', () => {
+      const view = render(DisabledExample)
+      expect(view.getByTestId('field')).toHaveAttribute('data-disabled')
+      expect((view.getByRole('textbox', { name: 'Region' }) as HTMLInputElement).disabled).toBe(
+        true
+      )
+      expect(view.getByTestId('field-description').getAttribute('data-type')).toBe('disabled')
+    })
+
+    it('marks the input invalid and describes it by the error in the Invalid example', async () => {
+      const view = render(InvalidExample)
+      await nextTick()
+      const input = view.getByRole('textbox', { name: 'Project slug' })
+      expect(view.getByTestId('field')).toHaveAttribute('data-invalid')
+      expect(view.getByTestId('field')).not.toHaveAttribute('data-required')
+      expect(input).toHaveAttribute('aria-invalid', 'true')
+      expect(input).toHaveAccessibleDescription(
+        'Used in the project URL. Use lowercase letters, numbers and hyphens only.'
+      )
+    })
+
+    it('locks the description of a read-only value in the Readonly example', () => {
+      const view = render(ReadonlyExample)
+      expect(view.getByTestId('field')).toHaveAttribute('data-readonly')
+      expect((view.getByRole('textbox', { name: 'Account ID' }) as HTMLInputElement).readOnly).toBe(
+        true
+      )
+      expect(view.getByTestId('field-description__icon')).toHaveClass('az-lock')
+    })
+
+    it('lays every field of the Responsive example out with the responsive orientation', () => {
+      const fields = render(Responsive).getAllByTestId('field')
+      expect(fields).toHaveLength(2)
+      for (const field of fields) expect(field.getAttribute('data-orientation')).toBe('responsive')
     })
   })
 

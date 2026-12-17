@@ -8,6 +8,7 @@ import AutoRefresh from '../../../../examples/date-range-picker/auto-refresh.vue
 import Default from '../../../../examples/date-range-picker/default.vue'
 import Disabled from '../../../../examples/date-range-picker/disabled.vue'
 import RelativeOnly from '../../../../examples/date-range-picker/relative-only.vue'
+import Sizes from '../../../../examples/date-range-picker/sizes.vue'
 import TimeZone from '../../../../examples/date-range-picker/time-zone.vue'
 import UntilNow from '../../../../examples/date-range-picker/until-now.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -1166,6 +1167,15 @@ describe('DateRangePicker', () => {
     it('renders the Disabled example with a disabled trigger', () => {
       const { getByTestId } = render(Disabled)
       expect((getByTestId('date-range-picker__trigger') as HTMLButtonElement).disabled).toBe(true)
+      expect(getByTestId('date-range-picker')).toHaveAttribute('data-disabled')
+    })
+
+    it('renders the Sizes example with the whole scale in order', async () => {
+      const { getAllByTestId, container } = render(Sizes)
+      expect(
+        getAllByTestId('date-range-picker').map((root) => root.getAttribute('data-size'))
+      ).toEqual(['small', 'medium', 'large'])
+      await expectNoA11yViolations(container)
     })
   })
 

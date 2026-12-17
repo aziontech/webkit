@@ -8,6 +8,8 @@ import Default from '../../../../examples/radio-group/default.vue'
 import Disabled from '../../../../examples/radio-group/disabled.vue'
 import Horizontal from '../../../../examples/radio-group/horizontal.vue'
 import InField from '../../../../examples/radio-group/in-field.vue'
+import Invalid from '../../../../examples/radio-group/invalid.vue'
+import Readonly from '../../../../examples/radio-group/readonly.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import { describeRadioGroupPattern } from '../../../test/patterns'
@@ -129,6 +131,26 @@ describe('RadioGroup', () => {
     expect((view.getByRole('radio', { name: 'Pro' }) as HTMLInputElement).checked).toBe(true)
   })
 
+  it('keeps the selection of the Readonly example and changes nothing on a click', async () => {
+    const view = render(Readonly)
+    await nextTick()
+    const group = view.getByRole('radiogroup', { name: 'Plan' })
+    expect(group.getAttribute('data-readonly')).toBe('true')
+    expect(group).toHaveAccessibleDescription('Set by your organization owner.')
+    await userEvent.click(view.getByText('Free'))
+    expect((view.getByRole('radio', { name: 'Pro' }) as HTMLInputElement).checked).toBe(true)
+    expect((view.getByRole('radio', { name: 'Free' }) as HTMLInputElement).disabled).toBe(false)
+  })
+
+  it('marks the Invalid example invalid and describes it by the error', async () => {
+    const view = render(Invalid)
+    await nextTick()
+    const group = view.getByRole('radiogroup', { name: 'Region' })
+    expect(group.getAttribute('data-invalid')).toBe('true')
+    expect(group.getAttribute('aria-invalid')).toBe('true')
+    expect(group).toHaveAccessibleDescription('Choose where to store your data.')
+  })
+
   it('submits the selected value and blocks an empty submit when required', async () => {
     const view = render(InField)
     const form = view.container.querySelector('form') as HTMLFormElement
@@ -173,7 +195,7 @@ describe('RadioGroup', () => {
   })
 
   it('has no axe violations in every example', async () => {
-    for (const example of [Default, Horizontal, Disabled, InField, Card]) {
+    for (const example of [Default, Horizontal, Disabled, Readonly, Invalid, InField, Card]) {
       const view = render(example)
       await expectNoA11yViolations(view.container)
       view.unmount()

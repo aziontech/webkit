@@ -5,12 +5,19 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/select/default.vue'
 import Disabled from '../../../../examples/select/disabled.vue'
+import Empty from '../../../../examples/select/empty.vue'
+import ErrorExample from '../../../../examples/select/error.vue'
 import Ghost from '../../../../examples/select/ghost.vue'
 import Groups from '../../../../examples/select/groups.vue'
 import Invalid from '../../../../examples/select/invalid.vue'
-import ListStates from '../../../../examples/select/list-states.vue'
+import LoadMore from '../../../../examples/select/load-more.vue'
+import Loading from '../../../../examples/select/loading.vue'
+import Readonly from '../../../../examples/select/readonly.vue'
+import WithIcon from '../../../../examples/select/with-icon.vue'
+import WithLeading from '../../../../examples/select/with-leading.vue'
 import WithOptions from '../../../../examples/select/with-options.vue'
 import WithSearchAndFooter from '../../../../examples/select/with-search-and-footer.vue'
+import WithTag from '../../../../examples/select/with-tag.vue'
 import { supportsAnchoredPopover } from '../../../composables/use-anchored-popover'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
@@ -642,6 +649,17 @@ describe('Select', () => {
       await fireEvent.click(getByTestId('select-trigger'))
       expect(getContent()).toBeNull()
       expect(getByTestId('select').hasAttribute('data-readonly')).toBe(true)
+    })
+
+    it('renders the Readonly example: the selection shows and the list never opens', async () => {
+      const { getByRole, getByTestId } = render(Readonly)
+      await nextTick()
+      const trigger = getByRole('combobox', { name: 'Region' })
+      expect(getByTestId('select').hasAttribute('data-readonly')).toBe(true)
+      expect(trigger.getAttribute('aria-readonly')).toBe('true')
+      expect(getByTestId('select-trigger__value').textContent?.trim()).toBe('US East (us-east-1)')
+      await fireEvent.click(trigger)
+      expect(getContent()).toBeNull()
     })
 
     it('tells assistive tech a readonly trigger is read-only (A7-R1-20)', () => {
@@ -1527,13 +1545,43 @@ describe('Select', () => {
       cleanup()
     })
 
-    it('ListStates example: Try again loads again', async () => {
-      const { getByRole, getByTestId } = render(ListStates)
-      await userEvent.click(getByRole('radio', { name: 'Error' }))
+    it('Loading example: opens on the loading state, with no options', async () => {
+      const { getByTestId } = render(Loading)
+      await userEvent.click(getByTestId('select-trigger'))
+      await vi.waitFor(() => expect(state()?.getAttribute('data-type')).toBe('loading'))
+      expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(0)
+      cleanup()
+    })
+
+    it('Error example: shows the failure, and Try again loads again', async () => {
+      const { getByRole, getByTestId } = render(ErrorExample)
       await userEvent.click(getByTestId('select-trigger'))
       await vi.waitFor(() => expect(state()?.getAttribute('data-type')).toBe('error'))
+      expect(state()?.textContent).toContain('Could not load the domains.')
       await userEvent.click(getByRole('button', { name: 'Try again' }))
       await vi.waitFor(() => expect(state()?.getAttribute('data-type')).toBe('loading'))
+      cleanup()
+    })
+
+    it('Empty example: shows the empty title and description', async () => {
+      const { getByTestId } = render(Empty)
+      await userEvent.click(getByTestId('select-trigger'))
+      await vi.waitFor(() => expect(state()?.getAttribute('data-type')).toBe('empty'))
+      expect(state()?.textContent).toContain('No domains yet')
+      expect(state()?.textContent).toContain('Add a domain to pick it here.')
+      cleanup()
+    })
+
+    it('LoadMore example: Load more appends the next options', async () => {
+      const { getByRole, getByTestId } = render(LoadMore)
+      await userEvent.click(getByTestId('select-trigger'))
+      await vi.waitFor(() =>
+        expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(3)
+      )
+      await userEvent.click(getByRole('button', { name: 'Load more' }))
+      await vi.waitFor(() =>
+        expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(6)
+      )
       cleanup()
     })
 
@@ -1557,6 +1605,45 @@ describe('Select', () => {
       const name = content.style.getPropertyValue('position-anchor')
       const anchor = view.container.querySelector<HTMLElement>('[style*="anchor-name"]')
       expect(anchor?.style.getPropertyValue('anchor-name')).toContain(name)
+    })
+  })
+
+  describe('Select option extras examples', () => {
+    const open = async (view: ReturnType<typeof render>) => {
+      await userEvent.click(view.getByTestId('select-trigger'))
+      return vi.waitFor(() => {
+        const items = getOptions()
+        expect(items.length).toBeGreaterThan(0)
+        return items
+      })
+    }
+
+    it('WithIcon draws the icon of every option in the leading column', async () => {
+      const view = render(WithIcon)
+      const items = await open(view)
+      expect(
+        items.map((item) => item.querySelector('[data-testid="select-item__icon"]'))
+      ).not.toContain(null)
+      expect(items[0].querySelector('[data-testid="select-item__icon"]')?.className).toContain(
+        'az-server'
+      )
+    })
+
+    it('WithLeading draws an avatar in the leading slot of every option', async () => {
+      const view = render(WithLeading)
+      const items = await open(view)
+      for (const item of items) {
+        expect(item.querySelector('[data-leading] [data-testid="avatar"]')).not.toBeNull()
+      }
+    })
+
+    it('WithTag puts a tag after the label of the tagged options only', async () => {
+      const view = render(WithTag)
+      const items = await open(view)
+      const tags = items.map((item) =>
+        item.querySelector('[data-testid="tag"]')?.textContent?.trim()
+      )
+      expect(tags).toEqual(['Recommended', undefined, undefined, 'New'])
     })
   })
 })

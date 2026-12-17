@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3899-29362
   node_id: 3899:29362
-checksum: 0263fab92b9926f2b6df536224cdc205171f8ef92401fb45f2870977b59597d4
+checksum: bbaaac09a1ea670c1f9ab62ae94b428455cfae0d65812d9a7118aca22168fc19
 created: 2026-06-25
-last_updated: 2026-12-16
+last_updated: 2026-12-17
 ---
 
 # MultiSelect — Component Spec
@@ -327,18 +327,20 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 ## Examples
 
 - Default
+- Chips: justification: documents `variant="chips"` with `chipLimit` (removable chips and the `+N more` chip), a trigger anatomy no other example shows.
 - Sizes: composite story rendering all three sizes side by side (canonical composite example).
-- Groups: justification: documents the `<MultiSelectGroup label="…">` heading anatomy from Figma `3899:29362` (Group region), which is not reachable from Default.
-- WithSearchAndFooter: justification: documents the `#search` and `#footer` slots on `<MultiSelectContent>` (Top/Bottom regions in Figma `3899:29362`), which are slot-only and invisible from Default.
-- WithOptionExtras: justification: documents the `icon`, `#leading`, and `#tag` slots on `<MultiSelectItem>` in one composite frame.
-- LongList: justification: documents the panel's internal scroll behaviour (options list wrapped in `ScrollArea`) when the option count exceeds the `max-h-80` viewport; not reachable from any other story.
 - Filled: justification: pre-populated `modelValue` array shows the filled visual state (checkbox indicators in their checked state for the selected rows), which is implicit (no prop).
 - Invalid: justification: documents the `invalid` visual treatment, which is a top-level prop with distinct token bindings.
 - Disabled
-- Chips: justification: documents `variant="chips"` with `chipLimit` (removable chips and the `+N more` chip), a trigger anatomy no other example shows.
-- Searchable: justification: documents `searchable` + `allowCustom` (typing in the trigger, `Backspace`, the `Add "…"` row and `create`).
-- ListStates: justification: documents the list state contract on `MultiSelect.Content` (`loading`, `error` with `retry`, `emptyTitle`, `moreRows` with `load-more`), which no other example reaches.
+- Loading, Error, Empty, LoadMore: justification: one example per list state of the contract on `MultiSelect.Content` (`loading`, `error` with `retry`, `emptyTitle` with `emptyDescription`, `moreRows` with `load-more`), which no other example reaches.
+- WithIcon: justification: documents the `icon` prop on `<MultiSelectItem>`.
+- WithLeading: justification: documents the `#leading` slot on `<MultiSelectItem>`, for a mark that is not an icon (an avatar).
+- WithTag: justification: documents the `#tag` slot on `<MultiSelectItem>`.
+- Groups: justification: documents the `<MultiSelectGroup label="…">` heading anatomy from Figma `3899:29362` (Group region), which is not reachable from Default.
 - WithOptions: justification: documents the `options` data prop with `group`, the path that needs no `MultiSelect.Item` children.
+- Searchable: justification: documents `searchable` + `allowCustom` (typing in the trigger, `Backspace`, the `Add "…"` row and `create`).
+- LongList: justification: documents the panel's internal scroll behaviour (options list wrapped in `ScrollArea`) when the option count exceeds the `max-h-80` viewport; not reachable from any other story.
+- WithSearchAndFooter: justification: documents the `#search` and `#footer` slots on `<MultiSelectContent>` (Top/Bottom regions in Figma `3899:29362`), which are slot-only and invisible from Default.
 
 ## Constraints — DO NOT
 

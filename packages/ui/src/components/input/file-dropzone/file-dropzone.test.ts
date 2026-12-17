@@ -2,7 +2,11 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { type Component, defineComponent, nextTick } from 'vue'
 
+import Default from '../../../../examples/file-dropzone/default.vue'
+import DisabledExample from '../../../../examples/file-dropzone/disabled.vue'
 import Folders from '../../../../examples/file-dropzone/folders.vue'
+import InvalidExample from '../../../../examples/file-dropzone/invalid.vue'
+import Overlay from '../../../../examples/file-dropzone/overlay.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Field from '../field'
 import FileDropzone from './file-dropzone.vue'
@@ -552,6 +556,33 @@ describe('FileDropzone', () => {
       '../../../../examples/file-dropzone/*.vue',
       { eager: true }
     )
+
+    it.each([
+      ['Default', Default, 'inline'],
+      ['Overlay', Overlay, 'overlay']
+    ])('renders the %s example with the variant its name says', (_, example, variant) => {
+      expect(render(example).getByTestId(TEST_ID).getAttribute('data-variant')).toBe(variant)
+    })
+
+    it('ignores drops in the Disabled example and disables its button', () => {
+      const view = render(DisabledExample)
+      const region = view.getByTestId(TEST_ID)
+      expect(region).toHaveAttribute('data-disabled')
+      expect(region.getAttribute('aria-disabled')).toBe('true')
+      expect(view.getByRole('button', { name: 'Browse files' })).toBeDisabled()
+    })
+
+    it('paints the Invalid example from its Field and describes it by the error', async () => {
+      const view = render(InvalidExample)
+      await nextTick()
+      const region = view.getByRole('group', { name: /^Certificate/ })
+      expect(region).toHaveAttribute('data-invalid')
+      expect(region.getAttribute('aria-invalid')).toBe('true')
+      expect(textOf(region.getAttribute('aria-describedby'))).toBe(
+        'One PEM file. Add the certificate file to continue.'
+      )
+      await expectNoA11yViolations(view.container)
+    })
 
     it.each(Object.keys(examples))(
       '%s gives every inline region a button, the non-drag path',

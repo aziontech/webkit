@@ -4,9 +4,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/language-select/default.vue'
+import Disabled from '../../../../examples/language-select/disabled.vue'
+import Ghost from '../../../../examples/language-select/ghost.vue'
 import Options from '../../../../examples/language-select/options.vue'
 import Rtl from '../../../../examples/language-select/rtl.vue'
-import Variants from '../../../../examples/language-select/variants.vue'
+import Sizes from '../../../../examples/language-select/sizes.vue'
 import { es } from '../../../locales/es'
 import { ptBR } from '../../../locales/pt-BR'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -360,11 +362,47 @@ describe('LanguageSelect', () => {
     const example = render(Default)
     await expectNoA11yViolations(example.container)
     example.unmount()
-    const variants = render(Variants)
-    await expectNoA11yViolations(variants.container)
-    variants.unmount()
+    const ghost = render(Ghost)
+    await expectNoA11yViolations(ghost.container)
+    ghost.unmount()
     const rtl = render(Rtl)
     await expectNoA11yViolations(rtl.container)
+  })
+
+  describe('LanguageSelect examples', () => {
+    it.each([
+      ['Default', Default, 'outline'],
+      ['Ghost', Ghost, 'ghost']
+    ])('draws exactly the variant its name says in the %s example', (_, example, variant) => {
+      const { getAllByTestId } = render(example)
+      const triggers = getAllByTestId('language-select__trigger')
+      expect(triggers).toHaveLength(1)
+      expect(triggers[0]?.getAttribute('data-variant')).toBe(variant)
+    })
+
+    it('renders the whole size scale for both variants in the Sizes example', () => {
+      const triggers = render(Sizes).getAllByTestId('language-select__trigger')
+      expect(triggers.map((t) => `${t.getAttribute('data-variant')}:${t.dataset.size}`)).toEqual([
+        'ghost:small',
+        'ghost:medium',
+        'ghost:large',
+        'outline:small',
+        'outline:medium',
+        'outline:large'
+      ])
+    })
+
+    it('keeps the list closed and the picked language visible in the Disabled example', async () => {
+      const user = userEvent.setup()
+      const { getByRole } = render(Disabled)
+      const trigger = getByRole('combobox')
+      expect(trigger.textContent).toContain('Español')
+      await user.click(trigger).catch(() => undefined)
+      expect(content()).toBeNull()
+      expect(
+        trigger.hasAttribute('disabled') || trigger.getAttribute('aria-disabled') === 'true'
+      ).toBe(true)
+    })
   })
 })
 

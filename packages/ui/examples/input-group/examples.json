@@ -4,58 +4,68 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Root with a single `InputGroup.Input`, named by the `Field.Label` around it.",
+      "summary": "The root with a single `InputGroup.Input`, named by the `Field.Label` around it. Start here, then add the addons and controls the value needs.",
       "file": "default.vue"
     },
     {
       "name": "Sizes",
-      "summary": "The three sizes stacked (`small`=28px, `medium`=32px, `large`=40px). Match the same `size` on child input controls to keep the inner content vertically centered.",
+      "group": "Sizes",
+      "summary": "The whole scale stacked: `small` (28px), `medium` (32px) and `large` (40px). Match the same `size` on child input controls to keep the inner content vertically centered.",
       "file": "sizes.vue"
     },
     {
-      "name": "WithAddonStart",
-      "summary": "`<InputGroupAddon>` before the middle input: a static-text island at the inline start.",
-      "file": "with-addon-start.vue"
-    },
-    {
-      "name": "WithAddonEnd",
-      "summary": "`<InputGroupAddon>` after the middle input: a static-text island at the inline end.",
-      "file": "with-addon-end.vue"
-    },
-    {
-      "name": "WithAddons",
-      "summary": "Addons on both sides flanking the input — `https://…​.com` composition.",
-      "file": "with-addons.vue"
-    },
-    {
-      "name": "WithButton",
-      "summary": "`<Button>` as a direct child after the input, at the inline end. The Button keeps its own API (`label`, `variant`, `size`, `@click`); the group only joins the border and the seam.",
-      "file": "with-button.vue"
-    },
-    {
-      "name": "WithSelect",
-      "summary": "`<Select>` as a direct child before the input, at the inline start, inside a Field whose label names the amount input. The Select composition (`Trigger` + `Content` + `Item`) is unchanged, with its own `aria-label` and id; the group only joins the border and the seam.",
-      "file": "with-select.vue"
-    },
-    {
-      "name": "WithAll",
-      "summary": "Addon, input and Button in a single row inside a labelled Field. Seams are drawn between adjacent children; only the outer edges are rounded.",
-      "file": "with-all.vue"
-    },
-    {
       "name": "Invalid",
-      "summary": "Invalid state inside a Field: the group shows the danger border and a Field.Error says what to fix.",
+      "group": "States",
+      "summary": "Use it when the value fails validation: inside a `Field`, the group shows the danger border and a `Field.Error` says what to fix.",
       "file": "invalid.vue"
     },
     {
       "name": "Required",
-      "summary": "A required InputGroup inside a Field: the label carries the Required marker, the group root gets data-required and its input gets required and aria-required; the border stays neutral.",
+      "group": "States",
+      "summary": "Use it for a value the form cannot be sent without: inside a `Field`, the label carries the Required marker, the group root gets `data-required` and its input gets `required` and `aria-required`; the border stays neutral.",
       "file": "required.vue"
     },
     {
       "name": "Disabled",
-      "summary": "Disabled state — muted fill, not-allowed cursor, focus-within ring suppressed. Note: the consumer must also set `disabled` on their middle `<input>` and on each child control; InputGroup does not propagate it.",
+      "group": "States",
+      "summary": "Use it while the value cannot be changed: muted fill, not-allowed cursor, focus-within ring suppressed. The group disables `InputGroup.Input` through the Field; a raw `<input>`, a `Button` or an `IconButton` inside needs its own `disabled`.",
       "file": "disabled.vue"
+    },
+    {
+      "name": "WithAddonStart",
+      "group": "Content",
+      "summary": "Use an `InputGroup.Addon` before the input for a fixed prefix, such as `https://`: a static-text island at the inline start.",
+      "file": "with-addon-start.vue"
+    },
+    {
+      "name": "WithAddonEnd",
+      "group": "Content",
+      "summary": "Use an `InputGroup.Addon` after the input for a fixed suffix, such as `.com`: a static-text island at the inline end.",
+      "file": "with-addon-end.vue"
+    },
+    {
+      "name": "WithButton",
+      "group": "Content",
+      "summary": "Use a `Button` after the input for the action the value feeds, such as Search: a direct child at the inline end. The Button keeps its own API (`label`, `variant`, `size`, `@click`); the group only joins the border and the seam.",
+      "file": "with-button.vue"
+    },
+    {
+      "name": "WithSelect",
+      "group": "Content",
+      "summary": "Use a `Select` before the input for a unit the person picks, such as a currency: a direct child at the inline start, inside a `Field` whose label names the amount input. The Select composition (`Trigger` + `Content` + `Item`) is unchanged, with its own `aria-label` and id; the group only joins the border and the seam.",
+      "file": "with-select.vue"
+    },
+    {
+      "name": "WithAddons",
+      "group": "Compositions",
+      "summary": "Use it for a domain: addons on both sides flank the input, `https://` before and `.com` after.",
+      "file": "with-addons.vue"
+    },
+    {
+      "name": "WithAll",
+      "group": "Compositions",
+      "summary": "Use it for an amount sent in one step: addon, input and Button in a single row inside a labelled `Field`. Seams are drawn between adjacent children; only the outer edges are rounded.",
+      "file": "with-all.vue"
     }
   ]
 }

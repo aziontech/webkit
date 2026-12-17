@@ -610,7 +610,11 @@ describe('NumberInput', () => {
 
     it('renders the Sizes story', () => {
       const { getAllByTestId } = render(Sizes)
-      expect(getAllByTestId('number-input').length).toBe(3)
+      expect(
+        getAllByTestId('number-input').map((input) =>
+          input.closest('[data-size]')?.getAttribute('data-size')
+        )
+      ).toEqual(['small', 'medium', 'large'])
     })
 
     it('renders the Disabled story with a disabled input', () => {

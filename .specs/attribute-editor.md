@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 8
 template: 2
-checksum: 1f048d06894f9b718aa3bb5828bcc30f9cecedd75714b7248bfc0608cf9d6283
+checksum: 66c123c54f604170faa6aaf41954c1bb393f4837a3aa84265f6483c18b1a02d7
 created: 2026-11-11
-last_updated: 2026-12-16
+last_updated: 2026-12-17
 ---
 
 # AttributeEditor — Component Spec
@@ -224,10 +224,12 @@ Rows appear and leave without animation; the controls keep their own transitions
 ## Examples
 
 - Default: key and value rows with an error and a limit.
-- Groups: rule criteria as AND groups joined by OR; justified because the grouped mode is a distinct anatomy.
+- Sizes: `small`, `medium` and `large` editors side by side, the scale of the default controls.
+- Empty: the `empty` state, with the empty text and Add.
+- Disabled: the `disabled` state, every control off.
 - CustomCells: a `Select` and a `Switch` in place of the default inputs through `cell-<key>`; justified because replacing a control is the main extension point.
+- Groups: rule criteria as AND groups joined by OR; justified because the grouped mode is a distinct anatomy.
 - Reorderable: request headers whose order matters, moved with the grip, the buttons or Alt+Arrow keys; justified because `reorderable` adds controls and keyboard behavior the other examples do not show.
-- EmptyAndDisabled: the `empty` state and the `disabled` state side by side (the state examples for those props).
 
 ## Constraints — DO NOT
 

@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 11
 template: 2
-checksum: e469c4f737a074aa9bfb7310fd0feee462bb6cff1addd45c5fd86f2eb168d09b
+checksum: 6d37b062c2ec20c359db4267bc4301f32c0c4ae529fee542536a9c41a1103dff
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # SchemaForm — Component Spec
@@ -289,6 +289,8 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 ## Examples
 
 - Default: a function's arguments: text with a default, a choice, an integer with bounds, a switch and a list.
+- Disabled: every field disabled, as while the form saves.
+- Readonly: every value shown read-only, the fields still focusable.
 - WithValidation: the default submit timing, a nested object as a fieldset with its Host and Port in a row, and a server message by path.
 - CustomField: a `field:<path>` slot, `ui` order and placeholder, and a multiline string.
 - DynamicFields: `when` on a field and inside repeat items, an `options` loader, and `widget: 'repeat'` for an array of objects.

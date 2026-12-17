@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 20
 template: 2
-checksum: c0f6d44fce792c2c345c5eb4d9c4404a47ad7addd539fca6330d2c4f22c032db
+checksum: a9a4c1d91de8d63dd9606cc8ea6432fc175f3e9b5deccc8322fb08e8cc8bdb31
 created: 2026-11-11
-last_updated: 2026-12-16
+last_updated: 2026-12-17
 ---
 
 # DateRangePicker — Component Spec
@@ -257,9 +257,10 @@ Below 640 px the same `animate-popup-scale-in` / `animate-popup-scale-out` run f
 ## Examples
 
 - Default: a relative range, with `@refresh` handled (auto refresh is on by default).
+- Sizes: `small`, `medium` and `large` triggers side by side, the `size` scale.
+- Disabled: a disabled picker with a committed range (state example for the `disabled` prop).
 - Absolute, RelativeOnly, WithStep, TimeZone, UntilNow, AutoRefresh: justified: each documents one of the range modes (absolute, relative, a range that ends now), stepping, the time zone contract or the auto-refresh contract, which have no `variant`/`size` axis.
 - Limits, FutureDates: justified: Limits shows `maxDuration` (90 days) over the default bounds (five years back to today); FutureDates shows a later `max` that allows a future range (a maintenance window, the token expiry and alert schedule case). Neither is a `variant`/`size` axis.
-- Disabled: a disabled picker with a committed range (state example for the `disabled` prop).
 
 ## Constraints — DO NOT
 

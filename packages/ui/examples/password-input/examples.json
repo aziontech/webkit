@@ -4,48 +4,56 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Default empty password input with the visibility toggle enabled.",
+      "summary": "Use it for the password of a sign-in form. It starts empty, with the visibility toggle on the trailing edge (`toggleable` is `true` by default).",
       "file": "default.vue"
     },
     {
-      "name": "Toggle",
-      "summary": "`toggleable=true` (default) renders the visibility toggle button on the trailing edge; `toggleable=false` renders a plain password field and frees the `trailing` slot.",
-      "file": "toggle.vue"
-    },
-    {
-      "name": "IconLeading",
-      "summary": "The `leading` slot, the only icon slot honored when `toggleable=true`.",
-      "file": "icon-leading.vue"
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "Use `size=\"medium\"` (32px) beside a medium `Input` in one row, such as a header name and its secret value, and the default `large` (40px) in a form `Field`. There is no `small`: the 28px visibility toggle needs the 32px row.",
+      "file": "sizes.vue"
     },
     {
       "name": "Filled",
-      "summary": "Pre-populated `modelValue` shows the filled visual state and the masked rendering (driven by `:not(:placeholder-shown)`).",
+      "group": "States",
+      "summary": "Use it for a form that opens with a saved password. A pre-populated `v-model` shows the filled visual state and the masked rendering (driven by `:not(:placeholder-shown)`).",
       "file": "filled.vue"
     },
     {
       "name": "Invalid",
-      "summary": "Invalid: danger border, `aria-invalid`, and a `Field.Error` with the rule.",
+      "group": "States",
+      "summary": "Use it inside an invalid `Field` when the password breaks a rule. It shows the danger border, `aria-invalid` and a `Field.Error` with the rule.",
       "file": "invalid.vue"
     },
     {
-      "name": "MaxLength",
-      "summary": "A 128-character cap via native `maxlength`, so passphrases fit; the rule is in `Field.Description`.",
-      "file": "max-length.vue"
+      "name": "Disabled",
+      "group": "States",
+      "summary": "Use `disabled` when the password cannot change right now. The visibility toggle inherits the disabled state.",
+      "file": "disabled.vue"
+    },
+    {
+      "name": "IconLeading",
+      "group": "Icons",
+      "summary": "Use the `leading` slot for an icon before the value, such as a lock. It is the only icon slot honored while `toggleable` is `true`.",
+      "file": "icon-leading.vue"
     },
     {
       "name": "Monospace",
-      "summary": "A token shown once: `readonly` keeps the only copy from being edited, a CopyButton beside it copies it without revealing it, and `monospace` draws the revealed token in the code face so it reads character by character; `autocomplete=\"off\"` keeps password managers away.",
+      "group": "Content",
+      "summary": "Use `monospace` for a token shown once. `readonly` keeps the only copy from being edited, a `CopyButton` beside it copies it without revealing it, and `monospace` draws the revealed token in the code face so it reads character by character; `autocomplete=\"off\"` keeps password managers away.",
       "file": "monospace.vue"
     },
     {
-      "name": "Sizes",
-      "summary": "`size=\"medium\"` (32px) beside a medium `Input` in one row, and the default `large` (40px) in a form `Field`.",
-      "file": "sizes.vue"
+      "name": "WithoutToggle",
+      "group": "Behavior",
+      "summary": "Use `toggleable=false` for a secret people never need to reveal, such as a recovery code. It renders a plain password field with no visibility toggle and frees the `trailing` slot.",
+      "file": "without-toggle.vue"
     },
     {
-      "name": "Disabled",
-      "summary": "Disabled state — the toggle button inherits the disabled state.",
-      "file": "disabled.vue"
+      "name": "MaxLength",
+      "group": "Behavior",
+      "summary": "Use `max-length` to cap a new password, here at 128 characters through the native `maxlength`, so passphrases fit; the rule is in `Field.Description`.",
+      "file": "max-length.vue"
     }
   ]
 }

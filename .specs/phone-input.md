@@ -7,9 +7,9 @@ spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2048-5713
   node_id: 2048:5713
-checksum: 62fe4868c6954d46a0ed882293a59f3f35bf390595d36415b85c903a8fd54ff7
+checksum: 64cff22c59ba1a75fa9268e5047ae7ab2a4a46842f8503388a6bf1fa68f45065
 created: 2026-11-10
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # PhoneInput — Component Spec
@@ -156,7 +156,10 @@ _none_: motion is owned by `InputGroup` (colour transitions) and `Select` (dropd
 The examples in `packages/ui/examples/phone-input/` render on the docs site (`/components/<name>`):
 
 - Default: inside a `Field` with a label and description.
+- Sizes: every `size` value side by side, one comparison example.
+- Disabled, Readonly, Invalid: one example per state the component declares, each set through the enclosing `Field` or the prop.
 - DefaultCountry: the field starting on another country with `default-country`; justified because `defaultCountry` changes which country and mask the field opens with.
+- Optional: a field without `required` that checks a started number on submit; justified because it shows the `complete` flag of `phone-change` driving validation.
 
 ## Constraints — DO NOT
 

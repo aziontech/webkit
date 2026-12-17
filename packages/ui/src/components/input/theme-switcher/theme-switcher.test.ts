@@ -265,7 +265,8 @@ describe('ThemeSwitcher', () => {
   })
 
   it('renders the Disabled story fixture cleanly', async () => {
-    const { container } = render(Disabled)
+    const { container, getByRole } = render(Disabled)
+    expect(getByRole('radiogroup').hasAttribute('data-disabled')).toBe(true)
 
     await expectNoA11yViolations(container)
   })

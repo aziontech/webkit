@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 3
 template: 2
-checksum: 9fd4a0ab7fac505375e1a9cd51b122400f565b7d1b1ced17d0632bbf0c061ae3
+checksum: 1ca4c76ae1d0841a7502844f34820274b26baff8f0ce5e48a72890263894bffb
 created: 2026-11-23
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # Rating — Component Spec
@@ -199,6 +199,7 @@ The clear button is an `IconButton` (`variant="ghost"`, `size="small"` at every 
 - Sizes: every `size` value side by side.
 - Readonly: averages shown with `readonly` (4.5, 3, 0) with their review counts in text. Justified: display mode is the second job of the component (scores and averages in tickets and lists).
 - Disabled: a rating with a score, `disabled`.
+- Invalid: an empty required rating inside a `Field` with `invalid` and a `Field.Error`.
 - SendOnSelect: a CSAT question inside a `Field` with a `Field.Title` and a description; the pick is sent on `select` with no Send button, then a focused `role="status"` thank-you replaces the stars. Justified: shows the one-click submit a satisfaction question needs and the Field wiring (group name, description).
 
 ## Constraints — DO NOT

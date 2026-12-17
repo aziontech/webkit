@@ -6,6 +6,7 @@ import { defineComponent, h, ref } from 'vue'
 import Default from '../../../../examples/slider/default.vue'
 import Disabled from '../../../../examples/slider/disabled.vue'
 import Invalid from '../../../../examples/slider/invalid.vue'
+import Readonly from '../../../../examples/slider/readonly.vue'
 import ReferenceValues from '../../../../examples/slider/reference-values.vue'
 import Ticks from '../../../../examples/slider/ticks.vue'
 import { en, provideLocale } from '../../../composables/use-locale'
@@ -422,6 +423,7 @@ describe('Slider', () => {
       ['Default', Default],
       ['Disabled', Disabled],
       ['Invalid', Invalid],
+      ['Readonly', Readonly],
       ['ReferenceValues', ReferenceValues],
       ['Ticks', Ticks]
     ] as const)(
@@ -449,6 +451,16 @@ describe('Slider', () => {
       expect(getByText('40%')).toBeTruthy()
       await press(input, 'ArrowRight')
       expect(getByText('41%')).toBeTruthy()
+    })
+
+    it('Readonly keeps the slider focusable and its value unchanged on a key press', async () => {
+      const { getByTestId, getByText } = render(Readonly)
+      const input = inputOf(getByTestId)
+      expect(getByTestId('slider').hasAttribute('data-readonly')).toBe(true)
+      expect(input.getAttribute('aria-readonly')).toBe('true')
+      expect(input.disabled).toBe(false)
+      await press(input, 'ArrowRight')
+      expect(getByText('40%')).toBeTruthy()
     })
 
     it('Invalid says what to change in a Field.Error tied to the slider', async () => {

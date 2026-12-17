@@ -5,6 +5,7 @@ import { defineComponent, ref } from 'vue'
 
 import Default from '../../../../examples/color-swatch-picker/default.vue'
 import Disabled from '../../../../examples/color-swatch-picker/disabled.vue'
+import Readonly from '../../../../examples/color-swatch-picker/readonly.vue'
 import WithSettingsRow from '../../../../examples/color-swatch-picker/with-settings-row.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeRadioGroupPattern } from '../../../test/patterns'
@@ -158,8 +159,26 @@ describe('ColorSwatchPicker', () => {
     expect(document.activeElement).toBe(view.getByRole('radio', { name: 'Violet' }))
   })
 
+  it('renders the Disabled example with every swatch disabled and the choice kept', () => {
+    const view = render(Disabled)
+    expect(view.getByTestId('color-swatch-picker').hasAttribute('data-disabled')).toBe(true)
+    const radios = view.getAllByRole('radio') as HTMLInputElement[]
+    radios.forEach((radio) => expect(radio.disabled).toBe(true))
+    expect(view.getByRole('radio', { name: 'Teal' })).toHaveProperty('checked', true)
+  })
+
+  it('renders the Readonly example: the choice does not move', async () => {
+    const view = render(Readonly)
+    const group = view.getByRole('radiogroup', { name: 'Accent color' })
+    expect(group.getAttribute('aria-readonly')).toBe('true')
+    expect(swatch('violet').hasAttribute('data-readonly')).toBe(true)
+    await userEvent.click(view.getByRole('radio', { name: 'Teal' }))
+    expect(view.getByRole('radio', { name: 'Violet' })).toHaveProperty('checked', true)
+    expect(view.getByRole('radio', { name: 'Teal' })).toHaveProperty('checked', false)
+  })
+
   it('has no axe violations in every example', async () => {
-    for (const example of [Default, WithSettingsRow, Disabled]) {
+    for (const example of [Default, WithSettingsRow, Disabled, Readonly]) {
       const view = render(example)
       await expectNoA11yViolations(view.container)
       view.unmount()

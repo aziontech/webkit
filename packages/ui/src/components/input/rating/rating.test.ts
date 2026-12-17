@@ -5,6 +5,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/rating/default.vue'
 import Disabled from '../../../../examples/rating/disabled.vue'
+import Invalid from '../../../../examples/rating/invalid.vue'
 import Readonly from '../../../../examples/rating/readonly.vue'
 import SendOnSelect from '../../../../examples/rating/send-on-select.vue'
 import Sizes from '../../../../examples/rating/sizes.vue'
@@ -223,6 +224,16 @@ describe('Rating', () => {
     expect(radios(group).every((radio) => radio.required)).toBe(true)
   })
 
+  it('marks the Invalid example invalid and required, described by its error', async () => {
+    const view = render(Invalid)
+    await nextTick()
+    const group = view.getByRole('radiogroup', { name: 'How would you rate the onboarding?' })
+    expect(group.getAttribute('data-invalid')).toBe('true')
+    expect(group.getAttribute('aria-invalid')).toBe('true')
+    expect(group.getAttribute('aria-required')).toBe('true')
+    expect(group).toHaveAccessibleDescription('Pick a score from 1 to 5 to send your review.')
+  })
+
   it('blocks an empty submit when required and posts the score under name', async () => {
     const view = host(`<form><Rating name="csat" aria-label="Score" required /></form>`)
     const form = view.container.querySelector('form') as HTMLFormElement
@@ -332,7 +343,7 @@ describe('Rating', () => {
   })
 
   it('has no axe violations in every example', async () => {
-    for (const example of [Default, Sizes, Readonly, Disabled, SendOnSelect]) {
+    for (const example of [Default, Sizes, Readonly, Disabled, Invalid, SendOnSelect]) {
       const view = render(example)
       await expectNoA11yViolations(view.container)
       view.unmount()

@@ -5,10 +5,15 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/input/default.vue'
 import Disabled from '../../../../examples/input/disabled.vue'
+import Email from '../../../../examples/input/email.vue'
 import Filled from '../../../../examples/input/filled.vue'
 import Invalid from '../../../../examples/input/invalid.vue'
 import ReadonlyExample from '../../../../examples/input/readonly.vue'
+import RequiredExample from '../../../../examples/input/required.vue'
 import Sizes from '../../../../examples/input/sizes.vue'
+import Url from '../../../../examples/input/url.vue'
+import WithLeadingIcon from '../../../../examples/input/with-leading-icon.vue'
+import WithTrailingIcon from '../../../../examples/input/with-trailing-icon.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Input from './input.vue'
 
@@ -329,9 +334,57 @@ describe('Input', () => {
       expect((getByTestId('input') as HTMLInputElement).disabled).toBe(true)
     })
 
-    it('Sizes story renders three fields', () => {
+    it('Sizes story renders the whole scale in order', () => {
       const { getAllByTestId } = render(Sizes)
-      expect(getAllByTestId('input')).toHaveLength(3)
+      expect(
+        getAllByTestId('input').map((input) =>
+          input.closest('[data-size]')?.getAttribute('data-size')
+        )
+      ).toEqual(['small', 'medium', 'large'])
+    })
+
+    it.each([
+      ['Default', Default, 'text'],
+      ['Email', Email, 'email'],
+      ['Url', Url, 'url']
+    ])('%s example renders the type its name says', (_, example, type) => {
+      const { getByTestId } = render(example)
+      expect(getByTestId('input').getAttribute('type')).toBe(type)
+    })
+
+    it('Required example marks the input required from its Field', () => {
+      const { getByTestId } = render(RequiredExample)
+      const input = getByTestId('input') as HTMLInputElement
+      expect(input.required).toBe(true)
+      expect(input.getAttribute('aria-required')).toBe('true')
+      expect(input.hasAttribute('aria-invalid')).toBe(false)
+    })
+
+    it('WithLeadingIcon example draws only the leading icon', () => {
+      const { getByTestId } = render(WithLeadingIcon)
+      const root = getByTestId('input').closest('[data-slot="input"]')
+      expect(root?.hasAttribute('data-leading')).toBe(true)
+      expect(root?.hasAttribute('data-trailing')).toBe(false)
+      expect(root?.querySelector('.az-globe')).not.toBeNull()
+    })
+
+    it('WithTrailingIcon example draws only the trailing icon', () => {
+      const { getByTestId } = render(WithTrailingIcon)
+      const root = getByTestId('input').closest('[data-slot="input"]')
+      expect(root?.hasAttribute('data-trailing')).toBe(true)
+      expect(root?.hasAttribute('data-leading')).toBe(false)
+      expect(root?.querySelector('.az-search')).not.toBeNull()
+    })
+
+    it.each([
+      ['Url', Url],
+      ['Required', RequiredExample],
+      ['WithLeadingIcon', WithLeadingIcon],
+      ['WithTrailingIcon', WithTrailingIcon]
+    ])('%s example has no axe violations', async (_, example) => {
+      const { container } = render(example)
+      await nextTick()
+      await expectNoA11yViolations(container)
     })
   })
 

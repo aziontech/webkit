@@ -10,6 +10,9 @@ import Invalid from '../../../../examples/textarea/invalid.vue'
 import Monospace from '../../../../examples/textarea/monospace.vue'
 import ReadonlyExample from '../../../../examples/textarea/readonly.vue'
 import Required from '../../../../examples/textarea/required.vue'
+import ResizeBoth from '../../../../examples/textarea/resize-both.vue'
+import ResizeHorizontal from '../../../../examples/textarea/resize-horizontal.vue'
+import ResizeNone from '../../../../examples/textarea/resize-none.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Textarea from './textarea.vue'
 
@@ -83,6 +86,17 @@ describe('Textarea', () => {
         expect(getByTestId('textarea')).toHaveAttribute('data-resize', resize)
       }
     )
+
+    it.each([
+      ['Default', Default, 'vertical'],
+      ['ResizeNone', ResizeNone, 'none'],
+      ['ResizeBoth', ResizeBoth, 'both'],
+      ['ResizeHorizontal', ResizeHorizontal, 'horizontal']
+    ] as const)('renders the %s example with the resize its name says', (_, example, resize) => {
+      const { getByTestId } = render(example)
+
+      expect(getByTestId('textarea')).toHaveAttribute('data-resize', resize)
+    })
 
     it('ignores the removed resizable prop', () => {
       const { getByTestId } = render(Textarea, { attrs: { resizable: 'none' } })

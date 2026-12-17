@@ -4,28 +4,62 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "A variable name field inside `Field`: typing filters the suggestions, a pick fills the field, and a name that is not listed is offered as `Use \"…\"` and accepted as typed. The clear button empties it.",
+      "summary": "Use when the person may pick a suggestion or type a value of their own, such as a variable name inside `Field`: typing filters the suggestions, a pick fills the field, and a name that is not listed is offered as `Use \"…\"` and accepted as typed. The clear button empties it.",
       "file": "default.vue"
     },
     {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "The whole scale side by side, as `Input`: `small` (28px), `medium` (32px, the default) and `large` (40px). Match the size of the fields around it.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "Disabled",
+      "group": "States",
+      "summary": "Use when the value cannot change right now: the `Field`'s `disabled` turns the field off and keeps the value visible.",
+      "file": "disabled.vue"
+    },
+    {
+      "name": "Readonly",
+      "group": "States",
+      "summary": "Use when the person may read the value but not change it: `readonly` shows the value without the list or editing.",
+      "file": "readonly.vue"
+    },
+    {
+      "name": "Invalid",
+      "group": "States",
+      "summary": "Use when the value fails validation: `invalid` on the enclosing `Field` marks the field, and a `Field.Error` says how to fix it.",
+      "file": "invalid.vue"
+    },
+    {
+      "name": "Loading",
+      "group": "States",
+      "summary": "Use while the first options load: `loading` shows the spinner in the field and the loading row in the list.",
+      "file": "loading.vue"
+    },
+    {
+      "name": "Error",
+      "group": "States",
+      "summary": "Use when the options failed to load: a non-empty `error` shows the message with Try again in the list (the list state contract), and the page answers `retry` by loading again.",
+      "file": "error.vue"
+    },
+    {
+      "name": "LoadMore",
+      "group": "States",
+      "summary": "Use for a paged list of options: `moreRows` shows Load more under the options, the page answers `load-more` by appending the next page, and `loadingMore` shows it loading.",
+      "file": "load-more.vue"
+    },
+    {
       "name": "Groups",
-      "summary": "Options with `group` sit under their titles (Recent, Standard); a `disabled` option stays visible with its reason but cannot be picked.",
+      "group": "Content",
+      "summary": "Use when the options fall into sets: options with `group` sit under their titles (Recent, Standard); a `disabled` option stays visible with its reason but cannot be picked.",
       "file": "groups.vue"
     },
     {
       "name": "Server",
-      "summary": "Server filtering: `filter` off, `search` starts a request and `loading` shows the spinner and the loading row. With `allowCustom` off, text that matches no region restores the last valid value.",
+      "group": "Behavior",
+      "summary": "Use when the server filters the options: `filter` off, `search` starts a request and `loading` shows the spinner and the loading row. With `allowCustom` off, text that matches no region restores the last valid value.",
       "file": "server.vue"
-    },
-    {
-      "name": "States",
-      "summary": "`disabled`, `invalid` (inside a Field, with a Field.Error) and `loading` side by side.",
-      "file": "states.vue"
-    },
-    {
-      "name": "List states",
-      "summary": "The list state contract: a failed load shows the `error` message with Try again (`retry`), and a paged list shows Load more (`moreRows`, `loadingMore`, `load-more`) under the options.",
-      "file": "list-states.vue"
     }
   ]
 }

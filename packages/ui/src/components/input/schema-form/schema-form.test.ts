@@ -4,7 +4,9 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import CustomField from '../../../../examples/schema-form/custom-field.vue'
 import Default from '../../../../examples/schema-form/default.vue'
+import Disabled from '../../../../examples/schema-form/disabled.vue'
 import DynamicFields from '../../../../examples/schema-form/dynamic-fields.vue'
+import Readonly from '../../../../examples/schema-form/readonly.vue'
 import RequestSchema from '../../../../examples/schema-form/request-schema.vue'
 import WithValidation from '../../../../examples/schema-form/with-validation.vue'
 import { en, provideLocale } from '../../../composables/use-locale'
@@ -313,6 +315,28 @@ describe('SchemaForm', () => {
     expect(view.getByTestId('schema-form').hasAttribute('data-disabled')).toBe(true)
     expect((view.getByLabelText(/Name/) as HTMLInputElement).readOnly).toBe(true)
     expect(view.getByRole('switch', { name: /Debug/ }).hasAttribute('disabled')).toBe(true)
+  })
+
+  it('locks every field of the Readonly example and keeps them focusable', async () => {
+    const view = render(Readonly)
+    await nextTick()
+    expect(view.getByTestId('schema-form').hasAttribute('data-readonly')).toBe(true)
+    const greeting = view.getByLabelText(/Greeting/) as HTMLInputElement
+    expect(greeting.readOnly).toBe(true)
+    expect(greeting.disabled).toBe(false)
+    expect(greeting.value).toBe('Hello from the edge')
+    const debug = view.getByRole('switch', { name: /Debug headers/ })
+    expect(debug.getAttribute('aria-readonly')).toBe('true')
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('disables every field of the Disabled example', async () => {
+    const view = render(Disabled)
+    await nextTick()
+    expect(view.getByTestId('schema-form').hasAttribute('data-disabled')).toBe(true)
+    expect(view.getByLabelText(/Greeting/).matches(':disabled')).toBe(true)
+    expect(view.getByRole('switch', { name: /Debug headers/ }).hasAttribute('disabled')).toBe(true)
+    await expectNoA11yViolations(view.container)
   })
 
   it('uses the locale catalog for built-in messages', async () => {

@@ -6,7 +6,9 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import ClearPart from '../../../../examples/date-picker/clear-part.vue'
 import Clearable from '../../../../examples/date-picker/clearable.vue'
 import Default from '../../../../examples/date-picker/default.vue'
+import Disabled from '../../../../examples/date-picker/disabled.vue'
 import Horizontal from '../../../../examples/date-picker/horizontal.vue'
+import Invalid from '../../../../examples/date-picker/invalid.vue'
 import MinMax from '../../../../examples/date-picker/min-max.vue'
 import Sizes from '../../../../examples/date-picker/sizes.vue'
 import WithTime from '../../../../examples/date-picker/with-time.vue'
@@ -1095,7 +1097,9 @@ describe('DatePicker', () => {
       ['Horizontal', Horizontal, ['Maintenance start']],
       ['MinMax', MinMax, ['Report date']],
       ['WithTime', WithTime, ['Scheduled deploy']],
-      ['Sizes', Sizes, ['Start date', 'Review date', 'End date']]
+      ['Sizes', Sizes, ['Start date', 'Review date', 'End date']],
+      ['Disabled', Disabled, ['Start date']],
+      ['Invalid', Invalid, ['Start date']]
     ])('gives the %s example a named date field', (_name, example, names) => {
       const { getAllByTestId, getByRole } = render(example)
       const triggers = getAllByTestId('date-picker__trigger')
@@ -1103,6 +1107,42 @@ describe('DatePicker', () => {
       names.forEach((name, index) => {
         expect(getByRole('button', { name: new RegExp(`^${name}`) })).toBe(triggers[index])
       })
+    })
+  })
+
+  describe('state and scale examples', () => {
+    it('Sizes renders the whole scale in order', () => {
+      const { getAllByTestId } = render(Sizes)
+      expect(getAllByTestId('date-picker').map((root) => root.getAttribute('data-size'))).toEqual([
+        'small',
+        'medium',
+        'large'
+      ])
+    })
+
+    it('Disabled locks the trigger and keeps the committed date', async () => {
+      const { getByTestId, container } = render(Disabled)
+      const trigger = getByTestId('date-picker__trigger') as HTMLButtonElement
+      expect(trigger.disabled).toBe(true)
+      expect(getByTestId('date-picker')).toHaveAttribute('data-disabled')
+      expect(trigger.textContent).not.toContain('Select a date')
+      await expectNoA11yViolations(container)
+    })
+
+    it('Invalid marks the trigger and describes it with the error', async () => {
+      const { getByTestId, container } = render(Invalid)
+      const trigger = getByTestId('date-picker__trigger')
+      expect(trigger.getAttribute('aria-invalid')).toBe('true')
+      expect(getByTestId('date-picker')).toHaveAttribute('data-invalid')
+      await waitFor(() =>
+        expect(
+          (trigger.getAttribute('aria-describedby') ?? '')
+            .split(' ')
+            .map((id) => document.getElementById(id)?.textContent ?? '')
+            .join(' ')
+        ).toContain('Choose a start date.')
+      )
+      await expectNoA11yViolations(container)
     })
   })
 

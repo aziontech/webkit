@@ -5,9 +5,11 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import CustomCells from '../../../../examples/attribute-editor/custom-cells.vue'
 import Default from '../../../../examples/attribute-editor/default.vue'
-import EmptyAndDisabled from '../../../../examples/attribute-editor/empty-and-disabled.vue'
+import Disabled from '../../../../examples/attribute-editor/disabled.vue'
+import Empty from '../../../../examples/attribute-editor/empty.vue'
 import Groups from '../../../../examples/attribute-editor/groups.vue'
 import Reorderable from '../../../../examples/attribute-editor/reorderable.vue'
+import Sizes from '../../../../examples/attribute-editor/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import AttributeEditorRoot, { type AttributeEditorItem } from './attribute-editor.vue'
@@ -483,14 +485,33 @@ describe('AttributeEditor', () => {
     })
   })
 
-  describe('EmptyAndDisabled example', () => {
-    it('shows the empty text in the first editor and disables the second', async () => {
-      const view = render(EmptyAndDisabled)
-      expect(view.getAllByTestId('attribute-editor__empty')[0]!.textContent).toContain(
+  describe('state and scale examples', () => {
+    it('Empty shows the empty text and an enabled Add', async () => {
+      const view = render(Empty)
+      expect(view.getByTestId('attribute-editor__empty').textContent).toContain(
         'No environment variables yet.'
       )
-      const adds = view.getAllByTestId('attribute-editor__add') as HTMLButtonElement[]
-      expect(adds[1]!.disabled).toBe(true)
+      expect(view.queryAllByTestId('attribute-editor__row')).toHaveLength(0)
+      expect((view.getByTestId('attribute-editor__add') as HTMLButtonElement).disabled).toBe(false)
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('Disabled marks the editor disabled and turns off Add and the cells', async () => {
+      const view = render(Disabled)
+      expect(view.getByTestId('attribute-editor')).toHaveAttribute('data-disabled')
+      expect((view.getByTestId('attribute-editor__add') as HTMLButtonElement).disabled).toBe(true)
+      const inputs = Array.from(view.container.querySelectorAll('input'))
+      expect(inputs.length).toBeGreaterThan(0)
+      inputs.forEach((input) => expect(input.disabled).toBe(true))
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('Sizes renders the whole scale in order', async () => {
+      const view = render(Sizes)
+      const sizes = view
+        .getAllByTestId('attribute-editor')
+        .map((editor) => editor.getAttribute('data-size'))
+      expect(sizes).toEqual(['small', 'medium', 'large'])
       await expectNoA11yViolations(view.container)
     })
   })

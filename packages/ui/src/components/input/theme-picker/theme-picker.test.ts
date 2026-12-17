@@ -115,6 +115,20 @@ describe('ThemePicker', () => {
     expect(document.activeElement).toBe(radio('dark'))
   })
 
+  it('disables every card and keeps the choice in the Disabled example', () => {
+    const view = render(Disabled)
+    expect(view.getByTestId('theme-picker').hasAttribute('data-disabled')).toBe(true)
+    const radios = view.getAllByRole('radio') as HTMLInputElement[]
+    expect(radios.every((node) => node.disabled)).toBe(true)
+    expect(view.getByRole('radio', { name: 'Dark' })).toHaveProperty('checked', true)
+  })
+
+  it('names the group by the row title in the WithSettingsRow example', () => {
+    const view = render(WithSettingsRow)
+    const group = view.getByRole('radiogroup', { name: 'Theme' })
+    expect(group.closest('[data-slot="settings-row"]')).not.toBeNull()
+  })
+
   it('has no axe violations in every example', async () => {
     for (const example of [Default, WithSettingsRow, Disabled]) {
       const view = render(example)

@@ -4,43 +4,62 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "",
+      "summary": "Use for free text longer than one line, such as a message: a Textarea in a `Field` with a label. The person can drag its height, since `resize` is `vertical` by default.",
       "file": "default.vue"
     },
     {
       "name": "Disabled",
-      "summary": "",
+      "group": "States",
+      "summary": "Use when the field cannot be edited right now: `disabled` on the Textarea and its `Field` applies the disabled tokens, and the field leaves the tab order.",
       "file": "disabled.vue"
     },
     {
-      "name": "Invalid",
-      "summary": "Invalid state inside a Field: the danger border and a Field.Error saying what to fix.",
-      "file": "invalid.vue"
-    },
-    {
-      "name": "Required",
-      "summary": "A required Textarea inside a Field: the label carries the Required marker and the border stays neutral until the field is invalid.",
-      "file": "required.vue"
-    },
-    {
       "name": "Readonly",
-      "summary": "A read-only certificate keeps the filled look, drops the hover border and reads in the code face (`monospace`); the field description says why the value cannot change.",
+      "group": "States",
+      "summary": "Use for a value the person may read and copy but not change, here a certificate: it keeps the filled look, drops the hover border and reads in the code face (`monospace`); the field description says why the value cannot change.",
       "file": "readonly.vue"
     },
     {
+      "name": "Required",
+      "group": "States",
+      "summary": "Use when the form cannot be sent without this text: a required Textarea inside a Field. The label carries the Required marker and the border stays neutral until the field is invalid.",
+      "file": "required.vue"
+    },
+    {
+      "name": "Invalid",
+      "group": "States",
+      "summary": "Use when the text does not pass a check: the invalid state inside a Field draws the danger border, and a Field.Error says what to fix.",
+      "file": "invalid.vue"
+    },
+    {
       "name": "Monospace",
-      "summary": "A zone-file paste box: `monospace` draws the records in the code face, so columns and characters read as code; `:spellcheck=\"false\"` keeps the browser from flagging record names.",
+      "group": "Content",
+      "summary": "Use for code or records pasted as text, here a zone-file paste box: `monospace` draws the records in the code face, so columns and characters read as code; `:spellcheck=\"false\"` keeps the browser from flagging record names.",
       "file": "monospace.vue"
     },
     {
       "name": "AutoResize",
-      "summary": "A question box that starts at one line and grows with the text up to six lines, then scrolls: `auto-resize` with `:min-rows` and `:max-rows`.",
+      "group": "Behavior",
+      "summary": "Use when the text may be one line or many, such as a question box: it starts at one line and grows with the text up to six lines, then scrolls: `auto-resize` with `:min-rows` and `:max-rows`.",
       "file": "auto-resize.vue"
     },
     {
-      "name": "Resizable",
-      "summary": "The `resize` prop on each axis: `vertical` (the default), `horizontal`, `both` and `none`.",
-      "file": "resizable.vue"
+      "name": "ResizeNone",
+      "group": "Behavior",
+      "summary": "Use when the field must keep its size in a tight layout: `resize=\"none\"` removes the drag handle.",
+      "file": "resize-none.vue"
+    },
+    {
+      "name": "ResizeBoth",
+      "group": "Behavior",
+      "summary": "Use when the person may need more room on either axis, such as long notes: `resize=\"both\"` lets them drag the width and the height.",
+      "file": "resize-both.vue"
+    },
+    {
+      "name": "ResizeHorizontal",
+      "group": "Behavior",
+      "summary": "Use when lines run long but the height should stay fixed: `resize=\"horizontal\"` lets the person drag the width only. The `resize` values are named after the CSS `resize` property.",
+      "file": "resize-horizontal.vue"
     }
   ]
 }

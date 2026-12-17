@@ -356,6 +356,13 @@ describe('MarkdownEditor', () => {
       expect(getByTestId('markdown-editor__preview-panel')).toHaveAttribute('tabindex', '-1')
     })
 
+    it('opens the Readonly example on Preview, with no toolbar', () => {
+      const { getByRole, queryByRole, getByTestId } = render(ReadonlyExample)
+      expect(getByTestId('markdown-editor')).toHaveAttribute('data-readonly')
+      expect(getByRole('tab', { name: 'Preview' })).toHaveAttribute('aria-selected', 'true')
+      expect(queryByRole('button', { name: 'Bold' })).toBeNull()
+    })
+
     it('marks the invalid state on the preview box', async () => {
       const { getByRole, getByTestId } = render(InvalidExample)
       await userEvent.click(getByRole('tab', { name: 'Preview' }))

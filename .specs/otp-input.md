@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: e8e98170bcb8b5fadd486c8d95302d83e4e6898ac66501535b65a0a9fa1e519e
+checksum: 4e3b6a2ac0927041d8fcb1afe1b079bd3462e62a81f9cb9069fb596f9214a8f8
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # OtpInput — Component Spec
@@ -162,8 +162,10 @@ _none_
 ## Examples
 
 - Default: the 6-digit code in a `Field`.
-- Groups: `group="3"` with a separator; the alphanumeric mode with an 8-character recovery code.
-- States: invalid after a rejected code, disabled while checking.
+- Alphanumeric: `mode="alphanumeric"` with an 8-character recovery code in two groups of 4.
+- Invalid: invalid after a rejected code.
+- Disabled: disabled while checking.
+- Groups: `group="3"` with a separator.
 
 ## Constraints — DO NOT
 

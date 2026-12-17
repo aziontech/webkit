@@ -4,9 +4,9 @@ category: input
 structure: monolithic
 status: implemented
 spec_version: 9
-checksum: a90b65087e018be9e83f440595847819d0a686b923f5ba892980b67a33a7defb
+checksum: 0876a8d4a6749e8620304f76f7edea316818bceb95799886c5bc8197946e28c5
 created: 2026-05-22
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # Checkbox — Component Spec
@@ -144,6 +144,8 @@ The checkbox is a leaf primitive: no slots. Label/description live in the enclos
 - Default
 - Indeterminate: justification: documents the tri-state visual (horizontal bar) and the mixed semantics added in `spec_version: 3`. Not reachable from any other story.
 - Disabled
+- Readonly: the state example for the `readonly` prop; the box keeps its colours and a click changes nothing.
+- Invalid: the state example for `invalid`, set by the enclosing `Field` with a `Field.Error`.
 
 ## Constraints — DO NOT
 

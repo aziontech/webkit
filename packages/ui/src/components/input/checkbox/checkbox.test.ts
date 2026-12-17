@@ -7,6 +7,8 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import Default from '../../../../examples/checkbox/default.vue'
 import Disabled from '../../../../examples/checkbox/disabled.vue'
 import Indeterminate from '../../../../examples/checkbox/indeterminate.vue'
+import Invalid from '../../../../examples/checkbox/invalid.vue'
+import Readonly from '../../../../examples/checkbox/readonly.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeCheckboxPattern } from '../../../test/patterns'
 import Checkbox from './checkbox.vue'
@@ -409,13 +411,37 @@ describe('Checkbox', () => {
       expect(inputs.length).toBeGreaterThan(0)
       inputs.forEach((input) => expect(input.disabled).toBe(true))
     })
+
+    it('renders the Readonly story: a click leaves the box checked', async () => {
+      const { getByTestId, getByRole, container } = render(Readonly)
+      expect(getByTestId('checkbox')).toHaveAttribute('data-readonly')
+      const box = getByRole('checkbox', { name: 'Weekly usage reports' }) as HTMLInputElement
+      expect(box.disabled).toBe(false)
+      await fireEvent.click(box)
+      await nextTick()
+      expect(box.checked).toBe(true)
+      await expectNoA11yViolations(container)
+    })
+
+    it('renders the Invalid story with aria-invalid and the error', async () => {
+      const { getByTestId, getByRole, getByText, container } = render(Invalid)
+      expect(getByTestId('checkbox')).toHaveAttribute('data-invalid')
+      expect(getByRole('checkbox', { name: 'I accept the terms of service' })).toHaveAttribute(
+        'aria-invalid',
+        'true'
+      )
+      expect(getByText('Accept the terms to continue.')).toBeTruthy()
+      await expectNoA11yViolations(container)
+    })
   })
 
   describe('example labels', () => {
     it.each([
       ['Default', Default, ['Email notifications']],
       ['Indeterminate', Indeterminate, ['Select all domains']],
-      ['Disabled', Disabled, ['Daily backups', 'Dedicated IP']]
+      ['Disabled', Disabled, ['Daily backups', 'Dedicated IP']],
+      ['Readonly', Readonly, ['Weekly usage reports']],
+      ['Invalid', Invalid, ['I accept the terms of service']]
     ])('names every box in the %s example by a visible label', (_name, example, names) => {
       const view = render(example)
       for (const name of names) {

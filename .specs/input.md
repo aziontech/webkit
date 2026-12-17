@@ -4,9 +4,9 @@ category: input
 structure: monolithic
 status: implemented
 spec_version: 15
-checksum: afa1b1f7187dc04fde96a98f0991aea612b5c1dd3842b18607bcc5028efcdee4
+checksum: 868076600f6d7df2bea03174be13714711738057e93825fada224238f2443713
 created: 2026-05-22
-last_updated: 2026-12-07
+last_updated: 2026-12-17
 ---
 
 # Input Text — Component Spec
@@ -177,14 +177,17 @@ _none_
 ## Examples
 
 - Default
+- Email: justification: documents `type="email"` (native browser keyboard / validation surface) since the `type` prop is restricted and its values look the same.
+- Url: justification: documents `type="url"`, which differs from `text` only in the phone keyboard, on a webhook address.
 - Sizes: composite story rendering all three sizes side by side (canonical composite example).
-- Icons: composite story showing the `leading` slot, the `trailing` slot, and both combined. Justification: documents the slot API surface from the Figma component (`hasIconLeft`/`iconLeft`, `hasIconRight`/`iconRight` in Figma) in a single browsable view.
 - Filled: justification: pre-populated `modelValue` shows the filled visual state, which is implicit (no prop) and not visible from the Default story.
+- Required: a required field inside a `Field` (the state example for `required`); the border stays neutral.
 - Invalid: justification: documents the `invalid` visual treatment, which is a top-level prop with distinct token bindings.
-- Email: justification: documents `type="email"` (native browser keyboard / validation surface) since the `type` prop is restricted and its values look the same; `url` differs only in the phone keyboard.
-- MaxLength: justification: documents `maxLength` as a hard character cap; behavior is invisible from props alone and only observable while typing.
 - Disabled
 - Readonly: justification: the `readonly` look (filled, non-editable) is a top-level prop and not visible from the other stories; shown with `monospace` as a copyable CLI command beside a read-only ID.
+- WithLeadingIcon: the `leading` slot with a globe on a domain field. Justification: documents the slot API surface from the Figma component (`hasIconLeft`/`iconLeft` in Figma).
+- WithTrailingIcon: the `trailing` slot with a search glyph (`hasIconRight`/`iconRight` in Figma).
+- MaxLength: justification: documents `maxLength` as a hard character cap; behavior is invisible from props alone and only observable while typing.
 
 ## Constraints — DO NOT
 

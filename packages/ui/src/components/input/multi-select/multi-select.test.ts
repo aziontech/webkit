@@ -3,10 +3,20 @@ import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
+import Chips from '../../../../examples/multi-select/chips.vue'
 import Default from '../../../../examples/multi-select/default.vue'
+import Disabled from '../../../../examples/multi-select/disabled.vue'
+import Empty from '../../../../examples/multi-select/empty.vue'
+import ErrorExample from '../../../../examples/multi-select/error.vue'
+import Filled from '../../../../examples/multi-select/filled.vue'
 import Invalid from '../../../../examples/multi-select/invalid.vue'
-import ListStates from '../../../../examples/multi-select/list-states.vue'
+import LoadMore from '../../../../examples/multi-select/load-more.vue'
+import Loading from '../../../../examples/multi-select/loading.vue'
+import Sizes from '../../../../examples/multi-select/sizes.vue'
+import WithIcon from '../../../../examples/multi-select/with-icon.vue'
+import WithLeading from '../../../../examples/multi-select/with-leading.vue'
 import WithOptions from '../../../../examples/multi-select/with-options.vue'
+import WithTag from '../../../../examples/multi-select/with-tag.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import { describeListboxPattern } from '../../../test/patterns'
@@ -1311,25 +1321,121 @@ describe('MultiSelect', () => {
     })
   })
 
-  describe('ListStates example', () => {
-    it('shows the failed state, and Try again loads again', async () => {
-      const { getByRole, getByTestId } = render(ListStates)
-      await userEvent.click(getByRole('radio', { name: 'Error' }))
-      await userEvent.click(getByTestId('multi-select-trigger'))
-      const error = await vi.waitFor(() => {
-        const found = document.querySelector(
-          '[data-testid="multi-select-content__list-state__error"]'
+  describe('examples', () => {
+    const listState = (part: string) =>
+      vi.waitFor(() => {
+        const found = document.body.querySelector<HTMLElement>(
+          `[data-testid="multi-select-content__list-state__${part}"]`
         )
         expect(found).not.toBeNull()
         return found as HTMLElement
       })
-      expect(error.textContent).toContain('Could not load the domains.')
+
+    const openItems = async (trigger: HTMLElement) => {
+      await userEvent.click(trigger)
+      return vi.waitFor(() => {
+        const found = document.body.querySelectorAll<HTMLElement>('[data-slot="multi-select-item"]')
+        expect(found.length).toBeGreaterThan(0)
+        return Array.from(found)
+      })
+    }
+
+    it.each([
+      ['Default', Default, 'summary'],
+      ['Chips', Chips, 'chips']
+    ])('draws exactly the variant its name says in the %s example', (_, example, variant) => {
+      const { getAllByTestId } = render(example)
+      const roots = getAllByTestId('multi-select')
+      expect(roots).toHaveLength(1)
+      expect(roots[0]?.getAttribute('data-variant')).toBe(variant)
+    })
+
+    it('caps the chips with a +N more chip in the Chips example', () => {
+      const { getByTestId } = render(Chips)
+      expect(getByTestId('multi-select-trigger').textContent).toContain('+2')
+    })
+
+    it('renders the whole scale in the Sizes example', () => {
+      const triggers = render(Sizes).getAllByTestId('multi-select-trigger')
+      expect(triggers.map((t) => t.getAttribute('data-size'))).toEqual(['small', 'medium', 'large'])
+    })
+
+    it('marks the trigger filled in the Filled example', () => {
+      const { getByTestId } = render(Filled)
+      expect(getByTestId('multi-select').hasAttribute('data-filled')).toBe(true)
+    })
+
+    it('keeps the list closed in the Disabled example', async () => {
+      const { getByTestId } = render(Disabled)
+      const trigger = getByTestId('multi-select-trigger')
+      expect(trigger.hasAttribute('data-disabled')).toBe(true)
+      await userEvent.click(trigger, { force: true }).catch(() => undefined)
+      expect(listbox()).toBeNull()
+    })
+
+    it('shows the loading row in the Loading example', async () => {
+      const { getByTestId } = render(Loading)
+      await userEvent.click(getByTestId('multi-select-trigger'))
+      await listState('loading')
+      expect(listbox()?.getAttribute('aria-busy')).toBe('true')
+      cleanupTeleported()
+    })
+
+    it('shows the failed state in the Error example, and Try again loads again', async () => {
+      const { getByRole, getByTestId } = render(ErrorExample)
+      await userEvent.click(getByTestId('multi-select-trigger'))
+      expect((await listState('error')).textContent).toContain('Could not load the domains.')
       await userEvent.click(getByRole('button', { name: 'Try again' }))
+      await listState('loading')
+      cleanupTeleported()
+    })
+
+    it('shows the empty title and description in the Empty example', async () => {
+      const { getByTestId } = render(Empty)
+      await userEvent.click(getByTestId('multi-select-trigger'))
+      const empty = await listState('empty')
+      expect(empty.textContent).toContain('No domains yet')
+      expect(empty.textContent).toContain('Add a domain to pick it here.')
+      cleanupTeleported()
+    })
+
+    it('appends the next domains from Load more in the LoadMore example', async () => {
+      const { getByTestId } = render(LoadMore)
+      const items = await openItems(getByTestId('multi-select-trigger'))
+      expect(items).toHaveLength(3)
+      ;(await listState('load-more')).click()
       await vi.waitFor(() =>
-        expect(
-          document.querySelector('[data-testid="multi-select-content__list-state__loading"]')
-        ).not.toBeNull()
+        expect(document.body.querySelectorAll('[data-slot="multi-select-item"]')).toHaveLength(6)
       )
+      cleanupTeleported()
+    })
+
+    it('draws an icon on every option in the WithIcon example', async () => {
+      const { getByTestId } = render(WithIcon)
+      const items = await openItems(getByTestId('multi-select-trigger'))
+      expect(items.map((item) => item.querySelector('i.az')?.className)).toEqual([
+        expect.stringContaining('az-mail'),
+        expect.stringContaining('az-slack'),
+        expect.stringContaining('az-webhook'),
+        expect.stringContaining('az-phone')
+      ])
+      cleanupTeleported()
+    })
+
+    it('puts an avatar in the leading slot of every option in the WithLeading example', async () => {
+      const { getByTestId } = render(WithLeading)
+      const items = await openItems(getByTestId('multi-select-trigger'))
+      expect(items).toHaveLength(4)
+      expect(items.every((item) => item.querySelector('[data-testid="avatar"]'))).toBe(true)
+      cleanupTeleported()
+    })
+
+    it('puts a trailing tag only on the tagged options in the WithTag example', async () => {
+      const { getByTestId } = render(WithTag)
+      const items = await openItems(getByTestId('multi-select-trigger'))
+      expect(
+        items.map((item) => item.querySelector('[data-testid="tag"]')?.textContent?.trim() ?? '')
+      ).toEqual(['Recommended', '', '', 'New'])
       cleanupTeleported()
     })
   })

@@ -4,17 +4,19 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Controlled theme switcher; defaults to the system mode. Click a segment and the highlight slides to it.",
+      "summary": "Use in a header or a menu to switch the theme in one click: a controlled switcher that defaults to the system mode. Click a segment and the highlight slides to it.",
       "file": "default.vue"
     },
     {
       "name": "Sizes",
-      "summary": "Small, medium and large, each beside an outline IconButton of the same size: the heights, radius and border match, so the switcher sits in a row of header controls.",
+      "group": "Sizes",
+      "summary": "The whole scale side by side, each beside an outline IconButton of the same size: `small`, `medium` (the default) and `large`. Pick the size of the header controls around it; the heights, radius and border match, so the switcher sits in a row of header controls.",
       "file": "sizes.vue"
     },
     {
       "name": "Disabled",
-      "summary": "The whole control is disabled and applies disabled tokens; no segment can be selected.",
+      "group": "States",
+      "summary": "Use when the theme cannot be changed here: the whole control is disabled and applies disabled tokens; no segment can be selected.",
       "file": "disabled.vue"
     }
   ]

@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5087-17336
   node_id: 5087:17336
-checksum: 27e72ad953fcebab26719337501d61210c969de1030d432c6c47f295809c72b4
+checksum: d9d29d3bc3a46de8c1edcd4d242aa33a529e7a5f0616ac3ffcabded713a23238
 created: 2026-06-25
-last_updated: 2026-12-16
+last_updated: 2026-12-17
 ---
 
 # DatePicker — Component Spec
@@ -254,12 +254,13 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 
 - Default: an empty picker (opens on the current month) named by `aria-label`. Justified: shows the baseline trigger > popover > grid flow.
 - Sizes: composite story rendering every `size` value side-by-side (canonical, the component declares a `size` prop).
+- Disabled: a disabled picker with a committed date (state example for the `disabled` prop).
+- Invalid: an empty picker in an `invalid` `Field` with a `Field.Error` (state example for `invalid`).
+- WithTime: `show-time` time field. Justified: the time-field round-trip is a distinct capability.
+- ClearPart: `DatePicker.Clear` in `#footer`. Justified: the compound sub-component cannot be shown by props.
 - Horizontal: `orientation="horizontal"` layout with the fields beside the calendar. Justified: a distinct layout the default vertical story cannot show.
 - MinMax: `min`/`max` bounds that disable out-of-range days. Justified: the date-constraint behavior (disabled cells, clamped navigation) cannot be shown without it.
-- WithTime: `show-time` time field. Justified: the time-field round-trip is a distinct capability.
 - Clearable: `clearable` trigger that empties the committed selection. Justified: the clear affordance cannot be shown without it.
-- Disabled: a disabled picker with a committed date (state example for the `disabled` prop).
-- ClearPart: `DatePicker.Clear` in `#footer`. Justified: the compound sub-component cannot be shown by props.
 
 ## Constraints — DO NOT
 

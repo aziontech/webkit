@@ -6,8 +6,8 @@ status: implemented
 spec_version: 5
 template: 2
 created: 2026-11-19
-last_updated: 2026-12-11
-checksum: 832da5518a2920fe704bd452f2aed467db7aeedb329f538981662eada2ce7ad4
+last_updated: 2026-12-17
+checksum: c6210374dae2d65cf5e038a34de4f0385894100394e4a5394dcf5544eac3db99
 ---
 
 # LanguageSelect — Component Spec
@@ -185,11 +185,11 @@ _none_: motion is owned by `Select` (trigger colour transitions and the dropdown
 The examples in `packages/ui/examples/language-select/` render on the docs site (`/components/language-select`):
 
 - Default: the full field with the built-in languages inside a `Field` with a `Field.Label` (a settings form), wired to a `ConfigProvider` so a line of Azion UI text under it changes language.
-- Variants: `variant="ghost"` in a header row beside a search trigger and an outlined icon button, next to the `outline` field: where each form belongs.
-- Options: a consumer list of 16 languages and regional variants (past 7, so the list opens with its search box), each named in its own language (`en`, `en-CA`, `en-GB`, `es`, `es-AR`, … `pt-PT`), some with no `label` so the component names them; justified because `options`, the derived label, the short code and the flag-from-region rule change what the picker offers.
-- Right-to-left: the compact switcher and the field under `dir="rtl"` with `ar-SA` picked; justified because the flag, the code and the name swap sides and the code keeps its order.
+- Ghost: `variant="ghost"` in a header row beside a search trigger and an outlined icon button, where the compact switcher belongs.
 - Sizes: every `size` side by side, for both variants.
 - Disabled: `disabled`.
+- Options: a consumer list of 16 languages and regional variants (past 7, so the list opens with its search box), each named in its own language (`en`, `en-CA`, `en-GB`, `es`, `es-AR`, … `pt-PT`), some with no `label` so the component names them; justified because `options`, the derived label, the short code and the flag-from-region rule change what the picker offers.
+- RightToLeft: the compact switcher and the field under `dir="rtl"` with `ar-SA` picked; justified because the flag, the code and the name swap sides and the code keeps its order.
 
 ## Constraints — DO NOT
 

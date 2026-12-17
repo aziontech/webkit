@@ -6,6 +6,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/phone-input/default.vue'
+import Disabled from '../../../../examples/phone-input/disabled.vue'
+import Invalid from '../../../../examples/phone-input/invalid.vue'
+import Readonly from '../../../../examples/phone-input/readonly.vue'
+import Sizes from '../../../../examples/phone-input/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { flagStyle, hasFlag, loadFlagSprite } from '../../../utils/country-flags'
 import Field from '../field/field.vue'
@@ -856,6 +860,46 @@ describe('PhoneInput', () => {
 
       await fireEvent.update(input, '4155550100')
       expect(input.value).toBe('(415) 555-0100')
+    })
+
+    it('renders the Sizes example with one field per size, in scale order', () => {
+      const { getAllByTestId } = render(Sizes)
+      expect(getAllByTestId('phone-input').map((root) => root.dataset.size)).toEqual([
+        'small',
+        'medium',
+        'large'
+      ])
+    })
+
+    it('renders the Disabled example with the number and the dial code disabled', async () => {
+      const { getByTestId, getByLabelText, container } = render(Disabled)
+      await nextTick()
+      expect(getByTestId('phone-input').getAttribute('data-disabled')).toBe('true')
+      expect((getByLabelText(/Phone/) as HTMLInputElement).disabled).toBe(true)
+      expect((getByTestId('select-trigger') as HTMLButtonElement).disabled).toBe(true)
+      await expectNoA11yViolations(container)
+    })
+
+    it('renders the Readonly example: the number stays focusable and does not change', async () => {
+      const { getByLabelText, getByTestId, container } = render(Readonly)
+      await nextTick()
+      const input = getByLabelText(/Phone/) as HTMLInputElement
+      expect(input.readOnly).toBe(true)
+      expect(input.disabled).toBe(false)
+      expect(input.value).toBe('(415) 555-0100')
+      expect((getByTestId('select-trigger') as HTMLButtonElement).disabled).toBe(true)
+      await userEvent.type(input, '9')
+      expect(input.value).toBe('(415) 555-0100')
+      await expectNoA11yViolations(container)
+    })
+
+    it('renders the Invalid example with aria-invalid and the error', async () => {
+      const { getByLabelText, getByTestId, getByText, container } = render(Invalid)
+      await nextTick()
+      expect(getByTestId('phone-input').getAttribute('data-invalid')).toBe('true')
+      expect(getByLabelText(/Phone/).getAttribute('aria-invalid')).toBe('true')
+      expect(getByText(/Enter the full number/)).toBeTruthy()
+      await expectNoA11yViolations(container)
     })
   })
 

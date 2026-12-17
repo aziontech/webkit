@@ -2,7 +2,11 @@ import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
+import AtLimit from '../../../../examples/tag-editor/at-limit.vue'
 import Default from '../../../../examples/tag-editor/default.vue'
+import Disabled from '../../../../examples/tag-editor/disabled.vue'
+import Empty from '../../../../examples/tag-editor/empty.vue'
+import ServerErrors from '../../../../examples/tag-editor/server-errors.vue'
 import Validation from '../../../../examples/tag-editor/validation.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Field from '../field'
@@ -326,10 +330,54 @@ describe('TagEditor', () => {
 
   it.each([
     ['Default', Default],
-    ['Validation', Validation]
+    ['Validation', Validation],
+    ['ServerErrors', ServerErrors],
+    ['AtLimit', AtLimit],
+    ['Empty', Empty],
+    ['Disabled', Disabled]
   ])('renders the %s example with no axe violations', async (name, Example) => {
     const view = render(Example)
     if (name === 'Default') await view.findAllByRole('combobox')
     await expectNoA11yViolations(view.container)
+  })
+
+  it('shows the server error on its cell in the ServerErrors example', async () => {
+    const view = render(ServerErrors)
+    await nextTick()
+    const values = view.getAllByLabelText(/^Value/)
+    expect(errorOf(values[1] as HTMLElement)).toContain('This cost center is closed.')
+    expect(errorOf(values[0] as HTMLElement)).not.toContain('cost center')
+  })
+
+  it('disables Add and keeps Undo focusable with the reason in the AtLimit example', () => {
+    const view = render(AtLimit)
+    expect(view.getByTestId('tag-editor__editor__limit').textContent).toContain(
+      'You have reached the limit of 3 tags.'
+    )
+    expect((view.getByRole('button', { name: 'Add new tag' }) as HTMLButtonElement).disabled).toBe(
+      true
+    )
+    const undo = view.getByRole('button', { name: /^Undo removal of tag/ })
+    expect(undo.getAttribute('aria-disabled')).toBe('true')
+    expect(undo.getAttribute('title')).toBe('You have reached the limit of 3 tags.')
+  })
+
+  it('shows the empty line and keeps Add available in the Empty example', () => {
+    const view = render(Empty)
+    expect(view.getByTestId('tag-editor__editor__empty').textContent).toContain(
+      'No tags associated with the resource.'
+    )
+    expect((view.getByRole('button', { name: 'Add new tag' }) as HTMLButtonElement).disabled).toBe(
+      false
+    )
+  })
+
+  it('disables every control and drops the tags-left line in the Disabled example', () => {
+    const view = render(Disabled)
+    expect(view.getByTestId('tag-editor').getAttribute('data-disabled')).toBe('true')
+    expect(view.queryByTestId('tag-editor__editor__limit')).toBeNull()
+    expect((view.getByRole('button', { name: 'Add new tag' }) as HTMLButtonElement).disabled).toBe(
+      true
+    )
   })
 })

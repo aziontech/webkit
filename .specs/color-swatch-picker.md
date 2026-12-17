@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: c452f98c5fdc29cb72fe11401637841e795d48e208268e15430e2296be3c56d7
+checksum: d984b287176ca98175d9e1134cbe394d58b1eb3022dc2cc286fd7eaae4a22ea4
 created: 2026-12-09
-last_updated: 2026-12-09
+last_updated: 2026-12-17
 ---
 
 # Color Swatch Picker — Component Spec
@@ -165,8 +165,9 @@ No built-in strings: the group name comes from the Field or the consumer's `aria
 ## Examples
 
 - Default (`default.vue`): eight swatches with Blue chosen, named by `aria-label`, ordered by hue: Orange (`--chart-series-4`), Lime (`--chart-series-7`), Teal (`--chart-series-2`), Cyan (`--chart-series-5`), Blue (`--chart-series-1`), Indigo (`--chart-series-6`), Violet (`--chart-series-3`), Fuchsia (`--chart-series-8`).
-- With settings row (`with-settings-row.vue`): the picker in a `SettingsRow` titled Accent color, with `aria-label` bound to the title, on a `Card`, the way organization settings place it; justified because it shows the row placement.
 - Disabled (`disabled.vue`): `disabled`.
+- Readonly (`readonly.vue`): `readonly`, the chosen ring kept and the choice fixed.
+- With settings row (`with-settings-row.vue`): the picker in a `SettingsRow` titled Accent color, with `aria-label` bound to the title, on a `Card`, the way organization settings place it; justified because it shows the row placement.
 
 ## Constraints — DO NOT
 

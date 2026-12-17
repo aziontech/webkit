@@ -7,9 +7,9 @@ spec_version: 23
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10801
   node_id: 3714:10801
-checksum: 1f2acb28e092dbe1c15bcb089527ddbc94b4332110735cbcc267bf40da5ed3a7
+checksum: 3b5d875ffa174016224d3d35fcac0cc3b686739f8ac61b37929d4b92bd5e2b06
 created: 2026-06-15
-last_updated: 2026-12-16
+last_updated: 2026-12-17
 ---
 
 # Select — Component Spec
@@ -240,20 +240,20 @@ _none_
 
 ## Examples
 
-- Default
-- Sizes: composite story rendering all three sizes side by side (canonical composite example).
+- Default: the `outline` trigger with four flat options; it also documents the trailing check and the scalar `modelValue` shape (the former Single example, which repeated it).
 - Ghost (justification): the `variant="ghost"` trigger only reads right in its place, the environment switcher at the end of a breadcrumb (`Workloads › workload_01 › Production`).
-- Single (justification): documents the trailing check and the scalar `modelValue` shape.
-- Groups (justification): documents the `<SelectGroup label="…">` heading anatomy from Figma `3899:29361` (Group region), which is not reachable from Default.
-- WithSearchAndFooter (justification): documents the `#search` and `#footer` slots on `<SelectContent>` (Top/Bottom regions in Figma `3899:29361`), which are slot-only and invisible from Default.
-- WithOptionExtras (justification): documents the `icon`, `#leading`, and `#tag` slots on `<SelectItem>` in one composite frame.
-- LongList (justification): documents the panel's internal scroll behaviour (options list wrapped in `ScrollArea`) when the option count exceeds the `max-h-60` viewport; not reachable from any other story.
+- Sizes: composite story rendering all three sizes side by side (canonical composite example).
 - Filled (justification): pre-populated `modelValue` shows the filled visual state, which is implicit (no prop).
+- Readonly: the selection shown with `readonly`; the list cannot open.
+- Disabled
 - Invalid (justification): documents the `invalid` visual treatment, which is a top-level prop with distinct token bindings.
 - Required (justification): shows the required pattern every form follows: `required` is static on the `Field` (the label carries the Required marker from the start), and a failed submit sets `invalid` with a `Field.Error`, which clears once a value is selected.
-- Disabled
-- ListStates (justification): documents the list state contract on `Select.Content` (`loading`, `error` with `retry`, `emptyTitle`, `moreRows` with `load-more`), which no other example reaches.
+- Loading, Error, Empty, LoadMore (justification): one example per state of the list state contract on `Select.Content` (`loading`, `error` with `retry`, `emptyTitle`, `moreRows` with `load-more`), which no other example reaches.
+- WithIcon, WithLeading, WithTag (justification): one example per option affordance on `<SelectItem>`: the `icon` prop, the `#leading` slot and the `#tag` slot.
+- Groups (justification): documents the `<SelectGroup label="…">` heading anatomy from Figma `3899:29361` (Group region), which is not reachable from Default.
 - WithOptions (justification): documents the `options` data prop with `group`, the path that needs no `Select.Item` children.
+- LongList (justification): documents the panel's internal scroll behaviour (options list wrapped in `ScrollArea`) when the option count exceeds the `max-h-60` viewport; not reachable from any other story.
+- WithSearchAndFooter (justification): documents the `#search` and `#footer` slots on `<SelectContent>` (Top/Bottom regions in Figma `3899:29361`), which are slot-only and invisible from Default.
 
 ## Internationalization
 

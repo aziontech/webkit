@@ -3,8 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/password-input/default.vue'
+import Disabled from '../../../../examples/password-input/disabled.vue'
+import Filled from '../../../../examples/password-input/filled.vue'
+import IconLeading from '../../../../examples/password-input/icon-leading.vue'
+import Invalid from '../../../../examples/password-input/invalid.vue'
+import MaxLength from '../../../../examples/password-input/max-length.vue'
 import Monospace from '../../../../examples/password-input/monospace.vue'
 import Sizes from '../../../../examples/password-input/sizes.vue'
+import WithoutToggle from '../../../../examples/password-input/without-toggle.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import PasswordInput from './password-input.vue'
 
@@ -464,6 +470,55 @@ describe('PasswordInput', () => {
     it('marks a read-only field on the frame', () => {
       const { getByTestId } = render(PasswordInput, { props: { readonly: true } })
       expect(getByTestId('password-input').parentElement?.hasAttribute('data-readonly')).toBe(true)
+    })
+  })
+
+  describe('examples', () => {
+    const frame = (input: HTMLElement) => input.closest('[data-size]') as HTMLElement
+
+    it('renders the medium and the large field in the Sizes example', () => {
+      const inputs = render(Sizes).getAllByTestId('password-input')
+      expect(inputs.map((input) => frame(input).getAttribute('data-size'))).toEqual([
+        'medium',
+        'large'
+      ])
+    })
+
+    it('masks a saved value in the Filled example', () => {
+      const input = render(Filled).getByTestId('password-input') as HTMLInputElement
+      expect(input.value).toBe('super-secret-value')
+      expect(input.getAttribute('type')).toBe('password')
+    })
+
+    it('marks the field invalid with its rule in the Invalid example', () => {
+      const input = render(Invalid).getByTestId('password-input')
+      expect(input.getAttribute('aria-invalid')).toBe('true')
+      expect(frame(input).getAttribute('data-invalid')).toBe('true')
+    })
+
+    it('disables the field and its toggle in the Disabled example', () => {
+      const { getByTestId, getByRole } = render(Disabled)
+      expect((getByTestId('password-input') as HTMLInputElement).disabled).toBe(true)
+      expect((getByRole('button', { name: 'Show password' }) as HTMLButtonElement).disabled).toBe(
+        true
+      )
+    })
+
+    it('draws the lock icon in the leading slot and keeps the toggle in the IconLeading example', () => {
+      const { container, getByRole } = render(IconLeading)
+      expect(container.querySelector('i.az-lock')?.closest('[aria-hidden="true"]')).toBeTruthy()
+      expect(getByRole('button', { name: 'Show password' })).toBeTruthy()
+    })
+
+    it('renders no toggle in the WithoutToggle example', () => {
+      const { getByTestId, queryByRole } = render(WithoutToggle)
+      expect(queryByRole('button')).toBeNull()
+      expect(frame(getByTestId('password-input')).getAttribute('data-toggleable')).toBeNull()
+    })
+
+    it('caps the field at 128 characters in the MaxLength example', () => {
+      const input = render(MaxLength).getByTestId('password-input')
+      expect(input.getAttribute('maxlength')).toBe('128')
     })
   })
 })

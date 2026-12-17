@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 8
 template: 2
-checksum: 43ae9c49f85f06aead3952f0fbef817dddca52ad7154ad9293eaeb2a4f1dc887
+checksum: 99e948b833917450fbd1b52dbc18d67ffe03d20e755caf8f3cd097ac31dd8ade
 created: 2026-11-14
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # Radio Group — Component Spec
@@ -242,6 +242,8 @@ No built-in strings: every visible text comes from the item slots, the `options`
 - Default: a stacked group bound with `v-model`, one option disabled.
 - Horizontal: `orientation="horizontal"` with three short options. Justified: the axis changes the layout of the whole group.
 - Disabled: the whole group disabled.
+- Readonly: the whole group `readonly`, its selection kept and focusable.
+- Invalid: the group inside a `Field` with `invalid` and a `Field.Error`.
 - Card: `variant="card"` with `options` (description, icon) and the `tag` slot. Justified: the card look is the second `variant` and replaces RadioCards.
 - InField: the group inside `Field.Set` with a `Field.Legend`, a description and `required`. Justified: shows the Field wiring (group name, description, required) that is the reason the component exists.
 

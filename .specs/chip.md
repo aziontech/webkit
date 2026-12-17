@@ -7,9 +7,9 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=476-948
   node_id: 476:948
-checksum: 99dc8908b8184694df99cf33d4c5d909f99461005af502c38a8bb45a1e3f11b7
+checksum: cd5efe1eafad79ff7927b7c2b47ffb92359027a42904d68549100a16cebaad53
 created: 2026-06-23
-last_updated: 2026-11-27
+last_updated: 2026-12-17
 ---
 
 # Chip — Component Spec
@@ -227,13 +227,14 @@ Without `v-model:selected` the chip is uncontrolled and holds its own state, sta
 
 ## Examples
 
-- Default: the baseline Chip with `label`.
-- Types: composite story rendering `filled` (the grey applied-filter chip), `outline` and `dashed` side by side, justified because `variant` is a real axis with three values that carry different meanings (applied / available / adds one).
-- Sizes: composite story rendering `small` and `medium` side by side, justified because `size` is a real axis with two values.
+- Default: two applied values, `variant="filled"` (the grey applied-filter chip), the default.
+- Outline: `variant="outline"`, an available value the person can apply.
+- Dashed: `variant="dashed"`, the control that adds a value. One card per variant, because `variant` carries three meanings (applied / available / adds one) and a reader copies one of them.
+- Sizes: composite story rendering `small` and `medium` side by side, justified because `size` is an ordered scale with two values.
+- Disabled: a removable and a clickable chip with `disabled`, the state example for the `disabled` prop.
 - Removable: `removable: true`, handling the `remove` event; justified because `removable` is a real boolean state that changes the rendered anatomy (adds the trailing remove button) and the emitted event.
 - Clickable: `clickable: true`, handling the `click` event; justified because `clickable` is a real boolean state that turns the chip body into an interactive native `<button>` and emits a distinct event.
 - Selectable: composite story of three `outline` filter chips, each bound with `v-model:selected` (one starting selected); justified because `selectable` is a distinct mode that holds a state across clicks and exposes `aria-pressed`, which a single args delta cannot show.
-- Disabled: a removable and a clickable chip with `disabled`, the state example for the `disabled` prop.
 
 ## Constraints — DO NOT
 

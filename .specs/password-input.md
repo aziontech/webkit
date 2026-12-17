@@ -7,9 +7,9 @@ spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10788&m=dev
   node_id: 3714:10788
-checksum: 1059db16388a3091384cc6e8a020f69b5118f21271e270e76a8085a43e855b82
+checksum: 2edeac4a11174675b95f4b59e19ed91879e08ddbe89a27ab3e849ba14935020d
 created: 2026-06-16
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # Input Password — Component Spec
@@ -178,7 +178,6 @@ _none_
 ## Examples
 
 - Default
-- Toggle: justification: composite story rendering `toggleable=true` (default) and `toggleable=false` side by side; documents the built-in toggle behavior, which is the defining feature of this component vs `Input`.
 - IconLeading: justification: documents the `leading` slot, which is the only icon slot honored when `toggleable=true`.
 - Filled: justification: pre-populated `modelValue` shows the filled visual state and the masked rendering; not visible from the Default story.
 - Invalid: justification: documents the `invalid` visual treatment, which is a top-level prop with distinct token bindings.
@@ -186,6 +185,7 @@ _none_
 - Monospace: justification: the code face is only visible once the value is revealed; shows an API token field (`monospace`, `autocomplete="off"`) whose toggle reveals the token.
 - Sizes: justification: per `size`; a `medium` field beside a `medium` `Input` in one row, and the default `large`.
 - Disabled
+- WithoutToggle: justification: documents `toggleable=false`, the plain password field with no toggle that frees the `trailing` slot; the built-in toggle (`toggleable=true`, the default) is the defining feature of this component vs `Input` and shows in Default.
 
 ## Constraints — DO NOT
 

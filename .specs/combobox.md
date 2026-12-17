@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 10
 template: 2
-checksum: 1010bfbf8b08f13c1e82a4dc999a8fd226a1421fff1be39849c4259a18f418ba
+checksum: 3c9b362b87b59a957aac305e1b5cea11c898dd12d98e0850690fb9c6292301ca
 created: 2026-11-11
-last_updated: 2026-12-16
+last_updated: 2026-12-17
 ---
 
 # Combobox — Component Spec
@@ -225,12 +225,17 @@ _none_: one public `.vue` file. The list is rendered by the component itself (te
 ## Examples
 
 - Default: a Field-wrapped Combobox of variable names with descriptions and free entry.
-- Groups: options with `group` (Recent / Suggested).
+- Sizes: `small`, `medium` and `large` side by side, the `size` scale.
+- Disabled: the state example for `disabled`, set by the enclosing `Field`.
+- Readonly: the state example for `readonly`; the value shows and the list never opens.
+- Invalid: the state example for `invalid`, set by the enclosing `Field` with a `Field.Error`.
+- Loading: the state example for `loading`, a spinner in the field and the loading row.
+- Error: a failed load with Try again (`error`, `retry`), part of the list state contract.
+- LoadMore: a paged list with Load more (`moreRows`, `loadingMore`, `load-more`), part of the list state contract.
+- Groups: options with `group` (Recent / Standard).
 - Server: `filter: false`, `search` and `loading` driving a fake request.
-- States: `disabled`, `invalid` and `loading` side by side (the state examples for those props).
-- List states: a failed load with Try again (`error`, `retry`) and a paged list with Load more (`moreRows`, `loadingMore`, `load-more`); the list state contract shown on one page.
 
-Justification: Combobox has no `variant`; `size` is shown in Default's controls. Grouped and Server show the two data shapes a consumer must wire differently. List states shows the failed and paged states, which need the app to answer `retry` and `load-more`.
+Justification: Combobox has no `variant`. Groups and Server show the two data shapes a consumer must wire differently. Error and LoadMore show the failed and paged states, which need the app to answer `retry` and `load-more`.
 
 ## Decisions and open questions
 

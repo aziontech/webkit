@@ -7,7 +7,9 @@ import { createApp, defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/switch/default.vue'
 import Disabled from '../../../../examples/switch/disabled.vue'
-import Types from '../../../../examples/switch/variants.vue'
+import Invalid from '../../../../examples/switch/invalid.vue'
+import Privacy from '../../../../examples/switch/privacy.vue'
+import Readonly from '../../../../examples/switch/readonly.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeSwitchPattern } from '../../../test/patterns'
 import Switch from './switch.vue'
@@ -394,10 +396,36 @@ describe('Switch', () => {
       expect(getByTestId('switch').getAttribute('role')).toBe('switch')
     })
 
-    it('renders the Types story with four switches', () => {
-      const { getAllByTestId } = render(Types)
+    it('renders the Default story with the default variant', () => {
+      const { getByTestId } = render(Default)
+      expect(getByTestId('switch').getAttribute('data-variant')).toBe('default')
+    })
+
+    it('renders the Privacy story with the privacy variant, off and on', () => {
+      const { getAllByTestId } = render(Privacy)
       const switches = getAllByTestId('switch')
-      expect(switches.length).toBe(4)
+      expect(switches.map((node) => node.getAttribute('data-variant'))).toEqual([
+        'privacy',
+        'privacy'
+      ])
+      expect(switches.map((node) => node.getAttribute('aria-checked'))).toEqual(['false', 'true'])
+    })
+
+    it('renders the Readonly story read-only, on and focusable', async () => {
+      const { getByTestId } = render(Readonly)
+      const control = getByTestId('switch') as globalThis.HTMLButtonElement
+      expect(control.getAttribute('aria-readonly')).toBe('true')
+      expect(control.hasAttribute('data-readonly')).toBe(true)
+      expect(control.disabled).toBe(false)
+      await fireEvent.click(control)
+      expect(control.getAttribute('aria-checked')).toBe('true')
+    })
+
+    it('renders the Invalid story invalid from its Field', () => {
+      const { getByTestId } = render(Invalid)
+      const control = getByTestId('switch')
+      expect(control.getAttribute('aria-invalid')).toBe('true')
+      expect(control.hasAttribute('data-invalid')).toBe(true)
     })
 
     it('renders the Disabled story locked in both positions', () => {

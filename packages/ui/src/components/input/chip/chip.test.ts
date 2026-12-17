@@ -4,12 +4,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Clickable from '../../../../examples/chip/clickable.vue'
+import Dashed from '../../../../examples/chip/dashed.vue'
 import Default from '../../../../examples/chip/default.vue'
 import Disabled from '../../../../examples/chip/disabled.vue'
+import Outline from '../../../../examples/chip/outline.vue'
 import Removable from '../../../../examples/chip/removable.vue'
 import Selectable from '../../../../examples/chip/selectable.vue'
 import Sizes from '../../../../examples/chip/sizes.vue'
-import Types from '../../../../examples/chip/variants.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Chip from './chip.vue'
 
@@ -444,11 +445,25 @@ describe('Chip', () => {
     })
   })
 
-  it('composes the Types story fixture with all three variants', () => {
-    const { getAllByTestId } = render(Types)
+  it.each([
+    ['Default', Default, 'filled'],
+    ['Outline', Outline, 'outline'],
+    ['Dashed', Dashed, 'dashed']
+  ] as const)('renders the %s example as variant=%s', async (_name, example, variant) => {
+    const { getAllByTestId, container } = render(example)
 
-    const variants = getAllByTestId('chip').map((chip) => chip.getAttribute('data-variant'))
-    expect(variants).toEqual(expect.arrayContaining(['filled', 'outline', 'dashed']))
+    const chips = getAllByTestId('chip')
+    expect(chips.length).toBeGreaterThan(0)
+    chips.forEach((chip) => expect(chip).toHaveAttribute('data-variant', variant))
+    await expectNoA11yViolations(container)
+  })
+
+  it('makes the Outline and Dashed offers interactive buttons', () => {
+    const outline = render(Outline)
+    outline.getAllByTestId('chip').forEach((chip) => expect(chip.tagName).toBe('BUTTON'))
+    outline.unmount()
+    const dashed = render(Dashed)
+    expect(dashed.getByRole('button', { name: 'Add filter' })).toHaveAttribute('data-clickable')
   })
 
   it('composes the Sizes story fixture with both size tokens', () => {

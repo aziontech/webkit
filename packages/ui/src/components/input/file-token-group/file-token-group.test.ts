@@ -245,7 +245,7 @@ describe('FileTokenGroup', () => {
       )
     })
 
-    it('renders the ReadOnly example with no remove buttons', () => {
+    it('renders the Readonly example with no remove buttons', () => {
       const view = render(ReadOnly)
       expect(view.queryAllByRole('button', { name: /^Remove/ })).toHaveLength(0)
     })

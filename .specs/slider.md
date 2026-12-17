@@ -3,10 +3,10 @@ name: slider
 category: input
 structure: monolithic
 status: implemented
-checksum: 2bbd941789aa2a331af3ec970264645494953fea4c8c02d8dbbe9ab9a30cae23
+checksum: bb568b5f0a7442855e73247eee334ca379f54c387220b15038c5e5aa38caf02a
 spec_version: 3
 created: 2026-11-10
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # Slider — Component Spec
@@ -176,11 +176,11 @@ The fill and the thumb position are not animated: they track the pointer every f
 - Ticks: justified: `ticks` is a structural visual axis (marks under the track) that Default does not show; renders `step=10` over 0–100 with `ticks`.
 - ReferenceValues: justified: the labelled marks and the `unit` suffix are the Cloudscape-style landmark pattern and need their own copy-pasteable example; renders 0–100 with `:reference-values="[0, 25, 50, 75, 100]"` and `unit="%"`.
 - Disabled
+- Readonly: the Default args plus `readonly` and a description that says who sets the value; one example per state of `contributing/rules/component-states.md`.
 - Invalid: justified: invalid is a mutually-exclusive state with its own tokens (danger fill + border) per `contributing/rules/component-states.md`; renders the Default args plus `invalid`.
 
 ## Open questions
 
-- Readonly story: `contributing/rules/component-states.md` gives each mutually-exclusive state its own story, but the brief lists only the five above. Decide whether to add `Readonly` before approval.
 - Readonly pointer suppression: preventing `pointerdown` on a native range also stops click-to-focus in some browsers; confirm in Chromium/Firefox/WebKit that the readonly control still receives focus by pointer, or accept `Tab`-only focus.
 - Thumb focus ring: Tailwind `ring-*` on `::-webkit-slider-thumb` / `::-moz-range-thumb` relies on the `--tw-ring-*` registered properties reaching pseudo-elements; verify in the browser before scaffolding, fall back to an outline on the thumb if not.
 - RTL: a native range flips under `dir="rtl"` but the `to_right` gradient and the mark positions do not; RTL support is out of scope for v1 unless requested.

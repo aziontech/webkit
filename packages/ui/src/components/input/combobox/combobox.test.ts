@@ -4,10 +4,15 @@ import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/combobox/default.vue'
+import Disabled from '../../../../examples/combobox/disabled.vue'
+import ErrorExample from '../../../../examples/combobox/error.vue'
 import Groups from '../../../../examples/combobox/groups.vue'
-import ListStates from '../../../../examples/combobox/list-states.vue'
+import Invalid from '../../../../examples/combobox/invalid.vue'
+import LoadMore from '../../../../examples/combobox/load-more.vue'
+import Loading from '../../../../examples/combobox/loading.vue'
+import Readonly from '../../../../examples/combobox/readonly.vue'
 import Server from '../../../../examples/combobox/server.vue'
-import States from '../../../../examples/combobox/states.vue'
+import Sizes from '../../../../examples/combobox/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeComboboxPattern } from '../../../test/patterns'
 import Field from '../field'
@@ -381,7 +386,9 @@ describe('Combobox', () => {
     ['Default', Default],
     ['Groups', Groups],
     ['Server', Server],
-    ['List states', ListStates]
+    ['Error', ErrorExample],
+    ['LoadMore', LoadMore],
+    ['Sizes', Sizes]
   ])('renders the %s example without axe violations, open and closed', async (_, Example) => {
     const view = render(Example)
     await expectNoA11yViolations(view.container)
@@ -478,19 +485,28 @@ describe('Combobox', () => {
       view.unmount()
     })
 
-    it('renders the List states example and answers retry and load-more', async () => {
-      const view = render(ListStates)
-      const [failed, paged] = view.getAllByRole('combobox')
-      await fireEvent.focus(failed!)
+    it('renders the Error example and loads again on retry', async () => {
+      const view = render(ErrorExample)
+      const input = view.getByRole('combobox', { name: 'Region' })
+      await fireEvent.focus(input)
+      await waitFor(() =>
+        expect(document.body.querySelector('[data-testid="list-state__retry"]')).not.toBeNull()
+      )
+      expect(document.body.textContent).toContain('Could not load the regions.')
       await fireEvent.click(document.body.querySelector('[data-testid="list-state__retry"]')!)
-      await waitFor(() => expect(optionEls().length).toBeGreaterThan(0), { timeout: 2000 })
-      await fireEvent.blur(failed!)
-      await fireEvent.focus(paged!)
+      await waitFor(() => expect(optionEls().length).toBe(4), { timeout: 2000 })
+      view.unmount()
+    })
+
+    it('renders the LoadMore example and appends a page on load-more', async () => {
+      const view = render(LoadMore)
+      await fireEvent.focus(view.getByRole('combobox', { name: 'Origin region' }))
       await waitFor(() => expect(optionEls()).toHaveLength(3))
       await fireEvent.click(
         document.body.querySelector<HTMLElement>('[data-testid="list-state__load-more"]')!
       )
       await waitFor(() => expect(optionEls()).toHaveLength(6), { timeout: 2000 })
+      expect(document.body.querySelector('[data-testid="list-state__load-more"]')).toBeNull()
       view.unmount()
     })
   })
@@ -557,16 +573,56 @@ describe('Combobox', () => {
     })
   })
 
-  describe('States example', () => {
-    it('renders a disabled, an invalid and a loading field', async () => {
-      const view = render(States)
+  describe('state and scale examples', () => {
+    it('Disabled turns the field off and keeps the value', async () => {
+      const view = render(Disabled)
       await nextTick()
-      const fields = view.getAllByRole('combobox') as HTMLInputElement[]
-      expect(fields[0]!.disabled).toBe(true)
-      expect(fields[1]!.getAttribute('aria-invalid')).toBe('true')
-      expect(view.getAllByRole('combobox', { name: 'Region' })).toEqual(fields)
-      expect(describedText(fields[1]!)).toContain('Choose a region.')
+      const field = view.getByRole('combobox', { name: 'Region' }) as HTMLInputElement
+      expect(field.disabled).toBe(true)
+      expect(field.value).toBe('us-east-1')
+      expect(view.getByTestId('combobox')).toHaveAttribute('data-disabled')
       await expectNoA11yViolations(view.container)
+    })
+
+    it('Readonly shows the value and opens no list', async () => {
+      const view = render(Readonly)
+      const field = view.getByRole('combobox', { name: 'Region' }) as HTMLInputElement
+      expect(field.readOnly).toBe(true)
+      expect(field.value).toBe('us-east-1')
+      await fireEvent.focus(field)
+      await nextTick()
+      expect(field.getAttribute('aria-expanded')).toBe('false')
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('Invalid marks the field and describes it with the error', async () => {
+      const view = render(Invalid)
+      await nextTick()
+      const field = view.getByRole('combobox', { name: 'Region' }) as HTMLInputElement
+      expect(field.getAttribute('aria-invalid')).toBe('true')
+      expect(view.getByTestId('combobox')).toHaveAttribute('data-invalid')
+      expect(describedText(field)).toContain('Choose a region.')
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('Loading shows the loading row and marks the list busy', async () => {
+      const view = render(Loading)
+      const field = view.getByRole('combobox', { name: 'Region' })
+      await fireEvent.focus(field)
+      await waitFor(() => {
+        const listbox = document.getElementById(field.getAttribute('aria-controls') ?? '')
+        expect(listbox?.getAttribute('aria-busy')).toBe('true')
+      })
+      await expectNoA11yViolations(view.container)
+      view.unmount()
+    })
+
+    it('Sizes renders the whole scale in order', () => {
+      const view = render(Sizes)
+      const sizes = Array.from(
+        view.container.querySelectorAll('[data-testid="combobox"] [data-slot="input"]')
+      ).map((frame) => frame.getAttribute('data-size'))
+      expect(sizes).toEqual(['small', 'medium', 'large'])
     })
   })
 })
