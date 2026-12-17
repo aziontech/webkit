@@ -1,5 +1,5 @@
 import { tabbableIn } from '../../../utils/tabbable'
-import { type MenuFocusTarget, menuItems, reveal } from './menu-items'
+import { type MenuFocusTarget, menuItems, reveal, scrollIntoList } from './menu-items'
 
 const HIGHLIGHT = 'data-highlighted'
 
@@ -65,7 +65,7 @@ function highlight(
 ): void {
   clearHighlight(panel)
   item.setAttribute(HIGHLIGHT, '')
-  item.scrollIntoView?.({ block: 'nearest' })
+  scrollIntoList(item)
   if (item.id) field.setAttribute('aria-activedescendant', item.id)
 }
 

@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: 243c8fa5344a7b61eacd4aae2f7a86ef9f5586993092fd0f8413bf5b0fa7e490
+checksum: fddbc6810ad028eb6ae8835719be55396b723d91276945c53b200ddb16547da6
 created: 2026-06-26
 last_updated: 2026-12-16
 ---
@@ -184,9 +184,9 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
     - `selected: boolean` default `false`: marks the option as checked: `role="menuitemradio"` with `aria-checked="true"`, the selected background and a trailing `az az-check`.
     - `href: string` default `''`: destination URL; the row renders as an anchor (still `role="menuitem"`) that emits `select` and then follows the link, so it can be opened in a new tab. `Enter` follows it natively; `Space` clicks it.
     - `target: '_self' | '_blank'` default `'_self'`: where the link opens; `_blank` (only with a safe `href`) adds `rel="noopener noreferrer"`, a trailing `aria-hidden` `az az-external-link` glyph (unless the `trailing` slot or `command` is set) and the sr-only `common.newTab` hint in the name. Exported as `DropdownMenuItemTarget`.
-    - `description: string` default `''`: secondary line under the label (`data-description`); the item is then named by the label (`aria-labelledby`) and described by this line (`aria-describedby`).
+    - `description: string` default `''`: secondary line under the label (`data-description`); the line is `aria-hidden`, so the item is named by its label alone and described by this line (`aria-describedby`).
     - `type: 'default' | 'checkbox' | 'switch' | 'radio'` default `'default'`: item role. `default` renders `role="menuitem"` (`menuitemradio` with `aria-checked="true"` and a trailing check when `selected`) and closes the panel on activation; `checkbox` renders `role="menuitemcheckbox"` and `radio` renders `role="menuitemradio"`, both with a leading check / dot indicator column instead of the trailing check; `switch` renders `role="menuitemcheckbox"` with no indicator column and an `aria-hidden` switch at the row's end (`__switch`, the `Switch` track and thumb, `data-checked` when `selected`), so the row, not the switch, is the control. All three mirror `selected` in `aria-checked` and keep the panel open on activation (`select` still fires). Exported as `DropdownMenuItemType`.
-    - `disabledReason: string` default `''`: why the item is disabled. Set on a disabled item, the item keeps `aria-disabled="true"` (activation stays blocked), stays in the arrow-key order, carries the reason as its `title` and is described by a visually hidden span holding it (`aria-describedby`, after the `description` line when both are set). Ignored while `disabled` is false.
+    - `disabledReason: string` default `''`: why the item is disabled. Set on a disabled item, the item keeps `aria-disabled="true"` (activation stays blocked), stays in the arrow-key order, carries the reason as its `title` and is described by a visually hidden, `aria-hidden` span holding it (`aria-describedby`, after the `description` line when both are set), so the reason never joins the item's name. Ignored while `disabled` is false.
     - `severity: 'neutral' | 'danger'` default `'neutral'`: colour meaning of the row. `danger` marks a destructive action (Delete, Remove): the label and leading glyph take `--text-danger` (`data-severity="danger"`) on the same hover fill, so the row reads as destructive before it is activated. Exported as `DropdownMenuItemSeverity` (derived from `Severity`).
   - Events: _none_ (root emits `select`).
   - Slots: `default` (override of the `label` prop, for rich label content), `leading` (icon / avatar before the label), `trailing` (icon / badge after the label; mutually exclusive with `command`).

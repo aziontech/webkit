@@ -12,7 +12,7 @@
   },
   {
    "name": "AutoPlacement",
-   "summary": "`side=\"auto\"` opens the panel below its trigger, and above it when there is no room below inside the window or the scrolling area that holds it. In this scrolling list, the rows near the top open below and the rows at the bottom edge open above.",
+   "summary": "`side=\"auto\"` opens the panel below its trigger, and above it when there is no room below inside the screen (or, without the top layer, the scrolling area that holds it). In this scrolling list, the rows near the top open below, and a row near the bottom edge of the screen opens above.",
    "file": "examples/popover/auto-placement.vue"
   }
  ]

@@ -66,9 +66,10 @@ export function useMeasuredPlacement(
 
   function onScroll(event: globalThis.Event): void {
     if (!toValue(options.active) || !toValue(isOpen)) return
-    const target = event.target as globalThis.Node | null
+    const target = event.target instanceof globalThis.Node ? event.target : null
     if (target && toValue(panelRef)?.contains(target)) return
-    if (onDismiss && triggerMoved(toValue(triggerRef), opening.value?.anchor ?? null, target)) onDismiss()
+    if (onDismiss && triggerMoved(toValue(triggerRef), opening.value?.anchor ?? null, target))
+      onDismiss()
     else refresh()
   }
 

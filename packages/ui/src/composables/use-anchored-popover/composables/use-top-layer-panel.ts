@@ -17,7 +17,7 @@ import { type Direction, resolveDirection } from '../../use-direction'
 import { createAnchorNameHolder } from '../lib/anchor-name'
 import { type PanelLimits, readPanelLimits } from '../lib/measure'
 import type { PhysicalPlacement } from '../lib/placement-css'
-import { supportsAnchoredPopover } from '../lib/support'
+import { hasTransformedAncestor, supportsAnchoredPopover } from '../lib/support'
 import { isInTopLayer, showInTopLayer } from '../lib/top-layer'
 import { useMeasuredPlacement } from './use-measured-placement'
 
@@ -72,16 +72,11 @@ export function useTopLayerPanel(options: UseTopLayerPanelOptions): UseTopLayerP
   }
 
   const detect = (): void => {
-    if (toValue(isOpen) && !native.value) native.value = supportsAnchoredPopover()
+    if (!toValue(isOpen)) return
+    native.value = supportsAnchoredPopover() && !hasTransformedAncestor(toValue(triggerRef))
   }
 
-  watch(
-    () => toValue(isOpen),
-    (open) => {
-      if (open) detect()
-    },
-    { flush: 'sync' }
-  )
+  watch(() => toValue(isOpen), detect, { flush: 'sync' })
   watch(
     () => [toValue(panelRef), toValue(isOpen), native.value] as const,
     ([panel, open, on], previous) => {

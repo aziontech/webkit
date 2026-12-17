@@ -4,7 +4,7 @@ import { defineComponent, h, nextTick, ref, Teleport } from 'vue'
 
 import { supportsAnchoredPopover, useAnchoredPopover } from './index'
 import { addAnchorName, removeAnchorName, toAnchorName } from './lib/anchor-name'
-import { nativePanelStyle } from './lib/native-style'
+import { MAX_POSITION_TRY_FALLBACKS, nativePanelStyle } from './lib/native-style'
 import {
   availableSpace,
   candidatePlacements,
@@ -18,9 +18,9 @@ const geometry = { sideOffset: 4, alignOffset: 0, padding: { x: 8, y: 8 } }
 
 describe('placement CSS', () => {
   it('maps a logical side and alignment to a physical position-area', () => {
-    expect(positionArea(toPhysicalPlacement('bottom', 'start', 'ltr'))).toBe('bottom span-right')
-    expect(positionArea(toPhysicalPlacement('bottom', 'start', 'rtl'))).toBe('bottom span-left')
-    expect(positionArea(toPhysicalPlacement('top', 'center', 'ltr'))).toBe('top span-all')
+    expect(positionArea(toPhysicalPlacement('bottom', 'start', 'ltr'))).toBe('span-right bottom')
+    expect(positionArea(toPhysicalPlacement('bottom', 'start', 'rtl'))).toBe('span-left bottom')
+    expect(positionArea(toPhysicalPlacement('top', 'center', 'ltr'))).toBe('top')
     expect(positionArea(toPhysicalPlacement('end', 'start', 'ltr'))).toBe('right span-bottom')
     expect(positionArea(toPhysicalPlacement('end', 'start', 'rtl'))).toBe('left span-bottom')
     expect(positionArea(toPhysicalPlacement('start', 'end', 'ltr'))).toBe('left span-top')
@@ -36,9 +36,13 @@ describe('placement CSS', () => {
     expect(below['left']).toBe('0')
     expect(below['max-height']).toBeUndefined()
 
-    const capped = placementDeclarations(toPhysicalPlacement('bottom', 'start', 'ltr'), geometry, true)
-    expect(capped['max-height']).toBe('min(var(--anchored-popover-max-height), calc(100% - 4px))')
-    expect(capped['max-width']).toBe('min(var(--anchored-popover-max-width), 100%)')
+    const capped = placementDeclarations(
+      toPhysicalPlacement('bottom', 'start', 'ltr'),
+      geometry,
+      true
+    )
+    expect(capped['max-height']).toBe('min(var(--anchored-popover-max-height), calc(100% - 12px))')
+    expect(capped['max-width']).toBe('min(var(--anchored-popover-max-width), calc(100% - 8px))')
 
     const centred = placementDeclarations(toPhysicalPlacement('top', 'center', 'ltr'), geometry)
     expect(centred['margin-bottom']).toBe('4px')
@@ -65,18 +69,18 @@ describe('placement CSS', () => {
     const areas = candidatePlacements('end', 'start', [], true, 'ltr').map(positionArea)
     expect(areas[0]).toBe('right span-bottom')
     expect(areas[1]).toBe('left span-bottom')
-    expect(areas).toContain('bottom span-right')
-    expect(areas).toContain('top span-right')
+    expect(areas).toContain('span-right bottom')
+    expect(areas).toContain('span-right top')
     expect(new Set(areas).size).toBe(areas.length)
   })
 
   it('keeps one side when flipping is off, and follows the auto sides in order', () => {
     expect(candidatePlacements('bottom', 'center', [], false, 'ltr').map(positionArea)).toEqual([
-      'bottom span-all'
+      'bottom'
     ])
     expect(
       candidatePlacements('auto', 'center', ['top', 'bottom'], true, 'ltr').map(positionArea)
-    ).toEqual(['top span-all', 'bottom span-all'])
+    ).toEqual(['top', 'bottom'])
   })
 })
 
@@ -95,7 +99,7 @@ describe('native panel style', () => {
   it('places the preferred side with no cap, so a panel that does not fit tries the next', () => {
     const style = nativePanelStyle(input)
     expect(style['positionAnchor']).toBe('--anchored-popover-a')
-    expect(style['positionArea']).toBe('bottom span-right')
+    expect(style['positionArea']).toBe('span-right bottom')
     expect(style['maxHeight']).toBeUndefined()
     expect(style['positionTryFallbacks']?.split(', ')).toHaveLength(candidates.length - 1)
   })
@@ -110,7 +114,29 @@ describe('native panel style', () => {
     })
     expect(style['--anchored-popover-max-height']).toBe('320px')
     expect(style['width']).toBe('anchor-size(width)')
-    expect(style['positionTryFallbacks']?.split(', ')).toHaveLength(2 * candidates.length - 1)
+    const fallbacks = style['positionTryFallbacks']?.split(', ') ?? []
+    expect(fallbacks).toHaveLength(MAX_POSITION_TRY_FALLBACKS)
+    expect(fallbacks.slice(0, candidates.length - 1)).toEqual(
+      nativePanelStyle(input)['positionTryFallbacks']?.split(', ')
+    )
+  })
+
+  it('never lists more fallbacks than the browser tries, and keeps a capped last resort', () => {
+    const panel = document.createElement('div')
+    const many = candidatePlacements('end', 'start', [], true, 'ltr')
+    const style = nativePanelStyle({
+      ...input,
+      candidates: many,
+      limits: { panel, maxHeight: '320px', maxWidth: '100vw' },
+      space: (placement) => (placement.side === 'bottom' ? 500 : 100)
+    })
+    const fallbacks = style['positionTryFallbacks']?.split(', ') ?? []
+    expect(many.length - 1).toBeGreaterThan(MAX_POSITION_TRY_FALLBACKS)
+    expect(fallbacks).toHaveLength(MAX_POSITION_TRY_FALLBACKS)
+    const rules = [...document.adoptedStyleSheets.flatMap((sheet) => [...sheet.cssRules])]
+    const last = rules.find((rule) => rule.cssText.startsWith(`@position-try ${fallbacks.at(-1)} `))
+    expect(last?.cssText).toContain('span-right bottom')
+    expect(last?.cssText).toContain('max-height')
   })
 })
 
@@ -197,7 +223,7 @@ describe('useAnchoredPopover', () => {
     const name = el.style.getPropertyValue('position-anchor')
     expect(name).toMatch(/^--anchored-popover-/)
     expect(trigger.style.getPropertyValue('anchor-name')).toContain(name)
-    expect(el.style.getPropertyValue('position-area')).toBe('bottom span-right')
+    expect(el.style.getPropertyValue('position-area')).toBe('span-right bottom')
     expect(el.style.getPropertyValue('position-try-fallbacks')).not.toBe('')
     await waitFor(() => {
       const box = el.getBoundingClientRect()

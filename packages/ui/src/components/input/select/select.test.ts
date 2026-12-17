@@ -1,4 +1,4 @@
-import { fireEvent, render, within } from '@testing-library/vue'
+import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
@@ -15,7 +15,7 @@ import { supportsAnchoredPopover } from '../../../composables/use-anchored-popov
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import { describeListboxPattern } from '../../../test/patterns'
-import { isInTopLayer, isPlaced } from '../../../test/placement'
+import { isCapped, isInTopLayer, isPlaced } from '../../../test/placement'
 import SelectRoot, { SelectContent, SelectGroup, SelectItem, SelectTrigger } from './index'
 
 const Select = hostable(SelectRoot)
@@ -797,11 +797,11 @@ describe('Select', () => {
       await nextTick()
 
       const panel = getContent() as HTMLElement
+      await waitFor(() => expect(isCapped(panel)).toBe(true))
       const panelRect = panel.getBoundingClientRect()
       const triggerRect = trigger.getBoundingClientRect()
       expect(panelRect.top).toBeGreaterThanOrEqual(triggerRect.bottom)
       expect(panelRect.bottom).toBeLessThanOrEqual(window.innerHeight)
-      expect(panel.style.maxHeight).not.toBe('')
 
       // No CSS in browser mode: the ScrollArea's own overflow utilities do not apply here,
       // so assert that the capped panel holds more content than its box (what scrolls).
@@ -1544,22 +1544,21 @@ describe('Select', () => {
       cleanup()
     })
   })
-})
 
-describe('Select in the top layer', () => {
-  it('opens its list as a manual popover anchored to the trigger by CSS', async () => {
-    if (!supportsAnchoredPopover()) return
-    const view = render(Host)
-    await userEvent.click(view.getByRole('combobox'))
-    await vi.waitFor(() => expect(isPlaced(getContent())).toBe(true))
-    const content = getContent()!
-    expect(isInTopLayer(content)).toBe(true)
-    expect(content.style.getPropertyValue('position-area')).toBe('bottom span-right')
-    const name = content.style.getPropertyValue('position-anchor')
-    const anchor = view.container.querySelector<HTMLElement>('[style*="anchor-name"]')
-    expect(anchor?.style.getPropertyValue('anchor-name')).toContain(name)
+  describe('in the top layer', () => {
+    it('opens its list as a manual popover anchored to the trigger by CSS', async () => {
+      if (!supportsAnchoredPopover()) return
+      const view = render(Host)
+      await userEvent.click(view.getByRole('combobox'))
+      await vi.waitFor(() => expect(isPlaced(getContent())).toBe(true))
+      const content = getContent()!
+      expect(isInTopLayer(content)).toBe(true)
+      expect(content.style.getPropertyValue('position-area')).toBe('span-right bottom')
+      const name = content.style.getPropertyValue('position-anchor')
+      const anchor = view.container.querySelector<HTMLElement>('[style*="anchor-name"]')
+      expect(anchor?.style.getPropertyValue('anchor-name')).toContain(name)
+    })
   })
 })
-
 
 describeListboxPattern(Default)

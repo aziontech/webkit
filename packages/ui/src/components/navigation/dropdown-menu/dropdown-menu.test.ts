@@ -641,18 +641,20 @@ describe('DropdownMenu', () => {
       expect(document.activeElement).toBe(control())
     })
 
-    it('scrolls the item it moves to into view', async () => {
-      const scrolled: Element[] = []
-      const spy = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function (
-        this: HTMLElement
-      ) {
-        scrolled.push(this)
-      })
+    it('scrolls the item it moves to into view inside the list, never the page', async () => {
       await openWith('{Enter}')
       await waitFor(() => expect(focused()).toBe('Profile'))
+      const list = document.body.querySelector<HTMLElement>('[role="menu"]') as HTMLElement
+      list.style.overflowY = 'auto'
+      list.style.maxHeight = `${(document.activeElement as HTMLElement).offsetHeight}px`
+      const pageScroll = [window.scrollX, window.scrollY]
       await userEvent.keyboard('{ArrowDown}')
-      expect(scrolled.at(-1)).toBe(document.activeElement)
-      spy.mockRestore()
+      const item = (document.activeElement as HTMLElement).getBoundingClientRect()
+      const box = list.getBoundingClientRect()
+      expect(list.scrollTop).toBeGreaterThan(0)
+      expect(item.top).toBeGreaterThanOrEqual(box.top - 1)
+      expect(item.bottom).toBeLessThanOrEqual(box.bottom + 1)
+      expect([window.scrollX, window.scrollY]).toEqual(pageScroll)
     })
 
     it('Tab closes and moves focus on to the next control after the trigger', async () => {
@@ -1615,30 +1617,30 @@ describe('DropdownMenu', () => {
       expect((seen as DropdownMenuContext | null)?.isOpen.value).toBe(false)
     })
   })
-})
 
-describe('DropdownMenu in the top layer', () => {
-  it('opens the menu and a sub-menu as manual popovers, the sub-menu above its parent', async () => {
-    if (!supportsAnchoredPopover()) return
-    const view = render(SubMenus)
-    await openFromTrigger(view.container)
-    await waitFor(() => expect(isPlaced(getPanel())).toBe(true))
-    expect(isInTopLayer(getPanel())).toBe(true)
-    const subTrigger = document.body.querySelector<HTMLElement>(
-      '[data-testid="dropdown-menu-sub-trigger"]'
-    )
-    if (!subTrigger) return
-    subTrigger.focus()
-    await userEvent.keyboard('{ArrowRight}')
-    const sub = () =>
-      document.body.querySelector<HTMLElement>('[data-slot="dropdown-menu-sub-content"]')
-    await waitFor(() => expect(sub()).not.toBeNull())
-    if (sub()!.hasAttribute('data-inline')) return
-    await waitFor(() => expect(isPlaced(sub())).toBe(true))
-    expect(isInTopLayer(sub())).toBe(true)
-    const box = sub()!.getBoundingClientRect()
-    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
-    expect(sub()!.contains(hit)).toBe(true)
+  describe('in the top layer', () => {
+    it('opens the menu and a sub-menu as manual popovers, the sub-menu above its parent', async () => {
+      if (!supportsAnchoredPopover()) return
+      const view = render(SubMenus)
+      await openFromTrigger(view.container)
+      await waitFor(() => expect(isPlaced(getPanel())).toBe(true))
+      expect(isInTopLayer(getPanel())).toBe(true)
+      const subTrigger = document.body.querySelector<HTMLElement>(
+        '[data-testid="dropdown-menu-sub-trigger"]'
+      )
+      if (!subTrigger) return
+      subTrigger.focus()
+      await userEvent.keyboard('{ArrowRight}')
+      const sub = () =>
+        document.body.querySelector<HTMLElement>('[data-slot="dropdown-menu-sub-content"]')
+      await waitFor(() => expect(sub()).not.toBeNull())
+      if (sub()!.hasAttribute('data-inline')) return
+      await waitFor(() => expect(isPlaced(sub())).toBe(true))
+      expect(isInTopLayer(sub())).toBe(true)
+      const box = sub()!.getBoundingClientRect()
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+      expect(sub()!.contains(hit)).toBe(true)
+    })
   })
 })
 

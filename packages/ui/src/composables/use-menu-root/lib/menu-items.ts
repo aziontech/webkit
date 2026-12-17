@@ -12,9 +12,27 @@ export function menuItems(container: globalThis.HTMLElement | null): globalThis.
   )
 }
 
+function scrollingList(item: globalThis.HTMLElement): globalThis.HTMLElement | null {
+  for (let node = item.parentElement; node; node = node.parentElement) {
+    const { overflowY, position } = globalThis.getComputedStyle(node)
+    if (/auto|scroll/.test(overflowY) && node.scrollHeight > node.clientHeight) return node
+    if (position === 'fixed') return null
+  }
+  return null
+}
+
+export function scrollIntoList(item: globalThis.HTMLElement): void {
+  const list = scrollingList(item)
+  if (!list) return
+  const box = list.getBoundingClientRect()
+  const rect = item.getBoundingClientRect()
+  if (rect.top < box.top) list.scrollTop -= box.top - rect.top
+  else if (rect.bottom > box.bottom) list.scrollTop += rect.bottom - box.bottom
+}
+
 export function reveal(item: globalThis.HTMLElement): void {
   item.focus({ preventScroll: true })
-  item.scrollIntoView?.({ block: 'nearest' })
+  scrollIntoList(item)
 }
 
 export function focusMenuItem(

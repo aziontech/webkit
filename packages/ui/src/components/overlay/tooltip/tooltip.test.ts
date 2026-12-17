@@ -721,21 +721,20 @@ describe('Tooltip', () => {
       expect(panel()?.getAttribute('lang')).toBe('en')
     })
   })
-})
 
-describe('Tooltip in the top layer', () => {
-  it('shows its panel as a manual popover anchored to the trigger by CSS', async () => {
-    if (!supportsAnchoredPopover()) return
-    const { container, getByRole } = render(composed())
-    await fireEvent.focusIn(getByRole('button'))
-    await vi.waitFor(() => expect(isPlaced(panel())).toBe(true))
-    const el = panel()!
-    expect(isInTopLayer(el)).toBe(true)
-    const name = el.style.getPropertyValue('position-anchor')
-    const anchor = container.querySelector<HTMLElement>('[style*="anchor-name"]')
-    expect(anchor?.style.getPropertyValue('anchor-name')).toContain(name)
+  describe('in the top layer', () => {
+    it('shows its panel as a manual popover anchored to the trigger by CSS', async () => {
+      if (!supportsAnchoredPopover()) return
+      const { container, getByRole } = render(composed())
+      await fireEvent.focusIn(getByRole('button'))
+      await vi.waitFor(() => expect(isPlaced(panel())).toBe(true))
+      const el = panel()!
+      expect(isInTopLayer(el)).toBe(true)
+      const name = el.style.getPropertyValue('position-anchor')
+      const anchor = container.querySelector<HTMLElement>('[style*="anchor-name"]')
+      expect(anchor?.style.getPropertyValue('anchor-name')).toContain(name)
+    })
   })
 })
-
 
 describeTooltipPattern(Default)

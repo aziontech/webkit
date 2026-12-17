@@ -4,8 +4,8 @@ import {
   MAX_HEIGHT_VARIABLE,
   MAX_WIDTH_VARIABLE,
   type PhysicalPlacement,
-  type PlacementGeometry,
   placementDeclarations,
+  type PlacementGeometry,
   popupOrigin
 } from './placement-css'
 import { positionTryName } from './try-rules'
@@ -35,26 +35,38 @@ function toStyle(declarations: CssDeclarations): Record<string, string> {
   return style
 }
 
+export const MAX_POSITION_TRY_FALLBACKS = 5
+
+function cappedLastResorts(input: NativeStyleInput, count: number): string[] {
+  const space = input.space
+  const ordered = space
+    ? [...input.candidates].sort((a, b) => space(b) - space(a))
+    : input.candidates
+  return ordered
+    .slice(0, count)
+    .map((item) => positionTryName(placementDeclarations(item, input.geometry, true)))
+}
+
 export function nativePanelStyle(input: NativeStyleInput): Record<string, string> {
   const [first, ...rest] = input.candidates
   if (!first) return {}
   const style: Record<string, string> = {
     position: 'fixed',
+    boxSizing: 'border-box',
     positionAnchor: input.anchorName,
     ...toStyle(placementDeclarations(first, input.geometry)),
     '--popup-origin': popupOrigin(input.measured ?? first)
   }
-  const fallbacks = rest.map((item) => positionTryName(placementDeclarations(item, input.geometry)))
+  const cappedCount = input.limits
+    ? Math.min(input.candidates.length, Math.max(1, MAX_POSITION_TRY_FALLBACKS - rest.length))
+    : 0
+  const fallbacks = rest
+    .slice(0, MAX_POSITION_TRY_FALLBACKS - cappedCount)
+    .map((item) => positionTryName(placementDeclarations(item, input.geometry)))
   if (input.limits) {
     style[MAX_HEIGHT_VARIABLE] = input.limits.maxHeight
     style[MAX_WIDTH_VARIABLE] = input.limits.maxWidth
-    const space = input.space
-    const lastResorts = space
-      ? [...input.candidates].sort((a, b) => space(b) - space(a))
-      : input.candidates
-    for (const item of lastResorts) {
-      fallbacks.push(positionTryName(placementDeclarations(item, input.geometry, true)))
-    }
+    fallbacks.push(...cappedLastResorts(input, cappedCount))
   }
   if (fallbacks.length) style['positionTryFallbacks'] = fallbacks.join(', ')
   if (input.matchTriggerWidth) style['width'] = 'anchor-size(width)'

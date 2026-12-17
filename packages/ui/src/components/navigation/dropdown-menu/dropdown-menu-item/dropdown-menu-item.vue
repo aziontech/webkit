@@ -92,7 +92,6 @@
   const { t } = useTranslate({ common: en.common })
   const uid = useId()
   const itemId = `${uid}-item`
-  const labelId = `${uid}-label`
   const descriptionId = `${uid}-description`
   const reasonId = `${uid}-reason`
 
@@ -236,7 +235,6 @@
       tabindex="-1"
       :aria-checked="ariaChecked"
       :aria-disabled="disabled || undefined"
-      :aria-labelledby="hasDescription ? labelId : undefined"
       :aria-describedby="describedBy"
       :aria-keyshortcuts="ariaKeyshortcuts"
       :title="reason || undefined"
@@ -282,7 +280,6 @@
 
       <span class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs) text-start">
         <span
-          :id="labelId"
           class="truncate in-data-[description]:line-clamp-2 in-data-[description]:whitespace-normal"
           ><slot>{{ label }}</slot
           ><span
@@ -294,6 +291,7 @@
         <span
           v-if="hasDescription"
           :id="descriptionId"
+          aria-hidden="true"
           :data-testid="`${testId}__description`"
           class="line-clamp-2 text-body-xs text-(--text-muted)"
           >{{ description }}</span
@@ -301,6 +299,7 @@
         <span
           v-if="reason"
           :id="reasonId"
+          aria-hidden="true"
           :data-testid="`${testId}__reason`"
           class="sr-only"
           >{{ reason }}</span

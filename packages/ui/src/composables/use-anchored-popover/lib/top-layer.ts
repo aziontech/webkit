@@ -1,4 +1,4 @@
-export const ANCHORED_ATTRIBUTE = 'data-anchored-popover'
+const ANCHORED_ATTRIBUTE = 'data-anchored-popover'
 
 export function showInTopLayer(panel: globalThis.HTMLElement): void {
   if (!panel.isConnected) return

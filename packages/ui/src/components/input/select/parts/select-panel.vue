@@ -7,7 +7,10 @@
     useListboxContent,
     type UseListboxContentOptions
   } from '../../../../composables/use-listbox-content'
-  import { usePanelStyleWriter, type UsePlacementOptions } from '../../../../composables/use-placement'
+  import {
+    usePanelStyleWriter,
+    type UsePlacementOptions
+  } from '../../../../composables/use-placement'
   import type { SelectRootContext } from '../../../../composables/use-select-root'
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'

@@ -20,7 +20,7 @@ function ownSheet(): globalThis.CSSStyleSheet | null {
   return sheet
 }
 
-export function serializeDeclarations(declarations: CssDeclarations): string {
+function serializeDeclarations(declarations: CssDeclarations): string {
   return Object.entries(declarations)
     .map(([property, value]) => `${property}: ${value};`)
     .join(' ')

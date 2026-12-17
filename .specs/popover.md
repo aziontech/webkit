@@ -7,7 +7,7 @@ spec_version: 15
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-954
   node_id: 482:954
-checksum: 8f2d17204e00f3f25961c75b4a7f5648655c0a50f2728a36c62b1eef339f9777
+checksum: 78972596dc8c7758747b29dddb89f73900a0c94675ee0b5d18f75b0184fe11c8
 created: 2026-06-30
 last_updated: 2026-12-16
 ---
@@ -269,7 +269,7 @@ Canonical layout: composite stories render every variant of one axis side-by-sid
 
 - Default: one `Button` trigger that opens the popover, and a `Popover.Content` with a `Popover.Header` (`Popover.Title` + `Popover.Close`) and a free-form body. The canonical minimal usage: a button that calls a popover whose contents are composed by part.
 - Placements: composite story rendering the four vertical corners (`bottom` / `top` × `start` / `end`) and the two inline sides (`end` + `start`, `start` + `start`) side-by-side. Required because `side` × `align` is a multi-value prop axis with no other coverage; consumers need to see how each anchors against its trigger.
-- AutoPlacement: composite story demonstrating `side="auto"`: a scrolling list of rows, each with a trigger, so the rows near the top open below and the rows at the bottom edge of the list open above. Required because `'auto'` is the only `side` value not covered by `Placements` and is the recommended default for consumer-positioned triggers.
+- AutoPlacement: composite story demonstrating `side="auto"`: a scrolling list of rows, each with a trigger, so the rows near the top open below and a row near the bottom edge of the clipping boundary opens above (the screen for a top-layer panel, the list for the script fallback). Required because `'auto'` is the only `side` value not covered by `Placements` and is the recommended default for consumer-positioned triggers.
 - Anatomy: composite story rendering panels with different region combinations side-by-side: header + body + footer, header (title only, no description) + body, and body-only (no header, no footer). Required because `Popover.Header`, `Popover.Description`, and `Popover.Footer` are optional composition that `Default` does not exercise on its own.
 - Widths: composite story rendering the `size` presets (`small`, `medium`, `large`) side-by-side. Required because `size` is a multi-value prop axis no other example covers.
 - FilterBuilder: a filter builder composed from `Popover`, `Select`, `Input` and `Button`, driven by `v-model:open`. Required because it shows a nested teleported `Select` counting as inside the panel, the real case light-dismiss has to handle.

@@ -8,7 +8,7 @@ import FilterBuilder from '../../../../examples/popover/filter-builder.vue'
 import { supportsAnchoredPopover } from '../../../composables/use-anchored-popover'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describePopoverPattern } from '../../../test/patterns'
-import { isInTopLayer, isPlaced } from '../../../test/placement'
+import { isCapped, isInTopLayer, isPlaced } from '../../../test/placement'
 import Dialog, { DialogContent } from '../dialog'
 import Popover, {
   PopoverClose,
@@ -575,16 +575,14 @@ describe('Popover', () => {
       render(placedHost(['top', 'start'], 0))
 
       await fireEvent.click(byTestId('popover-trigger') as HTMLElement)
-      await waitFor(() => expect(panel()).not.toBeNull())
-      expect(landed()).toEqual(['bottom', 'start'])
+      await waitFor(() => expect(landed()).toEqual(['bottom', 'start']))
     })
 
     it('resolves side=start to the right under rtl, so a trigger on the right edge flips to end', async () => {
       render(placedHost(['start', 'start'], 0, 1, 'position:fixed;top:200px;right:0', 'rtl'))
 
       await fireEvent.click(byTestId('popover-trigger') as HTMLElement)
-      await waitFor(() => expect(panel()).not.toBeNull())
-      expect(landed()).toEqual(['end', 'start'])
+      await waitFor(() => expect(landed()).toEqual(['end', 'start']))
     })
 
     it('keeps side=start under rtl when the trigger sits on the left edge', async () => {
@@ -601,20 +599,14 @@ describe('Popover', () => {
       render(placedHost(['bottom', 'start'], 0, 60, 'position:fixed;top:8px;left:8px'))
 
       await fireEvent.click(byTestId('popover-trigger') as HTMLElement)
-      await waitFor(() => expect(panel()).not.toBeNull())
-      await nextTick()
-      await nextTick()
+      await waitFor(() => expect(landed()).toEqual(['bottom', 'start']))
 
       const p = panel() as HTMLElement
       const pr = p.getBoundingClientRect()
       const tr = (byTestId('popover-trigger') as HTMLElement).getBoundingClientRect()
-      expect([p.getAttribute('data-side'), p.getAttribute('data-align')]).toEqual([
-        'bottom',
-        'start'
-      ])
       expect(pr.top).toBeGreaterThanOrEqual(tr.bottom)
       expect(pr.bottom).toBeLessThanOrEqual(window.innerHeight)
-      expect(p.style.maxHeight).not.toBe('')
+      expect(isCapped(p)).toBe(true)
       expect(p.scrollHeight).toBeGreaterThan(p.clientHeight)
     })
 
@@ -1189,49 +1181,49 @@ describe('Popover', () => {
       await waitFor(() => expect(el.getAttribute('data-side')).toBe('end'))
     })
   })
+
+  describe('in the top layer', () => {
+    it('opens its panel as a manual popover, anchored to the trigger by CSS', async () => {
+      if (!supportsAnchoredPopover()) return
+      render(host())
+      await fireEvent.click(control())
+      await waitFor(() => expect(isPlaced(panel())).toBe(true))
+      const el = panel()!
+      expect(isInTopLayer(el)).toBe(true)
+      expect(el.getAttribute('popover')).toBe('manual')
+      const name = el.style.getPropertyValue('position-anchor')
+      expect(name).toMatch(/^--anchored-popover-/)
+      expect(control().style.getPropertyValue('anchor-name')).toContain(name)
+      expect(el.style.zIndex).toBe('')
+    })
+
+    it('stacks above the Dialog it opens from, and Esc closes it first', async () => {
+      if (!supportsAnchoredPopover()) return
+      const InDialog = defineComponent({
+        components: { Dialog, DialogContent, Popover, PopoverTrigger, PopoverContent },
+        template: `
+          <Dialog :open="true">
+            <DialogContent aria-label="Settings">
+              <Popover>
+                <PopoverTrigger><button type="button">Open</button></PopoverTrigger>
+                <PopoverContent aria-label="Details"><p style="width: 200px; height: 80px">Details</p></PopoverContent>
+              </Popover>
+            </DialogContent>
+          </Dialog>
+        `
+      })
+      render(InDialog)
+      await waitFor(() => expect(control()).not.toBeNull())
+      await fireEvent.click(control())
+      await waitFor(() => expect(isPlaced(panel())).toBe(true))
+      const box = panel()!.getBoundingClientRect()
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+      expect(panel()!.contains(hit)).toBe(true)
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(panel()).toBeNull())
+      expect(document.body.querySelector('[role="dialog"][aria-modal="true"]')).not.toBeNull()
+    })
+  })
 })
 
 describePopoverPattern(Default)
-
-describe('Popover in the top layer', () => {
-  it('opens its panel as a manual popover, anchored to the trigger by CSS', async () => {
-    if (!supportsAnchoredPopover()) return
-    render(host())
-    await fireEvent.click(control())
-    await waitFor(() => expect(isPlaced(panel())).toBe(true))
-    const el = panel()!
-    expect(isInTopLayer(el)).toBe(true)
-    expect(el.getAttribute('popover')).toBe('manual')
-    const name = el.style.getPropertyValue('position-anchor')
-    expect(name).toMatch(/^--anchored-popover-/)
-    expect(control().style.getPropertyValue('anchor-name')).toContain(name)
-    expect(el.style.zIndex).toBe('')
-  })
-
-  it('stacks above the Dialog it opens from, and Esc closes it first', async () => {
-    if (!supportsAnchoredPopover()) return
-    const InDialog = defineComponent({
-      components: { Dialog, DialogContent, Popover, PopoverTrigger, PopoverContent },
-      template: `
-        <Dialog :open="true">
-          <DialogContent aria-label="Settings">
-            <Popover>
-              <PopoverTrigger><button type="button">Open</button></PopoverTrigger>
-              <PopoverContent aria-label="Details"><p style="width: 200px; height: 80px">Details</p></PopoverContent>
-            </Popover>
-          </DialogContent>
-        </Dialog>
-      `
-    })
-    render(InDialog)
-    await waitFor(() => expect(control()).not.toBeNull())
-    await fireEvent.click(control())
-    await waitFor(() => expect(isPlaced(panel())).toBe(true))
-    const box = panel()!.getBoundingClientRect()
-    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
-    expect(panel()!.contains(hit)).toBe(true)
-    await userEvent.keyboard('{Escape}')
-    await waitFor(() => expect(panel()).toBeNull())
-    expect(document.body.querySelector('[role="dialog"][aria-modal="true"]')).not.toBeNull()
-  })
-})

@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
@@ -10,6 +10,7 @@ import WithOptions from '../../../../examples/multi-select/with-options.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import { describeListboxPattern } from '../../../test/patterns'
+import { isCapped } from '../../../test/placement'
 import Field from '../../input/field'
 import MultiSelectRoot, {
   MultiSelectContent,
@@ -285,11 +286,11 @@ describe('MultiSelect', () => {
       const panel = document.body.querySelector<HTMLElement>(
         '[data-testid="multi-select-content"]'
       ) as HTMLElement
+      await waitFor(() => expect(isCapped(panel)).toBe(true))
       const panelRect = panel.getBoundingClientRect()
       const triggerRect = trigger.getBoundingClientRect()
       expect(panelRect.top).toBeGreaterThanOrEqual(triggerRect.bottom)
       expect(panelRect.bottom).toBeLessThanOrEqual(window.innerHeight)
-      expect(panel.style.maxHeight).not.toBe('')
       // No CSS in browser mode: the ScrollArea's own overflow utilities do not apply here,
       // so assert that the capped panel holds more content than its box (what scrolls).
       expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight)
