@@ -22,6 +22,15 @@ import { checkSubpaths, checkSynonyms, retiredNames } from './naming.mjs'
 
 export const NAMING_STAGED_BLOCKS = true
 
+export const EXAMPLE_STANDARD_BLOCKS = true
+
+export const EXAMPLE_AGGREGATE_STEMS = Object.freeze({
+  variants: 'one card per variant value (`outline.vue`, `ghost.vue`)',
+  severities: 'one card per severity value (`danger.vue`, `success.vue`)',
+  statuses: 'one card per status value (`running.vue`, `error.vue`)',
+  types: 'one card per type value (`checkbox.vue`, `next.vue`)'
+})
+
 export const RULE_DOC = 'contributing/rules/naming.md'
 
 export const RULES = {
@@ -321,10 +330,10 @@ const NAME_WORD_EXEMPT = new Set([
 const PLURAL_ROOTS_ALLOWED = new Set(['tabs', 'steps', 'settings', 'stats', 'news'])
 
 const EXAMPLE_RENAMES = {
-  types: 'variants',
-  type: 'variants',
-  kinds: 'variants',
-  kind: 'variant',
+  types: 'one file per variant value',
+  type: 'one file per variant value',
+  kinds: 'one file per variant value',
+  kind: 'one file per variant value',
   basic: 'default',
   overview: 'default',
   playground: 'default',
@@ -335,9 +344,10 @@ const EXAMPLE_RENAMES = {
   simple: 'default',
   read: 'readonly (read-only)',
   grouped: 'groups',
-  levels: 'severities',
+  levels: 'one file per severity',
   outlined: 'outline',
   transparent: 'ghost',
+  destructive: 'danger',
   prefix: 'leading',
   suffix: 'trailing',
   left: 'start',
@@ -1514,6 +1524,17 @@ function checkExampleIndex(rel, text, ctx = {}) {
     const stem = file.replace(/\.vue$/, '')
     if (!KEBAB.test(stem)) {
       out.push(v('example-file', rel, 1, `example "${file}" is not kebab-case (${RULE_DOC}).`))
+      continue
+    }
+    if (EXAMPLE_STANDARD_BLOCKS && Object.hasOwn(EXAMPLE_AGGREGATE_STEMS, stem)) {
+      out.push(
+        v(
+          'example-file',
+          rel,
+          1,
+          `example "${file}" shows a whole meaning axis on one card: write ${EXAMPLE_AGGREGATE_STEMS[stem]} (${RULE_DOC} § 4).`
+        )
+      )
       continue
     }
     const bad = stem.split('-').find((w) => Object.hasOwn(EXAMPLE_RENAMES, w) && !ownsProp(w))

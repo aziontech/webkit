@@ -168,22 +168,57 @@ Vitest browser job in CI.
 
 `packages/ui/examples/<name>/`: `examples.json` (`component`, `title`
 `Components/<Category>/<Pascal>`, one entry per example) and one copyable `.vue` per example the
-spec lists, the first `default.vue`. The set is the default, one composite example per axis
-(`variants.vue`, `sizes.vue`) and one per state the component declares (`loading.vue`,
-`disabled.vue`); anything else needs its reason in the spec. Each example imports only
-`@aziontech/ui/*`, `@aziontech/icons` and `vue`, uses the sample data of
+spec lists, the first `default.vue`. Each example is one card on the component page, and one card
+is one thing a person or an agent would copy (the example standard, decision F12-GAL-2; the model is
+Button and Tag):
+
+1. **One value of a meaning axis per card** (`variant`, `severity`, `status`, `type`):
+   `outline.vue`, `danger.vue`, `success.vue`. Never one card with every value side by side.
+2. **An ordered scale is one comparison card** with the whole scale side by side: `sizes.vue`.
+3. **No crossing cards** (`variant` × `size`, `variant` × `icon`) unless the combination behaves or
+   looks different in a way the separate cards do not show; say such a fact in a summary ("size
+   does not apply to link").
+4. **One card per state** the component has (`loading.vue`, `disabled.vue`,
+   `disabled-reason.vue`, `error.vue`, `empty.vue`, `readonly.vue`).
+5. **One card per real use case** for a composition, named by the job; it may hold several
+   controls.
+6. **The file name is the id**: kebab, in the [`naming`](../rules/naming.md) vocabulary
+   (`with-trailing-icon.vue`, never `icon-right.vue`). `default.vue` stays first, and a file whose
+   content you keep keeps its name (the page anchor, the MCP `example` argument and the visual
+   baseline read it).
+7. **Every `examples.json` entry** has `name` (PascalCase, `WithIcon`), `group`, `summary` and
+   `file` (and `json` for page JSON). Groups come from the closed list, in this order: Variants,
+   Severities, Statuses, Types, Sizes, States, Icons, Content, Layout, Behavior, Compositions, and
+   the file lists them in that order. `Default` joins Variants when the component has a variant
+   axis; otherwise it has no group and stays first. One or two examples may stay ungrouped.
+8. **Every summary says when to use the example** in short plain sentences (sentence case, no em
+   dashes, inline code allowed). When a card is split, every fact of its old summary moves to the
+   card it belongs to.
+9. **The test checks every card against its name**: `<name>.test.ts` renders the example and
+   asserts the look or state the name says (`data-variant`, `data-severity`, `data-size`,
+   `disabled`, `aria-busy`).
+10. **About 20 cards per component**; over that, merge or drop the least useful crossings.
+
+Each example imports only `@aziontech/ui/*`, `@aziontech/icons` and `vue`, uses the sample data of
 [`example-data`](../rules/example-data.md), and starts closed when the component opens and closes
 ([`azion-ui-overlays-closed-on-load`](../../rules/azion-ui-overlays-closed-on-load.md)). The docs
-page, the catalog, the MCP and the visual test of the first example all follow from these files; the
-visual baseline of the first example does not: it comes from the Visual baselines workflow on the
-pushed branch ([`/baselines-regenerate`](../commands/baselines-regenerate.md)), so `complete` stays
-red on a branch that was never pushed.
+page (the example gallery at `/components/<name>`), the catalog, the MCP and the visual test of the
+first example all follow from these files; the visual baseline of the first example does not: it
+comes from the Visual baselines workflow on the pushed branch
+([`/baselines-regenerate`](../commands/baselines-regenerate.md)), so `complete` stays red on a branch
+that was never pushed.
 
-- **Do:** show the component in its resting state and let the reader open it.
-- **Don't:** add a Figma link, a docs-only helper or a permutation the spec did not list.
+- **Do:** show the component in its resting state and let the reader open it; give each card the
+  one value, state or job its name says.
+- **Don't:** add a Figma link, a docs-only helper, a card with a whole meaning axis
+  (`variants.vue`, `severities.vue`, `statuses.vue`, `types.vue`) or a crossing the separate cards
+  already show.
 
 **Checked by:** the `complete` gate (one file per listed example, the first baseline committed),
-the `examples-lint` gate and the `overlays-closed-on-load` test.
+the `examples-lint` gate (with the `examples.json` group check, `EXAMPLE_GROUPS_BLOCK` in
+`packages/ui/scripts/lib/example-groups.mjs`), the `naming` gate (the aggregate files,
+`EXAMPLE_STANDARD_BLOCKS` in `packages/ui/scripts/lib/naming-rules.mjs`), the component test and
+the `overlays-closed-on-load` test.
 
 ### 8. Gates
 

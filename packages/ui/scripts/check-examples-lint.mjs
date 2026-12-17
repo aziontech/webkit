@@ -5,6 +5,7 @@ import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { _internals } from '../src/cli/plan.js'
+import { checkExampleGroups, EXAMPLE_GROUPS, EXAMPLE_GROUPS_BLOCK } from './lib/example-groups.mjs'
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const PKG = resolve(SCRIPT_DIR, '..')
@@ -105,8 +106,25 @@ export async function lintExamples({ dir = EXAMPLES_DIR, preset = PRESET } = {})
   return { results, ...countMessages(results, dir) }
 }
 
+function reportExampleGroups() {
+  const findings = checkExampleGroups(EXAMPLES_DIR)
+  if (!findings.length) return true
+  const folders = new Set(findings.map((finding) => finding.dir)).size
+  const write = EXAMPLE_GROUPS_BLOCK
+    ? (line) => process.stderr.write(line)
+    : (line) => process.stdout.write(line)
+  if (EXAMPLE_GROUPS_BLOCK || process.argv.includes('--groups'))
+    for (const finding of findings)
+      write(`${EXAMPLE_GROUPS_BLOCK ? '✖' : 'ℹ'} examples/${finding.dir}: ${finding.problem}\n`)
+  write(
+    `${EXAMPLE_GROUPS_BLOCK ? '✖' : 'ℹ'} examples.json groups: ${findings.length} findings in ${folders} folders (closed list, in order: ${EXAMPLE_GROUPS.join(', ')}).${EXAMPLE_GROUPS_BLOCK ? '' : ' Not blocking yet: EXAMPLE_GROUPS_BLOCK in scripts/lib/example-groups.mjs; list them with --groups.'}\n`
+  )
+  return !EXAMPLE_GROUPS_BLOCK
+}
+
 async function main() {
   const update = process.argv.includes('--update')
+  if (!reportExampleGroups()) process.exitCode = 1
   const started = Date.now()
   const { results, counts, samples } = await lintExamples()
   const seconds = ((Date.now() - started) / 1000).toFixed(1)

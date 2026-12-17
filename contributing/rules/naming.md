@@ -156,27 +156,72 @@ specific empty (`no-invoices`). Banned: `failed`, `failure`, `fail`, `done`, `fi
 
 ## 4. Example files
 
-The first example of every component is **`default.vue`**; the others are named after what
-they show, usually the prop: `variants.vue`, `sizes.vue`, `severities.vue`, `statuses.vue`,
-`disabled.vue`, `readonly.vue`, `loading.vue`, `empty.vue`, `error.vue`, `groups.vue`,
-`with-<thing>.vue` (`with-addon-start.vue`). A marketing section's `site-<example>.json` and
-`site-<example>.vue` mirror `<example>.vue` and take its name (see
-[`SECTIONS.md`](../docs/SECTIONS.md)).
+One example file is one card on the component page, and one card is one thing a person or an
+agent would copy (decision F12-GAL-2, owner 2026-12-17). The file name is the example's id: it is
+the anchor on the docs page (`#example-<file>`), the `example` argument of the MCP
+`get_usage_example`, and the key of its visual baseline, so a file whose content you keep keeps
+its name.
 
-Banned file names: `types`, `kinds`, `basic`, `overview`, `playground`, `demo`, `sample`,
-`example`, `usage`, `simple`, `read-only` (→ `readonly`), `grouped` (→ `groups`), `levels`
-(→ `severities`), and any file word that is a retired vocabulary word: `kind`, `outlined`,
-`transparent`, `prefix`, `suffix`, `left`, `right`, `current`, `expanded`, `failed`. The one
-exception is a prop the component really has: `types.vue` shows a `type` prop (the sort of part:
-`donut-chart`, `spark-chart`, `sidebar-menu`), `levels.vue` a `level` prop (`doc-heading`,
-`log-viewer`).
+- **`default.vue` is first**, and stays as it is unless it is wrong.
+- **One value of a meaning axis per file**, named by the value in the vocabulary:
+  `outline.vue`, `ghost.vue`, `danger.vue`, `success.vue`, `running.vue`, `checkbox.vue`. A
+  meaning axis is `variant`, `severity`, `status` or `type`.
+- **An ordered scale is one comparison file** that shows the whole scale side by side:
+  `sizes.vue` (and `densities.vue` for any other ordered scale).
+- **One state per file**, only the states the component has: `loading.vue`, `disabled.vue`,
+  `disabled-reason.vue`, `error.vue`, `empty.vue`, `readonly.vue`.
+- **One icon or slot job per file**: `with-icon.vue`, `with-trailing-icon.vue`,
+  `with-leading-mark.vue`, `with-addon-start.vue`.
+- **One real use case per composition file**, named by the job (`form-submit.vue`, `inline.vue`).
+- **No crossing files** (`variant` × `size`, `variant` × `icon`) unless the combination behaves or
+  looks different in a way the separate files do not show; say such facts in a summary instead
+  ("size does not apply to link").
+- A marketing section's `site-<example>.json` and `site-<example>.vue` mirror `<example>.vue` and
+  take its name (see [`SECTIONS.md`](../docs/SECTIONS.md)).
 
-| ✅                     | ❌                                        |
-| ---------------------- | ----------------------------------------- |
-| `default.vue` first    | `default-footer.vue` / `inline.vue` first |
-| `variants.vue`         | `types.vue`, `kinds.vue`                  |
-| `with-addon-start.vue` | `with-addon-left.vue`                     |
-| `readonly.vue`         | `read-only.vue`                           |
+**Retired aggregate files.** `variants.vue`, `severities.vue`, `statuses.vue` and `types.vue` show
+a whole meaning axis on one card; write one file per value instead. The engine lists them in
+`EXAMPLE_AGGREGATE_STEMS` and fails them while `EXAMPLE_STANDARD_BLOCKS` is `true` (both in
+[`naming-rules.mjs`](../../packages/ui/scripts/lib/naming-rules.mjs)); it is on since every
+component was brought to the standard on 2026-12-17.
+
+Banned file names: `types` and `kinds` (as a look), `basic`, `overview`, `playground`, `demo`,
+`sample`, `example`, `usage`, `simple`, `read-only` (→ `readonly`), `grouped` (→ `groups`),
+`levels` (→ one file per severity), and any file word that is a retired vocabulary word: `kind`,
+`outlined`, `transparent`, `destructive`, `prefix`, `suffix`, `left`, `right`, `current`,
+`expanded`, `failed`. `levels.vue` that shows a `level` prop (`doc-heading`, `log-viewer`) still
+passes; `types.vue` fails even for a `type` prop, which gets one file per value.
+
+### `examples.json`
+
+Every entry has `name` (the PascalCase label: `WithIcon`), `group`, `summary` and `file` (and
+`json` when it has page JSON). `group` comes from one closed list, and the file lists the entries
+in its order:
+
+**Variants, Severities, Statuses, Types, Sizes, States, Icons, Content, Layout, Behavior,
+Compositions**
+
+- `Default` joins `Variants` when the component has a variant axis; otherwise it has no group and
+  stays first.
+- A component with one or two examples may leave every example ungrouped.
+- Every `summary` says when to use the example, in short plain sentences (sentence case, no em
+  dashes, inline code allowed). Splitting a card never drops a fact of its old summary: each fact
+  moves to the new card it belongs to.
+- About 20 cards per component; over that, merge or drop the least useful crossings.
+
+The group check is `scripts/lib/example-groups.mjs`, run by `check:examples-lint`; it fails the
+gate while `EXAMPLE_GROUPS_BLOCK` in the same file is `true`, which it is.
+
+| ✅                                  | ❌                                        |
+| ----------------------------------- | ----------------------------------------- |
+| `default.vue` first                 | `default-footer.vue` / `inline.vue` first |
+| `outline.vue`, `ghost.vue`          | `variants.vue`, `types.vue`, `kinds.vue`  |
+| `danger.vue`                        | `destructive.vue`, `severities.vue`       |
+| `sizes.vue` (the whole scale)       | `small.vue`, `medium.vue`, `large.vue`    |
+| `with-trailing-icon.vue`            | `icon-right.vue`                          |
+| `with-addon-start.vue`              | `with-addon-left.vue`                     |
+| `readonly.vue`                      | `read-only.vue`                           |
+| `"group": "States"` after `"Sizes"` | `"group": "Sizes"` after `"States"`       |
 
 ## 5. Props
 
@@ -631,7 +676,7 @@ One engine checks every rule that a machine can decide, and every rule blocks: t
 | `block-group-first` | a block's name starts with its group word, once (`dashboard/dashboard-alerts`)                                  | WN07           |
 | `section-suffix`    | every component in `src/components/section/` ends in `-section`, and no other has the word                      | N12, WN-S01    |
 | `docs-prefix`       | every component in `src/components/docs/` starts with `doc-`, and only those do                                 | WN04           |
-| `example-file`      | first example is `default.vue`; no banned example file names                                                    | N13            |
+| `example-file`      | first example is `default.vue`; no banned example file names; aggregate files once the switch is on             | N13            |
 | `prop-name`         | prop names against the vocabulary (specs and `.vue`)                                                            | N1, N5, N6     |
 | `prop-value`        | value sets, `Severity`-derived types, `left`/`right` only in `PHYSICAL_EDGE_TYPES` or `DEPRECATED_EDGE_ALIASES` | N2, N3, N5, N7 |
 | `model-shape`       | `defineModel` names and types per concept, `default<Model>` seeds, template `v-model:`                          | N6             |

@@ -155,7 +155,7 @@ const FIXTURES = {
     pkg({
       examples: [
         { file: 'default.vue' },
-        { file: 'variants.vue' },
+        { file: 'outline.vue' },
         { file: 'readonly.vue' },
         { file: 'with-addon-start.vue' }
       ]
@@ -365,6 +365,29 @@ for (const [rule, fixture] of Object.entries(FIXTURES)) {
     )
   })
 }
+
+test('example-file: a card that shows a whole meaning axis fails; one card per value passes', () => {
+  const rel = 'packages/ui/examples/button/examples.json'
+  for (const stem of ['variants', 'severities', 'statuses', 'types']) {
+    const bad = pkg({ examples: [{ file: 'default.vue' }, { file: `${stem}.vue` }] })
+    assert.match(
+      hits(rel, bad, 'example-file')
+        .map((x) => x.message)
+        .join('\n'),
+      /shows a whole meaning axis on one card/,
+      `${stem}.vue did not fire`
+    )
+  }
+  const good = pkg({
+    examples: [
+      { file: 'default.vue' },
+      { file: 'outline.vue' },
+      { file: 'danger.vue' },
+      { file: 'running.vue' }
+    ]
+  })
+  assert.deepEqual(hits(rel, good, 'example-file'), [])
+})
 
 test('false positives the checker skips: test artifacts, element ids, kept tokens, migration tooling', () => {
   assert.deepEqual(
