@@ -114,7 +114,7 @@
       :data-testid="testId"
       :class="trailClass"
     >
-      <ol class="flex min-w-0 flex-wrap items-center">
+      <ol class="flex min-w-0 flex-wrap items-baseline">
         <template
           v-for="(crumb, index) in crumbs"
           :key="crumb.depth"
@@ -132,7 +132,7 @@
           </li>
           <li
             aria-hidden="true"
-            class="flex items-center"
+            class="flex items-center self-center"
           >
             <i class="az az-chevron-right size-4 shrink-0 leading-none text-(--text-muted)" />
           </li>
