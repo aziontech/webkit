@@ -87,6 +87,52 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/outcome-icon/default.vue`
-- Sizes: `examples/outcome-icon/sizes.vue`
-- Animated: `examples/outcome-icon/animated.vue`
+### Severities
+
+#### Default
+
+`severity="success"` (the default) at the medium size: a check for something that finished well. The locale catalog names it Succeeded. Each severity draws its own glyph, so the outcome never rests on colour alone.
+
+File: `examples/outcome-icon/default.vue`
+
+#### Danger
+
+`severity="danger"` for something that failed: a cross, named Failed by the locale catalog.
+
+File: `examples/outcome-icon/danger.vue`
+
+#### Warning
+
+`severity="warning"` for something that finished but needs attention: an exclamation, named Needs attention by the locale catalog.
+
+File: `examples/outcome-icon/warning.vue`
+
+#### Neutral
+
+`severity="neutral"` for something off, missing or not run yet: a dash, named Not set by the locale catalog.
+
+File: `examples/outcome-icon/neutral.vue`
+
+### Sizes
+
+#### Sizes
+
+Pick the size by where the mark sits: small (16 px) for rows and checklists, medium (20 px) beside a label, large (48 px) at the head of an outcome screen.
+
+File: `examples/outcome-icon/sizes.vue`
+
+### Behavior
+
+#### Animated
+
+Use `animated` when the outcome arrives while the person watches. It scales the disc in and draws the glyph when the mark appears and every time its severity changes; under reduced motion it shows at once. Here a deploy finishes and the mark turns from neutral to success or danger.
+
+File: `examples/outcome-icon/animated.vue`
+
+### Compositions
+
+#### With label
+
+Use it for a value that is on or off, or set or missing: the check for Enabled or a certificate's name, the dash for Disabled or No certificate. The label is muted when off, and the mark is hidden from screen readers when the label already says the outcome, as deployment settings and the Domains certificate column use it.
+
+File: `examples/outcome-icon/with-label.vue`

@@ -2,18 +2,30 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "A short thread in a fixed-height log with the composer floating over its bottom (`composer` slot): the reader's questions at the inline end, the assistant's responses at the start, follow-up questions after the last one, and the thread scrolling under the composer.",
+   "title": "Default",
+   "summary": "Use it for a chat page with the composer under the thread. A short thread in a fixed-height log with the composer floating over its bottom (`composer` slot): the reader's questions at the inline end, the assistant's responses at the start, follow-up questions after the last one, and the thread scrolling under the composer.",
    "file": "examples/conversation/default.vue"
   },
   {
    "name": "StartAlignment",
-   "summary": "The same thread in a narrow panel with every message at the inline start, as a drawer or side panel shows it.",
+   "title": "Start alignment",
+   "group": "Layout",
+   "summary": "Use `layout=\"start\"` in a drawer or side panel. The same thread in a narrow panel with every message at the inline start.",
    "file": "examples/conversation/start-alignment.vue"
   },
   {
    "name": "EarlierMessages",
-   "summary": "The log opens on the three latest turns of a longer thread: Load earlier messages (or scrolling near the top) loads three older turns at a time while the message in view stays in place, until the start of the thread.",
+   "title": "Earlier messages",
+   "group": "Behavior",
+   "summary": "Use `more-messages` and `@load-more` when the thread is longer than what you load first. The log opens on the three latest turns: Load earlier messages (or scrolling near the top) loads three older turns at a time while the message in view stays in place, until the start of the thread.",
    "file": "examples/conversation/earlier-messages.vue"
+  },
+  {
+   "name": "LongThread",
+   "title": "Long thread",
+   "group": "Compositions",
+   "summary": "Use it as the model for a working chat that overflows the log: answers that reason, call a tool, run steps and cite sources, a composer that sends and streams a reply you can stop, and follow-up suggestions. It opens at the newest message, stops following when the reader scrolls up, and the Jump to latest pill brings them back.",
+   "file": "examples/conversation/long-thread.vue"
   }
  ]
 }

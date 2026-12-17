@@ -69,6 +69,32 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/faq/default.vue`
-- Framed: `examples/faq/framed.vue`
-- Rich answer: `examples/faq/rich-answer.vue`
+### Default
+
+Use it to answer the objections a buyer raises before signing, here five, each written the way the reader would ask it. Every answer starts closed, so the band opens as a scannable list of questions rather than a wall of prose. A band with no items renders no frame at all.
+
+File: `examples/faq/default.vue`
+
+### Content
+
+#### Rich answer
+
+Use the `answer` slot when an answer needs more than text, such as a link: it replaces each rendered answer, and here every answer ends on a link to the page that settles it.
+
+File: `examples/faq/rich-answer.vue`
+
+### Layout
+
+#### Framed
+
+Set `framed` when nothing on the page frames the band: it draws its own registration frame, the bottom rule and its two corner marks. The top edge is the rule of the band above it on the page, so a junction keeps one hairline and one mark per corner.
+
+File: `examples/faq/framed.vue`
+
+### Compositions
+
+#### Markdown
+
+Use it to put the same questions in a docs page: `DocMarkdown` turns a `<Faq>` tag into a real `Faq`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/faq/markdown.vue`

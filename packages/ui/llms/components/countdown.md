@@ -119,6 +119,66 @@ The root is a `Tag`; its `data-severity` and `data-size` come from Tag.
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/countdown/default.vue`
-- Paused: `examples/countdown/paused.vue`
-- Expiry: `examples/countdown/expiry.vue`
+### Types
+
+#### Default
+
+Use for a task or an SLA with a deadline, such as the first reply to a ticket: `type="due"`, the default, says `Due in 5h` with a clock icon while more than the warning threshold is left.
+
+File: `examples/countdown/default.vue`
+
+#### Expiry
+
+Use `type="expiry"` for something that stops working, such as a certificate, an API key or a trial: it says `Expires in 4 weeks`, and `Expired yesterday` once the date has passed.
+
+File: `examples/countdown/expiry.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small` (20px) for a table row or a dense list, `medium` (24px, the default) in a ticket header.
+
+File: `examples/countdown/sizes.vue`
+
+### States
+
+#### Warning
+
+Shown when under an hour is left, the default `warning-threshold`: the countdown turns to warning with a triangle icon, so the state changes the icon and the words as well as the colour.
+
+File: `examples/countdown/warning.vue`
+
+#### Overdue
+
+Shown once the deadline has passed: the countdown turns to danger with an alert icon and says by how much, `Overdue by 15m`.
+
+File: `examples/countdown/overdue.vue`
+
+#### Paused
+
+Use `paused` while the clock is stopped, such as a resolution SLA while the ticket waits on the customer: it says `Paused` with a pause icon and stays neutral, whatever the deadline. A ticket header shows it next to the running first-reply SLA.
+
+File: `examples/countdown/paused.vue`
+
+#### Invalid
+
+Shown when the deadline is empty or cannot be read, such as a ticket with no SLA: a muted dash and no tag, even when `paused` is set.
+
+File: `examples/countdown/invalid.vue`
+
+### Behavior
+
+#### Warning threshold
+
+Use `warning-threshold` to warn earlier when a deadline needs more time to act on, such as an API key with a two-day warning window: it already says `Expires tomorrow` in warning. `0` stays neutral until the deadline passes.
+
+File: `examples/countdown/warning-threshold.vue`
+
+### Compositions
+
+#### Ticket list
+
+Use in the SLA column of a ticket table: the first-reply SLA of each ticket at the small size, with overdue, warning, paused and due tomorrow in one list.
+
+File: `examples/countdown/ticket-list.vue`

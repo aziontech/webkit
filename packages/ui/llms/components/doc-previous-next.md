@@ -69,5 +69,22 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-previous-next/default.vue`
-- Ends: `examples/doc-previous-next/ends.vue`
+### Default
+
+Use it at the foot of a page in a series, with both neighbours present. Hover either side and the chevron travels outward. An app that routes in-page listens to `navigate`, which carries the click and the page.
+
+File: `examples/doc-previous-next/default.vue`
+
+### States
+
+#### First page
+
+The first page of a series passes only `next`. The link stays anchored to its own edge: an absent side leaves a placeholder rather than collapsing, so a lone Next never drifts into the middle of the row. A page carries one pagination, so it takes the default `aria-label`; give each its own only when two sit on one page, because two nav landmarks may not share an accessible name.
+
+File: `examples/doc-previous-next/first-page.vue`
+
+#### Last page
+
+The last page of a series passes only `previous`, which stays anchored to the start edge with a placeholder where Next would be.
+
+File: `examples/doc-previous-next/last-page.vue`

@@ -101,6 +101,36 @@ The ask, the button label and every message are props from the page JSON (`title
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/newsletter-section/default.vue`
-- Loading: `examples/newsletter-section/loading.vue`
-- Submitted: `examples/newsletter-section/submitted.vue`
+### Default
+
+Use the band to close a page with a newsletter signup, like the Blog close. Submit the field empty or with a malformed address to see its message; a valid address fires `submit` with `{ email }`, and the handler marks it sent so the form gives way to `form.successMessage`. Post the address to your mailing list in that handler.
+
+File: `examples/newsletter-section/default.vue`
+
+### States
+
+#### Loading
+
+Set `loading` while the site sends the address: the field is disabled and the button spins.
+
+File: `examples/newsletter-section/loading.vue`
+
+#### Submitted
+
+Set `submitted` once the site reports the address as sent: the form gives way to `form.successMessage`.
+
+File: `examples/newsletter-section/submitted.vue`
+
+#### Error
+
+Set `failed` when the site could not send the address: `form.errorMessage` shows under the form, which stays editable.
+
+File: `examples/newsletter-section/error.vue`
+
+### Compositions
+
+#### Stacked
+
+Turn `hatch` off when another closing band stacks under the newsletter close, so that band draws the page's one closing frame.
+
+File: `examples/newsletter-section/stacked.vue`

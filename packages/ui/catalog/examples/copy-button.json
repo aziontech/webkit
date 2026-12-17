@@ -2,13 +2,52 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Idle copy button. Activating it writes the value to the clipboard and briefly confirms success.",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Next to a value the person pastes elsewhere, such as a URL: `variant=\"ghost\"` at `size=\"large\"`, the defaults. Activating it writes the value to the clipboard and briefly confirms success; the tooltip shows the same name as `aria-label`.",
    "file": "examples/copy-button/default.vue"
   },
   {
+   "name": "Outline",
+   "title": "Outline",
+   "group": "Variants",
+   "summary": "Beside outlined controls in a toolbar or next to a CLI command, where a ghost button would read as plain text.",
+   "file": "examples/copy-button/outline.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` (28px) in dense rows such as key-value lists and tables, `medium` (32px) beside medium fields, `large` (40px, the default) on its own.",
+   "file": "examples/copy-button/sizes.vue"
+  },
+  {
    "name": "Disabled",
-   "summary": "Disabled state — interaction is blocked and disabled tokens are applied.",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Copying is unavailable: interaction is blocked and disabled tokens are applied. When the person can fix the cause, give the reason with `disabled-reason` instead.",
    "file": "examples/copy-button/disabled.vue"
+  },
+  {
+   "name": "DisabledReason",
+   "title": "Disabled reason",
+   "group": "States",
+   "summary": "`disabled-reason` says why copying is unavailable: the button stays focusable, carries the reason as its title, and the reason is also shown beside it so keyboard and touch users can read it.",
+   "file": "examples/copy-button/disabled-reason.vue"
+  },
+  {
+   "name": "WithLinkIcon",
+   "title": "With link icon",
+   "group": "Icons",
+   "summary": "Use when the value is a link to a section, such as a heading anchor: `icon=\"az az-link\"` replaces the copy glyph. The check glyph still confirms a copy.",
+   "file": "examples/copy-button/with-link-icon.vue"
+  },
+  {
+   "name": "BesideValue",
+   "title": "Beside value",
+   "group": "Compositions",
+   "summary": "A value with its copy action in a key-value row or a table cell: the value in the code body style, then a `small` CopyButton named after what it copies.",
+   "file": "examples/copy-button/beside-value.vue"
   }
  ]
 }

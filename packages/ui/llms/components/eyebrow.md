@@ -76,6 +76,36 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/eyebrow/default.vue`
-- Prefixes: `examples/eyebrow/prefixes.vue`
-- Cursor: `examples/eyebrow/cursor.vue`
+### Default
+
+Use for the short label above a section heading, such as the product or the theme of the band: the label alone, with no prefix and no cursor.
+
+File: `examples/eyebrow/default.vue`
+
+### Content
+
+#### Slashes
+
+Use `prefix="//"` to give the label the look of a code comment, such as a product band for developers. It is one of the three preset prefixes (`//`, `<>`, `</>`); empty, the default, renders none.
+
+File: `examples/eyebrow/slashes.vue`
+
+#### Angle brackets
+
+Use `prefix="<>"` for a band about code or open source.
+
+File: `examples/eyebrow/angle-brackets.vue`
+
+#### Closing tag
+
+Use `prefix="</>"` for a band about building, such as one aimed at developers.
+
+File: `examples/eyebrow/closing-tag.vue`
+
+### Behavior
+
+#### Cursor
+
+Use `cursor` for a terminal look: a blinking cursor at the end of the text. It works with or without a prefix; here it follows `//`.
+
+File: `examples/eyebrow/cursor.vue`

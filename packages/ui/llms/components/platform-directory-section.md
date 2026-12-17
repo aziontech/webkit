@@ -80,6 +80,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/platform-directory-section/default.vue`
-- Three groups: `examples/platform-directory-section/three-groups.vue`
-- With header: `examples/platform-directory-section/with-header.vue`
+### Default
+
+Use the directory to list every product of the platform by group, as Home places it: the section title over four product groups, framed with corner marks. Items without a title or a link are skipped, and a band with no linked item renders nothing at all.
+
+File: `examples/platform-directory-section/default.vue`
+
+### Content
+
+#### With header
+
+Add an eyebrow, the headline and one sentence under it when the directory needs its own introduction, and an anchor so a page can link to the band with a #hash.
+
+File: `examples/platform-directory-section/with-header.vue`
+
+### Layout
+
+#### Three groups
+
+Check the layout for an odd number of groups: three groups fan out to three columns; between the small and the large breakpoints the third spans the row, so no empty cell shows the rule colour.
+
+File: `examples/platform-directory-section/three-groups.vue`

@@ -69,14 +69,22 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use a single sample for one command: it renders a code block titled by its language (\"Shell\") with its copy control.",
    "file": "examples/doc-code-group/default.vue"
   },
   {
    "name": "Group",
+   "title": "Group",
+   "group": "Content",
+   "summary": "Use several samples when the same step differs by tool, such as one install command for three package managers: they join in one tab strip labelled by what differs.",
    "file": "examples/doc-code-group/group.vue"
   },
   {
    "name": "WithOutput",
+   "title": "With output",
+   "group": "Content",
+   "summary": "Use a sample's `output` to show what a command prints: `code` holds only the `curl` the reader runs, and `output` renders under it as a muted \"Output\" block with no copy control.",
    "file": "examples/doc-code-group/with-output.vue"
   }
  ],

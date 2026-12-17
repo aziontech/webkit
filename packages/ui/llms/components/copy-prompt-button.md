@@ -110,6 +110,44 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/copy-prompt-button/default.vue`
-- Agents: `examples/copy-prompt-button/agents.vue`
-- Disabled: `examples/copy-prompt-button/disabled.vue`
+### Default
+
+The dark chip beside the primary action of a docs home: the label, then the marks of the agents the prompt works with. It stays dark in both themes, so it reads as the AI entry point next to `Get started`.
+
+File: `examples/copy-prompt-button/default.vue`
+
+### States
+
+#### Disabled
+
+The prompt cannot be copied yet: `disabled` greys out the chip and it copies nothing. When the person can fix the cause, give the reason with `disabled-reason` instead.
+
+File: `examples/copy-prompt-button/disabled.vue`
+
+#### Disabled reason
+
+`disabled-reason` says why the prompt is unavailable: the chip stays focusable, carries the reason as its title and copies nothing, and the reason is also shown beside it so keyboard and touch users can read it.
+
+File: `examples/copy-prompt-button/disabled-reason.vue`
+
+### Content
+
+#### Agents
+
+Use when the prompt works with other agents than the default four: pass your own list in `agents`. The marks are single-colour and decorative; their names reach screen readers as the description.
+
+File: `examples/copy-prompt-button/agents.vue`
+
+#### Label only
+
+Use where agent marks would crowd the row: `:agents="[]"` leaves the label alone, with no description.
+
+File: `examples/copy-prompt-button/label-only.vue`
+
+### Behavior
+
+#### Closable
+
+Use on a page the person returns to, so they can put the chip away. `closable` puts a dismiss button beside the chip; activating it removes both from the layout, moves focus to the next stop and sets `v-model:open` to false; a Show again button sets it back. The agent marks are drawn from their asset files through `ThirdPartyLogo`, flattened to the chip's white.
+
+File: `examples/copy-prompt-button/closable.vue`

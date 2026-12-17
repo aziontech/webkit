@@ -131,6 +131,62 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/file-preview/default.vue`
-- Image: `examples/file-preview/image.vue`
-- PDF: `examples/file-preview/pdf.vue`
+### Default
+
+Use to show a JSON file a chat or a tool returned. The object is pretty-printed, with its type, size and the Download action in the header.
+
+File: `examples/file-preview/default.vue`
+
+### Types
+
+#### Image
+
+Use for an image file the app has a URL for: it is drawn from `src`, and its name is the alternative text.
+
+File: `examples/file-preview/image.vue`
+
+#### Pdf
+
+Use for a PDF, such as an invoice, handed over as base64 bytes, the shape a chat document part carries. It is drawn in the browser's own PDF viewer; where the browser has none, the no-preview state points at Download.
+
+File: `examples/file-preview/pdf.vue`
+
+#### Text
+
+Use for a long text file such as a log. The text is cut at `max-length`, with a note that says how much is shown.
+
+File: `examples/file-preview/text.vue`
+
+#### Unknown
+
+Use for a file the browser cannot draw, such as a binary archive. The no-preview state points at Download, and a copy-link action sits in the `actions` slot.
+
+File: `examples/file-preview/unknown.vue`
+
+### States
+
+#### Loading
+
+Use while the app fetches the file. A placeholder fills the body; the header and Download stay.
+
+File: `examples/file-preview/loading.vue`
+
+#### Empty
+
+Use when a text file has no content. The body says the file is empty; the header and Download stay.
+
+File: `examples/file-preview/empty.vue`
+
+#### Error
+
+Use when the preview could not load. The app's message fills the body, and Download is still available.
+
+File: `examples/file-preview/error.vue`
+
+### Behavior
+
+#### Remote
+
+Use for a file whose `src` is on another site, such as an image from a model or tool answer. With `defer-remote` it waits behind Load preview, so the browser calls that host only when the reader asks.
+
+File: `examples/file-preview/remote.vue`

@@ -67,5 +67,22 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/backdrop/default.vue`
-- Arts: `examples/backdrop/arts.vue`
+### Variants
+
+#### Default
+
+Use `map`, the default, in a hero's `background` slot when the copy should stand beside the world map: the map is inset beside the copy and washed toward the copy and into the canvas below. The three backdrops come from the design sample's banners; each is decorative and holds a still frame under reduced motion.
+
+File: `examples/backdrop/default.vue`
+
+#### Globe
+
+Use `globe` for a band about reach: half a globe hangs past the page's inline-end rule over the dot lattice.
+
+File: `examples/backdrop/globe.vue`
+
+#### Network
+
+Use `network` for a band about the network itself: the map lies full bleed with its data centers lit, and a scrim sits over the copy column so the text stays readable.
+
+File: `examples/backdrop/network.vue`

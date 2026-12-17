@@ -123,6 +123,36 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/upload-progress/default.vue`
-- Finished: `examples/upload-progress/finished.vue`
-- Move: `examples/upload-progress/move.vue`
+### Types
+
+#### Default
+
+An upload into a bucket, the default `operation`. Use it while files transfer: the header counts finished files over one overall bar, each file has its size, state and bar, and Cancel stops one file or, in the footer, all of them. Start upload replays the transfer. By default the panel floats at the bottom end of the screen; these examples set `floating` to `false` to draw it in the page.
+
+File: `examples/upload-progress/default.vue`
+
+#### Move
+
+`operation="move"` for files moving between folders: the header says Moving and the glyph is a pair of arrows.
+
+File: `examples/upload-progress/move.vue`
+
+#### Delete
+
+`operation="delete"` for files being deleted: the header says Deleting and the glyph is a trash can.
+
+File: `examples/upload-progress/delete.vue`
+
+### States
+
+#### Finished
+
+Use it once every file has finished and one failed: the header states the outcome beside a danger mark, the failed row says why and offers Retry, Retry failed retries them all, and the `actions` slot adds Open folder beside Close.
+
+File: `examples/upload-progress/finished.vue`
+
+#### Collapsed
+
+`v-model:open` set to `false` hides the file list so only the header and the overall bar show. Use it to keep a long transfer out of the way; the toggle opens the list again.
+
+File: `examples/upload-progress/collapsed.vue`

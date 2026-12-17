@@ -86,4 +86,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/panel/default.vue`
+### Default
+
+Use it to draw the shell a dialog or drawer renders around its content on a static surface: a medium panel with a header, a body and a footer of actions at its end, with the same title role.
+
+File: `examples/panel/default.vue`

@@ -27,7 +27,7 @@
 
 ## Related
 
-- [toggle-group](toggle-group.md): the generic mutually exclusive option group, with labels and sizes; ThemeSwitcher shares its look (radius, surface, indicator, sizes), with the header controls' `--border-default` outline instead of its `--border-muted`, so a header row draws one outline colour.
+- [toggle-group](toggle-group.md): the generic mutually exclusive option group, with labels and sizes; ThemeSwitcher shares its look (radius, surface, indicator, sizes) and its `--border-default` outline, the outline of the header controls, so a header row draws one outline colour.
 - [switch](switch.md): boolean toggle for a single setting.
 
 ## Props
@@ -76,6 +76,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/theme-switcher/default.vue`
-- Sizes: `examples/theme-switcher/sizes.vue`
-- Disabled: `examples/theme-switcher/disabled.vue`
+### Default
+
+Use in a header or a menu to switch the theme in one click: a controlled switcher that defaults to the system mode. Click a segment and the highlight slides to it.
+
+File: `examples/theme-switcher/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side, each beside an outline IconButton of the same size: `small`, `medium` (the default) and `large`. Pick the size of the header controls around it; the heights, radius and border match, so the switcher sits in a row of header controls.
+
+File: `examples/theme-switcher/sizes.vue`
+
+### States
+
+#### Disabled
+
+Use when the theme cannot be changed here: the whole control is disabled and applies disabled tokens; no segment can be selected.
+
+File: `examples/theme-switcher/disabled.vue`

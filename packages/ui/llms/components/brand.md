@@ -69,6 +69,48 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/brand/default.vue`
-- Variants: `examples/brand/variants.vue`
-- Sizes: `examples/brand/sizes.vue`
+### Variants
+
+#### Default
+
+The AZION wordmark lockup, `variant="default"`. Use it wherever the logo has room, such as a header.
+
+File: `examples/brand/default.vue`
+
+#### Reduced
+
+`variant="reduced"`, the "A" glyph alone, for tight spaces.
+
+File: `examples/brand/reduced.vue`
+
+#### Extended
+
+`variant="extended"`, the wordmark over "technologies". In the default `color` treatment the mark stays orange and the "technologies" line takes the text color, so it reads on white and on dark.
+
+File: `examples/brand/extended.vue`
+
+#### Tagline
+
+`variant="tagline"`, the wordmark beside the tagline, where the line has room for both. It shrinks to fit a narrow container.
+
+File: `examples/brand/tagline.vue`
+
+#### Monochrome
+
+`treatment="monochrome"` inks the mark in one color, black on light and white on dark, for a surface where the orange mark does not fit. `treatment` works on every lockup; here the extended one at the large size.
+
+File: `examples/brand/monochrome.vue`
+
+#### Knockout
+
+`treatment="knockout"` inks the mark in the label color of an orange fill, for a logo set on `--primary`.
+
+File: `examples/brand/knockout.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small` (16px), `medium` (24px, the default) and `large` (32px) tall. The width scales with the height, so every lockup keeps its aspect ratio.
+
+File: `examples/brand/sizes.vue`

@@ -92,6 +92,24 @@ types `SuggestionGroupItem`, `SuggestionGroupOrientation`._
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/suggestion-group/default.vue`
-- SupportPrompts: `examples/suggestion-group/support-prompts.vue`
-- Ghost: `examples/suggestion-group/ghost.vue`
+### Variants
+
+#### Default
+
+Use under a response for the follow-up questions the reader may ask next: `variant="outline"` and `orientation="horizontal"`, the defaults, draw three wrapping chips ordered by likelihood; choosing one sends it as the next prompt.
+
+File: `examples/suggestion-group/default.vue`
+
+#### Ghost
+
+Use `variant="ghost"` in a narrow drawer or on a phone, where framed chips crowd the empty conversation: the prompts become a light list of muted text, here the support prompts of an empty assistant, stacked vertically.
+
+File: `examples/suggestion-group/ghost.vue`
+
+### Layout
+
+#### Support prompts
+
+Use `orientation="vertical"` on an empty assistant: three support prompts stacked vertically show what the assistant can do before the first message.
+
+File: `examples/suggestion-group/support-prompts.vue`

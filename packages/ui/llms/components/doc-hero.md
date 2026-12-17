@@ -78,5 +78,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-hero/default.vue`
-- Title only: `examples/doc-hero/title-only.vue`
+### Default
+
+Use it as the docs-home masthead: a display-size title with room above it, the deck at a readable measure, `Get started` then `CopyPromptButton`, and one muted line on what the prompt does.
+
+File: `examples/doc-hero/default.vue`
+
+### Title only
+
+Use it on a section landing that needs a title and a deck and no actions; the parts it does not receive are not rendered.
+
+File: `examples/doc-hero/title-only.vue`

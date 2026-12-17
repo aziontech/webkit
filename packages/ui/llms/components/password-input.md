@@ -104,6 +104,66 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/password-input/default.vue`
-- Toggle: `examples/password-input/toggle.vue`
-- IconLeading: `examples/password-input/icon-leading.vue`
+### Default
+
+Use it for the password of a sign-in form. It starts empty, with the visibility toggle on the trailing edge (`toggleable` is `true` by default).
+
+File: `examples/password-input/default.vue`
+
+### Sizes
+
+#### Sizes
+
+Use `size="medium"` (32px) beside a medium `Input` in one row, such as a header name and its secret value, and the default `large` (40px) in a form `Field`. There is no `small`: the 28px visibility toggle needs the 32px row.
+
+File: `examples/password-input/sizes.vue`
+
+### States
+
+#### Filled
+
+Use it for a form that opens with a saved password. A pre-populated `v-model` shows the filled visual state and the masked rendering (driven by `:not(:placeholder-shown)`).
+
+File: `examples/password-input/filled.vue`
+
+#### Invalid
+
+Use it inside an invalid `Field` when the password breaks a rule. It shows the danger border, `aria-invalid` and a `Field.Error` with the rule.
+
+File: `examples/password-input/invalid.vue`
+
+#### Disabled
+
+Use `disabled` when the password cannot change right now. The visibility toggle inherits the disabled state.
+
+File: `examples/password-input/disabled.vue`
+
+### Icons
+
+#### Icon leading
+
+Use the `leading` slot for an icon before the value, such as a lock. It is the only icon slot honored while `toggleable` is `true`.
+
+File: `examples/password-input/icon-leading.vue`
+
+### Content
+
+#### Monospace
+
+Use `monospace` for a token shown once. `readonly` keeps the only copy from being edited, a `CopyButton` beside it copies it without revealing it, and `monospace` draws the revealed token in the code face so it reads character by character; `autocomplete="off"` keeps password managers away.
+
+File: `examples/password-input/monospace.vue`
+
+### Behavior
+
+#### Without toggle
+
+Use `toggleable=false` for a secret people never need to reveal, such as a recovery code. It renders a plain password field with no visibility toggle and frees the `trailing` slot.
+
+File: `examples/password-input/without-toggle.vue`
+
+#### Max length
+
+Use `max-length` to cap a new password, here at 128 characters through the native `maxlength`, so passphrases fit; the rule is in `Field.Description`.
+
+File: `examples/password-input/max-length.vue`

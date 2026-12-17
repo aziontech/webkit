@@ -187,5 +187,24 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/filter-menu/default.vue`
-- Sizes: `examples/filter-menu/sizes.vue`
+### Default
+
+Use it above a list to filter it by known fields. The Filter button opens a drill-in menu: pick a field, then its values. Author is a `multi` field with avatars, Status a `single` field and Last modified a `date` field with periods and a custom range. `FilterMenu.ChipGroup` below shows each applied field; activate a chip to reopen the menu at that field, or remove it to clear the field.
+
+File: `examples/filter-menu/default.vue`
+
+### Sizes
+
+#### Sizes
+
+Use it to pick the size that matches the controls beside the trigger, so a toolbar row keeps one height. The trigger at every `size` side by side: `small`, `medium` (the default) and `large`, each with one filter applied so the count shows.
+
+File: `examples/filter-menu/sizes.vue`
+
+### States
+
+#### Disabled
+
+Use it while the list cannot be filtered, such as while it loads. `disabled` disables the trigger (`data-disabled`), and the menu does not open.
+
+File: `examples/filter-menu/disabled.vue`

@@ -101,6 +101,34 @@ The status sentence and the action labels come from the consumer's slots. One bu
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Floating: `examples/save-bar/default.vue`
-- Docked: `examples/save-bar/docked.vue`
-- Plain: `examples/save-bar/plain.vue`
+### Variants
+
+#### Default
+
+Use for the dirty state of a settings page: `variant="floating"`, the default, overlays the bottom of the scroll region without moving the content, with the status sentence on the left and Discard and Save on the right. Command S (Control S off Apple) saves, shown on the Save button.
+
+File: `examples/save-bar/default.vue`
+
+#### Docked
+
+Use `variant="docked"` for the dirty state when nothing may be covered, in a layout whose scroller ends above the bar: the same bar on its own row at the bottom of the region. The status sentence carries a muted second clause.
+
+File: `examples/save-bar/docked.vue`
+
+#### Plain
+
+Use `variant="plain"` for the footer that closes a form saved as one unit: Cancel and Save on the right of the form column, always shown.
+
+File: `examples/save-bar/plain.vue`
+
+#### Fade
+
+Use `variant="fade"` for the footer of a full-page wizard step: Back on the left and the step's primary action on the right, with no border; the step content fades into the canvas above it.
+
+File: `examples/save-bar/fade.vue`
+
+#### Centered
+
+Use `variant="centered"` for the footer of a create page: Cancel and Create in a raised card centred at the bottom of the form, over the content. On a phone the card docks as a full-width strip at the bottom of the screen.
+
+File: `examples/save-bar/centered.vue`

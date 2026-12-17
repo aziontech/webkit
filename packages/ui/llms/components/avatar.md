@@ -106,6 +106,78 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/avatar/default.vue`
-- Variants: `examples/avatar/variants.vue`
-- Sizes: `examples/avatar/sizes.vue`
+### Variants
+
+#### Default
+
+A person or an organization shown by initials: the square avatar, `variant="square"` at `size="medium"`, the defaults. Initials from `label` show when there is no image.
+
+File: `examples/avatar/default.vue`
+
+#### Circle
+
+`variant="circle"` for a round avatar. Both shapes take every size and every content mode (initials, icon, image).
+
+File: `examples/avatar/circle.vue`
+
+### Statuses
+
+#### Online
+
+`presence="online"` when the person can be reached now. The presence joins the accessible name ("Jane Doe, online"), and the dot sits on a photo and on both shapes at every size too.
+
+File: `examples/avatar/online.vue`
+
+#### Away
+
+`presence="away"` when the person is idle; the accessible name reads "John Smith, away".
+
+File: `examples/avatar/away.vue`
+
+#### Busy
+
+`presence="busy"` when the person should not be disturbed.
+
+File: `examples/avatar/busy.vue`
+
+#### Offline
+
+`presence="offline"` when the person cannot be reached now.
+
+File: `examples/avatar/offline.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side with initials: `small` (24px), `medium` (32px, the default) and `large` (48px).
+
+File: `examples/avatar/sizes.vue`
+
+### Icons
+
+#### With icon
+
+The fallback icon, for an avatar with neither `src` nor `label`. `icon` takes an Azion icon class and defaults to `az az-user`.
+
+File: `examples/avatar/with-icon.vue`
+
+### Content
+
+#### With image
+
+A photo when `src` is set; it takes precedence over the initials from `label` and over the fallback icon, and `alt` names it.
+
+File: `examples/avatar/with-image.vue`
+
+#### Pattern
+
+A generated marble mark for an organization with no logo, `pattern="marble"`: each name seeds its own mark, here in the default palette.
+
+File: `examples/avatar/pattern.vue`
+
+#### Pattern colors
+
+The marble mark in a palette passed through `colors`, so the marks match a product's colors.
+
+File: `examples/avatar/pattern-colors.vue`

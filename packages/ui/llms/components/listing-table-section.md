@@ -78,4 +78,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/listing-table-section/default.vue`
+### Default
+
+Use it to show the latest few records with a way into the full list, as the Careers page does with its latest roles and the button in the table footer. A band with no rows renders nothing, and one with no `primaryAction` drops its button.
+
+File: `examples/listing-table-section/default.vue`

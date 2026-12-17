@@ -63,6 +63,72 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/progress/default.vue`
-- Shapes: `examples/progress/shapes.vue`
-- Sizes: `examples/progress/sizes.vue`
+### Variants
+
+#### Default
+
+A determinate bar at 60% in the default `flat` variant, with square corners. Use it for a task whose share done is known, such as an upload, inside a table, a card or a panel.
+
+File: `examples/progress/default.vue`
+
+#### Rounded
+
+`variant="rounded"` rounds the track and the fill. Use it, with a larger `size`, only when the bar stands alone; keep the default `flat` inside a row or a card. The two variants differ only in corner radius.
+
+File: `examples/progress/rounded.vue`
+
+### Severities
+
+#### Neutral
+
+`severity="neutral"` for a measure that is neither good nor bad, such as storage used. Without a severity the fill is the brand orange, which is not a status colour.
+
+File: `examples/progress/neutral.vue`
+
+#### Info
+
+`severity="info"` for a task the person only needs to know about, such as a migration running in the background.
+
+File: `examples/progress/info.vue`
+
+#### Success
+
+`severity="success"` for a goal that is on track, so the fill agrees with the status tag next to it.
+
+File: `examples/progress/success.vue`
+
+#### Warning
+
+`severity="warning"` for a goal or a quota that is at risk.
+
+File: `examples/progress/warning.vue`
+
+#### Danger
+
+`severity="danger"` for a goal that is off track or a quota that is nearly used up.
+
+File: `examples/progress/danger.vue`
+
+### Sizes
+
+#### Sizes
+
+The three bar heights stacked: `small`, `medium` (the default) and `large`. Use `small` for a thin inline strip in a table row, an upload row or the top of a region, and `large` only for a bar that stands alone.
+
+File: `examples/progress/sizes.vue`
+
+### States
+
+#### Indeterminate
+
+Use `indeterminate` when progress cannot be measured: it animates a sliding segment and ignores `value`.
+
+File: `examples/progress/indeterminate.vue`
+
+### Behavior
+
+#### Simulation
+
+Shows how the bar follows a changing `value`: click **Next** to raise it by 20% each step, and the reset icon button returns it to 0%. The determinate fill updates immediately on each change; determinate progress is not animated, because motion is reserved for the indeterminate loading state.
+
+File: `examples/progress/simulation.vue`

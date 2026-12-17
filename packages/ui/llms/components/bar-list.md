@@ -89,6 +89,56 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/bar-list/default.vue`
-- Interactive: `examples/bar-list/interactive.vue`
-- Loading: `examples/bar-list/loading.vue`
+### Default
+
+Use to rank a few named values, here five paths by requests. Each bar runs against the largest value, so /home fills the row.
+
+File: `examples/bar-list/default.vue`
+
+### States
+
+#### Loading
+
+Use `loading` while the first data loads: skeleton rows of falling length hold the place of the list.
+
+File: `examples/bar-list/loading.vue`
+
+#### Empty
+
+Shown when there are no items for the range: gray ranked bars hold the list's height under a neutral label.
+
+File: `examples/bar-list/empty.vue`
+
+#### Error
+
+Use `error` for the message of a failed load: the same gray bars carry a danger label with the cause, and Try again shows because the page listens to `retry`. A failed load is never drawn as an empty list.
+
+File: `examples/bar-list/error.vue`
+
+### Behavior
+
+#### With links
+
+Use when each row leads somewhere: items carry an `href`, so each row is a link to that path filtered in analytics.
+
+File: `examples/bar-list/with-links.vue`
+
+#### Interactive
+
+Use `clickable` when a row acts on the page instead of leading away: rows render as buttons that emit `item-click` with the event and the item.
+
+File: `examples/bar-list/interactive.vue`
+
+### Compositions
+
+#### Markdown
+
+Use in a docs page, here with the same five paths: `DocMarkdown` turns a `<BarList items={[…]} />` tag into a real `BarList`. The attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/bar-list/markdown.vue`
+
+#### Page JSON
+
+Use in the marketing site's page JSON, here with the same five paths: `BarList` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"`) and `SitePage` renders the entry with no code.
+
+File: `examples/bar-list/page-entry.vue`

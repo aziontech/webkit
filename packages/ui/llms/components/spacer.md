@@ -69,6 +69,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/spacer/default.vue`
-- Hatch: `examples/spacer/hatch.vue`
-- Sizes: `examples/spacer/sizes.vue`
+### Default
+
+Use for the ordinary break between two sections of a framed page: one `size="medium"` gap, the default, between two stub sections. The gap renders `flush`, so the rule it shares with the section above is drawn once and every junction on the page stays a single hairline.
+
+File: `examples/spacer/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale in one stack, each gap labelled by the band above it: `small` keeps two related bands close, `medium` is the ordinary break between sections, `large` opens a new part of the page. The 1 : 2 : 3 ratio is what keeps the three weights unmistakable at every viewport width.
+
+File: `examples/spacer/sizes.vue`
+
+### Content
+
+#### Hatch
+
+Use `hatch` to give a break its own identity: the ruled texture is drawn in the gap itself. This is the texture's home on a framed page: the gap holds no copy, so the hatch never sits behind a headline.
+
+File: `examples/spacer/hatch.vue`

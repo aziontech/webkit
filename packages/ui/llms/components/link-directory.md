@@ -93,6 +93,32 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/link-directory/default.vue`
-- Columns: `examples/link-directory/columns.vue`
-- Rows: `examples/link-directory/rows.vue`
+### Default
+
+Use it to list every destination of a product area in one band: one column per group, each headed by its title over a rule, then its destinations. The rules between the columns are the grid's own 1px gaps, so four adjacent columns draw three hairlines, not six. Below the small breakpoint the block folds to a single column, so each row keeps the full width on a phone.
+
+File: `examples/link-directory/default.vue`
+
+### States
+
+#### Unlinked
+
+Use it to list a destination that does not exist yet beside the ones that do. A row with no `href` is not a link: it renders and reads, but it answers neither the pointer nor `Tab`, so it never pretends to be clickable.
+
+File: `examples/link-directory/unlinked.vue`
+
+### Content
+
+#### Without description
+
+Use it when the titles say enough on their own. A row with no `description` is one line and keeps the column's rhythm.
+
+File: `examples/link-directory/without-description.vue`
+
+### Layout
+
+#### Columns
+
+Use it to pick the column count, the block's only layout axis: it has no `variant` and no `size`. Two, three and four tracks side by side, with the same rows in each: the columns share one rhythm, and the grid draws one hairline per seam however many columns there are.
+
+File: `examples/link-directory/columns.vue`

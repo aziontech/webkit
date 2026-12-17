@@ -2,18 +2,44 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "The full masthead: trail, title, deck, and the meta line. The ISO date is formatted for reading and rendered in UTC, so a bare `2026-06-30` does not become the 29th west of Greenwich.",
+   "title": "Default",
+   "summary": "Use the full masthead at the top of a docs page: trail, title, deck and the meta line. The ISO date is formatted for reading and rendered in UTC, so a bare `2026-06-30` does not become the 29th west of Greenwich.",
    "file": "examples/doc-page-header/default.vue"
   },
   {
+   "name": "WrittenDate",
+   "title": "Written date",
+   "group": "Content",
+   "summary": "Pass `lastUpdated` a ready-made string when the author would rather write the date themselves: it prints alone, with no prefix and no `time` element. Every region is independently optional, and an absent one closes up instead of leaving an empty row; here there is no deck.",
+   "file": "examples/doc-page-header/written-date.vue"
+  },
+  {
+   "name": "WithoutDate",
+   "title": "Without date",
+   "group": "Layout",
+   "summary": "Leave `lastUpdated` out on a page that has no meaningful date. The meta entries then start the line, and the line is pulled toward the start by one step so the first label lands on the column the title and deck start on.",
+   "file": "examples/doc-page-header/without-date.vue"
+  },
+  {
+   "name": "WithoutMeta",
+   "title": "Without meta",
+   "group": "Layout",
+   "summary": "Leave out both the date and the entries on a page that offers no page actions: the meta line renders no element at all, and the masthead closes up under the deck. The trail is optional too.",
+   "file": "examples/doc-page-header/without-meta.vue"
+  },
+  {
    "name": "Actions",
-   "summary": "The controls are DATA, not anatomy: one array of same-shaped entries, so a site adds, drops or reorders them without touching a component. An entry with an `href` renders as a real anchor — middle-click, copy link and open-in-a-tab all work — and one without renders as a button; both report back through `action-click`, so an app that routes in-page calls `preventDefault()` on the click it already has. Each entry carries a `tip` because the label cannot: two or three words name the control, and the sentence saying what it does appears on hover and on focus. The rules between entries are drawn only from `md` up — below that the line wraps, and a rule at the end of a wrapped line has nothing after it.",
+   "title": "Actions",
+   "group": "Behavior",
+   "summary": "Use `metaActions` for the controls on the meta line. They are data, not anatomy: one array of same-shaped entries, so a site adds, drops or reorders them without touching a component. An entry with an `href` renders as a real anchor (middle-click, copy link and open in a tab all work), and one without renders as a button; both report back through `action-click`, so an app that routes in-page calls `preventDefault()` on the click it already has. Each entry carries a `tip` because the label cannot: two or three words name the control, and the sentence saying what it does appears on hover and on focus. The rules between entries are drawn only from `md` up; below that the line wraps, and a rule at the end of a wrapped line has nothing after it.",
    "file": "examples/doc-page-header/actions.vue"
   },
   {
-   "name": "Regions",
-   "summary": "Every region is independently optional, and an absent one closes up instead of leaving an empty row. The second example shows that `lastUpdated` accepts a ready-made string when the author would rather write it themselves; the third is the undated line and its one-step compensation; the fourth has no meta line at all.",
-   "file": "examples/doc-page-header/regions.vue"
+   "name": "CustomRegions",
+   "title": "Custom regions",
+   "group": "Compositions",
+   "summary": "Use the slots for a page about something with an identity, such as an agent or an integration. Five regions are slots over their built-ins. `breadcrumbs` replaces the `breadcrumbs` prop: the built-in renders the same component, but an application's trail must push a route instead of loading the document. `title` replaces the `title` prop: a prose page's name is a string, while a page about something is an identity, a mark beside the name and the maker above it. That is a title, so it goes where the `h1` goes rather than into a band of its own. `details` holds the rows a page carries between its deck and its meta line: the subject's facts as tags, or the references a reader might want instead of the body. `description` replaces the `description` prop: a deck that carries a command the reader copies puts it in `code`. `actions` holds a control on the title's line, empty by default, because a masthead's built-in action region is the meta line below. Everything the slots do not replace stays shared: the order, the rhythm, the type scale, and the one column every row starts on.",
+   "file": "examples/doc-page-header/slots.vue"
   }
  ]
 }

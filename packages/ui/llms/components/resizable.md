@@ -124,6 +124,30 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/resizable/default.vue`
-- Orientations: `examples/resizable/orientations.vue`
-- Collapsed: `examples/resizable/collapsed.vue`
+### Default
+
+Use to let a reader size two panes side by side, such as code beside its logs: one flexible pane and one sized pane, divided by a handle. Drag the edge, or focus it and use the arrow keys. `orientation="horizontal"`, the default, divides the panes with a vertical rail.
+
+File: `examples/resizable/default.vue`
+
+### States
+
+#### Collapsed
+
+Use `collapsible` with `v-model:open` for a pane the reader can hide, such as a preview. A collapsed pane renders at zero length and stays mounted, so its content keeps its state. The control that brings it back lives outside it: a control that only exists inside the thing it hides cannot reopen it.
+
+File: `examples/resizable/collapsed.vue`
+
+#### Disabled
+
+Use `disabled` on a handle while a layout must hold still. A disabled handle stays in place and stays announced, so the edge does not vanish from under a reader; it simply no longer moves.
+
+File: `examples/resizable/disabled.vue`
+
+### Layout
+
+#### Vertical
+
+Use `orientation="vertical"` to stack panes, such as an editor over a terminal: the rail runs across. The axis is this component's only variant.
+
+File: `examples/resizable/vertical.vue`

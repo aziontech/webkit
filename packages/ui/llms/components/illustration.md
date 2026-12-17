@@ -73,6 +73,44 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/illustration/default.vue`
-- Assets: `examples/illustration/assets.vue`
-- Placeholder: `examples/illustration/placeholder.vue`
+### Default
+
+Use to place a scene beside copy that already says what it shows. Select the scene by name; it is decorative by default.
+
+File: `examples/illustration/default.vue`
+
+### States
+
+#### Placeholder
+
+Use while a screen waits for its artwork. A `name` that resolves to no scene, empty or not in the registry, renders the placeholder frame instead of collapsing the layout, so the screen says the artwork is missing. An unregistered name also warns in development. The placeholder is always decorative: it draws no scene, so an `ariaLabel` written for the missing artwork is not announced.
+
+File: `examples/illustration/placeholder.vue`
+
+### Content
+
+#### Assets
+
+Use to pick a scene: every registered scene, one per drawing in the illustration folder. These are the only values `name` accepts (the same list is in `llms/foundations/illustrations.md` and the MCP tool `list_assets`). A drawing that is not here is drawn in code and registered first (contributor skill `asset-create`).
+
+File: `examples/illustration/assets.vue`
+
+#### Labeled
+
+Use in the rare case where the artwork carries meaning the surrounding copy does not. With an `ariaLabel` the scene is announced instead of skipped.
+
+File: `examples/illustration/labeled.vue`
+
+### Compositions
+
+#### Files
+
+Use where an inline, theme-following scene is not wanted: the drawings a section shows as a picture also ship as files, rendered as an image. Import one by its final name from `@aziontech/ui/assets/`; the folder it lives in is not part of the path, so the file can move without breaking the import. A file cannot follow the theme: the files are drawn for the dark theme, so place them on a dark ground (here a `data-theme="dark"` panel).
+
+File: `examples/illustration/files.vue`
+
+#### Markdown
+
+Use to put the same scene in a docs page: `DocMarkdown` turns a `<Illustration>` tag into a real `Illustration`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/illustration/markdown.vue`

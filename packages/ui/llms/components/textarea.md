@@ -101,6 +101,68 @@ No built-in strings: the placeholder comes from the `placeholder` prop.
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/textarea/default.vue`
-- Disabled: `examples/textarea/disabled.vue`
-- Invalid: `examples/textarea/invalid.vue`
+### Default
+
+Use for free text longer than one line, such as a message: a Textarea in a `Field` with a label. The person can drag its height, since `resize` is `vertical` by default.
+
+File: `examples/textarea/default.vue`
+
+### States
+
+#### Disabled
+
+Use when the field cannot be edited right now: `disabled` on the Textarea and its `Field` applies the disabled tokens, and the field leaves the tab order.
+
+File: `examples/textarea/disabled.vue`
+
+#### Readonly
+
+Use for a value the person may read and copy but not change, here a certificate: it keeps the filled look, drops the hover border and reads in the code face (`monospace`); the field description says why the value cannot change.
+
+File: `examples/textarea/readonly.vue`
+
+#### Required
+
+Use when the form cannot be sent without this text: a required Textarea inside a Field. The label carries the Required marker and the border stays neutral until the field is invalid.
+
+File: `examples/textarea/required.vue`
+
+#### Invalid
+
+Use when the text does not pass a check: the invalid state inside a Field draws the danger border, and a Field.Error says what to fix.
+
+File: `examples/textarea/invalid.vue`
+
+### Content
+
+#### Monospace
+
+Use for code or records pasted as text, here a zone-file paste box: `monospace` draws the records in the code face, so columns and characters read as code; `:spellcheck="false"` keeps the browser from flagging record names.
+
+File: `examples/textarea/monospace.vue`
+
+### Behavior
+
+#### Auto resize
+
+Use when the text may be one line or many, such as a question box: it starts at one line and grows with the text up to six lines, then scrolls: `auto-resize` with `:min-rows` and `:max-rows`.
+
+File: `examples/textarea/auto-resize.vue`
+
+#### Resize none
+
+Use when the field must keep its size in a tight layout: `resize="none"` removes the drag handle.
+
+File: `examples/textarea/resize-none.vue`
+
+#### Resize both
+
+Use when the person may need more room on either axis, such as long notes: `resize="both"` lets them drag the width and the height.
+
+File: `examples/textarea/resize-both.vue`
+
+#### Resize horizontal
+
+Use when lines run long but the height should stay fixed: `resize="horizontal"` lets the person drag the width only. The `resize` values are named after the CSS `resize` property.
+
+File: `examples/textarea/resize-horizontal.vue`

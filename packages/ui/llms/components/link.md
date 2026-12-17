@@ -94,6 +94,40 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/link/default.vue`
-- Sizes: `examples/link/sizes.vue`
-- Inline: `examples/link/inline.vue`
+### Default
+
+Use it for a standalone link to another page, here off site: `size="large"`, the default, and the `_blank` target adds the external-link icon.
+
+File: `examples/link/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `large` (40px, the default), `medium` (32px) and `small` (28px), matching the Button heights so a link sits level with the buttons beside it. `size` does not apply to an inline link.
+
+File: `examples/link/sizes.vue`
+
+### States
+
+#### Disabled
+
+Use `disabled` when the destination is not available yet: interaction is blocked and the disabled tokens apply.
+
+File: `examples/link/disabled.vue`
+
+### Icons
+
+#### With icon
+
+Use `icon` to point at where a same-tab link goes, such as an arrow after View all. The icon trails the label and is hidden from assistive tech; with no `icon`, only a `_blank` link shows the external-link icon.
+
+File: `examples/link/with-icon.vue`
+
+### Compositions
+
+#### Inline
+
+Use `inline` for links inside a sentence: they take the paragraph's size, wrap with it and keep the underline at rest; the `_blank` one adds the external-link mark.
+
+File: `examples/link/inline.vue`

@@ -122,6 +122,24 @@ No built-in strings: the card shows only consumer content.
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/hover-card/default.vue`
-- ResourcePreview: `examples/hover-card/resource-preview.vue`
-- Disabled: `examples/hover-card/disabled.vue`
+### Default
+
+Use it to preview who or what a link points at without leaving the page, here a user link inside a sentence. Rest the pointer on it or tab to it: after `openDelay` (500 ms) the card shows who the person is; it stays while the pointer moves onto it and closes after `closeDelay` (300 ms) or on `Esc`.
+
+File: `examples/hover-card/default.vue`
+
+### States
+
+#### Disabled
+
+Use `disabled` when the card must not open: the link stays, and the card never opens.
+
+File: `examples/hover-card/disabled.vue`
+
+### Compositions
+
+#### Resource preview
+
+Use it on a resource name in a table, the main use: rest the pointer on the name or tab to it, and the card shows status, region, last deploy and domain, the same facts the resource page shows.
+
+File: `examples/hover-card/resource-preview.vue`

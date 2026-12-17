@@ -78,6 +78,78 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/tag/default.vue`
-- Severities: `examples/tag/severities.vue`
-- Variants: `examples/tag/variants.vue`
+### Variants
+
+#### Default
+
+The default Tag: `variant="primary"` (the logo orange) at `size="medium"`, for the one value a list singles out. The variants are the three emphasis looks for a category.
+
+File: `examples/tag/default.vue`
+
+#### Accent
+
+`variant="accent"`, the emphasis look for an entity type.
+
+File: `examples/tag/accent.vue`
+
+#### Contrast
+
+`variant="contrast"`, the strongest neutral label.
+
+File: `examples/tag/contrast.vue`
+
+### Severities
+
+#### Neutral
+
+`severity="neutral"` for a plain category. The severities are five colours picked by meaning, on category and outcome words; the state of a resource (Active, Pending) is a `StatusIndicator`, never a Tag.
+
+File: `examples/tag/neutral.vue`
+
+#### Info
+
+`severity="info"` for a second category beside neutral ones.
+
+File: `examples/tag/info.vue`
+
+#### Success
+
+`severity="success"` for a good outcome, such as an allowed request.
+
+File: `examples/tag/success.vue`
+
+#### Warning
+
+`severity="warning"` for an outcome that needs attention, such as a rate-limited request.
+
+File: `examples/tag/warning.vue`
+
+#### Danger
+
+`severity="danger"` for a bad outcome, such as a blocked request.
+
+File: `examples/tag/danger.vue`
+
+### Sizes
+
+#### Sizes
+
+Medium row (24px, `--spacing-xs` padding and gap, the default) and small row (20px, `--spacing-2xs` padding and gap), each with and without an icon.
+
+File: `examples/tag/sizes.vue`
+
+### Icons
+
+#### With icon
+
+Leading icon via the `icon` prop (Azion icon class) across variants and severities, each look with its own glyph, so the meaning never rests on colour alone.
+
+File: `examples/tag/with-icon.vue`
+
+### Compositions
+
+#### Link
+
+A version of a resource: a neutral tag with `az az-tag` beside the resource name, with `href` to the resource at that version, a tooltip naming where it goes and an `aria-label` naming the resource and the version (LNK-2). Only a word that is itself a record takes `href`; a resource name is a `TableCellLink` (default text, underlined on hover).
+
+File: `examples/tag/link.vue`

@@ -103,6 +103,50 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/card-grid/default.vue`
-- Variants: `examples/card-grid/variants.vue`
-- Columns: `examples/card-grid/columns.vue`
+### Variants
+
+#### Default
+
+Use for a row of features on a framed marketing band: three cells in the `frame` register, where each CardGrid.Cell is a real frame box that draws its own rules and corner marks, and neighbours share one hairline.
+
+File: `examples/card-grid/default.vue`
+
+#### Gap
+
+Use to lay out self-contained cards that draw their own frame: `variant="gap"`, the default, leaves gutters between them and draws no rules.
+
+File: `examples/card-grid/gap.vue`
+
+#### Divider
+
+Use for plain cells separated by hairlines: in `divider` the seams are the grid's own 1px gaps, so every cell must fill its own background.
+
+File: `examples/card-grid/divider.vue`
+
+#### Divider color
+
+Use when the rules of a `divider` grid should sit one step back: `divider-color="muted"` draws the muted hairline weight.
+
+File: `examples/card-grid/divider-color.vue`
+
+### Content
+
+#### Frame
+
+Use to mix fills and a call to action in the framed register, with everything its cell carries: the two fills, and an unpadded `variant="none"` cell whose sign-up `Button` (a link, `href`) fills it, with its own hover and focus ring. Each cell draws only its right and bottom rules; the grid draws the matching top and left ones, so every edge is one hairline.
+
+File: `examples/card-grid/frame.vue`
+
+### Layout
+
+#### Columns
+
+Two column counts in one view, 2 and 4, since a count only reads against another. Pick the count that fits the number of cells and the width of the band.
+
+File: `examples/card-grid/columns.vue`
+
+#### Balanced
+
+Use when the cell count may not divide by the columns: two, four, five and seven cells under `columns: 3`. A count that splits evenly fills every row: two split in halves, four make a 2 × 2. A short last row keeps the column width and leaves its trailing tracks empty, as azion.com does: five make 3 + 2, seven make 3 + 3 + 1. Pass `layout="fixed"` only for tiles whose width must not change from row to row.
+
+File: `examples/card-grid/balanced.vue`

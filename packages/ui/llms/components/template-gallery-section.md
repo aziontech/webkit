@@ -97,5 +97,16 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/template-gallery-section/default.vue`
-- Closing: `examples/template-gallery-section/closing.vue`
+### Default
+
+Use the band to pitch a set of ready-made starters, like the Retail page's band: the storefront pitch beside a scrolling wall of eight deploy templates, closed by a marquee of compatible frameworks and clouds. Marks flagged `invertInDark` invert under the dark theme. A band with no templates renders nothing at all. Every card with an `href` links as a whole: a click anywhere on it follows the template, while its deploy button stays the one tab stop. The band carries an `anchor`.
+
+File: `examples/template-gallery-section/default.vue`
+
+### Compositions
+
+#### Closing
+
+Set `closing` when the templates band closes the page: the hatched closing frame follows it. Here `hatch` is off because a `panel` closing call to action stacks right under it and draws the page's one closing frame.
+
+File: `examples/template-gallery-section/closing.vue`

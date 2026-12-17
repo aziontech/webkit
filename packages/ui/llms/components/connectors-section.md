@@ -86,4 +86,8 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/connectors-section/default.vue`
+### Default
+
+Use it to show the marketplaces where the product is sold: three cloud marketplaces on tiles beside a centered statement, each joined to it by a connector a packet travels along. Below the md breakpoint the tiles wrap under the statement and the connectors rise into it. A band with no marks renders nothing at all.
+
+File: `examples/connectors-section/default.vue`

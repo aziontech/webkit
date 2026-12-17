@@ -56,4 +56,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/password-requirements/default.vue`
+### Default
+
+Use it under a `PasswordInput` in a `Field` when people set a new password. Each chip turns to the success tone as the typed password meets its rule.
+
+File: `examples/password-requirements/default.vue`

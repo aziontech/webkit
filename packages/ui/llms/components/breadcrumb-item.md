@@ -75,6 +75,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/breadcrumb-item/default.vue`
-- Active: `examples/breadcrumb-item/active.vue`
-- WithIcon: `examples/breadcrumb-item/with-icon.vue`
+### Default
+
+Use it for every ancestor of the current page in a trail: a link with a muted label that goes back up one level.
+
+File: `examples/breadcrumb-item/default.vue`
+
+### States
+
+#### Active
+
+Use `active` on the last segment, the page you are on. It renders a span with `aria-current="page"` and the default text colour instead of the muted one, so it reads as where you are, not as a link.
+
+File: `examples/breadcrumb-item/active.vue`
+
+#### Disabled
+
+Use `disabled` when an ancestor exists but cannot be opened, such as a level the person has no access to. Interaction is blocked and the disabled tokens apply.
+
+File: `examples/breadcrumb-item/disabled.vue`
+
+### Icons
+
+#### With icon
+
+Use `show-icon` when a segment names a kind of resource that has its own glyph: the icon sits before the label. `icon` takes an Azion icon class.
+
+File: `examples/breadcrumb-item/with-icon.vue`

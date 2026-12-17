@@ -138,5 +138,14 @@ name.
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/help-panel/default.vue`
-- Loading: `examples/help-panel/loading.vue`
+### Default
+
+Use for the help topic of a page in its side panel: a header, two sections that each answer one question, and the Learn more links at the end.
+
+File: `examples/help-panel/default.vue`
+
+### Loading
+
+Use while the topic loads. Skeleton lines reserve the space and the landmark is marked busy.
+
+File: `examples/help-panel/loading.vue`

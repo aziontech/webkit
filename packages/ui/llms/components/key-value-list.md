@@ -118,6 +118,66 @@ Markup is valid HTML in both shapes: an Item is a `<div>` wrapping one `<dt>` an
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/key-value-list/default.vue`
-- Columns: `examples/key-value-list/columns.vue`
-- Groups: `examples/key-value-list/groups.vue`
+### Variants
+
+#### Default
+
+Use the default `stacked` list for the facts band of a resource detail page: an ID with its copy button, a status, the creation date, a region and a linked domain, in one column, each label over its value.
+
+File: `examples/key-value-list/default.vue`
+
+#### Split
+
+Use `variant="split"` in a summary card, such as a subscription plan: each label at the start and its value at the end of one row. The payment method is not set, so it shows the empty-value marker.
+
+File: `examples/key-value-list/split.vue`
+
+### States
+
+#### Loading
+
+Use `loading` while the data loads: every value becomes a skeleton and the labels stay in place, so the layout does not jump when the values arrive.
+
+File: `examples/key-value-list/loading.vue`
+
+#### Empty value
+
+Leave an item without a value when a setting is not set: it shows the empty-value marker, a hidden dash with Not set announced to screen readers.
+
+File: `examples/key-value-list/empty-value.vue`
+
+### Content
+
+#### With hint
+
+Use the `info` slot with a `Hint` when a key needs a short explanation, such as where a workload's region comes from.
+
+File: `examples/key-value-list/with-hint.vue`
+
+### Layout
+
+#### Columns
+
+Use `columns` to spread many facts across a wide page: the same facts at 2, 3 and 4 columns, stacked to compare. Below md every grid collapses to one column, and 3 or 4 columns fall back to two at md.
+
+File: `examples/key-value-list/columns.vue`
+
+#### Groups
+
+Use `KeyValueList.Group` to split many facts into titled columns, one group per column. The Region key carries an info hint, and the custom certificate has no value, so it shows the empty-value marker.
+
+File: `examples/key-value-list/groups.vue`
+
+### Compositions
+
+#### Markdown
+
+Use this in a docs page: `DocMarkdown` turns a `<KeyValueList>` tag with `<KeyValueListItem label="…">` tags inside into a real `KeyValueList`. Each value is the text between the item tags, with inline Markdown (`**bold**`, `` `code` ``, links); an empty item shows the empty-value marker.
+
+File: `examples/key-value-list/markdown.vue`
+
+#### Page JSON
+
+Use this in the marketing site's page JSON: `KeyValueList` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"`). Its items are the scene's `children`, and each item's value is a text child.
+
+File: `examples/key-value-list/page-entry.vue`

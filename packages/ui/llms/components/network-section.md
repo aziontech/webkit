@@ -112,6 +112,36 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/network-section/default.vue`
-- Variants: `examples/network-section/variants.vue`
-- Globe: `examples/network-section/globe.vue`
+### Variants
+
+#### Default
+
+Use `outcomes`, the default, to close the map band with proof from clients: the region overline, the headline and lead over the world map, four claim chips, and a floor of four client quotes with their marks, one column each. The map, title, lead and claims above the floor are the same in `outcomes`, `benefits` and `stats`. A band with no title renders nothing at all.
+
+File: `examples/network-section/default.vue`
+
+#### Benefits
+
+Use `benefits` when the band closes on what the network does for the reader rather than on client figures: three benefit topics in one row, each with its icon, under the same map, title, lead and claims.
+
+File: `examples/network-section/benefits.vue`
+
+#### Stats
+
+Use `stats` to close the band with four headline figures. Here one claim stays to wider screens (`mobile: false`) so the narrow band keeps three, and the band carries an `anchor` for in-page links.
+
+File: `examples/network-section/stats.vue`
+
+#### Globe
+
+Use `globe` for the reach layout: a centered title and description over the dotted globe, with three benefits shown one card at a time in their spots, each staying six seconds (`autoplayInterval`). The pause control at the stage's top end holds the cards and the globe's turn; under reduced motion the globe is still and the first card stays.
+
+File: `examples/network-section/globe.vue`
+
+### Layout
+
+#### Columns
+
+Check how many entries a floor can take before you fill it. The `outcomes` floor takes one column per entry, two at least and four at most: two, three and four outcomes. The `benefits` floor balances up to three columns: three benefits fill one row, four split 2 × 2.
+
+File: `examples/network-section/columns.vue`

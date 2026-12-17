@@ -133,5 +133,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-layout/default.vue`
-- Persisted rail: `examples/doc-layout/persisted-rail.vue`
+### Default
+
+Use it as the docs chrome around an article: section links and search in the sticky header, the docs tree with the theme switch at its foot, the article in the slot, whose anchored DocHeadings fill and drive the On this page rail on their own, a call to action under the rail and the footer under the article. The document scrolls; the header and both rails stay in view.
+
+File: `examples/doc-layout/default.vue`
+
+### Persisted rail
+
+Use `v-model:navigation-open` and `v-model:navigation-width` when the rail should keep its size and state across reloads. The navigation rail is resized by dragging its edge (or the arrow keys on its handle) and collapsed from the button at its foot; here both models are saved to local storage.
+
+File: `examples/doc-layout/persisted-rail.vue`

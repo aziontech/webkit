@@ -2,18 +2,93 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "All four rules plus the corner registration squares. Toggle `hatch`, `marks` and `borders` to see the frame change.",
+   "title": "Default",
+   "summary": "Use to frame one block of content on a page: all four rules plus the corner registration squares, the defaults (`borders=\"all\"`, `marks=\"all\"`). The other examples each change one of `borders`, `marks`, `hatch` or `flush`.",
    "file": "examples/registration-frame/default.vue"
   },
   {
-   "name": "Borders",
-   "summary": "Every `borders` value side by side. `y` is the full-bleed band that keeps only the two dividing rules; `none` hands every edge over to a surrounding grid and contributes just the corner marks.",
-   "file": "examples/registration-frame/borders.vue"
+   "name": "Hatch",
+   "title": "Hatch",
+   "group": "Content",
+   "summary": "Use `hatch` to give a frame a ruled ground: the vertical hatch-line texture, faded toward the edges and rendered behind the content. For a ruled ground on its own, prefer `Texture` with `variant=\"lines\"`.",
+   "file": "examples/registration-frame/hatch.vue"
   },
   {
-   "name": "Marks",
-   "summary": "Each pair of corner ticks is drawn independently. `top` and `bottom` are what a stack needs: the frame above keeps its `bottom` pair and the frame below asks for `bottom` only, so a shared junction carries one mark per corner instead of two a few pixels apart.",
-   "file": "examples/registration-frame/marks.vue"
+   "name": "BordersX",
+   "title": "Borders x",
+   "group": "Layout",
+   "summary": "Use `borders=\"x\"` for a column whose top and bottom edges belong to the frames above and below it: it draws only its start and end rules.",
+   "file": "examples/registration-frame/borders-x.vue"
+  },
+  {
+   "name": "BordersY",
+   "title": "Borders y",
+   "group": "Layout",
+   "summary": "Use `borders=\"y\"` for a full-bleed band: it keeps only the two dividing rules, top and bottom.",
+   "file": "examples/registration-frame/borders-y.vue"
+  },
+  {
+   "name": "BordersList",
+   "title": "Borders list",
+   "group": "Layout",
+   "summary": "Use a list of sides, such as `:borders=\"['top', 'start']\"`, for a grid cell that draws only the rules its neighbours do not. One side alone is a keyword: `borders=\"top\"`.",
+   "file": "examples/registration-frame/borders-list.vue"
+  },
+  {
+   "name": "BordersNone",
+   "title": "Borders none",
+   "group": "Layout",
+   "summary": "Use `borders=\"none\"` inside a surrounding grid that draws every rule: the frame hands each edge over to it and contributes just the corner marks.",
+   "file": "examples/registration-frame/borders-none.vue"
+  },
+  {
+   "name": "MarksTop",
+   "title": "Marks top",
+   "group": "Layout",
+   "summary": "Use `marks=\"top\"` on the first frame of a stack whose next frame keeps all four corners. Each pair of corner ticks is drawn independently, and `top` and `bottom` are what a stack needs: either the frame above asks for `top` and the frame below keeps its corners, or the frame above keeps its `bottom` pair and the frame below asks for `bottom` only (see Flush). Either way a shared junction carries one mark per corner instead of two a few pixels apart.",
+   "file": "examples/registration-frame/marks-top.vue"
+  },
+  {
+   "name": "MarksStart",
+   "title": "Marks start",
+   "group": "Layout",
+   "summary": "Use `marks=\"start\"` on the first frame of a row: both start corners are ticked, and the next frame draws the corners of the junction. `start` and `end` follow the text direction.",
+   "file": "examples/registration-frame/marks-start.vue"
+  },
+  {
+   "name": "MarksCorner",
+   "title": "Marks corner",
+   "group": "Layout",
+   "summary": "Use one corner, such as `marks=\"top-end\"`, when a frame sits at the corner of a larger grid and only that corner needs a tick.",
+   "file": "examples/registration-frame/marks-corner.vue"
+  },
+  {
+   "name": "MarksList",
+   "title": "Marks list",
+   "group": "Layout",
+   "summary": "Use a list of corners, such as `:marks=\"['top-start', 'bottom-end']\"`, for any set of corners the keywords do not name.",
+   "file": "examples/registration-frame/marks-list.vue"
+  },
+  {
+   "name": "MarksNone",
+   "title": "Marks none",
+   "group": "Layout",
+   "summary": "Use `marks=\"none\"` when a frame should keep its rules but draw no corner squares, such as inside a frame that already ticks its corners.",
+   "file": "examples/registration-frame/marks-none.vue"
+  },
+  {
+   "name": "Flush",
+   "title": "Flush",
+   "group": "Layout",
+   "summary": "Use `flush` on the lower of two stacked frames: it names the sides a neighbour already draws, and the bare prop is shorthand for `top`. With `marks=\"bottom\"` the shared edge reads as one hairline with one mark per corner, instead of two rules and four ticks. It is a subtraction from the frame's own side set, not an offset, so nothing overlaps.",
+   "file": "examples/registration-frame/flush.vue"
+  },
+  {
+   "name": "FlushStart",
+   "title": "Flush start",
+   "group": "Layout",
+   "summary": "Use `flush=\"start\"` with `marks=\"end\"` on the second frame of a row, so `flush` works on the horizontal axis too: the shared edge is one hairline with one mark per corner. `start` and `end` follow the text direction; a grid cell takes a list, such as `:flush=\"['top', 'start']\"`.",
+   "file": "examples/registration-frame/flush-start.vue"
   }
  ]
 }

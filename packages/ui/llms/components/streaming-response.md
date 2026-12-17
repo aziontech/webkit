@@ -93,6 +93,38 @@ No built-in strings (the content is the model's; `Citation` and `CodeBlock` carr
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/streaming-response/default.vue`
-- Streaming: `examples/streaming-response/streaming.vue`
-- WithCitations: `examples/streaming-response/with-citations.vue`
+### Default
+
+Use for a finished assistant answer in Markdown: a heading, bold and inline code, a numbered list with a nested list, a table and a quote. The CLI command it offers is an artifact, so it follows the text in an ArtifactPreview with its copy action.
+
+File: `examples/streaming-response/default.vue`
+
+### States
+
+#### Streaming
+
+Use `streaming` while tokens arrive: the text grows every few milliseconds with a blinking caret at the end and the region is busy. Once the text is done, the cache rules it wrote follow in an ArtifactPreview. Replay restarts it.
+
+File: `examples/streaming-response/streaming.vue`
+
+### Content
+
+#### With citations
+
+Use `sources` when the answer cites the pages it read: each `[n]` becomes a chip with the site's mark and name, and a run such as `[2][3]` one chip with `+1`. A chip opens a card with the source's title and snippet; the Sources list under the response holds them all.
+
+File: `examples/streaming-response/with-citations.vue`
+
+#### Maths
+
+Use for an answer with maths: inline `$…$` and `\\(…\\)` in a sentence and a centred `$$` display block, drawn with KaTeX once a formula appears (the KaTeX chunk and its stylesheet load only then; MathML stays for screen readers).
+
+File: `examples/streaming-response/maths.vue`
+
+### Behavior
+
+#### Unsafe input
+
+Shows what happens to unsafe model output: a script tag, an inline event handler and a javascript: link render as plain text with the unsafe link dropped; nothing is injected as HTML. Raw model text is safe to pass as `content`.
+
+File: `examples/streaming-response/unsafe-input.vue`

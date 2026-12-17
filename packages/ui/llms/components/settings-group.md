@@ -106,6 +106,32 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/settings-group/default.vue`
-- Stacked: `examples/settings-group/stacked.vue`
-- Collapsible: `examples/settings-group/collapsible.vue`
+### Default
+
+Use for one band of a settings page: the h2 with its Hint guidance and a gutter copy-link (`anchor`), over a flush Card of SettingsRow rows.
+
+File: `examples/settings-group/default.vue`
+
+### Content
+
+#### With info
+
+Use the `info` slot for a help button beside the heading of a band, here a collapsible Advanced band: it sits outside the disclosure, so pressing it opens the help without folding the band.
+
+File: `examples/settings-group/with-info.vue`
+
+### Layout
+
+#### Stacked
+
+Use for a resource's Settings tab: the General and Features bands stacked one under the other at the section gap, with no rule between them.
+
+File: `examples/settings-group/stacked.vue`
+
+### Behavior
+
+#### Collapsible
+
+Use `collapsible` for a band of settings whose defaults suit most people, such as Advanced, shown closed: the cog glyph (`icon`) and the title are the disclosure trigger, and the body unfolds along the grid track when it opens.
+
+File: `examples/settings-group/collapsible.vue`

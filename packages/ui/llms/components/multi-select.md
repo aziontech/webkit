@@ -188,6 +188,124 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/multi-select/default.vue`
-- Sizes: `examples/multi-select/sizes.vue`
-- Groups: `examples/multi-select/groups.vue`
+### Variants
+
+#### Default
+
+Use it when people pick several values from a short, flat list, such as the regions of a deployment. The default `summary` trigger joins the picked labels; here one option is pre-selected through `v-model`.
+
+File: `examples/multi-select/default.vue`
+
+#### Chips
+
+Use `variant="chips"` when people need to see and remove each picked value from the trigger. Each value shows as a removable chip, and `chip-limit` caps them with a `+N more` chip.
+
+File: `examples/multi-select/chips.vue`
+
+### Sizes
+
+#### Sizes
+
+Match the height of the fields around it: the three trigger sizes, `small` (28px), `medium` (32px, the default) and `large` (40px), stacked, matching `Input`.
+
+File: `examples/multi-select/sizes.vue`
+
+### States
+
+#### Filled
+
+Use it for a form that edits a saved selection. A pre-populated `v-model` array shows the filled trigger label and the checked indicators of the picked rows.
+
+File: `examples/multi-select/filled.vue`
+
+#### Invalid
+
+Use it inside a `Field` when the form needs at least one value. It shows the danger border and a `Field.Error`, which clear once a region is picked.
+
+File: `examples/multi-select/invalid.vue`
+
+#### Disabled
+
+Use `disabled` when the selection cannot change right now. The trigger is disabled and the list cannot open.
+
+File: `examples/multi-select/disabled.vue`
+
+#### Loading
+
+Use `loading` on `MultiSelect.Content` while the options load. The loading row replaces the options.
+
+File: `examples/multi-select/loading.vue`
+
+#### Error
+
+Use `error` on `MultiSelect.Content` when the options fail to load. The message replaces the options, and Try again emits `retry`; this example then shows the loading row.
+
+File: `examples/multi-select/error.vue`
+
+#### Empty
+
+Use `empty-title` and `empty-description` on `MultiSelect.Content` to say what to do when there is nothing to pick yet.
+
+File: `examples/multi-select/empty.vue`
+
+#### Load more
+
+Use `more-rows` on `MultiSelect.Content` when the list loads page by page. Load more emits `load-more`, and the example appends the next domains.
+
+File: `examples/multi-select/load-more.vue`
+
+### Icons
+
+#### With icon
+
+Use `icon` on `MultiSelect.Item` when a leading icon helps people tell the options apart, such as alert channels.
+
+File: `examples/multi-select/with-icon.vue`
+
+#### With leading
+
+Use the `leading` slot of `MultiSelect.Item` when the mark before the label is not an icon, such as the avatar of each reviewer.
+
+File: `examples/multi-select/with-leading.vue`
+
+### Content
+
+#### With tag
+
+Use the `tag` slot of `MultiSelect.Item` for a short trailing note on some options, such as a recommended or new region.
+
+File: `examples/multi-select/with-tag.vue`
+
+#### Groups
+
+Use `MultiSelect.Group` when the options fall into labelled sections, such as regions by continent.
+
+File: `examples/multi-select/groups.vue`
+
+#### With options
+
+Use `options` when the list comes as data. Entries that share a `group` render under one heading, an entry can be `disabled`, and `MultiSelect.Content` needs no item children.
+
+File: `examples/multi-select/with-options.vue`
+
+### Behavior
+
+#### Searchable
+
+Use `searchable` for a list of labels people type rather than scroll. Typing in the trigger filters the options, Backspace removes the last chip, and `allow-custom` offers an Add row that emits `create`.
+
+File: `examples/multi-select/searchable.vue`
+
+#### Long list
+
+Use it as is for a long option list: the panel scrolls internally once it exceeds its max height.
+
+File: `examples/multi-select/long-list.vue`
+
+### Compositions
+
+#### With search and footer
+
+Use the `search` and `footer` slots on `MultiSelect.Content` for a filterable list with an action below it. The footer button appends the typed text as a new option and picks it.
+
+File: `examples/multi-select/with-search-and-footer.vue`

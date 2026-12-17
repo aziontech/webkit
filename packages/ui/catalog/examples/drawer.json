@@ -2,18 +2,30 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Right-side large drawer with a trigger and header/body/footer panel regions. `Drawer.Content` renders the overlay and the header gets the close button on its own.",
+   "title": "Default",
+   "summary": "Use it for a detail or an edit form beside the page: a large drawer from the end side (the right in left-to-right), opened from a trigger, with header, body and footer panel regions. `Drawer.Content` renders the overlay, and the header gets the close button on its own.",
    "file": "examples/drawer/default.vue"
   },
   {
    "name": "Sizes",
-   "summary": "Small (408px), medium (30% of the screen) and large (40%, the default and the widest) side by side.",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole `size` scale side by side: `small` (408px), `medium` (30% of the screen) and `large` (40%, the default and the widest).",
    "file": "examples/drawer/sizes.vue"
   },
   {
    "name": "Bottom",
-   "summary": "`side=\"bottom\"`: the panel rises from the foot of the screen at the height of its content (at most 80% of it), centred at its `size` width from `md` up. Use it for a short choice on a phone.",
+   "title": "Bottom",
+   "group": "Layout",
+   "summary": "Use `side=\"bottom\"` for a short choice on a phone: the panel rises from the foot of the screen at the height of its content (at most 80% of it), centred at its `size` width from `md` up.",
    "file": "examples/drawer/bottom.vue"
+  },
+  {
+   "name": "ScrollContent",
+   "title": "Scroll content",
+   "group": "Layout",
+   "summary": "Use it when the content is longer than the panel: `PanelBody` scrolls inside `ScrollArea`, while the header and the footer stay at the top and the bottom of the panel flex layout. Only the body scrolls.",
+   "file": "examples/drawer/scroll-content.vue"
   }
  ]
 }

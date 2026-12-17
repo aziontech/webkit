@@ -98,6 +98,42 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/tracker/default.vue`
-- Loading: `examples/tracker/loading.vue`
-- Empty: `examples/tracker/empty.vue`
+### Default
+
+The uptime history of a service, here ninety days of an application with one degraded day, one partial outage, and a last day with no data yet. Hover a block, or focus the strip and use the arrow keys, to read its day.
+
+File: `examples/tracker/default.vue`
+
+### States
+
+#### Loading
+
+While the history loads: `loading` holds the place of the blocks with a Skeleton strip.
+
+File: `examples/tracker/loading.vue`
+
+#### Empty
+
+A range with no periods: the strip renders one neutral block and is announced as No data.
+
+File: `examples/tracker/empty.vue`
+
+#### Error
+
+A history that failed to load: `error` replaces the blocks with an inline danger banner at the strip’s height, announced as an alert. Try again shows because the page listens to `retry`.
+
+File: `examples/tracker/error.vue`
+
+### Compositions
+
+#### Markdown
+
+The same data in a docs page: `DocMarkdown` turns a `<Tracker items={[…]} />` tag into a real `Tracker`. The attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/tracker/markdown.vue`
+
+#### Page JSON
+
+The same data on a marketing page, with no code: `Tracker` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"`) and `SitePage` renders the entry.
+
+File: `examples/tracker/page-entry.vue`

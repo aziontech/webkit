@@ -129,15 +129,65 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use to show a JSON file a chat or a tool returned. The object is pretty-printed, with its type, size and the Download action in the header.",
    "file": "examples/file-preview/default.vue"
   },
   {
    "name": "Image",
+   "title": "Image",
+   "group": "Types",
+   "summary": "Use for an image file the app has a URL for: it is drawn from `src`, and its name is the alternative text.",
    "file": "examples/file-preview/image.vue"
   },
   {
-   "name": "PDF",
+   "name": "Pdf",
+   "title": "Pdf",
+   "group": "Types",
+   "summary": "Use for a PDF, such as an invoice, handed over as base64 bytes, the shape a chat document part carries. It is drawn in the browser's own PDF viewer; where the browser has none, the no-preview state points at Download.",
    "file": "examples/file-preview/pdf.vue"
+  },
+  {
+   "name": "Text",
+   "title": "Text",
+   "group": "Types",
+   "summary": "Use for a long text file such as a log. The text is cut at `max-length`, with a note that says how much is shown.",
+   "file": "examples/file-preview/text.vue"
+  },
+  {
+   "name": "Unknown",
+   "title": "Unknown",
+   "group": "Types",
+   "summary": "Use for a file the browser cannot draw, such as a binary archive. The no-preview state points at Download, and a copy-link action sits in the `actions` slot.",
+   "file": "examples/file-preview/unknown.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use while the app fetches the file. A placeholder fills the body; the header and Download stay.",
+   "file": "examples/file-preview/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "Use when a text file has no content. The body says the file is empty; the header and Download stay.",
+   "file": "examples/file-preview/empty.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "Use when the preview could not load. The app's message fills the body, and Download is still available.",
+   "file": "examples/file-preview/error.vue"
+  },
+  {
+   "name": "Remote",
+   "title": "Remote",
+   "group": "Behavior",
+   "summary": "Use for a file whose `src` is on another site, such as an image from a model or tool answer. With `defer-remote` it waits behind Load preview, so the browser calls that host only when the reader asks.",
+   "file": "examples/file-preview/remote.vue"
   }
  ],
  "docs": "components/file-preview.md"

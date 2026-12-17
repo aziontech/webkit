@@ -98,5 +98,54 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/copy-button/default.vue`
-- Disabled: `examples/copy-button/disabled.vue`
+### Variants
+
+#### Default
+
+Next to a value the person pastes elsewhere, such as a URL: `variant="ghost"` at `size="large"`, the defaults. Activating it writes the value to the clipboard and briefly confirms success; the tooltip shows the same name as `aria-label`.
+
+File: `examples/copy-button/default.vue`
+
+#### Outline
+
+Beside outlined controls in a toolbar or next to a CLI command, where a ghost button would read as plain text.
+
+File: `examples/copy-button/outline.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small` (28px) in dense rows such as key-value lists and tables, `medium` (32px) beside medium fields, `large` (40px, the default) on its own.
+
+File: `examples/copy-button/sizes.vue`
+
+### States
+
+#### Disabled
+
+Copying is unavailable: interaction is blocked and disabled tokens are applied. When the person can fix the cause, give the reason with `disabled-reason` instead.
+
+File: `examples/copy-button/disabled.vue`
+
+#### Disabled reason
+
+`disabled-reason` says why copying is unavailable: the button stays focusable, carries the reason as its title, and the reason is also shown beside it so keyboard and touch users can read it.
+
+File: `examples/copy-button/disabled-reason.vue`
+
+### Icons
+
+#### With link icon
+
+Use when the value is a link to a section, such as a heading anchor: `icon="az az-link"` replaces the copy glyph. The check glyph still confirms a copy.
+
+File: `examples/copy-button/with-link-icon.vue`
+
+### Compositions
+
+#### Beside value
+
+A value with its copy action in a key-value row or a table cell: the value in the code body style, then a `small` CopyButton named after what it copies.
+
+File: `examples/copy-button/beside-value.vue`

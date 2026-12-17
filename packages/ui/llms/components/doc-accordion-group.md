@@ -75,6 +75,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-accordion-group/default.vue`
-- Multiple: `examples/doc-accordion-group/multiple.vue`
-- Markdown: `examples/doc-accordion-group/markdown.vue`
+### Default
+
+Use a group for the questions of a docs page, here three in one card with the first open. The group reads each item's title for the trigger and renders its body in the panel.
+
+File: `examples/doc-accordion-group/default.vue`
+
+### Behavior
+
+#### Multiple
+
+Use `type="multiple"` when the reader may keep several answers open to compare them.
+
+File: `examples/doc-accordion-group/multiple.vue`
+
+### Compositions
+
+#### Markdown
+
+Use the Markdown tags in a docs page: `DocMarkdown` turns an `<AccordionGroup>` with `<Accordion title>` items into `DocAccordionGroup` and `DocAccordion`, so docs authors write the tags and never import the components.
+
+File: `examples/doc-accordion-group/markdown.vue`

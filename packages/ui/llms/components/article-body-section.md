@@ -100,4 +100,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/article-body-section/default.vue`
+### Default
+
+Use the band for the body of an article page, here the Magalu success story. The headings of the `body` markdown feed the outline; drop `share`, `community` and `copyPage` and the left rail goes away. Azion UI ships no editorial media, so the banner here is the neutral `@aziontech/ui/assets/placeholder-image.svg`; pass your own image URLs.
+
+File: `examples/article-body-section/default.vue`

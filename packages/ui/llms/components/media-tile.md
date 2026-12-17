@@ -89,6 +89,40 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/media-tile/default.vue`
-- Variants: `examples/media-tile/variants.vue`
-- Unpadded: `examples/media-tile/unpadded.vue`
+### Variants
+
+#### Default
+
+Use it for one framed picture with its caption under it: `variant="frame"`, the default, draws the page's frame around the media alone. The caption's lead is in the page's ink and the sentence in the muted one, on the same line. The scene is an official `Illustration`, inset from the frame by the `padded` default. Set `src` to an image URL and the tile swaps the scene for a plain image; clear `description` and the caption is the lead alone, with the frame holding its height either way.
+
+File: `examples/media-tile/default.vue`
+
+#### Plain
+
+Use it inside a `card-grid` in its `divider` register. `variant="plain"` draws no rules of its own: the tile is the cell, filled and inset, and the grid draws every seam. A framed tile there would put a frame rule and a grid hairline a padding apart.
+
+File: `examples/media-tile/plain.vue`
+
+### States
+
+#### Placeholder
+
+Use it while the tile's artwork is still to be made. An `Illustration` with no `name` draws the placeholder from the asset library, so the tile keeps its frame and its caption in place. Swap it for a named scene or an image when the artwork lands.
+
+File: `examples/media-tile/placeholder.vue`
+
+### Layout
+
+#### Unpadded
+
+Use it only when the asset already carries its own air. `:padded="false"` turns the inset off, so the media runs to the frame's rules instead of sitting inside them. A composed scene wants the inset, and a band mixing the two reads as a mistake.
+
+File: `examples/media-tile/unpadded.vue`
+
+### Compositions
+
+#### Band
+
+Use it for the row the tile exists for: framed tiles laid out by `card-grid` in its `gap` register, where the gutters keep every frame its own. The grid row equalises the panels so the captions start on one line, and the claims read down the band as one paragraph. The `divider` register would rule the captions as well as the panels, the seam this component keeps out of the copy; use `Plain` tiles there.
+
+File: `examples/media-tile/band.vue`

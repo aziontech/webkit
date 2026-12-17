@@ -133,6 +133,52 @@ No built-in strings: every visible text comes from the item slots, the `options`
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/radio-group/default.vue`
-- Horizontal: `examples/radio-group/horizontal.vue`
-- Disabled: `examples/radio-group/disabled.vue`
+### Variants
+
+#### Default
+
+Use to pick exactly one of a few short options, such as a billing cycle: a stacked group bound with `v-model`, one tab stop, the arrow keys move the selection, and the disabled option is skipped.
+
+File: `examples/radio-group/default.vue`
+
+#### Card
+
+Use when each option needs an icon, a description or card weight, such as plans or roles: `variant="card"` with `options` draws each option as a bordered card, the `tag` slot adds a price, and the cards share a row that wraps.
+
+File: `examples/radio-group/card.vue`
+
+### States
+
+#### Disabled
+
+Use when the choice cannot change right now: `disabled` on the group disables every option and keeps the selection visible.
+
+File: `examples/radio-group/disabled.vue`
+
+#### Readonly
+
+Use when the person may see the choice but someone else sets it: `readonly` keeps the selection and the focus, and a click or an arrow key changes nothing. The description says who sets it.
+
+File: `examples/radio-group/readonly.vue`
+
+#### Invalid
+
+Use when a required choice was left empty: the enclosing `Field`'s `invalid` sets `aria-invalid` on the group and every radio, and `Field.Error` says what to choose and describes the group.
+
+File: `examples/radio-group/invalid.vue`
+
+### Layout
+
+#### Horizontal
+
+Use for two or three short options that read well in a row, such as a protocol: `orientation="horizontal"` lays them in a row that wraps in a narrow container.
+
+File: `examples/radio-group/horizontal.vue`
+
+### Compositions
+
+#### In field
+
+Use in a form: inside `Field.Set` the legend names the group, the description describes it, and `required` on the group makes a native form refuse an empty submit; the value posts under `name`.
+
+File: `examples/radio-group/in-field.vue`

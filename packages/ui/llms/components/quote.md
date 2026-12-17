@@ -85,6 +85,44 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/quote/default.vue`
-- Variants: `examples/quote/variants.vue`
-- WithoutLogo: `examples/quote/without-logo.vue`
+### Variants
+
+#### Default
+
+Use it for a quiet quotation inside a cell of a larger band: `variant="inline"`, the default, sets the mark on a fixed band, the quotation at the smallest heading size and no quotation glyph. One statement, its attribution and the company mark above it. Acme has no logo file, so the `mark` slot carries a `ThirdPartyLogo` that draws the name as a typographic wordmark; for a real client point `logo` at its asset instead. `logo` is a single URL with no per-theme swap, so a mark that needs a white-on-dark file belongs in the slot. With `logo` set and `logoAlt` empty, the image takes its accessible name from `jobTitle`. Every register attributes the same way, the name in the accent over the role in the muted ink, and `text` is quoted verbatim, never carrying punctuation of its own.
+
+File: `examples/quote/default.vue`
+
+#### Signed
+
+Use it for a client sentence or an analyst report that stands as its own card. `variant="signed"` sets the mark, the quotation glyph and the quotation in body type.
+
+File: `examples/quote/signed.vue`
+
+#### Highlight
+
+Use it for the one featured quotation of a page. `variant="highlight"` sets the quotation largest, with the mark in its own column at the quotation's first line, and draws the person's `photo` beside the attribution when one is given.
+
+File: `examples/quote/highlight.vue`
+
+### Content
+
+#### Without logo
+
+Use it when the surrounding section already names the customer, or when the quote sits in a grid whose cells would otherwise repeat the same mark. With `logo` empty and no `mark` slot, no mark is rendered and the quotation moves up to lead the block.
+
+File: `examples/quote/without-logo.vue`
+
+#### Highlights
+
+Use it to lift the claim out of the sentence: each phrase in `highlights` keeps the default ink and the rest of the quotation recedes to the muted one. Phrases are matched verbatim against `text`, so keep them to the figure and what it measured; a quotation that highlights most of itself highlights nothing.
+
+File: `examples/quote/highlights.vue`
+
+### Compositions
+
+#### Markdown
+
+Use it to place a quote in a docs page: `DocMarkdown` turns a `<Quote>` tag into a real `Quote`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/quote/markdown.vue`

@@ -4112,6 +4112,42 @@
    "keywords": ["brand","logo","azuredevops"]
   },
   {
+   "name": "az-bun",
+   "class": "az-color az-bun",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "Bun (JavaScript runtime and package manager)",
+   "keywords": ["developer tool"]
+  },
+  {
+   "name": "az-npm",
+   "class": "az-color az-npm",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "npm (Node.js package manager)",
+   "keywords": ["developer tool"]
+  },
+  {
+   "name": "az-pnpm",
+   "class": "az-color az-pnpm",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "pnpm (Node.js package manager)",
+   "keywords": ["developer tool"]
+  },
+  {
+   "name": "az-yarn",
+   "class": "az-color az-yarn",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "Yarn (Node.js package manager)",
+   "keywords": ["developer tool"]
+  },
+  {
    "name": "az-bitbucket",
    "class": "az-color az-bitbucket",
    "set": "color",

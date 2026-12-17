@@ -2,17 +2,58 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "A single badge driven by the controls.",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "A count on an icon, an avatar or a button, or beside a heading: `variant=\"primary\"` at `size=\"medium\"`, the defaults. Use it for the one count a view singles out.",
    "file": "examples/badge/default.vue"
   },
   {
-   "name": "Severities",
-   "summary": "Both variants and every severity side by side.",
-   "file": "examples/badge/severities.vue"
+   "name": "Secondary",
+   "title": "Secondary",
+   "group": "Variants",
+   "summary": "`variant=\"secondary\"` for a count that sits beside the primary one, such as drafts. Set every count beside a word that says what it counts.",
+   "file": "examples/badge/secondary.vue"
+  },
+  {
+   "name": "Neutral",
+   "title": "Neutral",
+   "group": "Severities",
+   "summary": "`severity=\"neutral\"` for a count with no outcome, such as archived items. A severity wins over `variant` when both are set.",
+   "file": "examples/badge/neutral.vue"
+  },
+  {
+   "name": "Info",
+   "title": "Info",
+   "group": "Severities",
+   "summary": "`severity=\"info\"` for a count of things to read, such as updates.",
+   "file": "examples/badge/info.vue"
+  },
+  {
+   "name": "Success",
+   "title": "Success",
+   "group": "Severities",
+   "summary": "`severity=\"success\"` for a count of good outcomes, such as passed checks.",
+   "file": "examples/badge/success.vue"
+  },
+  {
+   "name": "Warning",
+   "title": "Warning",
+   "group": "Severities",
+   "summary": "`severity=\"warning\"` for a count that needs attention, such as warnings.",
+   "file": "examples/badge/warning.vue"
+  },
+  {
+   "name": "Danger",
+   "title": "Danger",
+   "group": "Severities",
+   "summary": "`severity=\"danger\"` for a count of failures, such as errors.",
+   "file": "examples/badge/danger.vue"
   },
   {
    "name": "Sizes",
-   "summary": "All sizes side by side.",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` (20px), `medium` (24px, the default) and `large` (30px). Pick the step that matches the text beside the count; every size grows with the text size.",
    "file": "examples/badge/sizes.vue"
   }
  ]

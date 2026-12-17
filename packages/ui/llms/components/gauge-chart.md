@@ -116,6 +116,58 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/gauge-chart/default.vue`
-- Bands: `examples/gauge-chart/bands.vue`
-- Sizes: `examples/gauge-chart/sizes.vue`
+### Default
+
+One reading against its range, when the number has no good or bad zones. With no bands the arc takes the first categorical slot, the same color as the first series of a Chart.
+
+File: `examples/gauge-chart/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small` (160 pixels wide) for a KPI row, `medium` (224, the default) for a card, `large` (288) for a detail page.
+
+File: `examples/gauge-chart/sizes.vue`
+
+### States
+
+#### Loading
+
+While the reading loads: a Skeleton holds the dial footprint, so nothing moves when the data lands. Name it with `aria-label` while there is no label to read.
+
+File: `examples/gauge-chart/loading.vue`
+
+#### Empty
+
+When there is no reading: a gray half ring, and `empty-description` says why there is no reading.
+
+File: `examples/gauge-chart/empty.vue`
+
+#### Error
+
+When the reading failed to load: the same gray ring with a danger Couldn't load label and the cause. Listen to `retry` to show Try again, which loads the reading again.
+
+File: `examples/gauge-chart/error.vue`
+
+### Content
+
+#### Bands
+
+Status colors, when the reading means a state. The bands name what CPU usage means: the arc takes the color of the band the value falls in, each band start is marked on the track, and the band name is read after the value.
+
+File: `examples/gauge-chart/bands.vue`
+
+### Compositions
+
+#### Markdown
+
+For a docs page: the same data written as a `<GaugeChart value={74} />` tag, which `DocMarkdown` turns into a real `GaugeChart`. The attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/gauge-chart/markdown.vue`
+
+#### Page JSON
+
+For the marketing site: the same data in the page JSON. `GaugeChart` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"`) and `SitePage` renders the entry with no code.
+
+File: `examples/gauge-chart/page-entry.vue`

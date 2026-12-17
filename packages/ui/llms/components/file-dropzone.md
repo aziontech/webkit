@@ -104,6 +104,44 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/file-dropzone/default.vue`
-- Folders: `examples/file-dropzone/folders.vue`
-- Overlay: `examples/file-dropzone/overlay.vue`
+### Variants
+
+#### Default
+
+Use it where a form takes files: an inline drop region with a "Browse files" button wired to a hidden file input, the keyboard path to the same outcome; dropped and browsed files are listed under it.
+
+File: `examples/file-dropzone/default.vue`
+
+#### Overlay
+
+Use it to let a whole card or page take a drop without showing a drop region. Hidden at rest: drag a file over the window and the overlay fades in over its nearest positioned ancestor, here the wrapper around the card.
+
+File: `examples/file-dropzone/overlay.vue`
+
+### States
+
+#### Disabled
+
+Use it while files cannot be added. It ignores drags and drops and emits nothing. The slotted button is disabled by the consumer.
+
+File: `examples/file-dropzone/disabled.vue`
+
+#### Invalid
+
+Use it when a required upload is missing. Inside a `Field` with `invalid`, the region takes the danger border and is described by the `Field.Error`; drops still work, and the error clears once a file arrives.
+
+File: `examples/file-dropzone/invalid.vue`
+
+### Behavior
+
+#### Accept
+
+Use it when only some file types are allowed. With `accept="image/*"`, images arrive in `drop` and other files in `reject`. Browse images opens a picker with the same filter and sorts picks the same way.
+
+File: `examples/file-dropzone/accept.vue`
+
+#### Folders
+
+Use it to upload a site or a folder tree. With `directories`, a dropped folder is walked and every file inside arrives in `drop` with its `webkitRelativePath`; Browse folder opens the folder picker (`<input webkitdirectory>`) and is hidden on a touch screen, where phones cannot pick a folder; the title names both paths. `FileTokenGroup` names each file by its path.
+
+File: `examples/file-dropzone/folders.vue`

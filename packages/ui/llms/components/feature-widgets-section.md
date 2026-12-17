@@ -77,5 +77,16 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/feature-widgets-section/default.vue`
-- Live scenes: `examples/feature-widgets-section/live-scenes.vue`
+### Default
+
+Use it to offer the ways into a product side by side, as the Functions page does: the overline, headline and lead centered over two calls to action, then three illustrated cells in a three-column bento grid. A copy button puts a prompt on the clipboard for the agent path, and outlined link buttons serve the Console and terminal paths. A band with no items renders nothing at all.
+
+File: `examples/feature-widgets-section/default.vue`
+
+### Content
+
+#### Live scenes
+
+Use a `scene` per cell to draw a `ConsoleMockup` console fragment, which plays its beat while the pointer is over the cell. The last cell carries a link and a copy button together; the copy button reads Copied for two seconds after a copy.
+
+File: `examples/feature-widgets-section/live-scenes.vue`

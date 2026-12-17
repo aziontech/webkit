@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/dashboard/dashboard-configurable/dashboard-configurable.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-configurable")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DashboardGrid](../../components/dashboard-grid.md), [DonutChart](../../components/donut-chart.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [InputGroup](../../components/input-group.md), [PageHeader](../../components/page-header.md), [Subheader](../../components/subheader.md), [Tag](../../components/tag.md), `use-announcer`, `use-locale`, `utils/format-bytes`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DashboardGrid](../../components/dashboard-grid.md), [DonutChart](../../components/donut-chart.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [Subheader](../../components/subheader.md), [Tag](../../components/tag.md), `use-announcer`, `use-locale`, `utils/format-bytes`
 - Skills: `azion-ui-data-viz`, `azion-ui-layout`, `azion-ui-states`
 
 ## Asked as

@@ -81,6 +81,42 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-frame/default.vue`
-- Media: `examples/doc-frame/media.vue`
-- Autoplay: `examples/doc-frame/autoplay.vue`
+### Default
+
+Use the default slot when the thing being framed is not a file: a frame around composed markup, with a caption under it.
+
+File: `examples/doc-frame/default.vue`
+
+### Content
+
+#### Image
+
+A still image: pass a `src` and its `alt`. `width` and `height` (the file's pixel size) reserve the box before the image loads, so nothing below it moves. When the still is the top of the page, set `fetchPriority` to `high`: it loads at once instead of lazily, ahead of the rest. Azion UI ships no screenshots, so the source here is the neutral `@aziontech/ui/assets/placeholder-image.svg`; pass your own.
+
+File: `examples/doc-frame/image.vue`
+
+#### Clip
+
+A recording the reader chooses to play. The same `src` prop covers it: a source ending in a clip extension (`.mp4`, `.webm`, `.mov`, …) renders as a player with controls, labelled from the same `alt`, and `width` and `height` reserve its box. Azion UI ships no recordings, so the source here is the neutral `@aziontech/ui/assets/placeholder-clip.webm`; pass your own.
+
+File: `examples/doc-frame/clip.vue`
+
+#### With hint
+
+Use `hint` when the sentence above leads into the picture. The hint precedes the frame and stays on the start edge of the text, because it is read in the flow of the sentence above it; the caption belongs to the picture, so it centers under it.
+
+File: `examples/doc-frame/with-hint.vue`
+
+#### With rich caption
+
+Use the `caption` slot when the caption carries a bold run, a link or a code chip. The plain case is the `caption` string prop, which stays as the slot's fallback.
+
+File: `examples/doc-frame/with-rich-caption.vue`
+
+### Behavior
+
+#### Autoplay
+
+Use `autoplay` for a clip that loops as decoration. It must not seize the reader's speakers or take over an iOS viewport, and with nobody there to replay it, it loops: `autoplay` implies muted, inline and looping, and swaps the player controls for one pause control the keyboard reaches. Under a reduced-motion preference the clip waits on its first frame until the reader presses play. The frame applies the rule on both authoring paths: to the `autoplay` prop, and to a clip written by hand in the slot. Azion UI ships no recordings, so the clip here is the neutral `@aziontech/ui/assets/placeholder-clip.webm`; pass your own.
+
+File: `examples/doc-frame/autoplay.vue`

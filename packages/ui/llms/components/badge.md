@@ -72,6 +72,56 @@ Badge is non-interactive: it has no hover, focus, active, or disabled states and
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/badge/default.vue`
-- Severities: `examples/badge/severities.vue`
-- Sizes: `examples/badge/sizes.vue`
+### Variants
+
+#### Default
+
+A count on an icon, an avatar or a button, or beside a heading: `variant="primary"` at `size="medium"`, the defaults. Use it for the one count a view singles out.
+
+File: `examples/badge/default.vue`
+
+#### Secondary
+
+`variant="secondary"` for a count that sits beside the primary one, such as drafts. Set every count beside a word that says what it counts.
+
+File: `examples/badge/secondary.vue`
+
+### Severities
+
+#### Neutral
+
+`severity="neutral"` for a count with no outcome, such as archived items. A severity wins over `variant` when both are set.
+
+File: `examples/badge/neutral.vue`
+
+#### Info
+
+`severity="info"` for a count of things to read, such as updates.
+
+File: `examples/badge/info.vue`
+
+#### Success
+
+`severity="success"` for a count of good outcomes, such as passed checks.
+
+File: `examples/badge/success.vue`
+
+#### Warning
+
+`severity="warning"` for a count that needs attention, such as warnings.
+
+File: `examples/badge/warning.vue`
+
+#### Danger
+
+`severity="danger"` for a count of failures, such as errors.
+
+File: `examples/badge/danger.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small` (20px), `medium` (24px, the default) and `large` (30px). Pick the step that matches the text beside the count; every size grows with the text size.
+
+File: `examples/badge/sizes.vue`

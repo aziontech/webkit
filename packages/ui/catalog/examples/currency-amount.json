@@ -2,12 +2,14 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Default small currency with prefix and billing-period suffix.",
+   "title": "Default",
+   "summary": "Use for a price in a table row or a list cell, such as the monthly price of a plan in a billing table: the `$` prefix, the figure and a billing-period suffix, at `size=\"small\"`.",
    "file": "examples/currency-amount/default.vue"
   },
   {
    "name": "Sizes",
-   "summary": "The three steps of the ladder. `large` bottom-aligns the suffix against the figure; the smaller two centre it.",
+   "title": "Sizes",
+   "summary": "The whole scale side by side. Pick the size by reading distance: `small` in tables and lists, `medium` (the default) for an amount on a card, `large` only for the headline figure of a pricing card. `large` bottom-aligns the suffix against the figure; the smaller two centre it.",
    "file": "examples/currency-amount/sizes.vue"
   }
  ]

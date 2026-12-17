@@ -135,6 +135,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/payment-card-form/default.vue`
-- Sizes: `examples/payment-card-form/sizes.vue`
-- Disabled: `examples/payment-card-form/disabled.vue`
+### Default
+
+Use to add or replace the card on an account: the card fields inside a `Card`, in the form that owns Cancel and Update. The submit calls `validate()`, which shows each message and focuses the first field to fix.
+
+File: `examples/payment-card-form/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale stacked: `size` sets the height of every field, small, medium and large. Match it to the fields around the form. `show-country` is off here, for a form that collects the billing country elsewhere.
+
+File: `examples/payment-card-form/sizes.vue`
+
+### States
+
+#### Disabled
+
+Use while the card is being saved: `disabled` locks every field.
+
+File: `examples/payment-card-form/disabled.vue`
+
+#### Error
+
+Use when the payment partner declines the card or a field fails: `errors` carries a declined number from the payment partner and the date and code messages, so each field shows its message in the danger tone and sets `aria-invalid`. On a submit, `validate()` shows the form's own messages the same way.
+
+File: `examples/payment-card-form/error.vue`

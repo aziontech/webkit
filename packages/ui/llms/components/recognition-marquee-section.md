@@ -80,4 +80,8 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/recognition-marquee-section/default.vue`
+### Default
+
+Use the band to show what analysts say about the product, as the analyst-recognitions page does: the eyebrow and headline above a framed strip of seven signed recognitions, each marked by its firm logo. A band with no items renders nothing at all.
+
+File: `examples/recognition-marquee-section/default.vue`

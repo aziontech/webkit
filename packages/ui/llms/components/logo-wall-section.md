@@ -85,6 +85,30 @@ No built-in strings: the title, the quote, the client names and the action label
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/logo-wall-section/default.vue`
-- Quote band: `examples/logo-wall-section/quote-band.vue`
-- Registry: `examples/logo-wall-section/registry.vue`
+### Variants
+
+#### Default
+
+Use `variant="wall"` (the default) for the customers band: the overline and headline over a nine-mark logo wall, with one signed quote from Zoop in the aside and a link out to its case study. A band with no logos and no quote renders only its title.
+
+File: `examples/logo-wall-section/default.vue`
+
+#### Quote band
+
+Use `variant="quote"` to set one quote alone as a full-width band, with no logos: the design sample's QuoteBand. The quote takes the band-sized `signed` register (`quote-variant`, the default).
+
+File: `examples/logo-wall-section/quote-band.vue`
+
+#### Quote highlight
+
+Use `quote-variant="highlight"` on the quote band for a featured quote: the larger register with the company mark beside the text.
+
+File: `examples/logo-wall-section/quote-highlight.vue`
+
+### Content
+
+#### Registry
+
+Use the client registry to build the wall: each entry's light and dark pair, or its single file with the `artwork` that says which theme inverts it, is drawn right on both themes by `ThirdPartyLogo`. The quote's company mark comes from the registry too, and an outlined `secondary-action` sits beside the primary one.
+
+File: `examples/logo-wall-section/registry.vue`

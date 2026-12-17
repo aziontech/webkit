@@ -82,15 +82,23 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use the directory to list every product of the platform by group, as Home places it: the section title over four product groups, framed with corner marks. Items without a title or a link are skipped, and a band with no linked item renders nothing at all.",
    "file": "examples/platform-directory-section/default.vue"
   },
   {
-   "name": "Three groups",
-   "file": "examples/platform-directory-section/three-groups.vue"
+   "name": "WithHeader",
+   "title": "With header",
+   "group": "Content",
+   "summary": "Add an eyebrow, the headline and one sentence under it when the directory needs its own introduction, and an anchor so a page can link to the band with a #hash.",
+   "file": "examples/platform-directory-section/with-header.vue"
   },
   {
-   "name": "With header",
-   "file": "examples/platform-directory-section/with-header.vue"
+   "name": "ThreeGroups",
+   "title": "Three groups",
+   "group": "Layout",
+   "summary": "Check the layout for an odd number of groups: three groups fan out to three columns; between the small and the large breakpoints the third spans the row, so no empty cell shows the rule colour.",
+   "file": "examples/platform-directory-section/three-groups.vue"
   }
  ],
  "docs": "components/platform-directory-section.md"

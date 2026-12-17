@@ -106,5 +106,14 @@ _None. Exports: `"./artifact-preview"`. Composed DS components: `button` (Open),
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/artifact-preview/default.vue`
-- Table: `examples/artifact-preview/table.vue`
+### Default
+
+Use it in a message to show a generated file the reader can copy or open in full. A generated configuration file: file icon, name, size and format, a short code preview, Copy and Open; Open is where the owner shows the full file in a side panel.
+
+File: `examples/artifact-preview/default.vue`
+
+### Table
+
+Use it for a generated export the reader downloads. A generated CSV export with its first rows as an inline table preview and a Download control.
+
+File: `examples/artifact-preview/table.vue`

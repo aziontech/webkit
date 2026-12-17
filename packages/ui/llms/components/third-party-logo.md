@@ -93,6 +93,58 @@ No built-in strings: the accessible name and the wordmark are the `name` the con
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/third-party-logo/default.vue`
-- Sizes: `examples/third-party-logo/sizes.vue`
-- Variants: `examples/third-party-logo/variants.vue`
+### Variants
+
+#### Default
+
+Use to show a client or partner logo in its own colours, such as on a customer wall: a client from the asset registry, `variant="color"` (the default), which keeps each file's colours. Its dark-theme file and its light-theme file both render, and the theme reveals one.
+
+File: `examples/third-party-logo/default.vue`
+
+#### Monochrome
+
+Use when a row of logos must read as one, such as a logo wall in a quiet band: `variant="monochrome"` paints one silhouette per theme, black on light and white on dark. A light/dark pair draws one file in this ink.
+
+File: `examples/third-party-logo/monochrome.vue`
+
+#### Text ink
+
+Use when the logo should match the text around it: `variant="current"` takes the surface's text colour, here `--text-muted`.
+
+File: `examples/third-party-logo/text-ink.vue`
+
+#### Knockout
+
+Use for a logo set on a coloured fill, such as an orange `--primary` band: `variant="knockout"` pins the mark black.
+
+File: `examples/third-party-logo/knockout.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small` (16 px), `medium` (24 px, the default) and `large` (32 px), on the same client pair and on a wordmark with no file. The width follows each file's aspect ratio.
+
+File: `examples/third-party-logo/sizes.vue`
+
+### Content
+
+#### Light artwork
+
+Use when a vendor ships only one file, drawn for dark surfaces: `artwork="light"` keeps it as is on the dark theme and inverts it on the light theme.
+
+File: `examples/third-party-logo/light-artwork.vue`
+
+#### Wordmark
+
+Use when there is no logo file for the company: a name with no `src` draws its wordmark in type.
+
+File: `examples/third-party-logo/wordmark.vue`
+
+### Compositions
+
+#### Markdown
+
+Use to put a logo in a docs page, here the colour symbol of a coding agent, Claude: `DocMarkdown` turns a `<ThirdPartyLogo name="…" src="…" />` tag into a real `ThirdPartyLogo`. `src` is the URL of the logo file, the same value the props and page JSON take.
+
+File: `examples/third-party-logo/markdown.vue`

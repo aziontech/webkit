@@ -102,5 +102,28 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/video-player/default.vue`
-- Statuses: `examples/video-player/statuses.vue`
+### Statuses
+
+#### Default
+
+A ready video, the default `status="success"`, for a clip people watch in place: a poster, an English caption track and every control (play, seek, mute, volume, captions and full screen).
+
+File: `examples/video-player/default.vue`
+
+#### Pending
+
+`status="pending"` while a generated video waits to start generating: a placeholder and a progress bar with no value, and no controls until it plays.
+
+File: `examples/video-player/pending.vue`
+
+#### Running
+
+`status="running"` while the video generates; `progress` shows the percentage done, and leaving it unset shows an indeterminate bar.
+
+File: `examples/video-player/running.vue`
+
+#### Error
+
+`status="error"` when generation failed: the app's message in `error` under the title, and Try again with `retryable` and a `retry` listener that starts the generation over.
+
+File: `examples/video-player/error.vue`

@@ -79,4 +79,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/customer-use-cases-section/default.vue`
+### Default
+
+Use it to list what customers build with a product, as the SQL Database page does: the product name as overline, the headline and lead in the title cell with a link out to the documentation, and four icon-led use cases filling the rest of the three-column frame. A band with no items renders nothing at all.
+
+File: `examples/customer-use-cases-section/default.vue`

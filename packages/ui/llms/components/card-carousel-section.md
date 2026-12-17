@@ -88,5 +88,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/card-carousel-section/default.vue`
-- Plain cards: `examples/card-carousel-section/plain.vue`
+### Default
+
+Use the band for a row of linked cards that scrolls, like the "See how to use" band of a product page: the title at the start of the row, the previous and next controls at its end, and six cards in a track that scrolls past the row. Each card is an eyebrow, a heading, a sentence and a mono "See example" label; the heading is the link and the whole card is its hit area, so hovering anywhere nudges the arrow.
+
+File: `examples/card-carousel-section/default.vue`
+
+### Plain
+
+Use plain cards when the items lead nowhere, here industries with no eyebrow and no link: each card is a heading and a sentence, with no hover state and no link label. The band takes an eyebrow above its own title.
+
+File: `examples/card-carousel-section/plain.vue`

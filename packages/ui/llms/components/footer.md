@@ -106,6 +106,22 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/footer/default.vue`
-- SitePlacement: `examples/footer/site-placement.vue`
-- Console: `examples/footer/console.vue`
+### Variants
+
+#### Default
+
+Use anywhere that is not a marketing or a console page, such as the end of a docs page: `variant="content"`, the default, runs full bleed across the zone that holds it and draws no rule above itself. Four link columns sit above the bottom bar, which holds the Azion mark and the social icons at the start and the status indicator and the language select at the end, in one row. Below md the bar stacks, the mark and icons over the status and language, and the columns fold to two.
+
+File: `examples/footer/default.vue`
+
+#### Site placement
+
+Use under a marketing page: `variant="site"` spans the page like the site header, opens on a plain full-width rule like the header's, with no corner marks, and insets its columns and bottom bar to the header measure so they line up under the header's brand.
+
+File: `examples/footer/site-placement.vue`
+
+#### Console
+
+Use under a console page: `variant="console"` is one slim bar with the Azion mark, the column's links on one line (the column title names the navigation for assistive tech), and the status and language at the end. It wraps to a second row on a narrow screen.
+
+File: `examples/footer/console.vue`

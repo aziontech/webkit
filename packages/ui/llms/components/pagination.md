@@ -108,6 +108,56 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/pagination/default.vue`
-- Buttons: `examples/pagination/buttons.vue`
-- DataDriven: `examples/pagination/data-driven.vue`
+### Default
+
+Use the compound form when you own the page state and want to place every part by hand: page-info text (`Pagination.Description`), Previous, the numbers, the overflow and Next (`Pagination.Button`), and a rows-per-page selector (`Pagination.PageSize`), assembled from the dot-notation sub-components.
+
+File: `examples/pagination/default.vue`
+
+### Types
+
+#### Previous
+
+Use `type="previous"` to step back one page. It is icon-only (`az az-chevron-left`, mirrored in right-to-left), so name it with `aria-label`; it has no surface of its own and reads against the strip.
+
+File: `examples/pagination/previous.vue`
+
+#### Next
+
+Use `type="next"` to step forward one page. It is icon-only (`az az-chevron-right`, mirrored in right-to-left), so name it with `aria-label`; it has no surface of its own and reads against the strip.
+
+File: `examples/pagination/next.vue`
+
+#### Number
+
+Use `type="number"` for a page the person can jump to; it is the only type that renders its default slot. The buttons are butted into one segmented strip: the frame, border and end radii come from the `Pagination` root, so you compose the buttons and nothing else.
+
+File: `examples/pagination/number.vue`
+
+#### More
+
+Use `type="more"` for the pages a long range leaves out. It draws an inert ellipsis: hidden from assistive tech, out of the tab order, and it never emits `click`.
+
+File: `examples/pagination/more.vue`
+
+### States
+
+#### Active
+
+Use `active` on the current page: it takes the selected surface and sets `aria-current="page"`. In composition mode you set it yourself on every page change.
+
+File: `examples/pagination/active.vue`
+
+#### Disabled
+
+Use `disabled` when a step is not possible, such as Previous on the first page. A disabled number is skipped by Tab; a disabled Previous or Next keeps its tab stop and ignores the click, so focus is never dropped.
+
+File: `examples/pagination/disabled.vue`
+
+### Behavior
+
+#### Data driven
+
+Use data-driven mode for most lists: pass `total` and bind `v-model:page` / `v-model:page-size`. The Pagination renders its own info text, windowed page numbers, overflow ellipsis and rows-per-page selector, and emits `update:page` / `update:pageSize`.
+
+File: `examples/pagination/data-driven.vue`

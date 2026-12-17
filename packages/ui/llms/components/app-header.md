@@ -106,6 +106,38 @@ right-to-left: the start region is on the right there. 6.0 removed the physical 
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/app-header/default.vue`
-- WithLabel: `examples/app-header/with-label.vue`
-- ContentZone: `examples/app-header/content-zone.vue`
+### Variants
+
+#### Default
+
+Use as the top bar of a console or product screen: the shell in the default `content` variant, with the Azion logo in the brand slot at the start region, leaving the center and end regions ready for your content.
+
+File: `examples/app-header/default.vue`
+
+#### Site placement
+
+Use on a marketing page: `variant="site"` keeps the bar's surface across the window, but caps its regions at the site header measure (`--layout-measure-site-header`) and centres them, so the brand answers to the page instead of drifting to the window edge as the viewport grows. That cap is one rung wider than the page frame the hero, sections and footer share (`--layout-measure-site`): a bar carries the brand at one end and the account actions at the other, so it is the one band deliberately outside the frame.
+
+File: `examples/app-header/site-placement.vue`
+
+### Content
+
+#### With label
+
+Use when the bar names the product beside the brand: `label="Console"` draws the product name beside the Azion mark as an uppercase outlined label, the same lockup the docs header uses. The link is named `Azion Console home` from the locale catalog, and the visible label is hidden from assistive technology so the name is read once.
+
+File: `examples/app-header/with-label.vue`
+
+#### With account
+
+Use only on a bar with no navigation beside it, like the creation flow bar; the console shell keeps the account at the foot of its navigation. `AppHeaderAccount` (a companion part, imported on its own from `@aziontech/ui/app-header-account`) draws the signed-in account at the end of the bar as a square avatar with its own focus ring and hover, and inside `DropdownMenu.Trigger` it opens the account menu. The control is named `Account menu` from the locale catalog.
+
+File: `examples/app-header/with-account.vue`
+
+### Layout
+
+#### Content zone
+
+Use to line the bar up with the page under it: the default `content` placement runs full bleed across the zone that holds it, with its regions inset by the page boundary, so the breadcrumb starts on the same vertical as the heading under it, and retuning the boundary moves both. The mock page is here to make that vertical visible.
+
+File: `examples/app-header/content-zone.vue`

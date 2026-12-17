@@ -120,5 +120,14 @@ _none_: monolithic. The split and the handle are `Resizable`'s; the pager is `Re
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/artifact-canvas/default.vue`
-- Table: `examples/artifact-canvas/table.vue`
+### Default
+
+Use it to show a generated file in full beside the conversation. A generated SQL query with three versions in a resizable side pane next to the conversation: the pager switches versions, Copy copies the version shown, Close hides the pane and Open in the message brings it back with focus on its title.
+
+File: `examples/artifact-canvas/default.vue`
+
+### Table
+
+Use `type="table"` for generated data the reader may download. A generated table with one version and Download; Regenerate marks the canvas as streaming, which locks the pager and marks the body busy until the new version arrives.
+
+File: `examples/artifact-canvas/table.vue`

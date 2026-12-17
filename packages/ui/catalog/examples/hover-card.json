@@ -2,18 +2,23 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "A user link inside a sentence. Rest the pointer on it or tab to it: after `openDelay` (500 ms) the card shows who the person is; it stays while the pointer moves onto it and closes after `closeDelay` (300 ms) or on `Esc`.",
+   "title": "Default",
+   "summary": "Use it to preview who or what a link points at without leaving the page, here a user link inside a sentence. Rest the pointer on it or tab to it: after `openDelay` (500 ms) the card shows who the person is; it stays while the pointer moves onto it and closes after `closeDelay` (300 ms) or on `Esc`.",
    "file": "examples/hover-card/default.vue"
   },
   {
-   "name": "ResourcePreview",
-   "summary": "Rest the pointer on the resource name or tab to it, the main use in tables: the card shows status, region, last deploy and domain, the same facts the resource page shows.",
-   "file": "examples/hover-card/resource-preview.vue"
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use `disabled` when the card must not open: the link stays, and the card never opens.",
+   "file": "examples/hover-card/disabled.vue"
   },
   {
-   "name": "Disabled",
-   "summary": "`disabled` keeps the link and never opens the card.",
-   "file": "examples/hover-card/disabled.vue"
+   "name": "ResourcePreview",
+   "title": "Resource preview",
+   "group": "Compositions",
+   "summary": "Use it on a resource name in a table, the main use: rest the pointer on the name or tab to it, and the card shows status, region, last deploy and domain, the same facts the resource page shows.",
+   "file": "examples/hover-card/resource-preview.vue"
   }
  ]
 }

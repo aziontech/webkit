@@ -117,5 +117,40 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/tag-editor/default.vue`
-- Validation: `examples/tag-editor/validation.vue`
+### Default
+
+Use to edit the key and value tags of a resource, here two saved tags and a new one. Keys suggest the account's keys while typing and the environment value suggests its usual values; removing a saved tag marks it for removal with Undo, removing a new tag deletes the row.
+
+File: `examples/tag-editor/default.vue`
+
+### States
+
+#### Validation
+
+Use when the editor sits in a form with a Save button. A key with the reserved `acme:` prefix (`reserved-prefix`) and a duplicated key show their errors as they are typed; Save runs `validate()`, which also flags empty keys. The saved tag marked for removal does not count toward the limit of five.
+
+File: `examples/tag-editor/validation.vue`
+
+#### Server errors
+
+Use when the server rejects a tag on save: pass its messages through `errors`, one entry per row aligned with `tags`, and each shows on its cell in place of the built-in checks.
+
+File: `examples/tag-editor/server-errors.vue`
+
+#### At limit
+
+Use when a resource takes a fixed number of tags: at the `limit`, Add is disabled and the line under the list says the limit is reached. Undo on the tag marked for removal stays focusable and gives the same reason, since restoring it would go over.
+
+File: `examples/tag-editor/at-limit.vue`
+
+#### Empty
+
+Use for a resource with no tags yet: the empty line says so above Add, and Add stays available.
+
+File: `examples/tag-editor/empty.vue`
+
+#### Disabled
+
+Use while the person cannot change the tags, such as without edit permission: `disabled` disables every control and drops the tags-left line.
+
+File: `examples/tag-editor/disabled.vue`

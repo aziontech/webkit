@@ -112,15 +112,80 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "A person or an organization shown by initials: the square avatar, `variant=\"square\"` at `size=\"medium\"`, the defaults. Initials from `label` show when there is no image.",
    "file": "examples/avatar/default.vue"
   },
   {
-   "name": "Variants",
-   "file": "examples/avatar/variants.vue"
+   "name": "Circle",
+   "title": "Circle",
+   "group": "Variants",
+   "summary": "`variant=\"circle\"` for a round avatar. Both shapes take every size and every content mode (initials, icon, image).",
+   "file": "examples/avatar/circle.vue"
+  },
+  {
+   "name": "Online",
+   "title": "Online",
+   "group": "Statuses",
+   "summary": "`presence=\"online\"` when the person can be reached now. The presence joins the accessible name (\"Jane Doe, online\"), and the dot sits on a photo and on both shapes at every size too.",
+   "file": "examples/avatar/online.vue"
+  },
+  {
+   "name": "Away",
+   "title": "Away",
+   "group": "Statuses",
+   "summary": "`presence=\"away\"` when the person is idle; the accessible name reads \"John Smith, away\".",
+   "file": "examples/avatar/away.vue"
+  },
+  {
+   "name": "Busy",
+   "title": "Busy",
+   "group": "Statuses",
+   "summary": "`presence=\"busy\"` when the person should not be disturbed.",
+   "file": "examples/avatar/busy.vue"
+  },
+  {
+   "name": "Offline",
+   "title": "Offline",
+   "group": "Statuses",
+   "summary": "`presence=\"offline\"` when the person cannot be reached now.",
+   "file": "examples/avatar/offline.vue"
   },
   {
    "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side with initials: `small` (24px), `medium` (32px, the default) and `large` (48px).",
    "file": "examples/avatar/sizes.vue"
+  },
+  {
+   "name": "WithIcon",
+   "title": "With icon",
+   "group": "Icons",
+   "summary": "The fallback icon, for an avatar with neither `src` nor `label`. `icon` takes an Azion icon class and defaults to `az az-user`.",
+   "file": "examples/avatar/with-icon.vue"
+  },
+  {
+   "name": "WithImage",
+   "title": "With image",
+   "group": "Content",
+   "summary": "A photo when `src` is set; it takes precedence over the initials from `label` and over the fallback icon, and `alt` names it.",
+   "file": "examples/avatar/with-image.vue"
+  },
+  {
+   "name": "Pattern",
+   "title": "Pattern",
+   "group": "Content",
+   "summary": "A generated marble mark for an organization with no logo, `pattern=\"marble\"`: each name seeds its own mark, here in the default palette.",
+   "file": "examples/avatar/pattern.vue"
+  },
+  {
+   "name": "PatternColors",
+   "title": "Pattern colors",
+   "group": "Content",
+   "summary": "The marble mark in a palette passed through `colors`, so the marks match a product's colors.",
+   "file": "examples/avatar/pattern-colors.vue"
   }
  ],
  "docs": "components/avatar.md"

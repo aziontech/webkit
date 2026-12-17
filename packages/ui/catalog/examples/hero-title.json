@@ -2,18 +2,44 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Overline, `h1` and description, aligned to the start — the alignment that pairs with a backdrop weighted to one side.",
+   "title": "Default",
+   "summary": "Use it for the copy of a hero whose backdrop is weighted to one side: overline, `h1` and description, aligned to the start.",
    "file": "examples/hero-title/default.vue"
   },
   {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole headline scale side by side: `medium`, the default, steps one rung below `large`. Use `large` for the opening a page leads with, as the `large` Hero bands do.",
+   "file": "examples/hero-title/sizes.vue"
+  },
+  {
    "name": "Highlight",
-   "summary": "The opening phrase painted in the brand accent. It is a `span` inside the same `h1`, so the accessible name is still the full sentence — only the paint differs.",
+   "title": "Highlight",
+   "group": "Content",
+   "summary": "Set `title-highlight` to paint the opening phrase in the brand accent. It is a `span` inside the same `h1`, so the accessible name is still the full sentence; only the paint differs.",
    "file": "examples/hero-title/highlight.vue"
   },
   {
+   "name": "WithActions",
+   "title": "With actions",
+   "group": "Content",
+   "summary": "Fill the `actions` slot with the hero's buttons; a hero button is the page's primary target on a 320 px screen. The slot owns its own responsive layout and measures its own container rather than the viewport: a content-width row from `20rem` up, wrapping when a pair is too long, and a full-width stack below it.",
+   "file": "examples/hero-title/with-actions.vue"
+  },
+  {
    "name": "Centered",
-   "summary": "The whole block centered — for a hero whose backdrop is symmetric or that leads with one statement. The eyebrow carries a `//` prefix, set with `eyebrow-prefix`.",
+   "title": "Centered",
+   "group": "Layout",
+   "summary": "Set `align=\"center\"` for a hero whose backdrop is symmetric or that leads with one statement: the whole block is centered. The eyebrow carries a `//` prefix, set with `eyebrow-prefix`.",
    "file": "examples/hero-title/centered.vue"
+  },
+  {
+   "name": "MobileCentered",
+   "title": "Mobile centered",
+   "group": "Layout",
+   "summary": "Set `mobile-align=\"center\"` for a hero whose copy sits beside art on a wide screen and stacks above it on a phone: centered below `md` only, aligned to the start from `md` up. An eyebrow longer than the column wraps instead of overflowing it. Open the example on its own to see it at phone width.",
+   "file": "examples/hero-title/mobile-centered.vue"
   }
  ]
 }

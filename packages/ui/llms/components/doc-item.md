@@ -80,5 +80,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-item/default.vue`
-- Variants: `examples/doc-item/variants.vue`
+### Default
+
+Use a list of linked rows to send the reader to the next page, in the documented composition: a `RegistrationFrame` holding an `ItemList`. The link wraps the name and stretches over the row, so the whole row is the hit area with one tab stop per entry, and the trailing chevron says it travels.
+
+File: `examples/doc-item/default.vue`
+
+### Icons
+
+#### Without icon
+
+Leave `icon` out when no glyph fits the entry: the row keeps its title, its copy and its link, with no leading glyph.
+
+File: `examples/doc-item/without-icon.vue`
+
+### Behavior
+
+#### External
+
+Use it for a destination outside the documentation: an absolute URL, `mailto:` or `target="_blank"` swaps the chevron for a diagonal arrow, and `target="_blank"` adds `rel="noopener noreferrer"`.
+
+File: `examples/doc-item/external.vue`
+
+#### Inert
+
+Leave `href` out for a row that names a concept and goes nowhere: the title is plain text, there is no hover, and the trailing glyph region disappears.
+
+File: `examples/doc-item/inert.vue`

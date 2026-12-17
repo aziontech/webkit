@@ -116,6 +116,44 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/rating/default.vue`
-- Sizes: `examples/rating/sizes.vue`
-- Readonly: `examples/rating/readonly.vue`
+### Default
+
+Use to ask for a score, such as rating a conversation: an empty, `clearable` rating bound with `v-model`. One tab stop, the arrow keys move the score, the clear button resets it to 0.
+
+File: `examples/rating/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `size` small, medium and large draws 16, 20 and 24 px stars in 24, 28 and 32 px targets, 44 px on a touch screen.
+
+File: `examples/rating/sizes.vue`
+
+### States
+
+#### Readonly
+
+Use to show a score instead of asking for it, such as product averages in a list: `readonly` shows averages to the nearest half star, announced as one image ("Rated 4.5 out of 5"); the review count stays in text beside it.
+
+File: `examples/rating/readonly.vue`
+
+#### Disabled
+
+Use when the score cannot change right now: `disabled` keeps the score visible and takes every star and the clear button out of the tab order.
+
+File: `examples/rating/disabled.vue`
+
+#### Invalid
+
+Use when a required score was left empty: the enclosing `Field`'s `invalid` sets `aria-invalid`, draws the empty stars in the danger mark colour, and `Field.Error` says what to pick.
+
+File: `examples/rating/invalid.vue`
+
+### Compositions
+
+#### Send on select
+
+Use for a support satisfaction (CSAT) question: the star the customer picks is the answer, sent on `@select` with no Send button, then a thank-you replaces the stars and takes focus.
+
+File: `examples/rating/send-on-select.vue`

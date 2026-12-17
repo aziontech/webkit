@@ -67,6 +67,48 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-callout/default.vue`
-- Prose: `examples/doc-callout/prose.vue`
-- Variants: `examples/doc-callout/variants.vue`
+### Variants
+
+#### Default
+
+Use `variant="note"`, the default, for a point the reader should not skip. The callout is one row of prose beside the glyph, with no title row, and the same anatomy holds for every variant. It carries the info severity and its border.
+
+File: `examples/doc-callout/default.vue`
+
+#### Info
+
+Use `variant="info"` for a neutral aside, such as background that explains why a step exists. It is drawn neutral with the info glyph, so it never looks like `note`.
+
+File: `examples/doc-callout/info.vue`
+
+#### Tip
+
+Use `variant="tip"` for a friendly shortcut. It carries no severity: it takes the page's own surface and rule and the lightbulb glyph, so a shortcut is not painted the same green as a confirmed success. A `<code data-command>` chip in it copies on click and is a keyboard button.
+
+File: `examples/doc-callout/tip.vue`
+
+#### Check
+
+Use `variant="check"` to confirm that something is done, such as an issued certificate. It carries the success severity.
+
+File: `examples/doc-callout/check.vue`
+
+#### Warning
+
+Use `variant="warning"` when a step has a side effect the reader should weigh, such as a rebuild. It carries the warning severity.
+
+File: `examples/doc-callout/warning.vue`
+
+#### Danger
+
+Use `variant="danger"` before an action that cannot be undone, such as deleting a workload. It carries the danger severity.
+
+File: `examples/doc-callout/danger.vue`
+
+### Content
+
+#### Prose
+
+Use block markup when the callout needs a paragraph followed by a list. The copy region is a flow container, so block markup arriving from a server render stays inside the box instead of being pushed beside it, and the callout lays out the rhythm itself because DocProse stops at its edge.
+
+File: `examples/doc-callout/prose.vue`

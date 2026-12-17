@@ -98,6 +98,44 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/timestamp/default.vue`
-- Time zone: `examples/timestamp/time-zone.vue`
-- Log details: `examples/timestamp/log-details.vue`
+### Types
+
+#### Default
+
+The default `format="local"`: the date and time in the app's time zone, for audit records, logs and most places a moment shows. Activate it to open the panel with the UTC, local, relative and raw values, each with a copy button.
+
+File: `examples/timestamp/default.vue`
+
+#### Utc
+
+`format="utc"` shows the date and time in UTC, for logs and requests where people compare times across regions.
+
+File: `examples/timestamp/utc.vue`
+
+#### Relative
+
+`format="relative"` shows a phrase such as `5 minutes ago` that updates every minute, for recent activity where the age matters more than the exact time.
+
+File: `examples/timestamp/relative.vue`
+
+#### Time
+
+`format="time"` shows the time alone, for a row under a date header that already names the day.
+
+File: `examples/timestamp/time.vue`
+
+### Behavior
+
+#### Time zone
+
+Use it when people pick the zone they read times in. A labelled time zone field (a `Select` fed through `options`) is bound to the provider's `time-zone`: changing it changes every local time below at once, and the panel adds your browser's time when the zones differ.
+
+File: `examples/timestamp/time-zone.vue`
+
+### Compositions
+
+#### Log details
+
+Timestamps in the details panel of one request, beside its status code, where people copy the exact UTC value into a query.
+
+File: `examples/timestamp/log-details.vue`

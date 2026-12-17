@@ -70,5 +70,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-steps/default.vue`
-- WithBody: `examples/doc-steps/with-body.vue`
+### Default
+
+Use it for a procedure the reader follows in order: five titled steps, the shape the docs frame specifies.
+
+File: `examples/doc-steps/default.vue`
+
+### With body
+
+Use a step body when a step needs more than its title. A step can carry anything under its heading, such as prose, a code block or another component, and the rail stretches to cover it. Inside `DocProse`, as on a docs page, the body takes the muted prose colour and inline code its chip.
+
+File: `examples/doc-steps/with-body.vue`

@@ -105,5 +105,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/selection-bar/default.vue`
-- With select all: `examples/selection-bar/with-select-all.vue`
+### Default
+
+Use it when a person picks rows in a table and needs actions for the picked set. Here three files are picked: the bar docks at the bottom of the column on the inverted surface with a large shadow, with the count, Clear selection, and Move and Delete at the end.
+
+File: `examples/selection-bar/default.vue`
+
+### With select all
+
+Use the `start` slot to offer the whole result set once the whole page is picked: here it offers Select all 128 tickets. The actions count the selection, and Clear selection resets both.
+
+File: `examples/selection-bar/with-select-all.vue`

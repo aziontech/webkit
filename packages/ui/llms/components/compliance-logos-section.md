@@ -78,4 +78,8 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/compliance-logos-section/default.vue`
+### Default
+
+Use the band to list certifications, as the marketing site places it: the certifications headline and lead in the media split, five certification badges in a frame grid, and a closing "See more" cell linking to the compliance page. A band with no title renders nothing at all.
+
+File: `examples/compliance-logos-section/default.vue`

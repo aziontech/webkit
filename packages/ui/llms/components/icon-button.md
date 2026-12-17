@@ -105,6 +105,70 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/icon-button/default.vue`
-- Variants: `examples/icon-button/variants.vue`
-- Sizes: `examples/icon-button/sizes.vue`
+### Variants
+
+#### Default
+
+The main icon-only action of a view, such as Add: `variant="primary"` at `size="large"`, the defaults. Every IconButton needs an `aria-label`, its accessible name.
+
+File: `examples/icon-button/default.vue`
+
+#### Secondary
+
+A second icon action beside the primary one, such as Edit.
+
+File: `examples/icon-button/secondary.vue`
+
+#### Outline
+
+A neutral icon action in a toolbar or a card header, beside other outlined controls, such as Refresh.
+
+File: `examples/icon-button/outline.vue`
+
+#### Ghost
+
+A low-emphasis icon action inside a row or a panel, such as a More actions menu trigger.
+
+File: `examples/icon-button/ghost.vue`
+
+#### Danger
+
+An icon action that destroys data, such as Delete; pair it with a confirmation.
+
+File: `examples/icon-button/danger.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small` (28px) for dense rows, `medium` (32px) beside medium fields and in page headers, `large` (40px, the default) for the main action of a view.
+
+File: `examples/icon-button/sizes.vue`
+
+### States
+
+#### Loading
+
+Use while the action runs. Loading adopts the disabled visual treatment for clarity: a spinner replaces the icon and activation is blocked while the async action runs.
+
+File: `examples/icon-button/loading.vue`
+
+#### Disabled
+
+The action is unavailable. When the person can fix the cause, give the reason with `disabled-reason` instead.
+
+File: `examples/icon-button/disabled.vue`
+
+#### Disabled reason
+
+`disabled-reason` says why the action is unavailable: the button stays focusable, and the reason is also shown beside it so keyboard and touch users can read it.
+
+File: `examples/icon-button/disabled-reason.vue`
+
+### Behavior
+
+#### Icon transition
+
+Use for a toggle whose glyph changes, such as show and hide. `icon-transition` animates the swap when `icon` changes at runtime; the name stays "Show token" and `aria-pressed` carries the state. With a static icon it adds nothing.
+
+File: `examples/icon-button/icon-transition.vue`

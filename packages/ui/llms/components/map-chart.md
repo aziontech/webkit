@@ -129,6 +129,70 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/map-chart/default.vue`
-- Points: `examples/map-chart/points.vue`
-- View: `examples/map-chart/view.vue`
+### Default
+
+Requests by country on the dotted network map, to show where traffic comes from. Countries take five sequential steps from the lowest to the highest value. Focus the map and use the arrow keys to read each country, highest first.
+
+File: `examples/map-chart/default.vue`
+
+### States
+
+#### Loading
+
+While the data loads: a Skeleton holds the map footprint, so nothing moves when the data lands.
+
+File: `examples/map-chart/loading.vue`
+
+#### Empty
+
+When nothing matched: a gray dot field, and `empty-description` says why nothing matched.
+
+File: `examples/map-chart/empty.vue`
+
+#### Error
+
+When the data failed to load: the same gray dot field with a danger Couldn't load label and the cause. Listen to `retry` to show Try again, which loads the map again.
+
+File: `examples/map-chart/error.vue`
+
+#### Table view
+
+When a person asks for the numbers: `table-view` shows the accessible twin, the data table that is always present for assistive tech, in place of the map.
+
+File: `examples/map-chart/table-view.vue`
+
+### Content
+
+#### Points
+
+Locations as bubbles whose area follows the value, for data centers or cities.
+
+File: `examples/map-chart/points.vue`
+
+#### Value format
+
+When values are not plain counts: `valueFormat` names how values read without a function. `percent` reads `42` as `42%` and `bytes` reads `1200000000` as `1.2 GB`. A generated view uses it, since a model cannot pass `formatValue`.
+
+File: `examples/map-chart/value-format.vue`
+
+### Layout
+
+#### View
+
+When the data sits in one part of the world: `view` frames the map on it, here South America with shaded countries and bubbles together.
+
+File: `examples/map-chart/view.vue`
+
+### Compositions
+
+#### Markdown
+
+For a docs page: the same data written as a `<MapChart regions={[…]} />` tag, which `DocMarkdown` turns into a real `MapChart`. The attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/map-chart/markdown.vue`
+
+#### Page JSON
+
+For the marketing site: the same data in the page JSON. `MapChart` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"`) and `SitePage` renders the entry with no code.
+
+File: `examples/map-chart/page-entry.vue`

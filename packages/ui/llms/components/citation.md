@@ -90,4 +90,8 @@ source block, shared with the `Sources` panel)._
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/citation/default.vue`
+### Default
+
+Use it inside an answer's sentence to show where a claim comes from. Two references in a sentence, each a small chip with the site's mark and name. The second cites two sources, so it shows `+1`. Hovering or pressing a chip opens one card that stacks every cited source: site, linked title, publisher and date.
+
+File: `examples/citation/default.vue`

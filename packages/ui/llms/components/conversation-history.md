@@ -196,6 +196,50 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/conversation-history/default.vue`
-- States: `examples/conversation-history/states.vue`
-- Error: `examples/conversation-history/error.vue`
+### Default
+
+Use it for the list of past chats on a chat page. The history sits in a side panel beside the conversation on wide screens and in a start-side `Drawer` opened from a menu button on phones. New chat and a search field sit on top; conversations are grouped Today, Yesterday, Previous 7 days, Previous 30 days and Older against a fixed `now`; Delete on every row asks in a `ConfirmDialog` before the conversation goes.
+
+File: `examples/conversation-history/default.vue`
+
+### States
+
+#### Loading
+
+Use `loading` while the history loads: five placeholder rows, and the list is busy (`aria-busy`).
+
+File: `examples/conversation-history/loading.vue`
+
+#### Empty
+
+Use an empty `items` list before the first chat: the list shows `No conversations yet.`
+
+File: `examples/conversation-history/empty.vue`
+
+#### Error
+
+Use `error` with the message of a failed load: the rows give way to a danger line with the message, spoken through the page announcer and kept apart from the empty and no-match notes, and a Try again button that emits `retry` when the app listens to it.
+
+File: `examples/conversation-history/error.vue`
+
+### Layout
+
+#### Projects
+
+Use `projects` when chats are organized by project in a side panel: a collapsible Projects section with an Organize menu (sort by Recent activity or Name) and a New project button, three projects with storefront expanded to show its chats, then Recents with the chats outside any project in their date groups. Search filters across projects and Recents.
+
+File: `examples/conversation-history/projects.vue`
+
+#### Status groups
+
+Use `groupBy="status"` when the chats are agent tasks: Working holds the two running chats, Settled the finished, failed and archived ones, collapsed until opened; each row shows its age.
+
+File: `examples/conversation-history/status-groups.vue`
+
+### Compositions
+
+#### Rich rows
+
+Use it as the model for a full chat side panel: a toolbar (Search, New project, New chat), a Pinned group, rows with a tag, a description, their age and a running or failed status, and every row and project action applied to the data: pin, rename inline, share, lock, move to a project, archive and delete with Undo.
+
+File: `examples/conversation-history/rich-rows.vue`

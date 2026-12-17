@@ -2,17 +2,22 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Three tabs with sliding indicator and horizontally animated panels. The active tab is held in `v-model`; clicking a tab or using Arrow / Home / End keys updates it.",
+   "title": "Default",
+   "summary": "Use it for a few views of one subject that share a page. The active tab is held in `v-model`; a click or the Arrow, Home and End keys change it, a sliding indicator follows the active tab and the panels slide sideways as they change.",
    "file": "examples/tabs/default.vue"
   },
   {
    "name": "Centered",
-   "summary": "`Tabs.List align=\"center\"` centres the tabs over a centred catalog, as the Marketplace page does. The row still scrolls from its first tab when it overflows.",
+   "title": "Centered",
+   "group": "Layout",
+   "summary": "Use `Tabs.List align=\"center\"` to centre the tabs over a centred catalog, as the Marketplace page does. When the row overflows it still scrolls from its first tab.",
    "file": "examples/tabs/centered.vue"
   },
   {
    "name": "Scrollable",
-   "summary": "More tabs than fit the container: on narrow (mobile) widths the tab bar scrolls horizontally instead of overflowing or wrapping, the scrollbar is hidden, and the active indicator stays aligned while scrolling.",
+   "title": "Scrollable",
+   "group": "Layout",
+   "summary": "Use it when there are more tabs than fit the container: on narrow (mobile) widths the tab bar scrolls sideways instead of overflowing or wrapping, its scrollbar is hidden, and the active indicator stays aligned while it scrolls.",
    "file": "examples/tabs/scrollable.vue"
   }
  ]

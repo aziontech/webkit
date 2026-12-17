@@ -75,4 +75,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/pricing-plans-section/default.vue`
+### Default
+
+Use the band to set the plans side by side on a pricing page: Hobby, Pro and Enterprise with the Monthly / Annual toggle; only the Pro price changes with it. The Enterprise button points at the page contact band.
+
+File: `examples/pricing-plans-section/default.vue`

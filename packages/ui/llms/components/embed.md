@@ -64,6 +64,44 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/embed/default.vue`
-- Ratios: `examples/embed/ratios.vue`
-- Markdown: `examples/embed/markdown.vue`
+### Default
+
+Use to frame a video or an interactive demo from another site: one frame at the default `video` ratio, around the reserved `example.com` page standing in for a real demo. The frame is always sandboxed (scripts, forms, popups and presentation, no top-level navigation); a page of another origin also keeps its own storage, a page of the app's own origin does not. Change `ratio` and the frame changes shape without the page shifting, because the ratio is reserved before the document loads. `title` has no default on purpose: an `iframe` without one is announced as an unnamed frame, and a screen-reader user meets that name before any content.
+
+File: `examples/embed/default.vue`
+
+### States
+
+#### Unavailable
+
+Shown when the source cannot be framed: only an absolute `https` URL is framed, so an `http:`, `javascript:`, `data:` or relative `src` renders the title as muted text in the reserved box instead.
+
+File: `examples/embed/unavailable.vue`
+
+### Layout
+
+#### Square
+
+Use `ratio="square"` for a source that is square, such as a form or a social post. Pick the ratio the source already has: a `video` frame around a square form leaves bands of empty surface above and below it. The frame keeps its shape at any width; only the height follows.
+
+File: `examples/embed/square.vue`
+
+#### Wide
+
+Use `ratio="wide"` (21:9) for a cinematic video or a wide dashboard. No ratio crops a document that disagrees with it: the document just scrolls inside the frame. Each frame states its own `title`, because every embedded document needs its own name.
+
+File: `examples/embed/wide.vue`
+
+### Compositions
+
+#### Markdown
+
+Use to put an embed in a docs page: `DocMarkdown` turns a `<Embed>` tag into a real `Embed`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/embed/markdown.vue`
+
+#### Page JSON
+
+Use to put an embed on a marketing page with no code: `Embed` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so nothing is painted behind it) and `SitePage` renders the entry.
+
+File: `examples/embed/page-entry.vue`

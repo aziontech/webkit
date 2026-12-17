@@ -2,18 +2,51 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Two lists with select-and-move and move-all controls. Double-clicking an item moves it to the opposite list (and fires `item-double-click`); toggle the `moveOnDoubleClick` control to cancel the auto-move.",
+   "title": "Default",
+   "summary": "Use a transfer list to pick a subset from a list: two lists with select-and-move and move-all controls. Double-clicking an item moves it to the opposite list and fires `item-double-click`; set `moveOnDoubleClick` to `false` to keep the event and cancel the auto-move.",
    "file": "examples/transfer-list/default.vue"
   },
   {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Set `loading` on a list while its items load: that list shows a spinner and is marked busy, every move is locked, and the other list stays interactive. Set it on both lists when both sides load.",
+   "file": "examples/transfer-list/loading.vue"
+  },
+  {
    "name": "Disabled",
-   "summary": "Disabled state: selection and all move controls are inert.",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use `disabled` when the picks cannot change: selection and all move controls are inert.",
    "file": "examples/transfer-list/disabled.vue"
   },
   {
-   "name": "Loading",
-   "summary": "One side loading: the source shows a spinner and its moves are locked while the target stays interactive. Set the `loading` control to `true` for both sides, or `'target'` for the other side.",
-   "file": "examples/transfer-list/loading.vue"
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "Pass `error` when a list failed to load: the failed state shows the message with Try again, which emits `retry`, and is announced once. Each list takes this list state contract on its own.",
+   "file": "examples/transfer-list/error.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "Use `empty-title` and `empty-description` to tell the person what an empty list is for, here the target before anything is picked.",
+   "file": "examples/transfer-list/empty.vue"
+  },
+  {
+   "name": "LoadMore",
+   "title": "Load more",
+   "group": "States",
+   "summary": "Set `more-rows` when a list has another page: a Load more button follows the rows and emits `load-more`. While the page loads, `loading-more` swaps the button for a loading row and marks the list busy; the app appends the page and clears `more-rows` when none is left.",
+   "file": "examples/transfer-list/load-more.vue"
+  },
+  {
+   "name": "WithOptions",
+   "title": "With options",
+   "group": "Content",
+   "summary": "Use `options` with `v-model:target-keys` when the app holds a list of values: the two lists are derived from the picked values and each row shows its option label, no `#item` slot needed.",
+   "file": "examples/transfer-list/with-options.vue"
   }
  ]
 }

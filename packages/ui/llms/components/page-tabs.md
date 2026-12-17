@@ -88,6 +88,24 @@ No built-in strings: the tab labels and the actions come from the consumer's slo
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/page-tabs/default.vue`
-- WithActions: `examples/page-tabs/with-actions.vue`
-- FormColumn: `examples/page-tabs/form-column.vue`
+### Default
+
+Use it for the second-level navigation of a resource detail page: a full-bleed strip ruled at the bottom, its tabs at the page boundary inset (`column="full"`, the default).
+
+File: `examples/page-tabs/default.vue`
+
+### Content
+
+#### With actions
+
+Use the `actions` slot when the resource owns actions that apply to every tab, such as a service's staged-changes Tag and the outlined medium Deploy button at the end of the strip.
+
+File: `examples/page-tabs/with-actions.vue`
+
+### Layout
+
+#### Form column
+
+Use `column="form"` over a settings form, such as account settings: the strip stays full bleed while the tab row starts at the edge of the form column below it.
+
+File: `examples/page-tabs/form-column.vue`

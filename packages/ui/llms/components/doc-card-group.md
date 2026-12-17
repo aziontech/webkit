@@ -61,5 +61,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-card-group/default.vue`
-- Columns: `examples/doc-card-group/columns.vue`
+### Default
+
+Use a group to offer two or more next pages side by side, here two linked cards on the default two-column grid. The frame belongs to the group; the hairline between the cells is the shared 1px gap, painted by the cells themselves.
+
+File: `examples/doc-card-group/default.vue`
+
+### Columns
+
+Use `columns` at three when a page offers three or more routes: one column on a phone, two at the small breakpoint, three at the large one. The ring-per-cell rules stay correct at every width, and an incomplete last row is simply empty rather than a rule-coloured hole.
+
+File: `examples/doc-card-group/columns.vue`

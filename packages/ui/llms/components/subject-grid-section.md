@@ -72,4 +72,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/subject-grid-section/default.vue`
+### Default
+
+Use the band for a library of subjects with their articles, as the Learning Center places it: four subject cards with their articles and the closing call to action across the last two cells. Remove `closing` and the grid ends on the last subject; a band with no subjects renders nothing at all.
+
+File: `examples/subject-grid-section/default.vue`

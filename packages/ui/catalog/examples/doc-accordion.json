@@ -2,7 +2,8 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "One entry inside its group, open on first render with `default-open`. It has no appearance of its own outside a DocAccordionGroup.",
+   "title": "Default",
+   "summary": "Use one entry per question inside a DocAccordionGroup; it has no appearance of its own outside one. `default-open` opens it on first render.",
    "file": "examples/doc-accordion/default.vue"
   }
  ]

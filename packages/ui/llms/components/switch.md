@@ -79,6 +79,36 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/switch/default.vue`
-- Variants: `examples/switch/variants.vue`
-- Disabled: `examples/switch/disabled.vue`
+### Variants
+
+#### Default
+
+Use for a setting that takes effect as soon as it is turned on or off, such as email notifications: `variant="default"` in a horizontal `Field`, so its label sits beside it. The handle carries no icon, off or on.
+
+File: `examples/switch/default.vue`
+
+#### Privacy
+
+Use for a toggle that opens access, shown off and on: `variant="privacy"` adds a lock (off) or lock-open (on) icon inside the handle. Label the access it grants (Public profile), never a Private one.
+
+File: `examples/switch/privacy.vue`
+
+### States
+
+#### Disabled
+
+Use when a setting is unavailable, shown off and on. The lock reads the same either way, because the disabled track and handle tokens win over the checked ones, and neither click nor Space or Enter emits.
+
+File: `examples/switch/disabled.vue`
+
+#### Readonly
+
+Use when a setting is locked rather than unavailable: `readonly` keeps the on look and the tab stop, a click changes nothing, and the description says why (Always on for this plan).
+
+File: `examples/switch/readonly.vue`
+
+#### Invalid
+
+Use when a setting must be on for the rest of the configuration to work: the enclosing `Field`'s `invalid` sets `aria-invalid` and the danger border, drawn while the switch is off, and `Field.Error` says how to fix it. For a choice submitted with a form, such as accepting terms, use a Checkbox.
+
+File: `examples/switch/invalid.vue`

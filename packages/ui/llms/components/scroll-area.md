@@ -63,6 +63,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/scroll-area/default.vue`
-- Orientations: `examples/scroll-area/orientations.vue`
-- Fade: `examples/scroll-area/fade.vue`
+### Default
+
+Use for a list or a log taller than its box, such as a deployment log: a vertical scroll region (`orientation="vertical"`, the default) sized via `class`, with a themed thin scrollbar.
+
+File: `examples/scroll-area/default.vue`
+
+### Layout
+
+#### Horizontal
+
+Use `orientation="horizontal"` for one row wider than its box, such as a strip of regions: the content scrolls along the inline axis only.
+
+File: `examples/scroll-area/horizontal.vue`
+
+#### Both
+
+Use `orientation="both"` for content that overflows on both axes, such as a request log whose lines do not wrap.
+
+File: `examples/scroll-area/both.vue`
+
+### Behavior
+
+#### Fade
+
+Use `fade` to show that a list continues past its edge: only the edges that still have content fade out, and each fade grows with the distance left to scroll. Here on a vertical list and a horizontal row. The border sits on a wrapper so the fade never eats the frame.
+
+File: `examples/scroll-area/fade.vue`

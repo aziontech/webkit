@@ -110,6 +110,58 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/toggle-group/default.vue`
-- WithDisabledOption: `examples/toggle-group/with-disabled-option.vue`
-- Sizes: `examples/toggle-group/sizes.vue`
+### Default
+
+Switch between views of the same data, such as the metrics of a dashboard: five options with the first selected.
+
+File: `examples/toggle-group/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The three steps: 28px, 32px and 40px tall. Pick the one the row it sits in already uses: a group 6px off its neighbour reads as a rendering mistake.
+
+File: `examples/toggle-group/sizes.vue`
+
+### States
+
+#### Disabled
+
+The whole choice is unavailable: `disabled` disables every option: the selected one keeps its fill, so the current choice still shows, and every label dims.
+
+File: `examples/toggle-group/disabled.vue`
+
+#### With disabled option
+
+One choice is unavailable for now: four options with one disabled segment, which arrow navigation skips. `disabled` alone draws no lock.
+
+File: `examples/toggle-group/with-disabled-option.vue`
+
+#### With locked option
+
+A choice that a plan or a permission blocks: set `locked: true` beside `disabled: true` on that option: it draws the trailing lock and adds Locked to the option's name for screen readers.
+
+File: `examples/toggle-group/with-locked-option.vue`
+
+### Icons
+
+#### Icons
+
+An option can carry an icon beside its label, such as the bolt on Fast, to mark the one option that differs.
+
+File: `examples/toggle-group/icons.vue`
+
+#### Icon only
+
+Use where the glyphs are well known, such as a List and Grid view switch. With `show-labels` false each label stays as the segment's accessible name and hover title.
+
+File: `examples/toggle-group/icon-only.vue`
+
+### Layout
+
+#### Fluid
+
+A two-answer question at the head of a form card. By default the group hugs its labels; `fluid` gives it the container width and lets the options divide that row between them, instead of two pills bunched at the left with dead space beside them.
+
+File: `examples/toggle-group/fluid.vue`

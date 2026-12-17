@@ -92,6 +92,32 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/tooltip/default.vue`
-- Placements: `examples/tooltip/placements.vue`
-- AutoPlacement: `examples/tooltip/auto-placement.vue`
+### Default
+
+Use it to name an icon-only button. The tooltip opens when the person hovers or focuses the copy button.
+
+File: `examples/tooltip/default.vue`
+
+### States
+
+#### Disabled
+
+Use `disabled` to turn the hint off while the trigger stays usable. The trigger renders, and no hint appears on hover or focus.
+
+File: `examples/tooltip/disabled.vue`
+
+### Layout
+
+#### Placements
+
+Use it to pick the side a tooltip opens on. The four sides are shown side by side, each on a directional arrow trigger; hover or focus each icon button to compare them. `start` and `end` follow the text direction.
+
+File: `examples/tooltip/placements.vue`
+
+### Behavior
+
+#### Auto placement
+
+Use `side="auto"` when the trigger can sit near any edge, as in a scrolling list. It takes the first side that fits, in the order top, bottom, end, start, inside the window or the scrolling area that holds it. Here the first row has no room above, so its tooltip opens below; the others open above. The resolved side is in `data-side`.
+
+File: `examples/tooltip/auto-placement.vue`

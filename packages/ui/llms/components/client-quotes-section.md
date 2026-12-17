@@ -74,5 +74,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/client-quotes-section/default.vue`
-- Still: `examples/client-quotes-section/still.vue`
+### Default
+
+Use the band for customer quotes, as the site places it: six quotes in a framed carousel, each with its client mark and signature, and one call to action under the tabs. A band with no items renders nothing at all.
+
+File: `examples/client-quotes-section/default.vue`
+
+### Still
+
+Turn `autoplay` off when the page must not move, and set `v-model` (the selected index) when it must lead with a given customer: this band holds one quote and opens on the second client.
+
+File: `examples/client-quotes-section/still.vue`

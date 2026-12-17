@@ -152,6 +152,54 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/attribute-editor/default.vue`
-- Groups: `examples/attribute-editor/groups.vue`
-- CustomCells: `examples/attribute-editor/custom-cells.vue`
+### Default
+
+Use for a list of key and value pairs a person edits in a form, such as environment variables. Save shows the per-cell errors (live after the first Save), the list has a limit of ten rows and keeps at least one row: Add focuses the new row's key, Remove moves focus to the next row and each change is announced.
+
+File: `examples/attribute-editor/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `size` sets the default controls and the Remove button on the 28 / 32 / 40 rhythm, `small`, `medium` (the default) and `large`. Match it to the fields around the editor.
+
+File: `examples/attribute-editor/sizes.vue`
+
+### States
+
+#### Empty
+
+Use when the list may start with no rows: the editor shows its `empty` text and the Add button.
+
+File: `examples/attribute-editor/empty.vue`
+
+#### Disabled
+
+Use when the rows are shown but cannot change, such as variables the platform manages: `disabled` turns off every cell, reorder and remove control, and Add.
+
+File: `examples/attribute-editor/disabled.vue`
+
+### Content
+
+#### Custom cells
+
+Use when a column needs another control than a text input: a `Select` and a `Switch` replace the default inputs through the `cell-<key>` slots, and each control still sits inside the cell's `Field` with its label.
+
+File: `examples/attribute-editor/custom-cells.vue`
+
+### Layout
+
+#### Groups
+
+Use for rule criteria: conditions inside a group are joined by and, groups by or. Each group has its own Add condition; removing the last condition removes the group.
+
+File: `examples/attribute-editor/groups.vue`
+
+### Behavior
+
+#### Reorderable
+
+Use when the order of the rows matters, such as request headers set top to bottom: drag a row by its grip, use Move up and Move down, or press Alt+Arrow Up and Alt+Arrow Down inside a row. Each move is announced and focus stays on the moved row.
+
+File: `examples/attribute-editor/reorderable.vue`

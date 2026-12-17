@@ -71,15 +71,30 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use it to answer the objections a buyer raises before signing, here five, each written the way the reader would ask it. Every answer starts closed, so the band opens as a scannable list of questions rather than a wall of prose. A band with no items renders no frame at all.",
    "file": "examples/faq/default.vue"
   },
   {
+   "name": "RichAnswer",
+   "title": "Rich answer",
+   "group": "Content",
+   "summary": "Use the `answer` slot when an answer needs more than text, such as a link: it replaces each rendered answer, and here every answer ends on a link to the page that settles it.",
+   "file": "examples/faq/rich-answer.vue"
+  },
+  {
    "name": "Framed",
+   "title": "Framed",
+   "group": "Layout",
+   "summary": "Set `framed` when nothing on the page frames the band: it draws its own registration frame, the bottom rule and its two corner marks. The top edge is the rule of the band above it on the page, so a junction keeps one hairline and one mark per corner.",
    "file": "examples/faq/framed.vue"
   },
   {
-   "name": "Rich answer",
-   "file": "examples/faq/rich-answer.vue"
+   "name": "Markdown",
+   "title": "Markdown",
+   "group": "Compositions",
+   "summary": "Use it to put the same questions in a docs page: `DocMarkdown` turns a `<Faq>` tag into a real `Faq`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.",
+   "file": "examples/faq/markdown.vue"
   }
  ],
  "docs": "components/faq.md"

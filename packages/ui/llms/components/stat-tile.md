@@ -95,6 +95,86 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/stat-tile/default.vue`
-- Deltas: `examples/stat-tile/deltas.vue`
-- Variants: `examples/stat-tile/variants.vue`
+### Variants
+
+#### Default
+
+A metric with its change and its recent history, in `variant="mono"` (the default), the big-number mono figure of a usage strip. Blocked threats rose 12.4 percent; a rise in threats is bad, so the tile sets `inverse` and the delta reads as a regression.
+
+File: `examples/stat-tile/default.vue`
+
+#### Sans
+
+`variant="sans"` draws the large heading figure of a traffic summary. In both variants the unit is smaller, muted and sans.
+
+File: `examples/stat-tile/sans.vue`
+
+### Severities
+
+#### Good delta
+
+A good rise: with no `inverse`, a rise reads as success. Name the comparison period with `delta-label`.
+
+File: `examples/stat-tile/good-delta.vue`
+
+#### Flat delta
+
+A flat change: a delta that rounds to zero reads as neutral.
+
+File: `examples/stat-tile/flat-delta.vue`
+
+### States
+
+#### Loading
+
+While the value loads: a Skeleton line holds the place of the figure and the delta; a tile with a trend keeps a gray placeholder curve in its band so nothing moves when the data lands.
+
+File: `examples/stat-tile/loading.vue`
+
+#### Empty
+
+No value for the range: a dash, announced as No value. A tile with no `trend` stays at the height of a chartless tile; a tile given a row of nulls keeps its band, a gray placeholder curve marked No data, so it stays as tall as its charted neighbours. Leave out the delta rather than showing a zero.
+
+File: `examples/stat-tile/empty.vue`
+
+#### Error
+
+The value failed to load: a dash, announced as Couldn't load with the reason. A tile with no `trend` keeps the height of a chartless tile; a tile with a trend keeps its band as a neutral gray curve marked Couldn't load, never No data, so a failed request never reads as an empty range.
+
+File: `examples/stat-tile/error.vue`
+
+#### Not enough data
+
+The trend has fewer than two points: the band draws a gray placeholder curve marked Not enough data instead of a single dot, and the figure stays where a sparkline tile has it.
+
+File: `examples/stat-tile/not-enough-data.vue`
+
+### Content
+
+#### Without delta
+
+A figure with no change to report, such as a count of data centers: leave `delta` out and the tile shows the figure alone.
+
+File: `examples/stat-tile/without-delta.vue`
+
+### Behavior
+
+#### Count up
+
+When the value changes on the page: press Refresh to count the figure up from its previous value. Reduced motion renders the final value at once. Timer driven, so it is excluded from visual regression; Default is its static sibling.
+
+File: `examples/stat-tile/count-up.vue`
+
+### Compositions
+
+#### Markdown
+
+For a docs page: the same data written as a `<StatTile value={48210} />` tag, which `DocMarkdown` turns into a real `StatTile`. The attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/stat-tile/markdown.vue`
+
+#### Page JSON
+
+For the marketing site: the same data in the page JSON. `StatTile` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"`) and `SitePage` renders the entry with no code.
+
+File: `examples/stat-tile/page-entry.vue`

@@ -90,6 +90,38 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Confirm: `examples/confirm-dialog/default.vue`
-- DiscardChanges: `examples/confirm-dialog/discard-changes.vue`
-- RunAgain: `examples/confirm-dialog/run-again.vue`
+### Variants
+
+#### Confirm
+
+Use it before an action that removes something: a title, one sentence of what happens, Cancel and a danger confirm button (`variant="danger"`, the default), closed behind a visible trigger. It opens at `size="small"`, the width for a plain confirmation; `size="medium"` fits a delete with an alert and the typed name, or a body with a form or code.
+
+File: `examples/confirm-dialog/default.vue`
+
+#### Run again
+
+Use `variant="primary"` when the action commits rather than removes, such as clearing the cache again: the confirm button is primary.
+
+File: `examples/confirm-dialog/run-again.vue`
+
+### Behavior
+
+#### Typed confirmation
+
+Use it before an irreversible delete: `confirmation-phrase` adds the field, and the danger button enables only once the resource name is typed exactly.
+
+File: `examples/confirm-dialog/typed-confirmation.vue`
+
+### Compositions
+
+#### Discard changes
+
+Use it to guard unsaved changes on a form that cannot be saved from the dialog: Keep editing returns to the form and the danger Discard changes leaves it.
+
+File: `examples/confirm-dialog/discard-changes.vue`
+
+#### Save or discard
+
+Use it to guard unsaved changes on a form that can be saved from the dialog: the `actions` slot replaces the two buttons with Keep editing, an outlined Discard changes and a primary Save changes.
+
+File: `examples/confirm-dialog/save-or-discard.vue`

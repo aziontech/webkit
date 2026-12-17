@@ -95,4 +95,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/response-branches/default.vue`
+### Default
+
+Use when the reader may regenerate an assistant answer and compare the versions, here one regenerated twice: the message shows one version at a time with `‹ 3 of 3 ›` under it, Regenerate adds a version and moves to it, and the pager is locked while the new version is written.
+
+File: `examples/response-branches/default.vue`

@@ -66,4 +66,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/architecture-tabs-section/default.vue`
+### Default
+
+Use the band to walk through routing architectures, as the AI Gateway page does: five architectures with the tabs at the bottom, each drawing its diagram and holding for eight seconds (`autoplayInterval`); the failover tab names its diagram with `diagramAriaLabel`. Move the tabs with `tabsSide`, or empty `tabs` to see the band render nothing.
+
+File: `examples/architecture-tabs-section/default.vue`

@@ -105,4 +105,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/site-header-section/default.vue`
+### Default
+
+Use the header as the site's navigation: four mega-menus, the Pricing link and the account actions. Widen past `xl` to see the menus in the bar; below it, open the sheet with the menu button. Search stays in the bar at every width: the field with its ⌘K keycap (Ctrl K off a Mac) on a wide bar, a magnifier button beside the call to action on a tablet or phone, and no keycap on a touch screen. Click it or press the shortcut to open the same palette.
+
+File: `examples/site-header-section/default.vue`

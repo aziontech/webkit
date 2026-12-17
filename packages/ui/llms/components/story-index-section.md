@@ -106,6 +106,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/story-index-section/default.vue`
-- NoResults: `examples/story-index-section/no-results.vue`
-- Paged: `examples/story-index-section/paged.vue`
+### Default
+
+Use the index to let readers search and filter a library of customer stories: type in the search field or pick a facet to narrow the grid; when nothing matches, the empty state clears every filter.
+
+File: `examples/story-index-section/default.vue`
+
+### States
+
+#### No results
+
+Pass an empty `items` list when no story is published yet: the grid gives way to the empty state, and the search and filters are not drawn, since they could only ever return nothing. A search or a filter that matches nothing shows the same state with its clear-filters action (see the site example).
+
+File: `examples/story-index-section/no-results.vue`
+
+### Behavior
+
+#### Paged
+
+Set `page-size` when the library is long, here two: the grid shows the first two stories and the load-more button reveals the next page; changing the search or a facet returns to the first page. Below the large breakpoint the toolbar folds to a filter button, the shorter search placeholder and a chip per applied facet.
+
+File: `examples/story-index-section/paged.vue`

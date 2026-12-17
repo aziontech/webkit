@@ -57,10 +57,14 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use above the prompt input for the messages the reader sent while a response is generating, here two, one with an attachment; removing one cancels it by id.",
    "file": "examples/prompt-queue/default.vue"
   },
   {
    "name": "LongMessage",
+   "title": "Long message",
+   "summary": "Shows how long messages fit: a long queued message is clamped to two lines, and a long unbroken URL wraps inside its row, next to a short one.",
    "file": "examples/prompt-queue/long-message.vue"
   }
  ],

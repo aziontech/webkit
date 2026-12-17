@@ -138,6 +138,36 @@ above the next dot.
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/stepper/default.vue`
-- States: `examples/stepper/states.vue`
-- Disabled: `examples/stepper/disabled.vue`
+### Default
+
+Use it for the step rail of a create wizard: the first step is complete, the reader is on the second, and the last two are upcoming (`status="pending"`, the default). Selecting an earlier step moves the reader back to it.
+
+File: `examples/stepper/default.vue`
+
+### Statuses
+
+#### Success
+
+Use `status="success"` on a step the owner marked as answered: it fills and shows a check. On the step the reader is on, the active look wins over success.
+
+File: `examples/stepper/success.vue`
+
+#### Running
+
+Use `status="running"` while the owner checks a step's answers, such as validating the addresses: a spinner replaces the number and the step is `aria-busy`. Running outranks active, so the step on screen still says it is loading.
+
+File: `examples/stepper/running.vue`
+
+#### Error
+
+Use `status="error"` only after the reader tried to advance and a step's answer failed, such as two addresses that are not valid IPv4 ranges. Error outranks active, so a step on screen that failed still says it failed.
+
+File: `examples/stepper/error.vue`
+
+### States
+
+#### Disabled
+
+Use `disabled` on the steps after the current one until the reader answers it, which is how a create wizard renders the rail.
+
+File: `examples/stepper/disabled.vue`

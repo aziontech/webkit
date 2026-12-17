@@ -131,6 +131,74 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/hero-section/default.vue`
-- Variants: `examples/hero-section/variants.vue`
-- Bands: `examples/hero-section/bands.vue`
+### Variants
+
+#### Default
+
+Use `variant="title-band"` (the default) at `size="large"` to open a product page: the overline, headline, sentence and both actions centered in a padded band. A band with no title renders nothing, and one with no marks has no client strip.
+
+File: `examples/hero-section/default.vue`
+
+#### Center
+
+Use `variant="center"` to open the home page: it fills a screen over the dot field with the copy centered and the client strip on the floor.
+
+File: `examples/hero-section/center.vue`
+
+#### Center band
+
+Use `variant="center-band"` for a large, site-wide opening with the copy centered, such as the pricing page. Its height is fixed at large, so `size` does not apply.
+
+File: `examples/hero-section/center-band.vue`
+
+#### Compact band
+
+Use `variant="compact-band"` for a short, site-wide opening with the copy at the start, such as a changelog. Here `title-length="long"` widens the headline for a long title. Its height is fixed at medium, so `size` does not apply.
+
+File: `examples/hero-section/compact-band.vue`
+
+#### Copy beside art
+
+Use `variant="copy-beside-art"` when an illustration explains the page: the illustration sits beside the copy, with the client strip on the floor.
+
+File: `examples/hero-section/copy-beside-art.vue`
+
+#### Copy on top art
+
+Use `variant="copy-on-top-art"` when a product scene is the argument: the copy is centered over a scene in the window under it.
+
+File: `examples/hero-section/copy-on-top-art.vue`
+
+### Sizes
+
+#### Sizes
+
+The `title-band` at `size="medium"` (the default) and `size="large"`, one above the other. Use `large` for the opening a product page leads with, `medium` for a quieter page.
+
+File: `examples/hero-section/sizes.vue`
+
+### Content
+
+#### With bottom scene
+
+Use the `bottom` slot to put a picture under the copy, here a console scene under a `center-band`. The window is for a picture, never a control.
+
+File: `examples/hero-section/with-bottom-scene.vue`
+
+#### Image
+
+Use `image` instead of an illustration on `copy-beside-art` when the page opens on a photograph: it fills the media column, and a portrait one is drawn at half width, centered, on narrow screens. The eyebrow takes the `</>` prefix.
+
+File: `examples/hero-section/image.vue`
+
+#### Topology
+
+Use `levels` on `copy-on-top-art` with no scene slot to draw the Workloads topology from data under the centered copy: two domains feed the lit workload, which binds an application and a firewall. A card with no title is skipped, and a band with no levels drops the scene.
+
+File: `examples/hero-section/topology.vue`
+
+#### Arguments
+
+Use `items` to frame one row of three arguments under the hero floor, as the Firewall opening does with the large title band, a long headline (`title-length="long"`) and both actions. A band with no items drops the grid.
+
+File: `examples/hero-section/arguments.vue`

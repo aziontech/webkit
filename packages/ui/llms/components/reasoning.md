@@ -101,5 +101,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/reasoning/default.vue`
-- Streaming: `examples/reasoning/streaming.vue`
+### Default
+
+Use for reasoning that is done: it stays collapsed under `Thought for 14 seconds`, and expanding it shows the short trace with identifiers in code.
+
+File: `examples/reasoning/default.vue`
+
+### Streaming
+
+Use `streaming` while the model is still reasoning: the label reads Thinking and pulses, the trace grows inside, and Skip thinking (`skippable`) ends it early so the label shows how long it took.
+
+File: `examples/reasoning/streaming.vue`

@@ -72,5 +72,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-heading/default.vue`
-- Levels: `examples/doc-heading/levels.vue`
+### Default
+
+Use it for a section heading a reader may link to: the heading links to itself. Hover or focus it to see the underline and the link glyph; neither takes layout. Set it in `DocProse`, which owns the heading type scale; a bare `DocHeading` renders at the surrounding text size.
+
+File: `examples/doc-heading/default.vue`
+
+### Levels
+
+Pick the `level` that matches the outline of the page. Levels one to four are each a real heading tag with its own anchor, here inside `DocProse` so each level takes its size from the prose scale.
+
+File: `examples/doc-heading/levels.vue`

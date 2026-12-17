@@ -127,5 +127,14 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/navigation-menu/default.vue`
-- Active page: `examples/navigation-menu/active-page.vue`
+### Default
+
+Use it for the main navigation header of a site, composed from the menu primitives. Hover, tap or focus the "Solutions" and "Products" triggers to open their panels in the shared portal viewport; "Pricing" and "Contact" are plain link triggers. Below the sm breakpoint (40rem) "Contact" moves from the bar into the "Products" panel, so the row never wraps and the link stays one tap away.
+
+File: `examples/navigation-menu/default.vue`
+
+### Active page
+
+Use `active-key` on the root to mark the page you are on: "Pricing" carries `aria-current="page"` and the active look, with no `active` prop on its link. Moving `active-key` to "functions" would mark that entry inside the Products panel instead; each item compares its own value, so only the two items that change re-render.
+
+File: `examples/navigation-menu/active-page.vue`

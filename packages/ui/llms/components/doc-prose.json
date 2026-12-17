@@ -57,15 +57,31 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use it around the plain semantic HTML a Markdown source renders to through `DocMarkdown`: headings, paragraphs, links, inline code, both list kinds, a blockquote and a section rule, none of it carrying a class. `variant=\"page\"`, the default, is the documentation look: paragraphs and list items in muted text under default headings.",
    "file": "examples/doc-prose/default.vue"
   },
   {
+   "name": "Answer",
+   "title": "Answer",
+   "group": "Variants",
+   "summary": "`variant=\"answer\"` for an assistant's answer, where the text is the main content: paragraphs and list items take default text. A quote stays muted in both variants.",
+   "file": "examples/doc-prose/answer.vue"
+  },
+  {
    "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "Both sizes side by side. `medium`, the default, sets running text for a documentation page; use `small` for the body size of a drawer, card or panel, so a README shown inside one is not larger than the text around it.",
    "file": "examples/doc-prose/sizes.vue"
   },
   {
-   "name": "Variants",
-   "file": "examples/doc-prose/variants.vue"
+   "name": "ChromeBoundary",
+   "title": "Chrome boundary",
+   "group": "Behavior",
+   "summary": "Mark a subtree `data-doc-chrome` when a documentation component sits in the prose. `DocProse` styles descendants, so without a guard it would restyle the internals of every such component: a callout body, a code block's lines, an accordion trigger's heading. Every prose rule carries `:not([data-doc-chrome],[data-doc-chrome]_*)`, so the marked subtree is left alone while the prose around it is not.",
+   "file": "examples/doc-prose/chrome-boundary.vue"
   }
  ],
  "docs": "components/doc-prose.md"

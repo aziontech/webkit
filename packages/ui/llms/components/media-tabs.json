@@ -132,15 +132,51 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use it for up to three peer claims that share one media frame. The tabs sit at the start of the media (`tabsSide=\"start\"`, the default), stacked, each row one height and each title at the same heading size. The band opens on the first tab and advances on its own every five seconds, drawing a hairline along the active row as the interval runs down. Point at a row and the selection follows the pointer while the timer holds; click one and the timer stops for good, because a reader who has chosen should not be moved off their choice. Each row is a real button, so `Tab` reaches every claim and `Enter` selects it. Beside the media the band keeps the first three items; items past the limit are not rendered, so pick the side from how many claims the page has. Below the large breakpoint every side stacks and the active tab carries its media inside its row.",
    "file": "examples/media-tabs/default.vue"
   },
   {
-   "name": "Positions",
-   "file": "examples/media-tabs/positions.vue"
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "Use it to pick the height of a row. The whole `size` scale beside the media, one band under the other with the same three claims: `small`, `medium` (the default) and `large` hold each row to three, four and a half, and six times the padding step inside the row, and the media column matches the stack beside it to the pixel. The height is a floor, not a ceiling: at `small` this copy is taller than three padding steps, so the rows keep their text and the media grows with them. In a row of tabs (`top` or `bottom`) `small` sets the title and description two steps down, which keeps five claims from filling the band.",
+   "file": "examples/media-tabs/sizes.vue"
   },
   {
-   "name": "Sizes",
-   "file": "examples/media-tabs/sizes.vue"
+   "name": "Placeholder",
+   "title": "Placeholder",
+   "group": "States",
+   "summary": "Use it while the artwork for each claim is still to be made. An `Illustration` with no `name` draws the placeholder from the asset library, so the media frame holds its size. Name a scene per tab through the `media` slot scope when the artwork lands.",
+   "file": "examples/media-tabs/placeholder.vue"
+  },
+  {
+   "name": "TabsEnd",
+   "title": "Tabs end",
+   "group": "Layout",
+   "summary": "Use it to mirror a band that follows one with the tabs at the start: `tabsSide=\"end\"` stacks the tabs after the media and holds the first three. The seam between the tabs and the media is one hairline wherever the tabs sit.",
+   "file": "examples/media-tabs/tabs-end.vue"
+  },
+  {
+   "name": "TabsTop",
+   "title": "Tabs top",
+   "group": "Layout",
+   "summary": "Use it for four or five claims. `tabsSide=\"top\"` lays all five in one row above the media, each with its own title, description and progress hairline, and the one medium runs the full width under them. `size=\"small\"`, as here, sets the titles and descriptions smaller so five claims do not fill the band.",
+   "file": "examples/media-tabs/tabs-top.vue"
+  },
+  {
+   "name": "TabsBottom",
+   "title": "Tabs bottom",
+   "group": "Layout",
+   "summary": "Use it for four or five claims under a picture that should lead. `tabsSide=\"bottom\"` lays all five in one row below the full-width medium, each with its own title, description and progress hairline.",
+   "file": "examples/media-tabs/tabs-bottom.vue"
+  },
+  {
+   "name": "Static",
+   "title": "Static",
+   "group": "Behavior",
+   "summary": "Use it where the reader is meant to choose, not watch: a comparison they will scan back and forth, or a band under a heading that already told them what to look for. `select-on=\"click\"` with `:autoplay=\"false\"` sets the band at rest: no timer, the pointer passing over changes nothing, and only a click moves the selection.",
+   "file": "examples/media-tabs/static.vue"
   }
  ],
  "docs": "components/media-tabs.md"

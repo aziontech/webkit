@@ -61,6 +61,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/separator/default.vue`
-- WithLabel: `examples/separator/with-label.vue`
-- Orientations: `examples/separator/orientations.vue`
+### Default
+
+Use to divide two blocks of content in a column: a horizontal hairline (`orientation="horizontal"`, the default) spanning its container width.
+
+File: `examples/separator/default.vue`
+
+### Content
+
+#### With label
+
+Use a label to name the choice between two alternatives, such as "OR" between two sign-in methods: the hairline splits around the centred text. Provide the label via the `label` prop or the default slot.
+
+File: `examples/separator/with-label.vue`
+
+### Layout
+
+#### Vertical
+
+Use `orientation="vertical"` to divide items in a row, such as the facts of a resource summary: the hairline spans its container height, so the parent supplies it.
+
+File: `examples/separator/vertical.vue`

@@ -84,11 +84,30 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use a list of linked rows to send the reader to the next page, in the documented composition: a `RegistrationFrame` holding an `ItemList`. The link wraps the name and stretches over the row, so the whole row is the hit area with one tab stop per entry, and the trailing chevron says it travels.",
    "file": "examples/doc-item/default.vue"
   },
   {
-   "name": "Variants",
-   "file": "examples/doc-item/variants.vue"
+   "name": "WithoutIcon",
+   "title": "Without icon",
+   "group": "Icons",
+   "summary": "Leave `icon` out when no glyph fits the entry: the row keeps its title, its copy and its link, with no leading glyph.",
+   "file": "examples/doc-item/without-icon.vue"
+  },
+  {
+   "name": "External",
+   "title": "External",
+   "group": "Behavior",
+   "summary": "Use it for a destination outside the documentation: an absolute URL, `mailto:` or `target=\"_blank\"` swaps the chevron for a diagonal arrow, and `target=\"_blank\"` adds `rel=\"noopener noreferrer\"`.",
+   "file": "examples/doc-item/external.vue"
+  },
+  {
+   "name": "Inert",
+   "title": "Inert",
+   "group": "Behavior",
+   "summary": "Leave `href` out for a row that names a concept and goes nowhere: the title is plain text, there is no hover, and the trailing glyph region disappears.",
+   "file": "examples/doc-item/inert.vue"
   }
  ],
  "docs": "components/doc-item.md"

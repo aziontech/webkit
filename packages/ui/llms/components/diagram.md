@@ -77,6 +77,46 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/diagram/default.vue`
-- Spec: `examples/diagram/spec.vue`
-- Nodes: `examples/diagram/nodes.vue`
+### Default
+
+Use `name` when the library already has the diagram you need, here the AI Gateway cost routing. It carries its own description, so it needs no `aria-label`. Switch `name` in Controls to see every registered diagram.
+
+File: `examples/diagram/default.vue`
+
+### Types
+
+#### Nodes
+
+Use it to pick the node `type` for each part of a diagram. `app` is the quiet window of the consumer application; `pill` is the client; `card` is a platform piece with its eyebrow, icon and status; `item` is a model or provider with a mono line under its title; `tile` is an icon-only cell whose name shows on hover.
+
+File: `examples/diagram/nodes.vue`
+
+### Content
+
+#### Spec
+
+Pass a `spec` for a one-off diagram the library does not have, here the request path of a workload. The workload is the one `lit` node, the path the request takes is `active` on its nodes and edges, and the row is `wide` so the `hit` and `miss` chips have room. Narrow the canvas and the row stacks, the branches indent under the workload, and the connectors follow.
+
+File: `examples/diagram/spec.vue`
+
+### Layout
+
+#### Groups
+
+Use a group to frame part of the layout under a small label; edges can reach a group as a whole. The platform group holds a `grid` of tiles; the backend group is `dashed` and tinted with the secondary mask to mark it as outside the platform.
+
+File: `examples/diagram/groups.vue`
+
+#### Flow
+
+Use it for a vertical flow in a docs column: one `row` that stacks below the wide breakpoint. The nodes sit centred on one axis, each connector runs from the bottom centre of a node to the top centre of the next, and the `azion deploy` chip sits centred on its line.
+
+File: `examples/diagram/flow.vue`
+
+### Compositions
+
+#### Markdown
+
+Use it to put the Default diagram in a docs page: `DocMarkdown` turns a `<Diagram>` tag into a real `Diagram`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/diagram/markdown.vue`

@@ -93,5 +93,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/overflow-count/default.vue`
-- Long list: `examples/overflow-count/long-list.vue`
+### Default
+
+Use it when a cell or a line has room for one item, such as the first domain of a workload: `+3` opens a popover with the other three, each a link that opens in a new tab. The chip's name says what it counts.
+
+File: `examples/overflow-count/default.vue`
+
+### Long list
+
+Use it for a long list, such as 34 tags: past 7 items the popover adds a search box, it loads 10 at a time with Load more, the summary says how many show, and a search with no match quotes the query.
+
+File: `examples/overflow-count/long-list.vue`

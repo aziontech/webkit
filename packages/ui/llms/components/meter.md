@@ -78,6 +78,46 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/meter/default.vue`
-- Thresholds: `examples/meter/thresholds.vue`
-- Sizes: `examples/meter/sizes.vue`
+### Default
+
+A reading against a limit with no bands, such as the storage a bucket uses against the account limit, with the value formatted as bytes.
+
+File: `examples/meter/default.vue`
+
+### Severities
+
+#### Warning
+
+A plan quota near its limit: with bands from 75% warning and from 90% danger, a reading of 81% takes the warning fill. Below the first band, under 75%, the fill keeps the default blue.
+
+File: `examples/meter/warning.vue`
+
+#### Danger
+
+A plan quota at its limit: with the same bands, a reading of 96% takes the danger fill.
+
+File: `examples/meter/danger.vue`
+
+### Sizes
+
+#### Sizes
+
+All bar heights stacked: `small` (4 pixels) for a table row, `medium` (8, the default) and `large` (12).
+
+File: `examples/meter/sizes.vue`
+
+### States
+
+#### Over limit
+
+A reading over its limit: the fill takes the whole track, the value keeps its real number (112%) in the danger text color.
+
+File: `examples/meter/over-limit.vue`
+
+### Compositions
+
+#### In table
+
+A small meter with no visible label in each row of a bucket list, named by `aria-label`, with the used amount beside it in the same column, so the two columns fit a phone.
+
+File: `examples/meter/in-table.vue`

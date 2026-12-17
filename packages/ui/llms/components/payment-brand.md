@@ -79,5 +79,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/payment-brand/default.vue`
-- Brands: `examples/payment-brand/brands.vue`
+### Default
+
+Use beside the last digits of a saved card, such as `Ending in 4242` in a billing page: a Visa plate, named `Visa` because the text beside it does not say the brand.
+
+File: `examples/payment-brand/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side on one brand: `small` (20 × 32 px) for a dense table, `medium` (28 × 40 px, the default) for a row or a form.
+
+File: `examples/payment-brand/sizes.vue`
+
+### Content
+
+#### Brands
+
+Use to check which brand names draw a mark: every drawn mark (Visa, Mastercard, American Express, Diners Club, JCB, Discover, Elo, Hipercard, UnionPay) and the generic card glyph for a brand without a mark (Maestro). Pass the brand as the payment API returns it: names are normalized.
+
+File: `examples/payment-brand/brands.vue`

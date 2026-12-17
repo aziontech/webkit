@@ -98,6 +98,22 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/article-highlight-section/default.vue`
-- Selected: `examples/article-highlight-section/selected.vue`
-- Autoplay: `examples/article-highlight-section/autoplay.vue`
+### Default
+
+Use the band to open a blog with its four newest posts: the first is featured over a four-across wall of titles. Click a title, or move along the wall with the arrow, Home and End keys, to swap the featured article. Azion UI ships no editorial media, so the covers here are the neutral `@aziontech/ui/assets/placeholder-image.svg`; pass your own image URLs.
+
+File: `examples/article-highlight-section/default.vue`
+
+### Behavior
+
+#### Selected
+
+Use `v-model` (the selected index) when the band must open on a given article, here the second; a click or an arrow key writes the new index back.
+
+File: `examples/article-highlight-section/selected.vue`
+
+#### Autoplay
+
+Use `autoplay` when the band should advance the featured article on its own, every `autoplay-interval` milliseconds, with a progress line along the panel's foot; it pauses while the pointer is over the band or keyboard focus is inside it, and stays still under reduced motion. `fill` makes the band fill the first viewport under the sticky site header from the large breakpoint, as the blog opens. Azion UI ships no editorial media, so the covers here are the neutral `@aziontech/ui/assets/placeholder-image.svg`; pass your own image URLs.
+
+File: `examples/article-highlight-section/autoplay.vue`

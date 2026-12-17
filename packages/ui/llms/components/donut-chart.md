@@ -103,6 +103,64 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/donut-chart/default.vue`
-- Types: `examples/donut-chart/types.vue`
-- Sizes: `examples/donut-chart/sizes.vue`
+### Types
+
+#### Default
+
+Start here for the share of a small whole: blocked threats by country as a ring (`type="donut"`, the default) with the total in the center. Hover a slice, or focus the ring and use the arrow keys, to swap the center to that country.
+
+File: `examples/donut-chart/default.vue`
+
+#### Pie
+
+Use `type="pie"` when the share matters and the total does not: a solid disc with no center readout.
+
+File: `examples/donut-chart/pie.vue`
+
+### Sizes
+
+#### Sizes
+
+Compare the three ring diameters side by side: `small` 128, `medium` 176 (the default) and `large` 240 pixels.
+
+File: `examples/donut-chart/sizes.vue`
+
+### States
+
+#### Loading
+
+Use while the first response loads: a circular Skeleton the size of the ring.
+
+File: `examples/donut-chart/loading.vue`
+
+#### Empty
+
+Use when every slice is zero: a gray ring placeholder holds the ring footprint under a neutral label. Say why the range is empty.
+
+File: `examples/donut-chart/empty.vue`
+
+#### No match
+
+Use when filters match nothing. It is the empty state with its own copy: a no-match title and a Clear filters action in `empty-actions`.
+
+File: `examples/donut-chart/no-match.vue`
+
+#### Error
+
+Use when the request failed. The gray ring carries a danger Couldn't load label with the cause, and Try again shows because the page listens to `retry`; a failed load is never drawn as an empty ring.
+
+File: `examples/donut-chart/error.vue`
+
+### Compositions
+
+#### Markdown
+
+Use to put the same data in a docs page: `DocMarkdown` turns a `<DonutChart series={[…]} />` tag into a real `DonutChart`. The attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/donut-chart/markdown.vue`
+
+#### Page JSON
+
+Use to put the same data in the marketing site's page JSON: `DonutChart` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"`) and `SitePage` renders the entry with no code.
+
+File: `examples/donut-chart/page-entry.vue`

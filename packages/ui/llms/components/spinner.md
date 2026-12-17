@@ -55,5 +55,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/spinner/default.vue`
-- Sizes: `examples/spinner/sizes.vue`
+### Default
+
+Use it on its own to show that something is loading: named Loading, so it renders role status and assistive technology announces it. Sized with `size-4` and coloured through `currentColor`.
+
+File: `examples/spinner/default.vue`
+
+### Sizes
+
+The spinner scales with the theme `size-*` utilities applied through `class`, and its colour inherits from the parent. Leave it unnamed inside a control that already says it is busy, such as a button: it then stays hidden from assistive technology.
+
+File: `examples/spinner/sizes.vue`

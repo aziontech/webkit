@@ -71,10 +71,14 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use for the help topic of a page in its side panel: a header, two sections that each answer one question, and the Learn more links at the end.",
    "file": "examples/help-panel/default.vue"
   },
   {
    "name": "Loading",
+   "title": "Loading",
+   "summary": "Use while the topic loads. Skeleton lines reserve the space and the landmark is marked busy.",
    "file": "examples/help-panel/loading.vue"
   }
  ],

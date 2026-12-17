@@ -115,6 +115,76 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/input-group/default.vue`
-- Sizes: `examples/input-group/sizes.vue`
-- WithAddonStart: `examples/input-group/with-addon-start.vue`
+### Default
+
+The root with a single `InputGroup.Input`, named by the `Field.Label` around it. Start here, then add the addons and controls the value needs.
+
+File: `examples/input-group/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale stacked: `small` (28px), `medium` (32px) and `large` (40px). Match the same `size` on child input controls to keep the inner content vertically centered.
+
+File: `examples/input-group/sizes.vue`
+
+### States
+
+#### Invalid
+
+Use it when the value fails validation: inside a `Field`, the group shows the danger border and a `Field.Error` says what to fix.
+
+File: `examples/input-group/invalid.vue`
+
+#### Required
+
+Use it for a value the form cannot be sent without: inside a `Field`, the label carries the Required marker, the group root gets `data-required` and its input gets `required` and `aria-required`; the border stays neutral.
+
+File: `examples/input-group/required.vue`
+
+#### Disabled
+
+Use it while the value cannot be changed: muted fill, not-allowed cursor, focus-within ring suppressed. The group disables `InputGroup.Input` through the Field; a raw `<input>`, a `Button` or an `IconButton` inside needs its own `disabled`.
+
+File: `examples/input-group/disabled.vue`
+
+### Content
+
+#### With addon start
+
+Use an `InputGroup.Addon` before the input for a fixed prefix, such as `https://`: a static-text island at the inline start.
+
+File: `examples/input-group/with-addon-start.vue`
+
+#### With addon end
+
+Use an `InputGroup.Addon` after the input for a fixed suffix, such as `.com`: a static-text island at the inline end.
+
+File: `examples/input-group/with-addon-end.vue`
+
+#### With button
+
+Use a `Button` after the input for the action the value feeds, such as Search: a direct child at the inline end. The Button keeps its own API (`label`, `variant`, `size`, `@click`); the group only joins the border and the seam.
+
+File: `examples/input-group/with-button.vue`
+
+#### With select
+
+Use a `Select` before the input for a unit the person picks, such as a currency: a direct child at the inline start, inside a `Field` whose label names the amount input. The Select composition (`Trigger` + `Content` + `Item`) is unchanged, with its own `aria-label` and id; the group only joins the border and the seam.
+
+File: `examples/input-group/with-select.vue`
+
+### Compositions
+
+#### With addons
+
+Use it for a domain: addons on both sides flank the input, `https://` before and `.com` after.
+
+File: `examples/input-group/with-addons.vue`
+
+#### With all
+
+Use it for an amount sent in one step: addon, input and Button in a single row inside a labelled `Field`. Seams are drawn between adjacent children; only the outer edges are rounded.
+
+File: `examples/input-group/with-all.vue`

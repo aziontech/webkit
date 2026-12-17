@@ -148,15 +148,38 @@
  "examples": [
   {
    "name": "Confirm",
+   "title": "Confirm",
+   "group": "Variants",
+   "summary": "Use it before an action that removes something: a title, one sentence of what happens, Cancel and a danger confirm button (`variant=\"danger\"`, the default), closed behind a visible trigger. It opens at `size=\"small\"`, the width for a plain confirmation; `size=\"medium\"` fits a delete with an alert and the typed name, or a body with a form or code.",
    "file": "examples/confirm-dialog/default.vue"
   },
   {
+   "name": "RunAgain",
+   "title": "Run again",
+   "group": "Variants",
+   "summary": "Use `variant=\"primary\"` when the action commits rather than removes, such as clearing the cache again: the confirm button is primary.",
+   "file": "examples/confirm-dialog/run-again.vue"
+  },
+  {
+   "name": "TypedConfirmation",
+   "title": "Typed confirmation",
+   "group": "Behavior",
+   "summary": "Use it before an irreversible delete: `confirmation-phrase` adds the field, and the danger button enables only once the resource name is typed exactly.",
+   "file": "examples/confirm-dialog/typed-confirmation.vue"
+  },
+  {
    "name": "DiscardChanges",
+   "title": "Discard changes",
+   "group": "Compositions",
+   "summary": "Use it to guard unsaved changes on a form that cannot be saved from the dialog: Keep editing returns to the form and the danger Discard changes leaves it.",
    "file": "examples/confirm-dialog/discard-changes.vue"
   },
   {
-   "name": "RunAgain",
-   "file": "examples/confirm-dialog/run-again.vue"
+   "name": "SaveOrDiscard",
+   "title": "Save or discard",
+   "group": "Compositions",
+   "summary": "Use it to guard unsaved changes on a form that can be saved from the dialog: the `actions` slot replaces the two buttons with Keep editing, an outlined Discard changes and a primary Save changes.",
+   "file": "examples/confirm-dialog/save-or-discard.vue"
   }
  ],
  "docs": "components/confirm-dialog.md"

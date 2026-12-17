@@ -2,12 +2,16 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "A ConsoleMockup console screen in the framed panel with three tabs; the scene slot receives the selected tab and shows that widget. The bottom fifth is cropped and faded from the medium breakpoint up.",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use `variant=\"console\"` (the default) to show a product in its console: a ConsoleMockup screen in the framed panel with three tabs, where the scene slot receives the selected tab and shows that widget. The bottom fifth is cropped and faded from the medium breakpoint up.",
    "file": "examples/console-showcase-section/default.vue"
   },
   {
    "name": "Diagram",
-   "summary": "`variant=\"diagram\"` lets the scene keep its own height, centered on the plain canvas with no texture, with an action under the title instead of tabs.",
+   "title": "Diagram",
+   "group": "Variants",
+   "summary": "Use `variant=\"diagram\"` for a diagram or any scene that is not a console window: the scene keeps its own height, centered on the plain canvas with no texture, with an action under the title instead of tabs.",
    "file": "examples/console-showcase-section/diagram.vue"
   }
  ]

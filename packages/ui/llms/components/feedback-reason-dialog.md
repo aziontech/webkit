@@ -98,4 +98,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/feedback-reason-dialog/default.vue`
+### Default
+
+Use it to ask why a response was bad, right after the reader votes it down. A response with its Feedback menu: Bad response records the vote and opens the dialog; a reason is required, details are optional, Send feedback stays open with a spinner while the request runs and then closes, returning focus to the Feedback button.
+
+File: `examples/feedback-reason-dialog/default.vue`

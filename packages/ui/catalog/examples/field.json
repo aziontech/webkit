@@ -2,18 +2,79 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "`Field` + `Field.Label` + `Input` + `Field.Description`. The label targets the input and the input is described by the description — no ids to wire.",
+   "title": "Default",
+   "summary": "Use it around every labelled control: `Field` + `Field.Label` + `Input` + `Field.Description`. The label targets the input and the input is described by the description, with no ids to wire.",
    "file": "examples/field/default.vue"
   },
   {
-   "name": "DescriptionAndError",
-   "summary": "State lives on the `Field`: `required` shows the label's Required marker and sets `required` on the input; `invalid` sets `aria-invalid`. `Field.Error` is announced through `aria-describedby` next to the description.",
-   "file": "examples/field/description-and-error.vue"
+   "name": "Required",
+   "title": "Required",
+   "group": "States",
+   "summary": "Use it for a field the form cannot be sent without. `required` on the `Field` shows the label's Required marker from the first render and sets `required` on the input. The label's `hint` adds a glyph that opens a short note.",
+   "file": "examples/field/required.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use it for a field that cannot be changed now. `disabled` on the `Field` disables the input it wraps; the description says why.",
+   "file": "examples/field/disabled.vue"
+  },
+  {
+   "name": "Invalid",
+   "title": "Invalid",
+   "group": "States",
+   "summary": "Use it when a value fails validation. State lives on the `Field`: `invalid` sets `aria-invalid` on the input, and `Field.Error` is announced through `aria-describedby` next to the description.",
+   "file": "examples/field/invalid.vue"
+  },
+  {
+   "name": "Readonly",
+   "title": "Readonly",
+   "group": "States",
+   "summary": "Use it for a value that can never be edited here, such as an account ID. `readonly` on the `Field` puts the lock glyph on `Field.Description`; set `readonly` on the control as well.",
+   "file": "examples/field/readonly.vue"
   },
   {
    "name": "Horizontal",
-   "summary": "`orientation=\"horizontal\"` puts a `Checkbox` or `Switch` beside a `Field.Content` that stacks its label and description.",
+   "title": "Horizontal",
+   "group": "Layout",
+   "summary": "Use it for a `Checkbox` or `Switch` with its label beside it. `orientation=\"horizontal\"` puts the control beside a `Field.Content` that stacks its label and description.",
    "file": "examples/field/horizontal.vue"
+  },
+  {
+   "name": "Responsive",
+   "title": "Responsive",
+   "group": "Layout",
+   "summary": "Use it for settings rows. `orientation=\"responsive\"` stacks the label above the control in a narrow container and puts them side by side once the nearest container (here the `Field.Group`) is wide enough.",
+   "file": "examples/field/responsive.vue"
+  },
+  {
+   "name": "ChoiceCard",
+   "title": "Choice card",
+   "group": "Compositions",
+   "summary": "Use it for an option a person turns on with a title and a description. A `Field.Label` wrapping a horizontal `Field` becomes a selectable card: the whole card toggles the control and takes the selected tokens while it is checked. Replaces the v5 `field-checkbox-block`, `field-radio-block` and `field-switch-block`.",
+   "file": "examples/field/choice-card.vue"
+  },
+  {
+   "name": "Fieldset",
+   "title": "Fieldset",
+   "group": "Compositions",
+   "summary": "Use it to group related fields under one caption. `Field.Set` + `Field.Legend` group the fields; a nested set with `type=\"label\"` groups a radio choice. `Field.Group` stacks the fields and `Field.Separator` divides them.",
+   "file": "examples/field/fieldset.vue"
+  },
+  {
+   "name": "InputGroup",
+   "title": "Input group",
+   "group": "Compositions",
+   "summary": "Use it for a value with a fixed prefix or suffix, such as a domain. An `InputGroup` inside a `Field`: `InputGroup.Input` picks up the field's id, description and state like any other control.",
+   "file": "examples/field/input-group.vue"
+  },
+  {
+   "name": "Validation",
+   "title": "Validation",
+   "group": "Compositions",
+   "summary": "Use it for a form validated on submit from one `errors` object; each `Field` reads its own entry. Required fields show the Required tag; the optional phone is unmarked. A failed submit moves focus to the first invalid field, the same rule `SchemaForm` applies.",
+   "file": "examples/field/validation.vue"
   }
  ]
 }

@@ -106,5 +106,14 @@ Composed DS components: none._
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/sources/default.vue`
-- Open: `examples/sources/open.vue`
+### Default
+
+Use under a response for the sources behind it, here four, collapsed into a quiet toggle: the stacked marks of the first three cited sites, `+1` for the fourth, `Sources` and a chevron. Pressing it opens the list in place, below the toggle: the cited sources under Citations and the one the answer searched but did not cite under More, each row a link that fills on hover.
+
+File: `examples/sources/default.vue`
+
+### Open
+
+Use the same list open by default on a surface where the reader is expected to check the sources.
+
+File: `examples/sources/open.vue`

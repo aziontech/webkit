@@ -102,6 +102,84 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/input/default.vue`
-- Sizes: `examples/input/sizes.vue`
-- Icons: `examples/input/icons.vue`
+### Default
+
+Use it for a single line of free text, such as a name: an empty `type="text"` input at `medium` size, labelled by its `Field`.
+
+File: `examples/input/default.vue`
+
+### Types
+
+#### Email
+
+Use it for an email address. Native `type="email"` brings the email keyboard on a phone. **Submit** validates: the field turns invalid with a `Field.Error`, cleared on the next keystroke.
+
+File: `examples/input/email.vue`
+
+#### URL
+
+Use it for an endpoint or a webhook address. Native `type="url"` brings the phone keyboard with `/` and `.com`; it looks the same as `text`.
+
+File: `examples/input/url.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale stacked: `small` (28px) for dense rows, `medium` (32px, the default) for forms, `large` (40px) beside large buttons. Size sets the height only.
+
+File: `examples/input/sizes.vue`
+
+### States
+
+#### Filled
+
+Use it to show a field that already holds a value, such as an edit form. The filled look is driven by `:not(:placeholder-shown)`, with no prop.
+
+File: `examples/input/filled.vue`
+
+#### Required
+
+Use it for a value the form cannot be sent without. `required` on the `Field` shows the Required marker on the label and sets `required` and `aria-required` on the input; the border stays neutral, since only `invalid` paints the danger border.
+
+File: `examples/input/required.vue`
+
+#### Invalid
+
+Use it when a value fails validation: danger border, `aria-invalid`, and a `Field.Error` that says how to fix it.
+
+File: `examples/input/invalid.vue`
+
+#### Disabled
+
+Use it for a field that cannot be changed now. The input is not focusable and takes the disabled tokens.
+
+File: `examples/input/disabled.vue`
+
+#### Readonly
+
+Use it for a value a person reads or copies but cannot edit. Read-only fields keep the filled look and drop the hover border. `monospace` sets code-like values (an ID, a CLI command beside a `CopyButton`) in the code face.
+
+File: `examples/input/readonly.vue`
+
+### Icons
+
+#### With leading icon
+
+Use the `leading` slot for an icon that names what the field holds, such as a globe for a domain. The icon is hidden from assistive tech and sits at the inline start.
+
+File: `examples/input/with-leading-icon.vue`
+
+#### With trailing icon
+
+Use the `trailing` slot for an icon at the inline end, such as search. Both slots can be used at once.
+
+File: `examples/input/with-trailing-icon.vue`
+
+### Behavior
+
+#### Max length
+
+Use it when a value has a hard character cap: a cap of 10 via native `maxlength`; the rule stays visible in `Field.Description`.
+
+File: `examples/input/max-length.vue`

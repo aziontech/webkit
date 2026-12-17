@@ -71,6 +71,50 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/texture/default.vue`
-- Variants: `examples/texture/variants.vue`
-- Sizes: `examples/texture/sizes.vue`
+### Variants
+
+#### Default
+
+Use behind the text of a band, such as a hero or a call to action: `variant="dots"`, the quiet default, at its measured geometry. The layer fills its nearest positioned ancestor, so the box it sits in is what gives it a size.
+
+File: `examples/texture/default.vue`
+
+#### Grid
+
+Use for a band that wants a ruled, technical ground: `variant="grid"` at its measured geometry.
+
+File: `examples/texture/grid.vue`
+
+#### Lines
+
+Use for the quietest ground: `variant="lines"`, fine vertical rules whose transparency is the ink’s own, so each one stays solid edge to edge.
+
+File: `examples/texture/lines.vue`
+
+#### Dither
+
+Use when the ground should thin out across the band: `variant="dither"` ramps its density along an axis.
+
+File: `examples/texture/dither.vue`
+
+#### Pixelate
+
+Use for the loudest ground, the orange floor of a hero: `variant="pixelate"` lights its grid from underneath with two crossing waves.
+
+File: `examples/texture/pixelate.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small` and `large` sit one step either side of the measured pitch, `medium` (the default). A size scales the texture whole, so the cell keeps its proportion to the lattice.
+
+File: `examples/texture/sizes.vue`
+
+### Layout
+
+#### Fades
+
+Use when the texture meets copy, so it ends without a hard edge: the layer masks itself toward the bottom, the top, the left, the right, every edge or a vignette. `--texture-fade-start` is where it still holds full ink and `--texture-fade-end` is where it reaches zero, so a band can steer the fade without re-writing the mask.
+
+File: `examples/texture/fades.vue`

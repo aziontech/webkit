@@ -95,6 +95,44 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/highlight-button/default.vue`
-- Sizes: `examples/highlight-button/sizes.vue`
-- Loading: `examples/highlight-button/loading.vue`
+### Default
+
+The one AI entry point of a screen, such as Ask Azion: `size="large"` with a leading icon. Use at most one per view; every other action is a `Button`.
+
+File: `examples/highlight-button/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small` (28px) for a dense header, `medium` (32px) beside medium fields, `large` (40px, the default) for a headline action.
+
+File: `examples/highlight-button/sizes.vue`
+
+### States
+
+#### Loading
+
+Use while the AI flow starts. Loading adopts the disabled visual treatment for clarity: the gradient is replaced by disabled tokens, a spinner replaces the icon, and activation is blocked while the async action runs.
+
+File: `examples/highlight-button/loading.vue`
+
+#### Disabled
+
+The AI flow is unavailable: the gradient is replaced by disabled tokens. When the person can fix the cause, give the reason with `disabled-reason` instead.
+
+File: `examples/highlight-button/disabled.vue`
+
+#### Disabled reason
+
+`disabled-reason` says why the action is unavailable: the button stays focusable, and the reason is also shown beside it so keyboard and touch users can read it.
+
+File: `examples/highlight-button/disabled-reason.vue`
+
+### Icons
+
+#### Icon
+
+Pick the glyph that names the flow: the `icon` prop (an Azion icon class) pairs with `label`. `label` is required; for an icon-only control use `IconButton`.
+
+File: `examples/highlight-button/icon.vue`

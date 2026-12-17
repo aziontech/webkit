@@ -2,18 +2,59 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Default pricing card with bottom slot placement and a contained surface.",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use for one plan on a pricing page or in an upgrade flow: `variant=\"contained\"` draws the card's own border and surface, and `actions-position=\"bottom\"` stacks the action under the price. Without a tag the default action is an outline button.",
    "file": "examples/pricing-card/default.vue"
   },
   {
+   "name": "Ghost",
+   "title": "Ghost",
+   "group": "Variants",
+   "summary": "Use when the card sits on a band or a panel that already frames it: `variant=\"ghost\"` draws no surface and sits on the page. Both slot positions, `bottom` and `middle`, work on it.",
+   "file": "examples/pricing-card/ghost.vue"
+  },
+  {
+   "name": "WithTag",
+   "title": "With tag",
+   "group": "Content",
+   "summary": "Use to single out the plan you recommend: `show-tag` renders a highlight tag next to the plan title, and the default action becomes a primary button.",
+   "file": "examples/pricing-card/with-tag.vue"
+  },
+  {
+   "name": "CustomFeaturesAndActions",
+   "title": "Custom features and actions",
+   "group": "Content",
+   "summary": "Use to list what the plan includes and to bring your own action: the default slot holds a `PlanFeatureList` of the plan's features (the same check marks and type as every plan list), and the actions slot replaces the default button.",
+   "file": "examples/pricing-card/slots.vue"
+  },
+  {
+   "name": "ActionsMiddle",
+   "title": "Actions middle",
+   "group": "Layout",
+   "summary": "Use when a feature list follows the price: `actions-position=\"middle\"` puts the price and the action between the header and the default slot. Without a tag the default action is a secondary button here.",
+   "file": "examples/pricing-card/actions-middle.vue"
+  },
+  {
    "name": "Aligned",
-   "summary": "Three tiers whose copy is deliberately uneven: Hobby has no billing caveat, Pro has one line and Enterprise two. With `equal-height` every region sits on the same line in all three cards, so the row reads as one comparison. Drop the prop and each card sizes to its own copy, staggering the feature lists and the buttons.",
+   "title": "Aligned",
+   "group": "Layout",
+   "summary": "Use for a row of tiers whose copy is uneven: Hobby has no billing caveat, Pro has one line and Enterprise two. With `equal-height` every region sits on the same line in all three cards, so the row reads as one comparison. Drop the prop and each card sizes to its own copy, staggering the feature lists and the buttons.",
    "file": "examples/pricing-card/aligned.vue"
   },
   {
-   "name": "Variants",
-   "summary": "Every slot position (bottom, middle) and card style (contained, transparent) combination.",
-   "file": "examples/pricing-card/variants.vue"
+   "name": "Animated",
+   "title": "Animated",
+   "group": "Behavior",
+   "summary": "Use with a billing-period toggle that switches the card's price: with `animated` the old price fades out and the new one fades in. Under reduced motion the price swaps in place.",
+   "file": "examples/pricing-card/animated.vue"
+  },
+  {
+   "name": "Markdown",
+   "title": "Markdown",
+   "group": "Compositions",
+   "summary": "Use to put a plan in a docs page: `DocMarkdown` turns a `<PricingCard>` tag into a real `PricingCard`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.",
+   "file": "examples/pricing-card/markdown.vue"
   }
  ]
 }

@@ -138,6 +138,44 @@ Unbound, each one keeps its own local state.
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/app-layout/default.vue`
-- FullHeightPage: `examples/app-layout/full-height-page.vue`
-- HelpOpen: `examples/app-layout/help-open.vue`
+### Default
+
+Use as the frame of a console screen: every region at once. The navigation rail, the global header with a help button, a flash message, the breadcrumbs, the page, the split panel under it with the selected service, and a help button that opens the help panel in the tools region.
+
+File: `examples/app-layout/default.vue`
+
+### Content
+
+#### Notifications
+
+Use to tell the person about something that happened or will happen to the whole page: two flash alerts stacked in the notifications region above the breadcrumbs; each one closes on its own.
+
+File: `examples/app-layout/notifications.vue`
+
+### Layout
+
+#### Full height page
+
+Use when the page body must fill the screen, such as an empty state: breadcrumbs over a main that is min-h-full and centres the empty state in the height left under the breadcrumbs, with no scroll.
+
+File: `examples/app-layout/full-height-page.vue`
+
+#### Split panel side
+
+Use for a list whose selected row opens its details beside it: the split panel sits at the side. Its position and size are kept under a storage key, so the reader finds the panel where they left it after a reload.
+
+File: `examples/app-layout/split-panel-side.vue`
+
+#### Compact
+
+Use when the frame sits in a narrow host, such as a phone or a side frame: the layout measures its own width, so the navigation and the help turn into drawers opened from the header, and the split panel stays at the bottom.
+
+File: `examples/app-layout/compact.vue`
+
+### Behavior
+
+#### Help open
+
+Use when a page opens with its help showing: when the layout is at least 768px wide (its compact width), the tools region opens with a help panel for the page; the help button in the header closes and reopens it. On a narrower layout the help starts closed and the same button opens it as a drawer.
+
+File: `examples/app-layout/help-open.vue`

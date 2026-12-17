@@ -110,6 +110,64 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/alert/default.vue`
-- Severities: `examples/alert/severities.vue`
-- Sizes: `examples/alert/sizes.vue`
+### Severities
+
+#### Default
+
+A neutral note the person should read, such as a finished deploy: `severity="info"`, the default, with a leading icon, one line of copy and an action.
+
+File: `examples/alert/default.vue`
+
+#### Success
+
+`severity="success"` when something the person started worked, such as an issued certificate.
+
+File: `examples/alert/success.vue`
+
+#### Warning
+
+`severity="warning"` when something needs attention before it fails, such as a function close to its time limit.
+
+File: `examples/alert/warning.vue`
+
+#### Danger
+
+`severity="danger"` when something failed, such as a deploy that never reached the edge. Pair it with an action that leads to the cause.
+
+File: `examples/alert/danger.vue`
+
+### Sizes
+
+#### Sizes
+
+Both size tokens side by side. Use `small` (a 32px banner with 8px inline padding and `.text-label-sm` copy) in dense panels; `medium` (the default) is 36px with 12px inline padding and `.text-label-md`. Block padding stays 6px in both, and the leading icon is 14px at either size. A trailing action or close control tightens the end edge to 8px, takes the matching Button/IconButton size, and lets the banner grow past the floor.
+
+File: `examples/alert/sizes.vue`
+
+### Content
+
+#### With title
+
+Use a bold `title` over the copy when the message needs a headline: the title says what happened, the copy says what it means or what to do. It works at every severity, with `label` or the default slot, an action and the close control.
+
+File: `examples/alert/with-title.vue`
+
+#### With links
+
+Use the default slot when the copy needs inline links. The message region styles every descendant `a` with the `.text-link` token, underlined, token-colored and focusable, so a plain `<a href>` needs no wrapper component.
+
+File: `examples/alert/with-links.vue`
+
+### Behavior
+
+#### Closable
+
+Add `closable` when the person may dismiss the message: a close control sits on the trailing edge.
+
+File: `examples/alert/closable.vue`
+
+#### Auto dismiss
+
+Set `life` above zero for a passing confirmation that leaves on its own, here after 5 seconds.
+
+File: `examples/alert/auto-dismiss.vue`

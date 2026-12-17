@@ -105,5 +105,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/error-boundary/default.vue`
-- Custom fallback: `examples/error-boundary/custom-fallback.vue`
+### Default
+
+Wrap a region that can fail on its own, such as a card's list. Simulate a failure: the list is replaced by a danger Alert with Try again, the rest of the page keeps working, and the error event reports what was thrown.
+
+File: `examples/error-boundary/default.vue`
+
+### Custom fallback
+
+Use the fallback slot when the region needs its own failed screen: here a small EmptyState draws in the card's place, sized to the region, with its own Try again bound to the slot's retry.
+
+File: `examples/error-boundary/custom-fallback.vue`

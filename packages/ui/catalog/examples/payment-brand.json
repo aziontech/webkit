@@ -2,12 +2,22 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "A Visa plate before `Ending in 4242`: the plate is named `Visa` because the text beside it does not say the brand.",
+   "title": "Default",
+   "summary": "Use beside the last digits of a saved card, such as `Ending in 4242` in a billing page: a Visa plate, named `Visa` because the text beside it does not say the brand.",
    "file": "examples/payment-brand/default.vue"
   },
   {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side on one brand: `small` (20 × 32 px) for a dense table, `medium` (28 × 40 px, the default) for a row or a form.",
+   "file": "examples/payment-brand/sizes.vue"
+  },
+  {
    "name": "Brands",
-   "summary": "Every drawn mark (Visa, Mastercard, American Express, Diners Club, JCB, Discover, Elo, Hipercard, UnionPay) and the generic card glyph for a brand without a mark (Maestro), at `medium` and `small`. Names as the payment API returns them are normalized.",
+   "title": "Brands",
+   "group": "Content",
+   "summary": "Use to check which brand names draw a mark: every drawn mark (Visa, Mastercard, American Express, Diners Club, JCB, Discover, Elo, Hipercard, UnionPay) and the generic card glyph for a brand without a mark (Maestro). Pass the brand as the payment API returns it: names are normalized.",
    "file": "examples/payment-brand/brands.vue"
   }
  ]

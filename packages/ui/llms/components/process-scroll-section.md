@@ -76,5 +76,16 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/process-scroll-section/default.vue`
-- Pinned: `examples/process-scroll-section/pinned.vue`
+### Default
+
+Use the band to walk through the stages of a process: four numbered stages on dark textured cards. Below the large breakpoint the row scrolls sideways and snaps; focus the row and use the arrow keys to scroll it.
+
+File: `examples/process-scroll-section/default.vue`
+
+### Behavior
+
+#### Pinned
+
+Set `pinned` when the stages are the story of the page, like the careers hiring process: five tall stages under a centered title. From the large breakpoint the band stays under the site header while the page scroll slides the cards sideways until the last one is in view; below it, or under reduced motion, the row scrolls sideways on its own.
+
+File: `examples/process-scroll-section/pinned.vue`

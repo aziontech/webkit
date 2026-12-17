@@ -2,18 +2,30 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "The field-shaped button that opens the command palette, with its ⌘K / Ctrl K keycap.",
+   "title": "Default",
+   "summary": "The search entry of a header: the field-shaped button that opens the command palette, with its ⌘K / Ctrl K keycap.",
    "file": "examples/search-trigger/default.vue"
   },
   {
-   "name": "Collapsible",
-   "summary": "The same trigger in a container under 47rem, folded to the magnifier, and in one of 47rem or more (clipped on a phone), the full field.",
-   "file": "examples/search-trigger/collapsible.vue"
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Search is unavailable: out of the tab order and no click. When the person can fix the cause, or it is temporary, give the reason with `disabled-reason` instead.",
+   "file": "examples/search-trigger/disabled.vue"
   },
   {
-   "name": "Disabled",
-   "summary": "Disabled: out of the tab order and no click.",
-   "file": "examples/search-trigger/disabled.vue"
+   "name": "DisabledReason",
+   "title": "Disabled reason",
+   "group": "States",
+   "summary": "`disabled-reason` says why search is unavailable: the button stays in the tab order, carries the reason as its title and does not open, and the reason is also shown beside it so keyboard and touch users can read it.",
+   "file": "examples/search-trigger/disabled-reason.vue"
+  },
+  {
+   "name": "Collapsible",
+   "title": "Collapsible",
+   "group": "Layout",
+   "summary": "Use in a header that narrows on small screens. `collapsible` folds the trigger to the magnifier in a container under 47rem, and keeps the full field in one of 47rem or more (clipped on a phone).",
+   "file": "examples/search-trigger/collapsible.vue"
   }
  ]
 }

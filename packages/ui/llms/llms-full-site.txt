@@ -110,6 +110,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use for a row of customer quotes that reads as one ruled strip, as the home page shows them: `variant="strip"`, the default, with five large cards that meet with no gutter. They are wider together than the row, so the track scrolls, both controls are live and the row fades at the end that continues. Drag the track, swipe it, or focus it and use the arrow keys: the step controls are one way in, not the only one. Each control disables itself at its end of the track, so a reader is never offered a step that does nothing.
+
 ```vue
 <script setup>
   import Carousel from '@aziontech/ui/carousel'
@@ -161,7 +163,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 </template>
 ```
 
-2 more example(s) in [components/carousel.md](components/carousel.md).
+5 more example(s) in [components/carousel.md](components/carousel.md).
 
 ---
 
@@ -225,6 +227,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use to frame a video or an interactive demo from another site: one frame at the default `video` ratio, around the reserved `example.com` page standing in for a real demo. The frame is always sandboxed (scripts, forms, popups and presentation, no top-level navigation); a page of another origin also keeps its own storage, a page of the app's own origin does not. Change `ratio` and the frame changes shape without the page shifting, because the ratio is reserved before the document loads. `title` has no default on purpose: an `iframe` without one is announced as an unnamed frame, and a screen-reader user meets that name before any content.
+
 ```vue
 <script setup>
   import Embed from '@aziontech/ui/embed'
@@ -239,7 +243,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 </template>
 ```
 
-2 more example(s) in [components/embed.md](components/embed.md).
+5 more example(s) in [components/embed.md](components/embed.md).
 
 ---
 
@@ -309,6 +313,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use behind the text of a band, such as a hero or a call to action: `variant="dots"`, the quiet default, at its measured geometry. The layer fills its nearest positioned ancestor, so the box it sits in is what gives it a size.
+
 ```vue
 <script setup>
   import Texture from '@aziontech/ui/texture'
@@ -325,7 +331,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 </template>
 ```
 
-2 more example(s) in [components/texture.md](components/texture.md).
+6 more example(s) in [components/texture.md](components/texture.md).
 
 ---
 
@@ -378,6 +384,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Examples
 
 ### Default
+
+Use one entry per question inside a DocAccordionGroup; it has no appearance of its own outside one. `default-open` opens it on first render.
 
 ```vue
 <script setup>
@@ -459,6 +467,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Examples
 
 ### Default
+
+Use a group for the questions of a docs page, here three in one card with the first open. The group reads each item's title for the trigger and renders its body in the panel.
 
 ```vue
 <script setup>
@@ -563,6 +573,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use the card where a docs page hands the reader a prompt for their agent. This is the reference card from the catalog strings: the title, what the prompt gives the agent and the inline `CopyPromptButton` on the left; "Prefer the guided route?" and the orange `Agent setup` over the halftone on the right, behind a vertical divider.
+
 ```vue
 <script setup>
   import DocAgentCard from '@aziontech/ui/doc-agent-card'
@@ -639,6 +651,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Examples
 
 ### Default
+
+Use it for the closing offer at the foot of the page rail: wordmark, headline, one line of copy and one action, at the rail's width.
 
 ```vue
 <script setup>
@@ -726,6 +740,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use `variant="note"`, the default, for a point the reader should not skip. The callout is one row of prose beside the glyph, with no title row, and the same anatomy holds for every variant. It carries the info severity and its border.
+
 ```vue
 <script setup>
   import DocCallout from '@aziontech/ui/doc-callout'
@@ -738,7 +754,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 </template>
 ```
 
-2 more example(s) in [components/doc-callout.md](components/doc-callout.md).
+6 more example(s) in [components/doc-callout.md](components/doc-callout.md).
 
 ---
 
@@ -813,6 +829,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use a linked card to send the reader to another page of the docs: a glyph, a title, copy, and the call-to-action row it closes on.
+
 ```vue
 <script setup>
   import DocCard from '@aziontech/ui/doc-card'
@@ -830,7 +848,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 </template>
 ```
 
-1 more example(s) in [components/doc-card.md](components/doc-card.md).
+3 more example(s) in [components/doc-card.md](components/doc-card.md).
 
 ---
 
@@ -891,6 +909,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Examples
 
 ### Default
+
+Use a group to offer two or more next pages side by side, here two linked cards on the default two-column grid. The frame belongs to the group; the hairline between the cells is the shared 1px gap, painted by the cells themselves.
 
 ```vue
 <script setup>
@@ -989,6 +1009,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use one entry per change: label, version, tags, notes. Hovering the label reveals the chain glyph, which links to the entry's own id, slugified from the label.
+
 ```vue
 <script setup>
   import DocChangelogEntry from '@aziontech/ui/doc-changelog-entry'
@@ -1072,6 +1094,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Examples
 
 ### Default
+
+Use a single sample for one command: it renders a code block titled by its language ("Shell") with its copy control.
 
 ```vue
 <script setup>
@@ -1166,6 +1190,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use the default slot when the thing being framed is not a file: a frame around composed markup, with a caption under it.
+
 ```vue
 <script setup>
   import DocFrame from '@aziontech/ui/doc-frame'
@@ -1185,7 +1211,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 </template>
 ```
 
-2 more example(s) in [components/doc-frame.md](components/doc-frame.md).
+5 more example(s) in [components/doc-frame.md](components/doc-frame.md).
 
 ---
 
@@ -1246,6 +1272,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Examples
 
 ### Default
+
+Use it for a section heading a reader may link to: the heading links to itself. Hover or focus it to see the underline and the link glyph; neither takes layout. Set it in `DocProse`, which owns the heading type scale; a bare `DocHeading` renders at the surrounding text size.
 
 ```vue
 <script setup>
@@ -1328,6 +1356,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Examples
 
 ### Default
+
+Use it as the docs-home masthead: a display-size title with room above it, the deck at a readable measure, `Get started` then `CopyPromptButton`, and one muted line on what the prompt does.
 
 ```vue
 <script setup>
@@ -1434,6 +1464,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use a list of linked rows to send the reader to the next page, in the documented composition: a `RegistrationFrame` holding an `ItemList`. The link wraps the name and stretches over the row, so the whole row is the hit area with one tab stop per entry, and the trailing chevron says it travels.
+
 ```vue
 <script setup>
   import DocItem from '@aziontech/ui/doc-item'
@@ -1472,7 +1504,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 </template>
 ```
 
-1 more example(s) in [components/doc-item.md](components/doc-item.md).
+3 more example(s) in [components/doc-item.md](components/doc-item.md).
 
 ---
 
@@ -1567,6 +1599,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Examples
 
 ### Default
+
+Use it as the docs chrome around an article: section links and search in the sticky header, the docs tree with the theme switch at its foot, the article in the slot, whose anchored DocHeadings fill and drive the On this page rail on their own, a call to action under the rail and the footer under the article. The document scrolls; the header and both rails stay in view.
 
 ```vue
 <script setup lang="ts">
@@ -1743,6 +1777,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use it to render a docs page from its Markdown source: frontmatter, headings, a paragraph with inline code and a link, a list, a note, steps holding a code group, a table and a card group, rendered inside DocProse. The frontmatter is read, not shown.
+
 ````vue
 <script setup lang="ts">
   import DocMarkdown from '@aziontech/ui/doc-markdown'
@@ -1802,7 +1838,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 </template>
 ````
 
-2 more example(s) in [components/doc-markdown.md](components/doc-markdown.md).
+3 more example(s) in [components/doc-markdown.md](components/doc-markdown.md).
 
 ---
 
@@ -1885,6 +1921,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use the full masthead at the top of a docs page: trail, title, deck and the meta line. The ISO date is formatted for reading and rendered in UTC, so a bare `2026-06-30` does not become the 29th west of Greenwich.
+
 ```vue
 <script setup>
   import DocPageHeader from '@aziontech/ui/doc-page-header'
@@ -1921,7 +1959,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 </template>
 ```
 
-2 more example(s) in [components/doc-page-header.md](components/doc-page-header.md).
+5 more example(s) in [components/doc-page-header.md](components/doc-page-header.md).
 
 ---
 
@@ -1985,21 +2023,25 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use it at the foot of a page in a series, with both neighbours present. Hover either side and the chevron travels outward. An app that routes in-page listens to `navigate`, which carries the click and the page.
+
 ```vue
 <script setup>
   import DocPreviousNext from '@aziontech/ui/doc-previous-next'
+
+  const onNavigate = (event, page) => page
 </script>
 
 <template>
   <DocPreviousNext
     :previous="{ label: 'Deploy an application', href: '/docs/deploy' }"
     :next="{ label: 'Bind a domain', href: '/docs/domains' }"
-    @navigate="(event, page) => router.push(page.href)"
+    @navigate="onNavigate"
   />
 </template>
 ```
 
-1 more example(s) in [components/doc-previous-next.md](components/doc-previous-next.md).
+2 more example(s) in [components/doc-previous-next.md](components/doc-previous-next.md).
 
 ---
 
@@ -2077,6 +2119,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use it for a prompt the reader copies into an assistant: `variant="block"`, the default, under a row naming what the block is, beside its copy control. A `block` wraps at the measure, and its copy control sits at the top of the block.
+
 ```vue
 <script setup>
   import DocPrompt from '@aziontech/ui/doc-prompt'
@@ -2089,7 +2133,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 </template>
 ```
 
-2 more example(s) in [components/doc-prompt.md](components/doc-prompt.md).
+3 more example(s) in [components/doc-prompt.md](components/doc-prompt.md).
 
 ---
 
@@ -2159,6 +2203,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use it around the plain semantic HTML a Markdown source renders to through `DocMarkdown`: headings, paragraphs, links, inline code, both list kinds, a blockquote and a section rule, none of it carrying a class. `variant="page"`, the default, is the documentation look: paragraphs and list items in muted text under default headings.
+
 ```vue
 <script setup>
   import DocMarkdown from '@aziontech/ui/doc-markdown'
@@ -2198,7 +2244,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 </template>
 ```
 
-2 more example(s) in [components/doc-prose.md](components/doc-prose.md).
+3 more example(s) in [components/doc-prose.md](components/doc-prose.md).
 
 ---
 
@@ -2269,6 +2315,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Examples
 
 ### Default
+
+Use it for a procedure the reader follows in order: five titled steps, the shape the docs frame specifies.
 
 ```vue
 <script setup>
@@ -2353,9 +2401,13 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
+Use it beside an article as the On this page outline. Set `activeKey` to the section in view, and listen to `select` to scroll to the heading the reader picks. When `activeKey` changes the marker travels along the rail rather than jumps: it is a dash cut from the same path the rail draws.
+
 ```vue
 <script setup>
   import DocTableOfContents from '@aziontech/ui/doc-table-of-contents'
+
+  const onSelect = (event, item) => document.getElementById(item.id)?.scrollIntoView()
 </script>
 
 <template>
@@ -2376,7 +2428,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
           ]
         }
       ]"
-      @select="(event, item) => scrollToHeading(item.id)"
+      @select="onSelect"
     />
   </div>
 </template>
@@ -2471,6 +2523,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use for a set of equal claims on a marketing band: four cells at the default single-column span in the default two-column grid, so the mosaic reads as a two-by-two block. The grid draws the rules between cells once; nothing inside a cell carries a border of its own. Below the medium breakpoint every cell goes full width and the grid becomes a single column in DOM order.
 
 ```vue
 <script setup>
@@ -2613,6 +2667,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use for a row of features on a framed marketing band: three cells in the `frame` register, where each CardGrid.Cell is a real frame box that draws its own rules and corner marks, and neighbours share one hairline.
+
 ```vue
 <script setup>
   import CardGridCell from '@aziontech/ui/card-grid-cell'
@@ -2646,7 +2702,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/card-grid.md](components/card-grid.md).
+6 more example(s) in [components/card-grid.md](components/card-grid.md).
 
 ---
 
@@ -2714,6 +2770,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use as the page frame for stacked bands. Here two of them sit inside the column: the column draws the vertical rules and each band draws only its own horizontal ones, so no line is doubled.
+
 ```vue
 <script setup>
   import Container from '@aziontech/ui/container'
@@ -2736,7 +2794,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/container.md](components/container.md).
+4 more example(s) in [components/container.md](components/container.md).
 
 ---
 
@@ -2810,6 +2868,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use for one section of a page: a header row divided from the body by one hairline. `align="start"`, the default, sits the header at the start edge. The header is a `ModuleHeader`, so the module never re-implements that anatomy.
+
 ```vue
 <script setup>
   import Module from '@aziontech/ui/module'
@@ -2829,7 +2889,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/module.md](components/module.md).
+4 more example(s) in [components/module.md](components/module.md).
 
 ---
 
@@ -2910,6 +2970,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use to open a section: eyebrow, headline and description, centered (`align="center"`, the default) inside the frame. The frame's bottom rule divides the header from the section body, so no margin is needed below it.
+
 ```vue
 <script setup>
   import ModuleHeader from '@aziontech/ui/module-header'
@@ -2924,7 +2986,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/module-header.md](components/module-header.md).
+5 more example(s) in [components/module-header.md](components/module-header.md).
 
 ---
 
@@ -2996,6 +3058,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use to frame one block of content on a page: all four rules plus the corner registration squares, the defaults (`borders="all"`, `marks="all"`). The other examples each change one of `borders`, `marks`, `hatch` or `flush`.
+
 ```vue
 <script setup>
   import RegistrationFrame from '@aziontech/ui/registration-frame'
@@ -3008,7 +3072,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/registration-frame.md](components/registration-frame.md).
+12 more example(s) in [components/registration-frame.md](components/registration-frame.md).
 
 ---
 
@@ -3090,6 +3154,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use for the chrome around a marketing page of sections: SiteHeaderSection with a mega-menu and the account actions, the hero and a framed section in the slot, and SiteFooterSection closing the frame. The bar's search opens the ⌘K palette with every navigation destination.
 
 ```vue
 <script setup lang="ts">
@@ -3265,6 +3331,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use for the ordinary break between two sections of a framed page: one `size="medium"` gap, the default, between two stub sections. The gap renders `flush`, so the rule it shares with the section above is drawn once and every junction on the page stays a single hairline.
+
 ```vue
 <script setup>
   import RegistrationFrame from '@aziontech/ui/registration-frame'
@@ -3358,6 +3426,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use for a run of product bands on a marketing page: three `MediaSplit` bands at `size="large"`, not pinned, so the frames and the shared hairlines are the only thing on show. Each band is two frames, side by side, with a registration mark in every corner of both halves. Every band after the first pulls up one pixel, so neighbouring rules overlap into a single hairline.
 
 ```vue
 <script setup>
@@ -3461,6 +3531,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use `map`, the default, in a hero's `background` slot when the copy should stand beside the world map: the map is inset beside the copy and washed toward the copy and into the canvas below. The three backdrops come from the design sample's banners; each is decorative and holds a still frame under reduced motion.
+
 ```vue
 <script setup>
   import Backdrop from '@aziontech/ui/backdrop'
@@ -3488,7 +3560,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-1 more example(s) in [components/backdrop.md](components/backdrop.md).
+2 more example(s) in [components/backdrop.md](components/backdrop.md).
 
 ---
 
@@ -3578,6 +3650,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use `panel`, the default, for the panel a page closes with: one headline, one supporting sentence, and the two controls the reader is meant to choose between. The copy and both controls share one surface. The primary action leads and the secondary one is `outline`, so the panel has a single obvious target. From `md` up the panel reads as a row with the controls beside the copy; below it they stack and stretch full width.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -3600,7 +3674,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/call-to-action.md](components/call-to-action.md).
+5 more example(s) in [components/call-to-action.md](components/call-to-action.md).
 
 ---
 
@@ -3676,6 +3750,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use `name` when the library already has the diagram you need, here the AI Gateway cost routing. It carries its own description, so it needs no `aria-label`. Switch `name` in Controls to see every registered diagram.
+
 ```vue
 <script setup>
   import Diagram from '@aziontech/ui/diagram'
@@ -3686,7 +3762,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/diagram.md](components/diagram.md).
+5 more example(s) in [components/diagram.md](components/diagram.md).
 
 ---
 
@@ -3755,6 +3831,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use it to answer the objections a buyer raises before signing, here five, each written the way the reader would ask it. Every answer starts closed, so the band opens as a scannable list of questions rather than a wall of prose. A band with no items renders no frame at all.
+
 ```vue
 <script setup>
   import Faq from '@aziontech/ui/faq'
@@ -3799,7 +3877,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/faq.md](components/faq.md).
+3 more example(s) in [components/faq.md](components/faq.md).
 
 ---
 
@@ -3880,6 +3958,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use it for one claim in a band of claims: a glyph, a headline and one sentence, the unit a claim grid repeats.
+
 ```vue
 <script setup>
   import FeatureItem from '@aziontech/ui/feature-item'
@@ -3896,7 +3976,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/feature-item.md](components/feature-item.md).
+3 more example(s) in [components/feature-item.md](components/feature-item.md).
 
 ---
 
@@ -4025,6 +4105,8 @@ The root `Hero` owns the band: the full-bleed section, the capped column, the bo
 
 ### Default
 
+Use `band`, the default, for the opening of a page that leads straight into content: the band spans the window, its copy stays on the page's measure and ends on the primary action the visitor came for.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -4056,7 +4138,7 @@ The root `Hero` owns the band: the full-bleed section, the capped column, the bo
 </template>
 ```
 
-2 more example(s) in [components/hero.md](components/hero.md).
+18 more example(s) in [components/hero.md](components/hero.md).
 
 ---
 
@@ -4146,6 +4228,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use it to list every destination of a product area in one band: one column per group, each headed by its title over a rule, then its destinations. The rules between the columns are the grid's own 1px gaps, so four adjacent columns draw three hairlines, not six. Below the small breakpoint the block folds to a single column, so each row keeps the full width on a phone.
 
 ```vue
 <script setup>
@@ -4243,7 +4327,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/link-directory.md](components/link-directory.md).
+3 more example(s) in [components/link-directory.md](components/link-directory.md).
 
 ---
 
@@ -4330,6 +4414,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use it for a customer band where one of the customers speaks: six marks on the start edge, a `Quote` on the end edge, in square cells (`variant="square"`, the default). Each cell is a `card-grid` frame cell. A mark with a success case is a whole-square link to it: hover or `Tab` to one and a wash rises behind it, the mark lifts, and `Read story` slides in under it. A mark without one is only its mark. From `lg` up the band splits: the wall takes half the width, two to a row until `xl` and three from it, and the quote is centred beside it in a panel that never sets the band's height, so the cells stay squares whatever the quotation's length. Beside a quote the wall takes exactly six marks. iFood and Itaú carry `shape: 'compact'`, which sets a near-square mark taller so it reads at the same weight as the wordmarks. The wall assumes a surrounding `registration-frame` draws its outer rules, which is why the snippet includes one.
+
 ```vue
 <script setup>
   import ifoodLogo from '@aziontech/ui/assets/ifood-extended-color.svg'
@@ -4405,7 +4491,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/logo-wall.md](components/logo-wall.md).
+3 more example(s) in [components/logo-wall.md](components/logo-wall.md).
 
 ---
 
@@ -4483,6 +4569,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use it for a row of client marks under an eyebrow, on a plain section (`variant="plain"`, the default, paints no ground of its own). Eleven marks loop at the scale of the Azion site's logo row: every mark is 24px tall at its own width, with one fixed gap between marks. Every mark is an inline SVG drawn in `currentColor`, so the row takes one ink from the surface it sits on and follows the theme without a second asset or a filter. The track holds the row twice and travels exactly -50%, which is why the seam never shows; the second copy is `aria-hidden`, so a screen reader hears each company once. Hover anywhere on the strip to pause it. Leave `duration` at 0 and the pass is derived from the mark count.
+
 ```vue
 <script setup>
   import Marquee from '@aziontech/ui/marquee'
@@ -4509,7 +4597,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/marquee.md](components/marquee.md).
+5 more example(s) in [components/marquee.md](components/marquee.md).
 
 ---
 
@@ -4603,6 +4691,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use it to walk a reader through a few claims that share one media frame as they scroll. The band opens on the first claim; scrolling into it pins the frame, and each further screen-height of scroll opens the next claim and collapses the one before it to its title. The hairline under the open claim fills as its share of the scroll is spent. Every claim title is a real button, so `Tab` reaches each one, and focusing or activating it scrolls the band to that claim: a keyboard reader moves the band exactly as a pointer reader does. Scroll the page to see the run; the card shows the band at rest.
 
 ```vue
 <script setup>
@@ -4758,6 +4848,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use it for one claim and one picture of that claim, copy leading and media closing: `variant="media-end"`, the default, in the default `horizontal` band. The band is one column while it is narrower than 60rem and two equal cells from 60rem; it splits on its own width, not the screen's, and narrow it collapses to one column with the copy first, so reading order follows the argument. The picture is an official `Illustration` scene: vector, drawn on the system's own canvas and transparent, so it sits on the band's ground, a grid lattice that fades radially to nothing before the cell's edges. Set `src` to an image URL and the band swaps the scene for a plain image, which covers the ground instead; clear both and the copy column takes the full frame instead of leaving an empty half.
+
 ```vue
 <script setup>
   import Illustration from '@aziontech/ui/illustration'
@@ -4777,7 +4869,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/media-split.md](components/media-split.md).
+11 more example(s) in [components/media-split.md](components/media-split.md).
 
 ---
 
@@ -4880,6 +4972,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use it for up to three peer claims that share one media frame. The tabs sit at the start of the media (`tabsSide="start"`, the default), stacked, each row one height and each title at the same heading size. The band opens on the first tab and advances on its own every five seconds, drawing a hairline along the active row as the interval runs down. Point at a row and the selection follows the pointer while the timer holds; click one and the timer stops for good, because a reader who has chosen should not be moved off their choice. Each row is a real button, so `Tab` reaches every claim and `Enter` selects it. Beside the media the band keeps the first three items; items past the limit are not rendered, so pick the side from how many claims the page has. Below the large breakpoint every side stacks and the active tab carries its media inside its row.
+
 ```vue
 <script setup>
   import Illustration from '@aziontech/ui/illustration'
@@ -4915,7 +5009,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/media-tabs.md](components/media-tabs.md).
+6 more example(s) in [components/media-tabs.md](components/media-tabs.md).
 
 ---
 
@@ -5002,6 +5096,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use it for one framed picture with its caption under it: `variant="frame"`, the default, draws the page's frame around the media alone. The caption's lead is in the page's ink and the sentence in the muted one, on the same line. The scene is an official `Illustration`, inset from the frame by the `padded` default. Set `src` to an image URL and the tile swaps the scene for a plain image; clear `description` and the caption is the lead alone, with the frame holding its height either way.
+
 ```vue
 <script setup>
   import Illustration from '@aziontech/ui/illustration'
@@ -5020,7 +5116,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/media-tile.md](components/media-tile.md).
+4 more example(s) in [components/media-tile.md](components/media-tile.md).
 
 ---
 
@@ -5105,6 +5201,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use it for a quiet quotation inside a cell of a larger band: `variant="inline"`, the default, sets the mark on a fixed band, the quotation at the smallest heading size and no quotation glyph. One statement, its attribution and the company mark above it. Acme has no logo file, so the `mark` slot carries a `ThirdPartyLogo` that draws the name as a typographic wordmark; for a real client point `logo` at its asset instead. `logo` is a single URL with no per-theme swap, so a mark that needs a white-on-dark file belongs in the slot. With `logo` set and `logoAlt` empty, the image takes its accessible name from `jobTitle`. Every register attributes the same way, the name in the accent over the role in the muted ink, and `text` is quoted verbatim, never carrying punctuation of its own.
+
 ```vue
 <script setup>
   import Quote from '@aziontech/ui/quote'
@@ -5127,7 +5225,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/quote.md](components/quote.md).
+5 more example(s) in [components/quote.md](components/quote.md).
 
 ---
 
@@ -5227,6 +5325,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use it to let several clients speak in one band, one quotation on screen at a time; here six. Left alone the band moves to the next client every five seconds, with an orange hairline filling along the panel's bottom edge; pointing at the band or reaching it with `Tab` holds the quotation. Click a card, or focus the wall and use the arrow keys: `Tab` reaches only the selected card, `ArrowRight` and `ArrowLeft` move and select, wrapping at either end, and `Home` and `End` jump to the first and last client. A card later in the wall brings its quotation in from the right and sends the old one out to the left; an earlier card reverses it. The selected card sits on `--bg-selected`. Fourbank passes a registry `mark` instead of a `logo`, so it is drawn in the theme's one ink.
 
 ```vue
 <script setup>
@@ -5394,6 +5494,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use SitePage to render a page from data, here a short product page: an opening `hero-section` in `hero`, then `customer-use-cases-section`, `faq-section` and a `closing-call-to-action-section` in `sections`, each entry an `_id` naming the section and the `props` bound onto it. The column draws a hatched gap before each band; the closing band draws the page's closing frame, so no gap follows it.
+
 ```vue
 <script setup lang="ts">
   import SitePage, { type SitePageSection } from '@aziontech/ui/site-page'
@@ -5551,6 +5653,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use Stats for a row of measured facts, here four at the default `medium` scale. The unit rides in `suffix` and the qualifier in `prefix`, so the figure itself stays the largest, highest-contrast thing in each cell. A band with no items renders nothing at all.
+
 ```vue
 <script setup>
   import Stats from '@aziontech/ui/stats'
@@ -5634,6 +5738,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use the band to walk through routing architectures, as the AI Gateway page does: five architectures with the tabs at the bottom, each drawing its diagram and holding for eight seconds (`autoplayInterval`); the failover tab names its diagram with `diagramAriaLabel`. Move the tabs with `tabsSide`, or empty `tabs` to see the band render nothing.
 
 ```vue
 <script setup>
@@ -5766,6 +5872,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use the band for the body of an article page, here the Magalu success story. The headings of the `body` markdown feed the outline; drop `share`, `community` and `copyPage` and the left rail goes away. Azion UI ships no editorial media, so the banner here is the neutral `@aziontech/ui/assets/placeholder-image.svg`; pass your own image URLs.
+
 ```vue
 <script setup>
   import ArticleBodySection from '@aziontech/ui/article-body-section'
@@ -5892,6 +6000,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use the band to close a blog post with related posts: the `start` heading over three of them, each with its cover. A band with no items renders nothing, and one with no title drops its header. Azion UI ships no editorial media, so the covers here are the neutral `@aziontech/ui/assets/placeholder-image.svg`; pass your own image URLs.
+
 ```vue
 <script setup>
   import ArticleCardsSection from '@aziontech/ui/article-cards-section'
@@ -6010,6 +6120,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use the band to open a blog with its four newest posts: the first is featured over a four-across wall of titles. Click a title, or move along the wall with the arrow, Home and End keys, to swap the featured article. Azion UI ships no editorial media, so the covers here are the neutral `@aziontech/ui/assets/placeholder-image.svg`; pass your own image URLs.
 
 ```vue
 <script setup>
@@ -6157,6 +6269,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use the band for a blog list, here at rest with the default `category-search` filter bar. Pick a category or type in the search field to narrow it; when nothing matches, the list and its button are left out. Azion UI ships no editorial media, so the covers here are the neutral `@aziontech/ui/assets/placeholder-image.svg`; pass your own image URLs.
+
 ```vue
 <script setup>
   import ArticleIndexSection from '@aziontech/ui/article-index-section'
@@ -6288,6 +6402,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use the band to list a few capabilities, here three in a framed grid under a section title with one action. A grid with no items renders nothing.
+
 ```vue
 <script setup>
   import CapabilityGridSection from '@aziontech/ui/capability-grid-section'
@@ -6325,7 +6441,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/capability-grid-section.md](components/capability-grid-section.md).
+3 more example(s) in [components/capability-grid-section.md](components/capability-grid-section.md).
 
 ---
 
@@ -6393,6 +6509,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use the band for a row of linked cards that scrolls, like the "See how to use" band of a product page: the title at the start of the row, the previous and next controls at its end, and six cards in a track that scrolls past the row. Each card is an eyebrow, a heading, a sentence and a mono "See example" label; the heading is the link and the whole card is its hit area, so hovering anywhere nudges the arrow.
 
 ```vue
 <script setup>
@@ -6527,6 +6645,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use the band to show a command-line flow, as the Functions page does: the two-command deploy, then a curl to the domain the CLI hands back, under the headline and its install button. An empty `session` renders nothing at all.
+
 ```vue
 <script setup>
   import CliTerminalSection from '@aziontech/ui/cli-terminal-section'
@@ -6613,6 +6733,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use the band to show customers as the home page does: two customer stories in the framed grid, the first one spanning two columns and two rows, followed by six client marks on mixed fills. A band with no stories and no logos renders nothing at all.
 
 ```vue
 <script setup>
@@ -6777,6 +6899,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use the band for customer quotes, as the site places it: six quotes in a framed carousel, each with its client mark and signature, and one call to action under the tabs. A band with no items renders nothing at all.
+
 ```vue
 <script setup>
   import herosparkExtendedColor from '@aziontech/ui/assets/herospark-extended-color.svg'
@@ -6899,6 +7023,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use the band for a few success stories side by side: three equal columns, each mark on its client brand colour, read from the client registry by name, with the story line beneath. Hover a column to reveal its link line. A band with no cells renders nothing at all.
 
 ```vue
 <script setup>
@@ -7028,6 +7154,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use the `panel` close, the default, to end a solution page: the eyebrow, the headline and the sentence on one surface, the white and the outlined button side by side, over the short closing frame. A band with no title renders nothing.
+
 ```vue
 <script setup>
   import ClosingCallToActionSection from '@aziontech/ui/closing-call-to-action-section'
@@ -7057,7 +7185,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/closing-call-to-action-section.md](components/closing-call-to-action-section.md).
+6 more example(s) in [components/closing-call-to-action-section.md](components/closing-call-to-action-section.md).
 
 ---
 
@@ -7133,6 +7261,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use the band to compare Azion with one competitor, as the Cloudflare migration guide does: six categories, each capability with a definition behind its info button and a support glyph per platform. The header row stays pinned while the page scrolls. A band with no groups renders nothing at all.
 
 ```vue
 <script setup>
@@ -7393,6 +7523,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use the band to list certifications, as the marketing site places it: the certifications headline and lead in the media split, five certification badges in a frame grid, and a closing "See more" cell linking to the compliance page. A band with no title renders nothing at all.
+
 ```vue
 <script setup>
   import ccpaSymbolColor from '@aziontech/ui/assets/ccpa-symbol-color.svg'
@@ -7506,6 +7638,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use it to show the marketplaces where the product is sold: three cloud marketplaces on tiles beside a centered statement, each joined to it by a connector a packet travels along. Below the md breakpoint the tiles wrap under the statement and the connectors rise into it. A band with no marks renders nothing at all.
+
 ```vue
 <script setup>
   import awsExtendedColor from '@aziontech/ui/assets/aws-extended-color.svg'
@@ -7618,6 +7752,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use `variant="console"` (the default) to show a product in its console: a ConsoleMockup screen in the framed panel with three tabs, where the scene slot receives the selected tab and shows that widget. The bottom fifth is cropped and faded from the medium breakpoint up.
+
 ```vue
 <script setup>
   import ConsoleMockup from '@aziontech/ui/console-mockup'
@@ -7708,6 +7844,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use it for the Contact page band: Sales and Support lanes, Support with its system status link, over three self-serve channels. A band with no lanes and no channels renders nothing.
 
 ```vue
 <script setup>
@@ -7820,6 +7958,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use it in a hero's actions row to hand over one shell command: the `$` prompt and a copy button.
+
 ```vue
 <script setup>
   import CopyCommandSection from '@aziontech/ui/copy-command-section'
@@ -7893,6 +8033,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use it to list what customers build with a product, as the SQL Database page does: the product name as overline, the headline and lead in the title cell with a link out to the documentation, and four icon-led use cases filling the rest of the three-column frame. A band with no items renders nothing at all.
 
 ```vue
 <script setup>
@@ -7988,6 +8130,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use it to answer a page's common questions, here the Retail page's. An answer can carry a markdown link inside its sentence: open the second question to see the link rendered in place. A band with no items renders nothing.
 
 ```vue
 <script setup>
@@ -8091,6 +8235,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use it to walk through a product's features one screen at a time, as the Workloads page does: the product name as overline, the headline and lead over five feature screens, each with its own illustration and a link out to the documentation. From the large breakpoint up the features run through the sticky stack with the illustration pinned; below it they fall into a three-column grid of media tiles. A band with no items renders nothing at all.
 
 ```vue
 <script setup>
@@ -8237,6 +8383,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use it to show a few features one tab at a time, as the Observability band does: Error rate, Status codes and Data streams, each shown by an illustration that fills the frame, with the button in the section title. A band with no tabs renders nothing at all.
+
 ```vue
 <script setup>
   import FeatureTabsSection from '@aziontech/ui/feature-tabs-section'
@@ -8353,6 +8501,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use `variant="artwork"` (the default) for the reasons a home page gives: the overline, headline and lead over two picture tiles in the four-column frame, with marks on every corner. A band with no tiles renders nothing at all, and one with no title drops its header.
+
 ```vue
 <script setup>
   import FeatureTilesSection from '@aziontech/ui/feature-tiles-section'
@@ -8459,6 +8609,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use it to offer the ways into a product side by side, as the Functions page does: the overline, headline and lead centered over two calls to action, then three illustrated cells in a three-column bento grid. A copy button puts a prompt on the clipboard for the agent path, and outlined link buttons serve the Console and terminal paths. A band with no items renders nothing at all.
 
 ```vue
 <script setup>
@@ -8601,6 +8753,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use it for a page whose job is a form, such as the Contact page. Submit with a required field empty or a malformed email to see the field messages; a valid form fires the `submit` action with the values and nothing is sent.
 
 ```vue
 <script setup>
@@ -8779,7 +8933,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/hero-form-section.md](components/hero-form-section.md).
+6 more example(s) in [components/hero-form-section.md](components/hero-form-section.md).
 
 ---
 
@@ -8884,6 +9038,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use `variant="title-band"` (the default) at `size="large"` to open a product page: the overline, headline, sentence and both actions centered in a padded band. A band with no title renders nothing, and one with no marks has no client strip.
+
 ```vue
 <script setup>
   import HeroSection from '@aziontech/ui/hero-section'
@@ -8906,7 +9062,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/hero-section.md](components/hero-section.md).
+10 more example(s) in [components/hero-section.md](components/hero-section.md).
 
 ---
 
@@ -8959,6 +9115,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use it to show who invests in the company, as the company page does: a centered eyebrow and headline over the investor marks in a two-column bento grid. Hover or focus a mark to reveal its link line. A band with no items renders nothing at all.
 
 ```vue
 <script setup>
@@ -9070,6 +9228,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use it for the body of a posting page: four description sections beside the sticky rail (area, title, four facets and the apply link), then the application form with text, email, phone, URL and file fields. Submit with a required field empty or a malformed value to see the field messages; a valid submit fires `submit` and this example opens the confirmation dialog.
 
 ```vue
 <script setup>
@@ -9230,7 +9390,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-1 more example(s) in [components/job-posting-section.md](components/job-posting-section.md).
+3 more example(s) in [components/job-posting-section.md](components/job-posting-section.md).
 
 ---
 
@@ -9313,6 +9473,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use it for a full list people search and filter, such as the Careers jobs list: at rest it shows every department and location, newest first, with Engineering and Security as the groups shown. Type in the search field, pick a department or a location, or switch the order. Search for a role no position has to reach the empty state, and clear it from its button.
 
 ```vue
 <script setup>
@@ -9444,6 +9606,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use it to show the latest few records with a way into the full list, as the Careers page does with its latest roles and the button in the table footer. A band with no rows renders nothing, and one with no `primaryAction` drops its button.
 
 ```vue
 <script setup>
@@ -9577,6 +9741,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use `variant="wall"` (the default) for the customers band: the overline and headline over a nine-mark logo wall, with one signed quote from Zoop in the aside and a link out to its case study. A band with no logos and no quote renders only its title.
+
 ```vue
 <script setup>
   import agibankExtendedColor from '@aziontech/ui/assets/agibank-extended-color.svg'
@@ -9665,7 +9831,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/logo-wall-section.md](components/logo-wall-section.md).
+3 more example(s) in [components/logo-wall-section.md](components/logo-wall-section.md).
 
 ---
 
@@ -9754,6 +9920,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use the band when a page makes one point beside one picture, like the Careers values band: a large, centred copy cell (`size="large"`) with no actions beside the turning brand globe. Give it one action and the whole band becomes a link, two and it stays unlinked.
+
 ```vue
 <script setup>
   import MediaSplitSection from '@aziontech/ui/media-split-section'
@@ -9775,7 +9943,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/media-split-section.md](components/media-split-section.md).
+3 more example(s) in [components/media-split-section.md](components/media-split-section.md).
 
 ---
 
@@ -9844,6 +10012,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use the stack when a page walks through several claims, each beside its own picture, like five solution areas under a section title and description, every picture at the closing end. Each band carries its own overline; the AI band draws a live `ConsoleMockup` scene, and the performance band links as a whole to its own `href` while its button keeps its own. Under the section title each band headline is an `h3`. Clear the `title` to drop the header.
 
 ```vue
 <script setup>
@@ -10005,6 +10175,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use `outcomes`, the default, to close the map band with proof from clients: the region overline, the headline and lead over the world map, four claim chips, and a floor of four client quotes with their marks, one column each. The map, title, lead and claims above the floor are the same in `outcomes`, `benefits` and `stats`. A band with no title renders nothing at all.
+
 ```vue
 <script setup>
   import dafitiExtendedMono from '@aziontech/ui/assets/dafiti-extended-mono.svg'
@@ -10060,7 +10232,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/network-section.md](components/network-section.md).
+4 more example(s) in [components/network-section.md](components/network-section.md).
 
 ---
 
@@ -10138,6 +10310,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use the band to close a page with a newsletter signup, like the Blog close. Submit the field empty or with a malformed address to see its message; a valid address fires `submit` with `{ email }`, and the handler marks it sent so the form gives way to `form.successMessage`. Post the address to your mailing list in that handler.
+
 ```vue
 <script setup>
   import NewsletterSection from '@aziontech/ui/newsletter-section'
@@ -10172,7 +10346,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/newsletter-section.md](components/newsletter-section.md).
+4 more example(s) in [components/newsletter-section.md](components/newsletter-section.md).
 
 ---
 
@@ -10229,6 +10403,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use the band to show a place and its people in moving photographs, as the careers page does: the headline and wide description over a strip of six office photographs that scrolls continuously and pauses on hover or focus. A band with no photos renders nothing at all. Azion UI ships no editorial media, so the photos here are the neutral `@aziontech/ui/assets/placeholder-image.svg`; pass your own image URLs.
 
 ```vue
 <script setup>
@@ -10361,6 +10537,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Band links
 
+Add a plan `description` under each name to say who the plan is for, and a band `action` to close a product band with its own rates page.
+
 ```vue
 <script setup>
   import PlanComparisonSection from '@aziontech/ui/plan-comparison-section'
@@ -10418,7 +10596,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-2 more example(s) in [components/plan-comparison-section.md](components/plan-comparison-section.md).
+3 more example(s) in [components/plan-comparison-section.md](components/plan-comparison-section.md).
 
 ---
 
@@ -10483,6 +10661,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use the directory to list every product of the platform by group, as Home places it: the section title over four product groups, framed with corner marks. Items without a title or a link are skipped, and a band with no linked item renders nothing at all.
 
 ```vue
 <script setup>
@@ -10609,6 +10789,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use the band to set the plans side by side on a pricing page: Hobby, Pro and Enterprise with the Monthly / Annual toggle; only the Pro price changes with it. The Enterprise button points at the page contact band.
 
 ```vue
 <script setup>
@@ -10823,6 +11005,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use the band to walk through the stages of a process: four numbered stages on dark textured cards. Below the large breakpoint the row scrolls sideways and snaps; focus the row and use the arrow keys to scroll it.
+
 ```vue
 <script setup>
   import ProcessScrollSection from '@aziontech/ui/process-scroll-section'
@@ -10908,6 +11092,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use the band to show what analysts say about the product, as the analyst-recognitions page does: the eyebrow and headline above a framed strip of seven signed recognitions, each marked by its firm logo. A band with no items renders nothing at all.
 
 ```vue
 <script setup>
@@ -11067,6 +11253,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use `site`, the default, for the footer of a marketing page: it spans the page like the site header under its own top rule, with four link columns, the social row, the status line and the language select. `statusSeverity` colours the status dot; without it the line claims no status. Clear `home` to drop the Azion mark, `statusLabel` to drop the status line, or `languages` to drop the select.
 
 ```vue
 <script setup>
@@ -11253,7 +11441,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </template>
 ```
 
-1 more example(s) in [components/site-footer-section.md](components/site-footer-section.md).
+2 more example(s) in [components/site-footer-section.md](components/site-footer-section.md).
 
 ---
 
@@ -11328,6 +11516,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use the header as the site's navigation: four mega-menus, the Pricing link and the account actions. Widen past `xl` to see the menus in the bar; below it, open the sheet with the menu button. Search stays in the bar at every width: the field with its ⌘K keycap (Ctrl K off a Mac) on a wide bar, a magnifier button beside the call to action on a tablet or phone, and no keycap on a touch screen. Click it or press the shortcut to open the same palette.
 
 ```vue
 <script setup>
@@ -11627,6 +11817,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use the band to back a claim with a few headline figures, as the reach section of a marketing page places it: three figures, each with its unit as suffix and a caption beneath. A band with no items renders nothing at all.
+
 ```vue
 <script setup>
   import StatsSection from '@aziontech/ui/stats-section'
@@ -11718,6 +11910,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use `list`, the default, to stack one numbered row per stage, each with its name and one sentence, here four onboarding stages under a centred header. With no scene the list runs the full width.
 
 ```vue
 <script setup>
@@ -11826,6 +12020,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use the index to let readers search and filter a library of customer stories: type in the search field or pick a facet to narrow the grid; when nothing matches, the empty state clears every filter.
 
 ```vue
 <script setup>
@@ -11960,6 +12156,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ### Default
 
+Use the band for a library of subjects with their articles, as the Learning Center places it: four subject cards with their articles and the closing call to action across the last two cells. Remove `closing` and the grid ends on the last subject; a band with no subjects renders nothing at all.
+
 ```vue
 <script setup>
   import SubjectGridSection from '@aziontech/ui/subject-grid-section'
@@ -12088,6 +12286,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 ### Default
+
+Use the band to pitch a set of ready-made starters, like the Retail page's band: the storefront pitch beside a scrolling wall of eight deploy templates, closed by a marquee of compatible frameworks and clouds. Marks flagged `invertInDark` invert under the dark theme. A band with no templates renders nothing at all. Every card with an `href` links as a whole: a click anywhere on it follows the template, while its deploy button stays the one tab stop. The band carries an `anchor`.
 
 ```vue
 <script setup>

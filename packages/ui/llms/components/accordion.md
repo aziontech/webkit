@@ -132,6 +132,54 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/accordion/default.vue`
-- Sizes: `examples/accordion/sizes.vue`
-- IconPosition: `examples/accordion/icon-position.vue`
+### Default
+
+Questions and answers, or any list of sections a reader opens one at a time: single mode, with one item open via `default-value` and the chevron trailing.
+
+File: `examples/accordion/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `medium` (the default) and `large`. `size` sets the header height and the type size of every item.
+
+File: `examples/accordion/sizes.vue`
+
+### States
+
+#### Disabled
+
+An item that cannot open yet: the middle item carries the per-item `disabled` prop and cannot toggle.
+
+File: `examples/accordion/disabled.vue`
+
+### Icons
+
+#### Leading chevron
+
+`icon-position="leading"` puts the chevron before the title of every item. `trailing` is the default, shown in Default.
+
+File: `examples/accordion/leading-chevron.vue`
+
+### Behavior
+
+#### Multiple
+
+`type="multiple"` when readers compare sections: items open independently, here two at once via an array `default-value`.
+
+File: `examples/accordion/multiple.vue`
+
+### Compositions
+
+#### With log viewer
+
+A list of runs, each opening onto its own detail: the `Accordion.Content` slot takes any component. Here each deploy item wraps a full `LogViewer` (header and content) over a deploy log.
+
+File: `examples/accordion/with-log-viewer.vue`
+
+#### Page JSON
+
+To put the same content in the marketing site's page JSON: `Accordion` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so nothing is painted behind it) and `SitePage` renders the entry with no code. Its items are the scene's `children`: each `AccordionItem` holds an `AccordionTrigger` and an `AccordionContent`, and their text is a text child.
+
+File: `examples/accordion/page-entry.vue`

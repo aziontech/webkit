@@ -65,14 +65,44 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "group": "Severities",
+   "summary": "Use for a finding or an alert that informs and needs no action: `severity=\"info\"`, the default level, at `size=\"medium\"`.",
    "file": "examples/severity-tag/default.vue"
   },
   {
-   "name": "Severities",
-   "file": "examples/severity-tag/severities.vue"
+   "name": "Critical",
+   "title": "Critical",
+   "group": "Severities",
+   "summary": "Use for the most severe finding, such as an exploited vulnerability, the top of the scale from critical to info. All four bars fill, so critical and high stay distinct without colour.",
+   "file": "examples/severity-tag/critical.vue"
+  },
+  {
+   "name": "High",
+   "title": "High",
+   "group": "Severities",
+   "summary": "Use for a severe finding that is not yet critical, such as an attack the firewall blocked.",
+   "file": "examples/severity-tag/high.vue"
+  },
+  {
+   "name": "Medium",
+   "title": "Medium",
+   "group": "Severities",
+   "summary": "Use for a finding to review soon, such as a misconfigured header.",
+   "file": "examples/severity-tag/medium.vue"
+  },
+  {
+   "name": "Low",
+   "title": "Low",
+   "group": "Severities",
+   "summary": "Use for a minor finding that can wait.",
+   "file": "examples/severity-tag/low.vue"
   },
   {
    "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "Both sizes side by side at one level: `small` (20px) for a dense table cell, `medium` (24px, the default) for a list row or a detail header.",
    "file": "examples/severity-tag/sizes.vue"
   }
  ],

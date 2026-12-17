@@ -111,6 +111,22 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/tabs/default.vue`
-- Centered: `examples/tabs/centered.vue`
-- Scrollable: `examples/tabs/scrollable.vue`
+### Default
+
+Use it for a few views of one subject that share a page. The active tab is held in `v-model`; a click or the Arrow, Home and End keys change it, a sliding indicator follows the active tab and the panels slide sideways as they change.
+
+File: `examples/tabs/default.vue`
+
+### Layout
+
+#### Centered
+
+Use `Tabs.List align="center"` to centre the tabs over a centred catalog, as the Marketplace page does. When the row overflows it still scrolls from its first tab.
+
+File: `examples/tabs/centered.vue`
+
+#### Scrollable
+
+Use it when there are more tabs than fit the container: on narrow (mobile) widths the tab bar scrolls sideways instead of overflowing or wrapping, its scrollbar is hidden, and the active indicator stays aligned while it scrolls.
+
+File: `examples/tabs/scrollable.vue`

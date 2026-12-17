@@ -111,6 +111,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/drawer/default.vue`
-- Sizes: `examples/drawer/sizes.vue`
-- Bottom: `examples/drawer/bottom.vue`
+### Default
+
+Use it for a detail or an edit form beside the page: a large drawer from the end side (the right in left-to-right), opened from a trigger, with header, body and footer panel regions. `Drawer.Content` renders the overlay, and the header gets the close button on its own.
+
+File: `examples/drawer/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole `size` scale side by side: `small` (408px), `medium` (30% of the screen) and `large` (40%, the default and the widest).
+
+File: `examples/drawer/sizes.vue`
+
+### Layout
+
+#### Bottom
+
+Use `side="bottom"` for a short choice on a phone: the panel rises from the foot of the screen at the height of its content (at most 80% of it), centred at its `size` width from `md` up.
+
+File: `examples/drawer/bottom.vue`
+
+#### Scroll content
+
+Use it when the content is longer than the panel: `PanelBody` scrolls inside `ScrollArea`, while the header and the footer stay at the top and the bottom of the panel flex layout. Only the body scrolls.
+
+File: `examples/drawer/scroll-content.vue`

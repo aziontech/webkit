@@ -101,6 +101,42 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/slider/default.vue`
-- Ticks: `examples/slider/ticks.vue`
-- ReferenceValues: `examples/slider/reference-values.vue`
+### Default
+
+Use to set a number in a known range where the rough position matters more than the exact digit, such as an alert threshold: 0 to 100 in steps of 1 in a `Field`. The label names it and the value sits at the end of the label row.
+
+File: `examples/slider/default.vue`
+
+### States
+
+#### Disabled
+
+Use when the value cannot change right now: `disabled` skips the slider on Tab, ignores pointer and keys, and applies the disabled tokens.
+
+File: `examples/slider/disabled.vue`
+
+#### Readonly
+
+Use when the person may see the value but someone else sets it: `readonly` keeps the slider focusable and sets `aria-readonly`, and the keys and the pointer change nothing. The description says who sets it.
+
+File: `examples/slider/readonly.vue`
+
+#### Invalid
+
+Use when the value is out of what the form accepts: the enclosing `Field`'s `invalid` draws the danger fill and thumb and sets `aria-invalid`, and a `Field.Error` says what to change.
+
+File: `examples/slider/invalid.vue`
+
+### Content
+
+#### Ticks
+
+Use when every step is a meaningful stop: `ticks` draws a mark under every step. Ticks render only when the range has at most 21 positions.
+
+File: `examples/slider/ticks.vue`
+
+#### Reference values
+
+Use when a few landmarks help the person place the value: `reference-values` labels them under the track. `unit` is appended to each label and to the announced value.
+
+File: `examples/slider/reference-values.vue`

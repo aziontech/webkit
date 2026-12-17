@@ -116,15 +116,44 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use to ask for a score, such as rating a conversation: an empty, `clearable` rating bound with `v-model`. One tab stop, the arrow keys move the score, the clear button resets it to 0.",
    "file": "examples/rating/default.vue"
   },
   {
    "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `size` small, medium and large draws 16, 20 and 24 px stars in 24, 28 and 32 px targets, 44 px on a touch screen.",
    "file": "examples/rating/sizes.vue"
   },
   {
    "name": "Readonly",
+   "title": "Readonly",
+   "group": "States",
+   "summary": "Use to show a score instead of asking for it, such as product averages in a list: `readonly` shows averages to the nearest half star, announced as one image (\"Rated 4.5 out of 5\"); the review count stays in text beside it.",
    "file": "examples/rating/readonly.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use when the score cannot change right now: `disabled` keeps the score visible and takes every star and the clear button out of the tab order.",
+   "file": "examples/rating/disabled.vue"
+  },
+  {
+   "name": "Invalid",
+   "title": "Invalid",
+   "group": "States",
+   "summary": "Use when a required score was left empty: the enclosing `Field`'s `invalid` sets `aria-invalid`, draws the empty stars in the danger mark colour, and `Field.Error` says what to pick.",
+   "file": "examples/rating/invalid.vue"
+  },
+  {
+   "name": "SendOnSelect",
+   "title": "Send on select",
+   "group": "Compositions",
+   "summary": "Use for a support satisfaction (CSAT) question: the star the customer picks is the answer, sent on `@select` with no Send button, then a thank-you replaces the stars and takes focus.",
+   "file": "examples/rating/send-on-select.vue"
   }
  ],
  "docs": "components/rating.md"

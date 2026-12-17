@@ -97,6 +97,38 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/number-input/default.vue`
-- Sizes: `examples/number-input/sizes.vue`
-- Disabled: `examples/number-input/disabled.vue`
+### Default
+
+Use it for a whole number with known bounds, such as a quantity. It sits in a `Field` at the default `medium` size, with `min`, `max` and `step`, and the description names the range.
+
+File: `examples/number-input/default.vue`
+
+### Sizes
+
+#### Sizes
+
+Match the height of the fields around it: `small`, `medium` (the default) and `large`, stacked. Each input has its own `ref`, its own bounds (`min`/`max`) and its own step.
+
+File: `examples/number-input/sizes.vue`
+
+### States
+
+#### Invalid
+
+Use it inside a `Field` when the value breaks a rule, such as a plan limit. It shows the danger border and a `Field.Error` naming the limit. Interaction still works.
+
+File: `examples/number-input/invalid.vue`
+
+#### Disabled
+
+Use `disabled` when the value cannot change right now. Typing, the spinner and the arrow keys are all blocked.
+
+File: `examples/number-input/disabled.vue`
+
+### Behavior
+
+#### Optional
+
+Use `nullable` for an optional number, such as an origin port. Clearing the field emits `null` and shows the placeholder; the spinner starts at `min` from an empty value.
+
+File: `examples/number-input/optional.vue`

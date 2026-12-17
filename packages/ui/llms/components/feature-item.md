@@ -88,6 +88,32 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/feature-item/default.vue`
-- WithoutIcon: `examples/feature-item/without-icon.vue`
-- Linked: `examples/feature-item/linked.vue`
+### Default
+
+Use it for one claim in a band of claims: a glyph, a headline and one sentence, the unit a claim grid repeats.
+
+File: `examples/feature-item/default.vue`
+
+### Icons
+
+#### Without icon
+
+Leave out `icon` for a band whose claims are not glyph-led, rather than reaching for a glyph that says nothing. Without it the headline leads.
+
+File: `examples/feature-item/without-icon.vue`
+
+### Behavior
+
+#### Linked
+
+Set `href` when the claim has a page of its own: the whole claim is the link and its headline closes on an arrow, so a band of claims carries no row of "learn more" buttons under it. The link covers the nearest positioned ancestor, so the cell it sits in is the hover and click target.
+
+File: `examples/feature-item/linked.vue`
+
+### Compositions
+
+#### In grid
+
+Use it for a row of claims in a `CardGrid`, the division of labour the component exists for: the grid rules the cells with its own hairline gaps, each cell paints the fill and the padding, and the topic carries only the copy and its link.
+
+File: `examples/feature-item/in-grid.vue`

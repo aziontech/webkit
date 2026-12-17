@@ -82,6 +82,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/capability-grid-section/default.vue`
-- Points: `examples/capability-grid-section/points.vue`
-- Left title: `examples/capability-grid-section/title-start.vue`
+### Default
+
+Use the band to list a few capabilities, here three in a framed grid under a section title with one action. A grid with no items renders nothing.
+
+File: `examples/capability-grid-section/default.vue`
+
+### Content
+
+#### Points
+
+Use `item.points` when each capability needs detail: four capabilities at four columns, each with two bullet points under its sentence.
+
+File: `examples/capability-grid-section/points.vue`
+
+#### Links
+
+Use `item.href` when each capability has its own page: six use cases with no points, each heading block linking to the use case's page; the title sits at the start edge.
+
+File: `examples/capability-grid-section/links.vue`
+
+### Layout
+
+#### Title start
+
+Use `titleAlign: 'start'` to set the section title at the start edge over the grid; the capabilities stay `h3` under the band's `h2`.
+
+File: `examples/capability-grid-section/title-start.vue`

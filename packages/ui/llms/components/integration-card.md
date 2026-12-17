@@ -107,6 +107,54 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/integration-card/default.vue`
-- Installed: `examples/integration-card/installed.vue`
-- Featured: `examples/integration-card/featured.vue`
+### Default
+
+Use for a tile in an integrations catalog: the logo, the name, the vendor, a short description and a badge. The whole tile opens the detail through `select`, and the Install action in the `actions` slot stays its own target.
+
+File: `examples/integration-card/default.vue`
+
+### States
+
+#### Installed
+
+Use for an integration the account already has. `installed` shows the Installed tag, and the `actions` slot swaps Install for Configure.
+
+File: `examples/integration-card/installed.vue`
+
+### Icons
+
+#### Vendor logo
+
+Use when the vendor has a registered mark. `logoName` draws it through `ThirdPartyLogo` in place of the icon, and the mark widens to fit the wordmark. A generated view uses it, since it takes no slot.
+
+File: `examples/integration-card/vendor-logo.vue`
+
+### Layout
+
+#### Featured
+
+Use for a short row of highlights above the catalog. `featured` centres the mark, the name, the vendor and the description on a raised surface with a primary glow at the top, and puts the context badge in the corner.
+
+File: `examples/integration-card/featured.vue`
+
+### Behavior
+
+#### Link
+
+Use when each integration has its own page. With `href` the tile is a link to that page instead of emitting `select`.
+
+File: `examples/integration-card/link.vue`
+
+### Compositions
+
+#### Markdown
+
+Use to put the same tile in a docs page: `DocMarkdown` turns a `<IntegrationCard>` tag into a real `IntegrationCard`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component. The `actions` slot and the `select` event stay Vue.
+
+File: `examples/integration-card/markdown.vue`
+
+#### Page JSON
+
+Use to put the same tile in the marketing site's page JSON: `IntegrationCard` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so nothing is painted behind it) and `SitePage` renders the entry with no code.
+
+File: `examples/integration-card/page-entry.vue`

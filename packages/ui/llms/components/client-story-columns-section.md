@@ -67,5 +67,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/client-story-columns-section/default.vue`
-- Reveal on hover: `examples/client-story-columns-section/reveal-hover.vue`
+### Default
+
+Use the band for a few success stories side by side: three equal columns, each mark on its client brand colour, read from the client registry by name, with the story line beneath. Hover a column to reveal its link line. A band with no cells renders nothing at all.
+
+File: `examples/client-story-columns-section/default.vue`
+
+### Reveal hover
+
+Use `reveal="hover"` to keep the marks in front and open each story on demand: three client cards painted in each client's colours. Hover or focus a card on a wide canvas to open it: the logo rises and the story line and Read story cue slide in. On narrow canvases every card is open.
+
+File: `examples/client-story-columns-section/reveal-hover.vue`

@@ -82,6 +82,38 @@ No built-in strings: every visible text comes from `items`, and the accessible n
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/plan-feature-list/default.vue`
-- Columns: `examples/plan-feature-list/columns.vue`
-- WithDescriptions: `examples/plan-feature-list/with-descriptions.vue`
+### Default
+
+Use for the perks of an upgrade card: four included features, each behind a check mark, in one column.
+
+File: `examples/plan-feature-list/default.vue`
+
+### Content
+
+#### With descriptions
+
+Use when each feature needs a line of explanation, such as in a change-plan drawer: each feature has a one-line description under its label.
+
+File: `examples/plan-feature-list/with-descriptions.vue`
+
+### Layout
+
+#### Columns
+
+Use for a longer list in a wide box, here eight perks at `columns: 2`: two columns when the list's own box is at least the md container, one column below it.
+
+File: `examples/plan-feature-list/columns.vue`
+
+### Compositions
+
+#### Markdown
+
+Use to put the same content in a docs page: `DocMarkdown` turns a `<PlanFeatureList>` tag into a real `PlanFeatureList`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/plan-feature-list/markdown.vue`
+
+#### Page JSON
+
+Use to put the same content in the marketing site's page JSON: `PlanFeatureList` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so nothing is painted behind it) and `SitePage` renders the entry with no code. The band gives its scene the width of the `3xl` container, so the entry uses `columns: 2` and a description under each label to fill that box under the centred header, instead of four short rows at its start edge.
+
+File: `examples/plan-feature-list/page-entry.vue`

@@ -109,6 +109,42 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/card-list/default.vue`
-- Selectable: `examples/card-list/selectable.vue`
-- SingleSelection: `examples/card-list/single-selection.vue`
+### Default
+
+Use it for a collection people scan as cards rather than rows: the `header` slot names each card and the default slot lays out its fields. Four columns in a wide container, then three, two and one as it narrows (container queries, not the viewport).
+
+File: `examples/card-list/default.vue`
+
+### States
+
+#### Loading
+
+`loading` while the items load: placeholder cards show and the list sets `aria-busy`.
+
+File: `examples/card-list/loading.vue`
+
+#### Empty
+
+When there are no items yet. The default empty state shows on its own; the `empty` slot replaces it with resource copy and a create action.
+
+File: `examples/card-list/empty.vue`
+
+#### Error
+
+When the load failed: `error` holds the message, and the cards give way to a danger state announced as an alert, never the empty state, with a Try again button that emits `retry` when the app listens to it.
+
+File: `examples/card-list/error.vue`
+
+### Behavior
+
+#### Selectable
+
+When people act on several cards at once. Bound to `useCollection` with multi selection: each card gets a checkbox named by its header, a visible Select all on this page sits above the cards (it selects the cards of the page shown), and the selection survives paging.
+
+File: `examples/card-list/selectable.vue`
+
+#### Single selection
+
+When people pick exactly one card, such as a plan. `selection-mode="single"` with `v-model:selected-keys`: one radio per card named by its header, and no Select all.
+
+File: `examples/card-list/single-selection.vue`

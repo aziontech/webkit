@@ -70,6 +70,22 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-code-group/default.vue`
-- Group: `examples/doc-code-group/group.vue`
-- WithOutput: `examples/doc-code-group/with-output.vue`
+### Default
+
+Use a single sample for one command: it renders a code block titled by its language ("Shell") with its copy control.
+
+File: `examples/doc-code-group/default.vue`
+
+### Content
+
+#### Group
+
+Use several samples when the same step differs by tool, such as one install command for three package managers: they join in one tab strip labelled by what differs.
+
+File: `examples/doc-code-group/group.vue`
+
+#### With output
+
+Use a sample's `output` to show what a command prints: `code` holds only the `curl` the reader runs, and `output` renders under it as a muted "Output" block with no copy control.
+
+File: `examples/doc-code-group/with-output.vue`

@@ -2,18 +2,44 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Four images in a grid; select one to open it larger with Previous, Next and Download.",
+   "title": "Default",
+   "summary": "Use to show several images, such as the results of an image model. Here four sit in a grid; selecting one opens it larger with Previous, Next and Download.",
    "file": "examples/image-gallery/default.vue"
   },
   {
-   "name": "Single",
-   "summary": "One image at its own shape, capped in width, saved under the `fileName` it is given.",
-   "file": "examples/image-gallery/single.vue"
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use while images are still generating, here four. The one that arrived shows, and a placeholder holds each of the other three.",
+   "file": "examples/image-gallery/loading.vue"
   },
   {
-   "name": "Loading",
-   "summary": "Generating four images: the one that arrived shows, a placeholder holds each of the other three.",
-   "file": "examples/image-gallery/loading.vue"
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "Use when the generation failed. The app's message and Try again take the place of the grid; Try again starts generating again.",
+   "file": "examples/image-gallery/error.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "Use when there are no images. The gallery shows its empty state in place of the grid.",
+   "file": "examples/image-gallery/empty.vue"
+  },
+  {
+   "name": "Base64",
+   "title": "Base64",
+   "group": "Content",
+   "summary": "Use when the images arrive as bytes, the shape of an image part a model returns: base64 `data` and its `mimeType`.",
+   "file": "examples/image-gallery/base64.vue"
+  },
+  {
+   "name": "Single",
+   "title": "Single",
+   "group": "Layout",
+   "summary": "Use for one image. It keeps its own shape, capped in width, and is saved under the `fileName` it is given.",
+   "file": "examples/image-gallery/single.vue"
   }
  ]
 }

@@ -113,5 +113,16 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/listing-index-section/default.vue`
-- NoResults: `examples/listing-index-section/no-results.vue`
+### Default
+
+Use it for a full list people search and filter, such as the Careers jobs list: at rest it shows every department and location, newest first, with Engineering and Security as the groups shown. Type in the search field, pick a department or a location, or switch the order. Search for a role no position has to reach the empty state, and clear it from its button.
+
+File: `examples/listing-index-section/default.vue`
+
+### States
+
+#### No results
+
+Set `emptyTitle`, `emptyDescription` and `emptyActionLabel` for the no-match state, shown here by a `defaultQuery` that matches no position: the list gives way to the empty state, whose button clears the search and every facet.
+
+File: `examples/listing-index-section/no-results.vue`

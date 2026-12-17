@@ -130,6 +130,108 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/button/default.vue`
-- Variants: `examples/button/variants.vue`
-- Sizes: `examples/button/sizes.vue`
+### Variants
+
+#### Default
+
+The primary action of a page or a dialog: `variant="primary"` at `size="large"`, the defaults. Keep one per view.
+
+File: `examples/button/default.vue`
+
+#### Secondary
+
+A second action beside the primary one, such as a preview.
+
+File: `examples/button/secondary.vue`
+
+#### Outline
+
+A neutral action in a toolbar or a card footer, beside other outlined controls.
+
+File: `examples/button/outline.vue`
+
+#### Ghost
+
+A low-emphasis action, such as Cancel beside a primary button.
+
+File: `examples/button/ghost.vue`
+
+#### Danger
+
+An action that destroys data, such as deleting a domain; pair it with a confirmation.
+
+File: `examples/button/danger.vue`
+
+#### Link
+
+An inline text action with no box, for a cell or a summary line that opens a drawer or a flow; `size` does not apply to it.
+
+File: `examples/button/link.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small` (28px) for dense rows such as a table toolbar or a card footer, `medium` (32px) beside medium fields and in page headers, `large` (40px, the default) for the main action of a page or a dialog.
+
+File: `examples/button/sizes.vue`
+
+### States
+
+#### Loading
+
+Loading adopts the disabled visual treatment for clarity: a spinner replaces the icon and activation is blocked while the async action runs.
+
+File: `examples/button/loading.vue`
+
+#### Disabled
+
+The action is unavailable. When the person can fix the cause, give the reason with `disabled-reason` instead.
+
+File: `examples/button/disabled.vue`
+
+#### Disabled reason
+
+`disabled-reason` says why the action is unavailable: the button stays focusable, and the reason is also shown beside it so keyboard and touch users can read it.
+
+File: `examples/button/disabled-reason.vue`
+
+### Icons
+
+#### With icon
+
+An icon and a label: `icon` takes an Azion icon class, and `icon-position` defaults to `leading`, where the icon names the action. `label` is required; for an icon-only control use `IconButton`.
+
+File: `examples/button/with-icon.vue`
+
+#### With trailing icon
+
+`icon-position="trailing"` puts the icon after the label, where it points at where the action goes.
+
+File: `examples/button/with-trailing-icon.vue`
+
+#### Animated icon
+
+`animated` nudges a trailing glyph along its axis on hover, here on two marketing calls to action. It is off by default so product UI stays still; marketing calls to action opt in.
+
+File: `examples/button/animated-icon.vue`
+
+#### With leading mark
+
+The `leading` slot draws a mark before the label that stays first when the icon trails, so a brand mark and a chevron can share one control.
+
+File: `examples/button/with-leading-mark.vue`
+
+### Compositions
+
+#### Inline
+
+`variant="link" inline`: an action in a sentence that looks exactly like an inline `Link` and stays a native button.
+
+File: `examples/button/inline.vue`
+
+#### Form submit
+
+`type="submit"` makes the Button its form's submit control, so a click or Enter inside a field submits it; `type="reset"` clears the form. The default `type="button"` never submits.
+
+File: `examples/button/form-submit.vue`

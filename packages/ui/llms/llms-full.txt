@@ -201,19 +201,21 @@ sets these variables on the dashboard's root element, and every chart inside re-
   `:style` or `[--chart-series-1:…]` classes; `azion-ui/no-style-override` allows exactly these
   variables (`CHART_PALETTE_VARIABLES` in `@aziontech/ui/eslint-plugin`) and nothing else.
 
-## One outline per toolbar
+## One outline per row
 
-Outlined controls side by side in a header or a toolbar share one border colour: the toolbar's
-`--border-default`, the outline of `IconButton variant="outline"`, `Button variant="outline"` and
-`SearchTrigger`. `--border-input` is the form field outline; it belongs to a text field you type in
-and to a field in a form, never to a button-like control in a header. A header language switch is
-`LanguageSelect variant="ghost"`, not a field-sized `Select`; a header switcher of any other kind is
-`Select variant="ghost"`.
+Outlined controls side by side in one row (a header, a toolbar, a card header, a filter bar) share
+one border colour: the button outline `--border-default`, the outline of
+`IconButton variant="outline"`, `Button variant="outline"`, `SearchTrigger` and `ToggleGroup`.
+`--border-input` is the form field outline; it belongs to a text field you type in and to a labelled
+field in a form, never to a button-like control beside outline buttons. A header language switch is
+`LanguageSelect variant="ghost"`, not a field-sized `Select`; a switcher of any other kind in a row
+of buttons is `Select variant="ghost"`. An `InputGroup` frames a text field: a picker, a value or
+icon buttons without one sit in a plain row instead (`azion-ui/require-input-group-field`).
 
 - **Do:** a search field, a ghost `LanguageSelect`, outline icon buttons: one border colour in the row.
 - **Don't:** a field-sized `Select` (`--border-input`) between outline icon buttons (`--border-default`).
 
-The styled visual suite checks it on every docs page, example and block (`toolbar-outlines.spec.ts`).
+The styled visual suite checks it on every docs page, example and block (`row-outlines.spec.ts`).
 
 ## One height per toolbar row
 
@@ -2461,39 +2463,45 @@ has to reject the wrong one.
 
 ---
 
-<!-- foundations/ways-to-use.md -->
+<!-- foundations/surfaces.md -->
 
-# Ways to use a component
+# Surfaces
 
-> One component, four ways in: an app in Vue, a docs page in Markdown, a site page in JSON and an AI agent, with the kinds of component each way takes.
+> Where one component renders: a Vue app, Generative UI, a docs page in MDX and a site page in JSON, with the kinds of component each surface takes.
 
-## The four ways in
+## The four surfaces
 
-| Way | Who writes it | How | Which components |
+| Surface | Who writes it | How | Which components |
 | --- | --- | --- | --- |
-| App (Vue) | a developer, in an app, a block or a page | `import StatTile from '@aziontech/ui/stat-tile'` | every component |
-| Docs (Markdown) | a docs author, in a Markdown page | a tag `DocMarkdown` renders: `<StatTile label="…" value={48210} />` | content components |
+| Vue app | a developer, in an app, a block or a page | `import StatTile from '@aziontech/ui/stat-tile'` | every component |
+| Generative UI | a model, in the AI chat of your app | a JSON tree of catalog components that `GenerativeView` draws | the components in the generative catalog |
+| Docs (MDX) | a docs author, in an MDX page | a tag `DocMarkdown` renders: `<StatTile label="…" value={48210} />` | content components |
 | Site (page JSON) | the marketing site's page files | an entry `SitePage` renders: a page section by `_id`, or a scene inside a band | page sections and content components |
-| Agents | an AI coding agent, or an AI chat in your app | the MCP server, the catalog, the llms files and the skills; generative UI in a chat | every component |
 
-## Which components take which way
+Coding agents are not a surface: they write the code for one of these surfaces. How to connect one
+through the MCP server, the skills and the `llms/` files is on the [AI](https://design.azion.com/ai) page.
 
-Every component works in an app and through an agent. Markdown and page JSON are for content: the
-things a page shows, such as a chart, a diagram, a table, a card, a quote, logos or code.
+## Which components render where
 
-| Kind of component | App (Vue) | Docs (Markdown) | Site (page JSON) | Agents |
+Every component works in a Vue app. Generative UI takes the components of the generative catalog:
+the ones that work from JSON alone, such as stats, charts, lists, tables, cards and buttons.
+MDX and page JSON are for content: the things a page shows, such as a chart, a diagram, a
+table, a card, a quote, logos or code.
+
+| Kind of component | Vue app | Generative UI | Docs (MDX) | Site (page JSON) |
 | --- | --- | --- | --- | --- |
-| Content components (charts, diagrams, cards, lists, code) | yes | yes, as its tag | yes, as a scene or its section | yes |
-| Docs pieces (`doc-` components) | yes | yes, as its tag (`<Note>`) | no | yes |
-| Marketing pieces (`hero`, `faq`, `logo-wall`) | yes | some (`<Faq>`, `<Quote>`) | yes, through their page section | yes |
-| Page sections (`hero-section`) | yes | no | yes, by `_id` | yes |
-| Controls, forms, overlays, navigation, layout | yes | no | no | yes |
+| Content components (charts, diagrams, cards, lists, code) | yes | yes, when in the catalog | yes, as its tag | yes, as a scene or its section |
+| Docs pieces (`doc-` components) | yes | no | yes, as its tag (`<Note>`) | no |
+| Marketing pieces (`hero`, `faq`, `logo-wall`) | yes | no | some (`<Faq>`, `<Quote>`) | yes, through their page section |
+| Page sections (`hero-section`) | yes | no | no | yes, by `_id` |
+| Controls, forms, overlays, navigation, layout | yes | some (`Button`, `Tabs`) | no | no |
 
-A few content components are app-only, because a person works in them: `DataTable`, `CodeEditor`,
-`LogViewer` and `Trace`. On a docs or site page, show the same content as a Markdown pipe table, a
-code fence or `CodeBlock`, a `Chart` or a `FlowDiagram`.
+A few content components stay off docs and site pages, because a person works in them:
+`DataTable`, `CodeEditor`, `LogViewer` and `Trace`. `LogViewer` and `Trace` can still answer in
+Generative UI. On a docs or site page, show the same content as a Markdown pipe table, a code fence
+or `CodeBlock`, a `Chart` or a `FlowDiagram`.
 
-The same StatTile in each way, in full: `foundations/ways-to-use.md`.
+The same StatTile on each surface, in full: `foundations/surfaces.md`.
 
 ---
 
@@ -2501,7 +2509,7 @@ The same StatTile in each way, in full: `foundations/ways-to-use.md`.
 
 # Generative UI
 
-> A model answers with Azion UI components: the controlled, declarative and open-ended levels, the tree, the generative catalog, actions, the chat convention, the MCP tools and the A2UI adapter.
+> A model answers with Azion UI components: the controlled, declarative and open-ended levels side by side, when to pick each, and the pages of the section.
 
 ## Three levels
 
@@ -2511,11 +2519,431 @@ The same StatTile in each way, in full: `foundations/ways-to-use.md`.
 | Declarative | The model writes a tree from a catalog | `GenerativeView` and the generative catalog |
 | Open-ended | A tool returns its own HTML app | `McpAppFrame`, a sandboxed frame for MCP Apps |
 
-Start with the controlled level: when your app already knows how to show a tool's result, draw
-your own component in the `tool` slot. Reach for the declarative level when the model should
-choose how to show an answer. Use the open-ended level only for an MCP server's own widget.
+When to pick each level and the Do and Don't of the section, in full: `foundations/generative-ui.md`. The tree, the catalog, actions, the chat and MCP tools and A2UI each have their own `foundations/generative-ui-*.md` page.
 
-The tree format, the catalog, safety, actions, the `render_ui` chat convention, the MCP tools and the A2UI mapping, in full: `foundations/generative-ui.md`.
+---
+
+<!-- foundations/generative-ui-controlled.md -->
+
+# Generative UI: Controlled components
+
+> The model calls a tool and your app draws its own component with the result.
+
+At the controlled level the model calls a tool, and your app draws a component it chose for that
+tool. The model never picks the component: it only chooses to call the tool and with which
+arguments. This is the level to start from, because the view is your own Vue code, reviewed like
+the rest of the app. For the other levels, see Generative UI.
+
+## When it is enough
+
+- Your app already knows how to show a tool's result, such as `get_metrics` as stat tiles.
+- The same tool always needs the same view.
+- The view needs something a tree cannot carry, such as your own state or an input.
+
+When the model should choose how to show an answer, write a component tree instead.
+
+## The `tool` slot
+
+The AiChat and AiChatDrawer blocks take a `tool` slot. It runs once for each tool call, under the
+call's row, and receives the call, its result, its status and your app's entry for the tool. Draw a
+component for the tools you know and nothing for the rest; the row still shows every call.
+
+```vue
+<script setup lang="ts">
+  import { toolOutputOf } from '@aziontech/ui/utils/ai-chat'
+</script>
+
+<template>
+  <AiChat :messages="messages" :tools="tools">
+    <template #tool="{ call, result, status }">
+      <StatTileGroup v-if="call.name === 'get_metrics' && status === 'success'" aria-label="Traffic, last hour">
+        <StatTile label="Requests" :value="toolOutputOf(call, result)?.requests ?? 0" />
+        <StatTile label="Cache hit ratio" :value="toolOutputOf(call, result)?.hitRatio ?? 0" unit="%" />
+      </StatTileGroup>
+    </template>
+  </AiChat>
+</template>
+```
+
+## From a tool call to props
+
+The slot hands your view four things, and each maps onto the component's props:
+
+| Field | What it holds | Maps to |
+| --- | --- | --- |
+| `call.name` | the tool the model called | which component you draw, if any |
+| `call.input` | the arguments the model chose, parsed, once they are complete | props the model decides, such as a domain or a time range |
+| `result` | what your tool returned; read it with `toolOutputOf(call, result)`, which takes `call.output` and otherwise the JSON of `result.content` | the data props, such as a `value` or a `trend` |
+| `status` | where the call is: `pending`, `streaming`, `running`, `success`, `error`, `canceled` or `denied` | when to draw: wait for `success`, or show the component's own loading state |
+| `tool` | your app's entry for the tool | its `title`, if your view names the tool |
+
+Read the data from your tool's result: it comes from your tool, not from the model. Read
+`call.input` as you would any user input. The props keep their own names and types, so a
+`StatTile` drawn here takes the same props as in a Vue app.
+
+## The `structured` slot
+
+The `structured` slot does the same for a structured answer: it replaces the JSON the block shows,
+and receives the part and its data, the partial object while it streams. Draw the fields you know,
+and show the component's own loading state for a field that has not arrived yet.
+
+Each AI chat block's `ToolViews` variant shows both slots, and the demos assistant draws its
+`get_metrics` tool as stat tiles.
+
+---
+
+<!-- foundations/generative-ui-trees.md -->
+
+# Generative UI: Component trees
+
+> The JSON tree a model writes, and what GenerativeView does with each node.
+
+At the declarative level the model writes a tree, and `GenerativeView`
+(`@aziontech/ui/generative-view`) draws it. Each node names a component of the
+generative catalog and gives its props as JSON. For when to pick this level, see
+Generative UI.
+
+## The shape of a tree
+
+```ts
+interface GenerativeNode {
+  component: string // a catalog name, such as 'StatTile'
+  props?: Record<string, unknown> // the component's props, as JSON
+  children?: (GenerativeNode | string)[] // child nodes, or plain text
+  key?: string // keeps a node's identity while it streams
+  action?: { name: string; args?: Record<string, unknown> } // only on actionable components
+}
+
+type GenerativeTree = GenerativeNode[]
+```
+
+It is the same `{ component, props, children }` shape a site page uses for its scenes, plus `key`
+and `action`. The types, the catalog loader and the validator come from
+`@aziontech/ui/utils/generative`.
+
+## A full tree
+
+```json
+[
+  {
+    "component": "StatTileGroup",
+    "key": "traffic",
+    "props": { "ariaLabel": "Traffic for acme-store, last hour" },
+    "children": [
+      { "component": "StatTile", "key": "requests", "props": { "label": "Requests", "value": 182400 } },
+      {
+        "component": "StatTile",
+        "key": "hit-ratio",
+        "props": { "label": "Cache hit ratio", "value": 94.2, "unit": "%" }
+      },
+      { "component": "StatTile", "key": "latency", "props": { "label": "Latency p95", "value": 38, "unit": "ms" } }
+    ]
+  },
+  {
+    "component": "KeyValueList",
+    "key": "workload",
+    "props": { "ariaLabel": "Workload details" },
+    "children": [
+      { "component": "KeyValueListItem", "props": { "label": "Domain" }, "children": ["shop.example.com"] },
+      { "component": "KeyValueListItem", "props": { "label": "Region" }, "children": ["US East"] }
+    ]
+  },
+  {
+    "component": "Button",
+    "key": "purge",
+    "props": { "label": "Purge cache", "variant": "outline" },
+    "action": { "name": "purge_cache", "args": { "domain": "shop.example.com" } }
+  }
+]
+```
+
+Draw it with:
+
+```vue
+<script setup>
+  import GenerativeView from '@aziontech/ui/generative-view'
+</script>
+
+<template>
+  <GenerativeView :tree="tree" aria-label="Traffic for acme-store" @action="onAction" />
+</template>
+```
+
+## What the view does with a node
+
+- **Valid**: drawn as the component, with its props and children.
+- **Still streaming**: with `streaming` set, a node that is not complete yet holds a placeholder the
+  size of the component. Clear `streaming` when the tool call or the answer completes.
+- **Invalid**: a small notice in its place names the component and the first problem, such as a
+  prop of the wrong type. The rest of the view still renders, and the raw JSON is never shown.
+- **Unknown**: a component the catalog does not list gets the same notice.
+
+## Streaming
+
+Give every node a stable `key`, so a node keeps its identity while the tree grows and the view
+does not draw it again.
+
+## Loading
+
+The view loads each component the first time a tree names it, so importing it adds no component
+to your bundle until a model uses one.
+
+---
+
+<!-- foundations/generative-ui-catalog.md -->
+
+# Generative UI: Generative catalog
+
+> Which components and props a model may use, and how to narrow them for one app.
+
+The catalog, `@aziontech/ui/catalog/generative.json`, lists every component a model may draw at
+run time. `GenerativeView` draws only these components, and only the props their schema lists. For
+the tree that names them, see Component trees.
+
+## What an entry says
+
+Each entry gives:
+
+- the component's name, such as `StatTile`;
+- one sentence on when to use it;
+- a JSON Schema of its props;
+- what it takes as children: other catalog components, text or nothing;
+- whether it takes an action.
+
+## Which components are in it
+
+The catalog is the Generative UI surface of a component (the `chat` value in the component's
+catalog `channels`), next to the Vue app, the docs and the site (see Surfaces); its component page says **Generative UI** under
+**Available in**. A component joins it only when it works from JSON alone:
+
+- its props are plain data;
+- it renders with only its required props;
+- it renders partial props while streaming;
+- it owns its empty and error states.
+
+## Narrow it for one app
+
+`GenerativeView` uses the shipped catalog by default. Pass your own `catalog` to narrow it for a
+task, for example only the stat and list components on a metrics screen. Give the model the same
+narrowed list in its prompt, so it never names a component the view will not draw.
+
+## Hand it to a model
+
+A model reads the catalog through the MCP tool `get_generative_catalog`, which returns it in a
+compact form and explains how to write a tree, or from `catalog/generative.json` in the package.
+See Chat and MCP.
+
+---
+
+<!-- foundations/generative-ui-actions.md -->
+
+# Generative UI: Actions and safety
+
+> Why a tree is untrusted, what never runs, and how an action meets your allow-list.
+
+A model's output is untrusted, so `GenerativeView` draws a tree without trusting it, and an action
+in a tree only says what the reader clicked. Your app decides what runs. For the tree format, see
+Component trees.
+
+## Safety
+
+The view treats every tree as untrusted, because a web page or a document the model read may have
+steered it:
+
+- only catalog components are drawn, and only the props their schema lists;
+- text is always text, never HTML, and no prop can carry a script, an event handler, a class or a
+  style;
+- links must be safe URLs (`https:`, `mailto:`, `tel:`), or the node shows a notice;
+- a node that loads media is held behind a notice that names the hosts it loads from, and fetches
+  nothing until the reader chooses **Load media**;
+- each node fails on its own, without breaking the message;
+- the view never runs an action: it emits it, and an action your allow-list does not name does
+  nothing.
+
+## Validate a tree
+
+`validateGenerativeTree` from `@aziontech/ui/utils/generative` checks a tree against the catalog,
+and the MCP tool `validate_generative_tree` does the same for a model while you build its prompt.
+Each lists every issue with its JSON path. The view runs the same checks and shows a notice in
+place of a node that fails.
+
+## Actions and the allow-list
+
+Only actionable catalog components (`Button`, `Link`, `IntegrationCard`) take an `action`. When the
+reader activates one, the view emits `action` with the DOM event, the action and the node. Your
+app decides what happens:
+
+```ts
+const allowedActions = ['purge_cache', 'open_logs']
+
+function onAction(event: MouseEvent | KeyboardEvent, action: GenerativeAction) {
+  if (!allowedActions.includes(action.name)) return
+  runAction(action)
+}
+```
+
+Check `action.name` against your allow-list and check `action.args` as you would any user input.
+Send an action that changes something (deploy, delete, pay) through `ToolApproval` first.
+
+---
+
+<!-- foundations/generative-ui-chat.md -->
+
+# Generative UI: Chat and MCP
+
+> The render_ui convention in the chat blocks, and the MCP tools a model writes with.
+
+A tree reaches a reader in an AI chat answer, and reaches a model through the MCP server. This
+page covers both. For the tree itself, see Component trees.
+
+## In the chat
+
+By convention the app gives the model a `render_ui` tool whose input is `{ tree }`. The chat
+blocks draw it in the `tool` slot, after the call's row:
+
+```vue
+<script setup lang="ts">
+  import GenerativeView from '@aziontech/ui/generative-view'
+  import { generativeTreeOf } from '@aziontech/ui/utils/generative'
+</script>
+
+<template>
+  <AiChat :messages="messages">
+    <template #tool="{ call, status }">
+      <GenerativeView
+        v-if="call.name === 'render_ui'"
+        :tree="generativeTreeOf(call.input, call.arguments)"
+        :streaming="status === 'streaming'"
+        @action="onAction"
+      />
+    </template>
+    <template #structured="{ part, data }">
+      <GenerativeView
+        v-if="generativeTreeOf(data).length"
+        :tree="generativeTreeOf(data)"
+        :streaming="part.status === 'streaming'"
+        @action="onAction"
+      />
+    </template>
+  </AiChat>
+</template>
+```
+
+`generativeTreeOf(call.input, call.arguments)` returns the tree, and while the arguments still
+stream it reads the tree from a partial parse of `call.arguments`, so the view grows in place. A
+structured answer whose data is `{ tree }` draws the same way in the `structured` slot, with
+`streaming` set while the part is still partial.
+
+The chat blocks bind TanStack AI's `useChat` output directly, so `messages` and their tool calls
+come straight from it. Each block's `Generative` variant shows both slots drawing a tree, and the demos' `/assistant`
+streams one end to end.
+
+## The MCP server
+
+`@aziontech/ui-mcp` gives a model what it needs to write a tree:
+
+| Tool | What it does |
+| --- | --- |
+| `get_generative_catalog` | Returns the catalog in a compact form and explains how to write a tree |
+| `validate_generative_tree` | Checks a tree against the catalog and lists each issue with its JSON path |
+| `render_ui` | Returns the MCP App `ui://azion-ui/generative-view`, which draws the tree it gets |
+
+`render_ui` answers with an MCP App: one self-contained HTML page that draws the tree with Azion UI
+components. Hosts that speak MCP Apps show it, and so does `McpAppFrame` in your own chat.
+
+## The open-ended level
+
+An MCP server can also return its own HTML app for a tool. `McpAppFrame` draws it in a sandboxed
+frame. Use it only for an MCP server's own widget, never when a catalog component can show the
+answer.
+
+---
+
+<!-- foundations/generative-ui-a2ui.md -->
+
+# Generative UI: A2UI
+
+> Read A2UI 1.0 views through an adapter, and offer the Azion UI catalog to an agent.
+
+[A2UI](https://a2ui.org) 1.0 is an open protocol for agent-written views. Azion UI keeps its own
+tree as the one format `GenerativeView` draws, and reads A2UI through an adapter at
+the edge, `@aziontech/ui/utils/a2ui`:
+
+```ts
+import { fromA2ui } from '@aziontech/ui/utils/a2ui'
+import { loadGenerativeCatalog } from '@aziontech/ui/utils/generative'
+
+const catalog = await loadGenerativeCatalog()
+const { tree, issues } = fromA2ui(messages, { catalog })
+```
+
+Draw `tree` with `GenerativeView` like any other tree. `fromA2ui` never throws: what it cannot
+draw it leaves out and lists in `issues`, each with a path that names the A2UI part, such as
+`components.submit_button.action` or `messages[3]`.
+
+## What it reads
+
+- **Input**: a list of A2UI 1.0 messages, one message, a JSON Lines string, an A2UI sample
+  (`{ messages }`) or an assembled surface (`{ components, dataModel }`).
+- **Messages**: `createSurface` (with its inline `components` and `dataModel`), `updateComponents`
+  (replaces a component by id), `updateDataModel` (a JSON Pointer path; `null` removes the key; no
+  path replaces the model) and `deleteSurface`. Function call messages draw nothing. A message of
+  another version is skipped with an issue.
+- **One surface**: the first one, or the one named by `surfaceId`.
+- **The adjacency list**: components by id from `root`, children by `child`, `children` and the
+  template `{ componentId, path }`, expanded once per item with relative paths and keyed
+  `<id>/<index>`.
+- **Bindings**: `{ "@path" }` (absolute, or relative to the template item) and `formatString` with
+  `${path}` placeholders, read once from the data model. A value that has not arrived yet is left
+  out with an issue, which is normal while the stream is still arriving.
+- **Actions**: an `event` becomes the node's `action`, `{ name, args }`, with `args` the resolved
+  `context`. `openUrl` with a safe link becomes the action `openUrl` with `{ url }`, so the link
+  goes through your allow-list like every other action.
+
+## Mapping
+
+The table is data, `a2uiComponentMap`, and every target in it is a component of the generative
+catalog. A test fails when a target or a prop it sets leaves the catalog.
+
+| A2UI | Azion UI | Notes |
+| --- | --- | --- |
+| `Text` | plain text | Kept where the parent takes text (`Card`, `KeyValueListItem`, `TableCell`…); anywhere else it is left out with an issue. Markdown is reduced to plain text. |
+| `Row` | `BentoGrid`, `CardGrid` | Two to four children that draw a component sit side by side as `BentoGrid` cells, five or more as `CardGrid` cells; a child `Column` fills one cell. A `Row` of text alone stays text. |
+| `Column`, `List` | flattened | The children are kept in order in the parent, which already stacks them. |
+| `Card` | `Card` | `child` becomes the children. |
+| `Button` | `Button` | The text of `child` becomes `label`; `variant` `primary` → `primary`, `default` → `secondary`, `borderless` → `ghost`. A button with no event and no safe `openUrl` is left out. |
+| `Image`, `Video`, `AudioPlayer` | `ImageGallery`, `VideoPlayer`, `AudioPlayer` | `url` becomes `src` (an https URL or a path on the app). |
+| `Divider` | not drawn | Each part keeps its own spacing. |
+| `Icon`, `Tabs`, `Modal` | not drawn | An issue says why. |
+| `TextField`, `CheckBox`, `ChoicePicker`, `Slider`, `DateTimeInput` | not drawn | A generated view shows results and actions; it takes no input. |
+
+Any other component is not drawn, with an issue. Run
+`validateGenerativeTree` on the result, or let
+`GenerativeView` replace an invalid node with its notice.
+
+## Targeting Azion UI directly
+
+A2UI's basic catalog says little. To get stat tiles, charts and lists, give the agent the Azion UI
+catalog instead: `toA2uiCatalog(catalog)` writes the generative catalog as an A2UI 1.0 catalog
+definition, id `A2UI_AZION_CATALOG_ID` (or your own `catalogId`). Send it in `inlineCatalogs` of the
+renderer capabilities when the agent accepts inline catalogs, or put it in the agent's prompt. Each
+component lists its props (each also takes a `@path` binding), `text` when it takes text,
+`children` with `allowedChildren` when it takes components, and `action` when it is actionable.
+
+A surface whose catalog is that id is read without the mapping table: the component name is the
+Azion UI name, `text` becomes the first child and every other property but `id`, `component`,
+`child`, `children` and `action` is a prop. Pass the same `catalogId` to `fromA2ui` when you chose
+your own.
+
+## Limits
+
+- **A snapshot.** Bindings are read once. Two-way binding, `@checks` and live updates are not
+  supported: convert again when new messages arrive.
+- **No functions** but `formatString` with path placeholders and `openUrl`. `formatCurrency`,
+  `formatDate`, `pluralize` and calls inside `${}` are left out with an issue. `userMessage`,
+  `@accessibility`, `weight`, `justify`, `align`, `fit` and Text `variant` are not carried.
+- **Caps.** `maxDepth` (12) and `maxNodes` (400) bound the tree; a cycle is cut where it closes; a
+  missing id is an issue.
 
 ---
 
@@ -2647,13 +3075,13 @@ Descriptions: foundations/backdrops.md.
 
 yout, objects, git) and External (frameworks, AI models, developer tools, languages, online services). A monochrome icon is `az az-<name>`, coloured by the text colour; a colour logo is `az-color az-<name>`. Pick an icon by what it stands for: a product icon names only that product. Import `@aziontech/icons` once at the app entry (the font); the colour logos come with the Azion UI stylesheet, compiled only for the classes written whole in your sources. An `icon` prop takes the class string.
 
-769 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
+773 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
 
 Used by: Alert, ArtifactPreview, Avatar, Button, Combobox, CopyButton, DocCard, DocItem, DocPrompt, EmptyState, FeatureItem, FileDropzone, HighlightButton, IconButton, Link, SettingsGroup, SplitButton, Tag.
 
 ## Names
 
-`az az-ai-gateway` · `az az-ai-inference` · `az az-application-accelerator` · `az az-applications` · `az az-bot-manager` · `az az-certificate-manager` · `az az-connectors` · `az az-custom-pages` · `az az-data-stream` · `az az-durable-objects` · `az az-edge-dns` · `az az-orchestrator` · `az az-edge-pulse` · `az az-firewall` · `az az-functions` · `az az-image-processor` · `az az-kv-store` · `az az-live-ingest` · `az az-load-balancer` · `az az-marketplace` · `az az-network-lists` · `az az-object-storage` · `az az-real-time-events` · `az az-real-time-metrics` · `az az-real-time-purge` · `az az-sql-database` · `az az-variables` · `az az-waf` · `az az-workloads` · `az az-domains` · `az az-edge-libraries` · `az az-edge-nodes` · `az az-edge-services` · `az az-rules-engine` · `az az-ask-azion` · `az az-azion` · `az az-azion-api` · `az az-azion-cli` · `az az-build-pillar` · `az az-deploy-pillar` · `az az-observe-pillar` · `az az-secure-pillar` · `az az-store-pillar` · `az az-application-development` · `az az-performance-and-reliability` · `az az-artificial-intelligence` · `az az-application-security` · `az az-media-and-streaming` · `az az-retail` · `az az-technology` · `az az-financial-services` · `az az-business-support` · `az az-configuration-service` · `az az-integration-services` · `az az-practices-review` · `az az-professional-services` · `az az-security-team` · `az az-technical-account` · `az az-technical-support` · `az az-arrow-down` · `az az-arrow-down-0-1` · `az az-arrow-down-1-0` · `az az-arrow-down-a-z` · `az az-arrow-down-left` · `az az-arrow-down-narrow-wide` · `az az-arrow-down-right` · `az az-arrow-down-wide-narrow` · `az az-arrow-down-z-a` · `az az-arrow-left` · `az az-arrow-right` · `az az-arrow-left-to-line` · `az az-arrow-right-to-line` · `az az-arrow-right-left` · `az az-arrow-up` · `az az-arrow-up-0-1` · `az az-arrow-up-1-0` · `az az-arrow-up-a-z` · `az az-arrow-up-left` · `az az-arrow-up-narrow-wide` · `az az-arrow-up-right` · `az az-arrow-up-wide-narrow` · `az az-arrow-up-z-a` · `az az-caret-down` · `az az-caret-left` · `az az-caret-right` · `az az-caret-up` · `az az-chevron-down` · `az az-chevron-left` · `az az-chevron-right` · `az az-chevron-up` · `az az-chevrons-down` · `az az-chevrons-left` · `az az-chevrons-right` · `az az-chevrons-up` · `az az-chevrons-up-down` · `az az-circle-arrow-down` · `az az-circle-arrow-left` · `az az-circle-arrow-right` · `az az-circle-arrow-up` · `az az-circle-chevron-down` · `az az-circle-chevron-left` · `az az-circle-chevron-right` · `az az-circle-chevron-up` · `az az-move` · `az az-move-horizontal` · `az az-move-vertical` · `az az-sort` · `az az-sort-down-fill` · `az az-sort-off` · `az az-sort-up-fill` · `az az-arrow-up-from-line` · `az az-circle-plus` · `az az-cloud-download` · `az az-cloud-upload` · `az az-copy` · `az az-delete-left` · `az az-download` · `az az-eraser` · `az az-external-link` · `az az-eye` · `az az-eye-off` · `az az-filter` · `az az-filter-fill` · `az az-filter-off` · `az az-history` · `az az-link` · `az az-log-in` · `az az-log-out` · `az az-minus` · `az az-pencil` · `az az-plus` · `az az-power-off` · `az az-refresh` · `az az-replay` · `az az-save` · `az az-scissors` · `az az-search` · `az az-settings` · `az az-share` · `az az-square-pen` · `az az-sync` · `az az-trash` · `az az-undo` · `az az-upload` · `az az-x` · `az az-zoom-in` · `az az-zoom-out` · `az az-attack` · `az az-ban` · `az az-check` · `az az-circle` · `az az-circle-alert` · `az az-circle-check` · `az az-circle-fill` · `az az-circle-half` · `az az-circle-help` · `az az-circle-info` · `az az-circle-minus` · `az az-circle-off` · `az az-circle-on` · `az az-circle-x` · `az az-disabled` · `az az-enabled` · `az az-hourglass` · `az az-info` · `az az-question` · `az az-spinner` · `az az-spinner-dotted` · `az az-square-check` · `az az-triangle-alert` · `az az-verified` · `az az-clipboard` · `az az-file` · `az az-file-arrow-up` · `az az-file-check` · `az az-file-excel` · `az az-file-export` · `az az-file-import` · `az az-file-pdf` · `az az-file-pen` · `az az-file-plus` · `az az-file-word` · `az az-folder` · `az az-folder-open` · `az az-folder-plus` · `az az-json` · `az az-markdown` · `az az-json-text` · `az az-paperclip` · `az az-backward` · `az az-camera` · `az az-circle-pause` · `az az-captions` · `az az-circle-play` · `az az-circle-stop` · `az az-forward` · `az az-image` · `az az-images` · `az az-microphone` · `az az-microphone-off` · `az az-audio-lines` · `az az-pause` · `az az-play` · `az az-skip-back` · `az az-skip-forward` · `az az-step-back` · `az az-step-forward` · `az az-stop` · `az az-video` · `az az-volume-down` · `az az-volume-off` · `az az-volume-up` · `az az-at` · `az az-bell` · `az az-bell-off` · `az az-comment` · `az az-comments` · `az az-inbox` · `az az-mail` · `az az-megaphone` · `az az-phone` · `az az-reply` · `az az-rss` · `az az-send` · `az az-webhook` · `az az-barcode` · `az az-cart-arrow-down` · `az az-cart-minus` · `az az-cart-plus` · `az az-credit-card` · `az az-dollar` · `az az-euro` · `az az-gift` · `az az-indian-rupee` · `az az-money-bill` · `az az-pound` · `az az-receipt` · `az az-shop` · `az az-shopping-bag` · `az az-shopping-cart` · `az az-ticket` · `az az-turkish-lira` · `az az-wallet` · `az az-address-book` · `az az-face-smile` · `az az-id-card` · `az az-mars` · `az az-user` · `az az-user-minus` · `az az-user-pen` · `az az-user-plus` · `az az-users` · `az az-venus` · `az az-desktop` · `az az-headphones` · `az az-microchip` · `az az-microchip-ai` · `az az-mobile` · `az az-print` · `az az-server` · `az az-tablet` · `az az-wifi` · `az az-calculator` · `az az-chart-bar` · `az az-chart-line` · `az az-chart-pie` · `az az-chart-scatter` · `az az-database` · `az az-gauge` · `az az-list` · `az az-list-check` · `az az-sheet` · `az az-sql` · `az az-table` · `az az-wave-pulse` · `az az-align-center` · `az az-align-justify` · `az az-bold` · `az az-italic` · `az az-list-ordered` · `az az-quote` · `az az-align-left` · `az az-align-right` · `az az-columns-3` · `az az-ellipsis` · `az az-ellipsis-vertical` · `az az-grip-vertical` · `az az-expand` · `az az-layers` · `az az-layout-grid` · `az az-panel-left-close` · `az az-panel-left-open` · `az az-maximize` · `az az-menu` · `az az-minimize` · `az az-sitemap` · `az az-sliders-horizontal` · `az az-sliders-vertical` · `az az-app-window` · `az az-window-minimize` · `az az-asterisk` · `az az-bolt` · `az az-book` · `az az-bookmark` · `az az-bookmark-fill` · `az az-box` · `az az-briefcase` · `az az-building` · `az az-building-columns` · `az az-bullseye` · `az az-calendar` · `az az-calendar-clock` · `az az-calendar-minus` · `az az-calendar-plus` · `az az-calendar-x` · `az az-car` · `az az-clock` · `az az-cloud` · `az az-code` · `az az-compass` · `az az-crown` · `az az-directions` · `az az-equals` · `az az-flag` · `az az-flag-fill` · `az az-globe` · `az az-graduation-cap` · `az az-hammer` · `az az-hash` · `az az-heart` · `az az-heart-fill` · `az az-home` · `az az-key` · `az az-language` · `az az-lightbulb` · `az az-lock` · `az az-lock-open` · `az az-map` · `az az-map-pin` · `az az-moon` · `az az-palette` · `az az-percentage` · `az az-pin` · `az az-qrcode` · `az az-route` · `az az-shield` · `az az-signpost` · `az az-sparkles` · `az az-star` · `az az-star-fill` · `az az-star-half` · `az az-star-half-fill` · `az az-stopwatch` · `az az-sun` · `az az-tag` · `az az-tags` · `az az-thumbs-down` · `az az-thumbs-down-fill` · `az az-thumbs-up` · `az az-thumbs-up-fill` · `az az-trophy` · `az az-truck` · `az az-warehouse` · `az az-wrench` · `az az-git-branch` · `az az-git-branch-delete` · `az az-git-branch-plus` · `az az-git-cherry-pick` · `az az-git-commit` · `az az-git-compare` · `az az-git-diff` · `az az-git-fork` · `az az-git-graph` · `az az-git-merge` · `az az-git-merge-conflict` · `az az-git-pull-request` · `az az-git-pull-request-closed` · `az az-git-pull-request-draft` · `az az-git-repository` · `az az-angular` · `az az-astro` · `az az-docusaurus` · `az az-eleventy` · `az az-gatsby` · `az az-hexo` · `az az-hono` · `az az-hugo` · `az az-jekyll` · `az az-nextjs` · `az az-nitro` · `az az-nuxt` · `az az-preact` · `az az-qwik` · `az az-react` · `az az-remix` · `az az-stencil` · `az az-svelte` · `az az-vitepress` · `az az-vue` · `az az-vuepress` · `az az-claude` · `az az-deepseek` · `az az-gemini` · `az az-grok` · `az az-meta` · `az az-microsoft-copilot` · `az az-mistral` · `az az-openai` · `az az-perplexity` · `az az-qwen` · `az az-cursor` · `az az-github` · `az az-mcp` · `az az-redis` · `az az-terraform` · `az az-turso` · `az az-vite` · `az az-windsurf` · `az az-graphql` · `az az-html` · `az az-discord` · `az az-facebook` · `az az-google` · `az az-instagram` · `az az-linkedin` · `az az-medium` · `az az-reddit` · `az az-slack` · `az az-twitch` · `az az-whatsapp` · `az az-x-brand` · `az az-youtube` · `az-color az-angular` · `az-color az-astro` · `az-color az-flutter` · `az-color az-nextjs` · `az-color az-nuxt` · `az-color az-react` · `az-color az-redwood` · `az-color az-solidjs` · `az-color az-svelte` · `az-color az-vue` · `az-color az-claude` · `az-color az-deepseek` · `az-color az-gemini` · `az-color az-grok` · `az-color az-meta` · `az-color az-microsoft-copilot` · `az-color az-mistral` · `az-color az-openai` · `az-color az-perplexity` · `az-color az-qwen` · `az-color az-azure-devops` · `az-color az-bitbucket` · `az-color az-cursor` · `az-color az-gitlab` · `az-color az-terraform` · `az-color az-windsurf` · `az-color az-graphql` · `az-color az-html` · `az-color az-javascript` · `az-color az-kotlin` · `az-color az-typescript` · `az-color az-discord` · `az-color az-google` · `az-color az-x-brand` · `az-color az-youtube` · `az az-cache` · `az az-tiered-cache` · `az az-network-shield` · `az az-ddos-protection` · `az az-secure-internet-access` · `az az-lora-fine-tune` · `az az-origin-shield` · `az az-langgraph` · `az az-neon` · `az az-nodejs` · `az az-python` · `az az-upstash` · `az az-wordpress` · `az az-terminal` · `az az-laptop` · `az az-factory` · `az az-hexagon` · `az az-shield-check` · `az az-shield-exclamation-point` · `az az-bug` · `az az-waypoints` · `az az-router` · `az az-globe-lock` · `az az-radio-tower` · `az az-container` · `az az-boxes` · `az az-server-settings` · `az az-cloud-settings` · `az az-database-zap` · `az az-waves` · `az az-hard-drive` · `az az-archive` · `az az-brain` · `az az-fingerprint-pattern` · `az az-scroll-text` · `az az-workflow` · `az az-contact` · `az az-tv` · `az az-gamepad` · `az az-music` · `az-color az-docusaurus` · `az-color az-eleventy` · `az-color az-gatsby` · `az-color az-hexo` · `az-color az-hono` · `az-color az-hugo` · `az-color az-jekyll` · `az-color az-langgraph` · `az-color az-neon` · `az-color az-nodejs` · `az-color az-preact` · `az-color az-python` · `az-color az-qwik` · `az-color az-remix` · `az-color az-turso` · `az-color az-upstash` · `az-color az-vite` · `az-color az-vitepress` · `az-color az-vuepress` · `az-color az-wordpress` · `az-color az-stencil` · `az-color az-htmx` · `az-color az-rust` · `az-color az-webassembly` · `az-color az-kimi` · `az-color az-zhipu` · `az-color az-minimax` · `az-color az-ernie` · `az-color az-hunyuan` · `az-color az-doubao` · `az-color az-yi` · `az-color az-stepfun` · `az-color az-baichuan` · `az-color az-iflytek-spark` · `az-color az-sensenova` · `az-color az-internlm` · `az-color az-baai` · `az-color az-nanonets` · `az-color az-hugging-face` · `az-color az-suno` · `az-color az-fish-audio` · `az-color az-stability-ai` · `az-color az-nvidia` · `az-color az-coqui` · `az-color az-mcp` · `az-color az-github-copilot` · `az-color az-codex` · `az-color az-opencode` · `az-color az-devin` · `az-color az-warp` · `az-color az-kiro` · `az-color az-datadog` · `az-color az-splunk` · `az-color az-bigquery` · `az-color az-kafka` · `az-color az-elasticsearch` · `az-color az-grafana` · `az-color az-apache-kafka` · `az-color az-amazon-kinesis` · `az-color az-amazon-s3` · `az-color az-microsoft-azure` · `az-color az-google-bigquery` · `az-color az-amazon-ec2` · `az-color az-aws-lambda` · `az-color az-amazon-ecs` · `az-color az-amazon-eks` · `az-color az-aws-fargate` · `az-color az-amazon-ecr` · `az-color az-aws-elastic-beanstalk` · `az-color az-amazon-lightsail` · `az-color az-amazon-rds` · `az-color az-amazon-aurora` · `az-color az-amazon-dynamodb` · `az-color az-amazon-elasticache` · `az-color az-amazon-redshift` · `az-color az-amazon-opensearch-service` · `az-color az-amazon-athena` · `az-color az-aws-glue` · `az-color az-amazon-msk` · `az-color az-amazon-s3-glacier` · `az-color az-amazon-efs` · `az-color az-amazon-sqs` · `az-color az-amazon-sns` · `az-color az-amazon-eventbridge` · `az-color az-aws-step-functions` · `az-color az-amazon-api-gateway` · `az-color az-amazon-vpc` · `az-color az-elastic-load-balancing` · `az-color az-amazon-route-53` · `az-color az-aws-direct-connect` · `az-color az-aws-transit-gateway` · `az-color az-amazon-cloudwatch` · `az-color az-aws-cloudtrail` · `az-color az-aws-iam` · `az-color az-amazon-cognito` · `az-color az-aws-secrets-manager` · `az-color az-aws-kms` · `az-color az-amazon-bedrock` · `az-color az-amazon-sagemaker` · `az-color az-azure-virtual-machines` · `az-color az-azure-functions` · `az-color az-azure-app-service` · `az-color az-azure-static-web-apps` · `az-color az-azure-kubernetes-service` · `az-color az-azure-container-instances` · `az-color az-azure-container-apps` · `az-color az-azure-container-registry` · `az-color az-azure-sql-database` · `az-color az-azure-cosmos-db` · `az-color az-azure-database-for-postgresql` · `az-color az-azure-database-for-mysql` · `az-color az-azure-cache-for-redis` · `az-color az-azure-storage` · `az-color az-azure-synapse-analytics` · `az-color az-azure-data-factory` · `az-color az-azure-service-bus` · `az-color az-azure-event-hubs` · `az-color az-azure-event-grid` · `az-color az-azure-logic-apps` · `az-color az-azure-api-management` · `az-color az-azure-virtual-network` · `az-color az-azure-load-balancer` · `az-color az-azure-application-gateway` · `az-color az-azure-dns` · `az-color az-azure-expressroute` · `az-color az-azure-vpn-gateway` · `az-color az-azure-monitor` · `az-color az-azure-application-insights` · `az-color az-azure-key-vault` · `az-color az-azure-openai` · `az-color az-google-compute-engine` · `az-color az-google-cloud-run` · `az-color az-google-kubernetes-engine` · `az-color az-google-cloud-sql` · `az-color az-google-cloud-spanner` · `az-color az-google-alloydb` · `az-color az-google-cloud-storage` · `az-color az-google-looker` · `az-color az-google-vertex-ai` · `az-color az-google-apigee` · `az-color az-google-anthos` · `az-color az-google-distributed-cloud` · `az-color az-google-hyperdisk` · `az-color az-google-cloud-category-compute` · `az-color az-google-cloud-category-serverless` · `az-color az-google-cloud-category-containers` · `az-color az-google-cloud-category-databases` · `az-color az-google-cloud-category-storage` · `az-color az-google-cloud-category-networking` · `az-color az-google-cloud-category-data-analytics` · `az-color az-google-cloud-category-ai-machine-learning` · `az-color az-google-cloud-category-integration-services` · `az-color az-google-cloud-category-observability` · `az-color az-google-cloud-category-security-identity` · `az-color az-google-cloud-category-developer-tools` · `az-color az-ibm` · `az-color az-supabase` · `az-color az-postgresql` · `az-color az-mysql` · `az-color az-mongodb` · `az-color az-tidb` · `az-color az-drizzle` · `az-color az-sanity` · `az-color az-cosmic` · `az-color az-buttercms` · `az-color az-okta` · `az-color az-microsoft-entra` · `az-color az-auth0` · `az-color az-jwt` · `az-color az-keycloak` · `az-color az-authentik` · `az-color az-authelia` · `az-color az-ory` · `az-color az-zitadel` · `az-color az-hcaptcha` · `az-color az-recaptcha` · `az-color az-fingerprint-brand` · `az-color az-datadome` · `az-color az-radware` · `az-color az-ipqualityscore` · `az-color az-axur` · `az-color az-github` · `az-color az-github-actions` · `az-color az-visual-studio-code` · `az-color az-stripe` · `az-color az-resend` · `az-color az-browserless` · `az-color az-amazon-web-services` · `az-color az-google-cloud` · `az-color az-aws` · `az-color az-azure` · `az-color az-oracle` · `az-color az-digitalocean` · `az-color az-kubernetes` · `az-color az-openshift` · `az-color az-docker` · `az-color az-redis` · `az-color az-mariadb` · `az-color az-clickhouse` · `az-color az-snowflake` · `az-color az-databricks` · `az-color az-rabbitmq` · `az-color az-nginx` · `az-color az-apache-http-server` · `az-color az-istio` · `az-color az-kong` · `az-color az-haproxy` · `az-color az-helm` · `az-color az-podman` · `az-color az-jenkins` · `az-color az-hashicorp-vault` · `az-color az-saffe` · `az-color az-consul` · `az-color az-cassandra` · `az-color az-couchbase` · `az-color az-elastic` · `az-color az-minio` · `az-color az-nats` · `az-color az-dbt` · `az-color az-tableau` · `az-color az-looker` · `az-color az-kibana` · `az-color az-prometheus` · `az-color az-opentelemetry` · `az-color az-sentry` · `az-color az-fluentd` · `az-color az-pagerduty` · `az-color az-jira` · `az-color az-confluence` · `az-color az-java` · `az-color az-go` · `az-color az-dotnet` · `az-color az-laravel` · `az-color az-rails` · `az-color az-drupal` · `az-color az-strapi` · `az-color az-shopify` · `az-color az-vtex` · `az-color az-salesforce` · `az-color az-zendesk` · `az-color az-sap` · `az-color az-airflow` · `az-color az-linux` · `az-color az-php` · `az-color az-contentful` · `az-color az-magento` · `az-color az-argo` · `az-color az-envoy` · `az-color az-new-relic` · `az-color az-opensearch` · `az-color az-sendgrid` · `az-color az-spring` · `az-color az-twilio` · `az-color az-hubspot` · `az-color az-neo4j` · `az-color az-django` · `az-color az-mqtt` · `az-color az-rancher` · `az-color az-apache-spark` · `az-color az-apache-pulsar` · `az-color az-linkerd` · `az-color az-apache-flink`
+`az az-ai-gateway` · `az az-ai-inference` · `az az-application-accelerator` · `az az-applications` · `az az-bot-manager` · `az az-certificate-manager` · `az az-connectors` · `az az-custom-pages` · `az az-data-stream` · `az az-durable-objects` · `az az-edge-dns` · `az az-orchestrator` · `az az-edge-pulse` · `az az-firewall` · `az az-functions` · `az az-image-processor` · `az az-kv-store` · `az az-live-ingest` · `az az-load-balancer` · `az az-marketplace` · `az az-network-lists` · `az az-object-storage` · `az az-real-time-events` · `az az-real-time-metrics` · `az az-real-time-purge` · `az az-sql-database` · `az az-variables` · `az az-waf` · `az az-workloads` · `az az-domains` · `az az-edge-libraries` · `az az-edge-nodes` · `az az-edge-services` · `az az-rules-engine` · `az az-ask-azion` · `az az-azion` · `az az-azion-api` · `az az-azion-cli` · `az az-build-pillar` · `az az-deploy-pillar` · `az az-observe-pillar` · `az az-secure-pillar` · `az az-store-pillar` · `az az-application-development` · `az az-performance-and-reliability` · `az az-artificial-intelligence` · `az az-application-security` · `az az-media-and-streaming` · `az az-retail` · `az az-technology` · `az az-financial-services` · `az az-business-support` · `az az-configuration-service` · `az az-integration-services` · `az az-practices-review` · `az az-professional-services` · `az az-security-team` · `az az-technical-account` · `az az-technical-support` · `az az-arrow-down` · `az az-arrow-down-0-1` · `az az-arrow-down-1-0` · `az az-arrow-down-a-z` · `az az-arrow-down-left` · `az az-arrow-down-narrow-wide` · `az az-arrow-down-right` · `az az-arrow-down-wide-narrow` · `az az-arrow-down-z-a` · `az az-arrow-left` · `az az-arrow-right` · `az az-arrow-left-to-line` · `az az-arrow-right-to-line` · `az az-arrow-right-left` · `az az-arrow-up` · `az az-arrow-up-0-1` · `az az-arrow-up-1-0` · `az az-arrow-up-a-z` · `az az-arrow-up-left` · `az az-arrow-up-narrow-wide` · `az az-arrow-up-right` · `az az-arrow-up-wide-narrow` · `az az-arrow-up-z-a` · `az az-caret-down` · `az az-caret-left` · `az az-caret-right` · `az az-caret-up` · `az az-chevron-down` · `az az-chevron-left` · `az az-chevron-right` · `az az-chevron-up` · `az az-chevrons-down` · `az az-chevrons-left` · `az az-chevrons-right` · `az az-chevrons-up` · `az az-chevrons-up-down` · `az az-circle-arrow-down` · `az az-circle-arrow-left` · `az az-circle-arrow-right` · `az az-circle-arrow-up` · `az az-circle-chevron-down` · `az az-circle-chevron-left` · `az az-circle-chevron-right` · `az az-circle-chevron-up` · `az az-move` · `az az-move-horizontal` · `az az-move-vertical` · `az az-sort` · `az az-sort-down-fill` · `az az-sort-off` · `az az-sort-up-fill` · `az az-arrow-up-from-line` · `az az-circle-plus` · `az az-cloud-download` · `az az-cloud-upload` · `az az-copy` · `az az-delete-left` · `az az-download` · `az az-eraser` · `az az-external-link` · `az az-eye` · `az az-eye-off` · `az az-filter` · `az az-filter-fill` · `az az-filter-off` · `az az-history` · `az az-link` · `az az-log-in` · `az az-log-out` · `az az-minus` · `az az-pencil` · `az az-plus` · `az az-power-off` · `az az-refresh` · `az az-replay` · `az az-save` · `az az-scissors` · `az az-search` · `az az-settings` · `az az-share` · `az az-square-pen` · `az az-sync` · `az az-trash` · `az az-undo` · `az az-upload` · `az az-x` · `az az-zoom-in` · `az az-zoom-out` · `az az-attack` · `az az-ban` · `az az-check` · `az az-circle` · `az az-circle-alert` · `az az-circle-check` · `az az-circle-fill` · `az az-circle-half` · `az az-circle-help` · `az az-circle-info` · `az az-circle-minus` · `az az-circle-off` · `az az-circle-on` · `az az-circle-x` · `az az-disabled` · `az az-enabled` · `az az-hourglass` · `az az-info` · `az az-question` · `az az-spinner` · `az az-spinner-dotted` · `az az-square-check` · `az az-triangle-alert` · `az az-verified` · `az az-clipboard` · `az az-file` · `az az-file-arrow-up` · `az az-file-check` · `az az-file-excel` · `az az-file-export` · `az az-file-import` · `az az-file-pdf` · `az az-file-pen` · `az az-file-plus` · `az az-file-word` · `az az-folder` · `az az-folder-open` · `az az-folder-plus` · `az az-json` · `az az-markdown` · `az az-json-text` · `az az-paperclip` · `az az-backward` · `az az-camera` · `az az-circle-pause` · `az az-captions` · `az az-circle-play` · `az az-circle-stop` · `az az-forward` · `az az-image` · `az az-images` · `az az-microphone` · `az az-microphone-off` · `az az-audio-lines` · `az az-pause` · `az az-play` · `az az-skip-back` · `az az-skip-forward` · `az az-step-back` · `az az-step-forward` · `az az-stop` · `az az-video` · `az az-volume-down` · `az az-volume-off` · `az az-volume-up` · `az az-at` · `az az-bell` · `az az-bell-off` · `az az-comment` · `az az-comments` · `az az-inbox` · `az az-mail` · `az az-megaphone` · `az az-phone` · `az az-reply` · `az az-rss` · `az az-send` · `az az-webhook` · `az az-barcode` · `az az-cart-arrow-down` · `az az-cart-minus` · `az az-cart-plus` · `az az-credit-card` · `az az-dollar` · `az az-euro` · `az az-gift` · `az az-indian-rupee` · `az az-money-bill` · `az az-pound` · `az az-receipt` · `az az-shop` · `az az-shopping-bag` · `az az-shopping-cart` · `az az-ticket` · `az az-turkish-lira` · `az az-wallet` · `az az-address-book` · `az az-face-smile` · `az az-id-card` · `az az-mars` · `az az-user` · `az az-user-minus` · `az az-user-pen` · `az az-user-plus` · `az az-users` · `az az-venus` · `az az-desktop` · `az az-headphones` · `az az-microchip` · `az az-microchip-ai` · `az az-mobile` · `az az-print` · `az az-server` · `az az-tablet` · `az az-wifi` · `az az-calculator` · `az az-chart-bar` · `az az-chart-line` · `az az-chart-pie` · `az az-chart-scatter` · `az az-database` · `az az-gauge` · `az az-list` · `az az-list-check` · `az az-sheet` · `az az-sql` · `az az-table` · `az az-wave-pulse` · `az az-align-center` · `az az-align-justify` · `az az-bold` · `az az-italic` · `az az-list-ordered` · `az az-quote` · `az az-align-left` · `az az-align-right` · `az az-columns-3` · `az az-ellipsis` · `az az-ellipsis-vertical` · `az az-grip-vertical` · `az az-expand` · `az az-layers` · `az az-layout-grid` · `az az-panel-left-close` · `az az-panel-left-open` · `az az-maximize` · `az az-menu` · `az az-minimize` · `az az-sitemap` · `az az-sliders-horizontal` · `az az-sliders-vertical` · `az az-app-window` · `az az-window-minimize` · `az az-asterisk` · `az az-bolt` · `az az-book` · `az az-bookmark` · `az az-bookmark-fill` · `az az-box` · `az az-briefcase` · `az az-building` · `az az-building-columns` · `az az-bullseye` · `az az-calendar` · `az az-calendar-clock` · `az az-calendar-minus` · `az az-calendar-plus` · `az az-calendar-x` · `az az-car` · `az az-clock` · `az az-cloud` · `az az-code` · `az az-compass` · `az az-crown` · `az az-directions` · `az az-equals` · `az az-flag` · `az az-flag-fill` · `az az-globe` · `az az-graduation-cap` · `az az-hammer` · `az az-hash` · `az az-heart` · `az az-heart-fill` · `az az-home` · `az az-key` · `az az-language` · `az az-lightbulb` · `az az-lock` · `az az-lock-open` · `az az-map` · `az az-map-pin` · `az az-moon` · `az az-palette` · `az az-percentage` · `az az-pin` · `az az-qrcode` · `az az-route` · `az az-shield` · `az az-signpost` · `az az-sparkles` · `az az-star` · `az az-star-fill` · `az az-star-half` · `az az-star-half-fill` · `az az-stopwatch` · `az az-sun` · `az az-tag` · `az az-tags` · `az az-thumbs-down` · `az az-thumbs-down-fill` · `az az-thumbs-up` · `az az-thumbs-up-fill` · `az az-trophy` · `az az-truck` · `az az-warehouse` · `az az-wrench` · `az az-git-branch` · `az az-git-branch-delete` · `az az-git-branch-plus` · `az az-git-cherry-pick` · `az az-git-commit` · `az az-git-compare` · `az az-git-diff` · `az az-git-fork` · `az az-git-graph` · `az az-git-merge` · `az az-git-merge-conflict` · `az az-git-pull-request` · `az az-git-pull-request-closed` · `az az-git-pull-request-draft` · `az az-git-repository` · `az az-angular` · `az az-astro` · `az az-docusaurus` · `az az-eleventy` · `az az-gatsby` · `az az-hexo` · `az az-hono` · `az az-hugo` · `az az-jekyll` · `az az-nextjs` · `az az-nitro` · `az az-nuxt` · `az az-preact` · `az az-qwik` · `az az-react` · `az az-remix` · `az az-stencil` · `az az-svelte` · `az az-vitepress` · `az az-vue` · `az az-vuepress` · `az az-claude` · `az az-deepseek` · `az az-gemini` · `az az-grok` · `az az-meta` · `az az-microsoft-copilot` · `az az-mistral` · `az az-openai` · `az az-perplexity` · `az az-qwen` · `az az-cursor` · `az az-github` · `az az-mcp` · `az az-redis` · `az az-terraform` · `az az-turso` · `az az-vite` · `az az-windsurf` · `az az-graphql` · `az az-html` · `az az-discord` · `az az-facebook` · `az az-google` · `az az-instagram` · `az az-linkedin` · `az az-medium` · `az az-reddit` · `az az-slack` · `az az-twitch` · `az az-whatsapp` · `az az-x-brand` · `az az-youtube` · `az-color az-angular` · `az-color az-astro` · `az-color az-flutter` · `az-color az-nextjs` · `az-color az-nuxt` · `az-color az-react` · `az-color az-redwood` · `az-color az-solidjs` · `az-color az-svelte` · `az-color az-vue` · `az-color az-claude` · `az-color az-deepseek` · `az-color az-gemini` · `az-color az-grok` · `az-color az-meta` · `az-color az-microsoft-copilot` · `az-color az-mistral` · `az-color az-openai` · `az-color az-perplexity` · `az-color az-qwen` · `az-color az-azure-devops` · `az-color az-bun` · `az-color az-npm` · `az-color az-pnpm` · `az-color az-yarn` · `az-color az-bitbucket` · `az-color az-cursor` · `az-color az-gitlab` · `az-color az-terraform` · `az-color az-windsurf` · `az-color az-graphql` · `az-color az-html` · `az-color az-javascript` · `az-color az-kotlin` · `az-color az-typescript` · `az-color az-discord` · `az-color az-google` · `az-color az-x-brand` · `az-color az-youtube` · `az az-cache` · `az az-tiered-cache` · `az az-network-shield` · `az az-ddos-protection` · `az az-secure-internet-access` · `az az-lora-fine-tune` · `az az-origin-shield` · `az az-langgraph` · `az az-neon` · `az az-nodejs` · `az az-python` · `az az-upstash` · `az az-wordpress` · `az az-terminal` · `az az-laptop` · `az az-factory` · `az az-hexagon` · `az az-shield-check` · `az az-shield-exclamation-point` · `az az-bug` · `az az-waypoints` · `az az-router` · `az az-globe-lock` · `az az-radio-tower` · `az az-container` · `az az-boxes` · `az az-server-settings` · `az az-cloud-settings` · `az az-database-zap` · `az az-waves` · `az az-hard-drive` · `az az-archive` · `az az-brain` · `az az-fingerprint-pattern` · `az az-scroll-text` · `az az-workflow` · `az az-contact` · `az az-tv` · `az az-gamepad` · `az az-music` · `az-color az-docusaurus` · `az-color az-eleventy` · `az-color az-gatsby` · `az-color az-hexo` · `az-color az-hono` · `az-color az-hugo` · `az-color az-jekyll` · `az-color az-langgraph` · `az-color az-neon` · `az-color az-nodejs` · `az-color az-preact` · `az-color az-python` · `az-color az-qwik` · `az-color az-remix` · `az-color az-turso` · `az-color az-upstash` · `az-color az-vite` · `az-color az-vitepress` · `az-color az-vuepress` · `az-color az-wordpress` · `az-color az-stencil` · `az-color az-htmx` · `az-color az-rust` · `az-color az-webassembly` · `az-color az-kimi` · `az-color az-zhipu` · `az-color az-minimax` · `az-color az-ernie` · `az-color az-hunyuan` · `az-color az-doubao` · `az-color az-yi` · `az-color az-stepfun` · `az-color az-baichuan` · `az-color az-iflytek-spark` · `az-color az-sensenova` · `az-color az-internlm` · `az-color az-baai` · `az-color az-nanonets` · `az-color az-hugging-face` · `az-color az-suno` · `az-color az-fish-audio` · `az-color az-stability-ai` · `az-color az-nvidia` · `az-color az-coqui` · `az-color az-mcp` · `az-color az-github-copilot` · `az-color az-codex` · `az-color az-opencode` · `az-color az-devin` · `az-color az-warp` · `az-color az-kiro` · `az-color az-datadog` · `az-color az-splunk` · `az-color az-bigquery` · `az-color az-kafka` · `az-color az-elasticsearch` · `az-color az-grafana` · `az-color az-apache-kafka` · `az-color az-amazon-kinesis` · `az-color az-amazon-s3` · `az-color az-microsoft-azure` · `az-color az-google-bigquery` · `az-color az-amazon-ec2` · `az-color az-aws-lambda` · `az-color az-amazon-ecs` · `az-color az-amazon-eks` · `az-color az-aws-fargate` · `az-color az-amazon-ecr` · `az-color az-aws-elastic-beanstalk` · `az-color az-amazon-lightsail` · `az-color az-amazon-rds` · `az-color az-amazon-aurora` · `az-color az-amazon-dynamodb` · `az-color az-amazon-elasticache` · `az-color az-amazon-redshift` · `az-color az-amazon-opensearch-service` · `az-color az-amazon-athena` · `az-color az-aws-glue` · `az-color az-amazon-msk` · `az-color az-amazon-s3-glacier` · `az-color az-amazon-efs` · `az-color az-amazon-sqs` · `az-color az-amazon-sns` · `az-color az-amazon-eventbridge` · `az-color az-aws-step-functions` · `az-color az-amazon-api-gateway` · `az-color az-amazon-vpc` · `az-color az-elastic-load-balancing` · `az-color az-amazon-route-53` · `az-color az-aws-direct-connect` · `az-color az-aws-transit-gateway` · `az-color az-amazon-cloudwatch` · `az-color az-aws-cloudtrail` · `az-color az-aws-iam` · `az-color az-amazon-cognito` · `az-color az-aws-secrets-manager` · `az-color az-aws-kms` · `az-color az-amazon-bedrock` · `az-color az-amazon-sagemaker` · `az-color az-azure-virtual-machines` · `az-color az-azure-functions` · `az-color az-azure-app-service` · `az-color az-azure-static-web-apps` · `az-color az-azure-kubernetes-service` · `az-color az-azure-container-instances` · `az-color az-azure-container-apps` · `az-color az-azure-container-registry` · `az-color az-azure-sql-database` · `az-color az-azure-cosmos-db` · `az-color az-azure-database-for-postgresql` · `az-color az-azure-database-for-mysql` · `az-color az-azure-cache-for-redis` · `az-color az-azure-storage` · `az-color az-azure-synapse-analytics` · `az-color az-azure-data-factory` · `az-color az-azure-service-bus` · `az-color az-azure-event-hubs` · `az-color az-azure-event-grid` · `az-color az-azure-logic-apps` · `az-color az-azure-api-management` · `az-color az-azure-virtual-network` · `az-color az-azure-load-balancer` · `az-color az-azure-application-gateway` · `az-color az-azure-dns` · `az-color az-azure-expressroute` · `az-color az-azure-vpn-gateway` · `az-color az-azure-monitor` · `az-color az-azure-application-insights` · `az-color az-azure-key-vault` · `az-color az-azure-openai` · `az-color az-google-compute-engine` · `az-color az-google-cloud-run` · `az-color az-google-kubernetes-engine` · `az-color az-google-cloud-sql` · `az-color az-google-cloud-spanner` · `az-color az-google-alloydb` · `az-color az-google-cloud-storage` · `az-color az-google-looker` · `az-color az-google-vertex-ai` · `az-color az-google-apigee` · `az-color az-google-anthos` · `az-color az-google-distributed-cloud` · `az-color az-google-hyperdisk` · `az-color az-google-cloud-category-compute` · `az-color az-google-cloud-category-serverless` · `az-color az-google-cloud-category-containers` · `az-color az-google-cloud-category-databases` · `az-color az-google-cloud-category-storage` · `az-color az-google-cloud-category-networking` · `az-color az-google-cloud-category-data-analytics` · `az-color az-google-cloud-category-ai-machine-learning` · `az-color az-google-cloud-category-integration-services` · `az-color az-google-cloud-category-observability` · `az-color az-google-cloud-category-security-identity` · `az-color az-google-cloud-category-developer-tools` · `az-color az-ibm` · `az-color az-supabase` · `az-color az-postgresql` · `az-color az-mysql` · `az-color az-mongodb` · `az-color az-tidb` · `az-color az-drizzle` · `az-color az-sanity` · `az-color az-cosmic` · `az-color az-buttercms` · `az-color az-okta` · `az-color az-microsoft-entra` · `az-color az-auth0` · `az-color az-jwt` · `az-color az-keycloak` · `az-color az-authentik` · `az-color az-authelia` · `az-color az-ory` · `az-color az-zitadel` · `az-color az-hcaptcha` · `az-color az-recaptcha` · `az-color az-fingerprint-brand` · `az-color az-datadome` · `az-color az-radware` · `az-color az-ipqualityscore` · `az-color az-axur` · `az-color az-github` · `az-color az-github-actions` · `az-color az-visual-studio-code` · `az-color az-stripe` · `az-color az-resend` · `az-color az-browserless` · `az-color az-amazon-web-services` · `az-color az-google-cloud` · `az-color az-aws` · `az-color az-azure` · `az-color az-oracle` · `az-color az-digitalocean` · `az-color az-kubernetes` · `az-color az-openshift` · `az-color az-docker` · `az-color az-redis` · `az-color az-mariadb` · `az-color az-clickhouse` · `az-color az-snowflake` · `az-color az-databricks` · `az-color az-rabbitmq` · `az-color az-nginx` · `az-color az-apache-http-server` · `az-color az-istio` · `az-color az-kong` · `az-color az-haproxy` · `az-color az-helm` · `az-color az-podman` · `az-color az-jenkins` · `az-color az-hashicorp-vault` · `az-color az-saffe` · `az-color az-consul` · `az-color az-cassandra` · `az-color az-couchbase` · `az-color az-elastic` · `az-color az-minio` · `az-color az-nats` · `az-color az-dbt` · `az-color az-tableau` · `az-color az-looker` · `az-color az-kibana` · `az-color az-prometheus` · `az-color az-opentelemetry` · `az-color az-sentry` · `az-color az-fluentd` · `az-color az-pagerduty` · `az-color az-jira` · `az-color az-confluence` · `az-color az-java` · `az-color az-go` · `az-color az-dotnet` · `az-color az-laravel` · `az-color az-rails` · `az-color az-drupal` · `az-color az-strapi` · `az-color az-shopify` · `az-color az-vtex` · `az-color az-salesforce` · `az-color az-zendesk` · `az-color az-sap` · `az-color az-airflow` · `az-color az-linux` · `az-color az-php` · `az-color az-contentful` · `az-color az-magento` · `az-color az-argo` · `az-color az-envoy` · `az-color az-new-relic` · `az-color az-opensearch` · `az-color az-sendgrid` · `az-color az-spring` · `az-color az-twilio` · `az-color az-hubspot` · `az-color az-neo4j` · `az-color az-django` · `az-color az-mqtt` · `az-color az-rancher` · `az-color az-apache-spark` · `az-color az-apache-pulsar` · `az-color az-linkerd` · `az-color az-apache-flink`
 
 Descriptions, groups and keywords: foundations/icons.md.
 
@@ -6007,7 +6435,7 @@ On the block page: [blocks/dashboard/dashboard-alerts.md](blocks/dashboard/dashb
 - Surface: app
 - Source: `blocks/dashboard/dashboard-analytics/dashboard-analytics.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-analytics")`
-- Components: Alert, Button, Chart, ChartCard, DataTable, `DataTablePagination`, DateRangePicker, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Hint, IconButton, InputGroup, Link, PageHeader, PageTabs, `PanelBody`, `PanelHeader`, PropertyFilter, Select, Spinner, StatTile, StatTileGroup, Tabs, Tag, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`, `utils/format-bytes`
+- Components: Alert, Button, Chart, ChartCard, DataTable, `DataTablePagination`, DateRangePicker, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Hint, IconButton, Link, PageHeader, PageTabs, `PanelBody`, `PanelHeader`, PropertyFilter, Select, Spinner, StatTile, StatTileGroup, Tabs, Tag, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`, `utils/format-bytes`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -6263,7 +6691,7 @@ On the block page: [blocks/dashboard/dashboard-breakdown.md](blocks/dashboard/da
 - Surface: app
 - Source: `blocks/dashboard/dashboard-configurable/dashboard-configurable.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-configurable")`
-- Components: Alert, BarList, Button, Chart, ChartCard, DashboardGrid, DonutChart, EmptyState, Hint, IconButton, InputGroup, PageHeader, Subheader, Tag, `use-announcer`, `use-locale`, `utils/format-bytes`
+- Components: Alert, BarList, Button, Chart, ChartCard, DashboardGrid, DonutChart, EmptyState, Hint, IconButton, PageHeader, Subheader, Tag, `use-announcer`, `use-locale`, `utils/format-bytes`
 - Skills: `azion-ui-data-viz`, `azion-ui-layout`, `azion-ui-states`
 
 ## Asked as
@@ -6825,7 +7253,7 @@ On the block page: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-security/dashboard-security.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-security")`
-- Components: Alert, BarList, Button, Chart, ChartCard, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Hint, IconButton, Input, InputGroup, Item, Link, PageHeader, `PanelBody`, `PanelHeader`, PropertyFilter, Select, SeverityTag, Skeleton, StatTile, StatTileGroup, Tag, Toast, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
+- Components: Alert, BarList, Button, Chart, ChartCard, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Hint, IconButton, Input, Item, Link, PageHeader, `PanelBody`, `PanelHeader`, PropertyFilter, Select, SeverityTag, Skeleton, StatTile, StatTileGroup, Tag, Toast, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -13307,6 +13735,8 @@ On the block page: [blocks/view/view-waf-tuning.md](blocks/view/view-waf-tuning.
 
 ### Default
 
+The primary action of a page or a dialog: `variant="primary"` at `size="large"`, the defaults. Keep one per view.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -13316,12 +13746,12 @@ On the block page: [blocks/view/view-waf-tuning.md](blocks/view/view-waf-tuning.
   <Button
     variant="primary"
     size="large"
-    label="Button"
+    label="Deploy"
   />
 </template>
 ```
 
-2 more example(s) in [components/button.md](components/button.md).
+15 more example(s) in [components/button.md](components/button.md).
 
 ---
 
@@ -13405,6 +13835,8 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 
 ### Default
 
+A toolbar of icon actions above a code panel, in the default `variant="ghost"` at `size="large"`: Copy and Format are plain actions, Wrap lines is a toggle that reports its pressed state, and Download opens a menu. Each button names itself in a tooltip; one Tab stop enters the toolbar and the arrow keys move between its buttons.
+
 ```vue
 <script setup>
   import ButtonGroup from '@aziontech/ui/button-group'
@@ -13457,7 +13889,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 </template>
 ```
 
-1 more example(s) in [components/button-group.md](components/button-group.md).
+3 more example(s) in [components/button-group.md](components/button-group.md).
 
 ---
 
@@ -13537,6 +13969,8 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 
 ### Default
 
+Next to a value the person pastes elsewhere, such as a URL: `variant="ghost"` at `size="large"`, the defaults. Activating it writes the value to the clipboard and briefly confirms success; the tooltip shows the same name as `aria-label`.
+
 ```vue
 <script setup>
   import CopyButton from '@aziontech/ui/copy-button'
@@ -13550,7 +13984,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 </template>
 ```
 
-1 more example(s) in [components/copy-button.md](components/copy-button.md).
+6 more example(s) in [components/copy-button.md](components/copy-button.md).
 
 ---
 
@@ -13633,6 +14067,8 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 
 ### Default
 
+The dark chip beside the primary action of a docs home: the label, then the marks of the agents the prompt works with. It stays dark in both themes, so it reads as the AI entry point next to `Get started`.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -13655,7 +14091,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 </template>
 ```
 
-2 more example(s) in [components/copy-prompt-button.md](components/copy-prompt-button.md).
+5 more example(s) in [components/copy-prompt-button.md](components/copy-prompt-button.md).
 
 ---
 
@@ -13735,6 +14171,8 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 
 ### Default
 
+The one AI entry point of a screen, such as Ask Azion: `size="large"` with a leading icon. Use at most one per view; every other action is a `Button`.
+
 ```vue
 <script setup>
   import HighlightButton from '@aziontech/ui/highlight-button'
@@ -13749,7 +14187,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 </template>
 ```
 
-2 more example(s) in [components/highlight-button.md](components/highlight-button.md).
+5 more example(s) in [components/highlight-button.md](components/highlight-button.md).
 
 ---
 
@@ -13837,6 +14275,8 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 
 ### Default
 
+The main icon-only action of a view, such as Add: `variant="primary"` at `size="large"`, the defaults. Every IconButton needs an `aria-label`, its accessible name.
+
 ```vue
 <script setup>
   import IconButton from '@aziontech/ui/icon-button'
@@ -13852,7 +14292,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 </template>
 ```
 
-2 more example(s) in [components/icon-button.md](components/icon-button.md).
+9 more example(s) in [components/icon-button.md](components/icon-button.md).
 
 ---
 
@@ -13927,6 +14367,8 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 
 ### Default
 
+The search entry of a header: the field-shaped button that opens the command palette, with its ⌘K / Ctrl K keycap.
+
 ```vue
 <script setup>
   import Command from '@aziontech/ui/command'
@@ -13960,7 +14402,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 </template>
 ```
 
-2 more example(s) in [components/search-trigger.md](components/search-trigger.md).
+3 more example(s) in [components/search-trigger.md](components/search-trigger.md).
 
 ---
 
@@ -14057,6 +14499,8 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 
 ### Default
 
+The main action of a view with related alternatives in its menu, such as Save with Update and Duplicate: `variant="primary"` at `size="large"`, the defaults. A menu action can be disabled, as Delete is here.
+
 ```vue
 <script setup>
   import SplitButton from '@aziontech/ui/split-button'
@@ -14079,7 +14523,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 </template>
 ```
 
-2 more example(s) in [components/split-button.md](components/split-button.md).
+8 more example(s) in [components/split-button.md](components/split-button.md).
 
 ---
 
@@ -14164,6 +14608,8 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 
 ### Default
 
+Switch between views of the same data, such as the metrics of a dashboard: five options with the first selected.
+
 ```vue
 <script setup>
   import ToggleGroup from '@aziontech/ui/toggle-group'
@@ -14189,7 +14635,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 </template>
 ```
 
-2 more example(s) in [components/toggle-group.md](components/toggle-group.md).
+7 more example(s) in [components/toggle-group.md](components/toggle-group.md).
 
 ---
 
@@ -14267,6 +14713,8 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 
 ### Default
 
+An agent at work, under a chat answer: the running step shows with a spinner and the file it reads, and `4 steps` expands the two finished steps and the one still pending.
+
 ```vue
 <script setup>
   import AgentActivity from '@aziontech/ui/agent-activity'
@@ -14291,7 +14739,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 </template>
 ```
 
-2 more example(s) in [components/agent-activity.md](components/agent-activity.md).
+5 more example(s) in [components/agent-activity.md](components/agent-activity.md).
 
 ---
 
@@ -14399,6 +14847,8 @@ the title and description render through the shared `ai/lib/markdown-inline` ren
 
 ### Default
 
+Use it when the agent needs several answers before it can go on. Three questions in a row, counted `Question 1 of 3`: pick one environment, then every path to protect (checkboxes), then what to do with a blocked request. Each option is a card lettered A, B, C, and the letter picks it; Next sits in the footer, and the last answer applies the rules.
+
 ```vue
 <script setup>
   import AgentQuestion from '@aziontech/ui/agent-question'
@@ -14466,7 +14916,7 @@ the title and description render through the shared `ai/lib/markdown-inline` ren
 </template>
 ```
 
-2 more example(s) in [components/agent-question.md](components/agent-question.md).
+9 more example(s) in [components/agent-question.md](components/agent-question.md).
 
 ---
 
@@ -14551,6 +15001,8 @@ the title and description render through the shared `ai/lib/markdown-inline` ren
 ## Examples
 
 ### Default
+
+Use it on a console home to help a person connect a coding agent. The catalog card on Claude Code: pick an agent, a link to create the personal token, the Azion docs command that adds the `azion-docs` MCP server with `[TOKEN VALUE]` in its header, and Copy first prompt, whose prompt installs the CLI with the curl script and runs `azion login` before it builds and deploys. Dismiss hides it through `v-model:open`.
 
 ```vue
 <script setup>
@@ -14662,6 +15114,8 @@ _none_: monolithic. The split and the handle are `Resizable`'s; the pager is `Re
 ## Examples
 
 ### Default
+
+Use it to show a generated file in full beside the conversation. A generated SQL query with three versions in a resizable side pane next to the conversation: the pager switches versions, Copy copies the version shown, Close hides the pane and Open in the message brings it back with focus on its title.
 
 ```vue
 <script setup>
@@ -14848,6 +15302,8 @@ _None. Exports: `"./artifact-preview"`. Composed DS components: `button` (Open),
 ## Examples
 
 ### Default
+
+Use it in a message to show a generated file the reader can copy or open in full. A generated configuration file: file icon, name, size and format, a short code preview, Copy and Open; Open is where the owner shows the full file in a side panel.
 
 ```vue
 <script setup>
@@ -15037,6 +15493,8 @@ packages/ui/src/components/ai/chat-message/
 
 ### Default
 
+Use it for one turn of a chat. The reader's question in a filled bubble at the inline end, and the AI assistant's response as plain text across the column. No avatar or name is drawn; both stay in each message's accessible name, and the time shows on hover over the bubble.
+
 ```vue
 <script setup>
   import ChatMessageRoot from '@aziontech/ui/chat-message-root'
@@ -15061,7 +15519,7 @@ packages/ui/src/components/ai/chat-message/
 </template>
 ```
 
-2 more example(s) in [components/chat-message.md](components/chat-message.md).
+7 more example(s) in [components/chat-message.md](components/chat-message.md).
 
 ---
 
@@ -15125,6 +15583,8 @@ source block, shared with the `Sources` panel)._
 ## Examples
 
 ### Default
+
+Use it inside an answer's sentence to show where a claim comes from. Two references in a sentence, each a small chip with the site's mark and name. The second cites two sources, so it shows `+1`. Hovering or pressing a chip opens one card that stacks every cited source: site, linked title, publisher and date.
 
 ```vue
 <script setup>
@@ -15274,6 +15734,8 @@ never read as new.
 
 ### Default
 
+Use it for a chat page with the composer under the thread. A short thread in a fixed-height log with the composer floating over its bottom (`composer` slot): the reader's questions at the inline end, the assistant's responses at the start, follow-up questions after the last one, and the thread scrolling under the composer.
+
 ````vue
 <script setup>
   import ChatMessageRoot from '@aziontech/ui/chat-message-root'
@@ -15334,7 +15796,7 @@ never read as new.
 </template>
 ````
 
-2 more example(s) in [components/conversation.md](components/conversation.md).
+3 more example(s) in [components/conversation.md](components/conversation.md).
 
 ---
 
@@ -15462,6 +15924,8 @@ never read as new.
 ## Examples
 
 ### Default
+
+Use it for the list of past chats on a chat page. The history sits in a side panel beside the conversation on wide screens and in a start-side `Drawer` opened from a menu button on phones. New chat and a search field sit on top; conversations are grouped Today, Yesterday, Previous 7 days, Previous 30 days and Older against a fixed `now`; Delete on every row asks in a `ConfirmDialog` before the conversation goes.
 
 ```vue
 <script setup>
@@ -15598,7 +16062,7 @@ never read as new.
 </template>
 ```
 
-2 more example(s) in [components/conversation-history.md](components/conversation-history.md).
+6 more example(s) in [components/conversation-history.md](components/conversation-history.md).
 
 ---
 
@@ -15671,6 +16135,8 @@ never read as new.
 ## Examples
 
 ### Default
+
+Use it to ask why a response was bad, right after the reader votes it down. A response with its Feedback menu: Bad response records the vote and opens the dialog; a reason is required, details are optional, Send feedback stays open with a spinner while the request runs and then closes, returning focus to the Feedback button.
 
 ```vue
 <script setup>
@@ -15814,6 +16280,8 @@ never read as new.
 
 ### Default
 
+Use it to draw a tree of components a model wrote. A tree for acme-store: a StatTileGroup with three StatTiles and a KeyValueList of a workload's details, drawn with the real components and named with ariaLabel.
+
 ```vue
 <script setup lang="ts">
   import GenerativeView from '@aziontech/ui/generative-view'
@@ -15880,7 +16348,7 @@ never read as new.
 </template>
 ```
 
-2 more example(s) in [components/generative-view.md](components/generative-view.md).
+3 more example(s) in [components/generative-view.md](components/generative-view.md).
 
 ---
 
@@ -15955,6 +16423,8 @@ never read as new.
 ## Examples
 
 ### Default
+
+Use it to show the widget an MCP tool returns as inline HTML. A plan picker starts with ui/initialize and asks for a tool call. The page answers the handshake, checks the tool against an allow-list and replies with post().
 
 ```vue
 <script setup>
@@ -16104,7 +16574,7 @@ never read as new.
 </template>
 ```
 
-2 more example(s) in [components/mcp-app-frame.md](components/mcp-app-frame.md).
+3 more example(s) in [components/mcp-app-frame.md](components/mcp-app-frame.md).
 
 ---
 
@@ -16370,6 +16840,8 @@ packages/ui/src/components/ai/prompt-input/
 
 ### Default
 
+Use as the composer of a full assistant: attach files (pick, drop or paste), a model and effort picker (star a model to add it to the favorites; the bar under the panel holds a speed toggle, Ultracode and the access mode), dictation, a voice-conversation control that becomes Submit once there is something to send, and a row under the box with a project picker, files, plugins and a desktop-app link. Enter submits, Shift+Enter adds a line.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -16577,7 +17049,7 @@ packages/ui/src/components/ai/prompt-input/
 </template>
 ```
 
-2 more example(s) in [components/prompt-input.md](components/prompt-input.md).
+6 more example(s) in [components/prompt-input.md](components/prompt-input.md).
 
 ---
 
@@ -16645,6 +17117,8 @@ _None. Data-driven. `PromptQueueItem`: `{ id: string; text: string; attachmentCo
 ## Examples
 
 ### Default
+
+Use above the prompt input for the messages the reader sent while a response is generating, here two, one with an attachment; removing one cancels it by id.
 
 ```vue
 <script setup>
@@ -16751,6 +17225,8 @@ _None. Data-driven. `PromptQueueItem`: `{ id: string; text: string; attachmentCo
 
 ### Default
 
+Use for reasoning that is done: it stays collapsed under `Thought for 14 seconds`, and expanding it shows the short trace with identifiers in code.
+
 ```vue
 <script setup>
   import Reasoning from '@aziontech/ui/reasoning'
@@ -16843,6 +17319,8 @@ _None. Data-driven. `PromptQueueItem`: `{ id: string; text: string; attachmentCo
 ## Examples
 
 ### Default
+
+Use when the reader may regenerate an assistant answer and compare the versions, here one regenerated twice: the message shows one version at a time with `‹ 3 of 3 ›` under it, Regenerate adds a version and moves to it, and the pager is locked while the new version is written.
 
 ```vue
 <script setup>
@@ -16967,6 +17445,8 @@ _None. Exports: `"./response-loading"`; type `ResponseLoadingVariant`. Composed 
 
 ### Default
 
+Use while a text response is being generated: `variant="inline"`, the default, pulses three dots beside `Generating a response`, shown only after the default one-second delay so a fast response never flickers.
+
 ```vue
 <script setup>
   import ResponseLoading from '@aziontech/ui/response-loading'
@@ -17059,6 +17539,8 @@ Composed DS components: none._
 ## Examples
 
 ### Default
+
+Use under a response for the sources behind it, here four, collapsed into a quiet toggle: the stacked marks of the first three cited sites, `+1` for the fourth, `Sources` and a chevron. Pressing it opens the list in place, below the toggle: the cited sources under Citations and the one the answer searched but did not cite under More, each row a link that fills on hover.
 
 ```vue
 <script setup>
@@ -17179,6 +17661,8 @@ components: `doc-prose` (the typography of every block), `data-table` (each Mark
 
 ### Default
 
+Use for a finished assistant answer in Markdown: a heading, bold and inline code, a numbered list with a nested list, a table and a quote. The CLI command it offers is an artifact, so it follows the text in an ArtifactPreview with its copy action.
+
 ```vue
 <script setup>
   import ArtifactPreview from '@aziontech/ui/artifact-preview'
@@ -17230,7 +17714,7 @@ components: `doc-prose` (the typography of every block), `data-table` (each Mark
 </template>
 ```
 
-2 more example(s) in [components/streaming-response.md](components/streaming-response.md).
+4 more example(s) in [components/streaming-response.md](components/streaming-response.md).
 
 ---
 
@@ -17326,20 +17810,15 @@ _None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS comp
 
 ### Default
 
+Use one card for each helper agent the main agent starts, shown while it works: `status="running"` is the default, with its status in text, how long it worked and a summary line of what it does now. The status cards that follow go in the order a run goes through them.
+
 ```vue
 <script setup>
   import SubagentCard from '@aziontech/ui/subagent-card'
 </script>
 
 <template>
-  <div class="flex w-full max-w-(--container-3xl) flex-col gap-(--spacing-xs)">
-    <SubagentCard
-      name="deployer"
-      title="Deploying the new cache rules"
-      description="Waiting for you to allow the deploy to production."
-      status="pending"
-      :duration="18"
-    />
+  <div class="w-full max-w-(--container-3xl)">
     <SubagentCard
       name="researcher"
       title="Comparing cache plans"
@@ -17347,32 +17826,11 @@ _None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS comp
       status="running"
       :duration="42"
     />
-    <SubagentCard
-      name="reviewer"
-      title="Reviewing the function code"
-      description="Found two places that read the request body twice."
-      status="success"
-      :duration="95"
-    />
-    <SubagentCard
-      name="analyst"
-      title="Reading the error rate of www.example.com"
-      description="The metrics service did not answer in 30 seconds."
-      status="error"
-      :duration="31"
-    />
-    <SubagentCard
-      name="planner"
-      title="Planning the migration of acme-store"
-      description="Stopped by Jane Doe."
-      status="canceled"
-      :duration="7"
-    />
   </div>
 </template>
 ```
 
-1 more example(s) in [components/subagent-card.md](components/subagent-card.md).
+5 more example(s) in [components/subagent-card.md](components/subagent-card.md).
 
 ---
 
@@ -17443,6 +17901,8 @@ types `SuggestionGroupItem`, `SuggestionGroupOrientation`._
 ## Examples
 
 ### Default
+
+Use under a response for the follow-up questions the reader may ask next: `variant="outline"` and `orientation="horizontal"`, the defaults, draw three wrapping chips ordered by likelihood; choosing one sends it as the next prompt.
 
 ```vue
 <script setup>
@@ -17574,6 +18034,8 @@ Composed DS components: `button`, `status-indicator`; for `editable`, `field-roo
 
 ### Default
 
+Use when the agent must ask before it runs a command, here a deployment: `variant="primary"` and `status="pending"`, the defaults. The question names the command in code, the body lists exactly what will run as a `KeyValueList` whose values wrap, so a phone shows the whole command before Deploy, and Deny or Deploy decide; the card then shows the outcome in text.
+
 ```vue
 <script setup>
   import KeyValueList from '@aziontech/ui/key-value-list'
@@ -17609,7 +18071,7 @@ Composed DS components: `button`, `status-indicator`; for `editable`, `field-roo
 </template>
 ```
 
-2 more example(s) in [components/tool-approval.md](components/tool-approval.md).
+5 more example(s) in [components/tool-approval.md](components/tool-approval.md).
 
 ---
 
@@ -17688,53 +18150,25 @@ _None. Exports: `"./tool-call"`; type `ToolCallStatus`. Composed DS components: 
 
 ### Default
 
+Use one row for each tool an agent calls, shown while the tool works: `status="running"` is the default, the tool name sits in code and the title says what the call does. The status cards that follow go in the order an agent goes through them, each with its status in text.
+
 ```vue
 <script setup>
   import ToolCall from '@aziontech/ui/tool-call'
 </script>
 
 <template>
-  <div class="flex w-full max-w-(--container-3xl) flex-col gap-(--spacing-xs)">
-    <ToolCall
-      name="purge_urls"
-      title="Purging one URL"
-      status="pending"
-    />
-    <ToolCall
-      name="create_cache_rule"
-      title="Creating a cache rule for images"
-      status="streaming"
-    />
+  <div class="w-full max-w-(--container-3xl)">
     <ToolCall
       name="list_workloads"
       title="Listing your workloads"
       status="running"
     />
-    <ToolCall
-      name="get_cache_settings"
-      title="Reading the cache settings of storefront"
-      status="success"
-    />
-    <ToolCall
-      name="get_metrics"
-      title="Reading the error rate"
-      status="error"
-    />
-    <ToolCall
-      name="list_certificates"
-      title="Listing your certificates"
-      status="canceled"
-    />
-    <ToolCall
-      name="delete_domain"
-      title="Deleting www.example.com"
-      status="denied"
-    />
   </div>
 </template>
 ```
 
-1 more example(s) in [components/tool-call.md](components/tool-call.md).
+7 more example(s) in [components/tool-call.md](components/tool-call.md).
 
 ---
 
@@ -17826,6 +18260,8 @@ _None. Exports: `"./tool-call"`; type `ToolCallStatus`. Composed DS components: 
 
 ### Default
 
+Use to rank a few named values, here five paths by requests. Each bar runs against the largest value, so /home fills the row.
+
 ```vue
 <script setup>
   import BarList from '@aziontech/ui/bar-list'
@@ -17849,7 +18285,7 @@ _None. Exports: `"./tool-call"`; type `ToolCallStatus`. Composed DS components: 
 </template>
 ```
 
-2 more example(s) in [components/bar-list.md](components/bar-list.md).
+7 more example(s) in [components/bar-list.md](components/bar-list.md).
 
 ---
 
@@ -18051,6 +18487,8 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
 
 ### Default
 
+Start here for a measure over time: the Threats vs requests chart, with allowed requests as an area and blocked and threat requests as lines. Lines and areas share a point scale, so mix them freely. No series sets a color, so each takes the next categorical slot in order and the palette follows the theme. Hover, or focus the plot and use the arrow keys, to read every series at one point.
+
 ```vue
 <script setup>
   import Chart from '@aziontech/ui/chart'
@@ -18106,7 +18544,7 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
 </template>
 ```
 
-2 more example(s) in [components/chart.md](components/chart.md).
+20 more example(s) in [components/chart.md](components/chart.md).
 
 ---
 
@@ -18250,6 +18688,8 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ### Default
 
+Start here for a chart on a dashboard: a padded card with a title and its info hint, the chart, and a footer naming the range. Padded content suits a chart with axes and a legend. The chart inside takes its accessible name from the card title.
+
 ```vue
 <script setup>
   import Chart from '@aziontech/ui/chart'
@@ -18316,7 +18756,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 </template>
 ```
 
-2 more example(s) in [components/chart-card.md](components/chart-card.md).
+4 more example(s) in [components/chart-card.md](components/chart-card.md).
 
 ---
 
@@ -18400,6 +18840,8 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ### Default
 
+Start here to show daily activity over a year: a full year of daily Azion platform contributions. Hover or focus any day to inspect its count, and click a day to select or clear it.
+
 ```vue
 <script setup lang="ts">
   import ContributionGraph, { type ContributionGraphItem } from '@aziontech/ui/contribution-graph'
@@ -18425,7 +18867,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 </template>
 ```
 
-2 more example(s) in [components/contribution-graph.md](components/contribution-graph.md).
+5 more example(s) in [components/contribution-graph.md](components/contribution-graph.md).
 
 ---
 
@@ -18531,6 +18973,8 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ### Default
 
+Start here for the share of a small whole: blocked threats by country as a ring (`type="donut"`, the default) with the total in the center. Hover a slice, or focus the ring and use the arrow keys, to swap the center to that country.
+
 ```vue
 <script setup>
   import DonutChart from '@aziontech/ui/donut-chart'
@@ -18578,7 +19022,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 </template>
 ```
 
-2 more example(s) in [components/donut-chart.md](components/donut-chart.md).
+8 more example(s) in [components/donut-chart.md](components/donut-chart.md).
 
 ---
 
@@ -18672,6 +19116,8 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ### Default
 
+One reading against its range, when the number has no good or bad zones. With no bands the arc takes the first categorical slot, the same color as the first series of a Chart.
+
 ```vue
 <script setup>
   import GaugeChart from '@aziontech/ui/gauge-chart'
@@ -18688,7 +19134,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 </template>
 ```
 
-2 more example(s) in [components/gauge-chart.md](components/gauge-chart.md).
+7 more example(s) in [components/gauge-chart.md](components/gauge-chart.md).
 
 ---
 
@@ -18791,6 +19237,8 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ### Default
 
+Requests by country on the dotted network map, to show where traffic comes from. Countries take five sequential steps from the lowest to the highest value. Focus the map and use the arrow keys to read each country, highest first.
+
 ```vue
 <script setup>
   import MapChart from '@aziontech/ui/map-chart'
@@ -18815,7 +19263,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 </template>
 ```
 
-2 more example(s) in [components/map-chart.md](components/map-chart.md).
+9 more example(s) in [components/map-chart.md](components/map-chart.md).
 
 ---
 
@@ -18883,6 +19331,8 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ### Default
 
+A reading against a limit with no bands, such as the storage a bucket uses against the account limit, with the value formatted as bytes.
+
 ```vue
 <script setup>
   import Meter from '@aziontech/ui/meter'
@@ -18902,7 +19352,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 </template>
 ```
 
-2 more example(s) in [components/meter.md](components/meter.md).
+5 more example(s) in [components/meter.md](components/meter.md).
 
 ---
 
@@ -18968,6 +19418,8 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ### Default
 
+The shape of a metric's recent history beside its current value: an area spark of twelve points, `type="area"` (the default). It fills the width of its container, so the frame sets the width.
+
 ```vue
 <script setup>
   import SparkChart from '@aziontech/ui/spark-chart'
@@ -18980,7 +19432,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 </template>
 ```
 
-2 more example(s) in [components/spark-chart.md](components/spark-chart.md).
+6 more example(s) in [components/spark-chart.md](components/spark-chart.md).
 
 ---
 
@@ -19076,6 +19528,8 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ### Default
 
+A metric with its change and its recent history, in `variant="mono"` (the default), the big-number mono figure of a usage strip. Blocked threats rose 12.4 percent; a rise in threats is bad, so the tile sets `inverse` and the delta reads as a regression.
+
 ```vue
 <script setup>
   import StatTile from '@aziontech/ui/stat-tile'
@@ -19093,7 +19547,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 </template>
 ```
 
-2 more example(s) in [components/stat-tile.md](components/stat-tile.md).
+11 more example(s) in [components/stat-tile.md](components/stat-tile.md).
 
 ---
 
@@ -19159,6 +19613,8 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ### Default
 
+An overview's usage strip: four StatTiles in one card, split by dividers, each delta aligned to the end of its cell. One cell per row in a narrow box, two from the group's medium size, all four in a row on a wide one.
+
 ```vue
 <script setup>
   import StatTile from '@aziontech/ui/stat-tile'
@@ -19195,7 +19651,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 </template>
 ```
 
-2 more example(s) in [components/stat-tile-group.md](components/stat-tile-group.md).
+4 more example(s) in [components/stat-tile-group.md](components/stat-tile-group.md).
 
 ---
 
@@ -19288,6 +19744,8 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ### Default
 
+The uptime history of a service, here ninety days of an application with one degraded day, one partial outage, and a last day with no data yet. Hover a block, or focus the strip and use the arrow keys, to read its day.
+
 ```vue
 <script setup>
   import Tracker from '@aziontech/ui/tracker'
@@ -19331,7 +19789,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 </template>
 ```
 
-2 more example(s) in [components/tracker.md](components/tracker.md).
+5 more example(s) in [components/tracker.md](components/tracker.md).
 
 ---
 
@@ -19461,6 +19919,8 @@ Code content scrolls inside `@aziontech/ui/scroll-area` (`orientation="both"`, c
 
 ### Default
 
+Code a reader runs or reads, in more than one language, such as one function in JavaScript and TypeScript: two tabs over a filename bar, with syntax highlighting, line numbers and copy. `type="code"` is the default.
+
 ```vue
 <script setup>
   import CodeBlock from '@aziontech/ui/code-block'
@@ -19524,7 +19984,7 @@ Code content scrolls inside `@aziontech/ui/scroll-area` (`orientation="both"`, c
 </template>
 ```
 
-2 more example(s) in [components/code-block.md](components/code-block.md).
+18 more example(s) in [components/code-block.md](components/code-block.md).
 
 ---
 
@@ -19641,6 +20101,8 @@ _none_: monolithic. The gutter, the fallback textarea, the Monaco host, the tool
 
 ### Default
 
+A code field in a form, inside a `Field`: line numbers, two-space Tab indentation (Escape then Tab leaves the editor), and server diagnostics passed as `markers`, painted on their lines and listed under the editor. This is the plain editor; pass a `loader` that wires Monaco’s workers and returns `import('monaco-editor')` (the Monaco example) and Monaco takes over the same value and markers once it loads.
+
 ```vue
 <script setup>
   import CodeEditor from '@aziontech/ui/code-editor'
@@ -19674,7 +20136,7 @@ _none_: monolithic. The gutter, the fallback textarea, the Monaco host, the tool
 </template>
 ```
 
-2 more example(s) in [components/code-editor.md](components/code-editor.md).
+7 more example(s) in [components/code-editor.md](components/code-editor.md).
 
 ---
 
@@ -19796,6 +20258,8 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 
 ### Default
 
+A deploy or request log to read and search: `LogViewer.Header` over `LogViewer.Content`. Search filters the lines and highlights the matches in the body; with no `levels` set, the header offers the `warn` toggle alone, with its count, while the log has a warning.
+
 ```vue
 <script setup>
   import LogViewer from '@aziontech/ui/log-viewer'
@@ -19840,7 +20304,7 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 </template>
 ```
 
-2 more example(s) in [components/log-viewer.md](components/log-viewer.md).
+11 more example(s) in [components/log-viewer.md](components/log-viewer.md).
 
 ---
 
@@ -19943,6 +20407,8 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 
 ### Default
 
+A successful run of a function to inspect step by step: the root span, its steps indented under it and the origin fetch with its own children, each drawn as a bar against the run's clock. Search narrows the rows, a parent row expands and collapses, and selecting a row opens its details.
+
 ```vue
 <script setup>
   import Trace from '@aziontech/ui/trace'
@@ -20028,7 +20494,7 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 </template>
 ```
 
-2 more example(s) in [components/trace.md](components/trace.md).
+11 more example(s) in [components/trace.md](components/trace.md).
 
 ---
 
@@ -20160,6 +20626,8 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 
 ### Default
 
+Questions and answers, or any list of sections a reader opens one at a time: single mode, with one item open via `default-value` and the chevron trailing.
+
 ```vue
 <script setup>
   import Accordion from '@aziontech/ui/accordion'
@@ -20190,7 +20658,7 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 </template>
 ```
 
-2 more example(s) in [components/accordion.md](components/accordion.md).
+6 more example(s) in [components/accordion.md](components/accordion.md).
 
 ---
 
@@ -20286,6 +20754,8 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 
 ### Default
 
+A spoken reply, such as an assistant's summary, with its title, duration and transcript.
+
 ```vue
 <script setup>
   import speech from '@aziontech/ui/assets/placeholder-audio.webm'
@@ -20302,7 +20772,7 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 </template>
 ```
 
-2 more example(s) in [components/audio-player.md](components/audio-player.md).
+5 more example(s) in [components/audio-player.md](components/audio-player.md).
 
 ---
 
@@ -20381,6 +20851,8 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 
 ### Default
 
+A person or an organization shown by initials: the square avatar, `variant="square"` at `size="medium"`, the defaults. Initials from `label` show when there is no image.
+
 ```vue
 <script setup>
   import Avatar from '@aziontech/ui/avatar'
@@ -20394,7 +20866,7 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 </template>
 ```
 
-2 more example(s) in [components/avatar.md](components/avatar.md).
+10 more example(s) in [components/avatar.md](components/avatar.md).
 
 ---
 
@@ -20460,6 +20932,8 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 
 ### Default
 
+A few people on a card or a row, such as a team: five people, three shown overlapping and a `+2` button that lists the other names.
+
 ```vue
 <script setup>
   import AvatarGroup from '@aziontech/ui/avatar-group'
@@ -20482,7 +20956,7 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 </template>
 ```
 
-2 more example(s) in [components/avatar-group.md](components/avatar-group.md).
+3 more example(s) in [components/avatar-group.md](components/avatar-group.md).
 
 ---
 
@@ -20548,6 +21022,8 @@ Badge is non-interactive: it has no hover, focus, active, or disabled states and
 
 ### Default
 
+A count on an icon, an avatar or a button, or beside a heading: `variant="primary"` at `size="medium"`, the defaults. Use it for the one count a view singles out.
+
 ```vue
 <script setup>
   import Badge from '@aziontech/ui/badge'
@@ -20562,7 +21038,7 @@ Badge is non-interactive: it has no hover, focus, active, or disabled states and
 </template>
 ```
 
-2 more example(s) in [components/badge.md](components/badge.md).
+7 more example(s) in [components/badge.md](components/badge.md).
 
 ---
 
@@ -20633,6 +21109,8 @@ Badge is non-interactive: it has no hover, focus, active, or disabled states and
 
 ### Default
 
+The AZION wordmark lockup, `variant="default"`. Use it wherever the logo has room, such as a header.
+
 ```vue
 <script setup>
   import Brand from '@aziontech/ui/brand'
@@ -20643,7 +21121,7 @@ Badge is non-interactive: it has no hover, focus, active, or disabled states and
 </template>
 ```
 
-2 more example(s) in [components/brand.md](components/brand.md).
+6 more example(s) in [components/brand.md](components/brand.md).
 
 ---
 
@@ -20751,6 +21229,8 @@ The frame is static apart from its resize handles.
 ## Examples
 
 ### Default
+
+Use to show a real screen built from Azion UI components, such as a platform page, at the width of its container and the default 800-pixel height. Drag the right edge to change the width, the bottom edge to change the height, or the corner to change both, and the grid, the header and the closing band reflow.
 
 ```vue
 <script setup>
@@ -20872,7 +21352,7 @@ The frame is static apart from its resize handles.
 </template>
 ```
 
-1 more example(s) in [components/browser-frame.md](components/browser-frame.md).
+2 more example(s) in [components/browser-frame.md](components/browser-frame.md).
 
 ---
 
@@ -20949,6 +21429,8 @@ The frame is static apart from its resize handles.
 
 ### Default
 
+Use to frame one short summary, such as the status of a workload: a title header and the body in the default slot.
+
 ```vue
 <script setup>
   import Card from '@aziontech/ui/card'
@@ -20968,7 +21450,7 @@ The frame is static apart from its resize handles.
 </template>
 ```
 
-2 more example(s) in [components/card.md](components/card.md).
+5 more example(s) in [components/card.md](components/card.md).
 
 ---
 
@@ -21059,6 +21541,8 @@ The frame is static apart from its resize handles.
 
 ### Default
 
+Use to show a console screen, such as the workloads list, in a panel the host sizes. With `variant` unset each widget keeps its own plating, so this workload screen is framed. The plate scales to the panel width, so cap the panel near the console's own width (here `--container-lg`) and the scene keeps its real proportions instead of zooming in on two rows.
+
 ```vue
 <script setup>
   import ConsoleMockup from '@aziontech/ui/console-mockup'
@@ -21071,7 +21555,7 @@ The frame is static apart from its resize handles.
 </template>
 ```
 
-2 more example(s) in [components/console-mockup.md](components/console-mockup.md).
+5 more example(s) in [components/console-mockup.md](components/console-mockup.md).
 
 ---
 
@@ -21146,6 +21630,8 @@ The frame is static apart from its resize handles.
 
 ### Default
 
+Use for a value a person copies, such as a design token: the value in monospace with an always-visible copy button. Activating it copies the value and briefly confirms.
+
 ```vue
 <script setup>
   import CopyText from '@aziontech/ui/copy-text'
@@ -21156,7 +21642,7 @@ The frame is static apart from its resize handles.
 </template>
 ```
 
-2 more example(s) in [components/copy-text.md](components/copy-text.md).
+3 more example(s) in [components/copy-text.md](components/copy-text.md).
 
 ---
 
@@ -21244,6 +21730,8 @@ The root is a `Tag`; its `data-severity` and `data-size` come from Tag.
 
 ### Default
 
+Use for a task or an SLA with a deadline, such as the first reply to a ticket: `type="due"`, the default, says `Due in 5h` with a clock icon while more than the warning threshold is left.
+
 ```vue
 <script setup>
   import ConfigProvider from '@aziontech/ui/config-provider'
@@ -21255,25 +21743,15 @@ The root is a `Tag`; its `data-severity` and `data-size` come from Tag.
 
 <template>
   <ConfigProvider :now="NOW">
-    <div class="flex flex-wrap items-center gap-(--spacing-sm)">
-      <Countdown
-        :deadline="NOW + 5 * HOUR"
-        label="First reply"
-      />
-      <Countdown
-        :deadline="NOW + 0.75 * HOUR"
-        label="First reply"
-      />
-      <Countdown
-        :deadline="NOW - 0.25 * HOUR"
-        label="First reply"
-      />
-    </div>
+    <Countdown
+      :deadline="NOW + 5 * HOUR"
+      label="First reply"
+    />
   </ConfigProvider>
 </template>
 ```
 
-2 more example(s) in [components/countdown.md](components/countdown.md).
+8 more example(s) in [components/countdown.md](components/countdown.md).
 
 ---
 
@@ -21329,6 +21807,8 @@ The root is a `Tag`; its `data-severity` and `data-size` come from Tag.
 ## Examples
 
 ### Default
+
+Use for a price in a table row or a list cell, such as the monthly price of a plan in a billing table: the `$` prefix, the figure and a billing-period suffix, at `size="small"`.
 
 ```vue
 <script setup>
@@ -21420,6 +21900,8 @@ The root is a `Tag`; its `data-severity` and `data-size` come from Tag.
 
 ### Default
 
+Use for the short label above a section heading, such as the product or the theme of the band: the label alone, with no prefix and no cursor.
+
 ```vue
 <script setup>
   import Eyebrow from '@aziontech/ui/eyebrow'
@@ -21430,7 +21912,7 @@ The root is a `Tag`; its `data-severity` and `data-size` come from Tag.
 </template>
 ```
 
-2 more example(s) in [components/eyebrow.md](components/eyebrow.md).
+4 more example(s) in [components/eyebrow.md](components/eyebrow.md).
 
 ---
 
@@ -21529,6 +22011,8 @@ The root is a `Tag`; its `data-severity` and `data-size` come from Tag.
 
 ### Default
 
+Use to show a JSON file a chat or a tool returned. The object is pretty-printed, with its type, size and the Download action in the header.
+
 ```vue
 <script setup lang="ts">
   import FilePreview from '@aziontech/ui/file-preview'
@@ -21557,7 +22041,7 @@ The root is a `Tag`; its `data-severity` and `data-size` come from Tag.
 </template>
 ```
 
-2 more example(s) in [components/file-preview.md](components/file-preview.md).
+8 more example(s) in [components/file-preview.md](components/file-preview.md).
 
 ---
 
@@ -21613,6 +22097,8 @@ The root is a `Tag`; its `data-severity` and `data-size` come from Tag.
 ## Examples
 
 ### Default
+
+Use wherever a file or an object shows its size, such as a table cell. Pass the raw `bytes` count; it prints sizes from zero bytes to gigabytes.
 
 ```vue
 <script setup>
@@ -21767,6 +22253,8 @@ name.
 
 ### Default
 
+Use for the help topic of a page in its side panel: a header, two sections that each answer one question, and the Learn more links at the end.
+
 ```vue
 <script setup>
   import HelpPanel from '@aziontech/ui/help-panel'
@@ -21880,6 +22368,8 @@ name.
 
 ### Default
 
+Use to place a scene beside copy that already says what it shows. Select the scene by name; it is decorative by default.
+
 ```vue
 <script setup>
   import Illustration from '@aziontech/ui/illustration'
@@ -21890,7 +22380,7 @@ name.
 </template>
 ```
 
-2 more example(s) in [components/illustration.md](components/illustration.md).
+5 more example(s) in [components/illustration.md](components/illustration.md).
 
 ---
 
@@ -21970,6 +22460,8 @@ name.
 
 ### Default
 
+Use to show several images, such as the results of an image model. Here four sit in a grid; selecting one opens it larger with Previous, Next and Download.
+
 ```vue
 <script setup lang="ts">
   import aiGateway from '@aziontech/ui/assets/ai-gateway.svg'
@@ -21994,7 +22486,7 @@ name.
 </template>
 ```
 
-2 more example(s) in [components/image-gallery.md](components/image-gallery.md).
+5 more example(s) in [components/image-gallery.md](components/image-gallery.md).
 
 ---
 
@@ -22076,6 +22568,8 @@ name.
 
 ### Default
 
+Use for a tile in an integrations catalog: the logo, the name, the vendor, a short description and a badge. The whole tile opens the detail through `select`, and the Install action in the `actions` slot stays its own target.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -22113,7 +22607,7 @@ name.
 </template>
 ```
 
-2 more example(s) in [components/integration-card.md](components/integration-card.md).
+6 more example(s) in [components/integration-card.md](components/integration-card.md).
 
 ---
 
@@ -22216,6 +22710,8 @@ name.
 
 ### Default
 
+Use the default surface for a single row with a title, a description and a trailing action, such as a workload in a details panel.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -22239,7 +22735,7 @@ name.
 </template>
 ```
 
-2 more example(s) in [components/item.md](components/item.md).
+12 more example(s) in [components/item.md](components/item.md).
 
 ---
 
@@ -22311,6 +22807,8 @@ Kbd is non-interactive: it has no hover, focus, active, or disabled states and e
 
 ### Default
 
+Use the default `combined` keycap to show one shortcut in a single cap, such as ⌘ K beside a search trigger.
+
 ```vue
 <script setup>
   import Kbd from '@aziontech/ui/kbd'
@@ -22321,7 +22819,7 @@ Kbd is non-interactive: it has no hover, focus, active, or disabled states and e
 </template>
 ```
 
-2 more example(s) in [components/kbd.md](components/kbd.md).
+5 more example(s) in [components/kbd.md](components/kbd.md).
 
 ---
 
@@ -22431,6 +22929,8 @@ Markup is valid HTML in both shapes: an Item is a `<div>` wrapping one `<dt>` an
 
 ### Default
 
+Use the default `stacked` list for the facts band of a resource detail page: an ID with its copy button, a status, the creation date, a region and a linked domain, in one column, each label over its value.
+
 ```vue
 <script setup>
   import CopyButton from '@aziontech/ui/copy-button'
@@ -22468,7 +22968,7 @@ Markup is valid HTML in both shapes: an Item is a `<div>` wrapping one `<dt>` an
 </template>
 ```
 
-2 more example(s) in [components/key-value-list.md](components/key-value-list.md).
+8 more example(s) in [components/key-value-list.md](components/key-value-list.md).
 
 ---
 
@@ -22615,6 +23115,8 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 
 ### Default
 
+Use the thread for a support ticket: the customer's email with its recipients, an attachment and the quoted invoice behind the ellipsis toggle, a status event line, and the agent's reply with a Reply button and a More menu holding Forward.
+
 ```vue
 <script setup>
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
@@ -22696,7 +23198,7 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 </template>
 ```
 
-2 more example(s) in [components/message-thread.md](components/message-thread.md).
+11 more example(s) in [components/message-thread.md](components/message-thread.md).
 
 ---
 
@@ -22786,6 +23288,8 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 
 ### Default
 
+Use the default `map` projection to lay the whole world flat behind a band, here at medium density. The layer fills its nearest positioned ancestor, so the box it sits in is what gives it a size; `position` parks the drawing in the room `scale` leaves, and `offsetX` / `offsetY` shift it from there, past the box edge when large enough.
+
 ```vue
 <script setup>
   import NetworkMap from '@aziontech/ui/network-map'
@@ -22805,7 +23309,7 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 </template>
 ```
 
-2 more example(s) in [components/network-map.md](components/network-map.md).
+8 more example(s) in [components/network-map.md](components/network-map.md).
 
 ---
 
@@ -22871,6 +23375,8 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 ## Examples
 
 ### Default
+
+Use it when a cell or a line has room for one item, such as the first domain of a workload: `+3` opens a popover with the other three, each a link that opens in a new tab. The chip's name says what it counts.
 
 ```vue
 <script setup>
@@ -22957,6 +23463,8 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 
 ### Default
 
+Use beside the last digits of a saved card, such as `Ending in 4242` in a billing page: a Visa plate, named `Visa` because the text beside it does not say the brand.
+
 ```vue
 <script setup>
   import PaymentBrand from '@aziontech/ui/payment-brand'
@@ -22970,7 +23478,7 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 </template>
 ```
 
-1 more example(s) in [components/payment-brand.md](components/payment-brand.md).
+2 more example(s) in [components/payment-brand.md](components/payment-brand.md).
 
 ---
 
@@ -23034,6 +23542,8 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 
 ### Default
 
+Use for the perks of an upgrade card: four included features, each behind a check mark, in one column.
+
 ```vue
 <script setup>
   import PlanFeatureList from '@aziontech/ui/plan-feature-list'
@@ -23054,7 +23564,7 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 </template>
 ```
 
-2 more example(s) in [components/plan-feature-list.md](components/plan-feature-list.md).
+4 more example(s) in [components/plan-feature-list.md](components/plan-feature-list.md).
 
 ---
 
@@ -23134,6 +23644,8 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 
 ### Default
 
+Use for one plan on a pricing page or in an upgrade flow: `variant="contained"` draws the card's own border and surface, and `actions-position="bottom"` stacks the action under the price. Without a tag the default action is an outline button.
+
 ```vue
 <script setup>
   import PricingCard from '@aziontech/ui/pricing-card'
@@ -23154,7 +23666,7 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 </template>
 ```
 
-2 more example(s) in [components/pricing-card.md](components/pricing-card.md).
+7 more example(s) in [components/pricing-card.md](components/pricing-card.md).
 
 ---
 
@@ -23225,6 +23737,8 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 
 ### Default
 
+Use for a ticket or task that should be handled soon, ahead of routine work: `priority="high"` at `size="medium"`. The three bars fill to count the level, and the accessible name says the axis, Priority: High.
+
 ```vue
 <script setup>
   import PriorityTag from '@aziontech/ui/priority-tag'
@@ -23238,7 +23752,7 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 </template>
 ```
 
-2 more example(s) in [components/priority-tag.md](components/priority-tag.md).
+5 more example(s) in [components/priority-tag.md](components/priority-tag.md).
 
 ---
 
@@ -23296,6 +23810,8 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 ## Examples
 
 ### Default
+
+Use to hand a link or a secret to a phone, such as adding an account to an authenticator app: an `otpauth://` URI drawn as a QR code, named after what the scan does. Give the setup key as text with a `CopyButton` beside it for people who cannot scan.
 
 ```vue
 <script setup>
@@ -23398,6 +23914,8 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 
 ### Default
 
+Use for a finding or an alert that informs and needs no action: `severity="info"`, the default level, at `size="medium"`.
+
 ```vue
 <script setup>
   import SeverityTag from '@aziontech/ui/severity-tag'
@@ -23411,7 +23929,7 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 </template>
 ```
 
-2 more example(s) in [components/severity-tag.md](components/severity-tag.md).
+5 more example(s) in [components/severity-tag.md](components/severity-tag.md).
 
 ---
 
@@ -23470,40 +23988,22 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 
 ### Default
 
+Use for the outcome of a request in a log or a detail panel: a `GET` that returned `200`. A 2xx code stays neutral, so the rows that went wrong stand out.
+
 ```vue
 <script setup>
   import StatusCode from '@aziontech/ui/status-code'
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-(--spacing-sm)">
-    <StatusCode
-      :code="101"
-      method="GET"
-    />
-    <StatusCode
-      :code="200"
-      method="GET"
-    />
-    <StatusCode
-      :code="301"
-      method="GET"
-    />
-    <StatusCode
-      :code="404"
-      method="POST"
-    />
-    <StatusCode
-      :code="503"
-      method="PUT"
-    />
-    <StatusCode :code="201" />
-    <StatusCode code="n/a" />
-  </div>
+  <StatusCode
+    :code="200"
+    method="GET"
+  />
 </template>
 ```
 
-2 more example(s) in [components/status-code.md](components/status-code.md).
+9 more example(s) in [components/status-code.md](components/status-code.md).
 
 ---
 
@@ -23575,6 +24075,8 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 
 ### Default
 
+The default Tag: `variant="primary"` (the logo orange) at `size="medium"`, for the one value a list singles out. The variants are the three emphasis looks for a category.
+
 ```vue
 <script setup>
   import Tag from '@aziontech/ui/tag'
@@ -23582,14 +24084,14 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 
 <template>
   <Tag
-    label="Label"
+    label="Owner"
     variant="primary"
     size="medium"
   />
 </template>
 ```
 
-2 more example(s) in [components/tag.md](components/tag.md).
+10 more example(s) in [components/tag.md](components/tag.md).
 
 ---
 
@@ -23664,6 +24166,8 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 
 ### Default
 
+Use to show a client or partner logo in its own colours, such as on a customer wall: a client from the asset registry, `variant="color"` (the default), which keeps each file's colours. Its dark-theme file and its light-theme file both render, and the theme reveals one.
+
 ```vue
 <script setup>
   import { CLIENTS } from '@aziontech/ui/assets/client-registry'
@@ -23684,7 +24188,7 @@ Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thr
 </template>
 ```
 
-2 more example(s) in [components/third-party-logo.md](components/third-party-logo.md).
+7 more example(s) in [components/third-party-logo.md](components/third-party-logo.md).
 
 ---
 
@@ -23848,6 +24352,8 @@ The same change rewrites the `timeline` entry of `packages/ui/src/cli/migrations
 
 ### Default
 
+Use for the history of one record, such as the activity of one support ticket, newest first: an SLA breach with a clock icon in danger, a status change, an assignment with a note in the default slot, and the ticket being opened.
+
 ```vue
 <script setup>
   import Timeline from '@aziontech/ui/timeline'
@@ -23886,7 +24392,7 @@ The same change rewrites the `timeline` entry of `packages/ui/src/cli/migrations
 </template>
 ```
 
-2 more example(s) in [components/timeline.md](components/timeline.md).
+12 more example(s) in [components/timeline.md](components/timeline.md).
 
 ---
 
@@ -23953,6 +24459,8 @@ The same change rewrites the `timeline` entry of `packages/ui/src/cli/migrations
 
 ### Default
 
+The default `format="local"`: the date and time in the app's time zone, for audit records, logs and most places a moment shows. Activate it to open the panel with the UTC, local, relative and raw values, each with a copy button.
+
 ```vue
 <script setup>
   import ConfigProvider from '@aziontech/ui/config-provider'
@@ -23967,38 +24475,12 @@ The same change rewrites the `timeline` entry of `packages/ui/src/cli/migrations
     :now="NOW"
     time-zone="America/New_York"
   >
-    <dl
-      class="grid grid-cols-[auto_1fr] items-baseline gap-x-(--spacing-md) gap-y-(--spacing-sm) text-body-sm text-(--text-default)"
-    >
-      <dt class="text-label-sm text-(--text-muted)">Local</dt>
-      <dd><Timestamp :value="VALUE" /></dd>
-      <dt class="text-label-sm text-(--text-muted)">UTC</dt>
-      <dd>
-        <Timestamp
-          :value="VALUE"
-          format="utc"
-        />
-      </dd>
-      <dt class="text-label-sm text-(--text-muted)">Relative</dt>
-      <dd>
-        <Timestamp
-          :value="VALUE"
-          format="relative"
-        />
-      </dd>
-      <dt class="text-label-sm text-(--text-muted)">Time</dt>
-      <dd>
-        <Timestamp
-          :value="VALUE"
-          format="time"
-        />
-      </dd>
-    </dl>
+    <p class="text-body-sm text-(--text-default)">Last deployed <Timestamp :value="VALUE" /></p>
   </ConfigProvider>
 </template>
 ```
 
-2 more example(s) in [components/timestamp.md](components/timestamp.md).
+5 more example(s) in [components/timestamp.md](components/timestamp.md).
 
 ---
 
@@ -24146,6 +24628,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 ## Examples
 
 ### Default
+
+Use it to teach a page by walking people through its real controls: a services page with the tutorial panel in its side region. Start a tutorial and hotspots appear beside the real controls; the current step opens in a popover with Previous, Next and Finish, and the panel follows the reader's place in the tasks.
 
 ```vue
 <script setup>
@@ -24361,6 +24845,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ### Default
 
+A ready video, the default `status="success"`, for a clip people watch in place: a poster, an English caption track and every control (play, seek, mute, volume, captions and full screen).
+
 ```vue
 <script setup>
   import placeholderClip from '@aziontech/ui/assets/placeholder-clip.webm'
@@ -24390,7 +24876,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 </template>
 ```
 
-1 more example(s) in [components/video-player.md](components/video-player.md).
+3 more example(s) in [components/video-player.md](components/video-player.md).
 
 ---
 
@@ -24473,6 +24959,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ### Default
 
+Use it for a collection people scan as cards rather than rows: the `header` slot names each card and the default slot lays out its fields. Four columns in a wide container, then three, two and one as it narrows (container queries, not the viewport).
+
 ```vue
 <script setup>
   import CardList from '@aziontech/ui/card-list'
@@ -24522,7 +25010,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 </template>
 ```
 
-2 more example(s) in [components/card-list.md](components/card-list.md).
+5 more example(s) in [components/card-list.md](components/card-list.md).
 
 ---
 
@@ -24615,6 +25103,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ### Default
 
+The controls row for a list filtered in the browser, the default `preferences-type="dialog"`. Bound to `useCollection` in client mode: the property filter, Refresh, Download CSV (writes every match through the table's `exportCsv`) and the preferences cog.
+
 ```vue
 <script setup lang="ts">
   import CollectionControls from '@aziontech/ui/collection-controls'
@@ -24676,7 +25166,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 </template>
 ```
 
-2 more example(s) in [components/collection-controls.md](components/collection-controls.md).
+5 more example(s) in [components/collection-controls.md](components/collection-controls.md).
 
 ---
 
@@ -24756,6 +25246,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 ## Examples
 
 ### Default
+
+The default `container="dialog"`, for a table toolbar where people set several preferences at once. The cog button opens a dialog with page size, the columns (show, hide and move up or down; a locked column always shows), wrap lines, striped rows and density. Nothing changes until Confirm; Cancel, Esc and the close button discard the draft.
 
 ```vue
 <script setup>
@@ -24895,6 +25387,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ### Default
 
+Use it when people edit many records in place, like a spreadsheet. A customers grid with a text, a select, a number and a boolean column and a read-only ID, the first column frozen. Click a cell or move with the arrow keys, press Enter or start typing to edit, Enter to commit and move down, Escape to cancel; Space toggles Active; Shift with an arrow selects a range that Ctrl+C copies as tab-separated text, and Ctrl+V pastes it back from the top-left cell of another range (a block copied from a spreadsheet works the same way; one value fills the whole selected range).
+
 ```vue
 <script setup>
   import DataGrid from '@aziontech/ui/data-grid'
@@ -24936,7 +25430,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 </template>
 ```
 
-2 more example(s) in [components/data-grid.md](components/data-grid.md).
+3 more example(s) in [components/data-grid.md](components/data-grid.md).
 
 ---
 
@@ -25119,6 +25613,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ### Default
 
+Start here for a console list of records. Pass `:data` and `:columns` and the engine renders sortable headers, status `Tag`s and per-row action menus; `DataTablePagination` in the `pagination` slot pages the rows. The table has no outer border by default; set `bordered` to draw one. A row click opens the same route as the linked name (shown in a route line where the console calls `router.push`), the row menu's View and Edit open the workload, Duplicate adds a copy and Delete asks in a `ConfirmDialog` before it removes the row.
+
 ```vue
 <script setup>
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
@@ -25295,7 +25791,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 </template>
 ```
 
-2 more example(s) in [components/data-table.md](components/data-table.md).
+27 more example(s) in [components/data-table.md](components/data-table.md).
 
 ---
 
@@ -25437,6 +25933,8 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ### Default
 
+Use it above a list to filter it by known fields. The Filter button opens a drill-in menu: pick a field, then its values. Author is a `multi` field with avatars, Status a `single` field and Last modified a `date` field with periods and a custom range. `FilterMenu.ChipGroup` below shows each applied field; activate a chip to reopen the menu at that field, or remove it to clear the field.
+
 ```vue
 <script setup>
   import FilterMenu from '@aziontech/ui/filter-menu'
@@ -25481,7 +25979,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 </template>
 ```
 
-1 more example(s) in [components/filter-menu.md](components/filter-menu.md).
+2 more example(s) in [components/filter-menu.md](components/filter-menu.md).
 
 ---
 
@@ -25627,6 +26125,8 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ### Default
 
+Use the data-driven default to draw a flow from data. It draws every field it is given: an icon and type over the name, a location, a status dot and text, metrics in the footer, details that open, and labelled edges with their timing. The edges also set the columns, so the two services that serve in parallel share one.
+
 ```vue
 <script setup>
   import FlowDiagram from '@aziontech/ui/flow-diagram-root'
@@ -25718,7 +26218,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 </template>
 ```
 
-2 more example(s) in [components/flow-diagram.md](components/flow-diagram.md).
+23 more example(s) in [components/flow-diagram.md](components/flow-diagram.md).
 
 ---
 
@@ -25820,6 +26320,8 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ### Default
 
+Use the compound form when you own the page state and want to place every part by hand: page-info text (`Pagination.Description`), Previous, the numbers, the overflow and Next (`Pagination.Button`), and a rows-per-page selector (`Pagination.PageSize`), assembled from the dot-notation sub-components.
+
 ```vue
 <script setup>
   import Pagination from '@aziontech/ui/pagination'
@@ -25873,7 +26375,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 </template>
 ```
 
-2 more example(s) in [components/pagination.md](components/pagination.md).
+7 more example(s) in [components/pagination.md](components/pagination.md).
 
 ---
 
@@ -26086,6 +26588,8 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ### Default
 
+Use it to filter a list by its properties from one field. It suggests a property, then an operator, then a value, and turns each choice into a removable token (`Status = Active`). Typed text without a property becomes a free-text token. With two tokens or more, a Match all / Match any switch combines them; Clear filters removes every token and the count says how many items match.
+
 ```vue
 <script setup>
   import PropertyFilter from '@aziontech/ui/property-filter'
@@ -26121,7 +26625,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 </template>
 ```
 
-2 more example(s) in [components/property-filter.md](components/property-filter.md).
+5 more example(s) in [components/property-filter.md](components/property-filter.md).
 
 ---
 
@@ -26202,6 +26706,8 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 ## Examples
 
 ### Default
+
+Use it when a person picks rows in a table and needs actions for the picked set. Here three files are picked: the bar docks at the bottom of the column on the inverted surface with a large shadow, with the count, Clear selection, and Move and Delete at the end.
 
 ```vue
 <script setup>
@@ -26427,6 +26933,8 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 ### Default
 
+Use the compound API when a cell needs custom content: build the table by hand from `<Table.Header>` / `<Table.Row>` / `<Table.HeadCell>` / `<Table.Cell>`. The result is an ordinary table, the same as the data-driven API, but you control every cell. Otherwise prefer `:data` + `:columns`.
+
 ```vue
 <script setup>
   import Table from '@aziontech/ui/table'
@@ -26465,7 +26973,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 </template>
 ```
 
-2 more example(s) in [components/table.md](components/table.md).
+5 more example(s) in [components/table.md](components/table.md).
 
 ---
 
@@ -26574,6 +27082,8 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 ### Default
 
+Use a transfer list to pick a subset from a list: two lists with select-and-move and move-all controls. Double-clicking an item moves it to the opposite list and fires `item-double-click`; set `moveOnDoubleClick` to `false` to keep the event and cancel the auto-move.
+
 ```vue
 <script setup>
   import TransferList from '@aziontech/ui/transfer-list'
@@ -26607,7 +27117,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 </template>
 ```
 
-2 more example(s) in [components/transfer-list.md](components/transfer-list.md).
+6 more example(s) in [components/transfer-list.md](components/transfer-list.md).
 
 ---
 
@@ -26753,6 +27263,8 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 ### Default
 
+Use a tree for nested records such as the objects of a bucket: here a file tree three levels deep, with glyphs and size descriptions. Two folders are seeded in `v-model:open-keys`; the chevron and ArrowRight / ArrowLeft fold the rest.
+
 ```vue
 <script setup>
   import Tree from '@aziontech/ui/tree'
@@ -26851,7 +27363,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 </template>
 ```
 
-2 more example(s) in [components/tree.md](components/tree.md).
+11 more example(s) in [components/tree.md](components/tree.md).
 
 ---
 
@@ -26938,6 +27450,8 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 ### Default
 
+A neutral note the person should read, such as a finished deploy: `severity="info"`, the default, with a leading icon, one line of copy and an action.
+
 ```vue
 <script setup>
   import Alert from '@aziontech/ui/alert'
@@ -26952,7 +27466,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 </template>
 ```
 
-2 more example(s) in [components/alert.md](components/alert.md).
+8 more example(s) in [components/alert.md](components/alert.md).
 
 ---
 
@@ -27029,6 +27543,8 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 ### Default
 
+Use it when a list or a page has nothing to show yet: the standardized featured-icon tile from the `icon` prop, a title, a description, and the actions that create the first item.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -27064,7 +27580,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 </template>
 ```
 
-2 more example(s) in [components/empty-state.md](components/empty-state.md).
+5 more example(s) in [components/empty-state.md](components/empty-state.md).
 
 ---
 
@@ -27144,6 +27660,8 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 ## Examples
 
 ### Default
+
+Wrap a region that can fail on its own, such as a card's list. Simulate a failure: the list is replaced by a danger Alert with Try again, the rest of the page keeps working, and the error event reports what was thrown.
 
 ```vue
 <script setup>
@@ -27329,6 +27847,8 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 ### Default
 
+Use it when a list has no rows yet: the empty title and its description.
+
 ```vue
 <script setup>
   import ListState from '@aziontech/ui/list-state'
@@ -27342,7 +27862,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 </template>
 ```
 
-2 more example(s) in [components/list-state.md](components/list-state.md).
+4 more example(s) in [components/list-state.md](components/list-state.md).
 
 ---
 
@@ -27408,22 +27928,19 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 ### Default
 
+`severity="success"` (the default) at the medium size: a check for something that finished well. The locale catalog names it Succeeded. Each severity draws its own glyph, so the outcome never rests on colour alone.
+
 ```vue
 <script setup>
   import OutcomeIcon from '@aziontech/ui/outcome-icon'
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-(--spacing-lg)">
-    <OutcomeIcon severity="success" />
-    <OutcomeIcon severity="danger" />
-    <OutcomeIcon severity="warning" />
-    <OutcomeIcon severity="neutral" />
-  </div>
+  <OutcomeIcon severity="success" />
 </template>
 ```
 
-2 more example(s) in [components/outcome-icon.md](components/outcome-icon.md).
+6 more example(s) in [components/outcome-icon.md](components/outcome-icon.md).
 
 ---
 
@@ -27488,6 +28005,8 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 ### Default
 
+A determinate bar at 60% in the default `flat` variant, with square corners. Use it for a task whose share done is known, such as an upload, inside a table, a card or a panel.
+
 ```vue
 <script setup>
   import Progress from '@aziontech/ui/progress'
@@ -27501,7 +28020,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 </template>
 ```
 
-2 more example(s) in [components/progress.md](components/progress.md).
+9 more example(s) in [components/progress.md](components/progress.md).
 
 ---
 
@@ -27562,6 +28081,8 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 ### Default
 
+The default `rectangle`, a rounded block with a shimmer. Use it in place of text lines, cards and media while they load.
+
 ```vue
 <script setup>
   import Skeleton from '@aziontech/ui/skeleton'
@@ -27577,7 +28098,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 </template>
 ```
 
-2 more example(s) in [components/skeleton.md](components/skeleton.md).
+3 more example(s) in [components/skeleton.md](components/skeleton.md).
 
 ---
 
@@ -27632,6 +28153,8 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 ## Examples
 
 ### Default
+
+Use it on its own to show that something is loading: named Loading, so it renders role status and assistive technology announces it. Sized with `size-4` and coloured through `currentColor`.
 
 ```vue
 <script setup>
@@ -27708,6 +28231,8 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 ### Default
 
+`severity="success"` (the default) with a label, for a resource that is working, such as Healthy. The severity colours the dot; the label always says the state in words.
+
 ```vue
 <script setup>
   import StatusIndicator from '@aziontech/ui/status-indicator'
@@ -27721,7 +28246,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 </template>
 ```
 
-2 more example(s) in [components/status-indicator.md](components/status-indicator.md).
+6 more example(s) in [components/status-indicator.md](components/status-indicator.md).
 
 ---
 
@@ -27834,6 +28359,8 @@ The imperative API is backed by a small reactive store composable, declared here
 
 ### Default
 
+A neutral toast with a title, a description and an inline Undo action, raised with a single `toast()` call. Use it to confirm an action the person just took. Neutral draws no icon; every other severity has its own icon and copy that fits it. The trigger buttons share one neutral look, so they do not suggest the toast colours.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -27856,7 +28383,7 @@ The imperative API is backed by a small reactive store composable, declared here
 </template>
 ```
 
-2 more example(s) in [components/toast.md](components/toast.md).
+10 more example(s) in [components/toast.md](components/toast.md).
 
 ---
 
@@ -27941,6 +28468,8 @@ The imperative API is backed by a small reactive store composable, declared here
 
 ### Default
 
+An upload into a bucket, the default `operation`. Use it while files transfer: the header counts finished files over one overall bar, each file has its size, state and bar, and Cancel stops one file or, in the footer, all of them. Start upload replays the transfer. By default the panel floats at the bottom end of the screen; these examples set `floating` to `false` to draw it in the page.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -28011,7 +28540,7 @@ The imperative API is backed by a small reactive store composable, declared here
 </template>
 ```
 
-2 more example(s) in [components/upload-progress.md](components/upload-progress.md).
+4 more example(s) in [components/upload-progress.md](components/upload-progress.md).
 
 ---
 
@@ -28120,6 +28649,8 @@ The imperative API is backed by a small reactive store composable, declared here
 
 ### Default
 
+Use for a list of key and value pairs a person edits in a form, such as environment variables. Save shows the per-cell errors (live after the first Save), the list has a limit of ten rows and keeps at least one row: Add focuses the new row's key, Remove moves focus to the next row and each change is announced.
+
 ```vue
 <script setup>
   import AttributeEditor from '@aziontech/ui/attribute-editor'
@@ -28183,7 +28714,7 @@ The imperative API is backed by a small reactive store composable, declared here
 </template>
 ```
 
-2 more example(s) in [components/attribute-editor.md](components/attribute-editor.md).
+6 more example(s) in [components/attribute-editor.md](components/attribute-editor.md).
 
 ---
 
@@ -28261,6 +28792,8 @@ The imperative API is backed by a small reactive store composable, declared here
 
 ### Default
 
+Use for one option the person turns on or off, such as a notification setting: a checkbox in a horizontal `Field`, so its label sits beside it and names it.
+
 ```vue
 <script setup>
   import Checkbox from '@aziontech/ui/checkbox'
@@ -28281,7 +28814,7 @@ The imperative API is backed by a small reactive store composable, declared here
 </template>
 ```
 
-2 more example(s) in [components/checkbox.md](components/checkbox.md).
+4 more example(s) in [components/checkbox.md](components/checkbox.md).
 
 ---
 
@@ -28378,6 +28911,8 @@ The imperative API is backed by a small reactive store composable, declared here
 
 ### Default
 
+Use for a value that is already applied, such as a filter on a list: `variant="filled"`, the grey fill and the default, each Chip rendering its `label`. In a filter surface the applied values read first, then the available ones, then the control that adds one.
+
 ```vue
 <script setup>
   import Chip from '@aziontech/ui/chip'
@@ -28399,7 +28934,7 @@ The imperative API is backed by a small reactive store composable, declared here
 </template>
 ```
 
-2 more example(s) in [components/chip.md](components/chip.md).
+7 more example(s) in [components/chip.md](components/chip.md).
 
 ---
 
@@ -28476,6 +29011,8 @@ The imperative API is backed by a small reactive store composable, declared here
 
 ### Default
 
+Use to pick one colour from a short fixed palette, such as an accent colour: eight swatches ordered by hue, with Blue chosen and the group named by `aria-label`. The chosen swatch draws a ring; one tab stop, and the arrow keys move the choice.
+
 ```vue
 <script setup>
   import ColorSwatchPicker from '@aziontech/ui/color-swatch-picker'
@@ -28503,7 +29040,7 @@ The imperative API is backed by a small reactive store composable, declared here
 </template>
 ```
 
-2 more example(s) in [components/color-swatch-picker.md](components/color-swatch-picker.md).
+3 more example(s) in [components/color-swatch-picker.md](components/color-swatch-picker.md).
 
 ---
 
@@ -28630,6 +29167,8 @@ _none_: one public `.vue` file. The list is rendered by the component itself (te
 
 ### Default
 
+Use when the person may pick a suggestion or type a value of their own, such as a variable name inside `Field`: typing filters the suggestions, a pick fills the field, and a name that is not listed is offered as `Use "…"` and accepted as typed. The clear button empties it.
+
 ```vue
 <script setup>
   import Combobox from '@aziontech/ui/combobox'
@@ -28661,7 +29200,7 @@ _none_: one public `.vue` file. The list is rendered by the component itself (te
 </template>
 ```
 
-2 more example(s) in [components/combobox.md](components/combobox.md).
+9 more example(s) in [components/combobox.md](components/combobox.md).
 
 ---
 
@@ -28783,6 +29322,8 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 
 ### Default
 
+Use to pick one date in a form field: the trigger shows the picked day, the panel holds the month grid (Month and Year selects between its arrows jump straight to any month), a typed date field and Apply.
+
 ```vue
 <script setup>
   import DatePickerRoot from '@aziontech/ui/date-picker-root'
@@ -28800,7 +29341,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 </template>
 ```
 
-2 more example(s) in [components/date-picker.md](components/date-picker.md).
+8 more example(s) in [components/date-picker.md](components/date-picker.md).
 
 ---
 
@@ -28907,6 +29448,8 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 
 ### Default
 
+Use for the time range of a page that queries recent data, such as an events or logs explorer: a relative range (`Last 15 minutes`) that stays relative. The value is `{ type: 'relative', amount, unit }`, re-resolved against the clock on every query. The panel has two tabs, Relative and Absolute, and opens on Relative here because the value is relative (an absolute or `since` value opens Absolute). Relative lists the quick ranges with a blue **Custom range** link right under them that opens a duration and unit form in their place (Back to quick ranges returns). Absolute opens on the month grid, only as many weeks as the month needs, with Month and Year selects between the arrows to jump far back; the blue **Enter dates** link swaps the grid for the Start and End date and time fields (typed, or picked from a 30-minute list), and **Show calendar** swaps back. **End at now** works in both views. Refresh every sits in the footer beside Cancel and Apply (`↻ 5 min`, on by default), so the page handles `@refresh` by re-running its query. The panel is as thin as the calendar and commits nothing until Apply; the page states the time zone next to the picker (see the Events explorer block). Unset, `min` is five years ago and `max` the end of today. On a phone it opens as a full-width sheet from the bottom of the screen.
+
 ```vue
 <script setup>
   import DateRangePicker from '@aziontech/ui/date-range-picker'
@@ -28933,7 +29476,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 </template>
 ```
 
-2 more example(s) in [components/date-range-picker.md](components/date-range-picker.md).
+10 more example(s) in [components/date-range-picker.md](components/date-range-picker.md).
 
 ---
 
@@ -29047,6 +29590,8 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 
 ### Default
 
+Use it around every labelled control: `Field` + `Field.Label` + `Input` + `Field.Description`. The label targets the input and the input is described by the description, with no ids to wire.
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -29070,7 +29615,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 </template>
 ```
 
-2 more example(s) in [components/field.md](components/field.md).
+10 more example(s) in [components/field.md](components/field.md).
 
 ---
 
@@ -29173,6 +29718,8 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 
 ### Default
 
+Use it where a form takes files: an inline drop region with a "Browse files" button wired to a hidden file input, the keyboard path to the same outcome; dropped and browsed files are listed under it.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -29209,7 +29756,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 </template>
 ```
 
-2 more example(s) in [components/file-dropzone.md](components/file-dropzone.md).
+5 more example(s) in [components/file-dropzone.md](components/file-dropzone.md).
 
 ---
 
@@ -29281,6 +29828,8 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 
 ### Default
 
+Use it under a `FileDropzone` with a Browse files button to list the files a person picked: dropped or picked files join the list as tokens with a type glyph and size, a file over 300 MB stays in the list with its error, an empty file carries a warning, and each token's remove button takes it out.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -29337,7 +29886,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 </template>
 ```
 
-2 more example(s) in [components/file-token-group.md](components/file-token-group.md).
+3 more example(s) in [components/file-token-group.md](components/file-token-group.md).
 
 ---
 
@@ -29413,6 +29962,8 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 ## Examples
 
 ### Default
+
+Use it beside a field label for an optional explanation a person opens on demand. Click the glyph, or focus it and press Enter, to open the note. Esc or a click outside closes it.
 
 ```vue
 <script setup>
@@ -29526,6 +30077,8 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 
 ### Default
 
+Use it for a single line of free text, such as a name: an empty `type="text"` input at `medium` size, labelled by its `Field`.
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -29546,7 +30099,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 </template>
 ```
 
-2 more example(s) in [components/input.md](components/input.md).
+11 more example(s) in [components/input.md](components/input.md).
 
 ---
 
@@ -29658,6 +30211,8 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 ### Default
 
+The root with a single `InputGroup.Input`, named by the `Field.Label` around it. Start here, then add the addons and controls the value needs.
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -29675,7 +30230,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 </template>
 ```
 
-2 more example(s) in [components/input-group.md](components/input-group.md).
+10 more example(s) in [components/input-group.md](components/input-group.md).
 
 ---
 
@@ -29761,6 +30316,8 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 ### Default
 
+Use the default `outline` field for the language setting of a settings page or a form. Put it inside a `Field` and bind it to `ConfigProvider`'s `locale`: each option shows its round flag and its name in its own language, and picking one changes the language of the pagination under it, the picker's search box and its empty line. Type a language, a tag or a country to filter.
+
 ```vue
 <script setup>
   import ConfigProvider from '@aziontech/ui/config-provider'
@@ -29796,7 +30353,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 </template>
 ```
 
-2 more example(s) in [components/language-select.md](components/language-select.md).
+5 more example(s) in [components/language-select.md](components/language-select.md).
 
 ---
 
@@ -29910,6 +30467,8 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 ### Default
 
+Use it for a reply or a note that people write in Markdown. They format from the toolbar or with Ctrl/⌘+B, I and K, check the result on the Preview tab, and type @ to mention a teammate from `mentions`.
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -29937,7 +30496,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 </template>
 ```
 
-2 more example(s) in [components/markdown-editor.md](components/markdown-editor.md).
+4 more example(s) in [components/markdown-editor.md](components/markdown-editor.md).
 
 ---
 
@@ -30091,6 +30650,8 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 
 ### Default
 
+Use it when people pick several values from a short, flat list, such as the regions of a deployment. The default `summary` trigger joins the picked labels; here one option is pre-selected through `v-model`.
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -30130,7 +30691,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 </template>
 ```
 
-2 more example(s) in [components/multi-select.md](components/multi-select.md).
+17 more example(s) in [components/multi-select.md](components/multi-select.md).
 
 ---
 
@@ -30218,6 +30779,8 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 
 ### Default
 
+Use it for a whole number with known bounds, such as a quantity. It sits in a `Field` at the default `medium` size, with `min`, `max` and `step`, and the description names the range.
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -30241,7 +30804,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 </template>
 ```
 
-2 more example(s) in [components/number-input.md](components/number-input.md).
+4 more example(s) in [components/number-input.md](components/number-input.md).
 
 ---
 
@@ -30318,6 +30881,8 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 
 ### Default
 
+Use it for the 6-digit code of an authenticator app, in a `Field`. People type, paste or autofill it; `complete` fires when the last box fills, and the status line says the code is being verified without repeating it.
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -30350,7 +30915,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 </template>
 ```
 
-2 more example(s) in [components/otp-input.md](components/otp-input.md).
+4 more example(s) in [components/otp-input.md](components/otp-input.md).
 
 ---
 
@@ -30442,6 +31007,8 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 
 ### Default
 
+Use it for the password of a sign-in form. It starts empty, with the visibility toggle on the trailing edge (`toggleable` is `true` by default).
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -30462,7 +31029,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 </template>
 ```
 
-2 more example(s) in [components/password-input.md](components/password-input.md).
+8 more example(s) in [components/password-input.md](components/password-input.md).
 
 ---
 
@@ -30519,6 +31086,8 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 ## Examples
 
 ### Default
+
+Use it under a `PasswordInput` in a `Field` when people set a new password. Each chip turns to the success tone as the typed password meets its rule.
 
 ```vue
 <script setup>
@@ -30634,6 +31203,8 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 
 ### Default
 
+Use to add or replace the card on an account: the card fields inside a `Card`, in the form that owns Cancel and Update. The submit calls `validate()`, which shows each message and focuses the first field to fix.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -30688,7 +31259,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 </template>
 ```
 
-2 more example(s) in [components/payment-card-form.md](components/payment-card-form.md).
+3 more example(s) in [components/payment-card-form.md](components/payment-card-form.md).
 
 ---
 
@@ -30777,6 +31348,8 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 
 ### Default
 
+Use for a required phone number in a form, inside a `Field`: the trigger shows the selected country and its dial code, the list filters as you type, and `phone-change` hands over the E.164 number and whether it is complete.
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -30805,7 +31378,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 </template>
 ```
 
-2 more example(s) in [components/phone-input.md](components/phone-input.md).
+6 more example(s) in [components/phone-input.md](components/phone-input.md).
 
 ---
 
@@ -30918,6 +31491,8 @@ packages/ui/src/components/input/radio-group/
 
 ### Default
 
+Use to pick exactly one of a few short options, such as a billing cycle: a stacked group bound with `v-model`, one tab stop, the arrow keys move the selection, and the disabled option is skipped.
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -30954,7 +31529,7 @@ packages/ui/src/components/input/radio-group/
 </template>
 ```
 
-2 more example(s) in [components/radio-group.md](components/radio-group.md).
+6 more example(s) in [components/radio-group.md](components/radio-group.md).
 
 ---
 
@@ -31043,6 +31618,8 @@ packages/ui/src/components/input/radio-group/
 
 ### Default
 
+Use to ask for a score, such as rating a conversation: an empty, `clearable` rating bound with `v-model`. One tab stop, the arrow keys move the score, the clear button resets it to 0.
+
 ```vue
 <script setup>
   import Rating from '@aziontech/ui/rating'
@@ -31068,7 +31645,7 @@ packages/ui/src/components/input/radio-group/
 </template>
 ```
 
-2 more example(s) in [components/rating.md](components/rating.md).
+5 more example(s) in [components/rating.md](components/rating.md).
 
 ---
 
@@ -31206,6 +31783,8 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
 
 ### Default
 
+Use to edit a function's arguments from its JSON schema: a text field with a default, an `enum` as a `Select`, an integer with `minimum` and `maximum`, a boolean as a `Switch` and a list of paths, one per line. Defaults seed the value, required fields carry the marker, and nothing turns red until the form is submitted.
+
 ```vue
 <script setup>
   import SchemaForm from '@aziontech/ui/schema-form'
@@ -31263,7 +31842,7 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
 </template>
 ```
 
-2 more example(s) in [components/schema-form.md](components/schema-form.md).
+6 more example(s) in [components/schema-form.md](components/schema-form.md).
 
 ---
 
@@ -31401,6 +31980,8 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 
 ### Default
 
+Use to pick exactly one value from a list, such as a region: `variant="outline"` (the default) with four flat options, here at `size="large"`. Each option shows a check when selected, choosing one closes the panel, and `modelValue` is one value. To pick several values use MultiSelect.
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -31438,7 +32019,7 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 </template>
 ```
 
-2 more example(s) in [components/select.md](components/select.md).
+18 more example(s) in [components/select.md](components/select.md).
 
 ---
 
@@ -31530,6 +32111,8 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 
 ### Default
 
+Use to set a number in a known range where the rough position matters more than the exact digit, such as an alert threshold: 0 to 100 in steps of 1 in a `Field`. The label names it and the value sits at the end of the label row.
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -31561,7 +32144,7 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 </template>
 ```
 
-2 more example(s) in [components/slider.md](components/slider.md).
+5 more example(s) in [components/slider.md](components/slider.md).
 
 ---
 
@@ -31639,6 +32222,8 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 
 ### Default
 
+Use for a setting that takes effect as soon as it is turned on or off, such as email notifications: `variant="default"` in a horizontal `Field`, so its label sits beside it. The handle carries no icon, off or on.
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -31656,7 +32241,7 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 </template>
 ```
 
-2 more example(s) in [components/switch.md](components/switch.md).
+4 more example(s) in [components/switch.md](components/switch.md).
 
 ---
 
@@ -31733,6 +32318,8 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 
 ### Default
 
+Use to edit the key and value tags of a resource, here two saved tags and a new one. Keys suggest the account's keys while typing and the environment value suggests its usual values; removing a saved tag marks it for removal with Undo, removing a new tag deletes the row.
+
 ```vue
 <script setup>
   import TagEditor from '@aziontech/ui/tag-editor'
@@ -31758,7 +32345,7 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 </template>
 ```
 
-1 more example(s) in [components/tag-editor.md](components/tag-editor.md).
+5 more example(s) in [components/tag-editor.md](components/tag-editor.md).
 
 ---
 
@@ -31840,6 +32427,8 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 
 ### Default
 
+Use for free text longer than one line, such as a message: a Textarea in a `Field` with a label. The person can drag its height, since `resize` is `vertical` by default.
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -31860,7 +32449,7 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 </template>
 ```
 
-2 more example(s) in [components/textarea.md](components/textarea.md).
+9 more example(s) in [components/textarea.md](components/textarea.md).
 
 ---
 
@@ -31930,6 +32519,8 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 ## Examples
 
 ### Default
+
+Use on a settings page where the person picks the console theme: three cards, Light, Dark and System, each drawing the console in its own theme; System is chosen. One tab stop, and the arrow keys move the choice.
 
 ```vue
 <script setup>
@@ -32016,6 +32607,8 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 ## Examples
 
 ### Default
+
+Use in a header or a menu to switch the theme in one click: a controlled switcher that defaults to the system mode. Click a segment and the highlight slides to it.
 
 ```vue
 <script setup>
@@ -32136,6 +32729,8 @@ right-to-left: the start region is on the right there. 6.0 removed the physical 
 
 ### Default
 
+Use as the top bar of a console or product screen: the shell in the default `content` variant, with the Azion logo in the brand slot at the start region, leaving the center and end regions ready for your content.
+
 ```vue
 <script setup>
   import AppHeader from '@aziontech/ui/app-header'
@@ -32158,7 +32753,7 @@ right-to-left: the start region is on the right there. 6.0 removed the physical 
 </template>
 ```
 
-2 more example(s) in [components/app-header.md](components/app-header.md).
+4 more example(s) in [components/app-header.md](components/app-header.md).
 
 ---
 
@@ -32262,6 +32857,8 @@ Unbound, each one keeps its own local state.
 ## Examples
 
 ### Default
+
+Use as the frame of a console screen: every region at once. The navigation rail, the global header with a help button, a flash message, the breadcrumbs, the page, the split panel under it with the selected service, and a help button that opens the help panel in the tools region.
 
 ```vue
 <script setup>
@@ -32444,7 +33041,7 @@ Unbound, each one keeps its own local state.
 </template>
 ```
 
-2 more example(s) in [components/app-layout.md](components/app-layout.md).
+5 more example(s) in [components/app-layout.md](components/app-layout.md).
 
 ---
 
@@ -32524,6 +33121,8 @@ Unbound, each one keeps its own local state.
 ## Examples
 
 ### Default
+
+Wrap an app or a page once to set `locale`, `timeZone` and `dir` for every component below it. Here the controls start from English and UTC with a fixed `now`: switch to Portuguese or Spanish, another zone or right to left, and `Timestamp`, `Pagination`, the teleported `ConfirmDialog` and the card's own strings update together.
 
 ```vue
 <script setup>
@@ -32666,7 +33265,7 @@ Unbound, each one keeps its own local state.
 </template>
 ```
 
-2 more example(s) in [components/config-provider.md](components/config-provider.md).
+4 more example(s) in [components/config-provider.md](components/config-provider.md).
 
 ---
 
@@ -32832,6 +33431,8 @@ packages/ui/src/components/layout/console-layout/
 ## Examples
 
 ### Default
+
+Start every console screen from this: the chrome around a list page. Navigation comes as data with a drill level and a Preview badge, the breadcrumb sits in the header, Create and Agent go in the actions slot (icon-only while compact), recent resources show in the ⌘K palette and the account menu, whose choice (pointer or keyboard) arrives through `@account-select`. The page body is only the slot content.
 
 ```vue
 <script setup lang="ts">
@@ -33001,7 +33602,7 @@ packages/ui/src/components/layout/console-layout/
 </template>
 ```
 
-2 more example(s) in [components/console-layout.md](components/console-layout.md).
+8 more example(s) in [components/console-layout.md](components/console-layout.md).
 
 ---
 
@@ -33131,6 +33732,8 @@ context-aware part (`CODE_QUALITY.md` § 3.5); the composable throws outside `<D
 ## Examples
 
 ### Default
+
+Use for a read-only dashboard: four cards on a 12-column board. The page owns the layout: the order, and the span and height of each card.
 
 ```vue
 <script setup>
@@ -33295,6 +33898,8 @@ context-aware part (`CODE_QUALITY.md` § 3.5); the composable throws outside `<D
 ## Examples
 
 ### Default
+
+Use anywhere that is not a marketing or a console page, such as the end of a docs page: `variant="content"`, the default, runs full bleed across the zone that holds it and draws no rule above itself. Four link columns sit above the bottom bar, which holds the Azion mark and the social icons at the start and the status indicator and the language select at the end, in one row. Below md the bar stacks, the mark and icons over the status and language, and the columns fold to two.
 
 ```vue
 <script setup>
@@ -33516,7 +34121,9 @@ context-aware part (`CODE_QUALITY.md` § 3.5); the composable throws outside `<D
 
 ## Examples
 
-### ListPage
+### List page
+
+Use on a first-level list page: medium h1, one-line description, and the medium actions on the right, the outlined Documentation and the primary create action at one height. On a phone they stack, each at full width.
 
 ```vue
 <script setup>
@@ -33550,7 +34157,7 @@ context-aware part (`CODE_QUALITY.md` § 3.5); the composable throws outside `<D
 </template>
 ```
 
-2 more example(s) in [components/page-header.md](components/page-header.md).
+5 more example(s) in [components/page-header.md](components/page-header.md).
 
 ---
 
@@ -33659,6 +34266,8 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
 
 ### Default
 
+Use to let a reader size two panes side by side, such as code beside its logs: one flexible pane and one sized pane, divided by a handle. Drag the edge, or focus it and use the arrow keys. `orientation="horizontal"`, the default, divides the panes with a vertical rail.
+
 ```vue
 <script setup>
   import Resizable from '@aziontech/ui/resizable'
@@ -33704,7 +34313,7 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
 </template>
 ```
 
-2 more example(s) in [components/resizable.md](components/resizable.md).
+3 more example(s) in [components/resizable.md](components/resizable.md).
 
 ---
 
@@ -33781,7 +34390,9 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
 
 ## Examples
 
-### Floating
+### Default
+
+Use for the dirty state of a settings page: `variant="floating"`, the default, overlays the bottom of the scroll region without moving the content, with the status sentence on the left and Discard and Save on the right. Command S (Control S off Apple) saves, shown on the Save button.
 
 ```vue
 <script setup>
@@ -33860,7 +34471,7 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
 </template>
 ```
 
-2 more example(s) in [components/save-bar.md](components/save-bar.md).
+4 more example(s) in [components/save-bar.md](components/save-bar.md).
 
 ---
 
@@ -33923,6 +34534,8 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
 
 ### Default
 
+Use for a list or a log taller than its box, such as a deployment log: a vertical scroll region (`orientation="vertical"`, the default) sized via `class`, with a themed thin scrollbar.
+
 ```vue
 <script setup>
   import ScrollArea from '@aziontech/ui/scroll-area'
@@ -33966,7 +34579,7 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
 </template>
 ```
 
-2 more example(s) in [components/scroll-area.md](components/scroll-area.md).
+3 more example(s) in [components/scroll-area.md](components/scroll-area.md).
 
 ---
 
@@ -34027,6 +34640,8 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
 ## Examples
 
 ### Default
+
+Use to divide two blocks of content in a column: a horizontal hairline (`orientation="horizontal"`, the default) spanning its container width.
 
 ```vue
 <script setup>
@@ -34120,6 +34735,8 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
 ## Examples
 
 ### Default
+
+Use for one band of a settings page: the h2 with its Hint guidance and a gutter copy-link (`anchor`), over a flush Card of SettingsRow rows.
 
 ```vue
 <script setup>
@@ -34216,7 +34833,7 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
 </template>
 ```
 
-2 more example(s) in [components/settings-group.md](components/settings-group.md).
+3 more example(s) in [components/settings-group.md](components/settings-group.md).
 
 ---
 
@@ -34293,7 +34910,9 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
 
 ## Examples
 
-### SettingsCard
+### Default
+
+Use for a typed field on a settings page, inside a flush Card: `variant="field"`, the default, puts the field in a right cell capped at the 3xs container.
 
 ```vue
 <script setup>
@@ -34301,10 +34920,9 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import SettingsRow from '@aziontech/ui/settings-row'
-  import Textarea from '@aziontech/ui/textarea'
   import { reactive } from 'vue'
 
-  const form = reactive({ companyName: '', taxId: '', billingEmails: '' })
+  const form = reactive({ companyName: '', taxId: '' })
 </script>
 
 <template>
@@ -34333,25 +34951,13 @@ and `ResizablePaneApi` types, so an app can write its own context-aware part (`C
             aria-label="Tax ID"
           />
         </SettingsRow>
-        <SettingsRow
-          title="Billing emails"
-          description="Billing is forwarded to every address listed here. Separate each one with a semicolon ( ; )."
-          variant="stacked"
-        >
-          <Textarea
-            v-model="form.billingEmails"
-            class="w-full"
-            :rows="3"
-            aria-label="Billing emails"
-          />
-        </SettingsRow>
       </Item.List>
     </template>
   </Card>
 </template>
 ```
 
-2 more example(s) in [components/settings-row.md](components/settings-row.md).
+6 more example(s) in [components/settings-row.md](components/settings-row.md).
 
 ---
 
@@ -34549,6 +35155,8 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 ## Examples
 
 ### Default
+
+Use for the navigation rail of a console: a header whose `SearchTrigger` opens a ⌘K palette, grouped navigation composed with `SidebarMenu`, and a footer carrying the account identity and its menu. The navigation scrolls inside the built-in `ScrollArea` while the header and footer stay put. `SidebarMenu` takes `role="presentation"` because the sidebar is already the `<nav>` landmark; it drops its accessible name with the role, so the region has exactly one name. Expand "Functions" for a level that opens in place behind the indent rail; activate "Settings" for a drill level that replaces the menu.
 
 ```vue
 <script setup>
@@ -34781,7 +35389,7 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 </template>
 ```
 
-2 more example(s) in [components/sidebar.md](components/sidebar.md).
+4 more example(s) in [components/sidebar.md](components/sidebar.md).
 
 ---
 
@@ -34850,6 +35458,8 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 
 ### Default
 
+Use it to open a band of a page that people link to. `anchor` gives the h2 its id, a copy-link button appears when the heading is hovered or focused, and the band's action sits at the end of the row.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -34873,7 +35483,7 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 </template>
 ```
 
-2 more example(s) in [components/subheader.md](components/subheader.md).
+3 more example(s) in [components/subheader.md](components/subheader.md).
 
 ---
 
@@ -34965,6 +35575,8 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 
 ### Default
 
+Use a breadcrumb to show where a page sits in a hierarchy and link back up it: a multi-level trail rendered from an `items` array; the last entry is the current page.
+
 ```vue
 <script setup>
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
@@ -35055,6 +35667,8 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 
 ### Default
 
+Use it for every ancestor of the current page in a trail: a link with a muted label that goes back up one level.
+
 ```vue
 <script setup>
   import BreadcrumbItem from '@aziontech/ui/breadcrumb-item'
@@ -35068,7 +35682,7 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 </template>
 ```
 
-2 more example(s) in [components/breadcrumb-item.md](components/breadcrumb-item.md).
+3 more example(s) in [components/breadcrumb-item.md](components/breadcrumb-item.md).
 
 ---
 
@@ -35168,6 +35782,8 @@ The compound `./context-menu` also exports `useContextMenuContext` and the `Cont
 ## Examples
 
 ### Default
+
+Use it to give each row of a list its own actions without a visible button. Wrap the list in `ContextMenu.Trigger`, then right-click a row, press `Shift+F10` or the context-menu key on a focused row, or long-press it on touch: the menu opens at the pointer (or under the row) and focus returns to the row on close. Read which row was targeted from a native `@contextmenu` on the row.
 
 ```vue
 <script setup>
@@ -35426,6 +36042,8 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
 
 ### Default
 
+Use it for a short list of actions behind one trigger, such as an account menu: a single unlabeled group of six options with no leading or trailing affordances. Click the trigger to open it; `side`, `align`, `side-offset` and `disabled` on the root place the panel and turn the menu off.
+
 ```vue
 <script setup>
   import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
@@ -35474,7 +36092,7 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
 </template>
 ```
 
-2 more example(s) in [components/dropdown-menu.md](components/dropdown-menu.md).
+21 more example(s) in [components/dropdown-menu.md](components/dropdown-menu.md).
 
 ---
 
@@ -35562,6 +36180,8 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
 
 ### Default
 
+Use it for a standalone link to another page, here off site: `size="large"`, the default, and the `_blank` target adds the external-link icon.
+
 ```vue
 <script setup>
   import Link from '@aziontech/ui/link'
@@ -35577,7 +36197,7 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
 </template>
 ```
 
-2 more example(s) in [components/link.md](components/link.md).
+4 more example(s) in [components/link.md](components/link.md).
 
 ---
 
@@ -35691,6 +36311,8 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
 ## Examples
 
 ### Default
+
+Use it for the main navigation header of a site, composed from the menu primitives. Hover, tap or focus the "Solutions" and "Products" triggers to open their panels in the shared portal viewport; "Pricing" and "Contact" are plain link triggers. Below the sm breakpoint (40rem) "Contact" moves from the bar into the "Products" panel, so the row never wraps and the link stays one tap away.
 
 ```vue
 <script setup>
@@ -35929,6 +36551,8 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
 ## Examples
 
 ### Default
+
+Use it for the second-level navigation of a resource detail page: a full-bleed strip ruled at the bottom, its tabs at the page boundary inset (`column="full"`, the default).
 
 ```vue
 <script setup>
@@ -36225,6 +36849,8 @@ The compound `./sidebar-menu` also exports `useSidebarMenuContext` and the `Side
 
 ### Default
 
+Use it for the side navigation of a console: two titled groups and an active row carrying `aria-current="page"`. A group title is static text: it separates rows without folding them, so it never competes with the rows it labels; folding belongs to a condensed row, which has a chevron and a rail to say which rows it owns. The host supplies the width, the surface and the scrolling; the menu adds no outer margin. Pass a tree to `groups` to switch the same root into data-driven mode: `groups` then renders through these very sub-components, with `navigate` firing per activated leaf.
+
 ```vue
 <script setup>
   import SidebarMenuGroup from '@aziontech/ui/sidebar-menu-group'
@@ -36276,7 +36902,7 @@ The compound `./sidebar-menu` also exports `useSidebarMenuContext` and the `Side
 </template>
 ```
 
-2 more example(s) in [components/sidebar-menu.md](components/sidebar-menu.md).
+5 more example(s) in [components/sidebar-menu.md](components/sidebar-menu.md).
 
 ---
 
@@ -36341,6 +36967,8 @@ The compound `./sidebar-menu` also exports `useSidebarMenuContext` and the `Side
 ## Examples
 
 ### Default
+
+Use it as the first focusable element of a page with a row of navigation links, so a keyboard user can jump past them. Press Tab to reveal it, then Enter to move focus to the content it skips to.
 
 ```vue
 <script setup>
@@ -36517,6 +37145,8 @@ above the next dot.
 
 ### Default
 
+Use it for the step rail of a create wizard: the first step is complete, the reader is on the second, and the last two are upcoming (`status="pending"`, the default). Selecting an earlier step moves the reader back to it.
+
 ```vue
 <script setup>
   import Stepper from '@aziontech/ui/stepper'
@@ -36555,7 +37185,7 @@ above the next dot.
 </template>
 ```
 
-2 more example(s) in [components/stepper.md](components/stepper.md).
+4 more example(s) in [components/stepper.md](components/stepper.md).
 
 ---
 
@@ -36657,6 +37287,8 @@ above the next dot.
 ## Examples
 
 ### Default
+
+Use it for a few views of one subject that share a page. The active tab is held in `v-model`; a click or the Arrow, Home and End keys change it, a sliding indicator follows the active tab and the panels slide sideways as they change.
 
 ```vue
 <script setup>
@@ -36953,6 +37585,8 @@ focus-visible:ring-offset-(--bg-canvas)`. The step heading is a programmatic foc
 
 ### Default
 
+Use it for a create flow of a few steps, here four steps that create a generic resource. Next advances and Previous goes back, and the rail jumps to any step already reached, back or forward. On Review the primary action reads the submit label.
+
 ```vue
 <script setup>
   import Field from '@aziontech/ui/field'
@@ -37110,7 +37744,7 @@ focus-visible:ring-offset-(--bg-canvas)`. The step heading is a programmatic foc
 </template>
 ```
 
-2 more example(s) in [components/wizard.md](components/wizard.md).
+4 more example(s) in [components/wizard.md](components/wizard.md).
 
 ---
 
@@ -37284,6 +37918,8 @@ packages/ui/src/components/overlay/command/
 
 ### Default
 
+Use it as the one place to search and run commands on a page: a large search field with a ⌘K hint opens the palette through `v-model:open`, and so does the global `meta+k` shortcut (⌘K, or Ctrl+K off macOS). Inside, a Suggestions group of plain-label items and a Commands group whose items carry ⌘ shortcut hints drawn with `Kbd`.
+
 ```vue
 <script setup>
   import CommandEmpty from '@aziontech/ui/command-empty'
@@ -37337,7 +37973,7 @@ packages/ui/src/components/overlay/command/
 </template>
 ```
 
-2 more example(s) in [components/command.md](components/command.md).
+11 more example(s) in [components/command.md](components/command.md).
 
 ---
 
@@ -37429,6 +38065,8 @@ packages/ui/src/components/overlay/command/
 
 ### Confirm
 
+Use it before an action that removes something: a title, one sentence of what happens, Cancel and a danger confirm button (`variant="danger"`, the default), closed behind a visible trigger. It opens at `size="small"`, the width for a plain confirmation; `size="medium"` fits a delete with an alert and the typed name, or a body with a form or code.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -37457,7 +38095,7 @@ packages/ui/src/components/overlay/command/
 </template>
 ```
 
-2 more example(s) in [components/confirm-dialog.md](components/confirm-dialog.md).
+4 more example(s) in [components/confirm-dialog.md](components/confirm-dialog.md).
 
 ---
 
@@ -37566,6 +38204,8 @@ packages/ui/src/components/overlay/command/
 
 ### Default
 
+Use it for a short task or a decision that needs the whole attention of the reader: a medium modal opened from a trigger, with header, body and footer panel regions. `Dialog.Content` renders the overlay, and the header gets the close button on its own.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -37662,7 +38302,7 @@ packages/ui/src/components/overlay/command/
 </template>
 ```
 
-2 more example(s) in [components/dialog.md](components/dialog.md).
+3 more example(s) in [components/dialog.md](components/dialog.md).
 
 ---
 
@@ -37774,6 +38414,8 @@ packages/ui/src/components/overlay/command/
 
 ### Default
 
+Use it for a detail or an edit form beside the page: a large drawer from the end side (the right in left-to-right), opened from a trigger, with header, body and footer panel regions. `Drawer.Content` renders the overlay, and the header gets the close button on its own.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -37822,7 +38464,7 @@ packages/ui/src/components/overlay/command/
 </template>
 ```
 
-2 more example(s) in [components/drawer.md](components/drawer.md).
+3 more example(s) in [components/drawer.md](components/drawer.md).
 
 ---
 
@@ -37924,6 +38566,8 @@ The compound `./hover-card` also exports `useHoverCardContext` and the `HoverCar
 ## Examples
 
 ### Default
+
+Use it to preview who or what a link points at without leaving the page, here a user link inside a sentence. Rest the pointer on it or tab to it: after `openDelay` (500 ms) the card shows who the person is; it stays while the pointer moves onto it and closes after `closeDelay` (300 ms) or on `Esc`.
 
 ```vue
 <script setup>
@@ -38051,6 +38695,8 @@ The compound `./hover-card` also exports `useHoverCardContext` and the `HoverCar
 ## Examples
 
 ### Default
+
+Use it to draw the shell a dialog or drawer renders around its content on a static surface: a medium panel with a header, a body and a footer of actions at its end, with the same title role.
 
 ```vue
 <script setup>
@@ -38228,6 +38874,8 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
 
 ### Default
 
+Use it for a small, non-modal surface tied to a control: a `Button` trigger opens the panel, composed by part, here a header (title and close) and a free-form body.
+
 ```vue
 <script setup>
   import Button from '@aziontech/ui/button'
@@ -38262,7 +38910,7 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
 </template>
 ```
 
-2 more example(s) in [components/popover.md](components/popover.md).
+6 more example(s) in [components/popover.md](components/popover.md).
 
 ---
 
@@ -38338,6 +38986,8 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
 ## Examples
 
 ### Default
+
+Use it on any page with keyboard shortcuts, so a person can find them. The page registers its shortcuts with `useShortcuts` in two groups; `?` or the trigger opens the generated list, `/` focuses the search field and `⌘S` / `Ctrl S` saves.
 
 ```vue
 <script setup>
@@ -38498,6 +39148,8 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
 
 ### Default
 
+Use it to name an icon-only button. The tooltip opens when the person hovers or focuses the copy button.
+
 ```vue
 <script setup>
   import IconButton from '@aziontech/ui/icon-button'
@@ -38519,7 +39171,7 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
 </template>
 ```
 
-2 more example(s) in [components/tooltip.md](components/tooltip.md).
+3 more example(s) in [components/tooltip.md](components/tooltip.md).
 
 ---
 

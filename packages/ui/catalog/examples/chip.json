@@ -2,18 +2,59 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Two applied values, each a Chip rendering its `label`.",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use for a value that is already applied, such as a filter on a list: `variant=\"filled\"`, the grey fill and the default, each Chip rendering its `label`. In a filter surface the applied values read first, then the available ones, then the control that adds one.",
    "file": "examples/chip/default.vue"
   },
   {
-   "name": "Variants",
-   "summary": "The three variants in the order they read in a filter surface: an applied value (the grey `filled` fill), an available one, and the control that adds one.",
-   "file": "examples/chip/variants.vue"
+   "name": "Outline",
+   "title": "Outline",
+   "group": "Variants",
+   "summary": "Use `variant=\"outline\"` for a value the person can apply but has not, such as a filter they can open; it reads after the applied values.",
+   "file": "examples/chip/outline.vue"
+  },
+  {
+   "name": "Dashed",
+   "title": "Dashed",
+   "group": "Variants",
+   "summary": "Use `variant=\"dashed\"` for the control that adds a value, such as Add filter at the end of a filter row.",
+   "file": "examples/chip/dashed.vue"
   },
   {
    "name": "Sizes",
-   "summary": "Both sizes side by side.",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "Both sizes side by side: `small` (a fixed 24px) where rows are dense, `medium` (a fixed 32px, the default) everywhere else.",
    "file": "examples/chip/sizes.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use when a chip cannot change right now: the remove button and the clickable body do not respond and read as unavailable.",
+   "file": "examples/chip/disabled.vue"
+  },
+  {
+   "name": "Removable",
+   "title": "Removable",
+   "group": "Behavior",
+   "summary": "Use when the person can take an applied value away: the × button emits `remove` immediately. The chip does not hide itself; the consumer decides whether it disappears, stays, or becomes an `outline` offer.",
+   "file": "examples/chip/removable.vue"
+  },
+  {
+   "name": "Clickable",
+   "title": "Clickable",
+   "group": "Behavior",
+   "summary": "Use when the chip opens or edits its value: the interactive body emits `click` on pointer or keyboard (Enter or Space).",
+   "file": "examples/chip/clickable.vue"
+  },
+  {
+   "name": "Selectable",
+   "title": "Selectable",
+   "group": "Behavior",
+   "summary": "Use for a set of toggles, such as the environments a list shows: selectable chips toggle their `selected` model on pointer or keyboard (Enter or Space) and keep it after the click, exposed as `aria-pressed`. Selection is a mode, not a variant: these are `outline` chips, and `filled` would still mean an applied filter.",
+   "file": "examples/chip/selectable.vue"
   }
  ]
 }

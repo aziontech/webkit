@@ -96,6 +96,46 @@ Kbd is non-interactive: it has no hover, focus, active, or disabled states and e
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/kbd/default.vue`
-- Sizes: `examples/kbd/sizes.vue`
-- Keys: `examples/kbd/keys.vue`
+### Variants
+
+#### Default
+
+Use the default `combined` keycap to show one shortcut in a single cap, such as ⌘ K beside a search trigger.
+
+File: `examples/kbd/default.vue`
+
+#### Separate
+
+Use `variant="separate"` when each key of a `keys` list should read as its own keycap, as in a shortcut reference.
+
+File: `examples/kbd/separate.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `medium` (the default) in running text and buttons, `small` for a denser keycap in menus, command bars and table cells.
+
+File: `examples/kbd/sizes.vue`
+
+### Content
+
+#### Keys
+
+Use a `keys` list to draw a shortcut from data: modifiers print their OS-aware glyph and single characters are upper-cased, all in one `combined` keycap.
+
+File: `examples/kbd/keys.vue`
+
+#### Combinations
+
+Use the modifier props (`meta`, `ctrl`, `shift`, `alt`) to write the shortcuts you ship: representative shortcuts side by side, from a single key to modifier combinations, with OS-aware glyphs.
+
+File: `examples/kbd/combinations.vue`
+
+### Compositions
+
+#### Navigation hint
+
+Use keycaps beside short words in a footer hint under a list or a command bar: small keycaps for the arrow keys as `separate` caps to navigate, the Return glyph to select and Esc to close, then the left and right arrows at the default size to switch tabs.
+
+File: `examples/kbd/navigation-hint.vue`

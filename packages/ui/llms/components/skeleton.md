@@ -58,6 +58,32 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/skeleton/default.vue`
-- Variants: `examples/skeleton/variants.vue`
-- OnSurfaces: `examples/skeleton/on-surfaces.vue`
+### Variants
+
+#### Default
+
+The default `rectangle`, a rounded block with a shimmer. Use it in place of text lines, cards and media while they load.
+
+File: `examples/skeleton/default.vue`
+
+#### Circle
+
+`variant="circle"` for a round element while it loads, such as an avatar. Set `height` equal to `width`.
+
+File: `examples/skeleton/circle.vue`
+
+### States
+
+#### Static
+
+A placeholder without the shimmer, with `animated` set to `false`. Use it only for static captures, such as screenshots; every skeleton already holds still under reduced motion, so keep `animated` on everywhere else.
+
+File: `examples/skeleton/static.vue`
+
+### Layout
+
+#### On surfaces
+
+Use any surface behind a skeleton: here the same placeholder sits on the canvas, a surface and a raised surface. The fill is `var(--bg-placeholder)`, a translucent role rather than an opaque surface, so it composites over whatever sits behind it and holds its contrast on every layer, in both themes. Built from a surface token instead, a placeholder is only legible on the one surface it was picked against.
+
+File: `examples/skeleton/on-surfaces.vue`

@@ -82,6 +82,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/hint/default.vue`
-- Placements: `examples/hint/placements.vue`
-- WithLink: `examples/hint/with-link.vue`
+### Default
+
+Use it beside a field label for an optional explanation a person opens on demand. Click the glyph, or focus it and press Enter, to open the note. Esc or a click outside closes it.
+
+File: `examples/hint/default.vue`
+
+### Content
+
+#### With link
+
+Use it when a docs page explains the setting further; help longer than three sentences belongs in a `HelpPanel`. A Hint placed after a field label, with `href` adding a Learn more link to the docs under the note.
+
+File: `examples/hint/with-link.vue`
+
+### Layout
+
+#### Placements
+
+Use `side` when the note would cover what it explains. The four sides side by side: the note opens below by default and flips when there is no room.
+
+File: `examples/hint/placements.vue`

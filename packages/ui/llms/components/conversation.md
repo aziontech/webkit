@@ -131,6 +131,32 @@ never read as new.
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/conversation/default.vue`
-- StartAlignment: `examples/conversation/start-alignment.vue`
-- EarlierMessages: `examples/conversation/earlier-messages.vue`
+### Default
+
+Use it for a chat page with the composer under the thread. A short thread in a fixed-height log with the composer floating over its bottom (`composer` slot): the reader's questions at the inline end, the assistant's responses at the start, follow-up questions after the last one, and the thread scrolling under the composer.
+
+File: `examples/conversation/default.vue`
+
+### Layout
+
+#### Start alignment
+
+Use `layout="start"` in a drawer or side panel. The same thread in a narrow panel with every message at the inline start.
+
+File: `examples/conversation/start-alignment.vue`
+
+### Behavior
+
+#### Earlier messages
+
+Use `more-messages` and `@load-more` when the thread is longer than what you load first. The log opens on the three latest turns: Load earlier messages (or scrolling near the top) loads three older turns at a time while the message in view stays in place, until the start of the thread.
+
+File: `examples/conversation/earlier-messages.vue`
+
+### Compositions
+
+#### Long thread
+
+Use it as the model for a working chat that overflows the log: answers that reason, call a tool, run steps and cite sources, a composer that sends and streams a reply you can stop, and follow-up suggestions. It opens at the newest message, stops following when the reader scrolls up, and the Jump to latest pill brings them back.
+
+File: `examples/conversation/long-thread.vue`

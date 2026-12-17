@@ -74,6 +74,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Band links: `examples/plan-comparison-section/band-links.vue`
-- Hints and marks: `examples/plan-comparison-section/hints-and-marks.vue`
-- Support tiers: `examples/plan-comparison-section/support-tiers.vue`
+### Default
+
+Use the matrix to compare plans feature by feature on a pricing page: Hobby, Pro and Enterprise across the four Pricing product bands, closing on the link to the on-demand rates. Narrow the canvas below 1024px to see the plan picker, which opens on Pro.
+
+File: `examples/plan-comparison-section/default.vue`
+
+### Content
+
+#### Band links
+
+Add a plan `description` under each name to say who the plan is for, and a band `action` to close a product band with its own rates page.
+
+File: `examples/plan-comparison-section/band-links.vue`
+
+#### Hints and marks
+
+Give a row a `hint` when its label needs an explanation: the row opens a popover titled by the label. Included and not-included cells draw their marks with a tooltip of the label. With no closing link, the last row draws the closing rule. Below 1024px the plan picker carries a search field.
+
+File: `examples/plan-comparison-section/hints-and-marks.vue`
+
+### Compositions
+
+#### Support tiers
+
+Use the same matrix for any tiered offer, like the Support page: Developer, Business, Enterprise and Mission-Critical as the columns, across the Support and the Professional Services bands, each closing on its pricing link. Narrow the canvas below 1024px to see the picker, which opens on Enterprise.
+
+File: `examples/plan-comparison-section/support-tiers.vue`

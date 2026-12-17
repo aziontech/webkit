@@ -149,6 +149,38 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/chart-card/default.vue`
-- Content: `examples/chart-card/content.vue`
-- WithControls: `examples/chart-card/with-controls.vue`
+### Default
+
+Start here for a chart on a dashboard: a padded card with a title and its info hint, the chart, and a footer naming the range. Padded content suits a chart with axes and a legend. The chart inside takes its accessible name from the card title.
+
+File: `examples/chart-card/default.vue`
+
+### Content
+
+#### With controls
+
+Use when a person needs to change or export what the chart shows. The aggregation and variation tags sit before the options menu. The menu carries Copy query and Download CSV, the two paths a person takes to move this data into another tool, and a Show mean line checkbox item that draws the mean as a `Chart.Reference`; each action confirms itself in the card footer.
+
+File: `examples/chart-card/with-controls.vue`
+
+### Layout
+
+#### Unpadded
+
+Use unpadded content (`:padded="false"`) for an edge-to-edge plot.
+
+File: `examples/chart-card/unpadded.vue`
+
+### Behavior
+
+#### Resizable
+
+Use when a person sizes the cards of their own dashboard. Drag the corner to change the span and the height, or focus it: Left and Right change the span by one column, Up and Down the height by 24 pixels. The description reports the span.
+
+File: `examples/chart-card/resizable.vue`
+
+#### Draggable
+
+Use when a person arranges the cards of their own dashboard: three cards on a 12-column grid. Drag a card by its handle to drop it on another, or focus the handle and use the arrow keys. The page owns the order; the card only reports the gesture.
+
+File: `examples/chart-card/draggable.vue`

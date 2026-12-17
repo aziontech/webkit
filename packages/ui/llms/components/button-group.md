@@ -104,5 +104,32 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/button-group/default.vue`
-- WithOverflow: `examples/button-group/with-overflow.vue`
+### Variants
+
+#### Default
+
+A toolbar of icon actions above a code panel, in the default `variant="ghost"` at `size="large"`: Copy and Format are plain actions, Wrap lines is a toggle that reports its pressed state, and Download opens a menu. Each button names itself in a tooltip; one Tab stop enters the toolbar and the arrow keys move between its buttons.
+
+File: `examples/button-group/default.vue`
+
+#### Outline
+
+`variant="outline"` for a toolbar that sits beside other outlined controls, such as the actions above a table.
+
+File: `examples/button-group/outline.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small` (28px) in a card header or a dense row, `medium` (32px) beside medium fields, `large` (40px, the default) above a panel. Every button of a group takes its size.
+
+File: `examples/button-group/sizes.vue`
+
+### Behavior
+
+#### With overflow
+
+Use when a row has more actions than room. Outlined, small buttons with `visible-count="3"`: the first three items stay in the bar and the rest, a disabled action and a menu among them, move into the More actions menu, where the pressed toggle shows its check.
+
+File: `examples/button-group/with-overflow.vue`

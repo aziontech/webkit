@@ -66,14 +66,29 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use for a list or a log taller than its box, such as a deployment log: a vertical scroll region (`orientation=\"vertical\"`, the default) sized via `class`, with a themed thin scrollbar.",
    "file": "examples/scroll-area/default.vue"
   },
   {
-   "name": "Orientations",
-   "file": "examples/scroll-area/orientations.vue"
+   "name": "Horizontal",
+   "title": "Horizontal",
+   "group": "Layout",
+   "summary": "Use `orientation=\"horizontal\"` for one row wider than its box, such as a strip of regions: the content scrolls along the inline axis only.",
+   "file": "examples/scroll-area/horizontal.vue"
+  },
+  {
+   "name": "Both",
+   "title": "Both",
+   "group": "Layout",
+   "summary": "Use `orientation=\"both\"` for content that overflows on both axes, such as a request log whose lines do not wrap.",
+   "file": "examples/scroll-area/both.vue"
   },
   {
    "name": "Fade",
+   "title": "Fade",
+   "group": "Behavior",
+   "summary": "Use `fade` to show that a list continues past its edge: only the edges that still have content fade out, and each fade grows with the distance left to scroll. Here on a vertical list and a horizontal row. The border sits on a wrapper so the fade never eats the frame.",
    "file": "examples/scroll-area/fade.vue"
   }
  ],

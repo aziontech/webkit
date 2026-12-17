@@ -2,18 +2,37 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Interactive controls for `locale`, `timeZone`, and `dir` with a fixed `now`, starting from English and UTC: switch to Portuguese or Spanish, another zone or right to left to see `Timestamp`, `Pagination`, the teleported `ConfirmDialog` and the card's own strings update together.",
+   "title": "Default",
+   "summary": "Wrap an app or a page once to set `locale`, `timeZone` and `dir` for every component below it. Here the controls start from English and UTC with a fixed `now`: switch to Portuguese or Spanish, another zone or right to left, and `Timestamp`, `Pagination`, the teleported `ConfirmDialog` and the card's own strings update together.",
    "file": "examples/config-provider/default.vue"
   },
   {
    "name": "CustomMessages",
-   "summary": "`messages` replaces one built-in string for the whole subtree; the rest of the catalog stays.",
+   "title": "Custom messages",
+   "group": "Content",
+   "summary": "Use `messages` to replace one built-in string for the whole subtree, such as a product's own wording; the rest of the catalog stays.",
    "file": "examples/config-provider/custom-messages.vue"
   },
   {
    "name": "Rtl",
-   "summary": "`locale=\"ar\"` derives `dir=\"rtl\"`: the subtree reads right to left and strings with no Arabic catalog fall back to English.",
+   "title": "RTL",
+   "group": "Layout",
+   "summary": "Use a right-to-left locale for readers of Arabic: `locale=\"ar\"` derives `dir=\"rtl\"`, the subtree reads right to left, and strings with no Arabic catalog fall back to English.",
    "file": "examples/config-provider/rtl.vue"
+  },
+  {
+   "name": "DeviceLocale",
+   "title": "Device locale",
+   "group": "Behavior",
+   "summary": "Leave `locale` unset to follow the device. The picker prints dates in the device's language and format (Portuguese or Spanish when the device uses them, `en-US` on the server and until mount), while `v-model` keeps ISO 8601 instants for the server.",
+   "file": "examples/config-provider/device-locale.vue"
+  },
+  {
+   "name": "KeyboardShortcuts",
+   "title": "Keyboard shortcuts",
+   "group": "Behavior",
+   "summary": "Bind `keyboard-shortcuts` to the user's saved preference to let them turn shortcuts off. While it is off, `⌘ K`, `⌘ S` and the menu commands do nothing, and every `Kbd` hint and `aria-keyshortcuts` below the provider disappears.",
+   "file": "examples/config-provider/keyboard-shortcuts.vue"
   }
  ]
 }

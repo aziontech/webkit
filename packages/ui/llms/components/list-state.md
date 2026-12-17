@@ -146,6 +146,36 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/list-state/default.vue`
-- Sizes: `examples/list-state/sizes.vue`
-- Loading: `examples/list-state/loading.vue`
+### Default
+
+Use it when a list has no rows yet: the empty title and its description.
+
+File: `examples/list-state/default.vue`
+
+### Sizes
+
+#### Sizes
+
+One search narrows a picker panel and a list: the no-match state at both sizes. Use small (one line) inside a picker panel and medium (the centred block) under a table or a list; the medium one adds a description and Clear search in `no-match-actions`, which brings the rows back.
+
+File: `examples/list-state/sizes.vue`
+
+### States
+
+#### Loading
+
+Use `loading` while the rows load: the loading row, announced once through the page's live region.
+
+File: `examples/list-state/loading.vue`
+
+#### Error
+
+Use `error` when the load failed: the message shows with Try again, which emits `retry` and loads the list again.
+
+File: `examples/list-state/error.vue`
+
+#### With load more
+
+Use `more-rows` when more rows exist after the last one: rows above a Load more button; a click emits `load-more`, shows the loading-more row and appends the next rows.
+
+File: `examples/list-state/with-load-more.vue`

@@ -115,10 +115,43 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use one card for each helper agent the main agent starts, shown while it works: `status=\"running\"` is the default, with its status in text, how long it worked and a summary line of what it does now. The status cards that follow go in the order a run goes through them.",
    "file": "examples/subagent-card/default.vue"
   },
   {
+   "name": "Pending",
+   "title": "Pending",
+   "group": "Statuses",
+   "summary": "Use `status=\"pending\"` while the helper waits on the reader, such as for permission to deploy to production. The status reads Waiting, and the time stops counting.",
+   "file": "examples/subagent-card/pending.vue"
+  },
+  {
+   "name": "Success",
+   "title": "Success",
+   "group": "Statuses",
+   "summary": "Use `status=\"success\"` once the helper is done; the status reads Completed and the summary line says what it found.",
+   "file": "examples/subagent-card/success.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "Statuses",
+   "summary": "Use `status=\"error\"` when the helper failed; the status reads Failed and the summary line gives the cause.",
+   "file": "examples/subagent-card/error.vue"
+  },
+  {
+   "name": "Canceled",
+   "title": "Canceled",
+   "group": "Statuses",
+   "summary": "Use `status=\"canceled\"` when someone stopped the helper; the status reads Stopped and the summary line says who.",
+   "file": "examples/subagent-card/canceled.vue"
+  },
+  {
    "name": "WithMessages",
+   "title": "With messages",
+   "group": "Content",
+   "summary": "Use when the reader may follow what a helper does: a running helper opened to its task and its own messages, with Stop and a nested helper inside it, and a failed helper whose error is the summary line.",
    "file": "examples/subagent-card/with-messages.vue"
   }
  ],

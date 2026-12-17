@@ -99,6 +99,46 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/card/default.vue`
-- Header: `examples/card/header.vue`
-- Footer: `examples/card/footer.vue`
+### Default
+
+Use to frame one short summary, such as the status of a workload: a title header and the body in the default slot.
+
+File: `examples/card/default.vue`
+
+### Content
+
+#### Header
+
+Use when the header needs its own layout, such as a title with an action that opens the record. An action rendered through the `header` slot stays visible, aligned to the end of the header; the custom title keeps the card title style (`text-title-sm`).
+
+File: `examples/card/header.vue`
+
+#### Footer
+
+Use to give the card actions or metadata, such as Save and Cancel under a settings form. Filling the `footer` slot renders the footer bar.
+
+File: `examples/card/footer.vue`
+
+### Layout
+
+#### Flush
+
+Use for edge-to-edge content, such as a list of domains: set `padded=false`, so the rows of an `Item.List` bring their own padding and their dividers run to the card edges.
+
+File: `examples/card/flush.vue`
+
+### Behavior
+
+#### Link
+
+Use when the whole card opens one page, such as a template in a gallery. Set `href` and the root renders as an anchor with its own focus ring, and the card's text, title first, is the link's name. Keep buttons and other links out of a linked card.
+
+File: `examples/card/link.vue`
+
+### Compositions
+
+#### Page JSON
+
+Use to put a card on a marketing page with no code. `Card` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so nothing is painted behind it) and `SitePage` renders the entry. The card body is a text child of the scene.
+
+File: `examples/card/page-entry.vue`

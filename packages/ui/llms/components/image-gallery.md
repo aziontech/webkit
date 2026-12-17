@@ -114,6 +114,44 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/image-gallery/default.vue`
-- Single: `examples/image-gallery/single.vue`
-- Loading: `examples/image-gallery/loading.vue`
+### Default
+
+Use to show several images, such as the results of an image model. Here four sit in a grid; selecting one opens it larger with Previous, Next and Download.
+
+File: `examples/image-gallery/default.vue`
+
+### States
+
+#### Loading
+
+Use while images are still generating, here four. The one that arrived shows, and a placeholder holds each of the other three.
+
+File: `examples/image-gallery/loading.vue`
+
+#### Error
+
+Use when the generation failed. The app's message and Try again take the place of the grid; Try again starts generating again.
+
+File: `examples/image-gallery/error.vue`
+
+#### Empty
+
+Use when there are no images. The gallery shows its empty state in place of the grid.
+
+File: `examples/image-gallery/empty.vue`
+
+### Content
+
+#### Base64
+
+Use when the images arrive as bytes, the shape of an image part a model returns: base64 `data` and its `mimeType`.
+
+File: `examples/image-gallery/base64.vue`
+
+### Layout
+
+#### Single
+
+Use for one image. It keeps its own shape, capped in width, and is saved under the `fileName` it is given.
+
+File: `examples/image-gallery/single.vue`

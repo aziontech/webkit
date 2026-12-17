@@ -158,5 +158,14 @@ context-aware part (`CODE_QUALITY.md` § 3.5); the composable throws outside `<D
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/dashboard-grid/default.vue`
-- Editing: `examples/dashboard-grid/editing.vue`
+### Default
+
+Use for a read-only dashboard: four cards on a 12-column board. The page owns the layout: the order, and the span and height of each card.
+
+File: `examples/dashboard-grid/default.vue`
+
+### Editing
+
+Use when people arrange their own dashboard. Edit layout turns on the drag handle and resize corner of every card. Drag a card onto another to move it, or drag its corner to resize it; on the keyboard, the arrows on a handle move the card and the arrows on a corner resize it. Each change is announced, and Reset layout restores the default.
+
+File: `examples/dashboard-grid/editing.vue`

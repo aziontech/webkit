@@ -99,6 +99,42 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/priority-tag/default.vue`
-- Priorities: `examples/priority-tag/priorities.vue`
-- Sizes: `examples/priority-tag/sizes.vue`
+### Variants
+
+#### Default
+
+Use for a ticket or task that should be handled soon, ahead of routine work: `priority="high"` at `size="medium"`. The three bars fill to count the level, and the accessible name says the axis, Priority: High.
+
+File: `examples/priority-tag/default.vue`
+
+#### Urgent
+
+Use for the item that needs handling now, such as an outage ticket. Urgent draws its own alert mark instead of the bars.
+
+File: `examples/priority-tag/urgent.vue`
+
+#### Medium
+
+Use for the normal level of a triaged item. When the product glossary calls it something else, keep the level and set `label` (`Normal`).
+
+File: `examples/priority-tag/medium.vue`
+
+#### Low
+
+Use for an item that can wait behind the rest of the queue.
+
+File: `examples/priority-tag/low.vue`
+
+#### None
+
+Use for an item nobody has triaged yet, the last step of the scale from urgent to no priority. It draws three flat dots; show it instead of an empty cell, so the column reads the same on every row.
+
+File: `examples/priority-tag/none.vue`
+
+### Sizes
+
+#### Sizes
+
+Both sizes side by side at one level: `small` (20px) for a dense table cell or a board card, `medium` (24px, the default) for a list row or a ticket header.
+
+File: `examples/priority-tag/sizes.vue`

@@ -2,12 +2,14 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Finished reasoning, collapsed under `Thought for 14 seconds`; expanding it shows the short trace with identifiers in code.",
+   "title": "Default",
+   "summary": "Use for reasoning that is done: it stays collapsed under `Thought for 14 seconds`, and expanding it shows the short trace with identifiers in code.",
    "file": "examples/reasoning/default.vue"
   },
   {
    "name": "Streaming",
-   "summary": "Reasoning in progress: the label reads Thinking and pulses, the trace grows inside, and Skip thinking ends it early so the label shows how long it took.",
+   "title": "Streaming",
+   "summary": "Use `streaming` while the model is still reasoning: the label reads Thinking and pulses, the trace grows inside, and Skip thinking (`skippable`) ends it early so the label shows how long it took.",
    "file": "examples/reasoning/streaming.vue"
   }
  ]

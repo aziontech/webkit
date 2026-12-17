@@ -85,6 +85,38 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/stat-tile-group/default.vue`
-- BesideCard: `examples/stat-tile-group/beside-card.vue`
-- MissingData: `examples/stat-tile-group/missing-data.vue`
+### Default
+
+An overview's usage strip: four StatTiles in one card, split by dividers, each delta aligned to the end of its cell. One cell per row in a narrow box, two from the group's medium size, all four in a row on a wide one.
+
+File: `examples/stat-tile-group/default.vue`
+
+### States
+
+#### Missing data
+
+A row where some cells have no history. A cell with no trend draws the same gray placeholder curve as soon as a sibling draws a sparkline, so every label and figure stays on one line: Not enough data when the value is there, No data when it is missing, Couldn't load when the request failed.
+
+File: `examples/stat-tile-group/missing-data.vue`
+
+### Layout
+
+#### Beside card
+
+A dashboard row: the usage strip beside a taller card. The row stretches the group to the card's height and the cells share it, so no empty band sits under the tiles.
+
+File: `examples/stat-tile-group/beside-card.vue`
+
+### Compositions
+
+#### Markdown
+
+For a docs page: the same data written as a `<StatTileGroup>` tag with `<StatTile label value unit delta />` tags inside, which `DocMarkdown` turns into a real `StatTileGroup` of `StatTile`s. The attribute values are JSON, so a docs author copies them from the props or a page entry.
+
+File: `examples/stat-tile-group/markdown.vue`
+
+#### Page JSON
+
+For the marketing site: the same data in the page JSON. `StatTileGroup` is a scene and its tiles are the scene's `children` (each a `StatTile` scene with its own `props`). A band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"`) and `SitePage` renders the entry with no code.
+
+File: `examples/stat-tile-group/page-entry.vue`

@@ -103,6 +103,24 @@ Agent names, commands, file paths and the first-task prompt are not translated: 
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/agent-setup-card/default.vue`
-- Dismissible: `examples/agent-setup-card/dismissible.vue`
-- Connected: `examples/agent-setup-card/connected.vue`
+### Default
+
+Use it on a console home to help a person connect a coding agent. The catalog card on Claude Code: pick an agent, a link to create the personal token, the Azion docs command that adds the `azion-docs` MCP server with `[TOKEN VALUE]` in its header, and Copy first prompt, whose prompt installs the CLI with the curl script and runs `azion login` before it builds and deploys. Dismiss hides it through `v-model:open`.
+
+File: `examples/agent-setup-card/default.vue`
+
+### States
+
+#### Connected
+
+Use it once the agent made its first call. Cursor is picked: the card shows the `~/.cursor/mcp.json` snippet and the Connected status row, without the Dismiss button (`:closable="false"`).
+
+File: `examples/agent-setup-card/connected.vue`
+
+### Behavior
+
+#### Dismissible
+
+Use it when the person may hide the card and bring it back later. The card waits for the agent's first call, and a button shows it again after Dismiss; an app persists `open` as the `ui.onboarding` preference.
+
+File: `examples/agent-setup-card/dismissible.vue`

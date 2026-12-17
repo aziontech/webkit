@@ -104,5 +104,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/site-footer-section/default.vue`
-- Language: `examples/site-footer-section/language.vue`
+### Variants
+
+#### Default
+
+Use `site`, the default, for the footer of a marketing page: it spans the page like the site header under its own top rule, with four link columns, the social row, the status line and the language select. `statusSeverity` colours the status dot; without it the line claims no status. Clear `home` to drop the Azion mark, `statusLabel` to drop the status line, or `languages` to drop the select.
+
+File: `examples/site-footer-section/default.vue`
+
+#### Content
+
+Use `content` when the footer sits inside the page's content frame instead of spanning the page: the bands run full bleed under a hairline, and the footer draws no top rule of its own.
+
+File: `examples/site-footer-section/content.vue`
+
+### Behavior
+
+#### Language
+
+Bind `v-model:language` when the site switches its locale from the footer: the page seeds `PT-BR`, and choosing another option updates the line under the footer, where a site would switch its locale.
+
+File: `examples/site-footer-section/language.vue`

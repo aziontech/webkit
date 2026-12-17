@@ -76,4 +76,8 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/photo-marquee-section/default.vue`
+### Default
+
+Use the band to show a place and its people in moving photographs, as the careers page does: the headline and wide description over a strip of six office photographs that scrolls continuously and pauses on hover or focus. A band with no photos renders nothing at all. Azion UI ships no editorial media, so the photos here are the neutral `@aziontech/ui/assets/placeholder-image.svg`; pass your own image URLs.
+
+File: `examples/photo-marquee-section/default.vue`

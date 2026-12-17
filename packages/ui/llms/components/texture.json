@@ -69,15 +69,52 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use behind the text of a band, such as a hero or a call to action: `variant=\"dots\"`, the quiet default, at its measured geometry. The layer fills its nearest positioned ancestor, so the box it sits in is what gives it a size.",
    "file": "examples/texture/default.vue"
   },
   {
-   "name": "Variants",
-   "file": "examples/texture/variants.vue"
+   "name": "Grid",
+   "title": "Grid",
+   "group": "Variants",
+   "summary": "Use for a band that wants a ruled, technical ground: `variant=\"grid\"` at its measured geometry.",
+   "file": "examples/texture/grid.vue"
+  },
+  {
+   "name": "Lines",
+   "title": "Lines",
+   "group": "Variants",
+   "summary": "Use for the quietest ground: `variant=\"lines\"`, fine vertical rules whose transparency is the ink’s own, so each one stays solid edge to edge.",
+   "file": "examples/texture/lines.vue"
+  },
+  {
+   "name": "Dither",
+   "title": "Dither",
+   "group": "Variants",
+   "summary": "Use when the ground should thin out across the band: `variant=\"dither\"` ramps its density along an axis.",
+   "file": "examples/texture/dither.vue"
+  },
+  {
+   "name": "Pixelate",
+   "title": "Pixelate",
+   "group": "Variants",
+   "summary": "Use for the loudest ground, the orange floor of a hero: `variant=\"pixelate\"` lights its grid from underneath with two crossing waves.",
+   "file": "examples/texture/pixelate.vue"
   },
   {
    "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` and `large` sit one step either side of the measured pitch, `medium` (the default). A size scales the texture whole, so the cell keeps its proportion to the lattice.",
    "file": "examples/texture/sizes.vue"
+  },
+  {
+   "name": "Fades",
+   "title": "Fades",
+   "group": "Layout",
+   "summary": "Use when the texture meets copy, so it ends without a hard edge: the layer masks itself toward the bottom, the top, the left, the right, every edge or a vignette. `--texture-fade-start` is where it still holds full ink and `--texture-fade-end` is where it reaches zero, so a band can steer the fade without re-writing the mask.",
+   "file": "examples/texture/fades.vue"
   }
  ],
  "docs": "components/texture.md"

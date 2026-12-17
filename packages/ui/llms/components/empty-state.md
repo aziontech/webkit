@@ -78,6 +78,46 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/empty-state/default.vue`
-- Sizes: `examples/empty-state/sizes.vue`
-- Icon: `examples/empty-state/icon.vue`
+### Default
+
+Use it when a list or a page has nothing to show yet: the standardized featured-icon tile from the `icon` prop, a title, a description, and the actions that create the first item.
+
+File: `examples/empty-state/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The two sizes stacked, small and medium; there is no large. Use small inside a card or a panel; the whole block, from the adornment to the gaps, steps up with the size.
+
+File: `examples/empty-state/sizes.vue`
+
+### States
+
+#### Error
+
+A failed load, never shown as an empty one: `severity="danger"` marks the icon and title and announces the block as an alert; the cause is the description and Try again is the action.
+
+File: `examples/empty-state/error.vue`
+
+### Icons
+
+#### Icon
+
+The standardized featured-icon tile adornment, driven by the `icon` prop. Use it for every empty state that has an icon; it scales with `size`.
+
+File: `examples/empty-state/icon.vue`
+
+#### No adornment
+
+Leave out both the `icon` prop and the `icon` slot when a mark would add nothing; the adornment container does not render.
+
+File: `examples/empty-state/no-adornment.vue`
+
+### Layout
+
+#### Bordered
+
+Use `bordered` when the block sits directly on the page: it wraps the content in a dashed surface card. Leave it off inside a card or a panel that already has a border.
+
+File: `examples/empty-state/bordered.vue`

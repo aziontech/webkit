@@ -2,7 +2,8 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "The band as the reach section of a marketing page places it: three figures, each with its unit as suffix and a caption beneath. A band with no items renders nothing at all.",
+   "title": "Default",
+   "summary": "Use the band to back a claim with a few headline figures, as the reach section of a marketing page places it: three figures, each with its unit as suffix and a caption beneath. A band with no items renders nothing at all.",
    "file": "examples/stats-section/default.vue"
   }
  ]

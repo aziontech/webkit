@@ -214,15 +214,80 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use `variant=\"title-band\"` (the default) at `size=\"large\"` to open a product page: the overline, headline, sentence and both actions centered in a padded band. A band with no title renders nothing, and one with no marks has no client strip.",
    "file": "examples/hero-section/default.vue"
   },
   {
-   "name": "Variants",
-   "file": "examples/hero-section/variants.vue"
+   "name": "Center",
+   "title": "Center",
+   "group": "Variants",
+   "summary": "Use `variant=\"center\"` to open the home page: it fills a screen over the dot field with the copy centered and the client strip on the floor.",
+   "file": "examples/hero-section/center.vue"
   },
   {
-   "name": "Bands",
-   "file": "examples/hero-section/bands.vue"
+   "name": "CenterBand",
+   "title": "Center band",
+   "group": "Variants",
+   "summary": "Use `variant=\"center-band\"` for a large, site-wide opening with the copy centered, such as the pricing page. Its height is fixed at large, so `size` does not apply.",
+   "file": "examples/hero-section/center-band.vue"
+  },
+  {
+   "name": "CompactBand",
+   "title": "Compact band",
+   "group": "Variants",
+   "summary": "Use `variant=\"compact-band\"` for a short, site-wide opening with the copy at the start, such as a changelog. Here `title-length=\"long\"` widens the headline for a long title. Its height is fixed at medium, so `size` does not apply.",
+   "file": "examples/hero-section/compact-band.vue"
+  },
+  {
+   "name": "CopyBesideArt",
+   "title": "Copy beside art",
+   "group": "Variants",
+   "summary": "Use `variant=\"copy-beside-art\"` when an illustration explains the page: the illustration sits beside the copy, with the client strip on the floor.",
+   "file": "examples/hero-section/copy-beside-art.vue"
+  },
+  {
+   "name": "CopyOnTopArt",
+   "title": "Copy on top art",
+   "group": "Variants",
+   "summary": "Use `variant=\"copy-on-top-art\"` when a product scene is the argument: the copy is centered over a scene in the window under it.",
+   "file": "examples/hero-section/copy-on-top-art.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The `title-band` at `size=\"medium\"` (the default) and `size=\"large\"`, one above the other. Use `large` for the opening a product page leads with, `medium` for a quieter page.",
+   "file": "examples/hero-section/sizes.vue"
+  },
+  {
+   "name": "WithBottomScene",
+   "title": "With bottom scene",
+   "group": "Content",
+   "summary": "Use the `bottom` slot to put a picture under the copy, here a console scene under a `center-band`. The window is for a picture, never a control.",
+   "file": "examples/hero-section/with-bottom-scene.vue"
+  },
+  {
+   "name": "Image",
+   "title": "Image",
+   "group": "Content",
+   "summary": "Use `image` instead of an illustration on `copy-beside-art` when the page opens on a photograph: it fills the media column, and a portrait one is drawn at half width, centered, on narrow screens. The eyebrow takes the `</>` prefix.",
+   "file": "examples/hero-section/image.vue"
+  },
+  {
+   "name": "Topology",
+   "title": "Topology",
+   "group": "Content",
+   "summary": "Use `levels` on `copy-on-top-art` with no scene slot to draw the Workloads topology from data under the centered copy: two domains feed the lit workload, which binds an application and a firewall. A card with no title is skipped, and a band with no levels drops the scene.",
+   "file": "examples/hero-section/topology.vue"
+  },
+  {
+   "name": "Arguments",
+   "title": "Arguments",
+   "group": "Content",
+   "summary": "Use `items` to frame one row of three arguments under the hero floor, as the Firewall opening does with the large title band, a long headline (`title-length=\"long\"`) and both actions. A band with no items drops the grid.",
+   "file": "examples/hero-section/arguments.vue"
   }
  ],
  "docs": "components/hero-section.md"

@@ -67,6 +67,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/feature-tiles-section/default.vue`
-- Variants: `examples/feature-tiles-section/variants.vue`
-- Widgets: `examples/feature-tiles-section/widgets.vue`
+### Variants
+
+#### Default
+
+Use `variant="artwork"` (the default) for the reasons a home page gives: the overline, headline and lead over two picture tiles in the four-column frame, with marks on every corner. A band with no tiles renders nothing at all, and one with no title drops its header.
+
+File: `examples/feature-tiles-section/default.vue`
+
+#### Illustrated
+
+Use `variant="illustrated"` for three reasons under a section that already has its heading: no header, three illustration tiles in the three-column frame with marks on the bottom rule, and an `anchor` for #hash links.
+
+File: `examples/feature-tiles-section/illustrated.vue`
+
+### Content
+
+#### Widgets
+
+Use `widget` for every new tile, since illustrations are deprecated: each of the four tiles draws a product visual, the product's console UI built from real components, and plays its beat while the pointer is over its tile. On touch and under reduced motion it shows its finished state.
+
+File: `examples/feature-tiles-section/widgets.vue`

@@ -110,6 +110,48 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/language-select/default.vue`
-- Variants: `examples/language-select/variants.vue`
-- Options: `examples/language-select/options.vue`
+### Variants
+
+#### Default
+
+Use the default `outline` field for the language setting of a settings page or a form. Put it inside a `Field` and bind it to `ConfigProvider`'s `locale`: each option shows its round flag and its name in its own language, and picking one changes the language of the pagination under it, the picker's search box and its empty line. Type a language, a tag or a country to filter.
+
+File: `examples/language-select/default.vue`
+
+#### Ghost
+
+Use `variant="ghost"` for the language switch of a header or a toolbar. It is the compact switcher: a round flag and the language tag in capitals (`EN`, `PT-BR`), no border until hover, so it sits beside the search and the outlined icon buttons without a second outline colour.
+
+File: `examples/language-select/ghost.vue`
+
+### Sizes
+
+#### Sizes
+
+Match the height of the controls around it: `small` (28px), `medium` (32px, the default) or `large` (40px). Every `size` is shown side by side for both variants, because the `ghost` trigger sizes to its flag and code while the `outline` field fills its container.
+
+File: `examples/language-select/sizes.vue`
+
+### States
+
+#### Disabled
+
+Use `disabled` when the language cannot change right now. The list stays closed and the picked language stays visible.
+
+File: `examples/language-select/disabled.vue`
+
+### Content
+
+#### Options
+
+Use `options` when your app offers other languages than the built-in ones. Give your own list of BCP 47 tags: the bare language for its main variant (`en`, `es`) and the region for each regional one (`en-GB`, `en-CA`, `es-MX`). The compact switcher shows the tag in capitals (`EN`, `EN-GB`). An option with no `label` is named in its own language (`fr-FR` → `Français (France)`); the flag comes from the tag's region, its likely region (`en` → `US`), or `country` (`ar` → `SA`).
+
+File: `examples/language-select/options.vue`
+
+### Layout
+
+#### Right to left
+
+Use it as is in a right-to-left page. Under `dir="rtl"` the flag, the short code and the chevron swap sides; the code keeps its left-to-right order and each name reads in its own direction.
+
+File: `examples/language-select/rtl.vue`

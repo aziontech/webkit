@@ -71,5 +71,16 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/copy-command-section/default.vue`
-- Prompt: `examples/copy-command-section/prompt.vue`
+### Default
+
+Use it in a hero's actions row to hand over one shell command: the `$` prompt and a copy button.
+
+File: `examples/copy-command-section/default.vue`
+
+### Content
+
+#### Prompt
+
+Turn `shell` off when the line is a prompt for an AI agent: no `$`, and the field and copy button are named Prompt.
+
+File: `examples/copy-command-section/prompt.vue`

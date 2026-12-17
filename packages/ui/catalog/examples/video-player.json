@@ -2,13 +2,31 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "A ready video with a poster, an English caption track and every control: play, seek, mute, volume, captions and full screen.",
+   "title": "Default",
+   "group": "Statuses",
+   "summary": "A ready video, the default `status=\"success\"`, for a clip people watch in place: a poster, an English caption track and every control (play, seek, mute, volume, captions and full screen).",
    "file": "examples/video-player/default.vue"
   },
   {
-   "name": "Statuses",
-   "summary": "The states a generated video goes through before it plays: waiting to generate, generating with a percentage, and failed with the app's message and Try again.",
-   "file": "examples/video-player/statuses.vue"
+   "name": "Pending",
+   "title": "Pending",
+   "group": "Statuses",
+   "summary": "`status=\"pending\"` while a generated video waits to start generating: a placeholder and a progress bar with no value, and no controls until it plays.",
+   "file": "examples/video-player/pending.vue"
+  },
+  {
+   "name": "Running",
+   "title": "Running",
+   "group": "Statuses",
+   "summary": "`status=\"running\"` while the video generates; `progress` shows the percentage done, and leaving it unset shows an indeterminate bar.",
+   "file": "examples/video-player/running.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "Statuses",
+   "summary": "`status=\"error\"` when generation failed: the app's message in `error` under the title, and Try again with `retryable` and a `retry` listener that starts the generation over.",
+   "file": "examples/video-player/error.vue"
   }
  ]
 }

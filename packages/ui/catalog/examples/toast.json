@@ -2,18 +2,80 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "A title, a description, and an inline \"Undo\" action — raised with a single `toast()` call.",
+   "title": "Default",
+   "group": "Severities",
+   "summary": "A neutral toast with a title, a description and an inline Undo action, raised with a single `toast()` call. Use it to confirm an action the person just took. Neutral draws no icon; every other severity has its own icon and copy that fits it. The trigger buttons share one neutral look, so they do not suggest the toast colours.",
    "file": "examples/toast/default.vue"
   },
   {
-   "name": "Severities",
-   "summary": "Each type (neutral, success, info, warning, error, loading) with its own icon and copy that fits it. The triggers share one neutral look, so the row does not suggest the toast colours. Loading spins.",
-   "file": "examples/toast/severities.vue"
+   "name": "Info",
+   "title": "Info",
+   "group": "Severities",
+   "summary": "`toast.info` for news the person should know about but need not act on, such as planned maintenance.",
+   "file": "examples/toast/info.vue"
+  },
+  {
+   "name": "Success",
+   "title": "Success",
+   "group": "Severities",
+   "summary": "`toast.success` for an operation that finished well, such as a deployment.",
+   "file": "examples/toast/success.vue"
+  },
+  {
+   "name": "Warning",
+   "title": "Warning",
+   "group": "Severities",
+   "summary": "`toast.warning` for something that needs attention soon, such as a request limit close to its cap.",
+   "file": "examples/toast/warning.vue"
+  },
+  {
+   "name": "Danger",
+   "title": "Danger",
+   "group": "Severities",
+   "summary": "`toast.error` raises a `danger` toast for an operation that failed, such as a deploy. It interrupts the screen reader; every other severity waits its turn.",
+   "file": "examples/toast/danger.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "`toast.loading` for an operation whose end is not known yet: a spinner replaces the icon and the toast stays until you dismiss or update it.",
+   "file": "examples/toast/loading.vue"
+  },
+  {
+   "name": "Progress",
+   "title": "Progress",
+   "group": "States",
+   "summary": "Use `toast.progress(message, value, { id })` to follow an upload in place when its percentage is known: it draws a progress bar and its percentage under the copy, with a Cancel action. Calling it again with the same `id` updates the same toast, and `toast.success` with that `id` finishes it.",
+   "file": "examples/toast/progress.vue"
   },
   {
    "name": "WithDescription",
-   "summary": "A two-line body — a title plus a supporting `description` line — raised with a single `toast()` call.",
+   "title": "With description",
+   "group": "Content",
+   "summary": "A two-line body, a title plus a supporting `description` line, raised with a single `toast()` call. Use it when the title alone does not say what happens next.",
    "file": "examples/toast/with-description.vue"
+  },
+  {
+   "name": "WithAction",
+   "title": "With action",
+   "group": "Content",
+   "summary": "An inline Undo action, a label plus an `onClick` handler, raised with a single `toast()` call. Use it when the person can reverse what they just did.",
+   "file": "examples/toast/with-action.vue"
+  },
+  {
+   "name": "Positions",
+   "title": "Positions",
+   "group": "Layout",
+   "summary": "Anchor a toast to any of the four corners or the two edge centres with the per-toast `position` option (`toast(msg, { position })`); it overrides the Toaster default.",
+   "file": "examples/toast/positions.vue"
+  },
+  {
+   "name": "Closable",
+   "title": "Closable",
+   "group": "Behavior",
+   "summary": "Use the `closable` Toaster prop to give every toast an always-visible close control; a per-toast `closable` option overrides it. It is off by default.",
+   "file": "examples/toast/closable.vue"
   }
  ]
 }

@@ -74,4 +74,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/investor-marks-section/default.vue`
+### Default
+
+Use it to show who invests in the company, as the company page does: a centered eyebrow and headline over the investor marks in a two-column bento grid. Hover or focus a mark to reveal its link line. A band with no items renders nothing at all.
+
+File: `examples/investor-marks-section/default.vue`

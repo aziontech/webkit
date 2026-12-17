@@ -84,5 +84,16 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/article-cards-section/default.vue`
-- Alignments: `examples/article-cards-section/alignments.vue`
+### Default
+
+Use the band to close a blog post with related posts: the `start` heading over three of them, each with its cover. A band with no items renders nothing, and one with no title drops its header. Azion UI ships no editorial media, so the covers here are the neutral `@aziontech/ui/assets/placeholder-image.svg`; pass your own image URLs.
+
+File: `examples/article-cards-section/default.vue`
+
+### Layout
+
+#### Center
+
+Use `align="center"` for a landing-page band: the heading is centred under an eyebrow over three cards. Give an item a `mark` in place of an `image` and the card draws its client's mark, as for success stories.
+
+File: `examples/article-cards-section/center.vue`

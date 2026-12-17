@@ -121,6 +121,24 @@ No built-in strings: item labels and the panel's `aria-label` come from the cons
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/context-menu/default.vue`
-- WithSubMenu: `examples/context-menu/with-sub-menu.vue`
-- Disabled: `examples/context-menu/disabled.vue`
+### Default
+
+Use it to give each row of a list its own actions without a visible button. Wrap the list in `ContextMenu.Trigger`, then right-click a row, press `Shift+F10` or the context-menu key on a focused row, or long-press it on touch: the menu opens at the pointer (or under the row) and focus returns to the row on close. Read which row was targeted from a native `@contextmenu` on the row.
+
+File: `examples/context-menu/default.vue`
+
+### States
+
+#### Disabled
+
+Use `disabled` when the area should keep the browser's own menu, for example while it is read only: right-click shows the native context menu and the panel never opens.
+
+File: `examples/context-menu/disabled.vue`
+
+### Compositions
+
+#### With sub menu
+
+Use it for the file actions of a resource. Right-click the area, or press `Shift+F10` on it, to see the anatomy it shares with `DropdownMenu`: groups, a `command` hint, a `Sub` that opens with the panel (`default-open`), `type="checkbox"` items that keep the panel open, and a `severity="danger"` Delete in its own group.
+
+File: `examples/context-menu/with-sub-menu.vue`

@@ -2,12 +2,14 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Five titled steps — the shape the docs frame specifies.",
+   "title": "Default",
+   "summary": "Use it for a procedure the reader follows in order: five titled steps, the shape the docs frame specifies.",
    "file": "examples/doc-steps/default.vue"
   },
   {
    "name": "WithBody",
-   "summary": "A step can carry anything under its heading — prose, a code block, another component — and the rail stretches to cover it. Inside `DocProse`, as on a docs page, the body takes the muted prose colour and inline code its chip.",
+   "title": "With body",
+   "summary": "Use a step body when a step needs more than its title. A step can carry anything under its heading, such as prose, a code block or another component, and the rail stretches to cover it. Inside `DocProse`, as on a docs page, the body takes the muted prose colour and inline code its chip.",
    "file": "examples/doc-steps/with-body.vue"
   }
  ]

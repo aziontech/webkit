@@ -97,6 +97,58 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/chip/default.vue`
-- Variants: `examples/chip/variants.vue`
-- Sizes: `examples/chip/sizes.vue`
+### Variants
+
+#### Default
+
+Use for a value that is already applied, such as a filter on a list: `variant="filled"`, the grey fill and the default, each Chip rendering its `label`. In a filter surface the applied values read first, then the available ones, then the control that adds one.
+
+File: `examples/chip/default.vue`
+
+#### Outline
+
+Use `variant="outline"` for a value the person can apply but has not, such as a filter they can open; it reads after the applied values.
+
+File: `examples/chip/outline.vue`
+
+#### Dashed
+
+Use `variant="dashed"` for the control that adds a value, such as Add filter at the end of a filter row.
+
+File: `examples/chip/dashed.vue`
+
+### Sizes
+
+#### Sizes
+
+Both sizes side by side: `small` (a fixed 24px) where rows are dense, `medium` (a fixed 32px, the default) everywhere else.
+
+File: `examples/chip/sizes.vue`
+
+### States
+
+#### Disabled
+
+Use when a chip cannot change right now: the remove button and the clickable body do not respond and read as unavailable.
+
+File: `examples/chip/disabled.vue`
+
+### Behavior
+
+#### Removable
+
+Use when the person can take an applied value away: the × button emits `remove` immediately. The chip does not hide itself; the consumer decides whether it disappears, stays, or becomes an `outline` offer.
+
+File: `examples/chip/removable.vue`
+
+#### Clickable
+
+Use when the chip opens or edits its value: the interactive body emits `click` on pointer or keyboard (Enter or Space).
+
+File: `examples/chip/clickable.vue`
+
+#### Selectable
+
+Use for a set of toggles, such as the environments a list shows: selectable chips toggle their `selected` model on pointer or keyboard (Enter or Space) and keep it after the click, exposed as `aria-pressed`. Selection is a mode, not a variant: these are `outline` chips, and `filled` would still mean an applied filter.
+
+File: `examples/chip/selectable.vue`

@@ -97,6 +97,38 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/otp-input/default.vue`
-- Groups: `examples/otp-input/groups.vue`
-- States: `examples/otp-input/states.vue`
+### Default
+
+Use it for the 6-digit code of an authenticator app, in a `Field`. People type, paste or autofill it; `complete` fires when the last box fills, and the status line says the code is being verified without repeating it.
+
+File: `examples/otp-input/default.vue`
+
+### Types
+
+#### Alphanumeric
+
+Use `mode="alphanumeric"` for a code with letters, such as an 8-character recovery code. It keeps letters and digits in upper case; `length` sets the number of boxes and `group` splits them in two.
+
+File: `examples/otp-input/alphanumeric.vue`
+
+### States
+
+#### Invalid
+
+Use it after a rejected code: the `Field` is `invalid`, so every box draws a danger border, the field carries `aria-invalid`, and the reason in the `Field.Error` is read as its description.
+
+File: `examples/otp-input/invalid.vue`
+
+#### Disabled
+
+Use `disabled` while the code is checked, so nobody edits it mid-check.
+
+File: `examples/otp-input/disabled.vue`
+
+### Layout
+
+#### Groups
+
+Use `group` to make a code easier to read: `group="3"` draws a separator every 3 boxes without changing the value. The 8-character recovery code in Alphanumeric uses `group="4"`.
+
+File: `examples/otp-input/groups.vue`

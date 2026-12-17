@@ -116,6 +116,42 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/contribution-graph/default.vue`
-- Loading: `examples/contribution-graph/loading.vue`
-- Empty: `examples/contribution-graph/empty.vue`
+### Default
+
+Start here to show daily activity over a year: a full year of daily Azion platform contributions. Hover or focus any day to inspect its count, and click a day to select or clear it.
+
+File: `examples/contribution-graph/default.vue`
+
+### States
+
+#### Loading
+
+Use while contributions load: a Skeleton placeholder holds the space of the calendar.
+
+File: `examples/contribution-graph/loading.vue`
+
+#### Empty
+
+Use when no activity is recorded: gray day cells hold the grid's height under a neutral label when no items or year are supplied.
+
+File: `examples/contribution-graph/empty.vue`
+
+#### Error
+
+Use when contributions fail to load: the gray grid carries a danger label with the message, announced as an alert, and Try again (the page listens to `retry`) loads it again.
+
+File: `examples/contribution-graph/error.vue`
+
+### Compositions
+
+#### Markdown
+
+Use to put the same graph in a docs page: `DocMarkdown` turns a `<ContributionGraph year={2026} items={[…]} />` tag into a real `ContributionGraph`. The attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/contribution-graph/markdown.vue`
+
+#### Page JSON
+
+Use to put the same graph in the marketing site's page JSON: `ContributionGraph` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"`) and `SitePage` renders the entry with no code.
+
+File: `examples/contribution-graph/page-entry.vue`

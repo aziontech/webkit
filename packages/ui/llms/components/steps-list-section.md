@@ -98,6 +98,24 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/steps-list-section/default.vue`
-- Variants: `examples/steps-list-section/variants.vue`
-- Site JSON: `examples/steps-list-section/page-entry.vue`
+### Variants
+
+#### Default
+
+Use `list`, the default, to stack one numbered row per stage, each with its name and one sentence, here four onboarding stages under a centred header. With no scene the list runs the full width.
+
+File: `examples/steps-list-section/default.vue`
+
+#### Card
+
+Use `card` when a few stages read best side by side: four publishing stages as numbered cards, joined by a rule that fills in as the band scrolls into view, with a button beside the header.
+
+File: `examples/steps-list-section/card.vue`
+
+### Compositions
+
+#### Site JSON
+
+Use page JSON when the marketing site builds the band with no code, like the Careers entry rendered by `SitePage`: `_id` picks the band, `props` bind onto it and `scenes.scene` names the registered `BrandGlobeScene` drawn beside the list.
+
+File: `examples/steps-list-section/page-entry.vue`

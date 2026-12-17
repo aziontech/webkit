@@ -69,6 +69,32 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-prose/default.vue`
-- Sizes: `examples/doc-prose/sizes.vue`
-- Variants: `examples/doc-prose/variants.vue`
+### Variants
+
+#### Default
+
+Use it around the plain semantic HTML a Markdown source renders to through `DocMarkdown`: headings, paragraphs, links, inline code, both list kinds, a blockquote and a section rule, none of it carrying a class. `variant="page"`, the default, is the documentation look: paragraphs and list items in muted text under default headings.
+
+File: `examples/doc-prose/default.vue`
+
+#### Answer
+
+`variant="answer"` for an assistant's answer, where the text is the main content: paragraphs and list items take default text. A quote stays muted in both variants.
+
+File: `examples/doc-prose/answer.vue`
+
+### Sizes
+
+#### Sizes
+
+Both sizes side by side. `medium`, the default, sets running text for a documentation page; use `small` for the body size of a drawer, card or panel, so a README shown inside one is not larger than the text around it.
+
+File: `examples/doc-prose/sizes.vue`
+
+### Behavior
+
+#### Chrome boundary
+
+Mark a subtree `data-doc-chrome` when a documentation component sits in the prose. `DocProse` styles descendants, so without a guard it would restyle the internals of every such component: a callout body, a code block's lines, an accordion trigger's heading. Every prose rule carries `:not([data-doc-chrome],[data-doc-chrome]_*)`, so the marked subtree is left alone while the prose around it is not.
+
+File: `examples/doc-prose/chrome-boundary.vue`

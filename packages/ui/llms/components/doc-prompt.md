@@ -85,6 +85,32 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-prompt/default.vue`
-- Variants: `examples/doc-prompt/variants.vue`
-- Capped: `examples/doc-prompt/capped.vue`
+### Variants
+
+#### Default
+
+Use it for a prompt the reader copies into an assistant: `variant="block"`, the default, under a row naming what the block is, beside its copy control. A `block` wraps at the measure, and its copy control sits at the top of the block.
+
+File: `examples/doc-prompt/default.vue`
+
+#### Line
+
+`variant="line"` for a single instruction. It refuses to wrap, because a single instruction broken across three lines reads as three instructions, and scrolls sideways instead, fading whichever edge has text behind it. The copy control is centred against a `line`, not topped as in a `block`: the control is 28px and one line of the prompt face is 19.5px, so a shape that never grows downward has nothing to top-align to.
+
+File: `examples/doc-prompt/line.vue`
+
+### Content
+
+#### Bare
+
+Leave `title` out for a "Prompts to try" list, where the heading above has already said what these are and a framed title on each of three one-line prompts would be three times the chrome of the content. With no `title` the block is the bare line. Each prompt is exactly one line, so the copy control is centred against it rather than hung from the top of the row.
+
+File: `examples/doc-prompt/bare.vue`
+
+### Behavior
+
+#### Capped
+
+A long `block` prompt is capped past four lines rather than shown whole, because a nine-line prompt above the step it belongs to pushes that step off the screen. The cut is a fade into the block's own surface plus a Show more control, never an ellipsis: an ellipsis says text was removed, and nothing here was. The cap is measured, so a prompt that fits earns no control, and the full text is in the DOM either way.
+
+File: `examples/doc-prompt/capped.vue`

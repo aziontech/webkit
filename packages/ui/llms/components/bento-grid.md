@@ -91,6 +91,24 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/bento-grid/default.vue`
-- Spans: `examples/bento-grid/spans.vue`
-- Mosaic: `examples/bento-grid/mosaic.vue`
+### Default
+
+Use for a set of equal claims on a marketing band: four cells at the default single-column span in the default two-column grid, so the mosaic reads as a two-by-two block. The grid draws the rules between cells once; nothing inside a cell carries a border of its own. Below the medium breakpoint every cell goes full width and the grid becomes a single column in DOM order.
+
+File: `examples/bento-grid/default.vue`
+
+### Layout
+
+#### Spans
+
+Use when one claim leads the others, the shape the component exists for: a `full` cell leading two pairs of single-column ones. `span` is the only thing that changes between the cells; the frame, the padding and the shared rules stay the same, so an unequal set of claims still reads as one surface.
+
+File: `examples/bento-grid/spans.vue`
+
+### Compositions
+
+#### Mosaic
+
+Use for a feature block that mixes a lead claim, short ones and a link tile: the four-column mosaic, where the cells claim both axes. One cell takes two columns and two rows, another takes two rows in one column, and the rest take a single track each. The spans add up to the rectangle, which is what keeps the block from ending on bare canvas. `variant` picks each cell's fill: `none` on the link cell, whose content paints the tile and pads itself, and `href` makes that whole cell one link.
+
+File: `examples/bento-grid/mosaic.vue`

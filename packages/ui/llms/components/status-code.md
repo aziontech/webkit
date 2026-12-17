@@ -77,6 +77,72 @@ _none_: the method and the code are data and are never translated; the component
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/status-code/default.vue`
-- Sizes: `examples/status-code/sizes.vue`
-- Request log: `examples/status-code/request-log.vue`
+### Statuses
+
+#### Default
+
+Use for the outcome of a request in a log or a detail panel: a `GET` that returned `200`. A 2xx code stays neutral, so the rows that went wrong stand out.
+
+File: `examples/status-code/default.vue`
+
+#### Informational
+
+Use for a 1xx interim response, such as `101` when a connection switches to WebSocket. It stays neutral, like 2xx and 3xx.
+
+File: `examples/status-code/informational.vue`
+
+#### Redirect
+
+Use for a 3xx response that sends the client elsewhere, such as `301`. It stays neutral.
+
+File: `examples/status-code/redirect.vue`
+
+#### Client error
+
+Use for a 4xx response, a request the client got wrong, such as a `POST` that returned `404`. It takes the warning colour.
+
+File: `examples/status-code/client-error.vue`
+
+#### Server error
+
+Use for a 5xx response, a failure on the server, such as a `PUT` that returned `503`. It takes the danger colour.
+
+File: `examples/status-code/server-error.vue`
+
+### Sizes
+
+#### Sizes
+
+Both sizes side by side on the same request: `small` (20px) for a dense table, `medium` (24px, the default) elsewhere.
+
+File: `examples/status-code/sizes.vue`
+
+### States
+
+#### Invalid
+
+Use when the value is not an HTTP status, such as `n/a` from a log source: it renders muted, as written.
+
+File: `examples/status-code/invalid.vue`
+
+#### Empty
+
+Use for a request with no status yet: an empty `code` shows a dash, muted, so the column keeps its shape.
+
+File: `examples/status-code/empty.vue`
+
+### Content
+
+#### Without method
+
+Use where the method is shown elsewhere or does not matter: leave `method` empty and the code shows alone, here `201`.
+
+File: `examples/status-code/without-method.vue`
+
+### Compositions
+
+#### Request log
+
+Use in the status column of a request log, where the neutral 2xx rows let the client and server errors stand out.
+
+File: `examples/status-code/request-log.vue`

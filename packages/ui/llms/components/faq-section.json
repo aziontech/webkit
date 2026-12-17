@@ -59,6 +59,8 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use it to answer a page's common questions, here the Retail page's. An answer can carry a markdown link inside its sentence: open the second question to see the link rendered in place. A band with no items renders nothing.",
    "file": "examples/faq-section/default.vue"
   }
  ],

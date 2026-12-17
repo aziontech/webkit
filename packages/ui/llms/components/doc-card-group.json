@@ -58,10 +58,14 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use a group to offer two or more next pages side by side, here two linked cards on the default two-column grid. The frame belongs to the group; the hairline between the cells is the shared 1px gap, painted by the cells themselves.",
    "file": "examples/doc-card-group/default.vue"
   },
   {
    "name": "Columns",
+   "title": "Columns",
+   "summary": "Use `columns` at three when a page offers three or more routes: one column on a phone, two at the small breakpoint, three at the large one. The ring-per-cell rules stay correct at every width, and an incomplete last row is simply empty rather than a rule-coloured hole.",
    "file": "examples/doc-card-group/columns.vue"
   }
  ],

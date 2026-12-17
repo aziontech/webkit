@@ -129,6 +129,44 @@ Composed DS components: `button`, `status-indicator`; for `editable`, `field-roo
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/tool-approval/default.vue`
-- Irreversible: `examples/tool-approval/irreversible.vue`
-- Editable: `examples/tool-approval/editable.vue`
+### Variants
+
+#### Default
+
+Use when the agent must ask before it runs a command, here a deployment: `variant="primary"` and `status="pending"`, the defaults. The question names the command in code, the body lists exactly what will run as a `KeyValueList` whose values wrap, so a phone shows the whole command before Deploy, and Deny or Deploy decide; the card then shows the outcome in text.
+
+File: `examples/tool-approval/default.vue`
+
+#### Irreversible
+
+Use `variant="danger"` for a request that cannot be undone, such as deleting a domain: the frame and the Delete button turn danger, and Delete stays disabled until the reader types the domain name (`confirmation-phrase`).
+
+File: `examples/tool-approval/irreversible.vue`
+
+### Statuses
+
+#### Approved
+
+Use `status="approved"` for a request the reader allowed; the outcome reads Approved. After a decision the outcome stays in the thread in text with its status dot, in place of the buttons.
+
+File: `examples/tool-approval/approved.vue`
+
+#### Denied
+
+Use `status="denied"` for a request the reader refused; the outcome reads Denied, in text with its status dot.
+
+File: `examples/tool-approval/denied.vue`
+
+#### Expired
+
+Use `status="expired"` for a request nobody answered in time, so it never stays pending; the outcome reads Request expired, in text with its status dot.
+
+File: `examples/tool-approval/expired.vue`
+
+### Behavior
+
+#### Editable
+
+Use when the reader may correct the arguments before approving, here a list of URLs to purge: the arguments open in a code field, Purge stays disabled while the JSON does not parse, and once approved the field stays read-only with the arguments that ran.
+
+File: `examples/tool-approval/editable.vue`

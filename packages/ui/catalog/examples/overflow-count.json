@@ -2,12 +2,14 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "A domain line: the first domain, then `+3` opening a popover with the other three, each a link that opens in a new tab. The chip's name says what it counts.",
+   "title": "Default",
+   "summary": "Use it when a cell or a line has room for one item, such as the first domain of a workload: `+3` opens a popover with the other three, each a link that opens in a new tab. The chip's name says what it counts.",
    "file": "examples/overflow-count/default.vue"
   },
   {
-   "name": "Long list",
-   "summary": "34 tags: past 7 items the popover adds a search box, it loads 10 at a time with Load more, the summary says how many show, and a search with no match quotes the query.",
+   "name": "LongList",
+   "title": "Long list",
+   "summary": "Use it for a long list, such as 34 tags: past 7 items the popover adds a search box, it loads 10 at a time with Load more, the summary says how many show, and a search with no match quotes the query.",
    "file": "examples/overflow-count/long-list.vue"
   }
  ]

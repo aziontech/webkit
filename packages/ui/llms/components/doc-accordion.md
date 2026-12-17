@@ -62,4 +62,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-accordion/default.vue`
+### Default
+
+Use one entry per question inside a DocAccordionGroup; it has no appearance of its own outside one. `default-open` opens it on first render.
+
+File: `examples/doc-accordion/default.vue`

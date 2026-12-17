@@ -2,18 +2,44 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Default empty state: the standardized featured-icon tile, title, description, and actions.",
+   "title": "Default",
+   "summary": "Use it when a list or a page has nothing to show yet: the standardized featured-icon tile from the `icon` prop, a title, a description, and the actions that create the first item.",
    "file": "examples/empty-state/default.vue"
   },
   {
    "name": "Sizes",
-   "summary": "The size variants — small and medium — stacked.",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The two sizes stacked, small and medium; there is no large. Use small inside a card or a panel; the whole block, from the adornment to the gaps, steps up with the size.",
    "file": "examples/empty-state/sizes.vue"
   },
   {
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "A failed load, never shown as an empty one: `severity=\"danger\"` marks the icon and title and announces the block as an alert; the cause is the description and Try again is the action.",
+   "file": "examples/empty-state/error.vue"
+  },
+  {
    "name": "Icon",
-   "summary": "The standardized featured-icon tile adornment, driven by the `icon` prop.",
+   "title": "Icon",
+   "group": "Icons",
+   "summary": "The standardized featured-icon tile adornment, driven by the `icon` prop. Use it for every empty state that has an icon; it scales with `size`.",
    "file": "examples/empty-state/icon.vue"
+  },
+  {
+   "name": "NoAdornment",
+   "title": "No adornment",
+   "group": "Icons",
+   "summary": "Leave out both the `icon` prop and the `icon` slot when a mark would add nothing; the adornment container does not render.",
+   "file": "examples/empty-state/no-adornment.vue"
+  },
+  {
+   "name": "Bordered",
+   "title": "Bordered",
+   "group": "Layout",
+   "summary": "Use `bordered` when the block sits directly on the page: it wraps the content in a dashed surface card. Leave it off inside a card or a panel that already has a border.",
+   "file": "examples/empty-state/bordered.vue"
   }
  ]
 }

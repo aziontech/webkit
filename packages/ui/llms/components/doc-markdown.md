@@ -103,6 +103,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-markdown/default.vue`
-- Components: `examples/doc-markdown/components.vue`
-- Term: `examples/doc-markdown/term.vue`
+### Default
+
+Use it to render a docs page from its Markdown source: frontmatter, headings, a paragraph with inline code and a link, a list, a note, steps holding a code group, a table and a card group, rendered inside DocProse. The frontmatter is read, not shown.
+
+File: `examples/doc-markdown/default.vue`
+
+### Content
+
+#### Term
+
+Use it for a term in running text that needs a definition, written as `<Tooltip title tip href linkLabel>term</Tooltip>`: it keeps a dotted underline, and resting the pointer on it or tabbing to it opens a HoverCard with the definition and one Learn more link. It is for documentation and long descriptions, never a label (a label takes a `Hint`).
+
+File: `examples/doc-markdown/term.vue`
+
+#### Maths
+
+Use it when a docs page holds maths: `$…$` inline and a `$$` display block, drawn with KaTeX on demand. A price such as $5 stays text.
+
+File: `examples/doc-markdown/maths.vue`
+
+### Compositions
+
+#### Components
+
+Use the `components` prop to add your own tags to a page: an Alert tag added through it, a changelog entry, and the outline beside the article built from `parseDocMarkdown` with the same components map.
+
+File: `examples/doc-markdown/components.vue`

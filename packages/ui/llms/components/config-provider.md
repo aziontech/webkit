@@ -100,6 +100,38 @@ No built-in strings: the provider renders none. It is the source of the locale, 
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/config-provider/default.vue`
-- CustomMessages: `examples/config-provider/custom-messages.vue`
-- Rtl: `examples/config-provider/rtl.vue`
+### Default
+
+Wrap an app or a page once to set `locale`, `timeZone` and `dir` for every component below it. Here the controls start from English and UTC with a fixed `now`: switch to Portuguese or Spanish, another zone or right to left, and `Timestamp`, `Pagination`, the teleported `ConfirmDialog` and the card's own strings update together.
+
+File: `examples/config-provider/default.vue`
+
+### Content
+
+#### Custom messages
+
+Use `messages` to replace one built-in string for the whole subtree, such as a product's own wording; the rest of the catalog stays.
+
+File: `examples/config-provider/custom-messages.vue`
+
+### Layout
+
+#### RTL
+
+Use a right-to-left locale for readers of Arabic: `locale="ar"` derives `dir="rtl"`, the subtree reads right to left, and strings with no Arabic catalog fall back to English.
+
+File: `examples/config-provider/rtl.vue`
+
+### Behavior
+
+#### Device locale
+
+Leave `locale` unset to follow the device. The picker prints dates in the device's language and format (Portuguese or Spanish when the device uses them, `en-US` on the server and until mount), while `v-model` keeps ISO 8601 instants for the server.
+
+File: `examples/config-provider/device-locale.vue`
+
+#### Keyboard shortcuts
+
+Bind `keyboard-shortcuts` to the user's saved preference to let them turn shortcuts off. While it is off, `⌘ K`, `⌘ S` and the menu commands do nothing, and every `Kbd` hint and `aria-keyshortcuts` below the provider disappears.
+
+File: `examples/config-provider/keyboard-shortcuts.vue`

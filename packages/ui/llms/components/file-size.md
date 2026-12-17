@@ -77,5 +77,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/file-size/default.vue`
-- Unknown: `examples/file-size/unknown.vue`
+### Default
+
+Use wherever a file or an object shows its size, such as a table cell. Pass the raw `bytes` count; it prints sizes from zero bytes to gigabytes.
+
+File: `examples/file-size/default.vue`
+
+### Unknown
+
+Use when the size is not known yet or never will be. With no `bytes` it prints the translated unknown-size placeholder, in muted text.
+
+File: `examples/file-size/unknown.vue`

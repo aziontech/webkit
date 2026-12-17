@@ -68,6 +68,38 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/container/default.vue`
-- Widths: `examples/container/widths.vue`
-- Bordered: `examples/container/bordered.vue`
+### Default
+
+Use as the page frame for stacked bands. Here two of them sit inside the column: the column draws the vertical rules and each band draws only its own horizontal ones, so no line is doubled.
+
+File: `examples/container/default.vue`
+
+### Sizes
+
+#### Widths
+
+Pick `max-width` by comparing the caps side by side: `4xl`, `6xl` and `site`, the marketing measure every band of that page frame shares. A width only reads against another.
+
+File: `examples/container/widths.vue`
+
+### Layout
+
+#### Bordered
+
+Turn `bordered` off when the column sits inside another frame; it then hands its sides to the frame that encloses it.
+
+File: `examples/container/bordered.vue`
+
+#### Padded
+
+Turn `padded` on for a prose column with no modules, so the column gets its own inset.
+
+File: `examples/container/padded.vue`
+
+### Compositions
+
+#### With modules
+
+Use for a marketing page: a stack of `Module` bands, with `Spacer` for the deliberate pauses between them. The column stays `:padded="false"` (the default) because each module already owns its inset; turning both on doubles the padding. The first module passes `:divided="false"` because its top edge is already drawn by the hero or the frame above it; every later one draws the seam above it, so a page never shows two hairlines on the same pixel. The last module sets `:padded="false"` so its grid runs to the column's rules and pads its own cells.
+
+File: `examples/container/with-modules.vue`

@@ -66,6 +66,50 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/spark-chart/default.vue`
-- Types: `examples/spark-chart/types.vue`
-- Sizes: `examples/spark-chart/sizes.vue`
+### Types
+
+#### Default
+
+The shape of a metric's recent history beside its current value: an area spark of twelve points, `type="area"` (the default). It fills the width of its container, so the frame sets the width.
+
+File: `examples/spark-chart/default.vue`
+
+#### Line
+
+The same series drawn as a line: `type="line"` strokes one path with no fill, and a null value breaks it.
+
+File: `examples/spark-chart/line.vue`
+
+#### Bar
+
+The same series drawn as bars: `type="bar"` draws one bar per value, always from zero, and a null value leaves no bar.
+
+File: `examples/spark-chart/bar.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small`, `medium` (the default) and `large`, 32, 48 and 64 pixels tall.
+
+File: `examples/spark-chart/sizes.vue`
+
+### Compositions
+
+#### Cards
+
+A list of marquee rows: the name, a small area spark, the current value and the signed change. The spark stays decorative because the value beside it carries the number; its color says whether the change is good for that metric, so falling threats and latency read as success.
+
+File: `examples/spark-chart/cards.vue`
+
+#### Markdown
+
+For a docs page: the same data written as a `<SparkChart values={[…]} />` tag, which `DocMarkdown` turns into a real `SparkChart`. The attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/spark-chart/markdown.vue`
+
+#### Page JSON
+
+For the marketing site: the same data in the page JSON. `SparkChart` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: "diagram"`) and `SitePage` renders the entry with no code.
+
+File: `examples/spark-chart/page-entry.vue`

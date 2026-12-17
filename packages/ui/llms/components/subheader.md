@@ -92,6 +92,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/subheader/default.vue`
-- WithActions: `examples/subheader/with-actions.vue`
-- Sizes: `examples/subheader/sizes.vue`
+### Default
+
+Use it to open a band of a page that people link to. `anchor` gives the h2 its id, a copy-link button appears when the heading is hovered or focused, and the band's action sits at the end of the row.
+
+File: `examples/subheader/default.vue`
+
+### Sizes
+
+#### Sizes
+
+Both `size` values stacked. Leave `size` at its default: since the console type set (CT-1) both render the same 14px medium title in the same colour, and the prop is kept for compatibility only, so it changes nothing a reader sees.
+
+File: `examples/subheader/sizes.vue`
+
+### Content
+
+#### With actions
+
+Use it when the band has one action that adds to it, like the Billing payment-methods heading: the outlined Add payment method button with its plus glyph sits at the end of the row.
+
+File: `examples/subheader/with-actions.vue`
+
+#### With info
+
+Use it when the band needs help that does not fit in the description. A help button in the `info` slot sits right after the title, outside the h2, and opens the page's HelpPanel in a drawer beside the page.
+
+File: `examples/subheader/with-info.vue`

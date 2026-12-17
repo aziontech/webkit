@@ -64,6 +64,42 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/severity-tag/default.vue`
-- Severities: `examples/severity-tag/severities.vue`
-- Sizes: `examples/severity-tag/sizes.vue`
+### Severities
+
+#### Default
+
+Use for a finding or an alert that informs and needs no action: `severity="info"`, the default level, at `size="medium"`.
+
+File: `examples/severity-tag/default.vue`
+
+#### Critical
+
+Use for the most severe finding, such as an exploited vulnerability, the top of the scale from critical to info. All four bars fill, so critical and high stay distinct without colour.
+
+File: `examples/severity-tag/critical.vue`
+
+#### High
+
+Use for a severe finding that is not yet critical, such as an attack the firewall blocked.
+
+File: `examples/severity-tag/high.vue`
+
+#### Medium
+
+Use for a finding to review soon, such as a misconfigured header.
+
+File: `examples/severity-tag/medium.vue`
+
+#### Low
+
+Use for a minor finding that can wait.
+
+File: `examples/severity-tag/low.vue`
+
+### Sizes
+
+#### Sizes
+
+Both sizes side by side at one level: `small` (20px) for a dense table cell, `medium` (24px, the default) for a list row or a detail header.
+
+File: `examples/severity-tag/sizes.vue`

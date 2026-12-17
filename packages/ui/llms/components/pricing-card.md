@@ -81,6 +81,60 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/pricing-card/default.vue`
-- Aligned: `examples/pricing-card/aligned.vue`
-- Variants: `examples/pricing-card/variants.vue`
+### Variants
+
+#### Default
+
+Use for one plan on a pricing page or in an upgrade flow: `variant="contained"` draws the card's own border and surface, and `actions-position="bottom"` stacks the action under the price. Without a tag the default action is an outline button.
+
+File: `examples/pricing-card/default.vue`
+
+#### Ghost
+
+Use when the card sits on a band or a panel that already frames it: `variant="ghost"` draws no surface and sits on the page. Both slot positions, `bottom` and `middle`, work on it.
+
+File: `examples/pricing-card/ghost.vue`
+
+### Content
+
+#### With tag
+
+Use to single out the plan you recommend: `show-tag` renders a highlight tag next to the plan title, and the default action becomes a primary button.
+
+File: `examples/pricing-card/with-tag.vue`
+
+#### Custom features and actions
+
+Use to list what the plan includes and to bring your own action: the default slot holds a `PlanFeatureList` of the plan's features (the same check marks and type as every plan list), and the actions slot replaces the default button.
+
+File: `examples/pricing-card/slots.vue`
+
+### Layout
+
+#### Actions middle
+
+Use when a feature list follows the price: `actions-position="middle"` puts the price and the action between the header and the default slot. Without a tag the default action is a secondary button here.
+
+File: `examples/pricing-card/actions-middle.vue`
+
+#### Aligned
+
+Use for a row of tiers whose copy is uneven: Hobby has no billing caveat, Pro has one line and Enterprise two. With `equal-height` every region sits on the same line in all three cards, so the row reads as one comparison. Drop the prop and each card sizes to its own copy, staggering the feature lists and the buttons.
+
+File: `examples/pricing-card/aligned.vue`
+
+### Behavior
+
+#### Animated
+
+Use with a billing-period toggle that switches the card's price: with `animated` the old price fades out and the new one fades in. Under reduced motion the price swaps in place.
+
+File: `examples/pricing-card/animated.vue`
+
+### Compositions
+
+#### Markdown
+
+Use to put a plan in a docs page: `DocMarkdown` turns a `<PricingCard>` tag into a real `PricingCard`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/pricing-card/markdown.vue`

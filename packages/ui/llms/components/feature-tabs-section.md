@@ -74,6 +74,22 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/feature-tabs-section/default.vue`
-- Code: `examples/feature-tabs-section/code.vue`
-- Live scene: `examples/feature-tabs-section/live-scene.vue`
+### Default
+
+Use it to show a few features one tab at a time, as the Observability band does: Error rate, Status codes and Data streams, each shown by an illustration that fills the frame, with the button in the section title. A band with no tabs renders nothing at all.
+
+File: `examples/feature-tabs-section/default.vue`
+
+### Content
+
+#### Code
+
+Use `code` on a tab when the feature is best shown as code: the tab opens a code file as its media, with line numbers, lines that rise in while the tab is open, and a named copy button. When any tab carries `code` the stage grows to 30rem and draws the pixelate texture.
+
+File: `examples/feature-tabs-section/code.vue`
+
+#### Live scene
+
+Use the band `scene` to draw one `ConsoleMockup` for every tab: each tab hands its `value` to the widget as `tab`, so the console plays the agents, console or CLI beat of the open tab. The `autoplayInterval` holds each tab for six seconds.
+
+File: `examples/feature-tabs-section/live-scene.vue`

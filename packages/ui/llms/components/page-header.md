@@ -106,6 +106,44 @@ No built-in strings: the title, description and every region come from the consu
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- ListPage: `examples/page-header/default.vue`
-- SettingsPage: `examples/page-header/settings-page.vue`
-- Sizes: `examples/page-header/sizes.vue`
+### List page
+
+Use on a first-level list page: medium h1, one-line description, and the medium actions on the right, the outlined Documentation and the primary create action at one height. On a phone they stack, each at full width.
+
+File: `examples/page-header/default.vue`
+
+### Sizes
+
+#### Sizes
+
+Pick `size` by the depth of the page: `large` for a creation hub headline, `medium` for a first-level page, `small` for detail tabs and settings sub-pages.
+
+File: `examples/page-header/sizes.vue`
+
+### Content
+
+#### Rich description
+
+Use the `description` slot when one plain sentence is not enough and the description needs inline actions, such as Buttons with `variant="link"`.
+
+File: `examples/page-header/rich-description.vue`
+
+#### With info
+
+Use to offer page help beside the title. `ConsoleLayout.ToolsTrigger` first in the `meta` slot puts the `Info` link right after the title, on the same line. Inside `ConsoleLayout` it opens the page's `HelpPanel` in the tools region; rendered alone, as here, it only emits `click`.
+
+File: `examples/page-header/with-info.vue`
+
+### Compositions
+
+#### Settings page
+
+Use on a settings sub-page or as the heading of a tab: small title and description, no actions. On a tab of a tabbed resource page the page's h1 is the resource name, so the tab's title is an h2 (`heading-level="2"`).
+
+File: `examples/page-header/settings-page.vue`
+
+#### Detail page
+
+Use on a detail page outside `ConsoleLayout`: the `breadcrumbs` trail above, a decorative `icon` before the title, status tags in `meta` beside it, the actions on the right and the section `tabs` across the bottom. Inside the console a tabbed resource page opens on `PageTabs` instead.
+
+File: `examples/page-header/detail-page.vue`

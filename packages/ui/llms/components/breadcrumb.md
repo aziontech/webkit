@@ -98,6 +98,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/breadcrumb/default.vue`
-- Depths: `examples/breadcrumb/depths.vue`
-- LongLabel: `examples/breadcrumb/long-label.vue`
+### Default
+
+Use a breadcrumb to show where a page sits in a hierarchy and link back up it: a multi-level trail rendered from an `items` array; the last entry is the current page.
+
+File: `examples/breadcrumb/default.vue`
+
+### Content
+
+#### Depths
+
+Compare how the trail reads at each depth before you pick how much of the path to show: a single current page, a two-level path, and a full five-level trail.
+
+File: `examples/breadcrumb/depths.vue`
+
+### Layout
+
+#### Long label
+
+Check a trail whose segment is far wider than the row, such as a long resource name. It ellipsizes only once the row runs out of space, and the row stays a single line; widen the viewport and the label grows back. Collapsing cannot help here: there are no middle segments to hide.
+
+File: `examples/breadcrumb/long-label.vue`

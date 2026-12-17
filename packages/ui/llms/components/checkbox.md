@@ -78,6 +78,34 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/checkbox/default.vue`
-- Indeterminate: `examples/checkbox/indeterminate.vue`
-- Disabled: `examples/checkbox/disabled.vue`
+### Default
+
+Use for one option the person turns on or off, such as a notification setting: a checkbox in a horizontal `Field`, so its label sits beside it and names it.
+
+File: `examples/checkbox/default.vue`
+
+### States
+
+#### Indeterminate
+
+Use for a Select all checkbox above a list, here three domain checkboxes: it shows the indeterminate bar while some domains are checked, and checks or clears them all. The parent owns the tri-state logic; the checkbox sets `aria-checked="mixed"` and the native input.indeterminate DOM property.
+
+File: `examples/checkbox/indeterminate.vue`
+
+#### Disabled
+
+Use when an option cannot change on this plan: checked and unchecked boxes in horizontal Fields. The description says why each cannot change, and the disabled state is announced, so it is never part of the name.
+
+File: `examples/checkbox/disabled.vue`
+
+#### Readonly
+
+Use when the person may see the value but someone else sets it: `readonly` keeps the box's colours and focus, and a click changes nothing. The description says who sets it.
+
+File: `examples/checkbox/readonly.vue`
+
+#### Invalid
+
+Use when a required box was left unchecked, such as accepting the terms: the enclosing `Field`'s `invalid` sets `aria-invalid` and the danger border, and `Field.Error` says how to fix it.
+
+File: `examples/checkbox/invalid.vue`

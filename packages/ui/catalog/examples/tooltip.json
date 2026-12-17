@@ -2,17 +2,29 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "An icon-only button named by its tooltip. Hover or focus the copy button to reveal the hint.",
+   "title": "Default",
+   "summary": "Use it to name an icon-only button. The tooltip opens when the person hovers or focuses the copy button.",
    "file": "examples/tooltip/default.vue"
   },
   {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use `disabled` to turn the hint off while the trigger stays usable. The trigger renders, and no hint appears on hover or focus.",
+   "file": "examples/tooltip/disabled.vue"
+  },
+  {
    "name": "Placements",
-   "summary": "All four anchor sides with directional arrow triggers. Hover or focus each icon button to compare sides; `start` and `end` follow the text direction.",
+   "title": "Placements",
+   "group": "Layout",
+   "summary": "Use it to pick the side a tooltip opens on. The four sides are shown side by side, each on a directional arrow trigger; hover or focus each icon button to compare them. `start` and `end` follow the text direction.",
    "file": "examples/tooltip/placements.vue"
   },
   {
    "name": "AutoPlacement",
-   "summary": "`side=\"auto\"` takes the first side that fits, in the order top, bottom, end, start, inside the window or the scrolling area that holds it. In this scrolling list, the first row has no room above, so its tooltip opens below; the others open above. The resolved side is in `data-side`.",
+   "title": "Auto placement",
+   "group": "Behavior",
+   "summary": "Use `side=\"auto\"` when the trigger can sit near any edge, as in a scrolling list. It takes the first side that fits, in the order top, bottom, end, start, inside the window or the scrolling area that holds it. Here the first row has no room above, so its tooltip opens below; the others open above. The resolved side is in `data-side`.",
    "file": "examples/tooltip/auto-placement.vue"
   }
  ]

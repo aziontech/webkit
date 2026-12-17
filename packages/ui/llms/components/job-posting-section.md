@@ -110,5 +110,28 @@ Every other visible string and accessible name comes from the props (`title`, `a
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/job-posting-section/default.vue`
-- States: `examples/job-posting-section/states.vue`
+### Default
+
+Use it for the body of a posting page: four description sections beside the sticky rail (area, title, four facets and the apply link), then the application form with text, email, phone, URL and file fields. Submit with a required field empty or a malformed value to see the field messages; a valid submit fires `submit` and this example opens the confirmation dialog.
+
+File: `examples/job-posting-section/default.vue`
+
+### States
+
+#### Loading
+
+Set `loading` while the site sends the application: the submit button shows its loading state, every control is disabled and a submit is ignored.
+
+File: `examples/job-posting-section/loading.vue`
+
+#### Submitted
+
+Set `submitted` when the site sent the application: the confirmation dialog opens with its way back to the open positions. Here the band starts with `submitted` off, and the button above it sets `submitted` to open the dialog.
+
+File: `examples/job-posting-section/submitted.vue`
+
+#### Error
+
+Set `failed` when the site could not send the application: the failure alert shows under the submit button and the form stays editable.
+
+File: `examples/job-posting-section/error.vue`

@@ -59,4 +59,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/faq-section/default.vue`
+### Default
+
+Use it to answer a page's common questions, here the Retail page's. An answer can carry a markdown link inside its sentence: open the second question to see the link rendered in place. A band with no items renders nothing.
+
+File: `examples/faq-section/default.vue`

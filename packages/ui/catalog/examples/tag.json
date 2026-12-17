@@ -2,18 +2,80 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Default primary tag at medium size.",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "The default Tag: `variant=\"primary\"` (the logo orange) at `size=\"medium\"`, for the one value a list singles out. The variants are the three emphasis looks for a category.",
    "file": "examples/tag/default.vue"
   },
   {
-   "name": "Severities",
-   "summary": "The five colours, picked by meaning, on category and outcome words: `neutral` for a plain category, `info` for a second category, `success`, `warning` and `danger` for outcomes. The state of a resource (Active, Pending) is a `StatusIndicator`, never a Tag.",
-   "file": "examples/tag/severities.vue"
+   "name": "Accent",
+   "title": "Accent",
+   "group": "Variants",
+   "summary": "`variant=\"accent\"`, the emphasis look for an entity type.",
+   "file": "examples/tag/accent.vue"
   },
   {
-   "name": "Variants",
-   "summary": "The three emphasis looks for a category: `primary` (the logo orange) for the one value a list singles out, `accent` for an entity type, `contrast` for the strongest neutral label.",
-   "file": "examples/tag/variants.vue"
+   "name": "Contrast",
+   "title": "Contrast",
+   "group": "Variants",
+   "summary": "`variant=\"contrast\"`, the strongest neutral label.",
+   "file": "examples/tag/contrast.vue"
+  },
+  {
+   "name": "Neutral",
+   "title": "Neutral",
+   "group": "Severities",
+   "summary": "`severity=\"neutral\"` for a plain category. The severities are five colours picked by meaning, on category and outcome words; the state of a resource (Active, Pending) is a `StatusIndicator`, never a Tag.",
+   "file": "examples/tag/neutral.vue"
+  },
+  {
+   "name": "Info",
+   "title": "Info",
+   "group": "Severities",
+   "summary": "`severity=\"info\"` for a second category beside neutral ones.",
+   "file": "examples/tag/info.vue"
+  },
+  {
+   "name": "Success",
+   "title": "Success",
+   "group": "Severities",
+   "summary": "`severity=\"success\"` for a good outcome, such as an allowed request.",
+   "file": "examples/tag/success.vue"
+  },
+  {
+   "name": "Warning",
+   "title": "Warning",
+   "group": "Severities",
+   "summary": "`severity=\"warning\"` for an outcome that needs attention, such as a rate-limited request.",
+   "file": "examples/tag/warning.vue"
+  },
+  {
+   "name": "Danger",
+   "title": "Danger",
+   "group": "Severities",
+   "summary": "`severity=\"danger\"` for a bad outcome, such as a blocked request.",
+   "file": "examples/tag/danger.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "Medium row (24px, `--spacing-xs` padding and gap, the default) and small row (20px, `--spacing-2xs` padding and gap), each with and without an icon.",
+   "file": "examples/tag/sizes.vue"
+  },
+  {
+   "name": "WithIcon",
+   "title": "With icon",
+   "group": "Icons",
+   "summary": "Leading icon via the `icon` prop (Azion icon class) across variants and severities, each look with its own glyph, so the meaning never rests on colour alone.",
+   "file": "examples/tag/with-icon.vue"
+  },
+  {
+   "name": "Link",
+   "title": "Link",
+   "group": "Compositions",
+   "summary": "A version of a resource: a neutral tag with `az az-tag` beside the resource name, with `href` to the resource at that version, a tooltip naming where it goes and an `aria-label` naming the resource and the version (LNK-2). Only a word that is itself a record takes `href`; a resource name is a `TableCellLink` (default text, underlined on hover).",
+   "file": "examples/tag/link.vue"
   }
  ]
 }

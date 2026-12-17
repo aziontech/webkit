@@ -2,18 +2,44 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "A spoken reply with its title, duration and transcript.",
+   "title": "Default",
+   "summary": "A spoken reply, such as an assistant's summary, with its title, duration and transcript.",
    "file": "examples/audio-player/default.vue"
   },
   {
-   "name": "Playback rates",
-   "summary": "The speed control cycles through `playback-rates`; `downloadable` adds a Download link that saves as `file-name`.",
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "While the speech is still being generated: Play shows a spinner and the other controls wait.",
+   "file": "examples/audio-player/loading.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "When the audio cannot play: the app's message replaces the time, the controls are disabled and Try again sits at the end of the line.",
+   "file": "examples/audio-player/error.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "When the clip cannot be played yet: every control is disabled.",
+   "file": "examples/audio-player/disabled.vue"
+  },
+  {
+   "name": "PlaybackRates",
+   "title": "Playback rates",
+   "group": "Behavior",
+   "summary": "For a long clip a listener may want to speed up: the speed control cycles through `playback-rates`.",
    "file": "examples/audio-player/playback-rates.vue"
   },
   {
-   "name": "Loading",
-   "summary": "The speech is still being generated: Play shows a spinner and the other controls wait.",
-   "file": "examples/audio-player/loading.vue"
+   "name": "Downloadable",
+   "title": "Downloadable",
+   "group": "Behavior",
+   "summary": "When a listener may keep the clip: `downloadable` adds a Download link that saves as `file-name`.",
+   "file": "examples/audio-player/downloadable.vue"
   }
  ]
 }

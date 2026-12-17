@@ -74,6 +74,34 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/module/default.vue`
-- Alignments: `examples/module/alignments.vue`
-- Divided: `examples/module/divided.vue`
+### Default
+
+Use for one section of a page: a header row divided from the body by one hairline. `align="start"`, the default, sits the header at the start edge. The header is a `ModuleHeader`, so the module never re-implements that anatomy.
+
+File: `examples/module/default.vue`
+
+### Layout
+
+#### Center
+
+Use `align="center"` for a section that opens a topic, such as a call to start. The layouts differ only in where the copy sits.
+
+File: `examples/module/center.vue`
+
+#### Split
+
+Use `align="split"` when the headline and a longer description should share a row: the description takes its own column.
+
+File: `examples/module/split.vue`
+
+#### Divided
+
+Use `:divided="false"` on the first module under a hero: its top edge belongs to the hero above it, and the second module draws the one rule between them. A shared edge is invisible on a single module, so the stack is what proves the rule is drawn once.
+
+File: `examples/module/divided.vue`
+
+#### Padded
+
+Turn `padded` off when the body is a grid that owns its cell padding, so the body runs edge to edge.
+
+File: `examples/module/padded.vue`

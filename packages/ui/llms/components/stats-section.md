@@ -84,4 +84,8 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/stats-section/default.vue`
+### Default
+
+Use the band to back a claim with a few headline figures, as the reach section of a marketing page places it: three figures, each with its unit as suffix and a caption beneath. A band with no items renders nothing at all.
+
+File: `examples/stats-section/default.vue`

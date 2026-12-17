@@ -86,4 +86,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/skip-link/default.vue`
+### Default
+
+Use it as the first focusable element of a page with a row of navigation links, so a keyboard user can jump past them. Press Tab to reveal it, then Enter to move focus to the content it skips to.
+
+File: `examples/skip-link/default.vue`

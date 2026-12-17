@@ -77,5 +77,16 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/qr-code/default.vue`
-- Sizes: `examples/qr-code/sizes.vue`
+### Default
+
+Use to hand a link or a secret to a phone, such as adding an account to an authenticator app: an `otpauth://` URI drawn as a QR code, named after what the scan does. Give the setup key as text with a `CopyButton` beside it for people who cannot scan.
+
+File: `examples/qr-code/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side on the same short link: `small` (128 px), `medium` (160 px) and `large` (224 px). The code stays dark on a light plate in both themes.
+
+File: `examples/qr-code/sizes.vue`

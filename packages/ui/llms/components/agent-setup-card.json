@@ -128,15 +128,23 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use it on a console home to help a person connect a coding agent. The catalog card on Claude Code: pick an agent, a link to create the personal token, the Azion docs command that adds the `azion-docs` MCP server with `[TOKEN VALUE]` in its header, and Copy first prompt, whose prompt installs the CLI with the curl script and runs `azion login` before it builds and deploys. Dismiss hides it through `v-model:open`.",
    "file": "examples/agent-setup-card/default.vue"
   },
   {
-   "name": "Dismissible",
-   "file": "examples/agent-setup-card/dismissible.vue"
+   "name": "Connected",
+   "title": "Connected",
+   "group": "States",
+   "summary": "Use it once the agent made its first call. Cursor is picked: the card shows the `~/.cursor/mcp.json` snippet and the Connected status row, without the Dismiss button (`:closable=\"false\"`).",
+   "file": "examples/agent-setup-card/connected.vue"
   },
   {
-   "name": "Connected",
-   "file": "examples/agent-setup-card/connected.vue"
+   "name": "Dismissible",
+   "title": "Dismissible",
+   "group": "Behavior",
+   "summary": "Use it when the person may hide the card and bring it back later. The card waits for the agent's first call, and a button shows it again after Dismiss; an app persists `open` as the `ui.onboarding` preference.",
+   "file": "examples/agent-setup-card/dismissible.vue"
   }
  ],
  "docs": "components/agent-setup-card.md"

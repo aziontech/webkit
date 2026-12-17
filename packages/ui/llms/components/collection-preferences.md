@@ -112,6 +112,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/collection-preferences/default.vue`
-- InADrawer: `examples/collection-preferences/in-a-drawer.vue`
-- Disabled: `examples/collection-preferences/disabled.vue`
+### Types
+
+#### Default
+
+The default `container="dialog"`, for a table toolbar where people set several preferences at once. The cog button opens a dialog with page size, the columns (show, hide and move up or down; a locked column always shows), wrap lines, striped rows and density. Nothing changes until Confirm; Cancel, Esc and the close button discard the draft.
+
+File: `examples/collection-preferences/default.vue`
+
+#### In adrawer
+
+`container="drawer"` opens the panel from the side, for a page that keeps the table in view. `sections` keeps only the columns and the density, and the `trigger` slot replaces the cog with a labelled button.
+
+File: `examples/collection-preferences/in-a-drawer.vue`
+
+### States
+
+#### Disabled
+
+`disabled` while the table cannot take preferences yet, such as during its first load: the cog trigger is off and the panel does not open.
+
+File: `examples/collection-preferences/disabled.vue`

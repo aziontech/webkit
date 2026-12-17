@@ -116,6 +116,48 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/carousel/default.vue`
-- Peek: `examples/carousel/peek.vue`
-- Titled cards: `examples/carousel/titled-cards.vue`
+### Variants
+
+#### Default
+
+Use for a row of customer quotes that reads as one ruled strip, as the home page shows them: `variant="strip"`, the default, with five large cards that meet with no gutter. They are wider together than the row, so the track scrolls, both controls are live and the row fades at the end that continues. Drag the track, swipe it, or focus it and use the arrow keys: the step controls are one way in, not the only one. Each control disables itself at its end of the track, so a reader is never offered a step that does nothing.
+
+File: `examples/carousel/default.vue`
+
+#### Cards
+
+Use when each card stands on its own, such as a set of quotes in a band: `variant="cards"` separates the cards with a gutter and rounds each one.
+
+File: `examples/carousel/cards.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole `size` scale of `Carousel.Item` side by side: `small` for short quotes and links, `medium` (the default) for use cases and feature cards, `large` for full customer quotes. Size each card with `size`, never with a width class.
+
+File: `examples/carousel/sizes.vue`
+
+### Content
+
+#### Titled cards
+
+Use to give the row a title, such as See how to use above use-case cards: the `header` slot puts the band's title on the row the step controls sit in, with the controls at its end. The cards use `variant="cards"` and keep the default medium width. For the whole band of eyebrow, title, text and link cards, reach for `card-carousel-section` instead of composing one.
+
+File: `examples/carousel/titled-cards.vue`
+
+### Behavior
+
+#### Peek
+
+Use to tell a reader the track continues before they touch a control: small cards, so one lands part-way across the trailing edge under the fade. Narrow the viewport and the peek stays. The card width is fixed, so the row simply shows fewer of them.
+
+File: `examples/carousel/peek.vue`
+
+### Compositions
+
+#### Markdown
+
+Use to put a carousel in a docs page: `DocMarkdown` turns a `<Carousel>` tag into a real `Carousel`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component. Each slide is a `<CarouselItem>` tag holding other tags (here `<Quote />`), and `DocMarkdown` adds the previous and next controls.
+
+File: `examples/carousel/markdown.vue`

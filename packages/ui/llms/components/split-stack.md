@@ -72,5 +72,16 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/split-stack/default.vue`
-- Sticky: `examples/split-stack/sticky.vue`
+### Default
+
+Use for a run of product bands on a marketing page: three `MediaSplit` bands at `size="large"`, not pinned, so the frames and the shared hairlines are the only thing on show. Each band is two frames, side by side, with a registration mark in every corner of both halves. Every band after the first pulls up one pixel, so neighbouring rules overlap into a single hairline.
+
+File: `examples/split-stack/default.vue`
+
+### Behavior
+
+#### Sticky
+
+Use `sticky` for a run the reader should keep in view while scrolling, and `flush` when the stack sits directly under an element that already draws its top rule. From `lg` up each band pins under the site header one spacing step lower than the band before it, so the bands already read stay visible as ledges above the one being read; below `lg` they stack in normal flow. The example cannot scroll itself, so it shows the resting state; scroll the page to see the pile form.
+
+File: `examples/split-stack/sticky.vue`

@@ -335,6 +335,52 @@ packages/ui/src/components/ai/prompt-input/
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/prompt-input/default.vue`
-- Streaming: `examples/prompt-input/streaming.vue`
-- CharacterLimit: `examples/prompt-input/character-limit.vue`
+### Default
+
+Use as the composer of a full assistant: attach files (pick, drop or paste), a model and effort picker (star a model to add it to the favorites; the bar under the panel holds a speed toggle, Ultracode and the access mode), dictation, a voice-conversation control that becomes Submit once there is something to send, and a row under the box with a project picker, files, plugins and a desktop-app link. Enter submits, Shift+Enter adds a line.
+
+File: `examples/prompt-input/default.vue`
+
+### Statuses
+
+#### Streaming
+
+Use `status="streaming"` while the response is generated: the Submit control becomes Stop, and the reader can keep typing but cannot send until it ends or they stop it. After a submit the composer is `pending` first, with the same Stop, until the first tokens arrive.
+
+File: `examples/prompt-input/streaming.vue`
+
+### States
+
+#### Disabled
+
+Use while the assistant is unavailable: `disabledReason` shows why under the box and keeps the text area focusable and described by it, while the voice control and every composed part are disabled.
+
+File: `examples/prompt-input/disabled.vue`
+
+### Content
+
+#### Attachments and actions
+
+Use when the reader may send files with the prompt: `v-model:files` with `accept`, `maxFiles` and `maxFileSize`. Picked, dropped or pasted files appear as tokens with their upload state, a failed upload blocks Submit until it is removed, and files past the limits are refused with the reason under the box.
+
+File: `examples/prompt-input/attachments-and-actions.vue`
+
+### Behavior
+
+#### Character limit
+
+Use `maxLength` when the model or the channel takes a limited prompt, here 280 characters: the counter appears once the prompt reaches 80% of it (224 characters) and shows how many are used, and over the limit the frame and counter turn danger and Submit disables. A short prompt shows no counter.
+
+File: `examples/prompt-input/character-limit.vue`
+
+#### Shortcut menus
+
+Use `menus` when the reader may run commands or point at resources, here `/` for commands and `@` for resources: typing a trigger at the start of a word opens a filtered list above the input (arrows, Enter or Tab, Escape); a choice inserts `@checkout-web` and adds it to `v-model:references`, shown as removable chips; `submit` receives the text and the references still in it.
+
+File: `examples/prompt-input/shortcut-menus.vue`
+
+#### Queue
+
+Use `queueable` when the reader may send more while a response streams: Stop and Submit sit side by side, and Enter or Submit adds the prompt to the `PromptQueue` above the composer, where the reader can remove it before it is sent.
+
+File: `examples/prompt-input/queue.vue`

@@ -68,5 +68,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/cli-terminal-section/default.vue`
-- Script: `examples/cli-terminal-section/script.vue`
+### Default
+
+Use the band to show a command-line flow, as the Functions page does: the two-command deploy, then a curl to the domain the CLI hands back, under the headline and its install button. An empty `session` renders nothing at all.
+
+File: `examples/cli-terminal-section/default.vue`
+
+### Script
+
+Use `script` to type a recorded session live in the terminal widget, here `deploy`: `script` picks `start` or `deploy` and wins over `session`. The stage rises in the first time it scrolls into view, and is drawn at rest under reduced motion.
+
+File: `examples/cli-terminal-section/script.vue`

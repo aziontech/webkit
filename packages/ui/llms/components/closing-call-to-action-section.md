@@ -106,6 +106,52 @@ One built-in string pair: the typed line's pause control reads `common.pauseAnim
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/closing-call-to-action-section/default.vue`
-- Variants: `examples/closing-call-to-action-section/variants.vue`
-- Command: `examples/closing-call-to-action-section/command.vue`
+### Variants
+
+#### Default
+
+Use the `panel` close, the default, to end a solution page: the eyebrow, the headline and the sentence on one surface, the white and the outlined button side by side, over the short closing frame. A band with no title renders nothing.
+
+File: `examples/closing-call-to-action-section/default.vue`
+
+#### Primary
+
+Use `variant="primary"` for the loud close of a page that ends on its one ask: a centred headline under the pixelated texture, over the tall closing frame. It draws no eyebrow, even when one is passed.
+
+File: `examples/closing-call-to-action-section/primary.vue`
+
+#### Frame
+
+Use `variant="frame"` when the page ends on a band that carries its own actions (a listing, a legal page): it draws the bare closing frame, with no copy and no gap before it.
+
+File: `examples/closing-call-to-action-section/frame.vue`
+
+### Content
+
+#### Single action
+
+Use the single-action `panel` close when the page has one next step, such as the Careers page sending readers to its open roles, over the short closing frame.
+
+File: `examples/closing-call-to-action-section/single-action.vue`
+
+#### Command
+
+Use `command` when the next step is a shell command: the `primary` close sets a copyable install line before its actions, draws the `$` prompt and copies the command as written.
+
+File: `examples/closing-call-to-action-section/command.vue`
+
+### Behavior
+
+#### Audiences
+
+Use `audiences` on the `primary` close when the reader may be a person or an agent: a switch under the title. For humans opens on two actions; For agents swaps in a copyable prompt and the agent docs. The typed word loops under both, and the description closes the band under it.
+
+File: `examples/closing-call-to-action-section/audiences.vue`
+
+### Compositions
+
+#### Stacked
+
+Use this when two closings stack on one page: the upper `panel` turns `hatch` off, so only the lower `primary` draws the closing frame.
+
+File: `examples/closing-call-to-action-section/stacked.vue`

@@ -120,5 +120,24 @@ The frame is static apart from its resize handles.
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/browser-frame/default.vue`
-- LongAddress: `examples/browser-frame/long-address.vue`
+### Default
+
+Use to show a real screen built from Azion UI components, such as a platform page, at the width of its container and the default 800-pixel height. Drag the right edge to change the width, the bottom edge to change the height, or the corner to change both, and the grid, the header and the closing band reflow.
+
+File: `examples/browser-frame/default.vue`
+
+### Sizes
+
+#### Breakpoints
+
+Use to show one screen at device sizes side by side: mobile (375 × 812), tablet (768 × 1024) and desktop (1280 × 800), each pinned with `width` and `height`. Mobile and tablet sit side by side on wide canvases and wrap below on narrow ones; the desktop frame takes its own row. Each viewport resolves its own breakpoints and scrolls its content inside, and a frame wider than its column is scaled down to fit instead of clamped.
+
+File: `examples/browser-frame/breakpoints.vue`
+
+### Content
+
+#### Long address
+
+Use when the address is a long URL in a narrow column, such as a deep documentation page. The leading part ellipsizes and the last 12 characters always stay visible.
+
+File: `examples/browser-frame/long-address.vue`

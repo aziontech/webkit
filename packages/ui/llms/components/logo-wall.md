@@ -87,6 +87,32 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/logo-wall/default.vue`
-- Wall: `examples/logo-wall/wall.vue`
-- Rectangle: `examples/logo-wall/rectangle.vue`
+### Variants
+
+#### Default
+
+Use it for a customer band where one of the customers speaks: six marks on the start edge, a `Quote` on the end edge, in square cells (`variant="square"`, the default). Each cell is a `card-grid` frame cell. A mark with a success case is a whole-square link to it: hover or `Tab` to one and a wash rises behind it, the mark lifts, and `Read story` slides in under it. A mark without one is only its mark. From `lg` up the band splits: the wall takes half the width, two to a row until `xl` and three from it, and the quote is centred beside it in a panel that never sets the band's height, so the cells stay squares whatever the quotation's length. Beside a quote the wall takes exactly six marks. iFood and Itaú carry `shape: 'compact'`, which sets a near-square mark taller so it reads at the same weight as the wordmarks. The wall assumes a surrounding `registration-frame` draws its outer rules, which is why the snippet includes one.
+
+File: `examples/logo-wall/default.vue`
+
+#### Rectangle
+
+Use it to fit nine customers beside a quote without making the band taller. `variant="rectangle"` sets every cell at 3:2, and beside `aside` the wall holds three columns from `lg`, so three rows of rectangles take the height two rows of squares do. Below `sm` the wall keeps three columns, so nine marks never leave a ragged row. A mark with a story links to it, and hover or `Tab` reveals `Read story` under it; the marks without one stay plain.
+
+File: `examples/logo-wall/rectangle.vue`
+
+### States
+
+#### Unlinked
+
+Use it when no customer has a story to link to. Without an `href` a cell is only its mark: no wash, no lift, no label and no tab stop, so `Tab` walks straight past the wall. Link a mark only when there is somewhere worth going: a wall of links to nowhere costs a reader a tab stop per cell and gives nothing back.
+
+File: `examples/logo-wall/unlinked.vue`
+
+### Layout
+
+#### Wall
+
+Use it for a band of customer marks with no quote. With nothing in `aside` the wall spans the full width, six to a row from `lg`: the same cell size as the three-column wall beside a quote, so the two layouts share one rhythm. Twelve different marks fill two full rows, each customer once; give the wall a multiple of six so the last row is never ragged. With empty `items` the band renders nothing, never an empty frame.
+
+File: `examples/logo-wall/wall.vue`

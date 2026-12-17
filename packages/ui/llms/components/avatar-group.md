@@ -89,6 +89,32 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/avatar-group/default.vue`
-- Sizes: `examples/avatar-group/sizes.vue`
-- Overflow: `examples/avatar-group/overflow.vue`
+### Default
+
+A few people on a card or a row, such as a team: five people, three shown overlapping and a `+2` button that lists the other names.
+
+File: `examples/avatar-group/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small` for table cells, `medium` (the default) for cards and headers, `large` for a profile band.
+
+File: `examples/avatar-group/sizes.vue`
+
+### Layout
+
+#### Vertical
+
+`orientation="vertical"` stacks the avatars down a narrow rail, such as who is viewing a page now.
+
+File: `examples/avatar-group/vertical.vue`
+
+### Behavior
+
+#### Overflow
+
+A large team, here 40 people: `max` keeps four avatars, and the `+36` button opens a list that scrolls through the hidden names.
+
+File: `examples/avatar-group/overflow.vue`

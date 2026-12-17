@@ -116,15 +116,44 @@
  "examples": [
   {
    "name": "ListPage",
+   "title": "List page",
+   "summary": "Use on a first-level list page: medium h1, one-line description, and the medium actions on the right, the outlined Documentation and the primary create action at one height. On a phone they stack, each at full width.",
    "file": "examples/page-header/default.vue"
   },
   {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "Pick `size` by the depth of the page: `large` for a creation hub headline, `medium` for a first-level page, `small` for detail tabs and settings sub-pages.",
+   "file": "examples/page-header/sizes.vue"
+  },
+  {
+   "name": "RichDescription",
+   "title": "Rich description",
+   "group": "Content",
+   "summary": "Use the `description` slot when one plain sentence is not enough and the description needs inline actions, such as Buttons with `variant=\"link\"`.",
+   "file": "examples/page-header/rich-description.vue"
+  },
+  {
+   "name": "WithInfo",
+   "title": "With info",
+   "group": "Content",
+   "summary": "Use to offer page help beside the title. `ConsoleLayout.ToolsTrigger` first in the `meta` slot puts the `Info` link right after the title, on the same line. Inside `ConsoleLayout` it opens the page's `HelpPanel` in the tools region; rendered alone, as here, it only emits `click`.",
+   "file": "examples/page-header/with-info.vue"
+  },
+  {
    "name": "SettingsPage",
+   "title": "Settings page",
+   "group": "Compositions",
+   "summary": "Use on a settings sub-page or as the heading of a tab: small title and description, no actions. On a tab of a tabbed resource page the page's h1 is the resource name, so the tab's title is an h2 (`heading-level=\"2\"`).",
    "file": "examples/page-header/settings-page.vue"
   },
   {
-   "name": "Sizes",
-   "file": "examples/page-header/sizes.vue"
+   "name": "DetailPage",
+   "title": "Detail page",
+   "group": "Compositions",
+   "summary": "Use on a detail page outside `ConsoleLayout`: the `breadcrumbs` trail above, a decorative `icon` before the title, status tags in `meta` beside it, the actions on the right and the section `tabs` across the bottom. Inside the console a tabbed resource page opens on `PageTabs` instead.",
+   "file": "examples/page-header/detail-page.vue"
   }
  ],
  "docs": "components/page-header.md"

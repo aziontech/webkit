@@ -125,5 +125,42 @@ _None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS comp
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/subagent-card/default.vue`
-- WithMessages: `examples/subagent-card/with-messages.vue`
+### Default
+
+Use one card for each helper agent the main agent starts, shown while it works: `status="running"` is the default, with its status in text, how long it worked and a summary line of what it does now. The status cards that follow go in the order a run goes through them.
+
+File: `examples/subagent-card/default.vue`
+
+### Statuses
+
+#### Pending
+
+Use `status="pending"` while the helper waits on the reader, such as for permission to deploy to production. The status reads Waiting, and the time stops counting.
+
+File: `examples/subagent-card/pending.vue`
+
+#### Success
+
+Use `status="success"` once the helper is done; the status reads Completed and the summary line says what it found.
+
+File: `examples/subagent-card/success.vue`
+
+#### Error
+
+Use `status="error"` when the helper failed; the status reads Failed and the summary line gives the cause.
+
+File: `examples/subagent-card/error.vue`
+
+#### Canceled
+
+Use `status="canceled"` when someone stopped the helper; the status reads Stopped and the summary line says who.
+
+File: `examples/subagent-card/canceled.vue`
+
+### Content
+
+#### With messages
+
+Use when the reader may follow what a helper does: a running helper opened to its task and its own messages, with Stop and a nested helper inside it, and a failed helper whose error is the summary line.
+
+File: `examples/subagent-card/with-messages.vue`

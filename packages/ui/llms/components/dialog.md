@@ -108,6 +108,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/dialog/default.vue`
-- Sizes: `examples/dialog/sizes.vue`
-- ScrollContent: `examples/dialog/scroll-content.vue`
+### Default
+
+Use it for a short task or a decision that needs the whole attention of the reader: a medium modal opened from a trigger, with header, body and footer panel regions. `Dialog.Content` renders the overlay, and the header gets the close button on its own.
+
+File: `examples/dialog/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole `size` scale side by side: `small`, `medium` (the default), `large` and `xlarge`. Each caps the panel max-width from the `md` breakpoint up; below `md` the dialog is a full-width bottom sheet whatever its `size`.
+
+File: `examples/dialog/sizes.vue`
+
+### Layout
+
+#### Scroll content
+
+Use it when the body is taller than the dialog, from `md` up: the panel stays centred above the page and bounds the surface, and `PanelBody` is the only region that scrolls, so the title and the footer actions stay put while the body moves. Open it from the trigger.
+
+File: `examples/dialog/scroll-content.vue`
+
+#### Scroll content mobile
+
+The same overflowing body below `md`, where the dialog is a full-width bottom sheet capped at 80% of the visible viewport (`dvh`, so the cap follows the browser toolbars instead of the largest viewport). Use it to check three things on a phone: the body scrolls to its last row, the title stays at the top, and the footer actions stay on screen instead of sitting under the URL bar.
+
+File: `examples/dialog/scroll-content-mobile.vue`

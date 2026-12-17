@@ -96,6 +96,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/file-token-group/default.vue`
-- Uploading: `examples/file-token-group/uploading.vue`
-- Horizontal: `examples/file-token-group/horizontal.vue`
+### Default
+
+Use it under a `FileDropzone` with a Browse files button to list the files a person picked: dropped or picked files join the list as tokens with a type glyph and size, a file over 300 MB stays in the list with its error, an empty file carries a warning, and each token's remove button takes it out.
+
+File: `examples/file-token-group/default.vue`
+
+### States
+
+#### Uploading
+
+Use it while the files upload: a determinate bar on the file with a known progress, an indeterminate bar on the one still starting, a finished file with its last-modified date, and a refused one with its reason.
+
+File: `examples/file-token-group/uploading.vue`
+
+#### Readonly
+
+Use it for files that were already sent, such as a request's attachments. `readonly` hides the remove buttons, so the files read as a list.
+
+File: `examples/file-token-group/readonly.vue`
+
+### Layout
+
+#### Horizontal
+
+Use it where vertical space is short, such as under a message composer. `orientation="horizontal"` wraps compact tokens in rows; `limit` shows three and a Show more toggle for the rest.
+
+File: `examples/file-token-group/horizontal.vue`

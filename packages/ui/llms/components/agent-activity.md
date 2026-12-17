@@ -110,6 +110,42 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/agent-activity/default.vue`
-- Statuses: `examples/agent-activity/statuses.vue`
-- Streaming: `examples/agent-activity/streaming.vue`
+### Default
+
+An agent at work, under a chat answer: the running step shows with a spinner and the file it reads, and `4 steps` expands the two finished steps and the one still pending.
+
+File: `examples/agent-activity/default.vue`
+
+### Statuses
+
+#### Pending
+
+A run that is queued and has not started: every step is `pending`, so the collapsed line shows the first one, muted.
+
+File: `examples/agent-activity/pending.vue`
+
+#### Success
+
+A finished run, open on its list: every step is done, except one the run did not need, which is `skipped` and muted. When a live run finishes, screen readers hear how many steps were done.
+
+File: `examples/agent-activity/success.vue`
+
+#### Error
+
+A failed run: the collapsed line shows the failed step with its reason in `description`, not the canceled steps after it. When a live run fails, screen readers hear the failed step.
+
+File: `examples/agent-activity/error.vue`
+
+#### Canceled
+
+A run the person stopped, open on its list: the steps that did not run are `canceled` and muted. When a live run stops, screen readers hear it as stopped, never as finished.
+
+File: `examples/agent-activity/canceled.vue`
+
+### Behavior
+
+#### Streaming
+
+Use while the agent works live. Run the agent and the steps tick over: each one runs, then turns done while the next starts, and screen readers hear a step only once it stays current for a second.
+
+File: `examples/agent-activity/streaming.vue`

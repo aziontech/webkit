@@ -100,6 +100,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/copy-text/default.vue`
-- Sizes: `examples/copy-text/sizes.vue`
-- Long value: `examples/copy-text/long-value.vue`
+### Default
+
+Use for a value a person copies, such as a design token: the value in monospace with an always-visible copy button. Activating it copies the value and briefly confirms.
+
+File: `examples/copy-text/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small` for dense tables and lists, `medium` (the default) for prose and cards.
+
+File: `examples/copy-text/sizes.vue`
+
+### Layout
+
+#### Long value
+
+Use for a long value in a narrow container, such as a CNAME in a details panel: the value stays on one line and truncates in the middle, so its end stays visible. Name the copy button with `aria-label` when the value has a label of its own; without one the button is named `Copy` and the full value.
+
+File: `examples/copy-text/long-value.vue`
+
+#### Wrap lines
+
+Use `wrap-lines` when the person must read the whole value, such as a CNAME they type into a DNS provider: the value breaks onto more lines instead of truncating, and the copy button sits at the top of the first line.
+
+File: `examples/copy-text/wrap-lines.vue`

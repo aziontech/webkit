@@ -120,5 +120,16 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/quote-tabs/default.vue`
-- Fallback: `examples/quote-tabs/fallback.vue`
+### Default
+
+Use it to let several clients speak in one band, one quotation on screen at a time; here six. Left alone the band moves to the next client every five seconds, with an orange hairline filling along the panel's bottom edge; pointing at the band or reaching it with `Tab` holds the quotation. Click a card, or focus the wall and use the arrow keys: `Tab` reaches only the selected card, `ArrowRight` and `ArrowLeft` move and select, wrapping at either end, and `Home` and `End` jump to the first and last client. A card later in the wall brings its quotation in from the right and sends the old one out to the left; an earlier card reverses it. The selected card sits on `--bg-selected`. Fourbank passes a registry `mark` instead of a `logo`, so it is drawn in the theme's one ink.
+
+File: `examples/quote-tabs/default.vue`
+
+### States
+
+#### Fallback
+
+Use it to add a client before its artwork lands. Acme has neither a colour `logo` nor a registered `mark`, so its card and its panel write the client's name in heading type where the logo would sit. The card keeps its size either way, and adding the logo later changes nothing else at the call site.
+
+File: `examples/quote-tabs/fallback.vue`

@@ -96,6 +96,30 @@ No built-in strings: the group name comes from the Field or the consumer's `aria
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/color-swatch-picker/default.vue`
-- WithSettingsRow: `examples/color-swatch-picker/with-settings-row.vue`
-- Disabled: `examples/color-swatch-picker/disabled.vue`
+### Default
+
+Use to pick one colour from a short fixed palette, such as an accent colour: eight swatches ordered by hue, with Blue chosen and the group named by `aria-label`. The chosen swatch draws a ring; one tab stop, and the arrow keys move the choice.
+
+File: `examples/color-swatch-picker/default.vue`
+
+### States
+
+#### Disabled
+
+Use when the colour cannot change right now: `disabled` dims every swatch and keeps the chosen ring visible; no swatch can be chosen.
+
+File: `examples/color-swatch-picker/disabled.vue`
+
+#### Readonly
+
+Use when the person may see the colour but not change it: `readonly` keeps the chosen ring, the swatches stay focusable, hover draws nothing and the choice does not move.
+
+File: `examples/color-swatch-picker/readonly.vue`
+
+### Compositions
+
+#### With settings row
+
+Use on a settings page: the picker in a `SettingsRow` titled Accent color on a `Card`, the way organization settings place it, with `aria-label` bound to the row title.
+
+File: `examples/color-swatch-picker/with-settings-row.vue`

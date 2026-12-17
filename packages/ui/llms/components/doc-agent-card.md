@@ -94,6 +94,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-agent-card/default.vue`
-- Narrow: `examples/doc-agent-card/narrow.vue`
-- Markdown: `examples/doc-agent-card/markdown.vue`
+### Default
+
+Use the card where a docs page hands the reader a prompt for their agent. This is the reference card from the catalog strings: the title, what the prompt gives the agent and the inline `CopyPromptButton` on the left; "Prefer the guided route?" and the orange `Agent setup` over the halftone on the right, behind a vertical divider.
+
+File: `examples/doc-agent-card/default.vue`
+
+### Layout
+
+#### Narrow
+
+Use the card as is in a narrow column, such as a phone-width container: the columns stack and the divider turns horizontal; the halftone stays in the guided row's corner.
+
+File: `examples/doc-agent-card/narrow.vue`
+
+### Compositions
+
+#### Markdown
+
+Use the `<AgentCard>` tag in a docs page: `DocMarkdown` turns it into a real `DocAgentCard`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/doc-agent-card/markdown.vue`

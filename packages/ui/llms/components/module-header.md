@@ -82,6 +82,44 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/module-header/default.vue`
-- Alignments: `examples/module-header/alignments.vue`
-- Sizes: `examples/module-header/sizes.vue`
+### Default
+
+Use to open a section: eyebrow, headline and description, centered (`align="center"`, the default) inside the frame. The frame's bottom rule divides the header from the section body, so no margin is needed below it.
+
+File: `examples/module-header/default.vue`
+
+### Sizes
+
+#### Sizes
+
+Pick `size` by how loud the header should be: `small`, `medium` and `large` move the headline between `text-heading-lg`, `text-heading-xl` and `text-heading-2xl`. The description stays at reading size in all three, and the heading stays an `h2`, so the page outline is unaffected by how loud a header is.
+
+File: `examples/module-header/sizes.vue`
+
+### Content
+
+#### With actions
+
+Use the `actions` slot for the calls to action under the header. It owns its own responsive layout: the controls stack full-width below `sm` and return to a content-width row above it, centered only when the header is.
+
+File: `examples/module-header/with-actions.vue`
+
+### Layout
+
+#### Start
+
+Use `align="start"` for a header that reads with the content below it, such as a section of a docs or product page. It shares the centered layout's single column and differs only in alignment.
+
+File: `examples/module-header/start.vue`
+
+#### Split
+
+Use `align="split"` for a wide section: the headline and its description sit in a three-column grid, which makes the header read as one row instead of a tall stack.
+
+File: `examples/module-header/split.vue`
+
+#### Description widths
+
+Pick `descriptionWidth` for the split layout by comparing both: `narrow` keeps the description to the third column; `wide` runs it across the middle column too, for a description long enough to stack into a tall block on its own.
+
+File: `examples/module-header/description-widths.vue`

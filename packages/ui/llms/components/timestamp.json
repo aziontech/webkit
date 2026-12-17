@@ -63,14 +63,44 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "group": "Types",
+   "summary": "The default `format=\"local\"`: the date and time in the app's time zone, for audit records, logs and most places a moment shows. Activate it to open the panel with the UTC, local, relative and raw values, each with a copy button.",
    "file": "examples/timestamp/default.vue"
   },
   {
-   "name": "Time zone",
+   "name": "Utc",
+   "title": "Utc",
+   "group": "Types",
+   "summary": "`format=\"utc\"` shows the date and time in UTC, for logs and requests where people compare times across regions.",
+   "file": "examples/timestamp/utc.vue"
+  },
+  {
+   "name": "Relative",
+   "title": "Relative",
+   "group": "Types",
+   "summary": "`format=\"relative\"` shows a phrase such as `5 minutes ago` that updates every minute, for recent activity where the age matters more than the exact time.",
+   "file": "examples/timestamp/relative.vue"
+  },
+  {
+   "name": "Time",
+   "title": "Time",
+   "group": "Types",
+   "summary": "`format=\"time\"` shows the time alone, for a row under a date header that already names the day.",
+   "file": "examples/timestamp/time.vue"
+  },
+  {
+   "name": "TimeZone",
+   "title": "Time zone",
+   "group": "Behavior",
+   "summary": "Use it when people pick the zone they read times in. A labelled time zone field (a `Select` fed through `options`) is bound to the provider's `time-zone`: changing it changes every local time below at once, and the panel adds your browser's time when the zones differ.",
    "file": "examples/timestamp/time-zone.vue"
   },
   {
-   "name": "Log details",
+   "name": "LogDetails",
+   "title": "Log details",
+   "group": "Compositions",
+   "summary": "Timestamps in the details panel of one request, beside its status code, where people copy the exact UTC value into a query.",
    "file": "examples/timestamp/log-details.vue"
   }
  ],

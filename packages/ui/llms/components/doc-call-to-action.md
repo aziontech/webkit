@@ -71,6 +71,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-call-to-action/default.vue`
-- Two actions: `examples/doc-call-to-action/two-actions.vue`
-- Markdown: `examples/doc-call-to-action/markdown.vue`
+### Default
+
+Use it for the closing offer at the foot of the page rail: wordmark, headline, one line of copy and one action, at the rail's width.
+
+File: `examples/doc-call-to-action/default.vue`
+
+### Content
+
+#### Two actions
+
+Add a secondary outlined action when there is a real alternative to the primary one; it stacks under the primary.
+
+File: `examples/doc-call-to-action/two-actions.vue`
+
+### Compositions
+
+#### Markdown
+
+Use the `<CallToAction>` tag in a docs page: `DocMarkdown` turns it into a real `DocCallToAction`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component. The text between the tags is the offer copy.
+
+File: `examples/doc-call-to-action/markdown.vue`

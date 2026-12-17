@@ -161,6 +161,36 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/markdown-editor/default.vue`
-- Disabled: `examples/markdown-editor/disabled.vue`
-- Readonly: `examples/markdown-editor/readonly.vue`
+### Default
+
+Use it for a reply or a note that people write in Markdown. They format from the toolbar or with Ctrl/⌘+B, I and K, check the result on the Preview tab, and type @ to mention a teammate from `mentions`.
+
+File: `examples/markdown-editor/default.vue`
+
+### States
+
+#### Disabled
+
+Use `disabled` when the note cannot be written right now. It turns off the field, the toolbar, the tabs and the mention menu.
+
+File: `examples/markdown-editor/disabled.vue`
+
+#### Readonly
+
+Use `readonly` to show a note someone wrote. It opens on the Preview tab and hides the toolbar, so a reader sees the rendered note; Write still shows the source. This note uses every format.
+
+File: `examples/markdown-editor/readonly.vue`
+
+#### Invalid
+
+Use it inside a `Field` with an error when the text breaks a rule, such as an empty required reply. `invalid` draws the danger border on the field and the preview.
+
+File: `examples/markdown-editor/invalid.vue`
+
+### Compositions
+
+#### With footer
+
+Use the `footer` slot for the composer of a ticket. It holds an attach button that lists the picked files and a Send reply button, disabled while the reply is empty, that posts the reply above and clears the field.
+
+File: `examples/markdown-editor/with-footer.vue`

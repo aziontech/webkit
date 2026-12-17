@@ -104,6 +104,90 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/item/default.vue`
-- Outline: `examples/item/outline.vue`
-- Muted: `examples/item/muted.vue`
+### Variants
+
+#### Default
+
+Use the default surface for a single row with a title, a description and a trailing action, such as a workload in a details panel.
+
+File: `examples/item/default.vue`
+
+#### Outline
+
+Use `variant="outline"` when a row stands alone on the page and needs a visible border to read as one unit.
+
+File: `examples/item/outline.vue`
+
+#### Muted
+
+Use `variant="muted"` for a secondary row, such as a paused workload, that should recede behind the active ones.
+
+File: `examples/item/muted.vue`
+
+#### Inline
+
+Use `variant="inline"` when rows sit directly on the page with no card and no dividers: it removes the outer padding so items sit flush, here in a gapped `ItemGroup`.
+
+File: `examples/item/inline.vue`
+
+#### Option
+
+Use `variant="option"` for the chooser rows under a search field in a create flow (a workload, a host): the 40 px row is as tall as the `large` search field above it. Each row is a `clickable` Item, so the row is a native button; the pressed one fills with the selected surface and shows a check. The variant sets its own density, so `size` does not change it.
+
+File: `examples/item/option.vue`
+
+### Types
+
+#### With avatar
+
+Use the default `ItemMedia` type with an `Avatar` for profile-style rows, such as a person to invite.
+
+File: `examples/item/with-avatar.vue`
+
+#### With icon media
+
+Use `ItemMedia` with `type="icon"` to frame a leading icon before the title and the description, such as a security alert.
+
+File: `examples/item/with-icon-media.vue`
+
+#### With image media
+
+Use `ItemMedia` with `type="image"` to crop a thumbnail at the start of the row; a second `ItemContent` column can show metadata such as a duration.
+
+File: `examples/item/with-image-media.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `medium` (the default) for a regular row, `small` for a compact row with reduced padding and gap, in a dense panel or list.
+
+File: `examples/item/sizes.vue`
+
+### Layout
+
+#### Groups
+
+Use `ItemGroup` for an off-card list: it stacks rows with a gap between them (no dividers) and forces its items inline (no per-item surface or padding) to avoid a box-in-box effect.
+
+File: `examples/item/groups.vue`
+
+#### With list
+
+Use `ItemList` for an in-card list: placed inside a `Card` with `padded=false`, rows are separated by full-width dividers and sit flush to the card edges.
+
+File: `examples/item/with-list.vue`
+
+#### With list links
+
+Use link rows inside an `ItemList` when each row opens a record: each whole row is an anchor set by `href` (`data-variant` forced to `default` by the list), separated by full-width dividers, with row-level hover and a focus-visible ring on Tab.
+
+File: `examples/item/with-list-links.vue`
+
+### Behavior
+
+#### With link
+
+Use `href` when the whole row navigates: the row renders as an anchor, the single focusable element of the row, with row-level hover and the focus-visible ring. Tab to a row to see it.
+
+File: `examples/item/with-link.vue`

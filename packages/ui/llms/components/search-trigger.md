@@ -99,6 +99,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/search-trigger/default.vue`
-- Collapsible: `examples/search-trigger/collapsible.vue`
-- Disabled: `examples/search-trigger/disabled.vue`
+### Default
+
+The search entry of a header: the field-shaped button that opens the command palette, with its ⌘K / Ctrl K keycap.
+
+File: `examples/search-trigger/default.vue`
+
+### States
+
+#### Disabled
+
+Search is unavailable: out of the tab order and no click. When the person can fix the cause, or it is temporary, give the reason with `disabled-reason` instead.
+
+File: `examples/search-trigger/disabled.vue`
+
+#### Disabled reason
+
+`disabled-reason` says why search is unavailable: the button stays in the tab order, carries the reason as its title and does not open, and the reason is also shown beside it so keyboard and touch users can read it.
+
+File: `examples/search-trigger/disabled-reason.vue`
+
+### Layout
+
+#### Collapsible
+
+Use in a header that narrows on small screens. `collapsible` folds the trigger to the magnifier in a container under 47rem, and keeps the full field in one of 47rem or more (clipped on a phone).
+
+File: `examples/search-trigger/collapsible.vue`

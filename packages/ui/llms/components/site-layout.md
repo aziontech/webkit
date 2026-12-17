@@ -106,5 +106,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/site-layout/default.vue`
-- Nav overlay: `examples/site-layout/navigation-overlay.vue`
+### Default
+
+Use for the chrome around a marketing page of sections: SiteHeaderSection with a mega-menu and the account actions, the hero and a framed section in the slot, and SiteFooterSection closing the frame. The bar's search opens the ⌘K palette with every navigation destination.
+
+File: `examples/site-layout/default.vue`
+
+### Navigation overlay
+
+Use `nav-overlay` on a home page whose hero fills the top of the window: the bar floats over the first band instead of stacking above it, stays sticky to the end of the page, and the footer still closes it.
+
+File: `examples/site-layout/navigation-overlay.vue`

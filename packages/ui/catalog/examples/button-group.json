@@ -2,12 +2,30 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "A toolbar of icon actions above a code panel: Copy and Format are plain actions, Wrap lines is a toggle that reports its pressed state, and Download opens a menu. Each button names itself in a tooltip; one Tab stop enters the toolbar and the arrow keys move between its buttons.",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "A toolbar of icon actions above a code panel, in the default `variant=\"ghost\"` at `size=\"large\"`: Copy and Format are plain actions, Wrap lines is a toggle that reports its pressed state, and Download opens a menu. Each button names itself in a tooltip; one Tab stop enters the toolbar and the arrow keys move between its buttons.",
    "file": "examples/button-group/default.vue"
   },
   {
+   "name": "Outline",
+   "title": "Outline",
+   "group": "Variants",
+   "summary": "`variant=\"outline\"` for a toolbar that sits beside other outlined controls, such as the actions above a table.",
+   "file": "examples/button-group/outline.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` (28px) in a card header or a dense row, `medium` (32px) beside medium fields, `large` (40px, the default) above a panel. Every button of a group takes its size.",
+   "file": "examples/button-group/sizes.vue"
+  },
+  {
    "name": "WithOverflow",
-   "summary": "Outlined, small buttons with `visible-count=\"3\"`: the first three items stay in the bar and the rest, a disabled action and a menu among them, move into the More actions menu, where the pressed toggle shows its check.",
+   "title": "With overflow",
+   "group": "Behavior",
+   "summary": "Use when a row has more actions than room. Outlined, small buttons with `visible-count=\"3\"`: the first three items stay in the bar and the rest, a disabled action and a menu among them, move into the More actions menu, where the pressed toggle shows its check.",
    "file": "examples/button-group/with-overflow.vue"
   }
  ]

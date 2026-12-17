@@ -61,5 +61,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/currency-amount/default.vue`
-- Sizes: `examples/currency-amount/sizes.vue`
+### Default
+
+Use for a price in a table row or a list cell, such as the monthly price of a plan in a billing table: the `$` prefix, the figure and a billing-period suffix, at `size="small"`.
+
+File: `examples/currency-amount/default.vue`
+
+### Sizes
+
+The whole scale side by side. Pick the size by reading distance: `small` in tables and lists, `medium` (the default) for an amount on a card, `large` only for the headline figure of a pricing card. `large` bottom-aligns the suffix against the figure; the smaller two centre it.
+
+File: `examples/currency-amount/sizes.vue`

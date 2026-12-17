@@ -104,14 +104,29 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use the band to list a few capabilities, here three in a framed grid under a section title with one action. A grid with no items renders nothing.",
    "file": "examples/capability-grid-section/default.vue"
   },
   {
    "name": "Points",
+   "title": "Points",
+   "group": "Content",
+   "summary": "Use `item.points` when each capability needs detail: four capabilities at four columns, each with two bullet points under its sentence.",
    "file": "examples/capability-grid-section/points.vue"
   },
   {
-   "name": "Left title",
+   "name": "Links",
+   "title": "Links",
+   "group": "Content",
+   "summary": "Use `item.href` when each capability has its own page: six use cases with no points, each heading block linking to the use case's page; the title sits at the start edge.",
+   "file": "examples/capability-grid-section/links.vue"
+  },
+  {
+   "name": "TitleStart",
+   "title": "Title start",
+   "group": "Layout",
+   "summary": "Use `titleAlign: 'start'` to set the section title at the start edge over the grid; the capabilities stay `h3` under the band's `h2`.",
    "file": "examples/capability-grid-section/title-start.vue"
   }
  ],

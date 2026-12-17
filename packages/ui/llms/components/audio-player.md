@@ -135,6 +135,42 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/audio-player/default.vue`
-- Playback rates: `examples/audio-player/playback-rates.vue`
-- Loading: `examples/audio-player/loading.vue`
+### Default
+
+A spoken reply, such as an assistant's summary, with its title, duration and transcript.
+
+File: `examples/audio-player/default.vue`
+
+### States
+
+#### Loading
+
+While the speech is still being generated: Play shows a spinner and the other controls wait.
+
+File: `examples/audio-player/loading.vue`
+
+#### Error
+
+When the audio cannot play: the app's message replaces the time, the controls are disabled and Try again sits at the end of the line.
+
+File: `examples/audio-player/error.vue`
+
+#### Disabled
+
+When the clip cannot be played yet: every control is disabled.
+
+File: `examples/audio-player/disabled.vue`
+
+### Behavior
+
+#### Playback rates
+
+For a long clip a listener may want to speed up: the speed control cycles through `playback-rates`.
+
+File: `examples/audio-player/playback-rates.vue`
+
+#### Downloadable
+
+When a listener may keep the clip: `downloadable` adds a Download link that saves as `file-name`.
+
+File: `examples/audio-player/downloadable.vue`

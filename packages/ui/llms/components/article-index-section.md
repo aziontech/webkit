@@ -114,6 +114,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/article-index-section/default.vue`
-- Facets: `examples/article-index-section/facets.vue`
-- Empty: `examples/article-index-section/empty.vue`
+### Default
+
+Use the band for a blog list, here at rest with the default `category-search` filter bar. Pick a category or type in the search field to narrow it; when nothing matches, the list and its button are left out. Azion UI ships no editorial media, so the covers here are the neutral `@aziontech/ui/assets/placeholder-image.svg`; pass your own image URLs.
+
+File: `examples/article-index-section/default.vue`
+
+### States
+
+#### Empty
+
+Set `emptyTitle` so a list whose filters match nothing renders the empty state: a search icon, its title and description, and an action that clears the category and the search. Type in the search field to see it; the action brings the list back.
+
+File: `examples/article-index-section/empty.vue`
+
+### Content
+
+#### Facets
+
+Use `filters="facets"` for a resource hub whose items have several facets: one dropdown per facet, rows in the centered layout. Pick a value in a dropdown to narrow it; the dropdowns combine, and when nothing matches the list and its button are left out.
+
+File: `examples/article-index-section/facets.vue`

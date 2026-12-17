@@ -94,5 +94,14 @@ _None. Data-driven. `PromptQueueItem`: `{ id: string; text: string; attachmentCo
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/prompt-queue/default.vue`
-- LongMessage: `examples/prompt-queue/long-message.vue`
+### Default
+
+Use above the prompt input for the messages the reader sent while a response is generating, here two, one with an attachment; removing one cancels it by id.
+
+File: `examples/prompt-queue/default.vue`
+
+### Long message
+
+Shows how long messages fit: a long queued message is clamped to two lines, and a long unbroken URL wraps inside its row, next to a short one.
+
+File: `examples/prompt-queue/long-message.vue`

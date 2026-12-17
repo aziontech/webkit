@@ -108,6 +108,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/media-split-section/default.vue`
-- Product media: `examples/media-split-section/product-media.vue`
-- Vertical: `examples/media-split-section/vertical.vue`
+### Default
+
+Use the band when a page makes one point beside one picture, like the Careers values band: a large, centred copy cell (`size="large"`) with no actions beside the turning brand globe. Give it one action and the whole band becomes a link, two and it stays unlinked.
+
+File: `examples/media-split-section/default.vue`
+
+### Content
+
+#### Product media
+
+Use a ConsoleMockup console screen (`widget`) as the picture when the claim is about a product screen. It is inset in the media cell and plays its beat while the pointer is over the band. The lone action closes with the chevron and makes the whole band a link.
+
+File: `examples/media-split-section/product-media.vue`
+
+#### Illustration
+
+Use a registry `illustration` of the product's metrics when a still picture tells the claim, with `illustrationAriaLabel` naming what it shows. It is inset in the media cell like a widget. With no action the band is not a link.
+
+File: `examples/media-split-section/illustration.vue`
+
+### Layout
+
+#### Vertical
+
+Use `orientation="vertical"` for a wide console scene: it stacks under the copy, here on a dots texture. The lone action is an outlined button closed by the chevron, and `linked` is off so the band itself stays unlinked while the scene plays.
+
+File: `examples/media-split-section/vertical.vue`

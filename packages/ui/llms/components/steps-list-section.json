@@ -112,14 +112,23 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use `list`, the default, to stack one numbered row per stage, each with its name and one sentence, here four onboarding stages under a centred header. With no scene the list runs the full width.",
    "file": "examples/steps-list-section/default.vue"
   },
   {
-   "name": "Variants",
-   "file": "examples/steps-list-section/variants.vue"
+   "name": "Card",
+   "title": "Card",
+   "group": "Variants",
+   "summary": "Use `card` when a few stages read best side by side: four publishing stages as numbered cards, joined by a rule that fills in as the band scrolls into view, with a button beside the header.",
+   "file": "examples/steps-list-section/card.vue"
   },
   {
-   "name": "Site JSON",
+   "name": "SiteJson",
+   "title": "Site JSON",
+   "group": "Compositions",
+   "summary": "Use page JSON when the marketing site builds the band with no code, like the Careers entry rendered by `SitePage`: `_id` picks the band, `props` bind onto it and `scenes.scene` names the registered `BrandGlobeScene` drawn beside the list.",
    "file": "examples/steps-list-section/page-entry.vue"
   }
  ],

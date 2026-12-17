@@ -100,6 +100,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/mcp-app-frame/default.vue`
-- Resolved URL: `examples/mcp-app-frame/resolved-url.vue`
-- Loading: `examples/mcp-app-frame/loading.vue`
+### Default
+
+Use it to show the widget an MCP tool returns as inline HTML. A plan picker starts with ui/initialize and asks for a tool call. The page answers the handshake, checks the tool against an allow-list and replies with post().
+
+File: `examples/mcp-app-frame/default.vue`
+
+### States
+
+#### Loading
+
+Use it to see the frame while it waits for the widget. A resource whose `resolveUrl` has not settled yet, so the frame keeps its loading state.
+
+File: `examples/mcp-app-frame/loading.vue`
+
+#### Blocked
+
+Use it to see what the reader gets when the app does not know a resource. A ui:// resource with no inline HTML that `resolveUrl` does not find in the app's table: it returns an empty string, so the frame blocks it and shows the blocked state.
+
+File: `examples/mcp-app-frame/blocked.vue`
+
+### Behavior
+
+#### Resolved URL
+
+Use `resolveUrl` when a resource carries no inline HTML. It looks the uri up in a table the app owns and loads the known widget from its https URL.
+
+File: `examples/mcp-app-frame/resolved-url.vue`

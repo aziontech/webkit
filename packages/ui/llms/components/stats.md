@@ -68,6 +68,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/stats/default.vue`
-- Sizes: `examples/stats/sizes.vue`
-- Markdown: `examples/stats/markdown.vue`
+### Default
+
+Use Stats for a row of measured facts, here four at the default `medium` scale. The unit rides in `suffix` and the qualifier in `prefix`, so the figure itself stays the largest, highest-contrast thing in each cell. A band with no items renders nothing at all.
+
+File: `examples/stats/default.vue`
+
+### Sizes
+
+#### Sizes
+
+Compare every `size` value, one band under the other, to pick a scale. Only the figure moves up the big-number scale: the caption stays at overline scale and the cell keeps its frame, so a denser section can drop to `small` and a page hero can reach for `large` without the band changing shape.
+
+File: `examples/stats/sizes.vue`
+
+### Compositions
+
+#### Markdown
+
+Use this to put the figures in a docs page: `DocMarkdown` turns a `<Stats>` tag into a real `Stats`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.
+
+File: `examples/stats/markdown.vue`

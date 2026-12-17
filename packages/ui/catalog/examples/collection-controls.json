@@ -2,18 +2,45 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "The controls row bound to `useCollection` in client mode: the property filter, Refresh, Download CSV (writes every match through the table's `exportCsv`) and the preferences cog.",
+   "title": "Default",
+   "group": "Types",
+   "summary": "The controls row for a list filtered in the browser, the default `preferences-type=\"dialog\"`. Bound to `useCollection` in client mode: the property filter, Refresh, Download CSV (writes every match through the table's `exportCsv`) and the preferences cog.",
    "file": "examples/collection-controls/default.vue"
   },
   {
-   "name": "Server",
-   "summary": "`useCollection` in server mode: `download-scope=\"page\"` labels Download \"Download this page as CSV\", and the same `filterableKeys` go to `useCollection`, which removes and announces an Owner token, and to the row, which keeps Owner out of the suggestions and names it in a note.",
-   "file": "examples/collection-controls/server.vue"
+   "name": "Menus",
+   "title": "Menus",
+   "group": "Types",
+   "summary": "`preferences-type=\"menus\"` when each change should apply at once: the Columns menu and the View settings popover replace the preferences dialog; `column-groups` lists the columns under General and Settings. Refresh is off (`show-refresh` false) and a bulk Delete sits in the `trailing` slot, after Download.",
+   "file": "examples/collection-controls/menus.vue"
   },
   {
    "name": "Loading",
-   "summary": "`loading` spins Refresh while a request runs; Download stays enabled.",
+   "title": "Loading",
+   "group": "States",
+   "summary": "`loading` while a request runs: Refresh spins and cannot fire again; Download stays enabled.",
    "file": "examples/collection-controls/loading.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "`disabled` while the first load runs: the filter, Download and the preferences are off, and Download says why; Refresh stays enabled.",
+   "file": "examples/collection-controls/disabled.vue"
+  },
+  {
+   "name": "WithLeading",
+   "title": "With leading",
+   "group": "Content",
+   "summary": "A saved-view `Select` in the `leading` slot, for a list with saved views. `show-download` is false here, for a list that has no export; the select leads the row and takes its own line when the row is narrow.",
+   "file": "examples/collection-controls/with-leading.vue"
+  },
+  {
+   "name": "Server",
+   "title": "Server",
+   "group": "Behavior",
+   "summary": "When the server filters and pages the list: `useCollection` in server mode. `download-scope=\"page\"` labels Download \"Download this page as CSV\", and the same `filterableKeys` go to `useCollection`, which removes and announces an Owner token, and to the row, which keeps Owner out of the suggestions and names it in a note.",
+   "file": "examples/collection-controls/server.vue"
   }
  ]
 }

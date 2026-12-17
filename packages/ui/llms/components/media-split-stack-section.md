@@ -88,5 +88,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/media-split-stack-section/default.vue`
-- Product media: `examples/media-split-stack-section/product-media.vue`
+### Default
+
+Use the stack when a page walks through several claims, each beside its own picture, like five solution areas under a section title and description, every picture at the closing end. Each band carries its own overline; the AI band draws a live `ConsoleMockup` scene, and the performance band links as a whole to its own `href` while its button keeps its own. Under the section title each band headline is an `h3`. Clear the `title` to drop the header.
+
+File: `examples/media-split-stack-section/default.vue`
+
+### Product media
+
+Use product pictures when the bands describe the product itself: a ConsoleMockup console screen (`widget`), which plays its beat while the pointer is over the band, and a registry `illustration` of the product's metrics. The widget loads only when a band uses it.
+
+File: `examples/media-split-stack-section/product-media.vue`

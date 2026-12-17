@@ -2,18 +2,37 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "A reply field: write Markdown, format it from the toolbar or with Ctrl/⌘+B, I and K, check it on the Preview tab, and type @ to mention a teammate from `mentions`.",
+   "title": "Default",
+   "summary": "Use it for a reply or a note that people write in Markdown. They format from the toolbar or with Ctrl/⌘+B, I and K, check the result on the Preview tab, and type @ to mention a teammate from `mentions`.",
    "file": "examples/markdown-editor/default.vue"
   },
   {
    "name": "Disabled",
-   "summary": "`disabled` turns off the field, the toolbar, the tabs and the mention menu.",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use `disabled` when the note cannot be written right now. It turns off the field, the toolbar, the tabs and the mention menu.",
    "file": "examples/markdown-editor/disabled.vue"
   },
   {
    "name": "Readonly",
-   "summary": "`readonly` opens on the Preview tab and hides the toolbar, so a reader sees the rendered note; Write still shows the source. This note uses every format.",
+   "title": "Readonly",
+   "group": "States",
+   "summary": "Use `readonly` to show a note someone wrote. It opens on the Preview tab and hides the toolbar, so a reader sees the rendered note; Write still shows the source. This note uses every format.",
    "file": "examples/markdown-editor/readonly.vue"
+  },
+  {
+   "name": "Invalid",
+   "title": "Invalid",
+   "group": "States",
+   "summary": "Use it inside a `Field` with an error when the text breaks a rule, such as an empty required reply. `invalid` draws the danger border on the field and the preview.",
+   "file": "examples/markdown-editor/invalid.vue"
+  },
+  {
+   "name": "WithFooter",
+   "title": "With footer",
+   "group": "Compositions",
+   "summary": "Use the `footer` slot for the composer of a ticket. It holds an attach button that lists the picked files and a Send reply button, disabled while the reply is empty, that posts the reply above and clears the field.",
+   "file": "examples/markdown-editor/with-footer.vue"
   }
  ]
 }

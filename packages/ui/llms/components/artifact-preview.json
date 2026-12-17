@@ -115,10 +115,14 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "summary": "Use it in a message to show a generated file the reader can copy or open in full. A generated configuration file: file icon, name, size and format, a short code preview, Copy and Open; Open is where the owner shows the full file in a side panel.",
    "file": "examples/artifact-preview/default.vue"
   },
   {
    "name": "Table",
+   "title": "Table",
+   "summary": "Use it for a generated export the reader downloads. A generated CSV export with its first rows as an inline table preview and a Download control.",
    "file": "examples/artifact-preview/table.vue"
   }
  ],

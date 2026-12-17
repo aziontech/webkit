@@ -2,18 +2,86 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "The intended entry point: a large search field with a ⌘K hint that opens the palette via `v-model:open`, plus the global `meta+k` (⌘K / Ctrl+K) shortcut. Inside, a \"Suggestions\" group of plain-label items and a \"Commands\" group whose items carry ⌘ shortcut hints rendered via Kbd.",
+   "title": "Default",
+   "summary": "Use it as the one place to search and run commands on a page: a large search field with a ⌘K hint opens the palette through `v-model:open`, and so does the global `meta+k` shortcut (⌘K, or Ctrl+K off macOS). Inside, a Suggestions group of plain-label items and a Commands group whose items carry ⌘ shortcut hints drawn with `Kbd`.",
    "file": "examples/command/default.vue"
   },
   {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use `loading` while the items load: a loading row shows below the list, and the list carries `aria-busy`. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
+   "file": "examples/command/loading.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "Use `error` when the items fail to load: the message shows below the list with a Try again button that emits `retry`. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
+   "file": "examples/command/error.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "Use `empty-title` and `empty-description` when there is nothing to list yet and no query narrows the list. When a query leaves no visible item, a `CommandEmpty` part shows its own text in place of the no-match line. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
+   "file": "examples/command/empty.vue"
+  },
+  {
+   "name": "NoMatch",
+   "title": "No match",
+   "group": "States",
+   "summary": "Use `no-match` to word the line shown when the query leaves no item; left empty, it reads `command.noMatch` from the locale catalog. Type a project that is not in the list to see it. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
+   "file": "examples/command/no-match.vue"
+  },
+  {
+   "name": "LoadMore",
+   "title": "Load more",
+   "group": "States",
+   "summary": "Use `more-rows` when more items exist after the last one: a Load more button below the list emits `load-more`. While the next items arrive, `loading-more` puts the button in its loading state and ignores clicks on it. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
+   "file": "examples/command/load-more.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use `disabled` on an item that cannot run right now: it sits beside enabled ones, roving navigation skips it and it is never activated. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
+   "file": "examples/command/disabled.vue"
+  },
+  {
    "name": "Groups",
-   "summary": "Three labeled groups — the central grouping anatomy — showing both spacings: `--spacing-sm` above a `CommandSeparator` and `--spacing-xs` below it, and `--spacing-sm` between two groups with no separator between them. Half the items carry a `leading` icon and half do not; the leading box is rendered only by the rows that supply a glyph, so an icon-less row puts no empty element in the DOM and carries no indent. Opens from a button; `shortcut=\"\"` opts out of the global binding so only Default owns ⌘K on this page.",
+   "title": "Groups",
+   "group": "Content",
+   "summary": "Use labelled groups to split a long palette by kind. Three groups show both spacings: `--spacing-sm` above a `CommandSeparator` and `--spacing-xs` below it, and `--spacing-sm` between two groups with no separator. Half the items carry a `leading` icon; only the rows that supply a glyph render the leading box, so a row without an icon puts no empty element in the DOM and carries no indent. Opens from a button; `shortcut=\"\"` opts out of the global binding so only Default owns ⌘K on this page.",
    "file": "examples/command/groups.vue"
   },
   {
    "name": "WithShortcuts",
-   "summary": "Items carrying keyboard-shortcut hints rendered on the right via Kbd. The item `shortcut` is display only — it does not register a binding. Opens from a button; `shortcut=\"\"` on the root opts out of the global binding.",
+   "title": "With shortcuts",
+   "group": "Content",
+   "summary": "Use the item `shortcut` to show the keys that run a command: the hint renders at the end of the row through `Kbd`. It is display only and registers no binding. Opens from a button; `shortcut=\"\"` on the root opts out of the global binding.",
    "file": "examples/command/with-shortcuts.vue"
+  },
+  {
+   "name": "WithItems",
+   "title": "With items",
+   "group": "Content",
+   "summary": "Use the root `items` prop when the commands come as data: inside a bare `CommandList` the entries are grouped by their `group` field, one carries a `shortcut` hint and one is disabled with a `disabledReason`, so it stays reachable by the arrow keys and says why. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
+   "file": "examples/command/with-items.vue"
+  },
+  {
+   "name": "Ranking",
+   "title": "Ranking",
+   "group": "Behavior",
+   "summary": "Use it to see how the search ranks: type `set`, `dpl` or `team`. Prefix matches rise above word and in-order abbreviation matches, groups reorder by their best item, `keywords` match words that are not in the label, and the matched characters are emphasized. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
+   "file": "examples/command/ranking.vue"
+  },
+  {
+   "name": "Pages",
+   "title": "Pages",
+   "group": "Behavior",
+   "summary": "Use `page` on an item that opens a nested list, here Switch project: the search bar shows a back control with the page heading, and Backspace in an empty field or Esc returns. `v-model:page-key` lets the second button open straight on the page. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
+   "file": "examples/command/pages.vue"
   }
  ]
 }

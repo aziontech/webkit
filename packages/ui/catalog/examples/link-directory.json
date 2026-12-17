@@ -2,18 +2,30 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "The four-column directory: one column per group, each headed by its overline over a rule, then its destinations. The rules between the columns are the grid's own 1px gaps, so four adjacent columns produce three hairlines instead of six. Below the small breakpoint the block folds to a single column, so each row keeps the full width on a phone.",
+   "title": "Default",
+   "summary": "Use it to list every destination of a product area in one band: one column per group, each headed by its title over a rule, then its destinations. The rules between the columns are the grid's own 1px gaps, so four adjacent columns draw three hairlines, not six. Below the small breakpoint the block folds to a single column, so each row keeps the full width on a phone.",
    "file": "examples/link-directory/default.vue"
   },
   {
-   "name": "Columns",
-   "summary": "`columns` is the block's only variant axis — it declares no `kind` and no `size` — so the fan-out is what a composite `Types` story shows for any other component. Two, three and four tracks, the same rows in each: the columns share one rhythm and the grid keeps drawing one hairline per seam however many there are.",
-   "file": "examples/link-directory/columns.vue"
+   "name": "Unlinked",
+   "title": "Unlinked",
+   "group": "States",
+   "summary": "Use it to list a destination that does not exist yet beside the ones that do. A row with no `href` is not a link: it renders and reads, but it answers neither the pointer nor `Tab`, so it never pretends to be clickable.",
+   "file": "examples/link-directory/unlinked.vue"
   },
   {
-   "name": "Rows",
-   "summary": "The row's two state deltas, neither of which shows on the default block. A row with no `description` is one line and keeps the column's rhythm. A row with no `href` is not a link: it renders, it reads, and it answers neither the pointer nor `Tab` — which is how a destination that does not exist yet is listed without pretending to be clickable.",
-   "file": "examples/link-directory/rows.vue"
+   "name": "WithoutDescription",
+   "title": "Without description",
+   "group": "Content",
+   "summary": "Use it when the titles say enough on their own. A row with no `description` is one line and keeps the column's rhythm.",
+   "file": "examples/link-directory/without-description.vue"
+  },
+  {
+   "name": "Columns",
+   "title": "Columns",
+   "group": "Layout",
+   "summary": "Use it to pick the column count, the block's only layout axis: it has no `variant` and no `size`. Two, three and four tracks side by side, with the same rows in each: the columns share one rhythm, and the grid draws one hairline per seam however many columns there are.",
+   "file": "examples/link-directory/columns.vue"
   }
  ]
 }

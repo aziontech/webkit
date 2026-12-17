@@ -2,18 +2,23 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Click the glyph, or focus it and press Enter, to open the note. Esc or a click outside closes it.",
+   "title": "Default",
+   "summary": "Use it beside a field label for an optional explanation a person opens on demand. Click the glyph, or focus it and press Enter, to open the note. Esc or a click outside closes it.",
    "file": "examples/hint/default.vue"
   },
   {
-   "name": "Placements",
-   "summary": "The four sides. The note opens below by default and flips when there is no room.",
-   "file": "examples/hint/placements.vue"
+   "name": "WithLink",
+   "title": "With link",
+   "group": "Content",
+   "summary": "Use it when a docs page explains the setting further; help longer than three sentences belongs in a `HelpPanel`. A Hint placed after a field label, with `href` adding a Learn more link to the docs under the note.",
+   "file": "examples/hint/with-link.vue"
   },
   {
-   "name": "WithLink",
-   "summary": "A Hint placed after a field label, with `href` adding a Learn more link to the docs under the note.",
-   "file": "examples/hint/with-link.vue"
+   "name": "Placements",
+   "title": "Placements",
+   "group": "Layout",
+   "summary": "Use `side` when the note would cover what it explains. The four sides side by side: the note opens below by default and flips when there is no room.",
+   "file": "examples/hint/placements.vue"
   }
  ]
 }

@@ -80,5 +80,16 @@ _None. Exports: `"./response-loading"`; type `ResponseLoadingVariant`. Composed 
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/response-loading/default.vue`
-- Bar: `examples/response-loading/bar.vue`
+### Variants
+
+#### Default
+
+Use while a text response is being generated: `variant="inline"`, the default, pulses three dots beside `Generating a response`, shown only after the default one-second delay so a fast response never flickers.
+
+File: `examples/response-loading/default.vue`
+
+#### Bar
+
+Use `variant="bar"` while mixed content is generated: an indeterminate bar under the loading text holds the place where a table is about to appear, with the text naming what is coming.
+
+File: `examples/response-loading/bar.vue`

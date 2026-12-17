@@ -92,6 +92,50 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/phone-input/default.vue`
-- DefaultCountry: `examples/phone-input/default-country.vue`
-- Optional: `examples/phone-input/optional.vue`
+### Default
+
+Use for a required phone number in a form, inside a `Field`: the trigger shows the selected country and its dial code, the list filters as you type, and `phone-change` hands over the E.164 number and whether it is complete.
+
+File: `examples/phone-input/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `size` small (28px), medium (32px, the default) and large (40px), forwarded to the dial-code trigger. Match it to the fields around it.
+
+File: `examples/phone-input/sizes.vue`
+
+### States
+
+#### Disabled
+
+Use while the form saves or when the number cannot change: the enclosing `Field`'s `disabled` disables the dial-code list and the number together.
+
+File: `examples/phone-input/disabled.vue`
+
+#### Readonly
+
+Use when the person may read the number but someone else sets it: `readonly` keeps the number focusable and copyable, and the dial-code list cannot open. The description says who sets it.
+
+File: `examples/phone-input/readonly.vue`
+
+#### Invalid
+
+Use when the number is incomplete: the enclosing `Field`'s `invalid` draws the danger border and sets `aria-invalid`, and `Field.Error` says how many digits the country needs.
+
+File: `examples/phone-input/invalid.vue`
+
+### Behavior
+
+#### Default country
+
+Use when most people who fill the form live in one country: `default-country` starts the field on it (here the United Kingdom) without binding `v-model:country`. The field starts on the United States when it is not set.
+
+File: `examples/phone-input/default-country.vue`
+
+#### Optional
+
+Use for a phone number the person may skip: no `required`, no marker. It may stay empty, but a started number must be complete (`phone-change` reports `complete`).
+
+File: `examples/phone-input/optional.vue`

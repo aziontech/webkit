@@ -65,6 +65,48 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/status-indicator/default.vue`
-- Status: `examples/status-indicator/status.vue`
-- Loading: `examples/status-indicator/loading.vue`
+### Severities
+
+#### Default
+
+`severity="success"` (the default) with a label, for a resource that is working, such as Healthy. The severity colours the dot; the label always says the state in words.
+
+File: `examples/status-indicator/default.vue`
+
+#### Neutral
+
+`severity="neutral"` for a resource that is off on purpose, such as Stopped.
+
+File: `examples/status-indicator/neutral.vue`
+
+#### Info
+
+`severity="info"` for a resource that is changing but needs no action, such as Updating.
+
+File: `examples/status-indicator/info.vue`
+
+#### Warning
+
+`severity="warning"` for a resource that works but needs attention, such as Degraded.
+
+File: `examples/status-indicator/warning.vue`
+
+#### Danger
+
+`severity="danger"` for a resource that is down, such as Failed.
+
+File: `examples/status-indicator/danger.vue`
+
+### States
+
+#### Loading
+
+Use `loading` while a resource moves between states, such as Deploying: a spinner replaces the dot and the label appends an ellipsis, so pass the bare verb.
+
+File: `examples/status-indicator/loading.vue`
+
+#### Live
+
+Use `live` for a state that lasts while it is watched, such as Streaming: the dot pulses for as long as the state lasts, with no ellipsis.
+
+File: `examples/status-indicator/live.vue`

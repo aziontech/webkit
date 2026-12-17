@@ -80,5 +80,30 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-card/default.vue`
-- Variants: `examples/doc-card/variants.vue`
+### Default
+
+Use a linked card to send the reader to another page of the docs: a glyph, a title, copy, and the call-to-action row it closes on.
+
+File: `examples/doc-card/default.vue`
+
+### Content
+
+#### With eyebrow
+
+Use `eyebrow` when the title does not say who makes the thing or when: the overline sits above the title.
+
+File: `examples/doc-card/with-eyebrow.vue`
+
+### Behavior
+
+#### External
+
+Use `target="_blank"` for a card that leaves the documentation: it trades the chevron for a diagonal arrow and says it opens in a new tab.
+
+File: `examples/doc-card/external.vue`
+
+#### Without link
+
+Leave `href` out when the card is not a destination: the root element is a block rather than an anchor, so it is neither focusable nor announced as a link.
+
+File: `examples/doc-card/without-link.vue`

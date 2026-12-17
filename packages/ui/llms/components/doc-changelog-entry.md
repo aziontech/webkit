@@ -70,6 +70,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/doc-changelog-entry/default.vue`
-- Changelog: `examples/doc-changelog-entry/changelog.vue`
-- Releases: `examples/doc-changelog-entry/releases.vue`
+### Default
+
+Use one entry per change: label, version, tags, notes. Hovering the label reveals the chain glyph, which links to the entry's own id, slugified from the label.
+
+File: `examples/doc-changelog-entry/default.vue`
+
+### Content
+
+#### Releases
+
+Give each entry a title when it stands for a release. The date sits beside a node on the rule, centred on the first line of the title; the title carries the tags and is sized above every heading in the notes. Two entries that share a date still get distinct anchors, because a titled entry slugifies its label and title together.
+
+File: `examples/doc-changelog-entry/releases.vue`
+
+### Compositions
+
+#### Changelog
+
+Stack entries newest first to build a changelog page. The rule between the columns runs through the 24px block gap, so consecutive entries read as one continuous timeline; the first entry does not extend upward, which keeps the line from starting above the changelog. Below `md` the layout stacks and the rule drops, because a phone has no room for a second column.
+
+File: `examples/doc-changelog-entry/changelog.vue`

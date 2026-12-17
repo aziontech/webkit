@@ -99,6 +99,24 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/theme-picker/default.vue`
-- WithSettingsRow: `examples/theme-picker/with-settings-row.vue`
-- Disabled: `examples/theme-picker/disabled.vue`
+### Default
+
+Use on a settings page where the person picks the console theme: three cards, Light, Dark and System, each drawing the console in its own theme; System is chosen. One tab stop, and the arrow keys move the choice.
+
+File: `examples/theme-picker/default.vue`
+
+### States
+
+#### Disabled
+
+Use when the theme cannot be changed here: `disabled` dims the three cards and keeps the choice visible; no card can be chosen.
+
+File: `examples/theme-picker/disabled.vue`
+
+### Compositions
+
+#### With settings row
+
+Use this to place the picker on a settings page: a stacked `SettingsRow` titled Theme on a `Card`, with `aria-label` bound to the row title.
+
+File: `examples/theme-picker/with-settings-row.vue`

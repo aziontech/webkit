@@ -106,5 +106,54 @@ _None. Exports: `"./tool-call"`; type `ToolCallStatus`. Composed DS components: 
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/tool-call/default.vue`
-- WithDetails: `examples/tool-call/with-details.vue`
+### Default
+
+Use one row for each tool an agent calls, shown while the tool works: `status="running"` is the default, the tool name sits in code and the title says what the call does. The status cards that follow go in the order an agent goes through them, each with its status in text.
+
+File: `examples/tool-call/default.vue`
+
+### Statuses
+
+#### Pending
+
+Use `status="pending"` while the call waits for the reader to authorize it, before it starts. The status reads Waiting.
+
+File: `examples/tool-call/pending.vue`
+
+#### Streaming
+
+Use `status="streaming"` while the arguments of the call still arrive. The status reads Preparing, so the reader tells it apart from a call that already runs.
+
+File: `examples/tool-call/streaming.vue`
+
+#### Success
+
+Use `status="success"` once the tool answered. The status reads Completed.
+
+File: `examples/tool-call/success.vue`
+
+#### Error
+
+Use `status="error"` when the tool failed. The status reads Failed; put the error in the `output` slot so the reader can see why, as WithDetails does.
+
+File: `examples/tool-call/error.vue`
+
+#### Canceled
+
+Use `status="canceled"` when the call was stopped before it finished.
+
+File: `examples/tool-call/canceled.vue`
+
+#### Denied
+
+Use `status="denied"` when the reader refused the call, such as a request to delete a domain.
+
+File: `examples/tool-call/denied.vue`
+
+### Content
+
+#### With details
+
+Use when the reader may need to check what the tool received and returned: a completed call whose input and output open under the row as code, and a failed call opened by default so the reader sees the error.
+
+File: `examples/tool-call/with-details.vue`

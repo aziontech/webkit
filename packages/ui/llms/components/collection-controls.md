@@ -141,6 +141,46 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/collection-controls/default.vue`
-- Server: `examples/collection-controls/server.vue`
-- Loading: `examples/collection-controls/loading.vue`
+### Types
+
+#### Default
+
+The controls row for a list filtered in the browser, the default `preferences-type="dialog"`. Bound to `useCollection` in client mode: the property filter, Refresh, Download CSV (writes every match through the table's `exportCsv`) and the preferences cog.
+
+File: `examples/collection-controls/default.vue`
+
+#### Menus
+
+`preferences-type="menus"` when each change should apply at once: the Columns menu and the View settings popover replace the preferences dialog; `column-groups` lists the columns under General and Settings. Refresh is off (`show-refresh` false) and a bulk Delete sits in the `trailing` slot, after Download.
+
+File: `examples/collection-controls/menus.vue`
+
+### States
+
+#### Loading
+
+`loading` while a request runs: Refresh spins and cannot fire again; Download stays enabled.
+
+File: `examples/collection-controls/loading.vue`
+
+#### Disabled
+
+`disabled` while the first load runs: the filter, Download and the preferences are off, and Download says why; Refresh stays enabled.
+
+File: `examples/collection-controls/disabled.vue`
+
+### Content
+
+#### With leading
+
+A saved-view `Select` in the `leading` slot, for a list with saved views. `show-download` is false here, for a list that has no export; the select leads the row and takes its own line when the row is narrow.
+
+File: `examples/collection-controls/with-leading.vue`
+
+### Behavior
+
+#### Server
+
+When the server filters and pages the list: `useCollection` in server mode. `download-scope="page"` labels Download "Download this page as CSV", and the same `filterableKeys` go to `useCollection`, which removes and announces an Owner token, and to the row, which keeps Owner out of the suggestions and names it in a note.
+
+File: `examples/collection-controls/server.vue`

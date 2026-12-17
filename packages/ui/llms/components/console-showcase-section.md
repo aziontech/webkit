@@ -98,5 +98,16 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/console-showcase-section/default.vue`
-- Diagram: `examples/console-showcase-section/diagram.vue`
+### Variants
+
+#### Default
+
+Use `variant="console"` (the default) to show a product in its console: a ConsoleMockup screen in the framed panel with three tabs, where the scene slot receives the selected tab and shows that widget. The bottom fifth is cropped and faded from the medium breakpoint up.
+
+File: `examples/console-showcase-section/default.vue`
+
+#### Diagram
+
+Use `variant="diagram"` for a diagram or any scene that is not a console window: the scene keeps its own height, centered on the plain canvas with no texture, with an action under the title instead of tabs.
+
+File: `examples/console-showcase-section/diagram.vue`

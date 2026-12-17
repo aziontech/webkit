@@ -56,11 +56,24 @@
  "examples": [
   {
    "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use `map`, the default, in a hero's `background` slot when the copy should stand beside the world map: the map is inset beside the copy and washed toward the copy and into the canvas below. The three backdrops come from the design sample's banners; each is decorative and holds a still frame under reduced motion.",
    "file": "examples/backdrop/default.vue"
   },
   {
-   "name": "Arts",
-   "file": "examples/backdrop/arts.vue"
+   "name": "Globe",
+   "title": "Globe",
+   "group": "Variants",
+   "summary": "Use `globe` for a band about reach: half a globe hangs past the page's inline-end rule over the dot lattice.",
+   "file": "examples/backdrop/globe.vue"
+  },
+  {
+   "name": "Network",
+   "title": "Network",
+   "group": "Variants",
+   "summary": "Use `network` for a band about the network itself: the map lies full bleed with its data centers lit, and a scrim sits over the copy column so the text stays readable.",
+   "file": "examples/backdrop/network.vue"
   }
  ],
  "docs": "components/backdrop.md"

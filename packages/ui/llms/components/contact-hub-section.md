@@ -63,5 +63,16 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/contact-hub-section/default.vue`
-- Secondary action: `examples/contact-hub-section/secondary-action.vue`
+### Default
+
+Use it for the Contact page band: Sales and Support lanes, Support with its system status link, over three self-serve channels. A band with no lanes and no channels renders nothing.
+
+File: `examples/contact-hub-section/default.vue`
+
+### Content
+
+#### Secondary action
+
+Use a lane's second action when it offers two ways in: the Sales lane leads with its action and adds an outlined second button. Two channels share the frame under the lanes, and the band carries an anchor for #hash links.
+
+File: `examples/contact-hub-section/secondary-action.vue`

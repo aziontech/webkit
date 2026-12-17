@@ -100,5 +100,14 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
-- Default: `examples/competitor-comparison-section/default.vue`
-- Registry: `examples/competitor-comparison-section/registry.vue`
+### Default
+
+Use the band to compare Azion with one competitor, as the Cloudflare migration guide does: six categories, each capability with a definition behind its info button and a support glyph per platform. The header row stays pinned while the page scrolls. A band with no groups renders nothing at all.
+
+File: `examples/competitor-comparison-section/default.vue`
+
+### Registry
+
+Give the competitor by `name` alone when it is in the competitor registry: once the page is interactive the band takes Fastly's light and dark logos from the registry, which loads on demand outside the band's bundle. `anchor="compare"` makes the band the target of a `#compare` link.
+
+File: `examples/competitor-comparison-section/registry.vue`
