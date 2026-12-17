@@ -8102,4 +8102,14 @@ Budget-raise: doc-layout 93.1 KB → 93.2 KB (measured 93.13 KB): its SidebarMen
 
 Budget-raise: site-header-section 70.95 KB → 71.05 KB (measured 71 KB): the same SidebarMenu composable split, about 50 bytes (OD-1217-5).
 
+Budget-raise: console-layout-root 109.7 KB → 109.75 KB (measured 109.72 KB): it renders SidebarMenu, whose context now carries the filterShown flag that hides the Back trail while SidebarMenuFilter shows (OD-1217-8).
+
+Budget-raise: console-layout 110.3 KB → 110.35 KB (measured 110.34 KB): it renders SidebarMenu, whose context now carries the filterShown flag that hides the Back trail while SidebarMenuFilter shows (OD-1217-8).
+
+Budget-raise: site-layout 102.4 KB → 102.45 KB (measured 102.42 KB): it renders SidebarMenu, whose context now carries the filterShown flag that hides the Back trail while SidebarMenuFilter shows (OD-1217-8).
+
+Budget-raise: sidebar-menu 24.9 KB → 24.95 KB (measured 24.91 KB): the root holds the filterShown flag and Back reads it, so the filter replaces the trail (OD-1217-8).
+
+Budget-raise: sidebar-menu-root 23.35 KB → 23.4 KB (measured 23.37 KB): the same filterShown flag in the root context (OD-1217-8).
+
 Budget-raise: locales-pt-BR 16 KB → 16.1 KB (measured 16.03 KB): the Portuguese catalog gained the three `sidebarMenu` filter strings (OD-1217-5).

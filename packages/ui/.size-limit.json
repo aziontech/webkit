@@ -7,7 +7,7 @@
   {
     "name": "console-layout-root",
     "path": "src/components/layout/console-layout/console-layout.vue",
-    "limit": "109.7 KB",
+    "limit": "109.75 KB",
     "entryOnly": true
   },
   {
@@ -23,7 +23,7 @@
   {
     "name": "site-layout",
     "path": "src/components/layout/site-layout/site-layout.vue",
-    "limit": "102.4 KB",
+    "limit": "102.45 KB",
     "entryOnly": true
   },
   {
@@ -2349,7 +2349,7 @@
   {
     "name": "console-layout",
     "path": "src/components/layout/console-layout/index.ts",
-    "limit": "110.3 KB",
+    "limit": "110.35 KB",
     "entryOnly": true
   },
   {
@@ -2533,12 +2533,12 @@
   {
     "name": "sidebar-menu",
     "path": "src/components/navigation/sidebar-menu/index.ts",
-    "limit": "24.9 KB"
+    "limit": "24.95 KB"
   },
   {
     "name": "sidebar-menu-root",
     "path": "src/components/navigation/sidebar-menu/sidebar-menu.vue",
-    "limit": "23.35 KB"
+    "limit": "23.4 KB"
   },
   {
     "name": "sidebar-menu-group",
