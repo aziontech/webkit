@@ -42,6 +42,7 @@
       <li
         v-for="way in ways"
         :key="way.value"
+        class="flex"
       >
         <Tag
           :label="way.label"

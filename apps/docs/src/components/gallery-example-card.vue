@@ -9,7 +9,6 @@
   import type { ComponentExample } from '../lib/types'
   import { sentenceTitle } from '../lib/words'
   import InstallChip from './install-chip.vue'
-  import RawHtml from './raw-html.vue'
 
   const props = defineProps<{
     dir: string
@@ -143,16 +142,6 @@
             @click="(event: MouseEvent) => emit('view-code', event, example.file)"
           />
         </div>
-      </div>
-      <div
-        v-if="example.summary"
-        class="max-w-3xl text-body-sm text-(--text-muted) [&_code]:text-body-code-sm [&_code]:text-(--text-default)"
-        data-docs-example-summary
-      >
-        <RawHtml
-          tag="p"
-          :html="example.summary"
-        />
       </div>
     </div>
   </article>

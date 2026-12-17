@@ -18,7 +18,6 @@
 
   import AvailableIn from '../components/available-in.vue'
   import DocHtml from '../components/doc-html.vue'
-  import CodeBlock from '../components/docs-code-block.vue'
   import CopyText from '../components/docs-copy-text.vue'
   import DocPageHeader from '../components/docs-page-header.vue'
   import GalleryExampleCard from '../components/gallery-example-card.vue'
@@ -140,15 +139,6 @@
 
   const isPreview = computed(() => item.value?.stability === 'preview')
 
-  const importTabs = computed(() => [
-    {
-      label: t.importTab,
-      value: 'import',
-      language: 'javascript',
-      code: `import ${item.value?.title ?? ''} from '${doc.value?.import ?? ''}'`
-    }
-  ])
-
   const groupAnchor = (label: string) => `examples-${label.toLowerCase()}`
   const exampleAnchor = (file: string) => `example-${exampleStem(file)}`
 
@@ -255,29 +245,23 @@
         :meta-actions="metaActions"
         @action-click="onMetaAction"
       >
+        <template #title>
+          <div
+            class="flex w-full min-w-0 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-xs) sm:w-auto sm:flex-1"
+          >
+            <h1 class="m-0 min-w-0 text-heading-2xl text-(--text-default) sm:text-heading-xl">
+              {{ item.title }}
+            </h1>
+            <Tag
+              v-if="isPreview"
+              :label="t.stabilityPreview"
+              severity="info"
+              size="small"
+            />
+          </div>
+        </template>
         <template #details>
           <div class="flex flex-col gap-(--spacing-xs)">
-            <div class="flex flex-wrap items-center gap-(--spacing-xs)">
-              <Tag
-                v-if="isPreview"
-                key="stability"
-                :label="t.stabilityPreview"
-                severity="info"
-                size="small"
-              />
-              <Tag
-                :label="item.surface"
-                severity="neutral"
-                size="small"
-              />
-              <Tag
-                v-if="doc.structure"
-                key="structure"
-                :label="doc.structure"
-                severity="neutral"
-                size="small"
-              />
-            </div>
             <AvailableIn
               :component="item.title"
               :channels="doc.channels"
@@ -287,13 +271,6 @@
           </div>
         </template>
       </DocPageHeader>
-
-      <div class="max-w-3xl">
-        <CodeBlock
-          :tabs="importTabs"
-          default-value="import"
-        />
-      </div>
 
       <TableOfContents
         :items="toc"

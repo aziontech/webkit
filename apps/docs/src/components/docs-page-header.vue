@@ -11,7 +11,7 @@
     { metaActions: () => [] }
   )
 
-  defineSlots<{ description?(): unknown; details?(): unknown }>()
+  defineSlots<{ title?(): unknown; description?(): unknown; details?(): unknown }>()
 
   const interactive = useInteractive()
   const links = computed(() => props.metaActions.filter((action) => action.href))
@@ -19,6 +19,12 @@
 
 <template>
   <DocPageHeader :meta-actions="interactive ? metaActions : []">
+    <template
+      v-if="$slots['title']"
+      #title
+    >
+      <slot name="title" />
+    </template>
     <template
       v-if="$slots['description']"
       #description

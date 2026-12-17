@@ -571,7 +571,6 @@ const en = {
   copyBlockTip: 'Copy this block as Markdown, ready to paste into an assistant.',
   stateCountOne: '{count} state',
   stateCount: '{count} states',
-  importTab: 'Import',
   foundationsLead:
     'Tokens, languages, direction, layout and accessibility: what every component is built on.',
   breakpoints: 'Breakpoints',

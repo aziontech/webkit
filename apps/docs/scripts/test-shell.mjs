@@ -136,16 +136,14 @@ await check('a block page opens on its preview', DESKTOP, async (page, open) => 
   if (!box || box.y > DESKTOP.height) return `preview starts at y=${box?.y}`
 })
 
-await check('an example heading is not smaller than its summary', DESKTOP, async (page, open) => {
+await check('an example card leaves its summary to View code', DESKTOP, async (page, open) => {
   await open('/components/button')
-  const sizes = await page.evaluate(() => {
-    const size = (el) => (el ? parseFloat(getComputedStyle(el).fontSize) : 0)
-    return [
-      size(document.querySelector('[data-docs-example-title]')),
-      size(document.querySelector('[data-docs-example-summary] p'))
-    ]
-  })
-  if (sizes[0] < sizes[1]) return `heading ${sizes[0]}px, summary ${sizes[1]}px`
+  await page.locator('[data-gallery-example]').first().waitFor()
+  const extra = await page.$$eval(
+    '[data-gallery-example]',
+    (cards) => cards.filter((card) => card.lastElementChild?.childElementCount !== 1).length
+  )
+  if (extra) return `${extra} card(s) print more than their title row`
 })
 
 await check('foundation prose keeps a reading measure', DESKTOP, async (page, open) => {
