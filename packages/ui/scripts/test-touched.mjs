@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { REPO_ROOT, resolveBase } from './lib/base-ref.mjs'
 import { changedFiles, componentDirs, testsForChanges } from './lib/touched-tests.mjs'
+import { LOAD_SENSITIVE_SUITES } from '../src/test/load-sensitive.ts'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -51,19 +52,29 @@ export async function main() {
   }
   console.log(`Browser tests of touched parts against ${against}:`)
   for (const test of tests) console.log(`  ${test}`)
-  const res = spawnSync('pnpm', ['exec', 'vitest', 'run', '--passWithNoTests', ...tests], {
-    cwd: PKG,
-    encoding: 'utf8',
-    maxBuffer: 256 * 1024 * 1024
-  })
-  const output = `${res.stdout ?? ''}${res.stderr ?? ''}`
-  if (res.status !== 0 && MISSING_BROWSER.test(output)) {
-    console.error(BROWSER_HINT)
-    return 1
+  const serial = tests.filter((test) => LOAD_SENSITIVE_SUITES.includes(test))
+  const parallel = tests.filter((test) => !LOAD_SENSITIVE_SUITES.includes(test))
+  const runs = [
+    parallel.length ? ['run', '--passWithNoTests', ...parallel] : null,
+    serial.length ? ['run', '--passWithNoTests', '--no-file-parallelism', ...serial] : null
+  ].filter(Boolean)
+  let failed = false
+  for (const args of runs) {
+    const res = spawnSync('pnpm', ['exec', 'vitest', ...args], {
+      cwd: PKG,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024
+    })
+    const output = `${res.stdout ?? ''}${res.stderr ?? ''}`
+    if (res.status !== 0 && MISSING_BROWSER.test(output)) {
+      console.error(BROWSER_HINT)
+      return 1
+    }
+    process.stdout.write(output)
+    if (res.error) console.error(`vitest: ${res.error.message}`)
+    if (res.status !== 0) failed = true
   }
-  process.stdout.write(output)
-  if (res.error) console.error(`vitest: ${res.error.message}`)
-  return res.status === 0 ? 0 : 1
+  return failed ? 1 : 0
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

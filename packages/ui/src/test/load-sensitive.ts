@@ -3,5 +3,6 @@ export const LOAD_SENSITIVE_SUITES = [
   'src/test/touch-targets.test.ts',
   'src/test/band-scene-padding.test.ts',
   'src/components/feedback/alert/alert.test.ts',
-  'src/components/docs/doc-accordion-group/doc-accordion-group.test.ts'
+  'src/components/docs/doc-accordion-group/doc-accordion-group.test.ts',
+  'src/components/content/integration-card/integration-card.test.ts'
 ]
