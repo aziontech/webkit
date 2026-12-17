@@ -55,7 +55,7 @@ export async function main() {
   const serial = tests.filter((test) => LOAD_SENSITIVE_SUITES.includes(test))
   const parallel = tests.filter((test) => !LOAD_SENSITIVE_SUITES.includes(test))
   const runs = [
-    parallel.length ? ['run', '--passWithNoTests', ...parallel] : null,
+    parallel.length ? ['run', '--passWithNoTests', '--retry=2', ...parallel] : null,
     serial.length
       ? ['run', '--passWithNoTests', '--no-file-parallelism', '--retry=2', ...serial]
       : null

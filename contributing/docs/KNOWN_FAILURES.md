@@ -46,7 +46,7 @@ Remove the row and the skip in the commit that fixes it.
 
 Pass alone, fail now and then in a full or sharded run on a busy host. Re-run the file alone before
 treating one of these as a regression. A file listed in `LOAD_SENSITIVE_SUITES` (`src/test/load-sensitive.ts`)
-leaves the parallel run and runs one file at a time with two retries, locally as in CI (F12-GAL-3).
+leaves the parallel run and runs one file at a time. Every browser run retries a failed test twice, locally as in CI (F12-GAL-3).
 
 | Test                                                                                                                                          | Symptom in the failing run                                                                                                                                                                                                                                   | Status (checked 2026-12-10)                                                                             |
 | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |

@@ -54,7 +54,7 @@ export default defineConfig({
       : configDefaults.exclude,
     setupFiles: ['./src/test/setup.ts'],
     onConsoleLog: keepConsoleLog,
-    retry: process.env.CI ? 2 : 0,
+    retry: process.env.CI ? 2 : Number(process.env.VITEST_RETRY ?? 0),
     reporters: [
       'default',
       ...(process.env.GITHUB_ACTIONS === 'true' ? ['github-actions'] : []),

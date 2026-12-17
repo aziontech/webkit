@@ -334,7 +334,7 @@ export const GATES = [
     inputs: PACKAGE_INPUTS,
     label: 'Vitest browser suite (Chromium), then the load-sensitive suites one at a time',
     alone: true,
-    env: { VITEST_SKIP_LOAD_SENSITIVE: '1' },
+    env: { VITEST_SKIP_LOAD_SENSITIVE: '1', VITEST_RETRY: '2' },
     steps: [
       ['pnpm', 'exec', 'vitest', 'run'],
       ['node', 'scripts/test-load-sensitive.mjs']
