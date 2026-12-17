@@ -133,7 +133,6 @@
       "flow": "application topology, bind a function, deploy drawer lists the change",
       "path": "/console/applications/app-01",
       "steps": [
-        "click tab \"Topology\"",
         "expect text \"the change is staged until you deploy\"",
         "click button \"Function instance Details\"",
         "expect text \"Not bound\"",
@@ -189,10 +188,10 @@
       "flow": "credentials → add a key",
       "path": "/console/settings/credentials",
       "steps": [
-        "open button \"Add Google Gemini key\"",
+        "open button \"Add key for Google Gemini\"",
         "type textbox \"API key\" \"sk-example-0000000000000000\"",
         "click button \"Save key\"",
-        "expect no dialog \"Add Google Gemini key\"",
+        "expect no dialog \"Add key for Google Gemini\"",
         "expect button \"Google Gemini key options\""
       ]
     },
