@@ -7,7 +7,7 @@
   import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { useHead } from '@unhead/vue'
-  import { computed, ref, watch } from 'vue'
+  import { computed, ref, useId, watch } from 'vue'
   import { useRoute } from 'vue-router'
 
   import BlockFrame from '../components/block-frame.vue'
@@ -30,6 +30,7 @@
 
   const route = useRoute()
   const t = messages
+  const statesLabelId = useId()
 
   const id = computed(() => {
     const value = route.params.id
@@ -244,13 +245,13 @@
         >
           <InteractiveOnly>
             <span
-              aria-hidden="true"
+              :id="statesLabelId"
               class="shrink-0 text-label-sm text-(--text-muted)"
               >{{ t.states }}</span
             >
             <Select
               v-model="stateSlug"
-              :aria-label="t.states"
+              :aria-labelledby="statesLabelId"
               size="medium"
               class="w-full max-w-(--container-3xs)"
             >

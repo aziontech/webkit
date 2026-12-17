@@ -3,7 +3,6 @@
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
-  import InputGroup from '@aziontech/ui/input-group-root'
   import Link from '@aziontech/ui/link'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
@@ -126,17 +125,14 @@
           />
         </span>
         <div class="shrink-0">
-          <component
-            :is="expandable ? InputGroup : 'div'"
-            v-bind="expandable ? { size: 'small' } : {}"
-          >
+          <div class="flex items-center gap-(--spacing-2xs)">
             <Tooltip
               v-if="expandable"
               :content="copy.expand"
             >
               <IconButton
                 icon="az az-app-window"
-                variant="ghost"
+                variant="outline"
                 size="small"
                 :aria-label="copy.expandCard(title)"
                 :disabled="blank"
@@ -151,7 +147,7 @@
               <DropdownMenu.Trigger>
                 <IconButton
                   icon="az az-ellipsis"
-                  :variant="expandable ? 'ghost' : 'outline'"
+                  variant="outline"
                   size="small"
                   :aria-label="copy.moreOptionsFor(title)"
                 />
@@ -168,7 +164,7 @@
                 />
               </DropdownMenu.Group>
             </DropdownMenu>
-          </component>
+          </div>
         </div>
       </ChartCard.Action>
     </ChartCard.Header>

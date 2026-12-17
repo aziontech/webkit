@@ -65,6 +65,7 @@
       <div class="w-full min-w-0 @min-[40rem]/dashboard:w-(--container-3xs)">
         <Select
           v-model="view"
+          variant="ghost"
           size="medium"
           :display-value="viewLabel"
         >

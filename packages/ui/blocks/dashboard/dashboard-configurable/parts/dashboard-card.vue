@@ -5,7 +5,6 @@
   import DonutChart from '@aziontech/ui/donut-chart'
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
-  import InputGroup from '@aziontech/ui/input-group-root'
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
@@ -80,10 +79,10 @@
           />
         </span>
         <div class="shrink-0 @3xl/dashboard-grid:hidden">
-          <InputGroup size="small">
+          <div class="flex items-center gap-(--spacing-2xs)">
             <IconButton
               icon="az az-arrow-up"
-              variant="ghost"
+              variant="outline"
               size="small"
               :aria-label="copy.moveCardUp(card.title)"
               :disabled="first"
@@ -91,13 +90,13 @@
             />
             <IconButton
               icon="az az-arrow-down"
-              variant="ghost"
+              variant="outline"
               size="small"
               :aria-label="copy.moveCardDown(card.title)"
               :disabled="last"
               @click="(event: MouseEvent) => emit('move', event, 1)"
             />
-          </InputGroup>
+          </div>
         </div>
       </ChartCard.Action>
     </ChartCard.Header>

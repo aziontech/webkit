@@ -43,7 +43,7 @@ Title `Dashboards` and one sentence that says what the views cover. The heading 
 
 ### B. Dashboard picker — `Select` (required)
 
-A medium `Select`, a fixed `--container-3xs` wide from `sm` (full width below), with a muted chart icon in the trigger's `prefix` slot and `aria-label="Dashboard"` on the trigger. Options are grouped with `Select.Group`: Platform, Security, Business, then Yours for the reader's own layout. `displayValue` prints the dashboard name, never its id.
+A medium ghost `Select` (it sits in a row of outlined controls), a fixed `--container-3xs` wide from `sm` (full width below), with a muted chart icon in the trigger's `prefix` slot and `aria-label="Dashboard"` on the trigger. Options are grouped with `Select.Group`: Platform, Security, Business, then Yours for the reader's own layout. `displayValue` prints the dashboard name, never its id.
 
 ### C. Shared period — `Select` (required)
 
