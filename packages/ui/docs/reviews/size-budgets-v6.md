@@ -8031,3 +8031,5 @@ Budget-raise: tutorial-panel-hotspot 15 KB → 18.7 KB (measured 18.64 KB): the 
 Budget-raise: feature-widgets-section 16.85 KB → 16.9 KB (measured 16.85 KB, 0.004 KB over): the entry imports its 378 lazy widget scenes by file name, and the scenes that open a popover or a menu now carry the shared useAnchoredPopover, so their content-hashed file names changed; the entry's own code is byte for byte the same.
 
 Budget-raise: css-icons 16.5 KB → 16.55 KB (measured 16.50 KB gzip, a few bytes over): the theme sets `scrollbar-gutter: stable` on `html` (see css-button) and `@aziontech/ui/styles` adds the `:where([data-anchored-popover])` reset of the shared useAnchoredPopover, both in the stylesheet of an app that imports Button and the icons.
+
+Budget-raise: css-console 28.05 KB → 28.1 KB (measured 28.05 KB gzip): the chart bars read their stagger from `--chart-bar-delay` through a `[transition-delay:var(--chart-bar-delay)]` class instead of an inline `transition-delay`, so replacing the values of a 1k-category bar chart restyles its paths from the matched property cache (192 ms → 92 ms on Chromium 160); the console fixture imports Chart.
