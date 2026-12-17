@@ -3,7 +3,7 @@ import { createHash, createHmac } from 'node:crypto'
 const STORAGE_ENDPOINT = 'https://s3.us-east-005.azionstorage.net'
 const REGION = 'us-east'
 const ATTEMPTS = 8
-const REQUEST_TIMEOUT = 60_000
+const REQUEST_TIMEOUT = (Number(process.env.DOCS_DEPLOY_TIMEOUT_SECONDS) || 300) * 1000
 const DELETE_BATCH = 1000
 
 const sha256 = (data) => createHash('sha256').update(data).digest('hex')

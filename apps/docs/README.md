@@ -343,7 +343,9 @@ deploy reports its time against its budget and ends by reminding you to commit t
 
 The script needs an Azion login: the Azion CLI's own (`azion login`) or `AZION_PERSONAL_TOKEN`. It
 creates a storage key that lives for 60 minutes and deletes it at the end, so no storage key is kept
-anywhere. `test/deploy.test.ts` runs it against a storage server in memory.
+anywhere. Each storage request may take up to 300 seconds (the version record is over 1 MB, and
+storage can be slow from some networks); `DOCS_DEPLOY_TIMEOUT_SECONDS` changes it.
+`test/deploy.test.ts` runs it against a storage server in memory.
 
 ## Performance and external links
 
