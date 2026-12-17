@@ -3,9 +3,9 @@ name: tag-editor
 category: input
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: 548f3593f44023553f2d8e6d9639254378f2dd9c6974c2a5dfd3a8d5a3d60d13
+checksum: b78b1cca85208320faf75e3c21a785a034afb86aa7f7d9c4c196ec415cbb569d
 created: 2026-11-11
 last_updated: 2026-12-16
 ---
@@ -87,6 +87,8 @@ Key and value tags of one resource, after Cloudscape's tag editor, built on `Att
 
 Types: `TagEditorTag = { key: string; value: string; existing?: boolean; markedForRemoval?: boolean }`; `TagEditorErrors = ({ key?: string; value?: string } | undefined)[]`. Exposed: `validate(): boolean`.
 
+Extension points: the consumer `class` and other attributes land on the root (`v-bind="$attrs"`), the root carries `data-slot="tag-editor"`, and `TagEditorProps`, `TagEditorTag` and `TagEditorErrors` are exported types.
+
 ## v-model
 
 | Model          | Type             | Default | Emits         | Notes                                                                                                                                                               |
@@ -109,6 +111,9 @@ Types: `TagEditorTag = { key: string; value: string; existing?: boolean; markedF
 - `disabled` drops the tags-left line (part `tag-editor__editor__limit`) and, with it, the `aria-describedby` of Add that points at it.
 - States it cannot be in: `loading` (no prop; the tags come from the consumer), a component-level `error` (server errors are per cell through `errors` and show as the `invalid` cell state) and `readonly` (no prop; only a saved tag's key is read-only).
 - Saved tags (`existing`) render the key read-only.
+- `disabled` (the prop or the enclosing `Field`): `data-disabled` on the root and on the `AttributeEditor`; every key and value field is disabled, Remove is not rendered, Add new tag is disabled, and Undo on a marked row is disabled.
+- `invalid`: `aria-invalid` + `data-invalid` on the root from the enclosing `Field`; a cell with an error is invalid on its own field.
+- Not states of TagEditor: `loading`, `error` and `readonly` (a saved key is read-only per field, not the whole editor).
 
 ## Motion & Animations
 
@@ -130,10 +135,10 @@ _none_
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: every control keeps its own ring.
-- Keyboard map: as `attribute-editor`; Remove on a saved tag (which marks it) moves focus to that row's Undo and announces `This tag will be removed when you save.`, and Undo moves focus back to the row's Remove, since the pressed button is replaced; a field with suggestions is a `combobox` and opens its list on focus and ArrowDown, Enter picks the highlighted suggestion, Escape closes the list (as `combobox`).
+- Keyboard map: as `attribute-editor`; while disabled, Tab skips every field and Add new tag (native `disabled`) and no Remove is rendered; Remove on a saved tag (which marks it) moves focus to that row's Undo and announces `This tag will be removed when you save.`, and Undo moves focus back to the row's Remove, since the pressed button is replaced; a field with suggestions is a `combobox` and opens its list on focus and ArrowDown, Enter picks the highlighted suggestion, Escape closes the list (as `combobox`).
 - ARIA: rows, labels, errors and announcements come from `attribute-editor`; Remove and Undo are named by the tag key ("Remove tag env", "Undo removal of tag env"), by position only while the key is empty; a marked tag keeps a visible note ("This tag will be removed when you save.").
-- Contrast ≥4.5:1 from the semantic text tokens.
-- Touch target: Remove and Undo are 32 px buttons (`medium`).
+- Contrast ≥4.5:1 from the semantic text tokens; disabled fields and buttons use the disabled tokens of `Input`, `Combobox` and `Button`.
+- Touch target: Remove and Undo are 32 px buttons (`medium`), with the 44 px hit area of `IconButton` on a coarse pointer.
 - Inside a `Field`: the root is a `role="group"` that reads the field through `useFieldControl`: `id` from the field, `aria-labelledby` from `Field.Title`, `aria-describedby` from `Field.Description` / `Field.Error` (plus `requiredTextId` when required and a `Field.Label` renders the hidden "Required" text), `aria-invalid` + `data-invalid` from the field's `invalid`, and the field's `disabled` disables every row. Each cell keeps its own inner field from `attribute-editor`, so the row inputs never take the outer field's id.
 
 ## Internationalization
@@ -172,7 +177,7 @@ _none_
 
 - Container queries: inherited from `attribute-editor` (cells side by side from `@md`, stacked below).
 - Narrow (≤ 640 px or a narrow container): stacked key and value with their own labels.
-- Touch: nothing depends on hover.
+- Touch: nothing depends on hover; Remove and Undo reach 44 px on a coarse pointer through `IconButton`'s touch target.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Performance
@@ -185,6 +190,7 @@ _none_
 
 - Default: saved and new tags with key and value suggestions.
 - Validation: reserved prefix, duplicated key and a tag marked for removal, with `validate()` on Save; justified because the built-in checks are the component's reason to exist.
+- Disabled: saved tags locked until a deployment finishes, in a disabled `Field` whose description says why: every field disabled, no Remove, Add disabled.
 
 ## Decisions and open questions
 

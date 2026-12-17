@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import AppHeader from '@aziontech/ui/app-header'
   import Brand from '@aziontech/ui/brand'
-  import Button from '@aziontech/ui/button'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
@@ -210,20 +209,10 @@
           <DrawerTitle>{{ t.navigation }}</DrawerTitle>
         </PanelHeader>
         <PanelBody>
-          <div class="flex flex-col gap-(--spacing-md)">
-            <div class="flex flex-wrap gap-(--spacing-xs)">
-              <Button
-                v-for="section in sections"
-                :key="section.to"
-                :href="section.to"
-                :label="section.label"
-                :aria-current="activeSection === section.to ? 'page' : undefined"
-                :variant="activeSection === section.to ? 'secondary' : 'outline'"
-                size="medium"
-              />
-            </div>
+          <div class="flex min-h-full flex-col gap-(--spacing-md)">
+            <SideNav levels="all" />
             <div
-              class="flex flex-wrap items-center gap-(--spacing-xs)"
+              class="mt-auto flex flex-wrap items-center gap-(--spacing-xs)"
               data-docs-drawer-settings
             >
               <DirectionToggle />
@@ -232,7 +221,6 @@
                 :aria-label="t.theme"
               />
             </div>
-            <SideNav />
           </div>
         </PanelBody>
       </DrawerContent>

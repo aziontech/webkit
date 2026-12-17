@@ -211,7 +211,7 @@
 
     <div
       :data-fit="$slots['default'] ? null : ''"
-      class="layout-section-start flex flex-col gap-(--layout-boundary-start) @min-[80rem]/dashboard:data-[fit]:min-h-0 @min-[80rem]/dashboard:data-[fit]:flex-1"
+      class="layout-section-start flex flex-col gap-(--layout-boundary-start) data-[fit]:flex-1 @min-[80rem]/dashboard:data-[fit]:min-h-0"
     >
       <HomeUsageBand
         :tiles="tiles"

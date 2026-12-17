@@ -161,7 +161,7 @@ export const samplePricingPage: SitePageProps = {
             ],
             action: {
               label: 'Talk to sales',
-              href: '#contact'
+              href: 'https://www.azion.com/en/contact/'
             }
           }
         ]

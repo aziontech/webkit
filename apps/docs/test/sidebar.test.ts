@@ -20,7 +20,7 @@ import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
 import type { Messages } from '../src/lib/i18n.ts'
 import { createNav } from '../src/lib/nav-build.ts'
 import { PATTERN_REFERENCES, PATTERN_SLUGS, patternHref } from '../src/lib/patterns.ts'
-import { levelId, sidebarTree } from '../src/lib/sidebar-tree.ts'
+import { fullSidebarTree, levelId, sidebarTree } from '../src/lib/sidebar-tree.ts'
 
 const index = navIndex(buildIndex())
 const nav = createNav(index)
@@ -174,4 +174,37 @@ test('the docs sidebar renders the tree through SidebarMenu data mode', async ()
   assert.match(sideNav, /v-model:path="path"/)
   assert.match(sideNav, /router\.push\(node\.href\)/)
   assert.ok(!existsSync(new URL('../src/components/side-nav-group.vue', import.meta.url)))
+})
+
+test('the phone menu holds every area as a level, and opens on the page that is shown', () => {
+  const full = (route: string) => fullSidebarTree(nav, t, area(route), route)
+  const root = full('/').groups[0]!.items
+  assert.deepEqual(
+    root.map((node) => node.id),
+    [
+      '/',
+      'level:/brand',
+      'level:/foundations',
+      'level:/product-ui',
+      'level:/marketing',
+      'level:/ai'
+    ]
+  )
+  assert.deepEqual(full('/').path, [])
+  assert.equal(full('/').activeKey, '/')
+  assert.ok(root.every((node) => !node.groups || !node.href))
+  assert.deepEqual(full('/foundations/color').path, ['level:/foundations'])
+  assert.deepEqual(full('/components/button').path, ['level:/product-ui', 'level:/components'])
+  assert.equal(full('/components/button').activeKey, '/components/button')
+  for (const route of ROUTES) {
+    const { path, activeKey } = full(route)
+    assert.equal(activeKey, route.replace(/\/$/, '') || '/', route)
+    if (route !== '/') assert.ok(path.length > 0, route)
+  }
+  for (const node of root.filter((row) => row.groups))
+    assert.deepEqual(
+      sidebarMenuShapeProblems([{ items: [{ ...node, href: node.id.replace('level:', '') }] }], 3),
+      [],
+      node.label
+    )
 })

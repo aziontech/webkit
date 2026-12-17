@@ -2,6 +2,7 @@ import type { SidebarMenuGroupNode, SidebarMenuNode } from '@aziontech/ui/sideba
 
 import {
   type AreaId,
+  AREAS,
   ASSET_KINDS,
   ASSET_LIBRARY,
   assetKindPath,
@@ -22,6 +23,14 @@ import {
   patternGroups,
   startGroups
 } from './nav-build.ts'
+
+const AREA_ROW_LABEL = {
+  brand: 'areaBrand',
+  foundations: 'foundations',
+  'product-ui': 'areaProductUi',
+  marketing: 'areaMarketing',
+  ai: 'forAi'
+} as const satisfies Record<AreaId, keyof Messages>
 
 export type SidebarTree = {
   label: string
@@ -139,20 +148,58 @@ function trail(groups: SidebarMenuGroupNode[], id: string): string[] | null {
   return null
 }
 
-export function sidebarTree(nav: Nav, t: Messages, area: AreaId | '', route: string): SidebarTree {
-  const roots = areaRoots(t, area)
+function areaTree(nav: Nav, t: Messages, area: AreaId | ''): SidebarMenuGroupNode[] {
   const levels = levelsOf(t, nav, area)
-  const groups: SidebarMenuGroupNode[] = roots.map((root) => ({
+  return areaRoots(t, area).map((root) => ({
     label: root.label,
     items: root.items.map((row) => {
       const level = levels.get(row.to)
       return level ? drill(t, row, level) : leaf(t, row)
     })
   }))
+}
+
+const drillOnly = (node: SidebarMenuNode): SidebarMenuNode => {
+  if (!node.groups) return node
+  const { href: _href, ...rest } = node
+  return {
+    ...rest,
+    groups: node.groups.map((group) => ({ ...group, items: group.items.map(drillOnly) }))
+  }
+}
+
+export function fullSidebarTree(
+  nav: Nav,
+  t: Messages,
+  area: AreaId | '',
+  route: string
+): SidebarTree {
+  const nodes = AREAS.map((entry) => {
+    const groups = areaTree(nav, t, entry.id).map((group, index) =>
+      index === 0 ? { ...group, label: '' } : group
+    )
+    return {
+      id: entry.id,
+      node: drill(t, { label: t[AREA_ROW_LABEL[entry.id]], to: entry.to }, groups)
+    }
+  })
+  const groups: SidebarMenuGroupNode[] = [
+    {
+      items: [{ id: '/', label: t.homeNav, href: '/' }, ...nodes.map(({ node }) => drillOnly(node))]
+    }
+  ]
+  const current = route.replace(/\/+$/, '') || '/'
+  const own = nodes.find((entry) => entry.id === area)
+  const path = (own && trail([{ items: [drillOnly(own.node)] }], current)) ?? trail(groups, current)
+  return { label: t.homeNav, groups, activeKey: path ? current : '', path: path ?? [] }
+}
+
+export function sidebarTree(nav: Nav, t: Messages, area: AreaId | '', route: string): SidebarTree {
+  const groups = areaTree(nav, t, area)
   const current = route.replace(/\/+$/, '') || '/'
   const path = trail(groups, current)
   return {
-    label: roots[0]?.label ?? t.start,
+    label: areaRoots(t, area)[0]?.label ?? t.start,
     groups,
     activeKey: path ? current : '',
     path: path ?? []

@@ -2846,8 +2846,8 @@
       "unisolated-value|span \"00%\""
     ],
     "demos/console/assistant @desktop": [
-      "truncated-label|button \"BugWhy does storefront return 502 errors\"",
-      "truncated-label|button \"Migrate acme-store to the new runtimefea\""
+      "truncated-label|button \"Bug Why does storefront return 502 error\"",
+      "truncated-label|button \"Migrate acme-store to the new runtime fe\""
     ],
     "demos/console/assistant @phone": [
       "tap-target-touch|button[data-testid=\"prompt-input-model-picker__compact\"] \"Model: Azion Auto, Medium\"",

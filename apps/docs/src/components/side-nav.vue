@@ -8,7 +8,9 @@
   import { activeArea } from '../lib/active-area'
   import { format, messages } from '../lib/i18n'
   import { nav } from '../lib/nav'
-  import { sidebarTree } from '../lib/sidebar-tree'
+  import { fullSidebarTree, sidebarTree } from '../lib/sidebar-tree'
+
+  const props = withDefaults(defineProps<{ levels?: 'area' | 'all' }>(), { levels: 'area' })
 
   const route = useRoute()
   const router = useRouter()
@@ -17,9 +19,22 @@
 
   const area = computed(() => activeArea(current.value))
 
-  const tree = computed(() => sidebarTree(nav, messages, area.value, current.value))
+  const tree = computed(() =>
+    (props.levels === 'all' ? fullSidebarTree : sidebarTree)(
+      nav,
+      messages,
+      area.value,
+      current.value
+    )
+  )
 
-  const backLabel = computed(() => format(messages.backTo, { label: tree.value.label }))
+  const backTarget = computed(() =>
+    props.levels === 'all' && path.value.length > 1 ? '' : tree.value.label
+  )
+
+  const backLabel = computed(() =>
+    backTarget.value ? format(messages.backTo, { label: backTarget.value }) : undefined
+  )
 
   const path = ref<string[]>([...tree.value.path])
   const openKeys = ref<string[]>([])
@@ -74,6 +89,16 @@
     role="presentation"
     @navigate="onNavigate"
   >
-    <SidebarMenuBack :label="tree.label">{{ backLabel }}</SidebarMenuBack>
+    <SidebarMenuBack
+      v-if="backLabel"
+      key="named"
+      :label="backTarget"
+    >
+      {{ backLabel }}
+    </SidebarMenuBack>
+    <SidebarMenuBack
+      v-else
+      key="level"
+    />
   </SidebarMenuRoot>
 </template>

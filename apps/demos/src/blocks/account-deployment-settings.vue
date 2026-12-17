@@ -77,7 +77,7 @@
 
   /** One service and its environments. */
   export interface DeploymentSettingsService {
-    /** Stable key, used in the service link. */
+    /** Stable key. */
     id: string
     /** Display name. */
     name: string
@@ -135,6 +135,8 @@
     pending?: boolean
     /** Why the last create, edit, clone or delete failed, shown in a danger toast with Retry. */
     actionError?: string
+    /** The address of a service's page; without it the service name is plain text. */
+    serviceHref?: (service: DeploymentSettingsService) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DeploymentSettingsLabels
   }
@@ -151,6 +153,7 @@
     error: '',
     pending: false,
     actionError: '',
+    serviceHref: undefined,
     labels: () => ({})
   })
 
@@ -419,6 +422,7 @@
               :service-list="serviceList"
               :setting-list="settingList"
               :first-load="firstLoad"
+              :service-href="serviceHref"
               :labels="labels"
               @rebind="rebind"
             />

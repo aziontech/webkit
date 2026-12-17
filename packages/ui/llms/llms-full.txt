@@ -1500,7 +1500,7 @@ code, URLs, domains, IDs, keyboard shortcuts: stays left-to-right inside it.
 - Center with `left-1/2 -translate-x-1/2`: the one physical pair allowed, because the result is the
   same in both directions.
 - Mirror what points along the reading direction: arrows, chevrons, carets, "back"/"next", sign-in /
-  sign-out. Azion UI components already do it (`Button`/`IconButton`/`Link`/`Breadcrumb` `icon` props,
+  sign-out. Azion UI components already do it (the `icon` props of `Button`, `IconButton`, `Link` and `Breadcrumb`,
   and `@aziontech/ui/styles` for any `az az-chevron-right`-style glyph); on your own glyph add
   `rtl:-scale-x-100`. Never add `rtl:rotate-180` to an `az-*` arrow, chevron or caret: the
   stylesheet already mirrors it, the rotation flips it a second time and it points the wrong way
@@ -32307,10 +32307,13 @@ Use for a setting that takes effect as soon as it is turned on or off, such as e
 - `disabled` drops the tags-left line (part `tag-editor__editor__limit`) and, with it, the `aria-describedby` of Add that points at it.
 - States it cannot be in: `loading` (no prop; the tags come from the consumer), a component-level `error` (server errors are per cell through `errors` and show as the `invalid` cell state) and `readonly` (no prop; only a saved tag's key is read-only).
 - Saved tags (`existing`) render the key read-only.
+- `disabled` (the prop or the enclosing `Field`): `data-disabled` on the root and on the `AttributeEditor`; every key and value field is disabled, Remove is not rendered, Add new tag is disabled, and Undo on a marked ro…
+- `invalid`: `aria-invalid` + `data-invalid` on the root from the enclosing `Field`; a cell with an error is invalid on its own field.
+- Not states of TagEditor: `loading`, `error` and `readonly` (a saved key is read-only per field, not the whole editor).
 
 ## Accessibility
 
-- Keyboard map: as `attribute-editor`; Remove on a saved tag (which marks it) moves focus to that row's Undo and announces `This tag will be removed when you save.`, and Undo moves focus back to the row's Remove, since…
+- Keyboard map: as `attribute-editor`; while disabled, Tab skips every field and Add new tag (native `disabled`) and no Remove is rendered; Remove on a saved tag (which marks it) moves focus to that row's Undo and annou…
 - ARIA: rows, labels, errors and announcements come from `attribute-editor`; Remove and Undo are named by the tag key ("Remove tag env", "Undo removal of tag env"), by position only while the key is empty; a marked tag…
 - Inside a `Field`: the root is a `role="group"` that reads the field through `useFieldControl`: `id` from the field, `aria-labelledby` from `Field.Title`, `aria-describedby` from `Field.Description` / `Field.Error` (pl…
 

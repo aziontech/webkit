@@ -14,7 +14,7 @@ code, URLs, domains, IDs, keyboard shortcuts: stays left-to-right inside it.
 - Center with `left-1/2 -translate-x-1/2`: the one physical pair allowed, because the result is the
   same in both directions.
 - Mirror what points along the reading direction: arrows, chevrons, carets, "back"/"next", sign-in /
-  sign-out. Azion UI components already do it (`Button`/`IconButton`/`Link`/`Breadcrumb` `icon` props,
+  sign-out. Azion UI components already do it (the `icon` props of `Button`, `IconButton`, `Link` and `Breadcrumb`,
   and `@aziontech/ui/styles` for any `az az-chevron-right`-style glyph); on your own glyph add
   `rtl:-scale-x-100`. Never add `rtl:rotate-180` to an `az-*` arrow, chevron or caret: the
   stylesheet already mirrors it, the rotation flips it a second time and it points the wrong way

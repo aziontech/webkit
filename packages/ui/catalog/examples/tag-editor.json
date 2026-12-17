@@ -38,7 +38,7 @@
    "name": "Disabled",
    "title": "Disabled",
    "group": "States",
-   "summary": "Use while the person cannot change the tags, such as without edit permission: `disabled` disables every control and drops the tags-left line.",
+   "summary": "Use while the tags are locked for a while, such as until a deployment finishes: `disabled` disables every key and value field and Add new tag, and Remove is not rendered. The `Field` carries `disabled` too, so its description says why. A value that never changes is read-only, not disabled.",
    "file": "examples/tag-editor/disabled.vue"
   }
  ]

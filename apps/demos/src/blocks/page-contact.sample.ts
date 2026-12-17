@@ -229,7 +229,7 @@ export const sampleContactPage: SitePageProps = {
               'Azion is compatible with modern frameworks such as Next.js, React, Vue, Astro, Angular, Nuxt, ' +
               'Svelte, and others, so you can reuse your current stack without a full rewrite. See the full ' +
               '[frameworks compatibility ' +
-              'list](/en/documentation/products/devtools/azion-edge-runtime/frameworks-compatibility/).'
+              'list](https://www.azion.com/en/documentation/products/devtools/azion-edge-runtime/frameworks-compatibility/).'
           },
           {
             question: 'How do preview deployments work?',

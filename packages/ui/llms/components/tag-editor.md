@@ -64,14 +64,17 @@
 - `disabled` drops the tags-left line (part `tag-editor__editor__limit`) and, with it, the `aria-describedby` of Add that points at it.
 - States it cannot be in: `loading` (no prop; the tags come from the consumer), a component-level `error` (server errors are per cell through `errors` and show as the `invalid` cell state) and `readonly` (no prop; only a saved tag's key is read-only).
 - Saved tags (`existing`) render the key read-only.
+- `disabled` (the prop or the enclosing `Field`): `data-disabled` on the root and on the `AttributeEditor`; every key and value field is disabled, Remove is not rendered, Add new tag is disabled, and Undo on a marked row is disabled.
+- `invalid`: `aria-invalid` + `data-invalid` on the root from the enclosing `Field`; a cell with an error is invalid on its own field.
+- Not states of TagEditor: `loading`, `error` and `readonly` (a saved key is read-only per field, not the whole editor).
 
 ## Accessibility
 
 - Visible focus: every control keeps its own ring.
-- Keyboard map: as `attribute-editor`; Remove on a saved tag (which marks it) moves focus to that row's Undo and announces `This tag will be removed when you save.`, and Undo moves focus back to the row's Remove, since the pressed button is replaced; a field with suggestions is a `combobox` and opens its list on focus and ArrowDown, Enter picks the highlighted suggestion, Escape closes the list (as `combobox`).
+- Keyboard map: as `attribute-editor`; while disabled, Tab skips every field and Add new tag (native `disabled`) and no Remove is rendered; Remove on a saved tag (which marks it) moves focus to that row's Undo and announces `This tag will be removed when you save.`, and Undo moves focus back to the row's Remove, since the pressed button is replaced; a field with suggestions is a `combobox` and opens its list on focus and ArrowDown, Enter picks the highlighted suggestion, Escape closes the list (as `combobox`).
 - ARIA: rows, labels, errors and announcements come from `attribute-editor`; Remove and Undo are named by the tag key ("Remove tag env", "Undo removal of tag env"), by position only while the key is empty; a marked tag keeps a visible note ("This tag will be removed when you save.").
-- Contrast ≥4.5:1 from the semantic text tokens.
-- Touch target: Remove and Undo are 32 px buttons (`medium`).
+- Contrast ≥4.5:1 from the semantic text tokens; disabled fields and buttons use the disabled tokens of `Input`, `Combobox` and `Button`.
+- Touch target: Remove and Undo are 32 px buttons (`medium`), with the 44 px hit area of `IconButton` on a coarse pointer.
 - Inside a `Field`: the root is a `role="group"` that reads the field through `useFieldControl`: `id` from the field, `aria-labelledby` from `Field.Title`, `aria-describedby` from `Field.Description` / `Field.Error` (plus `requiredTextId` when required and a `Field.Label` renders the hidden "Required" text), `aria-invalid` + `data-invalid` from the field's `invalid`, and the field's `disabled` disables every row. Each cell keeps its own inner field from `attribute-editor`, so the row inputs never take the outer field's id.
 
 ## Right-to-left
@@ -110,7 +113,7 @@
 
 - Container queries: inherited from `attribute-editor` (cells side by side from `@md`, stacked below).
 - Narrow (≤ 640 px or a narrow container): stacked key and value with their own labels.
-- Touch: nothing depends on hover.
+- Touch: nothing depends on hover; Remove and Undo reach 44 px on a coarse pointer through `IconButton`'s touch target.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Examples
@@ -151,6 +154,6 @@ File: `examples/tag-editor/empty.vue`
 
 #### Disabled
 
-Use while the person cannot change the tags, such as without edit permission: `disabled` disables every control and drops the tags-left line.
+Use while the tags are locked for a while, such as until a deployment finishes: `disabled` disables every key and value field and Add new tag, and Remove is not rendered. The `Field` carries `disabled` too, so its description says why. A value that never changes is read-only, not disabled.
 
 File: `examples/tag-editor/disabled.vue`
