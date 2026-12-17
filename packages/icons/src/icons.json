@@ -4807,6 +4807,46 @@
       "legacy": ["ai-color ai-azure-devops", "ai-cor ai-azure-devops", "ai-cor ai-azuredevops"]
     },
     {
+      "name": "bun",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The Bun logo: a bun with a face, in cream and pink",
+      "means": "Bun (JavaScript runtime and package manager)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "npm",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The npm logo: a white n on a red square",
+      "means": "npm (Node.js package manager)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "pnpm",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The pnpm logo: a grid of yellow and dark squares",
+      "means": "pnpm (Node.js package manager)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "yarn",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The Yarn logo: a cat in a blue circle",
+      "means": "Yarn (Node.js package manager)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
       "name": "bitbucket",
       "set": "color",
       "group": "external",

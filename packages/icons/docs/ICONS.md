@@ -2,7 +2,7 @@
 
 > Generated from `src/icons.json` by `scripts/build-docs.mjs`. Edit the JSON, then run `npm run build`; do not edit this page by hand.
 
-769 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
+773 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
 
 ## How the icons are organised
 
@@ -26,12 +26,12 @@
   - Layout (27) — Alignment, grids, columns, windows, menus and controls.
   - Objects (72) — Everyday objects and symbols: calendar, clock, lock, key, globe, star, flag, tools.
   - Git (15) — Branches, commits, merges and pull requests.
-- **External** (356) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
+- **External** (360) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
   - Frameworks (51) — Web frameworks and site generators an app can be built with.
   - Languages (17) — Programming and markup languages.
   - AI models (38) — AI models and the labs that make them: language, vision, embedding, speech and audio models, open and closed.
   - AI tools (20) — AI agents, coding assistants, agent frameworks and the Model Context Protocol that connects them to Azion.
-  - Developer tools (22) — Code hosts, CI/CD, editors, build tools and infrastructure as code.
+  - Developer tools (26) — Code hosts, CI/CD, editors, build tools and infrastructure as code.
   - Databases (38) — Databases, data platforms and the ORMs an app connects to them with.
   - Content management (8) — Headless CMSs and site builders an app reads its content from.
   - Observability and data (47) — Log, metrics, streaming, storage and analytics platforms that Data Stream sends data to.
@@ -757,6 +757,10 @@ Code hosts, CI/CD, editors, build tools and infrastructure as code.
 | `az az-terraform` | Terraform | The Terraform logo |  |
 | `az az-vite` | Vite (build tool) | The Vite logo |  |
 | `az-color az-azure-devops` | Azure DevOps | The Azure DevOps logo |  |
+| `az-color az-bun` | Bun (JavaScript runtime and package manager) | The Bun logo: a bun with a face, in cream and pink |  |
+| `az-color az-npm` | npm (Node.js package manager) | The npm logo: a white n on a red square |  |
+| `az-color az-pnpm` | pnpm (Node.js package manager) | The pnpm logo: a grid of yellow and dark squares |  |
+| `az-color az-yarn` | Yarn (Node.js package manager) | The Yarn logo: a cat in a blue circle |  |
 | `az-color az-bitbucket` | Bitbucket | The Bitbucket logo |  |
 | `az-color az-gitlab` | GitLab | The GitLab logo |  |
 | `az-color az-terraform` | Terraform | The Terraform logo in purple |  |
