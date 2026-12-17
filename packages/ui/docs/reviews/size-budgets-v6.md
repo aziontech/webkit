@@ -7799,3 +7799,139 @@ Budget-raise: prompt-input-access-picker 26.75 KB → 27.45 KB (measured 27.41 K
 Budget-raise: console-layout-root 104.55 KB → 105.3 KB (measured 105.23 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
 
 Budget-raise: site-layout 97.2 KB → 97.95 KB (measured 97.89 KB): tailwind-merge 3.7 adds the Tailwind v4 class groups (contain-*, transform-box, inner, sr-only and not-sr-only, whitespace, strict) to the class-group table every entry that calls `cn` bundles, about 0.6 KB gzip; the source is unchanged.
+
+## Overlays on the shared anchored popover (2026-12-16, lane fix-overlays)
+
+Budget-raise: console-layout-root 105.3 KB → 108.55 KB (measured 108.49 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: site-layout 97.95 KB → 101.15 KB (measured 101.09 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: doc-markdown 40.3 KB → 43.4 KB (measured 43.33 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: search-trigger 10.8 KB → 13.6 KB (measured 13.51 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: copy-prompt-button 11.1 KB → 14.15 KB (measured 14.09 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: doc-agent-card 17.3 KB → 20.4 KB (measured 20.31 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: date-picker-root 16.35 KB → 19.45 KB (measured 19.38 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: property-filter 37.95 KB → 41.0 KB (measured 40.92 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: collection-controls 44 KB → 46.85 KB (measured 46.77 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: doc-page-header 40.4 KB → 43.55 KB (measured 43.47 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: article-index-section 45.2 KB → 48.2 KB (measured 48.11 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: story-index-section 43.6 KB → 46.65 KB (measured 46.58 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: hero-form-section 61.3 KB → 64.4 KB (measured 64.33 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: competitor-comparison-section 22 KB → 25.1 KB (measured 25.03 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: plan-comparison-section 44.45 KB → 47.45 KB (measured 47.4 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: job-posting-section 67.85 KB → 71.1 KB (measured 71.03 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: listing-index-section 52.4 KB → 55.2 KB (measured 55.15 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: site-footer-section 51.15 KB → 54.25 KB (measured 54.17 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: timeline 21.05 KB → 24.1 KB (measured 24.04 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: timeline-item 18.7 KB → 21.75 KB (measured 21.7 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: timestamp 17.75 KB → 20.8 KB (measured 20.75 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: message-thread 34.75 KB → 37.8 KB (measured 37.73 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: message-thread-item 32.55 KB → 35.55 KB (measured 35.5 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: payment-card-form 50.75 KB → 53.75 KB (measured 53.7 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: phone-input 44.2 KB → 47.3 KB (measured 47.23 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: language-select 37.7 KB → 40.75 KB (measured 40.66 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: select 32.55 KB → 35.55 KB (measured 35.48 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: multi-select 39.3 KB → 42.35 KB (measured 42.26 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: citation 10.65 KB → 13.7 KB (measured 13.61 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: prompt-input-model-picker 28.75 KB → 31.8 KB (measured 31.71 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: prompt-input-context-picker 22 KB → 25.0 KB (measured 24.93 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: prompt-input-access-picker 27.45 KB → 30.65 KB (measured 30.57 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: prompt-input-tools 24.95 KB → 28.15 KB (measured 28.08 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: streaming-response 34.1 KB → 37.15 KB (measured 37.07 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: agent-setup-card 50.45 KB → 53.5 KB (measured 53.42 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: button-group 23.8 KB → 26.75 KB (measured 26.7 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: combobox 18.35 KB → 21.75 KB (measured 21.7 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: schema-form 75.2 KB → 77.15 KB (measured 77.07 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: overflow-count 16.75 KB → 20.0 KB (measured 19.91 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: table-cell-link 21.55 KB → 24.6 KB (measured 24.53 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: table-cell-time 21.4 KB → 24.5 KB (measured 24.42 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: table-cell-tags 17.9 KB → 21.15 KB (measured 21.06 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: table-cell-actions 20.4 KB → 23.55 KB (measured 23.46 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: filter-menu 40.85 KB → 42.1 KB (measured 42.02 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: filter-menu-root 36.48 KB → 38.4 KB (measured 38.33 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: split-button 22.95 KB → 25.95 KB (measured 25.89 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: flow-diagram-bind 23.7 KB → 26.85 KB (measured 26.76 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: date-picker 16.6 KB → 19.7 KB (measured 19.63 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: hint 11.35 KB → 14.55 KB (measured 14.47 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: theme-switcher 19.9 KB → 22.95 KB (measured 22.88 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: context-menu 17.35 KB → 20.65 KB (measured 20.59 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: context-menu-root 10.65 KB → 13.65 KB (measured 13.6 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: dropdown-menu 19.55 KB → 22.55 KB (measured 22.5 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: dropdown-menu-root 15.75 KB → 18.75 KB (measured 18.7 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: dropdown-menu-sub-content 6.25 KB → 9.4 KB (measured 9.33 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: multi-select-content 32.25 KB → 35.25 KB (measured 35.18 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: select-content 29.4 KB → 32.4 KB (measured 32.32 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: console-layout 105.9 KB → 109.2 KB (measured 109.11 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: sidebar 30.8 KB → 33.85 KB (measured 33.8 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: sidebar-root 30.55 KB → 33.6 KB (measured 33.53 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: breadcrumb 33.4 KB → 36.4 KB (measured 36.32 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: breadcrumb-root 33.35 KB → 36.35 KB (measured 36.29 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: tooltip 6.75 KB → 9.8 KB (measured 9.72 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: hover-card 6.75 KB → 9.8 KB (measured 9.71 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: hover-card-root 5.1 KB → 8.15 KB (measured 8.08 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: popover 12.1 KB → 15.1 KB (measured 15.03 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
+
+Budget-raise: popover-root 5.7 KB → 8.8 KB (measured 8.71 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.
