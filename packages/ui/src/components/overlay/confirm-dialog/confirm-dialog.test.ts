@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/confirm-dialog/default.vue'
+import RunAgain from '../../../../examples/confirm-dialog/run-again.vue'
 import SaveOrDiscard from '../../../../examples/confirm-dialog/save-or-discard.vue'
 import TypedConfirmation from '../../../../examples/confirm-dialog/typed-confirmation.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -28,6 +29,18 @@ describe('ConfirmDialog', () => {
       'data-size',
       'small'
     )
+  })
+
+  it.each([
+    ['Default', Default, 'danger'],
+    ['RunAgain', RunAgain, 'primary']
+  ])('draws the confirm button of the %s example in its variant', async (_, Example, variant) => {
+    const { getByTestId } = within(render(Example).container as HTMLElement)
+
+    await fireEvent.click(getByTestId('confirm-dialog__trigger'))
+    await settle()
+
+    expect(byTestId('confirm-dialog__confirm')).toHaveAttribute('data-variant', variant)
   })
 
   it('stays closed until the trigger is activated, then teleports the dialog to body', async () => {

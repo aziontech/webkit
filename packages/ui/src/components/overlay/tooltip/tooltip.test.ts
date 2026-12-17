@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
+import AutoPlacement from '../../../../examples/tooltip/auto-placement.vue'
 import Default from '../../../../examples/tooltip/default.vue'
+import Disabled from '../../../../examples/tooltip/disabled.vue'
+import Placements from '../../../../examples/tooltip/placements.vue'
 import { supportsAnchoredPopover } from '../../../composables/use-anchored-popover'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeTooltipPattern } from '../../../test/patterns'
@@ -733,6 +736,42 @@ describe('Tooltip', () => {
       const name = el.style.getPropertyValue('position-anchor')
       const anchor = container.querySelector<HTMLElement>('[style*="anchor-name"]')
       expect(anchor?.style.getPropertyValue('anchor-name')).toContain(name)
+    })
+  })
+  describe('examples', () => {
+    it('Disabled renders the trigger and opens no hint on focus', async () => {
+      const { getByTestId } = render(Disabled)
+      await settle()
+      const trigger = getByTestId('tooltip')
+      expect(trigger.hasAttribute('data-disabled')).toBe(true)
+      expect(trigger.querySelector('button')).not.toBeNull()
+      await fireEvent.focusIn(trigger)
+      await settle()
+      expect(trigger.getAttribute('data-state')).toBe('closed')
+      expect(panel()).toBeNull()
+    })
+
+    it('Placements sets one trigger on each of the four sides', async () => {
+      const { getAllByTestId } = render(Placements)
+      await settle()
+      const sides = getAllByTestId('tooltip').map((el) => el.getAttribute('data-side'))
+      expect(sides).toEqual(['top', 'end', 'bottom', 'start'])
+    })
+
+    it('AutoPlacement opens the first row below and a later row above', async () => {
+      const { getAllByTestId } = render(AutoPlacement)
+      await settle()
+      const triggers = getAllByTestId('tooltip')
+      expect(triggers).toHaveLength(8)
+
+      await fireEvent.focusIn(triggers[0]!)
+      await vi.waitFor(() => expect(triggers[0]!.getAttribute('data-side')).toBe('bottom'))
+      await fireEvent.keyDown(document, { key: 'Escape' })
+      await settle()
+
+      triggers[3]!.scrollIntoView({ block: 'center' })
+      await fireEvent.focusIn(triggers[3]!)
+      await vi.waitFor(() => expect(triggers[3]!.getAttribute('data-side')).toBe('top'))
     })
   })
 })

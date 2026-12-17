@@ -4,38 +4,44 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "A `Button` trigger that opens the popover. The panel content is composed by part — here a header (title + close) and a free-form body.",
+      "summary": "Use it for a small, non-modal surface tied to a control: a `Button` trigger opens the panel, composed by part, here a header (title and close) and a free-form body.",
       "file": "default.vue"
     },
     {
+      "name": "Widths",
+      "group": "Sizes",
+      "summary": "The `size` presets side by side, each opened from its trigger: `small` (`var(--container-xs)`, 348px), `medium` (`var(--container-sm)`, 408px) and `large` (`var(--container-md)`, 472px). Without `size` the panel sizes fluidly between `var(--container-3xs)` and `var(--container-xs)`; set a size when the content needs a fixed width.",
+      "file": "widths.vue"
+    },
+    {
+      "name": "Disabled",
+      "group": "States",
+      "summary": "Use `disabled` on the root when the panel cannot open: the trigger renders with `aria-disabled`, and the panel never opens on click, `Enter` or `Space`.",
+      "file": "disabled.vue"
+    },
+    {
+      "name": "Anatomy",
+      "group": "Content",
+      "summary": "Use it to pick the regions a panel needs; each trigger opens one combination: (a) `PopoverHeader` (title and description), a body and `PopoverFooter`, (b) a header with a title only and a body, and (c) a body alone with no header or footer. `PopoverHeader`, `PopoverDescription` and `PopoverFooter` are all optional; compose the panel by part.",
+      "file": "anatomy.vue"
+    },
+    {
       "name": "Placements",
-      "summary": "The four vertical corners and the two inline sides (`side=\"end\"`, `side=\"start\"`) side-by-side; every side takes `align` `start`, `center` or `end`, and `start` / `end` follow the text direction. Click a trigger to open its panel and see how it anchors against the trigger.",
+      "group": "Layout",
+      "summary": "Use it to choose where the panel opens: the four vertical corners and the two inline sides (`side=\"end\"`, `side=\"start\"`) side by side. Every side takes `align` `start`, `center` or `end`, and `start` and `end` follow the text direction. Click a trigger to see how its panel anchors against it.",
       "file": "placements.vue"
     },
     {
       "name": "AutoPlacement",
-      "summary": "`side=\"auto\"` opens the panel below its trigger, and above it when there is no room below inside the screen (or, without the top layer, the scrolling area that holds it). In this scrolling list, the rows near the top open below, and a row near the bottom edge of the screen opens above.",
+      "group": "Behavior",
+      "summary": "Use `side=\"auto\"` for a trigger that can sit anywhere on the screen, such as a row in a scrolling list: the panel opens below its trigger, and above it when there is no room below inside the screen (or, without the top layer, the scrolling area that holds it). Here the rows near the top open below, and a row near the bottom edge of the screen opens above.",
       "file": "auto-placement.vue"
     },
     {
-      "name": "Anatomy",
-      "summary": "Region combinations side-by-side — click a trigger to open each: (a) `PopoverHeader` (title + description) + body + `PopoverFooter`, (b) header with title only + body, and (c) body-only with no header or footer. `PopoverHeader`, `PopoverDescription`, and `PopoverFooter` are all optional — compose the panel by part.",
-      "file": "anatomy.vue"
-    },
-    {
-      "name": "Widths",
-      "summary": "The `size` prop presets — click a trigger to open each: `small` (`var(--container-xs)`, 348px), `medium` (`var(--container-sm)`, 408px), and `large` (`var(--container-md)`, 472px). When `size` is omitted the panel sizes fluidly between `var(--container-3xs)` and `var(--container-xs)`.",
-      "file": "widths.vue"
-    },
-    {
       "name": "FilterBuilder",
-      "summary": "A filter builder composed from `Popover` + `Select` + `Input` + `Button` — a real usage, not a new variant. The header carries the title/description/close; the body is a `New filter` row (field select, operator select, value input); the footer holds Cancel / Apply. It keeps light-dismiss on: `Escape` or a click outside closes it (a draft filter is cheap to lose), while picking an option in a nested `Select`, whose menu teleports to `<body>`, counts as inside the panel. The header close, Cancel and Apply close it too, driven by `v-model:open`.",
+      "group": "Compositions",
+      "summary": "Use it to build a filter in place: `Popover`, `Select`, `Input` and `Button` composed into a real use, not a new variant. The header carries the title, the description and the close button; the body is a New filter row (field select, operator select, value input); the footer holds Cancel and Apply. Light-dismiss stays on: `Escape` or a click outside closes it, since a draft filter is cheap to lose, while picking an option in a nested `Select`, whose menu teleports to `<body>`, counts as inside the panel. The header close, Cancel and Apply close it too, through `v-model:open`.",
       "file": "filter-builder.vue"
-    },
-    {
-      "name": "Disabled",
-      "summary": "`disabled` on the root: the trigger renders with `aria-disabled` and the panel never opens on click, `Enter` or `Space`.",
-      "file": "disabled.vue"
     }
   ]
 }

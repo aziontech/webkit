@@ -1,9 +1,14 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { defineComponent, nextTick, ref } from 'vue'
+import { type Component, defineComponent, nextTick, ref } from 'vue'
 
 import PatternCommandDefault from '../../../../examples/command/default.vue'
+import EmptyExample from '../../../../examples/command/empty.vue'
+import ErrorExample from '../../../../examples/command/error.vue'
+import LoadMoreExample from '../../../../examples/command/load-more.vue'
+import LoadingExample from '../../../../examples/command/loading.vue'
+import NoMatchExample from '../../../../examples/command/no-match.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import { describeComboboxPattern, describeDialogPattern } from '../../../test/patterns'
@@ -1520,6 +1525,56 @@ describe('Command', () => {
         template: '<div />'
       })
       expect(() => render(Loose)).toThrow('useCommandContext must be used within <Command>.')
+    })
+  })
+
+  describe('documented state examples', () => {
+    const openFrom = async (Example: Component) => {
+      const { getByRole } = render(Example)
+      await fireEvent.click(getByRole('button'))
+      await settle()
+    }
+    const listState = (part: string) => byTestId(`command__list-state__${part}`)
+
+    it('Loading shows the loading row and marks the list busy', async () => {
+      await openFrom(LoadingExample)
+      expect(listState('loading')).not.toBeNull()
+      expect(byTestId('command-list')).toHaveAttribute('aria-busy', 'true')
+    })
+
+    it('Error shows the message, and Try again loads the projects', async () => {
+      await openFrom(ErrorExample)
+      expect(listState('error')?.textContent).toContain('Could not load the projects.')
+      await fireEvent.click(listState('retry')!)
+      await settle()
+      expect(listState('error')).toBeNull()
+      expect(screen.getByRole('option', { name: 'acme-store' })).toBeTruthy()
+    })
+
+    it('Empty shows the empty title and description, and the CommandEmpty text on a miss', async () => {
+      await openFrom(EmptyExample)
+      expect(listState('empty')?.textContent).toContain('No projects yet')
+      expect(listState('empty')?.textContent).toContain('Create a project to see it here.')
+      await fireEvent.update(byTestId('command-input')!.querySelector('input')!, 'zzz')
+      await settle()
+      expect(byTestId('command-empty')?.textContent).toContain('No projects found.')
+    })
+
+    it('NoMatch shows the no-match text when the query leaves no project', async () => {
+      await openFrom(NoMatchExample)
+      expect(listState('no-match')).toBeNull()
+      await fireEvent.update(byTestId('command-input')!.querySelector('input')!, 'zzz')
+      await settle()
+      expect(listState('no-match')?.textContent).toContain('No project matches your search.')
+    })
+
+    it('LoadMore lists the first projects and Load more adds the rest', async () => {
+      await openFrom(LoadMoreExample)
+      expect(screen.getAllByRole('option')).toHaveLength(3)
+      await fireEvent.click(listState('load-more')!)
+      await settle()
+      expect(screen.getAllByRole('option')).toHaveLength(6)
+      expect(listState('load-more')).toBeNull()
     })
   })
 
