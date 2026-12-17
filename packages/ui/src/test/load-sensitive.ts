@@ -6,5 +6,6 @@ export const LOAD_SENSITIVE_SUITES = [
   'src/components/docs/doc-accordion-group/doc-accordion-group.test.ts',
   'src/components/content/integration-card/integration-card.test.ts',
   'src/test/performance-menus.test.ts',
-  'src/components/section/network-section/network-section.test.ts'
+  'src/components/section/network-section/network-section.test.ts',
+  'src/test/menu-sub-placement.test.ts'
 ]
