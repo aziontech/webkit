@@ -618,11 +618,11 @@ the level goes into the name only where it has to.
 A name that belongs to a group says its group once, and every list shows that full name: the
 menu label, the page heading, the import and the id are one string. One rule, three cases:
 
-| Family        | Code name (import, id, `_id`, file) | Where the group word sits | Shown under its group as                          |
-| ------------- | ----------------------------------- | ------------------------- | ------------------------------------------------- |
-| Blocks        | `dashboard/dashboard-alerts`        | first (§ 3)               | **Dashboard Alerts** under _Dashboard_            |
-| Docs pieces   | `doc-callout`                       | first (§ 24)              | **DocCallout** under _Docs_                       |
-| Page sections | `architecture-tabs-section`         | last (N12, § 1)           | **ArchitectureTabsSection** under _Page sections_ |
+| Family        | Code name (import, id, `_id`, file) | Where the group word sits | Shown under its group as                             |
+| ------------- | ----------------------------------- | ------------------------- | ---------------------------------------------------- |
+| Blocks        | `dashboard/dashboard-alerts`        | first (§ 3)               | **Dashboard Alerts** under _Dashboard_               |
+| Docs pieces   | `doc-callout`                       | first (§ 24)              | **DocCallout** under _Docs_                          |
+| Page sections | `architecture-tabs-section`         | last (N12, § 1)           | **ArchitectureTabsSection** under _Website sections_ |
 
 - **The code name keeps the group word.** It travels without its list: into an app (`azion-ui add`
   copies `dashboard-alerts.vue`), into page JSON (`_id: 'hero-section'`), into an import
@@ -636,16 +636,17 @@ menu label, the page heading, the import and the id are one string. One rule, th
 - **Page sections keep the word last.** "Hero section", "pricing section" is how Tailwind Plus,
   Shopify and Mantine UI say it, and every `_id` is stored in page data outside this repo, so the
   `-section` suffix stays (N12, WN08). No other component carries the word (WN-S01), so the
-  _Page sections_ list holds every name that says "section" and nothing else.
+  _Website sections_ list (the docs sidebar heading, OD-1217-10) holds every name that says
+  "section" and nothing else.
 - **Components are not a family here.** A component name reads modifier first, noun last
   (`icon-button`, `pricing-card`); the category is a folder and a sidebar heading, never a word in
   the name (WN10).
 
-| ✅                                          | ❌                                                         |
-| ------------------------------------------- | ---------------------------------------------------------- |
-| sidebar _Dashboard_ → `Dashboard Alerts`    | `Alerts` (a label that is not the title or the id)         |
-| sidebar _Page sections_ → `HeroFormSection` | `Hero Form` (reads like the `Hero` building piece)         |
-| `dashboard/dashboard-alerts`                | `dashboard/alerts` (the copied file would be `alerts.vue`) |
+| ✅                                             | ❌                                                         |
+| ---------------------------------------------- | ---------------------------------------------------------- |
+| sidebar _Dashboard_ → `Dashboard Alerts`       | `Alerts` (a label that is not the title or the id)         |
+| sidebar _Website sections_ → `HeroFormSection` | `Hero Form` (reads like the `Hero` building piece)         |
+| `dashboard/dashboard-alerts`                   | `dashboard/alerts` (the copied file would be `alerts.vue`) |
 
 > shadcn, Primer, MUI, Carbon, Supabase, Mantine and Chakra all list the exact component name in
 > their navigation, so the label a reader clicks is the name they import. shadcn names its blocks
