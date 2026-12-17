@@ -80,8 +80,8 @@
   })
 
   const CARD_GRID_CLASS =
-    'grid w-full min-w-0 grid-cols-1 gap-(--layout-group-gap) ' +
-    '@min-[40rem]/dashboard:grid-cols-2 @min-[64rem]/dashboard:grid-cols-3 @min-[80rem]/dashboard:min-h-0 @min-[80rem]/dashboard:flex-1 @min-[80rem]/dashboard:grid-cols-5 ' +
+    'grid w-full min-w-0 flex-1 grid-cols-1 gap-(--layout-group-gap) ' +
+    '@min-[40rem]/dashboard:grid-cols-2 @min-[64rem]/dashboard:grid-cols-3 @min-[80rem]/dashboard:min-h-0 @min-[80rem]/dashboard:grid-cols-5 ' +
     '@min-[80rem]/dashboard:data-[columns=2]:grid-cols-2 @min-[80rem]/dashboard:data-[columns=3]:grid-cols-3 @min-[80rem]/dashboard:data-[columns=4]:grid-cols-4 ' +
     '[--content-enter-delay:var(--transition-duration-fast-01)]'
 
@@ -116,7 +116,7 @@
       </div>
 
       <div
-        class="min-w-0 @min-[80rem]/dashboard:min-h-0 @min-[80rem]/dashboard:flex-1 @min-[80rem]/dashboard:overflow-y-auto @min-[80rem]/dashboard:overscroll-contain"
+        class="flex min-w-0 flex-1 flex-col @min-[80rem]/dashboard:min-h-0 @min-[80rem]/dashboard:overflow-y-auto @min-[80rem]/dashboard:overscroll-contain"
       >
         <Transition
           mode="out-in"
@@ -185,6 +185,7 @@
 
           <EmptyState
             v-else
+            class="flex-1"
             size="small"
             :title="panel.recent ? copy.recentsEmptyTitle : copy.panelEmptyTitle(panel.noun)"
             :description="
