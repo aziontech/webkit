@@ -1,11 +1,22 @@
 import '../../../test/reflow.css'
 
+import userEvent from '@testing-library/user-event'
 import { fireEvent, render } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 
 import Actions from '../../../../examples/media-split/actions.vue'
+import Default from '../../../../examples/media-split/default.vue'
 import MediaLink from '../../../../examples/media-split/media-link.vue'
+import MediaStart from '../../../../examples/media-split/media-start.vue'
+import Placeholder from '../../../../examples/media-split/placeholder.vue'
+import SecondAction from '../../../../examples/media-split/second-action.vue'
+import Sizes from '../../../../examples/media-split/sizes.vue'
+import Texture from '../../../../examples/media-split/texture.vue'
+import TextureFade from '../../../../examples/media-split/texture-fade.vue'
+import Undivided from '../../../../examples/media-split/undivided.vue'
+import Vertical from '../../../../examples/media-split/vertical.vue'
+import WithoutTexture from '../../../../examples/media-split/without-texture.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import SplitStack from '../../layout/split-stack/split-stack.vue'
 import MediaSplit from './media-split.vue'
@@ -32,6 +43,7 @@ function columnsOf(container: HTMLElement): globalThis.Element[] {
 describe('MediaSplit', () => {
   it.each([
     ['actions', Actions],
+    ['second-action', SecondAction],
     ['media-link', MediaLink]
   ])('teaches band actions at the 40px touch floor in the %s example', (_name, example) => {
     const { container } = render(example)
@@ -561,6 +573,20 @@ describe('MediaSplit', () => {
     expect(getByTestId(`${TESTID}__media`).hasAttribute('tabindex')).toBe(false)
   })
 
+  it('moves Tab from the actions to the media link, in DOM order', async () => {
+    const user = userEvent.setup()
+    const { getByRole, getByTestId } = render(MediaSplit, {
+      props: { title: TITLE, src: SRC, alt: ALT, mediaHref: '/site/docs' },
+      slots: { actions: '<a href="/site/pricing">Pricing</a>' }
+    })
+    await nextTick()
+
+    await user.tab()
+    expect(document.activeElement).toBe(getByRole('link', { name: 'Pricing' }))
+    await user.tab()
+    expect(document.activeElement).toBe(getByTestId(`${TESTID}__media`))
+  })
+
   it('draws the chevron affordance as decoration inside that one link', () => {
     const { getByTestId } = render(MediaSplit, {
       props: { title: TITLE, src: SRC, alt: ALT, mediaHref: '/site/docs' }
@@ -736,6 +762,80 @@ describe('MediaSplit', () => {
       await nextTick()
       expect(queryByTestId('media-split__media-cell')).toBeNull()
       expect(queryByTestId('probe')).toBeNull()
+    })
+  })
+
+  describe('examples', () => {
+    it.each([
+      ['Default', Default, 'media-end', 'horizontal'],
+      ['MediaStart', MediaStart, 'media-start', 'horizontal'],
+      ['Vertical', Vertical, 'media-start', 'vertical']
+    ])(
+      'sets the media where its name says in the %s example',
+      (_, example, variant, orientation) => {
+        const root = render(example).getByTestId(TESTID)
+
+        expect(root).toHaveAttribute('data-variant', variant)
+        expect(root).toHaveAttribute('data-orientation', orientation)
+      }
+    )
+
+    it('lays the whole size scale side by side in the Sizes example', () => {
+      const { getAllByTestId } = render(Sizes)
+
+      expect(getAllByTestId(TESTID).map((band) => band.getAttribute('data-size'))).toEqual([
+        'medium',
+        'large'
+      ])
+    })
+
+    it('draws the library placeholder as the media in the Placeholder example', async () => {
+      const { getByTestId } = render(Placeholder)
+
+      await vi.waitFor(() =>
+        expect(getByTestId('illustration')).toHaveAttribute('data-placeholder', 'true')
+      )
+    })
+
+    it.each([
+      ['Actions', Actions, ['secondary']],
+      ['SecondAction', SecondAction, ['secondary', 'outline']]
+    ])('floors the actions its name says in the %s example', (_, example, variants) => {
+      const { container } = render(example)
+      const buttons = [...container.querySelectorAll('[data-testid="button"]')]
+
+      expect(buttons.map((button) => button.getAttribute('data-variant'))).toEqual(variants)
+    })
+
+    it('closes the seam on a surface plate in the Undivided example', () => {
+      const root = render(Undivided).getByTestId(TESTID)
+
+      expect(root).not.toHaveAttribute('data-divided')
+      expect(root).toHaveAttribute('data-fill', 'surface')
+    })
+
+    it.each([
+      ['Texture', Texture, 'dots', 'small', 'vignette'],
+      ['TextureFade', TextureFade, 'dither', 'medium', 'edges'],
+      ['WithoutTexture', WithoutTexture, 'none', 'medium', 'vignette']
+    ])(
+      'grounds the media on the material its name says in the %s example',
+      (_, example, variant, size, fade) => {
+        const ground = render(example).getByTestId(GROUND)
+
+        expect(ground).toHaveAttribute('data-variant', variant)
+        expect(ground).toHaveAttribute('data-size', size)
+        expect(ground).toHaveAttribute('data-fade', fade)
+      }
+    )
+
+    it('makes the whole band one link named by its title in the MediaLink example', () => {
+      const { getByRole, getByTestId } = render(MediaLink)
+
+      expect(getByTestId(TESTID)).toHaveAttribute('data-media-href', 'true')
+      expect(
+        getByRole('link', { name: 'Build AI applications on the same platform.' })
+      ).toHaveAttribute('href', '/site/docs')
     })
   })
 })

@@ -6,6 +6,7 @@ import Centered from '../../../../../examples/hero-title/centered.vue'
 import Default from '../../../../../examples/hero-title/default.vue'
 import Highlight from '../../../../../examples/hero-title/highlight.vue'
 import MobileCentered from '../../../../../examples/hero-title/mobile-centered.vue'
+import Sizes from '../../../../../examples/hero-title/sizes.vue'
 import WithActions from '../../../../../examples/hero-title/with-actions.vue'
 import { expectNoA11yViolations } from '../../../../test/axe'
 import HeroTitle from './hero-title.vue'
@@ -218,6 +219,14 @@ describe('HeroTitle', () => {
 
       expect(getByTestId(TESTID)).toHaveAttribute('data-align', 'start')
       expect(getByRole('heading', { level: 1 })).toMatchTextContent('Run it everywhere.')
+    })
+
+    it('renders the Sizes example as the whole scale, medium then large', () => {
+      const { container } = render(Sizes)
+
+      expect(
+        Array.from(container.querySelectorAll('h1'), (heading) => heading.getAttribute('data-size'))
+      ).toEqual(['medium', 'large'])
     })
 
     it('renders the Highlight story with the accent phrase in the h1', () => {

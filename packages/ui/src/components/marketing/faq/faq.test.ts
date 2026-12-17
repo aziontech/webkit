@@ -3,6 +3,8 @@ import { render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
 
+import Framed from '../../../../examples/faq/framed.vue'
+import RichAnswer from '../../../../examples/faq/rich-answer.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Faq from './faq.vue'
 
@@ -166,6 +168,21 @@ describe('Faq', () => {
     const { container } = render(Faq, { props: { title: TITLE, items: [] } })
 
     await expectNoA11yViolations(container)
+  })
+
+  it('ends the opened answer of the RichAnswer example on its link', async () => {
+    const { getByRole } = render(RichAnswer)
+
+    await userEvent.click(getByRole('button', { name: 'What are the request limits?' }))
+
+    const link = await waitFor(() => getByRole('link', { name: 'Read the limits for every plan' }))
+    expect(link).toHaveAttribute('href', 'https://example.com/docs/limits')
+  })
+
+  it('draws the registration frame in the Framed example', () => {
+    const { getByTestId } = render(Framed)
+
+    expect(getByTestId('registration-frame')).toHaveAttribute('data-borders', 'bottom')
   })
 
   it('draws no frame of its own by default', () => {

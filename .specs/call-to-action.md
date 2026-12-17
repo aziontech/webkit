@@ -4,9 +4,9 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: ed06beb6f78b66d129ebde1f479faa18efa6c7f0115d9a6d0266863734872635
+checksum: 7f5e1650351dbff87fb836601dee0c0b3e89561bb1bd36a91722bdb2d0c45fb6
 created: 2026-09-22
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # Call To Action — Component Spec
@@ -237,8 +237,9 @@ _none_
 
 ## Examples
 
-- Default
-- Types: the `panel`, `split` and `lead` registers, one under the other
+- Default: the `panel` register, the default
+- Split: the `split` register, a raised lead cell and an aside that each floor their own control
+- Lead: the `lead` register, the lead cell standing alone with every control in it
 - Announcement: the mid-page announcement register with its note on the raised trailing column (justified: the one register that splits the band one-third for a note and is not a close)
 - Primary: the canvas-lit register with a pixelated texture and a marquee on the floor (justified: it is the one register that composes two other components through slots, and no arg on the Default story reaches `background` or `bottom`)
 - WithEyebrow: the overline above the headline (justified: `eyebrow` is absent from the default args and changes the panel's vertical rhythm)

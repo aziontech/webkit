@@ -1,6 +1,10 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Default from '../../../../examples/logo-wall/default.vue'
+import Rectangle from '../../../../examples/logo-wall/rectangle.vue'
+import Unlinked from '../../../../examples/logo-wall/unlinked.vue'
+import Wall from '../../../../examples/logo-wall/wall.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import LogoWall from './logo-wall.vue'
 
@@ -292,5 +296,33 @@ describe('LogoWall', () => {
     })
 
     await expectNoA11yViolations(container)
+  })
+
+  describe('examples', () => {
+    it.each([
+      ['Default', Default, 'square', 6],
+      ['Rectangle', Rectangle, 'rectangle', 9]
+    ])('sets the %s example in its own cell shape beside a quote', (_, example, variant, marks) => {
+      const { getByTestId, getAllByRole } = render(example)
+      const root = getByTestId(TESTID)
+
+      expect(root).toHaveAttribute('data-variant', variant)
+      expect(root).toHaveAttribute('data-aside', 'true')
+      expect(getAllByRole('listitem')).toHaveLength(marks)
+    })
+
+    it('renders no link in the Unlinked example', () => {
+      const { container, getAllByRole } = render(Unlinked)
+
+      expect(getAllByRole('listitem')).toHaveLength(6)
+      expect(container.querySelector('a')).toBeNull()
+    })
+
+    it('spans the full width with twelve marks and no aside in the Wall example', () => {
+      const { getByTestId, getAllByRole } = render(Wall)
+
+      expect(getByTestId(TESTID)).not.toHaveAttribute('data-aside')
+      expect(getAllByRole('listitem')).toHaveLength(12)
+    })
   })
 })

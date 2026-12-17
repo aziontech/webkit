@@ -5,6 +5,12 @@ import { createSSRApp, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
 import Default from '../../../../examples/media-tabs/default.vue'
+import Placeholder from '../../../../examples/media-tabs/placeholder.vue'
+import Sizes from '../../../../examples/media-tabs/sizes.vue'
+import Static from '../../../../examples/media-tabs/static.vue'
+import TabsBottom from '../../../../examples/media-tabs/tabs-bottom.vue'
+import TabsEnd from '../../../../examples/media-tabs/tabs-end.vue'
+import TabsTop from '../../../../examples/media-tabs/tabs-top.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeTabsPattern } from '../../../test/patterns'
 import MediaTabs, { type MediaTabsItem } from './media-tabs.vue'
@@ -589,6 +595,54 @@ describe('MediaTabs', () => {
     const { container } = await mount({ props: { items: ITEMS, autoplay: false } })
     const ground = container.querySelector('[data-testid="texture"]')
     expect(ground?.getAttribute('data-variant')).toBe('none')
+  })
+
+  describe('examples', () => {
+    it.each([
+      ['Default', Default, 'start', 3],
+      ['TabsEnd', TabsEnd, 'end', 3],
+      ['TabsTop', TabsTop, 'top', 5],
+      ['TabsBottom', TabsBottom, 'bottom', 5]
+    ] as const)(
+      'sets the tabs on the side its name says in the %s example',
+      async (_, example, side, count) => {
+        const { container, getByTestId } = render(example)
+        await nextTick()
+
+        expect(getByTestId(TESTID)).toHaveAttribute('data-tabs-side', side)
+        expect(rowsOf(container as HTMLElement)).toHaveLength(count)
+      }
+    )
+
+    it('lays the whole size scale side by side in the Sizes example', async () => {
+      const { getAllByTestId } = render(Sizes)
+      await nextTick()
+
+      expect(getAllByTestId(TESTID).map((band) => band.getAttribute('data-size'))).toEqual([
+        'small',
+        'medium',
+        'large'
+      ])
+    })
+
+    it('selects on click only, with no timer, in the Static example', async () => {
+      const { getByTestId } = render(Static)
+      await nextTick()
+      const root = getByTestId(TESTID)
+
+      expect(root).toHaveAttribute('data-select-on', 'click')
+      expect(root).not.toHaveAttribute('data-autoplay')
+    })
+
+    it('draws the library placeholder as every medium in the Placeholder example', async () => {
+      const { getAllByTestId } = render(Placeholder)
+
+      await vi.waitFor(() => {
+        const media = getAllByTestId('illustration')
+        expect(media.length).toBeGreaterThan(0)
+        media.forEach((medium) => expect(medium).toHaveAttribute('data-placeholder', 'true'))
+      })
+    })
   })
 
   describe('side by side (lg and up)', () => {

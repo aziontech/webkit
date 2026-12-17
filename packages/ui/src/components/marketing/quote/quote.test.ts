@@ -2,6 +2,12 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick, ref } from 'vue'
 
+import Default from '../../../../examples/quote/default.vue'
+import Highlight from '../../../../examples/quote/highlight.vue'
+import Highlights from '../../../../examples/quote/highlights.vue'
+import Markdown from '../../../../examples/quote/markdown.vue'
+import Signed from '../../../../examples/quote/signed.vue'
+import WithoutLogo from '../../../../examples/quote/without-logo.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Quote from './quote.vue'
 
@@ -254,6 +260,44 @@ describe('Quote', () => {
       await nextTick()
       expect(queryByTestId('probe')).toBeNull()
       expect(queryByTestId('probe')).toBeNull()
+    })
+  })
+
+  describe('examples', () => {
+    it.each([
+      ['Default', Default, 'inline'],
+      ['Signed', Signed, 'signed'],
+      ['Highlight', Highlight, 'highlight']
+    ])('sets the register its name says in the %s example', (_, example, variant) => {
+      expect(render(example).getByTestId(TESTID)).toHaveAttribute('data-variant', variant)
+    })
+
+    it('draws the likeness beside the attribution in the Highlight example', () => {
+      const { container } = render(Highlight)
+
+      expect(container.querySelector('figcaption img')).not.toBeNull()
+    })
+
+    it('renders no mark in the WithoutLogo example', () => {
+      const { container } = render(WithoutLogo)
+
+      expect(container.querySelector('img')).toBeNull()
+      expect(container.querySelector('[data-testid="third-party-logo"]')).toBeNull()
+    })
+
+    it('keeps the two phrases in the default ink in the Highlights example', () => {
+      const { container } = render(Highlights)
+      const phrases = [...container.querySelectorAll('[data-slot="highlight"]')].map(
+        (span) => span.textContent
+      )
+
+      expect(phrases).toEqual(['hundreds of storefront applications', 'no capacity planning'])
+    })
+
+    it('turns the Quote tag into a real Quote in the Markdown example', async () => {
+      const { findByTestId } = render(Markdown)
+
+      expect(await findByTestId(TESTID)).toHaveAttribute('data-variant', 'inline')
     })
   })
 })

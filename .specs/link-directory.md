@@ -4,9 +4,9 @@ category: marketing
 structure: composition
 status: implemented
 spec_version: 5
-checksum: bd38d1bf4767a7f8a1682fae88625eba6977e45b984b0d0c9e1b2d920a2e7a64
+checksum: 0182ed6dc14f33732f4345be3760a84c232a0d1e4763d7b1bbd315472932749b
 created: 2026-09-24
-last_updated: 2026-12-15
+last_updated: 2026-12-17
 ---
 
 # Column Navigation — Component Spec
@@ -175,8 +175,9 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Examples
 
 - Default
-- Columns: the same directory at two, three and four tracks (justified: `columns` is the block's only variant axis (it declares no `variant` and no `size`) so this composite story is what `Types` is for every other component, and the fan-out is invisible on a single default block).
-- Rows: one column holding a row with no description and a row with nowhere to go (justified: `description` and an empty `href` are the row's two state deltas, and neither of them renders on the default block).
+- Unlinked: a column of destinations with no `href` beside one of linked rows (justified: a row with nowhere to go is a rendered state that does not show on the default block).
+- WithoutDescription: rows with no `description`, one line each (justified: the one-line row is a rendered state that does not show on the default block).
+- Columns: the same directory at two, three and four tracks (justified: `columns` is the block's only layout axis (it declares no `variant` and no `size`), an ordered scale shown as one comparison, and the fan-out is invisible on a single default block).
 
 ## Constraints — DO NOT
 

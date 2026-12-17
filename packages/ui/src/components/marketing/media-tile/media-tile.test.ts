@@ -1,7 +1,12 @@
 import { render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 
+import Band from '../../../../examples/media-tile/band.vue'
+import Default from '../../../../examples/media-tile/default.vue'
+import Placeholder from '../../../../examples/media-tile/placeholder.vue'
+import Plain from '../../../../examples/media-tile/plain.vue'
+import Unpadded from '../../../../examples/media-tile/unpadded.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import MediaTile from './media-tile.vue'
 
@@ -260,6 +265,34 @@ describe('MediaTile', () => {
       await nextTick()
       expect(queryByTestId('media-tile')?.hasAttribute('data-media')).toBe(false)
       expect(queryByTestId('probe')).toBeNull()
+    })
+  })
+
+  describe('examples', () => {
+    it.each([
+      ['Default', Default, 'frame', 1],
+      ['Plain', Plain, 'plain', 2],
+      ['Band', Band, 'frame', 4]
+    ])('draws the register its name says in the %s example', (_, example, variant, count) => {
+      const tiles = render(example).getAllByTestId(TESTID)
+
+      expect(tiles).toHaveLength(count)
+      tiles.forEach((tile) => expect(tile).toHaveAttribute('data-variant', variant))
+    })
+
+    it('runs the media to the frame in the Unpadded example', () => {
+      const tile = render(Unpadded).getByTestId(TESTID)
+
+      expect(tile).not.toHaveAttribute('data-padded')
+    })
+
+    it('draws the library placeholder in the frame in the Placeholder example', async () => {
+      const { getByTestId } = render(Placeholder)
+
+      expect(getByTestId(TESTID)).toHaveAttribute('data-padded', 'true')
+      await vi.waitFor(() =>
+        expect(getByTestId('illustration')).toHaveAttribute('data-placeholder', 'true')
+      )
     })
   })
 })

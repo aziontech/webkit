@@ -35,42 +35,13 @@
 </script>
 
 <template>
-  <div class="flex flex-col gap-(--spacing-2xl)">
-    <MediaTabs
-      tabs-side="start"
-      :autoplay="false"
-      :items="items"
-    >
-      <template #media="{ index }">
-        <Illustration :name="scenes[index]" />
-      </template>
-    </MediaTabs>
-    <MediaTabs
-      tabs-side="end"
-      :autoplay="false"
-      :items="items"
-    >
-      <template #media="{ index }">
-        <Illustration :name="scenes[index]" />
-      </template>
-    </MediaTabs>
-    <MediaTabs
-      tabs-side="top"
-      :autoplay="false"
-      :items="items"
-    >
-      <template #media="{ index }">
-        <Illustration :name="scenes[index]" />
-      </template>
-    </MediaTabs>
-    <MediaTabs
-      tabs-side="bottom"
-      :autoplay="false"
-      :items="items"
-    >
-      <template #media="{ index }">
-        <Illustration :name="scenes[index]" />
-      </template>
-    </MediaTabs>
-  </div>
+  <MediaTabs
+    tabs-side="top"
+    size="small"
+    :items="items"
+  >
+    <template #media="{ index }">
+      <Illustration :name="scenes[index]" />
+    </template>
+  </MediaTabs>
 </template>

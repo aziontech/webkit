@@ -1,7 +1,11 @@
-import { render } from '@testing-library/vue'
+import { render, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { nextTick, ref } from 'vue'
+import { type Component, nextTick, ref } from 'vue'
 
+import Default from '../../../../examples/feature-item/default.vue'
+import InGrid from '../../../../examples/feature-item/in-grid.vue'
+import Linked from '../../../../examples/feature-item/linked.vue'
+import WithoutIcon from '../../../../examples/feature-item/without-icon.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import FeatureItem from './feature-item.vue'
 
@@ -61,6 +65,24 @@ describe('FeatureItem', () => {
 
     expect(getByTestId(TESTID)).not.toHaveAttribute('data-described')
     expect(container.querySelector('p')).toBeNull()
+  })
+
+  it('renders what each example names', () => {
+    const only = (example: Component) => within(render(example).container as HTMLElement)
+
+    expect(only(Default).getByTestId(TESTID)).toHaveAttribute('data-icon', 'true')
+
+    const withoutIcon = only(WithoutIcon).getByTestId(TESTID)
+    expect(withoutIcon).not.toHaveAttribute('data-icon')
+    expect(withoutIcon).not.toHaveAttribute('data-linked')
+
+    const linked = only(Linked).getByTestId(TESTID)
+    expect(linked).toHaveAttribute('data-linked')
+    expect(linked).toHaveAttribute('href', '/products/cache')
+
+    const cells = only(InGrid).getAllByTestId(TESTID)
+    expect(cells).toHaveLength(3)
+    cells.forEach((cell) => expect(cell).toHaveAttribute('data-linked'))
   })
 
   it('renders the glyph as decorative and mirrors it on data-icon', () => {

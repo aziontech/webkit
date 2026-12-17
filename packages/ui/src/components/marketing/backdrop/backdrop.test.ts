@@ -2,8 +2,9 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
 
-import Arts from '../../../../examples/backdrop/arts.vue'
 import Default from '../../../../examples/backdrop/default.vue'
+import Globe from '../../../../examples/backdrop/globe.vue'
+import Network from '../../../../examples/backdrop/network.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Backdrop from './backdrop.vue'
 
@@ -68,11 +69,22 @@ describe('Backdrop', () => {
     expect(getByTestId('backdrop').innerHTML).toContain('rtl:-translate-x-1/2')
   })
 
+  it.each([
+    ['Default', Default, 'map'],
+    ['Globe', Globe, 'globe'],
+    ['Network', Network, 'network']
+  ] as const)('draws the %s example with the backdrop its name says', (_name, example, variant) => {
+    const { getByTestId } = render(example)
+    expect(getByTestId('backdrop')).toHaveAttribute('data-variant', variant)
+  })
+
   it('has no axe violations behind a hero and alone', async () => {
-    const hero = render(Default)
-    await expectNoA11yViolations(hero.container)
-    hero.unmount()
-    const { container } = render(Arts)
+    for (const example of [Default, Globe, Network]) {
+      const hero = render(example)
+      await expectNoA11yViolations(hero.container)
+      hero.unmount()
+    }
+    const { container } = render(Backdrop, { props: { variant: 'globe' } })
     await expectNoA11yViolations(container)
   })
 })

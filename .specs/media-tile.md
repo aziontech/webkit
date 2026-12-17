@@ -4,9 +4,9 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 63cae8a2801314b724c9b304bf6505fc73a0f3ce7ab0eb5e78efa38e0b9c24bd
+checksum: 9da2f3637a658c88771ee1d58d574057d75b4ef4bc51dcae26ee2dbbb2dc0064
 created: 2026-09-25
-last_updated: 2026-12-16
+last_updated: 2026-12-17
 ---
 
 # Media Tile — Component Spec
@@ -157,10 +157,11 @@ _none_
 
 ## Examples
 
-- Default
-- Variants: composite story rendering both registers side-by-side (justified: `frame` and `plain` are the same tile drawn with and without the page's rules, legible only in comparison).
+- Default: the `frame` register
+- Plain: two `plain` tiles in a `card-grid` `divider` grid (justified: the `plain` register only reads inside the grid that draws its seams).
+- Placeholder: an `Illustration` with no `name` in the frame, the tile waiting for its artwork.
 - Unpadded: the `padded: false` state (an args delta of the one boolean the component declares).
-- Band: composite story rendering four tiles inside a `card-grid`. **Justified addition:** the tile exists for a row, and its proportions only read against its neighbours: one tile alone shows neither the caption baseline the grid row equalises nor the gutter that keeps each frame its own.
+- Band: composite example rendering four tiles inside a `card-grid`. **Justified addition:** the tile exists for a row, and its proportions only read against its neighbours: one tile alone shows neither the caption baseline the grid row equalises nor the gutter that keeps each frame its own.
 
 ## Constraints — DO NOT
 

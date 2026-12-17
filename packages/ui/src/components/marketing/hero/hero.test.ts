@@ -1,6 +1,17 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import BannerBackground from '../../../../examples/hero/banner-background.vue'
+import BannerMedia from '../../../../examples/hero/banner-media.vue'
+import BannerTop from '../../../../examples/hero/banner-top.vue'
+import DefaultExample from '../../../../examples/hero/default.vue'
+import Screen from '../../../../examples/hero/screen.vue'
+import Sizes from '../../../../examples/hero/sizes.vue'
+import TextureDither from '../../../../examples/hero/texture-dither.vue'
+import TextureDots from '../../../../examples/hero/texture-dots.vue'
+import TextureGrid from '../../../../examples/hero/texture-grid.vue'
+import TextureLines from '../../../../examples/hero/texture-lines.vue'
+import TexturePixelate from '../../../../examples/hero/texture-pixelate.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Hero from './hero.vue'
 import HeroTitle from './hero-title/hero-title.vue'
@@ -8,6 +19,57 @@ import HeroTitle from './hero-title/hero-title.vue'
 const TESTID = 'hero'
 
 describe('Hero', () => {
+  it.each([
+    ['Default', DefaultExample, 'band'],
+    ['Screen', Screen, 'screen']
+  ] as const)('renders the %s example at the height its name says', (_name, example, variant) => {
+    expect(render(example).getByTestId(TESTID)).toHaveAttribute('data-variant', variant)
+  })
+
+  it('renders the Sizes example as the whole rhythm scale, medium then large', () => {
+    const bands = render(Sizes).getAllByTestId(TESTID)
+
+    expect(bands.map((band) => band.getAttribute('data-size'))).toEqual(['medium', 'large'])
+    bands.forEach((band) => expect(band).toHaveAttribute('data-padded'))
+  })
+
+  it.each([
+    ['TextureDots', TextureDots, 'dots', 'none'],
+    ['TextureGrid', TextureGrid, 'grid', 'none'],
+    ['TextureLines', TextureLines, 'lines', 'none'],
+    ['TextureDither', TextureDither, 'dither', 'bottom'],
+    ['TexturePixelate', TexturePixelate, 'pixelate', 'top']
+  ] as const)(
+    'paints the texture the %s example names, faded before the copy when it is dense',
+    (_name, example, texture, fade) => {
+      const layer = render(example).getByTestId('texture')
+
+      expect(layer).toHaveAttribute('data-variant', texture)
+      expect(layer).toHaveAttribute('data-fade', fade)
+    }
+  )
+
+  it.each([
+    ['BannerBackground', BannerBackground, 'hero-backdrop'],
+    ['BannerTop', BannerTop, 'hero-top'],
+    ['BannerMedia', BannerMedia, 'hero-media']
+  ] as const)(
+    'places the scene of the %s example in the slot its name says',
+    (_name, example, slot) => {
+      const scene = render(example).getByTestId('illustration')
+
+      expect(scene.closest(`[data-slot="${slot}"]`)).not.toBeNull()
+    }
+  )
+
+  it('keeps the banner scenes out of the accessibility tree', async () => {
+    for (const example of [BannerBackground, BannerTop, BannerMedia]) {
+      const { container, unmount } = render(example)
+      await expectNoA11yViolations(container)
+      unmount()
+    }
+  })
+
   it('shows what the Alignment and Widths examples name', async () => {
     const alignment = (await import('../../../../examples/hero/alignment.vue?raw')).default
     const widths = (await import('../../../../examples/hero/widths.vue?raw')).default

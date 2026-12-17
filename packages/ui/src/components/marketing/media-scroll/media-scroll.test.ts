@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { page, userEvent } from 'vitest/browser'
 import { h, nextTick } from 'vue'
 
+import Sizes from '../../../../examples/media-scroll/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import MediaScroll, { type MediaScrollItem } from './media-scroll.vue'
 
@@ -103,6 +104,17 @@ describe('MediaScroll', () => {
     })
     expect(custom.container.querySelector('[data-testid="dev-platform-stack"]')).not.toBeNull()
     expect(custom.container.querySelector(`[data-testid="${TESTID}"]`)).toBeNull()
+  })
+
+  it('lays the whole size scale side by side in the Sizes example', () => {
+    const { container } = render(Sizes)
+    const bands = [...container.querySelectorAll(`[data-testid="${TESTID}"]`)]
+
+    expect(bands.map((band) => band.getAttribute('data-size'))).toEqual([
+      'small',
+      'medium',
+      'large'
+    ])
   })
 
   it('renders nothing when there are no items', () => {

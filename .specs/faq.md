@@ -4,9 +4,9 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: d339addbe3277af96cbbe61f1669afe9176a9bf4f4483bb92b4231a43df7ad5b
+checksum: f35ab757e11d57a2b51efdc937f23180e55407320880b688083a51034e08d96d
 created: 2026-09-22
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # Faq — Component Spec
@@ -142,7 +142,7 @@ _none_
 
 - Default
 - Framed: the band draws its own registration frame
-- Rich answer: the `answer` slot ends every answer on a link
+- RichAnswer: the `answer` slot ends every answer on a link
 - Markdown: the questions as a `<Faq items={[…]} />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 ## Constraints — DO NOT

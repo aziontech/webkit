@@ -4,9 +4,9 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 10
-checksum: ba4b915a13076200c2fee4879057e80b7a7fcd7c9c588abaefdc2930efcb36c6
+checksum: d6a37f327534f27ec9b2f3e5daf18eea574a61237240cc7552f74a46d8392b6e
 created: 2026-09-22
-last_updated: 2026-12-16
+last_updated: 2026-12-17
 ---
 
 # Media Split — Component Spec
@@ -221,13 +221,18 @@ Whether the band ever splits is `orientation`'s call. `horizontal` is the band p
 
 ## Examples
 
-- Default: the band with an official `illustration` scene in the `media` slot, which is what the ground is drawn for; filling `src` in the Controls swaps the scene for a plain image
-- Variants: composite story rendering both `variant` values one under the other, as a page would alternate them
-- Textures: composite story over the `texture` axis, every material one under the other with the same scene on it, so the step between them is the only difference; the band that reads `none` is the bare cell, and the `dots` band takes `texture-size="small"` so the pitch axis is shown where it reads
-- Orientations: composite story over the `orientation` axis: the horizontal band, then the vertical one in a narrow column with `variant="media-start"`, so the axis and what `variant` means on it are shown together
-- Undivided: state story pairing a band with its seam and the same band with `divided` off on a `surface` fill, which is the form that reads as one plate
-- MediaLink: state story pairing a plain band with one carrying `mediaHref` and an outlined link action, so the linked band's cursor, chevron affordance and action hover are shown against the band that has none
-- Actions: the band's action pattern, one band carrying a single `secondary` button and one carrying the `secondary` + `outline` pair, both at the default 40px size; the first band carries none, because the slot is optional and a band that ends on its copy is the common case
+- Default: the `media-end` band with an official `illustration` scene in the `media` slot, which is what the ground is drawn for; filling `src` swaps the scene for a plain image
+- MediaStart: the `media-start` variant, as a page alternates it with `media-end`
+- Sizes: comparison story with both `size` values, one band under the other with the same headline and action
+- Placeholder: an `Illustration` with no `name` in the `media` slot, the band waiting for its artwork
+- Actions: one `secondary` button in the `actions` slot at the default 40px size
+- SecondAction: the `secondary` + `outline` pair, for a band that offers a second route
+- Vertical: `orientation="vertical"` in a narrow column with `variant="media-start"`, so the axis and what `variant` means on it are shown together
+- Undivided: `divided` off on a `surface` fill, the form that reads as one plate
+- Texture: the `dots` material at `texture-size="small"`, so a material and the pitch axis are shown where they read; each material has its own example on the `texture` page
+- TextureFade: the `dither` ramp with `texture-fade="edges"`
+- WithoutTexture: `texture="none"`, the bare cell
+- MediaLink: a band carrying `mediaHref` and an outlined link action, so the linked band's chevron affordance and action hover are shown
 
 ## Constraints — DO NOT
 

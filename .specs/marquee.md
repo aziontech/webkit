@@ -4,9 +4,9 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 6
-checksum: 4cf7037499ac17d6bda886e5c2d9bafc8fdffd471a96bd34fd107b087175ed92
+checksum: 0c40641a18e3df1dd483e9119b4c3420e12e504f69c802515ab0e60614146251
 created: 2026-09-23
-last_updated: 2026-12-10
+last_updated: 2026-12-17
 ---
 
 # Marquee — Component Spec
@@ -145,11 +145,12 @@ An endlessly looping row of brand marks: the trust strip that names the companie
 
 ## Examples
 
-- Default
-- Frameworks: the stack strip rather than the client strip (justified: the two registries are the component's whole reason for existing, and no arg on the Default story shows that a framework mark resolves the same way a client mark does)
-- Benefits: `items` instead of `marks` (justified: the claim row is a different cell shape, and no arg on the Default story reaches it without also swapping `marks`)
-- Fallback: a row mixing registered names with an unregistered one (justified: the typographic wordmark is a rendered state no prop can reach, and it is what lets a page name a company whose artwork has not landed)
-- Integrations: the Data Stream connectors, every one a registered mark, Datadog in its own colours (justified: the consented partner marks and the one mark that keeps its colours are a registry population no other story shows, and they must read as a complete row)
+- Default: the `plain` variant, client marks under an eyebrow
+- Band: `variant="band"` on the floor of a textured band (justified: the band ground only reads over a texture, which the Default does not draw)
+- Fallback: a row mixing registered names with unregistered ones (justified: the typographic wordmark is a rendered state no prop can reach, and it is what lets a page name a company whose artwork has not landed)
+- Frameworks: the stack strip rather than the client strip (justified: the two registries are the component's whole reason for existing, and no arg on the Default example shows that a framework mark resolves the same way a client mark does)
+- Integrations: the Data Stream connectors, every one a registered mark, Datadog in its own colours (justified: the consented partner marks and the one mark that keeps its colours are a registry population no other example shows, and they must read as a complete row)
+- Benefits: `items` instead of `marks` (justified: the claim row is a different cell shape, and no arg on the Default example reaches it without also swapping `marks`)
 
 ## Constraints — DO NOT
 

@@ -4,9 +4,9 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 44846e5b8f26bfa6c07b65aeb733b90eb4f423c5fd6a9db28c5ad54f2cf16bc4
+checksum: a9adc234d2e9bdf4487ae2b997e61019b186620ef6bb5edc8c739c2f8de069a4
 created: 2026-09-22
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # Logo Wall — Component Spec
@@ -160,10 +160,10 @@ The cells are `card-grid` frame cells, so the wall draws the same hairlines and 
 
 ## Examples
 
-- Default: six linked marks beside a `quote`, the Web Apps band (justified: this is the composition the component exists for, and the `aside` split, the three-column wall and the canvas panel only exist when the slot is filled, which no arg can produce)
-- Wall: the same marks with no `aside`, six to a row (justified: the full-width six-column wall is the other layout the component has)
+- Default: six linked marks beside a `quote`, the Web Apps band, in the default `square` cells (justified: this is the composition the component exists for, and the `aside` split, the three-column wall and the canvas panel only exist when the slot is filled, which no arg can produce)
 - Rectangle: nine linked marks beside a `quote` in 3:2 cells (justified: the rectangle cell and its three-column wall beside `aside` only exist with `variant: 'rectangle'` and nine items, which the square Default cannot show)
-- Unlinked: marks with no `href` (justified: the static cell, with no wash, lift, label or tab stop, only exists without an `href`, and every other story links its marks)
+- Unlinked: marks with no `href` (justified: the static cell, with no wash, lift, label or tab stop, only exists without an `href`, and every other example links its marks)
+- Wall: the same marks with no `aside`, six to a row (justified: the full-width six-column wall is the other layout the component has)
 
 ## Constraints — DO NOT
 

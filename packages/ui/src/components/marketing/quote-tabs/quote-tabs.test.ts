@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 
 import Default from '../../../../examples/quote-tabs/default.vue'
+import Fallback from '../../../../examples/quote-tabs/fallback.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeTabsPattern } from '../../../test/patterns'
 import QuoteTabs, { type QuoteTabsItem } from './quote-tabs.vue'
@@ -397,6 +398,15 @@ describe('QuoteTabs', () => {
     expect(layerOf(container).querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe(
       'Acme'
     )
+  })
+
+  it('writes Acme by name where its logo would sit in the Fallback example', () => {
+    const { container } = render(Fallback)
+    const [withLogo, withoutArtwork] = tabsOf(container)
+
+    expect(withLogo.querySelector('img')).not.toBeNull()
+    expect(withoutArtwork.querySelector('img, svg')).toBeNull()
+    expect(withoutArtwork).toHaveAttribute('aria-label', 'Acme')
   })
 
   it('exposes the actions slot once, in the featured quotation, across a switch', async () => {

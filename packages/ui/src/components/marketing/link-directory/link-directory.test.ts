@@ -6,6 +6,8 @@ import { page } from 'vitest/browser'
 import { defineComponent } from 'vue'
 
 import ColumnsExample from '../../../../examples/link-directory/columns.vue'
+import UnlinkedExample from '../../../../examples/link-directory/unlinked.vue'
+import WithoutDescriptionExample from '../../../../examples/link-directory/without-description.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import LinkDirectory from './index'
 import LinkDirectoryColumn from './link-directory-column/link-directory-column.vue'
@@ -319,6 +321,33 @@ describe('LinkDirectory', () => {
       const { container } = render(host({ ariaLabel: 'Platform', columns: 2, mobileColumns: 2 }))
 
       await expectNoA11yViolations(container)
+    })
+  })
+
+  describe('examples', () => {
+    it('lists the destinations still to come as plain rows in the Unlinked example', () => {
+      const { getAllByTestId } = render(UnlinkedExample)
+      const rows = getAllByTestId(ROW_TESTID)
+
+      expect(rows.map((row) => row.tagName)).toEqual(['A', 'A', 'DIV', 'DIV'])
+      expect(rows.map((row) => row.hasAttribute('data-linked'))).toEqual([true, true, false, false])
+    })
+
+    it('draws every row on one line in the WithoutDescription example', () => {
+      const { getAllByTestId, queryAllByTestId } = render(WithoutDescriptionExample)
+
+      expect(getAllByTestId(ROW_TESTID)).toHaveLength(4)
+      expect(queryAllByTestId(ITEM_DESCRIPTION_TESTID)).toHaveLength(0)
+    })
+
+    it('fans the same rows out to two, three and four tracks in the Columns example', () => {
+      const { getAllByTestId } = render(ColumnsExample)
+
+      expect(getAllByTestId(TESTID).map((grid) => grid.getAttribute('data-columns'))).toEqual([
+        '2',
+        '3',
+        '4'
+      ])
     })
   })
 

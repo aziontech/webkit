@@ -4,9 +4,9 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: 7daaccdaefb442684a4e573ec4ad961e1365bc131b7c69937d6ba62bb5980184
+checksum: e941e566a1c2e54669af06d43d9759efec854fe80161d4a3e3adf8bf14f7cc11
 created: 2026-09-22
-last_updated: 2026-12-10
+last_updated: 2026-12-17
 ---
 
 # Quote — Component Spec
@@ -155,8 +155,9 @@ _none_
 
 ## Examples
 
-- Default
-- Types: the `inline`, `signed` and `highlight` registers
+- Default: the `inline` register
+- Signed: the `signed` register
+- Highlight: the `highlight` register, with a `photo`
 - WithoutLogo: the quotation leading the block with no company mark (mutually-exclusive rendered state of the `logo` prop)
 - Highlights: the quotation muted around its highlighted phrases (rendered state of the `highlights` prop)
 - Markdown: the quote as a `<Quote />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).

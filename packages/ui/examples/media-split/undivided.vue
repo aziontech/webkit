@@ -4,27 +4,15 @@
 </script>
 
 <template>
-  <div class="flex flex-col gap-(--spacing-2xl)">
-    <MediaSplit
-      fill="surface"
-      eyebrow="Deployment"
-      title="With the seam."
-      description="The default: a one-pixel gap over a rule fill, so the two cells read as two."
-    >
-      <template #media>
-        <Illustration name="quick-start-with-templates" />
-      </template>
-    </MediaSplit>
-    <MediaSplit
-      fill="surface"
-      :divided="false"
-      eyebrow="Deployment"
-      title="Without it."
-      description="The grid closes the gap and the halves meet on their own fill, so the band reads as one plate with a picture in it."
-    >
-      <template #media>
-        <Illustration name="quick-start-with-templates" />
-      </template>
-    </MediaSplit>
-  </div>
+  <MediaSplit
+    fill="surface"
+    :divided="false"
+    eyebrow="Runtime"
+    title="Run JavaScript and WebAssembly in every location."
+    description="Functions start in milliseconds and scale with the traffic, with no server to provision."
+  >
+    <template #media>
+      <Illustration name="runtime" />
+    </template>
+  </MediaSplit>
 </template>

@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 8
 template: 2
-checksum: d8c6391f58a3ff07ba7f43e4742beb99ed43e08f6cb6786b068500ba14649289
+checksum: 28bb39578cf6689fb16eebbaac9e4f0472f9f20c91a51563a52d4d76e1b91dc0
 created: 2026-11-11
-last_updated: 2026-12-09
+last_updated: 2026-12-17
 ---
 
 # Backdrop — Component Spec
@@ -125,7 +125,8 @@ From `NetworkMap`: as a globe, one easing turn into place that stops by itself w
 ## Examples
 
 - Default: `map` behind a hero.
-- Arts: the three backdrops.
+- Globe: `globe` behind a hero.
+- Network: `network` behind a hero.
 
 ## Constraints — DO NOT
 

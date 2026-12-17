@@ -6,7 +6,7 @@
 
 <template>
   <LinkDirectoryRoot
-    aria-label="Row states"
+    aria-label="Platform roadmap"
     :columns="2"
   >
     <LinkDirectoryColumn title="Available now">
@@ -19,6 +19,7 @@
       <LinkDirectoryItem
         icon="az az-sql-database"
         title="SQL Database"
+        description="Relational database built for distributed applications"
         href="/sql-database"
       />
     </LinkDirectoryColumn>

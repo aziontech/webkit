@@ -2,6 +2,12 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 
+import Announcement from '../../../../examples/call-to-action/announcement.vue'
+import Default from '../../../../examples/call-to-action/default.vue'
+import Lead from '../../../../examples/call-to-action/lead.vue'
+import PrimaryExample from '../../../../examples/call-to-action/primary.vue'
+import Split from '../../../../examples/call-to-action/split.vue'
+import WithEyebrow from '../../../../examples/call-to-action/with-eyebrow.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import CallToAction from './call-to-action.vue'
 
@@ -12,6 +18,40 @@ const DESCRIPTION = 'Deploy to every edge location in seconds. No credit card re
 const EYEBROW = 'Get started'
 
 describe('CallToAction', () => {
+  it.each([
+    ['Default', Default, 'panel'],
+    ['Split', Split, 'split'],
+    ['Lead', Lead, 'lead'],
+    ['Announcement', Announcement, 'announcement'],
+    ['Primary', PrimaryExample, 'primary']
+  ] as const)('renders the %s example in the register its name says', (_name, example, variant) => {
+    const { getByTestId } = render(example)
+
+    expect(getByTestId(TESTID)).toHaveAttribute('data-variant', variant)
+  })
+
+  it('puts the muted second headline line in the Split and Lead examples', () => {
+    for (const example of [Split, Lead]) {
+      const { getByRole, unmount } = render(example)
+      expect(getByRole('heading', { level: 2 }).querySelectorAll('span').length).toBeGreaterThan(1)
+      unmount()
+    }
+  })
+
+  it('draws the overline above the headline in the WithEyebrow example', () => {
+    const { getByText } = render(WithEyebrow)
+
+    expect(getByText('Get started')).toBeInTheDocument()
+  })
+
+  it('has no a11y violations in the Split and Lead examples', async () => {
+    for (const example of [Split, Lead]) {
+      const { container, unmount } = render(example)
+      await expectNoA11yViolations(container)
+      unmount()
+    }
+  })
+
   it('keeps the panel actions right after the copy, never pushed to the far edge of a wide band', () => {
     const { getByRole } = render(CallToAction, {
       props: { title: TITLE, description: DESCRIPTION },

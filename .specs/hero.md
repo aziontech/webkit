@@ -4,9 +4,9 @@ category: marketing
 structure: composition
 status: implemented
 spec_version: 9
-checksum: 88ac531860112496f12368afe16814dfe782da446d7ca967c298f8f4762fe5b0
+checksum: 2e04f08e01d6584ab62af4e53a55c0b03514488fc6330525a49adf5392bc6c4d
 created: 2026-09-22
-last_updated: 2026-12-10
+last_updated: 2026-12-17
 ---
 
 # Hero — Component Spec
@@ -201,18 +201,19 @@ _none_
 
 ## Examples
 
-- Default
-- Widths: composite story rendering the width keys side-by-side (justified: a cap is only legible when two are compared in one view)
+- Default: the `band` height, the default
 - Screen: the band filling one viewport (mutually-exclusive state of the `variant` prop)
+- Sizes: the `size` rhythm scale, `medium` and `large`, side by side (an ordered scale reads only as one comparison)
+- Widths: composite story rendering the width keys side-by-side (justified: a cap is only legible when two are compared in one view)
+- TextureDots, TextureGrid, TextureLines, TextureDither, TexturePixelate: one band per `texture` value, the dense two with their `textureFade` (justified: a texture is a multi-option axis, one card per value)
+- Background: the band with a backdrop in its `background` slot (justified: the layering of backdrop beneath copy is the band's one non-obvious behaviour)
+- AssetWindows: the `top` and `bottom` slots filled (justified: the clipping windows and their `--hero-banner-*` geometry cannot be read from the prop table)
+- Carousel: the band with a `floorTexture` field and the brand strip on its floor (justified: the strip is a floor region the prop table cannot show, and its plinth ground is set by a custom property rather than a prop)
 - Media: the band with the copy beside a media column (justified: the two-column split is a structural mode the default story cannot show)
 - MediaMobileCentered: the `media` band with `Hero.Title` `mobile-align="center"` set, opened at the mobile viewport (justified: the copy only re-aligns below `md`, where the media stacks under it, so the default `Media` story cannot show it)
-- Background: the band with a backdrop in its `background` slot (justified: the layering of backdrop beneath copy is the band's one non-obvious behaviour)
-- Backdrops: composite story rendering every `texture` value (justified: a texture is a multi-option axis, and the canonical composite story for it)
-- AssetWindows: the `top` and `bottom` slots filled (justified: the clipping windows and their `--hero-banner-*` geometry cannot be read from the prop table)
 - Alignment: composite story rendering every `align` value (justified: a multi-option axis whose effect only exists in a `screen` band)
 - PageLanguage: the band above a `container` (justified: the band's `border-b` is another component's top edge, and that handoff is the reason the band exists)
-- Carousel: the band with a `floorTexture` field and the brand strip on its floor (justified: the strip is a floor region the prop table cannot show, and its plinth ground is set by a custom property rather than a prop)
-- Banners: composite story placing a scene from the package's illustration library in each asset slot (`background`, `top`, `media`) (justified: where an asset sits decides where the copy stands, and the slots only read side by side)
+- BannerBackground, BannerTop, BannerMedia: a scene from the package's illustration library in each asset slot (`background`, `top`, `media`), one band per slot (justified: where an asset sits decides where the copy stands)
 
 ## Constraints — DO NOT
 

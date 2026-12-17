@@ -4,22 +4,25 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Five objections a buyer raises before signing, each written the way the reader would ask it. Every answer starts closed, so the band opens as a scannable list of questions rather than a wall of prose. A band with no items renders no frame at all.",
+      "summary": "Use it to answer the objections a buyer raises before signing, here five, each written the way the reader would ask it. Every answer starts closed, so the band opens as a scannable list of questions rather than a wall of prose. A band with no items renders no frame at all.",
       "file": "default.vue"
     },
     {
-      "name": "Framed",
-      "summary": "`framed` makes the band draw its own registration frame: the bottom rule and its two corner marks. The top edge is the rule of the band above it on the page, so a junction keeps one hairline and one mark per corner.",
-      "file": "framed.vue"
-    },
-    {
-      "name": "Rich answer",
-      "summary": "The `answer` slot replaces each rendered answer, so an answer can carry a link: here every answer ends on a link to the page that settles it.",
+      "name": "RichAnswer",
+      "group": "Content",
+      "summary": "Use the `answer` slot when an answer needs more than text, such as a link: it replaces each rendered answer, and here every answer ends on a link to the page that settles it.",
       "file": "rich-answer.vue"
     },
     {
+      "name": "Framed",
+      "group": "Layout",
+      "summary": "Set `framed` when nothing on the page frames the band: it draws its own registration frame, the bottom rule and its two corner marks. The top edge is the rule of the band above it on the page, so a junction keeps one hairline and one mark per corner.",
+      "file": "framed.vue"
+    },
+    {
       "name": "Markdown",
-      "summary": "The same content written in a docs page: `DocMarkdown` turns a `<Faq>` tag into a real `Faq`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.",
+      "group": "Compositions",
+      "summary": "Use it to put the same questions in a docs page: `DocMarkdown` turns a `<Faq>` tag into a real `Faq`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.",
       "file": "markdown.vue"
     }
   ]

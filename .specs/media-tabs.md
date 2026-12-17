@@ -7,9 +7,9 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/QEbHSTFDWfh4VHkBp6NWN3/Azion.com?node-id=13138-296208
   node_id: 13138-296208
-checksum: 9ac99ac4a04693630f51f096b7f416ee7c47b33006f808c52e0d7351f3a42be3
+checksum: 6585f39a7e460c72ae8a98241269951b40b4335714fe2c6653fbeb7a1dd114d5
 created: 2026-09-24
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # Media Tabs — Component Spec
@@ -197,10 +197,12 @@ None. The tab shown is the `v-model` (`update:modelValue`).
 
 ## Examples
 
-- Default
-- Sizes: composite story rendering every `size` value, so the row-height ladder that the media column measures from is visible in one frame
-- TabCounts: composite story rendering three tabs beside the media (`start`) and five tabs in a row (`top`), the two counts the band is built for
-- Positions: composite story rendering `start`, `end`, `top` and `bottom`, so the four placements and their seams are visible in one frame
+- Default: the tabs at the `start` of the media, three claims, on autoplay
+- Sizes: composite example rendering every `size` value, so the row-height ladder that the media column measures from is visible in one frame
+- Placeholder: an `Illustration` with no `name` as every tab's medium, the band waiting for its artwork
+- TabsEnd: `tabsSide="end"`, three claims after the media
+- TabsTop: `tabsSide="top"`, five claims in one row above the media, the count a row of tabs is built for
+- TabsBottom: `tabsSide="bottom"`, five claims in one row under the media
 - Static: `autoplay` off and `selectOn` on click, so the band rests on its first tab and a reader can inspect it without it moving
 
 ## Constraints — DO NOT

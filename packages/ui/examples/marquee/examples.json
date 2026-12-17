@@ -4,33 +4,39 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Eleven client marks looping under an eyebrow, at the scale of the Azion site's logo row: every mark is 24 px tall at its own width, with one fixed gap between marks. Every mark is an inline SVG drawn in `currentColor`, so the row takes one ink from the surface it sits on and follows the theme without a second asset or a filter. The track holds the row twice and travels exactly -50%, which is why the seam never shows; the second copy is `aria-hidden`, so a screen reader hears each company once. Hover anywhere on the strip to pause it. Leave `duration` at 0 and the pass is derived from the mark count.",
+      "group": "Variants",
+      "summary": "Use it for a row of client marks under an eyebrow, on a plain section (`variant=\"plain\"`, the default, paints no ground of its own). Eleven marks loop at the scale of the Azion site's logo row: every mark is 24px tall at its own width, with one fixed gap between marks. Every mark is an inline SVG drawn in `currentColor`, so the row takes one ink from the surface it sits on and follows the theme without a second asset or a filter. The track holds the row twice and travels exactly -50%, which is why the seam never shows; the second copy is `aria-hidden`, so a screen reader hears each company once. Hover anywhere on the strip to pause it. Leave `duration` at 0 and the pass is derived from the mark count.",
       "file": "default.vue"
     },
     {
-      "name": "Frameworks",
-      "summary": "The same component making a different claim: frameworks, clouds and tooling rather than customers. The registry holds both populations, so a framework mark resolves exactly as a client mark does. A square icon keeps its own width, so the icons sit one gap apart instead of each floating in a wide cell, and the row drifts slowly. Marks load on demand, so a page carries only the ones it names.",
-      "file": "frameworks.vue"
-    },
-    {
-      "name": "Benefits",
-      "summary": "The same loop carrying short claims instead of marks: `items` replaces `marks`, and each item is a label with an optional leading icon. A cell sizes to its text rather than to a fixed pitch, so the row gap is the only rhythm, and the labels rest at full ink because they are real text a reader has to read. It floors the closing band of `CallToAction`, and it is slow on purpose: a claim is read, so each item gets six seconds of the pass where a mark gets two.",
-      "file": "benefits.vue"
+      "name": "Band",
+      "group": "Variants",
+      "summary": "Use it on the floor of a textured band, such as `Hero`'s `bottom` slot. Without a ground of its own the marks read through the lattice behind them; `variant=\"band\"` gives the strip its own fill and vertical rhythm so it lands as a band.",
+      "file": "band.vue"
     },
     {
       "name": "Fallback",
-      "summary": "Two of these six have no entry in the registry, and they render as their own name set in the heading scale rather than as a gap. That is what lets a page state the list it means to state before every asset has landed — a company is named either way, and the name sits in the row one gap from the artwork beside it. An unregistered name is never an error; adding the artwork later changes nothing at the call site.",
+      "group": "States",
+      "summary": "Use it when some marks are not in the registry yet. Two of these six have no entry, and they render as their own name set in the heading scale, never as a gap. A page can state the list it means to state before every asset has landed: the company is named either way, one gap from the artwork beside it. An unregistered name is never an error, and adding the artwork later changes nothing at the call site.",
       "file": "fallback.vue"
     },
     {
+      "name": "Frameworks",
+      "group": "Content",
+      "summary": "Use it to show the frameworks, clouds and tools a product runs, instead of customers. The registry holds both populations, so a framework mark resolves exactly as a client mark does. A square icon keeps its own width, so the icons sit one gap apart instead of each floating in a wide cell, and the row drifts slowly. Marks load on demand, so a page carries only the ones it names.",
+      "file": "frameworks.vue"
+    },
+    {
       "name": "Integrations",
-      "summary": "The Data Stream connectors, every one a registered mark: Datadog, Splunk, Google BigQuery, Amazon Kinesis and Amazon S3 ship with their owners' consent, beside Elastic and Kafka. Datadog keeps its own purple, or its white file on a dark theme, because its owner forbids recolouring; the rest take the row's ink.",
+      "group": "Content",
+      "summary": "Use it to list the services a product connects to, here the Data Stream connectors, every one a registered mark. Datadog, Splunk, Google BigQuery, Amazon Kinesis and Amazon S3 ship with their owners' consent, beside Elastic and Kafka. Datadog keeps its own purple, or its white file on a dark theme, because its owner forbids recolouring; the rest take the row's ink.",
       "file": "integrations.vue"
     },
     {
-      "name": "Band",
-      "summary": "On the floor of a textured band the strip needs a ground of its own, or the marks read through the lattice behind them. `variant=\"band\"` gives it its own fill and vertical rhythm so it lands as a band, which is how a page composes it into `Hero`’s `bottom` slot.",
-      "file": "band.vue"
+      "name": "Benefits",
+      "group": "Content",
+      "summary": "Use it to loop short claims instead of marks, as on the floor of the closing band of `CallToAction`. `items` replaces `marks`, and each item is a label with an optional leading icon. A cell sizes to its text, so the row gap is the only rhythm, and the labels rest at full ink because they are real text a reader has to read. It is slow on purpose: a claim is read, so each item gets six seconds of the pass where a mark gets two.",
+      "file": "benefits.vue"
     }
   ]
 }

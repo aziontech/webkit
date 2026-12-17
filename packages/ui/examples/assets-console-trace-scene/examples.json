@@ -4,12 +4,12 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "One function invocation in the `MediaTabs` `#media` slot, one document per tab: the span waterfall (`Trace`), the run's logs (`LogViewer`) and the request path (`FlowDiagram`).",
+      "summary": "Use the scene to show one function invocation in the `MediaTabs` `#media` slot, one document per tab: the span waterfall (`Trace`), the run's logs (`LogViewer`) and the request path (`FlowDiagram`).",
       "file": "default.vue"
     },
     {
-      "name": "Console panel",
-      "summary": "The same scene in a `ConsoleShowcaseSection` `#scene` slot, switched by the panel's tabs.",
+      "name": "ConsolePanel",
+      "summary": "Use the same scene in a `ConsoleShowcaseSection` `#scene` slot when the band shows a console panel; the panel's tabs switch it.",
       "file": "console-showcase-section.vue"
     }
   ]

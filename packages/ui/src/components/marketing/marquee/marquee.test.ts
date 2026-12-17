@@ -2,6 +2,12 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
 
+import Band from '../../../../examples/marquee/band.vue'
+import Benefits from '../../../../examples/marquee/benefits.vue'
+import Default from '../../../../examples/marquee/default.vue'
+import Fallback from '../../../../examples/marquee/fallback.vue'
+import Frameworks from '../../../../examples/marquee/frameworks.vue'
+import Integrations from '../../../../examples/marquee/integrations.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Marquee from './marquee.vue'
 import MarqueeLoop from './marquee-loop.vue'
@@ -381,6 +387,45 @@ describe('Marquee', () => {
       expect(frame?.className).toContain(
         'has-[[data-slot=marquee-loop-viewport]:focus-visible]:after:block'
       )
+    })
+  })
+
+  describe('examples', () => {
+    it.each([
+      ['Default', Default, 'plain'],
+      ['Band', Band, 'band']
+    ])('paints the ground its name says in the %s example', (_, example, variant) => {
+      const { getByTestId } = render(example)
+
+      expect(getByTestId(TESTID)).toHaveAttribute('data-variant', variant)
+      expect(getByTestId(TESTID)).toHaveAttribute('data-content', 'marks')
+    })
+
+    it.each([
+      ['Frameworks', Frameworks, 'nextjs'],
+      ['Integrations', Integrations, 'datadog']
+    ])('draws registered marks in the %s example', async (_, example, mark) => {
+      const { container, getByTestId } = render(example)
+
+      expect(getByTestId(TESTID)).toHaveAttribute('data-content', 'marks')
+      await markFor(container, mark)
+    })
+
+    it('writes the unregistered names as text in the Fallback example', async () => {
+      const { container, getAllByText } = render(Fallback)
+      await markFor(container, 'magalu')
+
+      for (const name of ['iFood', 'Zoop']) {
+        expect(container.querySelector(`svg[data-mark="${name}"]`)).toBeNull()
+        expect(getAllByText(name).length).toBeGreaterThan(0)
+      }
+    })
+
+    it('loops claims instead of marks in the Benefits example', () => {
+      const { container, getByTestId } = render(Benefits)
+
+      expect(getByTestId(TESTID)).toHaveAttribute('data-content', 'items')
+      expect(container.querySelector('svg[data-mark]')).toBeNull()
     })
   })
 })
