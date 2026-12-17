@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: fddbc6810ad028eb6ae8835719be55396b723d91276945c53b200ddb16547da6
+checksum: 973c51f381eb9ac4b167fc073f8e7e66ae7122fa27d2e9c2bb2c9e5746f3a4b4
 created: 2026-06-26
-last_updated: 2026-12-16
+last_updated: 2026-12-17
 ---
 
 # DropdownMenu — Component Spec
@@ -370,17 +370,17 @@ Canonical layout: composite examples (`types.vue`, `sizes.vue`) render every var
 
 - Default: one trigger, one group, six options, no leading/trailing affordances.
 - Groups: composite story rendering two `<DropdownMenu.Group>` with labels and a divider between them; required because grouping is the central anatomy of this component and is not covered by `Default`.
-- States: composite story rendering one panel with options in each option state side-by-side: `default`, `hover` (simulated via `data-state`), `selected`, `disabled`. Required because `DropdownMenu.Item` has no `type` / `size` axis but a state axis that is the component's visual identity.
+- Selected, Disabled: one example per option state (`selected` on the current sort, `disabled` on an action that cannot run); hover and focus-visible show on any option. Required because the option states are the component's visual identity.
 - Placements: composite story rendering the four corners (`bottom` / `top` × `start` / `end`) side-by-side. Required because `side` × `align` is a multi-value prop axis with no other coverage; consumers need to see how each anchors against its trigger.
 - AutoPlacement: composite story demonstrating `side="auto"`: four triggers anchored near each viewport corner so the resolver opens the panel toward the side with the most available space. Required because `'auto'` is the only `side` value not covered by `Placements` and is the recommended default for consumer-positioned triggers.
-- OptionAffordances: composite story rendering options that demonstrate the `command` prop and the `leading` + `trailing` slots in a single panel. Required because these affordances are public Option API surface the existing stories do not exercise, and the spec calls out their mutual exclusivity.
+- WithIcon, WithCommand, WithTrailingTag: one example per option affordance: the `leading` slot, the `command` prop and the `trailing` slot. Required because these affordances are public Option API surface the other examples do not exercise, and `command` and `trailing` are mutually exclusive.
 - WithLinks: a panel, opened by the reader, of link options with a `leading` icon and a `description` line, one with `target="_blank"`. Required because `href`, `target` and `description` are public Option API with no other coverage.
 - WithHeaderAndFooter: a single panel, opened by the reader, showing the root `header` and `footer` named slots in use (e.g. a search input on top, a footer action on bottom). Required because both slots are public root API documented in the Slots table and have no other coverage.
 - GroupsWithHeaderAndFooter: a panel, opened by the reader, with two `<DropdownMenu.Group>` each using its own `header` (per-section caption) and `footer` (per-section action) slots. Required because the group-level `header`/`footer` are public API on `DropdownMenu.Group` and behave differently from the root slots (inline, per-section: not sticky).
 - SubMenus: a panel, opened by the reader, with a `DropdownMenu.Sub` that opens with it by `defaultOpen`, one nested level holding a second sub-menu. Required because the sub-menu parts are public API with no other coverage.
-- CheckableOptions: a panel, opened by the reader, with a group of `type="checkbox"` options, a `type="switch"` option and a group of `type="radio"` options, wired to local state. Required because `type` is a public Option axis with no other coverage.
+- Checkbox, Switch, Radio: one example per checkable `type` of `DropdownMenu.Item`, each a panel opened by the reader and wired to local state. Required because `type` is a public Option axis with no other coverage.
 - WithItems: the same account menu as Default built from the `items` prop, with a `group`, an `icon`, a `command` and a disabled entry with a `disabledReason`. Required because `items`, `DropdownMenuItemData` and `disabledReason` are public API with no other coverage.
-- ListStates: a menu, opened by the reader, whose actions load from a fake request: a switch between loading, failed (Try again), empty and loaded with Load more. Required because the list state props and the `retry` / `load-more` events are public API with no other coverage.
+- Loading, Error, Empty, LoadMore: one example per list state of a workspace switcher: `loading`, `error` with Try again (`retry`), `empty-title`, and `more-rows` with Load more (`load-more`). Required because the list state props and the `retry` / `load-more` events are public API with no other coverage.
 - CustomTriggers: composite story showing the abstract `<DropdownMenu.Trigger>` wrapping different elements (Button, IconButton, plain text). Required because the spec mandates the trigger is abstract and the consumer chooses the inner element; the existing stories only show a `Button`.
 
 ## Constraints — DO NOT

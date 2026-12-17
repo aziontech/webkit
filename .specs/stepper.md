@@ -4,9 +4,9 @@ category: navigation
 structure: composition
 status: implemented
 spec_version: 7
-checksum: 7f59b221e93279f7907f4d656954061381f7739c8f2c898e18df2d8d6c8c4aff
+checksum: f3d1fe74ba3e5c9016b075aa230ef41cd23c512f63567066b6fc8a1456c4e697
 created: 2026-09-22
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # Stepper — Component Spec
@@ -229,7 +229,7 @@ above the next dot.
 ## Examples
 
 - Default: a four-step rail with one complete step, one current, two upcoming.
-- States: composite story rendering every `state` value plus `current` side-by-side in one frame. `state` is this component's multi-option axis, so it takes the composite slot that `Types` takes on a component with a `variant`.
+- Success, Running, Error: one example per remaining `status` value of `Stepper.Step` (`pending`, the default, is in Default), each on a real rail; Running and Error sit on the current step, because they outrank active.
 - Disabled: the rail with the steps after the current one closed, which is how a wizard actually renders.
 
 ## Constraints — DO NOT

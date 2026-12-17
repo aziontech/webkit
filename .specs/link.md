@@ -4,9 +4,9 @@ category: navigation
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 1d28e044593a3a80053d632a7b60492a52b9cce07a9fb0533565e731962a1e9a
+checksum: b96369ebf115418aadc439ec305bb5e389d0e51f261731b7694e8682b5a16c6f
 created: 2026-05-22
-last_updated: 2026-12-09
+last_updated: 2026-12-17
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3548-578
   node_id: 3548:578
@@ -154,8 +154,9 @@ Helps users move between views or sections. Migrated from the existing implement
 
 - Default
 - Sizes
-- Inline
 - Disabled
+- WithIcon: a same-tab link with its own trailing `icon`. Justified: `icon` is public API, and the other examples only show the automatic external-link glyph.
+- Inline
 
 ## Constraints — DO NOT
 

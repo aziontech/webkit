@@ -7,9 +7,9 @@ spec_version: 17
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6191
   node_id: 3374:6191
-checksum: c63f2d30011297b424d859fc8fbda78c0533126fe583079006ba7c4d99d2ef3b
+checksum: 9b100c8e5ba7bca78e538f8ef035ef36c276e02384d6aeaaa13851ece55cb799
 created: 2026-05-22
-last_updated: 2026-12-12
+last_updated: 2026-12-17
 ---
 
 # Navigation Menu — Component Spec
@@ -230,7 +230,7 @@ animation silently snaps. Only the positioner, whose placement is an inline
 ## Examples
 
 - Default
-- Active page: `activeKey` on the root marks the link of the current page (`aria-current="page"`, `data-active`) with no `active` on the link.
+- ActivePage: `activeKey` on the root marks the link of the current page (`aria-current="page"`, `data-active`) with no `active` on the link.
 
 ## Constraints — DO NOT
 

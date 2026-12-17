@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5993-33335
   node_id: '5993:33335'
-checksum: 9ccf2ca343d2531261f8dbf1eebec6e96f66516ec4183efde807f417101cfd18
+checksum: 8ed092cb51324dc27446e2240796bcd8883524087c8451f544e9babfee487436
 created: 2026-08-03
-last_updated: 2026-12-16
+last_updated: 2026-12-17
 ---
 
 # SidebarMenu — Component Spec
@@ -622,9 +622,8 @@ Built-in strings live in the `sidebarMenu` namespace (`src/locales/<bcp47>/sideb
 ## Examples
 
 - Default: a console-style menu inside a `Sidebar` host: two titled `Group`s with an active row.
-- Types: composite example rendering both `SubTrigger` `type` values side-by-side, so the `chevron-down` and `chevron-right` affordances are directly comparable.
-- Condensed: **justified addition.** A two-level tree with the nested indent rail: condensed rows on level 1 expand their children in place on level 2. `Default` renders flat groups and cannot show the rail's nesting, which is the primary reason this component exists over a flat list of groups.
-- Drill: **justified addition.** The view stack is stateful: pushing a level, the `Back` row, and focus restoration on pop cannot be shown by any static args delta.
+- Condensed: the `type="inline"` example of `SubTrigger`: a two-level tree with the nested indent rail: condensed rows on level 1 expand their children in place on level 2. `Default` renders flat groups and cannot show the rail's nesting, which is the primary reason this component exists over a flat list of groups.
+- Drill: the `type="drill"` example of `SubTrigger`. The view stack is stateful: pushing a level, the `Back` row, and focus restoration on pop cannot be shown by any static args delta.
 - WithBackLink: **justified addition.** `SidebarMenu.Back` in link mode (`href`): a level drawn flat at the root, headed by a link back to the area home, the shape a server-rendered menu takes. The Drill example cannot show it, because its Back renders nothing at the root.
 - Disabled: a disabled `SidebarMenu.Item` and a disabled `SubTrigger`, demonstrating that activation is suppressed.
 - ClientRouting: **justified addition.** A data-driven tree whose rows carry `href` and whose `@navigate` hands the path to a client-side router (a stand-in for `router.push`) and moves `active-key`; the one documented way to wire Vue Router, which no args delta can show.

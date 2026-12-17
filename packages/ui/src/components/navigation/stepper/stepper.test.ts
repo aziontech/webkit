@@ -4,6 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, nextTick } from 'vue'
 
 import StepperDefault from '../../../../examples/stepper/default.vue'
+import StepperDisabled from '../../../../examples/stepper/disabled.vue'
+import StepperError from '../../../../examples/stepper/error.vue'
+import StepperRunning from '../../../../examples/stepper/running.vue'
+import StepperSuccess from '../../../../examples/stepper/success.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { useStepperContext } from './composables/use-stepper-context'
 import Stepper, { StepperStep } from './index'
@@ -327,6 +331,42 @@ describe('Stepper', () => {
     it('marks its root with data-slot="stepper"', () => {
       const { container } = render(StepperDefault)
       expect(container.querySelector('[data-slot="stepper"]')).not.toBeNull()
+    })
+  })
+
+  describe('documented examples', () => {
+    it('renders the Default example with a complete step, the current one and two pending ones', () => {
+      const view = render(StepperDefault)
+      expect(statesOf(view)).toEqual(['success', 'active', 'pending', 'pending'])
+    })
+
+    it('renders the Success example with two answered steps before the current one', () => {
+      const view = render(StepperSuccess)
+      expect(statesOf(view)).toEqual(['success', 'success', 'active', 'pending'])
+      expect(stepsOf(view)[1].hasAttribute('data-completed')).toBe(true)
+    })
+
+    it('renders the Running example with the current step busy', async () => {
+      const view = render(StepperRunning)
+      expect(statesOf(view)).toEqual(['success', 'running', 'pending', 'pending'])
+      expect(buttonIn(stepsOf(view)[1]).getAttribute('aria-busy')).toBe('true')
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('renders the Error example with the current step failed', async () => {
+      const view = render(StepperError)
+      expect(statesOf(view)).toEqual(['success', 'error', 'pending', 'pending'])
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('renders the Disabled example with every step after the current one closed', () => {
+      const view = render(StepperDisabled)
+      expect(stepsOf(view).map((step) => step.hasAttribute('data-disabled'))).toEqual([
+        false,
+        true,
+        true,
+        true
+      ])
     })
   })
 })

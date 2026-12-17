@@ -4,17 +4,31 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "A four-step rail: the first step is complete, the reader is on the second, and the last two are upcoming. Selecting an earlier step moves the reader back to it.",
+      "summary": "Use it for the step rail of a create wizard: the first step is complete, the reader is on the second, and the last two are upcoming (`status=\"pending\"`, the default). Selecting an earlier step moves the reader back to it.",
       "file": "default.vue"
     },
     {
-      "name": "States",
-      "summary": "Every step status in one rail: success, active, error, running and pending. Error and running outrank active, so a step on screen that failed still says it failed.",
-      "file": "states.vue"
+      "name": "Success",
+      "group": "Statuses",
+      "summary": "Use `status=\"success\"` on a step the owner marked as answered: it fills and shows a check. On the step the reader is on, the active look wins over success.",
+      "file": "success.vue"
+    },
+    {
+      "name": "Running",
+      "group": "Statuses",
+      "summary": "Use `status=\"running\"` while the owner checks a step's answers, such as validating the addresses: a spinner replaces the number and the step is `aria-busy`. Running outranks active, so the step on screen still says it is loading.",
+      "file": "running.vue"
+    },
+    {
+      "name": "Error",
+      "group": "Statuses",
+      "summary": "Use `status=\"error\"` only after the reader tried to advance and a step's answer failed, such as two addresses that are not valid IPv4 ranges. Error outranks active, so a step on screen that failed still says it failed.",
+      "file": "error.vue"
     },
     {
       "name": "Disabled",
-      "summary": "The steps after the current one are disabled until the reader answers it, which is how a create wizard renders the rail.",
+      "group": "States",
+      "summary": "Use `disabled` on the steps after the current one until the reader answers it, which is how a create wizard renders the rail.",
       "file": "disabled.vue"
     }
   ]

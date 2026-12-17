@@ -6,9 +6,10 @@ import { compileTemplate, parse } from 'vue/compiler-sfc'
 import { renderToString } from 'vue/server-renderer'
 
 import ClientRouting from '../../../../examples/sidebar-menu/client-routing.vue'
+import CondensedExample from '../../../../examples/sidebar-menu/condensed.vue'
 import SidebarMenuDefault from '../../../../examples/sidebar-menu/default.vue'
+import DisabledExample from '../../../../examples/sidebar-menu/disabled.vue'
 import DrillExample from '../../../../examples/sidebar-menu/drill.vue'
-import PatternSidebarMenuTypes from '../../../../examples/sidebar-menu/types.vue'
 import WithBackLink from '../../../../examples/sidebar-menu/with-back-link.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeDisclosurePattern } from '../../../test/patterns'
@@ -1070,6 +1071,37 @@ describe('SidebarMenu', () => {
     })
   })
 
+  it('renders the Condensed example with inline triggers, the first one open', () => {
+    const { getAllByTestId } = render(CondensedExample)
+    const triggers = getAllByTestId('sidebar-menu-sub-trigger')
+
+    expect(triggers.map((trigger) => trigger.getAttribute('data-type'))).toEqual([
+      'inline',
+      'inline'
+    ])
+    expect(triggers.map((trigger) => trigger.getAttribute('data-state'))).toEqual([
+      'open',
+      'closed'
+    ])
+  })
+
+  it('renders the Drill example with a drill trigger', () => {
+    const { getByTestId } = render(DrillExample)
+    expect(getByTestId('sidebar-menu-sub-trigger').getAttribute('data-type')).toBe('drill')
+  })
+
+  it('renders the Disabled example with a disabled row and a disabled trigger beside an enabled row', () => {
+    const { getAllByTestId, getByTestId } = render(DisabledExample)
+    const rowOf = (label: string) =>
+      getAllByTestId('sidebar-menu-item').find((row) => row.textContent?.includes(label))
+    const trigger = getByTestId('sidebar-menu-sub-trigger')
+
+    expect(rowOf('Applications')?.hasAttribute('data-disabled')).toBe(false)
+    expect(rowOf('Real-Time Purge')?.hasAttribute('data-disabled')).toBe(true)
+    expect(trigger.hasAttribute('data-disabled')).toBe(true)
+    expect(trigger.getAttribute('data-state')).toBe('closed')
+  })
+
   it('gives the drill example trigger an icon, so its label lines up with the icon rows', () => {
     const { getByTestId } = render(DrillExample)
     expect(getByTestId('sidebar-menu-sub-trigger__icon').querySelector('.az-settings')).toBeTruthy()
@@ -1168,4 +1200,4 @@ describe('SidebarMenu', () => {
   })
 })
 
-describeDisclosurePattern(PatternSidebarMenuTypes)
+describeDisclosurePattern(CondensedExample)

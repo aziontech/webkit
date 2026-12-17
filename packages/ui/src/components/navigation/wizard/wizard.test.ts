@@ -8,6 +8,7 @@ import { defineComponent, nextTick } from 'vue'
 
 import Choice from '../../../../examples/wizard/choice.vue'
 import Default from '../../../../examples/wizard/default.vue'
+import Loading from '../../../../examples/wizard/loading.vue'
 import Optional from '../../../../examples/wizard/optional.vue'
 import Validation from '../../../../examples/wizard/validation.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -231,6 +232,15 @@ describe('Wizard', () => {
 
       expect(view.emitted('submit')).toBeUndefined()
       expect(root.getAttribute('data-active-step')).toBe('2')
+    })
+
+    it('parks the Loading example on the last step with the submit action busy', async () => {
+      const view = render(Loading)
+      await nextTick()
+      await nextTick()
+      expect(rootOf(view).getAttribute('data-loading')).toBe('true')
+      expect(button(view, 'Create').getAttribute('aria-busy')).toBe('true')
+      expect(button(view, 'Previous').disabled).toBe(true)
     })
 
     it('does not mark the root loading by default', async () => {

@@ -8,35 +8,29 @@
 <template>
   <Stepper
     v-model="step"
-    aria-label="Step statuses"
+    aria-label="Create network list"
   >
     <Stepper.Step
       value="host"
-      title="Complete"
-      description="The owner marked this step as answered."
+      title="Where it runs"
+      description="The firewall that reads this list."
       status="success"
     />
     <Stepper.Step
       value="configure"
-      title="Current"
-      description="The step the reader is on."
-    />
-    <Stepper.Step
-      value="addresses"
-      title="Error"
+      title="Configure"
       description="Two addresses are not valid IPv4 ranges."
       status="error"
     />
     <Stepper.Step
       value="rules"
-      title="Loading"
-      description="Checking the rules against the firewall."
-      status="running"
+      title="Rules"
+      description="What the firewall does with a match."
     />
     <Stepper.Step
       value="review"
-      title="Upcoming"
-      description="Not reached yet."
+      title="Review"
+      description="Check the list before it goes live."
     />
   </Stepper>
 </template>

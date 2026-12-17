@@ -4,72 +4,133 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Default dropdown with a single unlabeled group of six options and no left/right affordances. Click the trigger to open; controls drive side, align, sideOffset, and disabled.",
+      "summary": "Use it for a short list of actions behind one trigger, such as an account menu: a single unlabeled group of six options with no leading or trailing affordances. Click the trigger to open it; `side`, `align`, `side-offset` and `disabled` on the root place the panel and turn the menu off.",
       "file": "default.vue"
     },
     {
+      "name": "Checkbox",
+      "group": "Types",
+      "summary": "Use `type=\"checkbox\"` for options that switch on and off independently, such as the columns a table shows. The item becomes a `menuitemcheckbox` with a check and `aria-checked`, and it keeps the panel open on activation, so several columns can be toggled in a row; `selected` comes from your own state in the `select` handler.",
+      "file": "checkbox.vue"
+    },
+    {
+      "name": "Switch",
+      "group": "Types",
+      "summary": "Use `type=\"switch\"` for a setting that takes effect at once, such as auto-refresh in a log view. The item is a `menuitemcheckbox` drawn with a switch instead of a check, with `aria-checked`; it keeps the panel open on activation, and `selected` comes from your own state in the `select` handler.",
+      "file": "switch.vue"
+    },
+    {
+      "name": "Radio",
+      "group": "Types",
+      "summary": "Use `type=\"radio\"` for a group of options where exactly one applies, such as the density of a table. Each item is a `menuitemradio` with a dot and `aria-checked`; it keeps the panel open on activation, and `selected` comes from your own state in the `select` handler.",
+      "file": "radio.vue"
+    },
+    {
+      "name": "Selected",
+      "group": "States",
+      "summary": "Use `selected` on a plain option to mark the current choice, such as the active sort, with a check mark. Hover or focus an option with `Down` / `Up` to see its hover and focus-visible states beside the selected one.",
+      "file": "selected.vue"
+    },
+    {
+      "name": "Disabled",
+      "group": "States",
+      "summary": "Use `disabled` on an option that exists but cannot run now, such as archiving a workspace: it stays in the list and cannot be activated. When the person can fix the cause, add `disabled-reason` beside `disabled`: the option reads the reason as its description (see WithItems).",
+      "file": "disabled.vue"
+    },
+    {
+      "name": "Loading",
+      "group": "States",
+      "summary": "Use `loading` while a menu's items load from the server, such as a workspace switcher: the panel shows the loading row and the menu is marked busy.",
+      "file": "loading.vue"
+    },
+    {
+      "name": "Error",
+      "group": "States",
+      "summary": "Use `error` when the items could not load: the panel shows the message with Try again, which emits `retry`; here it loads the workspaces.",
+      "file": "error.vue"
+    },
+    {
+      "name": "Empty",
+      "group": "States",
+      "summary": "Use `empty-title` for a menu whose list can be empty, such as a workspace switcher before the first workspace exists: the panel shows the empty row.",
+      "file": "empty.vue"
+    },
+    {
+      "name": "LoadMore",
+      "group": "States",
+      "summary": "Use `more-rows` when the server returns the items in pages: the panel ends in Load more, which emits `load-more`; here it shows the remaining workspaces.",
+      "file": "load-more.vue"
+    },
+    {
+      "name": "WithIcon",
+      "group": "Icons",
+      "summary": "Use the `leading` slot to put an icon before each option, such as the glyphs of an account menu.",
+      "file": "with-icon.vue"
+    },
+    {
+      "name": "WithCommand",
+      "group": "Content",
+      "summary": "Use `command` to show the keyboard shortcut of an option, such as the editor actions: `mod` renders as the platform's modifier key, and the hint hides on touch and while keyboard shortcuts are off. `command` and the `trailing` slot are mutually exclusive: pick one per option.",
+      "file": "with-command.vue"
+    },
+    {
+      "name": "WithTrailingTag",
+      "group": "Content",
+      "summary": "Use the `trailing` slot to add content after the label, such as a `Tag` that marks a new or preview product in a Create menu. `command` and the `trailing` slot are mutually exclusive: pick one per option.",
+      "file": "with-trailing-tag.vue"
+    },
+    {
       "name": "Groups",
-      "summary": "Two labeled groups (`Account`, `Workspace`) separated by an automatic top divider on the second group. One option carries a `command` hint, another is `selected` — the central anatomy of this component.",
+      "group": "Content",
+      "summary": "Use labeled groups when the options belong to different areas, such as `Account` and `Workspace`: the second group gets an automatic top divider. One option carries a `command` hint, another is `selected`. Grouping is the central anatomy of this component.",
       "file": "groups.vue"
     },
     {
-      "name": "States",
-      "summary": "Click the trigger to open the panel and see each spec-declared option state side-by-side: `default`, `selected`, and `disabled`. The `hover` and `focus-visible` states are interactive — focus an option with the keyboard (`Down` / `Up`) or hover with the pointer to see them.",
-      "file": "states.vue"
-    },
-    {
-      "name": "Placements",
-      "summary": "The four corners (`side` `bottom` / `top` × `align` `start` / `end`) side-by-side. Click each trigger to see how the panel anchors against it. Panels are teleported to `body` and positioned with `position: fixed` against the trigger's bounding rect — no external positioning runtime.",
-      "file": "placements.vue"
-    },
-    {
-      "name": "AutoPlacement",
-      "summary": "`side=\"auto\"` opens the dropdown below its trigger, or above it when there is no room below. The four triggers below all use the same prop value; each resolves to a side from the space around it. The resolved value is reflected in `data-side` on the open panel.",
-      "file": "auto-placement.vue"
-    },
-    {
-      "name": "OptionAffordances",
-      "summary": "Click the trigger to see every option affordance: plain label, `command` keyboard hint, `leading` icon slot, `trailing` content slot (with a `Tag`), `selected` state (a checked radio item with a check mark), and `disabled` state. The `command` prop and the `trailing` slot are mutually exclusive — pick one per option.",
-      "file": "option-affordances.vue"
-    },
-    {
       "name": "WithLinks",
-      "summary": "Options with `href` render as links: `target=\"_blank\"` opens a new tab with `rel=\"noopener noreferrer\"`, the external-link glyph and a screen-reader new-tab hint, and `description` adds a muted second line that describes the option. Keyboard, hover and the inset row fill stay the menu's own.",
+      "group": "Content",
+      "summary": "Use `href` when options go to pages instead of running actions. `target=\"_blank\"` opens a new tab with `rel=\"noopener noreferrer\"`, the external-link glyph and a screen-reader new-tab hint, and `description` adds a muted second line that describes the option. Keyboard, hover and the inset row fill stay the menu's own.",
       "file": "with-links.vue"
     },
     {
+      "name": "WithItems",
+      "group": "Content",
+      "summary": "Use the `items` prop to build the menu from data, here the account menu: entries with the same `group` sit under one labelled group, `icon` draws the leading glyph, and the disabled Billing entry carries a `disabledReason` that it reads as its description.",
+      "file": "with-items.vue"
+    },
+    {
       "name": "WithHeaderAndFooter",
-      "summary": "Click the trigger to open the panel with the root `header` and `footer` named slots in use — typically a search input at the top and a footer action at the bottom. Both regions stick to their edges and stay outside the scrollable group list.",
+      "group": "Content",
+      "summary": "Use the root `header` and `footer` named slots for content that frames the whole list, typically a search input at the top and a footer action at the bottom. Both regions stick to their edges and stay outside the scrollable group list.",
       "file": "with-header-and-footer.vue"
     },
     {
       "name": "GroupsWithHeaderAndFooter",
-      "summary": "Click the trigger to open two groups each using the `header` and `footer` slots — a per-section caption above the options and a footer action below, its label on the same start edge as the caption and the option labels. Different from the root `header`/`footer` (which are sticky outside the scroll area), group-level slots render inline within the section.",
+      "group": "Content",
+      "summary": "Use a group's own `header` and `footer` slots for a per-section caption above its options and a footer action below, its label on the same start edge as the caption and the option labels. Different from the root `header` / `footer` (which are sticky outside the scroll area), group-level slots render inline within the section.",
       "file": "groups-with-header-and-footer.vue"
     },
     {
       "name": "SubMenus",
-      "summary": "`DropdownMenu.Sub` nests a menu: `SubTrigger` is the row with the chevron and `SubContent` the panel beside it. It opens on hover, click, `Enter`, `Space` or `ArrowRight`; `ArrowLeft` or `Esc` closes it. Click the trigger to open the menu: `Move to` opens with it (`default-open`) and holds a second level; `Share` is disabled.",
+      "group": "Content",
+      "summary": "Use `DropdownMenu.Sub` to nest a menu, such as Move to: `SubTrigger` is the row with the chevron and `SubContent` the panel beside it. It opens on hover, click, `Enter`, `Space` or `ArrowRight`; `ArrowLeft` or `Esc` closes it. Click the trigger to open the menu: `Move to` opens with it (`default-open`) and holds a second level; `Share` is disabled.",
       "file": "sub-menus.vue"
     },
     {
-      "name": "CheckableOptions",
-      "summary": "`type=\"checkbox\"`, `type=\"switch\"` and `type=\"radio\"` turn options into `menuitemcheckbox` / `menuitemradio` items with a check, a switch or a dot and `aria-checked`. They keep the panel open on activation, so several columns can be toggled in a row; `selected` comes from your own state in the `select` handler.",
-      "file": "checkable-options.vue"
+      "name": "Placements",
+      "group": "Layout",
+      "summary": "Use `side` and `align` to anchor the panel to a corner of its trigger; the four corners (`side` `bottom` / `top` × `align` `start` / `end`) side by side. Click each trigger to see how the panel anchors against it. The panel is placed by CSS anchor positioning, or by the script fallback with `position: fixed` against the trigger's rect: no external positioning runtime.",
+      "file": "placements.vue"
     },
     {
-      "name": "WithItems",
-      "summary": "The account menu built from the `items` prop: entries with the same `group` sit under one labelled group, `icon` draws the leading glyph, and the disabled Billing entry carries a `disabledReason` that it reads as its description.",
-      "file": "with-items.vue"
-    },
-    {
-      "name": "ListStates",
-      "summary": "A workspace switcher whose items load from the server. Pick a state above the trigger, then open the menu: the loading row, the failed row with Try again (`retry`), the empty row, or the items with Load more (`load-more`).",
-      "file": "list-states.vue"
+      "name": "AutoPlacement",
+      "group": "Layout",
+      "summary": "Use `side=\"auto\"` for a trigger whose position you do not control: the dropdown opens below its trigger, or above it when there is no room below. The four triggers all use the same prop value; each resolves to a side from the space around it, reflected in `data-side` on the open panel.",
+      "file": "auto-placement.vue"
     },
     {
       "name": "CustomTriggers",
-      "summary": "`DropdownMenu.Trigger` is abstract — it wires `aria-haspopup`/`aria-expanded`/`aria-controls` and the open/close click onto whatever element you put inside its default slot. Here it wraps an `IconButton` (row actions) and an `Avatar` (account menu).",
+      "group": "Compositions",
+      "summary": "Use it when the trigger is not a Button, such as row actions or an account avatar. `DropdownMenu.Trigger` is abstract: it wires `aria-haspopup`, `aria-expanded`, `aria-controls` and the open and close click onto whatever element you put inside its default slot; here it wraps an `IconButton` (row actions) and an `Avatar` (account menu).",
       "file": "custom-triggers.vue"
     }
   ]

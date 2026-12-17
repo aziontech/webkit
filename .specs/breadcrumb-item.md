@@ -7,9 +7,9 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6288
   node_id: 3374:6288
-checksum: 9ecc075a7328402b067517af0908288303eba6198f0966df227a04b11d9384dc
+checksum: 201c6bd48e3200c298fe9d024dcb59a6caac30a1c5726e36f907c807aafbdadd
 created: 2026-05-25
-last_updated: 2026-12-03
+last_updated: 2026-12-17
 ---
 
 # Breadcrumb Item — Component Spec
@@ -133,7 +133,7 @@ Single segment in a breadcrumb trail. Ancestor segments use muted label text and
 ## Examples
 
 - Default
-- Current
+- Active
 - WithIcon
 - Disabled
 

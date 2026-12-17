@@ -4,23 +4,32 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Default large link to an off-site page; the `_blank` target adds the external-link icon.",
+      "summary": "Use it for a standalone link to another page, here off site: `size=\"large\"`, the default, and the `_blank` target adds the external-link icon.",
       "file": "default.vue"
     },
     {
       "name": "Sizes",
-      "summary": "All size variants side by side.",
+      "group": "Sizes",
+      "summary": "The whole scale side by side: `large` (40px, the default), `medium` (32px) and `small` (28px), matching the Button heights so a link sits level with the buttons beside it. `size` does not apply to an inline link.",
       "file": "sizes.vue"
     },
     {
-      "name": "Inline",
-      "summary": "Links inside a sentence: they take the paragraph's size, wrap with it and keep the underline at rest; the `_blank` one adds the external-link mark.",
-      "file": "inline.vue"
+      "name": "Disabled",
+      "group": "States",
+      "summary": "Use `disabled` when the destination is not available yet: interaction is blocked and the disabled tokens apply.",
+      "file": "disabled.vue"
     },
     {
-      "name": "Disabled",
-      "summary": "Disabled state; interaction is blocked and the disabled tokens apply.",
-      "file": "disabled.vue"
+      "name": "WithIcon",
+      "group": "Icons",
+      "summary": "Use `icon` to point at where a same-tab link goes, such as an arrow after View all. The icon trails the label and is hidden from assistive tech; with no `icon`, only a `_blank` link shows the external-link icon.",
+      "file": "with-icon.vue"
+    },
+    {
+      "name": "Inline",
+      "group": "Compositions",
+      "summary": "Use `inline` for links inside a sentence: they take the paragraph's size, wrap with it and keep the underline at rest; the `_blank` one adds the external-link mark.",
+      "file": "inline.vue"
     }
   ]
 }

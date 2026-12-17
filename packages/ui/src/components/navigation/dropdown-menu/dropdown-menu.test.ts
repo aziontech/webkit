@@ -3,17 +3,26 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent, h, nextTick, type PropType, ref } from 'vue'
 
-import CheckableOptions from '../../../../examples/dropdown-menu/checkable-options.vue'
+import CheckboxExample from '../../../../examples/dropdown-menu/checkbox.vue'
 import CustomTriggers from '../../../../examples/dropdown-menu/custom-triggers.vue'
 import Default from '../../../../examples/dropdown-menu/default.vue'
+import DisabledExample from '../../../../examples/dropdown-menu/disabled.vue'
+import EmptyExample from '../../../../examples/dropdown-menu/empty.vue'
+import ErrorExample from '../../../../examples/dropdown-menu/error.vue'
 import Groups from '../../../../examples/dropdown-menu/groups.vue'
 import GroupsWithHeaderAndFooter from '../../../../examples/dropdown-menu/groups-with-header-and-footer.vue'
-import ListStates from '../../../../examples/dropdown-menu/list-states.vue'
-import OptionAffordances from '../../../../examples/dropdown-menu/option-affordances.vue'
+import LoadMoreExample from '../../../../examples/dropdown-menu/load-more.vue'
+import LoadingExample from '../../../../examples/dropdown-menu/loading.vue'
+import RadioExample from '../../../../examples/dropdown-menu/radio.vue'
+import SelectedExample from '../../../../examples/dropdown-menu/selected.vue'
 import SubMenus from '../../../../examples/dropdown-menu/sub-menus.vue'
+import SwitchExample from '../../../../examples/dropdown-menu/switch.vue'
+import WithCommand from '../../../../examples/dropdown-menu/with-command.vue'
 import WithHeaderAndFooter from '../../../../examples/dropdown-menu/with-header-and-footer.vue'
+import WithIcon from '../../../../examples/dropdown-menu/with-icon.vue'
 import WithItems from '../../../../examples/dropdown-menu/with-items.vue'
 import WithLinks from '../../../../examples/dropdown-menu/with-links.vue'
+import WithTrailingTag from '../../../../examples/dropdown-menu/with-trailing-tag.vue'
 import { supportsAnchoredPopover } from '../../../composables/use-anchored-popover'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeMenuPattern } from '../../../test/patterns'
@@ -545,15 +554,66 @@ describe('DropdownMenu', () => {
       expect(screen.getByText('Workspace')).toBeTruthy()
     })
 
-    it('opens the OptionAffordances example from its trigger with a command hint option', async () => {
-      const { container } = render(OptionAffordances)
+    it('opens the WithCommand example from its trigger with a command hint on every option', async () => {
+      const { container } = render(WithCommand)
       await openFromTrigger(container)
-      await waitFor(() =>
-        expect(document.body.querySelectorAll('[role^="menuitem"]').length).toBeGreaterThan(0)
+      await waitForOpen(3)
+      const commands = Array.from(
+        document.body.querySelectorAll('[data-testid="dropdown-menu-item__command"]')
       )
-      const command = document.body.querySelector('[data-testid="dropdown-menu-item__command"]')
-      expect(command?.textContent?.replace(/\s+/g, '')).toBe(`${PRIMARY_GLYPH}P`)
-      expect(command?.className).toContain('pointer-coarse:hidden')
+      expect(commands).toHaveLength(3)
+      expect(commands[0]?.textContent?.replace(/\s+/g, '')).toBe(`${PRIMARY_GLYPH}P`)
+      expect(commands[0]?.className).toContain('pointer-coarse:hidden')
+      await expectNoA11yViolations(getPanel()!)
+    })
+
+    it('opens the WithIcon example with a leading glyph on every option', async () => {
+      const { container } = render(WithIcon)
+      await openFromTrigger(container)
+      await waitForOpen(3)
+      const leading = Array.from(
+        document.body.querySelectorAll('[data-testid="dropdown-menu-item__leading"]')
+      )
+      expect(leading).toHaveLength(3)
+      expect(leading[0]?.querySelector('.az-user')).not.toBeNull()
+      await expectNoA11yViolations(getPanel()!)
+    })
+
+    it('opens the WithTrailingTag example with a Tag after two labels and no command hint', async () => {
+      const { container } = render(WithTrailingTag)
+      await openFromTrigger(container)
+      await waitForOpen(3)
+      const trailing = Array.from(
+        document.body.querySelectorAll('[data-testid="dropdown-menu-item__trailing"]')
+      )
+      expect(trailing.map((el) => el.textContent?.trim())).toEqual(['New', 'Preview'])
+      expect(document.body.querySelector('[data-testid="dropdown-menu-item__command"]')).toBeNull()
+      await expectNoA11yViolations(getPanel()!)
+    })
+
+    it('opens the Selected example with the current sort marked selected', async () => {
+      const { container } = render(SelectedExample)
+      await openFromTrigger(container)
+      await waitForOpen(3)
+      expect(getOptions().map((option) => option.hasAttribute('data-selected'))).toEqual([
+        false,
+        true,
+        false
+      ])
+      await expectNoA11yViolations(getPanel()!)
+    })
+
+    it('opens the Disabled example with the last action disabled', async () => {
+      const { container } = render(DisabledExample)
+      await openFromTrigger(container)
+      await waitForOpen(3)
+      expect(getOptions().map((option) => option.hasAttribute('data-disabled'))).toEqual([
+        false,
+        false,
+        true
+      ])
+      expect(getOptions()[2]).toHaveAttribute('aria-disabled', 'true')
+      await expectNoA11yViolations(getPanel()!)
     })
   })
 
@@ -1304,26 +1364,33 @@ describe('DropdownMenu', () => {
   })
 
   describe('checkable options', () => {
-    it('maps type to menuitemcheckbox / menuitemradio with aria-checked', async () => {
-      const { container } = render(CheckableOptions)
+    it('maps type="checkbox" to menuitemcheckbox with aria-checked in the Checkbox example', async () => {
+      const { container } = render(CheckboxExample)
       await openFromTrigger(container)
       const boxes = Array.from(document.body.querySelectorAll('[role="menuitemcheckbox"]'))
-      const radios = Array.from(document.body.querySelectorAll('[role="menuitemradio"]'))
-      expect(boxes).toHaveLength(4)
-      expect(radios).toHaveLength(2)
-      expect(boxes.map((el) => el.getAttribute('aria-checked'))).toEqual([
-        'true',
-        'true',
-        'false',
-        'false'
+      expect(boxes).toHaveLength(3)
+      expect(boxes.map((el) => el.getAttribute('data-type'))).toEqual([
+        'checkbox',
+        'checkbox',
+        'checkbox'
       ])
-      expect(radios.map((el) => el.getAttribute('aria-checked'))).toEqual(['true', 'false'])
+      expect(boxes.map((el) => el.getAttribute('aria-checked'))).toEqual(['true', 'true', 'false'])
       expect(boxes[0].hasAttribute('aria-current')).toBe(false)
       await expectNoA11yViolations(getPanel() as HTMLElement)
     })
 
-    it('activating a checkable option keeps the panel open and the consumer toggles it', async () => {
-      const { container } = render(CheckableOptions)
+    it('maps type="radio" to menuitemradio with aria-checked in the Radio example', async () => {
+      const { container } = render(RadioExample)
+      await openFromTrigger(container)
+      const radios = Array.from(document.body.querySelectorAll('[role="menuitemradio"]'))
+      expect(radios).toHaveLength(2)
+      expect(radios.map((el) => el.getAttribute('data-type'))).toEqual(['radio', 'radio'])
+      expect(radios.map((el) => el.getAttribute('aria-checked'))).toEqual(['true', 'false'])
+      await expectNoA11yViolations(getPanel() as HTMLElement)
+    })
+
+    it('activating a checkbox keeps the panel open and the consumer toggles it', async () => {
+      const { container } = render(CheckboxExample)
       await openFromTrigger(container)
       const updated = within(getPanel() as HTMLElement)
         .getByText('Last updated')
@@ -1331,6 +1398,11 @@ describe('DropdownMenu', () => {
       await userEvent.click(updated)
       await waitFor(() => expect(updated.getAttribute('aria-checked')).toBe('true'))
       expect(getPanel()).not.toBeNull()
+    })
+
+    it('activating a radio keeps the panel open and the consumer moves the choice', async () => {
+      const { container } = render(RadioExample)
+      await openFromTrigger(container)
       const compact = within(getPanel() as HTMLElement)
         .getByText('Compact')
         .closest('[role="menuitemradio"]') as HTMLElement
@@ -1341,7 +1413,7 @@ describe('DropdownMenu', () => {
     })
 
     it('draws a switch item as a menuitemcheckbox with a switch and no indicator, and keeps the panel open', async () => {
-      const { container } = render(CheckableOptions)
+      const { container } = render(SwitchExample)
       await openFromTrigger(container)
       const row = within(getPanel() as HTMLElement)
         .getByText('Auto-refresh')
@@ -1363,12 +1435,12 @@ describe('DropdownMenu', () => {
     })
 
     it('arrow keys move across checkable items like any other item', async () => {
-      const { container } = render(CheckableOptions)
+      const { container } = render(CheckboxExample)
       await openFromTrigger(container)
       const first = document.body.querySelector('[role="menuitemcheckbox"]') as HTMLElement
       first.focus()
       await userEvent.keyboard('{End}')
-      expect(document.activeElement?.textContent).toContain('Compact')
+      expect(document.activeElement?.textContent).toContain('Last updated')
     })
   })
 
@@ -1509,11 +1581,47 @@ describe('DropdownMenu', () => {
       expect(getPanel()?.querySelector('[aria-live]')).toBeNull()
     })
 
-    it('renders the list-states example with no a11y violations', async () => {
-      const { container } = render(ListStates)
+    it('renders the Loading example with the loading row and a busy menu', async () => {
+      const { container } = render(LoadingExample)
       await openFromTrigger(container)
+      await waitFor(() => expect(state()?.getAttribute('data-type')).toBe('loading'))
+      expect(menu().getAttribute('aria-busy')).toBe('true')
+      await expectNoA11yViolations(getPanel() as HTMLElement)
+    })
+
+    it('renders the Error example and loads the workspaces from Try again', async () => {
+      const { container } = render(ErrorExample)
+      await openFromTrigger(container)
+      await waitFor(() => expect(state()?.getAttribute('data-type')).toBe('error'))
+      expect(state()?.textContent).toContain('Could not load the workspaces.')
+      await expectNoA11yViolations(getPanel() as HTMLElement)
+      await userEvent.click(
+        document.body.querySelector('[data-testid="dropdown-menu__state__retry"]') as HTMLElement
+      )
+      await waitForOpen(2)
+    })
+
+    it('renders the Empty example with its empty title', async () => {
+      const { container } = render(EmptyExample)
+      await openFromTrigger(container)
+      await waitFor(() => expect(state()?.getAttribute('data-type')).toBe('empty'))
+      expect(state()?.textContent).toContain('No workspaces yet.')
+      await expectNoA11yViolations(getPanel() as HTMLElement)
+    })
+
+    it('renders the LoadMore example and shows every workspace from Load more', async () => {
+      const { container } = render(LoadMoreExample)
+      await openFromTrigger(container)
+      await waitForOpen(2)
       await waitFor(() => expect(state()?.getAttribute('data-type')).toBe('load-more'))
       await expectNoA11yViolations(getPanel() as HTMLElement)
+      await userEvent.click(
+        document.body.querySelector(
+          '[data-testid="dropdown-menu__state__load-more"]'
+        ) as HTMLElement
+      )
+      await waitForOpen(4)
+      expect(state()).toBeNull()
     })
   })
 
