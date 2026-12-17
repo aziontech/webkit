@@ -26,7 +26,7 @@ export const sampleCategories: EventsExplorerFieldCategory[] = [
 export const sampleFields: EventsExplorerField[] = [
   { id: 'time', label: 'Time', core: true, minWidth: 152, mono: true },
   { id: 'level', label: 'Level', core: true, minWidth: 96 },
-  { id: 'sourceLabel', label: 'Source', core: true, minWidth: 120 },
+  { id: 'sourceLabel', label: 'Source', core: true, minWidth: 128 },
   { id: 'message', label: 'Event', core: true, principal: true, grow: 3 },
   { id: 'host', label: 'Host', category: 'request', minWidth: 176, mono: true },
   { id: 'requestMethod', label: 'Method', category: 'request', minWidth: 96, mono: true },

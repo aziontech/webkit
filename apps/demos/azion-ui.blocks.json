@@ -7644,7 +7644,7 @@
             "./composables/use-investigation-sessions": "./view-events-explorer.use-investigation-sessions",
             "./lib/event-query": "./view-events-explorer.event-query"
           },
-          "checksum": "sha256:90221a07255edb6b8bdf8139029ce81885c8fff265a7aff403abf122e9b73c5d"
+          "checksum": "sha256:2c40567be729c4cea1a4d24e05b75245bc8cedf5631b77a8caebb2792ae868ca"
         },
         {
           "path": "src/blocks/view-events-explorer.time-zones.ts",
