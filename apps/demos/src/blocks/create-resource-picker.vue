@@ -5,7 +5,6 @@
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import ListState from '@aziontech/ui/list-state'
-  import Skeleton from '@aziontech/ui/skeleton'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
   import { computed, reactive } from 'vue'
@@ -13,6 +12,7 @@
   import { RESOURCE_PICKER_COPY, type ResourcePickerCopy } from './create-resource-picker.resource-picker-copy'
   import { sampleProjects, sampleSelected } from './create-resource-picker.sample'
   import { usePagedList } from './create-resource-picker.use-paged-list'
+  import PickerWireRows from './create-resource-picker-picker-wire-rows.vue'
 
   /** One resource the user can bind. */
   export interface ResourcePickerOption {
@@ -73,8 +73,6 @@
     { label: copy.value.existingProject, value: 'existing' },
     { label: copy.value.newProject, value: 'new' }
   ])
-  const wireWidths = ['62%', '48%', '70%', '54%', '44%']
-  const wireSubWidths = ['84%', '66%', '78%', '58%', '72%']
 
   const projects = computed<ResourcePickerOption[]>(() => props.projects ?? sampleProjects)
 
@@ -251,34 +249,10 @@
                   </Item.Actions>
                 </Item>
 
-                <template v-if="projectPicker.loading">
-                  <Item
-                    v-for="index in projectPicker.nextBatch"
-                    :key="'wire-' + index"
-                    size="small"
-                    aria-hidden="true"
-                  >
-                    <Item.Media>
-                      <Skeleton
-                        variant="rectangle"
-                        width="2rem"
-                        height="2rem"
-                      />
-                    </Item.Media>
-                    <Item.Content>
-                      <div class="flex flex-col gap-(--spacing-xs)">
-                        <Skeleton
-                          :width="wireWidths[(index - 1) % wireWidths.length]"
-                          height="0.875rem"
-                        />
-                        <Skeleton
-                          :width="wireSubWidths[(index - 1) % wireSubWidths.length]"
-                          height="0.75rem"
-                        />
-                      </div>
-                    </Item.Content>
-                  </Item>
-                </template>
+                <PickerWireRows
+                  v-if="projectPicker.loading"
+                  :count="projectPicker.nextBatch"
+                />
               </Item.List>
             </div>
 

@@ -264,7 +264,9 @@
         />
 
         <section :aria-label="copy.summary">
-          <ul class="grid grid-cols-1 gap-(--spacing-md) @min-[40rem]/dashboard:grid-cols-2 @min-[80rem]/dashboard:grid-cols-4">
+          <ul
+            class="grid grid-cols-1 gap-(--spacing-md) @min-[40rem]/dashboard:grid-cols-2 @min-[80rem]/dashboard:grid-cols-4"
+          >
             <li
               v-for="tile in tiles"
               :key="tile.metric"

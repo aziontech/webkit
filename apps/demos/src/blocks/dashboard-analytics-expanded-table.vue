@@ -3,6 +3,8 @@
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
 
+  import { requestsCell, transferredCell } from './dashboard-analytics.analytics-report'
+
   export interface ExpandedTableProps {
     /** The rows; each has an id and a requests count. */
     rows: object[]
@@ -40,16 +42,10 @@
     </template>
 
     <template #cell-requests="{ row }">
-      <span class="tabular-nums">{{
-        formatCount('requests' in row ? Number(row.requests) : 0)
-      }}</span>
+      <span class="tabular-nums">{{ requestsCell(row, formatCount) }}</span>
     </template>
     <template #cell-dataTransferred="{ row }">
-      <span class="tabular-nums">{{
-        formatBytes && 'dataTransferred' in row
-          ? formatBytes(Number(row.dataTransferred))
-          : String('dataTransferred' in row ? row.dataTransferred : '')
-      }}</span>
+      <span class="tabular-nums">{{ transferredCell(row, formatBytes) }}</span>
     </template>
     <template #pagination>
       <DataTablePagination :page-size="10" />

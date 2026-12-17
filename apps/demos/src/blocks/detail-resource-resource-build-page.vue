@@ -1,12 +1,10 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import CopyButton from '@aziontech/ui/copy-button'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
-  import PasswordInput from '@aziontech/ui/password-input'
   import SaveBar from '@aziontech/ui/save-bar'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
@@ -24,6 +22,7 @@
   } from './detail-resource.sample'
   import type { BuildBranchRowMatch } from './detail-resource-build-branch-row.vue'
   import BuildCommandRow from './detail-resource-build-command-row.vue'
+  import BuildTokenGroup from './detail-resource-build-token-group.vue'
   import ResourceBuildRepository from './detail-resource-resource-build-repository.vue'
   import ResourceTabBar from './detail-resource-resource-tab-bar.vue'
   import TabRouteEmpty from './detail-resource-tab-route-empty.vue'
@@ -229,41 +228,10 @@
                   </form>
                 </SettingsGroup>
 
-                <SettingsGroup
-                  :label="copy.deployment"
-                  :hint="copy.deploymentTokenHint"
-                  anchor="deployment"
-                >
-                  <Card :padded="false">
-                    <template #default>
-                      <Item.List>
-                        <SettingsRow
-                          :title="copy.apiToken"
-                          :description="copy.apiTokenDescription"
-                          stackable
-                        >
-                          <div class="flex w-full items-center gap-(--spacing-xs)">
-                            <div class="min-w-0 flex-1">
-                              <PasswordInput
-                                :model-value="buildToken"
-                                :aria-label="copy.apiToken"
-                                autocomplete="off"
-                                monospace
-                                readonly
-                              />
-                            </div>
-                            <CopyButton
-                              variant="outline"
-                              size="large"
-                              :value="buildToken"
-                              :aria-label="copy.copyApiToken"
-                            />
-                          </div>
-                        </SettingsRow>
-                      </Item.List>
-                    </template>
-                  </Card>
-                </SettingsGroup>
+                <BuildTokenGroup
+                  :token="buildToken"
+                  :labels="labels"
+                />
               </div>
             </div>
 

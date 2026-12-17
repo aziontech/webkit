@@ -1,8 +1,5 @@
 <script setup lang="ts">
-  import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed } from 'vue'
-
-  import { resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
+  import { useSignInCopy } from './auth-sign-in.use-sign-in-copy'
   import type { SignInProvider, SignInValues } from './auth-sign-in.vue'
   import SignInFooter from './auth-sign-in-sign-in-footer.vue'
   import SignInFrame from './auth-sign-in-sign-in-frame.vue'
@@ -22,10 +19,6 @@
   }
 
   const props = withDefaults(defineProps<SignUpProps>(), {
-    defaultEmail: '',
-    error: '',
-    loading: false,
-    labels: () => ({}),
     homeHref: '/home',
     docsHref: '/docs',
     signInHref: '/login',
@@ -38,11 +31,7 @@
     submit: [event: Event, values: SignInValues]
   }>()
 
-  const { locale } = useLocale()
-  const copy = computed<SignInCopy>(() => ({
-    ...resolveSignInCopy(locale.value),
-    ...props.labels
-  }))
+  const copy = useSignInCopy(() => props.labels)
 </script>
 
 <template>

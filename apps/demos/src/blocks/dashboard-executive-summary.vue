@@ -289,6 +289,10 @@
       toast.error(copy.value.exportFailed, { description: copy.value.exportFailedDescription })
     }
   }
+
+  const TRENDS_GRID_CLASS =
+    'grid min-w-0 grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] @min-[48rem]/dashboard:grid-cols-2 ' +
+    '@min-[48rem]/dashboard:[--chart-grid-columns:2] @min-[80rem]/dashboard:col-span-8'
 </script>
 
 <template>
@@ -388,7 +392,7 @@
       >
         <section
           :aria-label="copy.trends"
-          class="grid min-w-0 grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] @min-[48rem]/dashboard:grid-cols-2 @min-[48rem]/dashboard:[--chart-grid-columns:2] @min-[80rem]/dashboard:col-span-8"
+          :class="TRENDS_GRID_CLASS"
         >
           <ChartCard
             v-for="trend in trendCards"

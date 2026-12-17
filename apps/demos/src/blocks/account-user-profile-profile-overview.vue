@@ -65,6 +65,42 @@
   )
   const filtered = computed(() => selectedDate.value !== null || category.value !== 'all')
 
+  const metrics = computed(() => {
+    const year = activeYear.value
+    return [
+      {
+        key: 'contributions',
+        tile: {
+          label: copy.value.contributions,
+          value: year?.totalContributions ?? 0,
+          delta: year?.contributionsDelta || null,
+          deltaLabel: copy.value.contributionsDelta
+        }
+      },
+      {
+        key: 'deployments',
+        tile: { label: copy.value.deployments, value: year?.deployments ?? 0 }
+      },
+      {
+        key: 'agent-tasks',
+        tile: { label: copy.value.agentTasks, value: year?.copilotTasks ?? 0 }
+      },
+      {
+        key: 'longest-streak',
+        tile: {
+          label: copy.value.longestStreak,
+          value: year?.longestStreakDays ?? 0,
+          unit: copy.value.days
+        }
+      }
+    ]
+  })
+  const currentStreak = computed(() => ({
+    label: copy.value.currentStreak,
+    value: activeYear.value?.currentStreakDays ?? 0,
+    unit: copy.value.days
+  }))
+
   const { formatDate } = useLocale()
   const formatDay = (iso: string) => formatDate(iso, { dateStyle: 'medium', timeZone: 'UTC' })
 
@@ -135,66 +171,28 @@
         data-slot="metrics-compact"
       >
         <StatTile
-          :label="copy.contributions"
-          :value="activeYear?.totalContributions ?? 0"
-          :delta="activeYear?.contributionsDelta || null"
-          :delta-label="copy.contributionsDelta"
-          :loading="loading"
-        />
-        <StatTile
-          :label="copy.deployments"
-          :value="activeYear?.deployments ?? 0"
-          :loading="loading"
-        />
-        <StatTile
-          :label="copy.agentTasks"
-          :value="activeYear?.copilotTasks ?? 0"
-          :loading="loading"
-        />
-        <StatTile
-          :label="copy.longestStreak"
-          :value="activeYear?.longestStreakDays ?? 0"
-          :unit="copy.days"
+          v-for="metric in metrics"
+          :key="metric.key"
+          v-bind="metric.tile"
           :loading="loading"
         />
         <StatTile
           class="col-span-2"
-          :label="copy.currentStreak"
-          :value="activeYear?.currentStreakDays ?? 0"
-          :unit="copy.days"
+          v-bind="currentStreak"
           :loading="loading"
         />
       </div>
       <div class="max-md:hidden">
         <StatTileGroup :aria-label="copy.metricsLabel">
           <StatTile
-            :label="copy.contributions"
-            :value="activeYear?.totalContributions ?? 0"
-            :delta="activeYear?.contributionsDelta || null"
-            :delta-label="copy.contributionsDelta"
-            :loading="loading"
-          />
-          <StatTile
-            :label="copy.deployments"
-            :value="activeYear?.deployments ?? 0"
-            :loading="loading"
-          />
-          <StatTile
-            :label="copy.agentTasks"
-            :value="activeYear?.copilotTasks ?? 0"
-            :loading="loading"
-          />
-          <StatTile
-            :label="copy.longestStreak"
-            :value="activeYear?.longestStreakDays ?? 0"
-            :unit="copy.days"
+            v-for="metric in metrics"
+            :key="metric.key"
+            v-bind="metric.tile"
             :loading="loading"
           />
           <div class="grid @md/stat-tile-group:@max-3xl/stat-tile-group:col-span-2">
             <StatTile
-              :label="copy.currentStreak"
-              :value="activeYear?.currentStreakDays ?? 0"
-              :unit="copy.days"
+              v-bind="currentStreak"
               :loading="loading"
             />
           </div>

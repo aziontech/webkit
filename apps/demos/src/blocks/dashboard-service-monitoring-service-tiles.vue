@@ -26,7 +26,9 @@
 </script>
 
 <template>
-  <ul class="m-0 grid list-none grid-cols-1 gap-(--spacing-md) p-0 @min-[48rem]/dashboard:grid-cols-2 @min-[96rem]/dashboard:grid-cols-3">
+  <ul
+    class="m-0 grid list-none grid-cols-1 gap-(--spacing-md) p-0 @min-[48rem]/dashboard:grid-cols-2 @min-[96rem]/dashboard:grid-cols-3"
+  >
     <li
       v-for="service in services"
       :key="service.id"

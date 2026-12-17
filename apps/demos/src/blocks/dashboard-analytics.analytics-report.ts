@@ -162,3 +162,11 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
   form === 'errors'
     ? series.filter((entry) => !/^[45]xx$/.test(entry.id)).map((entry) => entry.id)
     : []
+
+export const requestsCell = (row: object, formatCount: (value: number) => string): string =>
+  formatCount('requests' in row ? Number(row.requests) : 0)
+
+export const transferredCell = (row: object, format?: (value: number) => string): string => {
+  if (!('dataTransferred' in row)) return ''
+  return format ? format(Number(row.dataTransferred)) : String(row.dataTransferred)
+}
