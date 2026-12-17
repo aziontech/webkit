@@ -7,5 +7,6 @@ export const LOAD_SENSITIVE_SUITES = [
   'src/components/content/integration-card/integration-card.test.ts',
   'src/test/performance-menus.test.ts',
   'src/components/section/network-section/network-section.test.ts',
-  'src/test/menu-sub-placement.test.ts'
+  'src/test/menu-sub-placement.test.ts',
+  'src/components/overlay/dialog/dialog-motion.test.ts'
 ]
