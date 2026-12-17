@@ -76,6 +76,7 @@
 
   const BAR_CLASS =
     'origin-bottom [scale:var(--chart-bar-from)] [transform-box:fill-box] transition-[scale] duration-slow-01 ease-productive-entrance ' +
+    '[transition-delay:var(--chart-bar-delay)] ' +
     'motion-reduce:transition-none ' +
     'data-[entered]:[scale:1] ' +
     'data-[orientation=horizontal]:origin-[0%_50%] data-[orientation=horizontal]:data-[rtl]:origin-[100%_50%] ' +
@@ -107,7 +108,7 @@
         :fill="bar.color"
         :data-orientation="ctx.orientation.value"
         :data-entered="ctx.entered.value || null"
-        :style="{ '--chart-bar-from': growFrom, transitionDelay: bar.delay }"
+        :style="{ '--chart-bar-from': growFrom, '--chart-bar-delay': bar.delay }"
         :data-rtl="ctx.rtl.value || null"
         :data-negative="bar.negative || null"
         :class="BAR_CLASS"
