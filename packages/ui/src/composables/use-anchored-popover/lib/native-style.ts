@@ -4,8 +4,8 @@ import {
   MAX_HEIGHT_VARIABLE,
   MAX_WIDTH_VARIABLE,
   type PhysicalPlacement,
-  type PlacementGeometry,
   placementDeclarations,
+  type PlacementGeometry,
   popupOrigin
 } from './placement-css'
 import { positionTryName } from './try-rules'

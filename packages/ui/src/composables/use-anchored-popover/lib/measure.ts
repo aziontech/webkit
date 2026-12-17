@@ -45,10 +45,7 @@ export function measurePlacement(trigger: Rect, panel: Rect): PhysicalPlacement 
   return { side, align }
 }
 
-export function samePlacement(
-  current: PhysicalPlacement | null,
-  next: PhysicalPlacement
-): boolean {
+export function samePlacement(current: PhysicalPlacement | null, next: PhysicalPlacement): boolean {
   return current !== null && current.side === next.side && current.align === next.align
 }
 

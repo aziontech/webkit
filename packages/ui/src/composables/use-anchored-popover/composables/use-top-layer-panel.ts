@@ -76,13 +76,7 @@ export function useTopLayerPanel(options: UseTopLayerPanelOptions): UseTopLayerP
     native.value = supportsAnchoredPopover() && !hasTransformedAncestor(toValue(triggerRef))
   }
 
-  watch(
-    () => toValue(isOpen),
-    (open) => {
-      if (open) detect()
-    },
-    { flush: 'sync' }
-  )
+  watch(() => toValue(isOpen), detect, { flush: 'sync' })
   watch(
     () => [toValue(panelRef), toValue(isOpen), native.value] as const,
     ([panel, open, on], previous) => {

@@ -36,7 +36,11 @@ describe('placement CSS', () => {
     expect(below['left']).toBe('0')
     expect(below['max-height']).toBeUndefined()
 
-    const capped = placementDeclarations(toPhysicalPlacement('bottom', 'start', 'ltr'), geometry, true)
+    const capped = placementDeclarations(
+      toPhysicalPlacement('bottom', 'start', 'ltr'),
+      geometry,
+      true
+    )
     expect(capped['max-height']).toBe('min(var(--anchored-popover-max-height), calc(100% - 12px))')
     expect(capped['max-width']).toBe('min(var(--anchored-popover-max-width), calc(100% - 8px))')
 

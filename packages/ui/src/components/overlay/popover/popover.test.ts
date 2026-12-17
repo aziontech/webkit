@@ -1181,49 +1181,49 @@ describe('Popover', () => {
       await waitFor(() => expect(el.getAttribute('data-side')).toBe('end'))
     })
   })
+
+  describe('in the top layer', () => {
+    it('opens its panel as a manual popover, anchored to the trigger by CSS', async () => {
+      if (!supportsAnchoredPopover()) return
+      render(host())
+      await fireEvent.click(control())
+      await waitFor(() => expect(isPlaced(panel())).toBe(true))
+      const el = panel()!
+      expect(isInTopLayer(el)).toBe(true)
+      expect(el.getAttribute('popover')).toBe('manual')
+      const name = el.style.getPropertyValue('position-anchor')
+      expect(name).toMatch(/^--anchored-popover-/)
+      expect(control().style.getPropertyValue('anchor-name')).toContain(name)
+      expect(el.style.zIndex).toBe('')
+    })
+
+    it('stacks above the Dialog it opens from, and Esc closes it first', async () => {
+      if (!supportsAnchoredPopover()) return
+      const InDialog = defineComponent({
+        components: { Dialog, DialogContent, Popover, PopoverTrigger, PopoverContent },
+        template: `
+          <Dialog :open="true">
+            <DialogContent aria-label="Settings">
+              <Popover>
+                <PopoverTrigger><button type="button">Open</button></PopoverTrigger>
+                <PopoverContent aria-label="Details"><p style="width: 200px; height: 80px">Details</p></PopoverContent>
+              </Popover>
+            </DialogContent>
+          </Dialog>
+        `
+      })
+      render(InDialog)
+      await waitFor(() => expect(control()).not.toBeNull())
+      await fireEvent.click(control())
+      await waitFor(() => expect(isPlaced(panel())).toBe(true))
+      const box = panel()!.getBoundingClientRect()
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+      expect(panel()!.contains(hit)).toBe(true)
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(panel()).toBeNull())
+      expect(document.body.querySelector('[role="dialog"][aria-modal="true"]')).not.toBeNull()
+    })
+  })
 })
 
 describePopoverPattern(Default)
-
-describe('Popover in the top layer', () => {
-  it('opens its panel as a manual popover, anchored to the trigger by CSS', async () => {
-    if (!supportsAnchoredPopover()) return
-    render(host())
-    await fireEvent.click(control())
-    await waitFor(() => expect(isPlaced(panel())).toBe(true))
-    const el = panel()!
-    expect(isInTopLayer(el)).toBe(true)
-    expect(el.getAttribute('popover')).toBe('manual')
-    const name = el.style.getPropertyValue('position-anchor')
-    expect(name).toMatch(/^--anchored-popover-/)
-    expect(control().style.getPropertyValue('anchor-name')).toContain(name)
-    expect(el.style.zIndex).toBe('')
-  })
-
-  it('stacks above the Dialog it opens from, and Esc closes it first', async () => {
-    if (!supportsAnchoredPopover()) return
-    const InDialog = defineComponent({
-      components: { Dialog, DialogContent, Popover, PopoverTrigger, PopoverContent },
-      template: `
-        <Dialog :open="true">
-          <DialogContent aria-label="Settings">
-            <Popover>
-              <PopoverTrigger><button type="button">Open</button></PopoverTrigger>
-              <PopoverContent aria-label="Details"><p style="width: 200px; height: 80px">Details</p></PopoverContent>
-            </Popover>
-          </DialogContent>
-        </Dialog>
-      `
-    })
-    render(InDialog)
-    await waitFor(() => expect(control()).not.toBeNull())
-    await fireEvent.click(control())
-    await waitFor(() => expect(isPlaced(panel())).toBe(true))
-    const box = panel()!.getBoundingClientRect()
-    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
-    expect(panel()!.contains(hit)).toBe(true)
-    await userEvent.keyboard('{Escape}')
-    await waitFor(() => expect(panel()).toBeNull())
-    expect(document.body.querySelector('[role="dialog"][aria-modal="true"]')).not.toBeNull()
-  })
-})

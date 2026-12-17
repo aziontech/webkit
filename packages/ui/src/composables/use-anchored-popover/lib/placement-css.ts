@@ -19,7 +19,7 @@ export interface PlacementGeometry {
 
 export type CssDeclarations = Record<string, string>
 
-type Edge = 'top' | 'right' | 'bottom' | 'left'
+type Edge = PhysicalSide
 
 const OPPOSITE_EDGE: Record<Edge, Edge> = {
   top: 'bottom',
@@ -33,7 +33,7 @@ const MIRRORED_ALIGN: Record<Align, Align> = { start: 'end', center: 'center', e
 export const MAX_HEIGHT_VARIABLE = '--anchored-popover-max-height'
 export const MAX_WIDTH_VARIABLE = '--anchored-popover-max-width'
 
-export function isVerticalSide(side: PhysicalSide): boolean {
+function isVerticalSide(side: PhysicalSide): side is 'top' | 'bottom' {
   return side === 'top' || side === 'bottom'
 }
 
@@ -46,7 +46,7 @@ export function toPhysicalPlacement(side: Side, align: Align, dir: Direction): P
 }
 
 export function toLogicalSide(side: PhysicalSide, dir: Direction): Side {
-  if (isVerticalSide(side)) return side as Side
+  if (isVerticalSide(side)) return side
   return (side === 'left') === (dir === 'rtl') ? 'end' : 'start'
 }
 
@@ -83,7 +83,7 @@ export function placementDeclarations(
   capped = false
 ): CssDeclarations {
   const vertical = isVerticalSide(placement.side)
-  const far = placement.side as Edge
+  const far: Edge = placement.side
   const near = OPPOSITE_EDGE[far]
   const [crossStart, crossEnd]: [Edge, Edge] = vertical ? ['left', 'right'] : ['top', 'bottom']
   const mainPadding = vertical ? geometry.padding.y : geometry.padding.x
@@ -134,10 +134,18 @@ export function availableSpace(
   return anchor.left
 }
 
-const OPPOSITE_SIDE: Record<Side, Side> = { top: 'bottom', bottom: 'top', start: 'end', end: 'start' }
+const OPPOSITE_SIDE: Record<Side, Side> = {
+  top: 'bottom',
+  bottom: 'top',
+  start: 'end',
+  end: 'start'
+}
 
 function withMirrors(placements: PhysicalPlacement[]): PhysicalPlacement[] {
-  return [...placements, ...placements.map((item) => ({ ...item, align: MIRRORED_ALIGN[item.align] }))]
+  return [
+    ...placements,
+    ...placements.map((item) => ({ ...item, align: MIRRORED_ALIGN[item.align] }))
+  ]
 }
 
 function candidateSides(side: Side | 'auto', autoSides: readonly Side[], flip: boolean): Side[] {

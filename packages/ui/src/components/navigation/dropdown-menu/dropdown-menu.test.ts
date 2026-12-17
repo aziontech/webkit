@@ -1617,30 +1617,30 @@ describe('DropdownMenu', () => {
       expect((seen as DropdownMenuContext | null)?.isOpen.value).toBe(false)
     })
   })
-})
 
-describe('DropdownMenu in the top layer', () => {
-  it('opens the menu and a sub-menu as manual popovers, the sub-menu above its parent', async () => {
-    if (!supportsAnchoredPopover()) return
-    const view = render(SubMenus)
-    await openFromTrigger(view.container)
-    await waitFor(() => expect(isPlaced(getPanel())).toBe(true))
-    expect(isInTopLayer(getPanel())).toBe(true)
-    const subTrigger = document.body.querySelector<HTMLElement>(
-      '[data-testid="dropdown-menu-sub-trigger"]'
-    )
-    if (!subTrigger) return
-    subTrigger.focus()
-    await userEvent.keyboard('{ArrowRight}')
-    const sub = () =>
-      document.body.querySelector<HTMLElement>('[data-slot="dropdown-menu-sub-content"]')
-    await waitFor(() => expect(sub()).not.toBeNull())
-    if (sub()!.hasAttribute('data-inline')) return
-    await waitFor(() => expect(isPlaced(sub())).toBe(true))
-    expect(isInTopLayer(sub())).toBe(true)
-    const box = sub()!.getBoundingClientRect()
-    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
-    expect(sub()!.contains(hit)).toBe(true)
+  describe('in the top layer', () => {
+    it('opens the menu and a sub-menu as manual popovers, the sub-menu above its parent', async () => {
+      if (!supportsAnchoredPopover()) return
+      const view = render(SubMenus)
+      await openFromTrigger(view.container)
+      await waitFor(() => expect(isPlaced(getPanel())).toBe(true))
+      expect(isInTopLayer(getPanel())).toBe(true)
+      const subTrigger = document.body.querySelector<HTMLElement>(
+        '[data-testid="dropdown-menu-sub-trigger"]'
+      )
+      if (!subTrigger) return
+      subTrigger.focus()
+      await userEvent.keyboard('{ArrowRight}')
+      const sub = () =>
+        document.body.querySelector<HTMLElement>('[data-slot="dropdown-menu-sub-content"]')
+      await waitFor(() => expect(sub()).not.toBeNull())
+      if (sub()!.hasAttribute('data-inline')) return
+      await waitFor(() => expect(isPlaced(sub())).toBe(true))
+      expect(isInTopLayer(sub())).toBe(true)
+      const box = sub()!.getBoundingClientRect()
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+      expect(sub()!.contains(hit)).toBe(true)
+    })
   })
 })
 

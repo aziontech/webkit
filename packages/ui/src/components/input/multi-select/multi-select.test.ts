@@ -9,8 +9,8 @@ import ListStates from '../../../../examples/multi-select/list-states.vue'
 import WithOptions from '../../../../examples/multi-select/with-options.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
-import { isCapped } from '../../../test/placement'
 import { describeListboxPattern } from '../../../test/patterns'
+import { isCapped } from '../../../test/placement'
 import Field from '../../input/field'
 import MultiSelectRoot, {
   MultiSelectContent,

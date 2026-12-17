@@ -1544,22 +1544,21 @@ describe('Select', () => {
       cleanup()
     })
   })
-})
 
-describe('Select in the top layer', () => {
-  it('opens its list as a manual popover anchored to the trigger by CSS', async () => {
-    if (!supportsAnchoredPopover()) return
-    const view = render(Host)
-    await userEvent.click(view.getByRole('combobox'))
-    await vi.waitFor(() => expect(isPlaced(getContent())).toBe(true))
-    const content = getContent()!
-    expect(isInTopLayer(content)).toBe(true)
-    expect(content.style.getPropertyValue('position-area')).toBe('span-right bottom')
-    const name = content.style.getPropertyValue('position-anchor')
-    const anchor = view.container.querySelector<HTMLElement>('[style*="anchor-name"]')
-    expect(anchor?.style.getPropertyValue('anchor-name')).toContain(name)
+  describe('in the top layer', () => {
+    it('opens its list as a manual popover anchored to the trigger by CSS', async () => {
+      if (!supportsAnchoredPopover()) return
+      const view = render(Host)
+      await userEvent.click(view.getByRole('combobox'))
+      await vi.waitFor(() => expect(isPlaced(getContent())).toBe(true))
+      const content = getContent()!
+      expect(isInTopLayer(content)).toBe(true)
+      expect(content.style.getPropertyValue('position-area')).toBe('span-right bottom')
+      const name = content.style.getPropertyValue('position-anchor')
+      const anchor = view.container.querySelector<HTMLElement>('[style*="anchor-name"]')
+      expect(anchor?.style.getPropertyValue('anchor-name')).toContain(name)
+    })
   })
 })
-
 
 describeListboxPattern(Default)
