@@ -4,9 +4,9 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 9a76f1e42b1851db2a5dd9f5ec1c305a823567124ae0f9de2e4975d2c0e69f2d
+checksum: 6a28fefcc2a33624dd7fa4f9265323b1467bc058df4efcbeb73626bedaf5bd47
 created: 2026-08-22
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # DocPageHeader — Component Spec
@@ -148,8 +148,10 @@ _none_
 
 - Default: the full masthead: breadcrumb, title, deck and the meta line.
 - Actions: composite story of the belt's entry shapes in one line: a button, an in-app link, and an external link. Justified in writing here because the shapes differ only by the entry's own fields, which no single-arg story shows.
-- Undated: the meta line with no date, which is the only way to see the left compensation that keeps the first label on the column.
-- Slots: the `title` and `details` regions carrying an identity card, which is what those slots exist for, and a `description` slot whose deck holds the install command in `code`.
+- WrittenDate: `lastUpdated` as a ready-made string, printed alone with no `time` element.
+- WithoutDate: the meta line with no date, which is the only way to see the left compensation that keeps the first label on the column.
+- WithoutMeta: no date and no entries, so the meta line renders no element.
+- CustomRegions: the `title` and `details` regions carrying an identity card, which is what those slots exist for, and a `description` slot whose deck holds the install command in `code`.
 
 ## Constraints — DO NOT
 

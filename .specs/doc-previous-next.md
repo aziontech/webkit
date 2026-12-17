@@ -4,9 +4,9 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 1b24b76ccf705115f6a0e60114f606a2d38c47f58a4d3d26cab13a25263fdd40
+checksum: b23050366bbf7e8c68d3709938b210a1488afa10d8fbdd65a82d51ae86246732
 created: 2026-08-22
-last_updated: 2026-12-03
+last_updated: 2026-12-17
 ---
 
 # DocPreviousNext — Component Spec
@@ -122,7 +122,8 @@ The previous / next pair that closes a documentation page. Each side is a link c
 ## Examples
 
 - Default: both neighbours present.
-- Ends of the series: composite story with previous-only and next-only side by side, which is the only way to see that the remaining link stays anchored to its own edge instead of centring. Justified in writing here because that edge-anchoring is the component's one layout decision.
+- FirstPage: next only; the link stays anchored to its own edge instead of centring.
+- LastPage: previous only, anchored to the start edge. Justified in writing here because that edge-anchoring is the component's one layout decision.
 
 ## Constraints — DO NOT
 

@@ -4,9 +4,9 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: 426b5f64fbb212a46cc57e2a2e21c40625a6091ce6e8b4df552296ff522036cb
+checksum: 973eeb55eeb3d7aa06426fead1b41e50f3546adea45bafbc467e8636c9a9e169
 created: 2026-08-22
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # DocCard — Component Spec
@@ -136,7 +136,9 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 ## Examples
 
 - Default: a single linked card with a glyph, copy and a call-to-action row.
-- Variants: composite story covering the axes that change the anatomy: with and without an eyebrow, with a slotted mark instead of a font glyph, an external destination, and a non-linked card. Justified in writing here because the root element itself changes with `href`, which no single-arg story can show.
+- With eyebrow: the overline above the title.
+- External: an external destination with `target="_blank"`, the diagonal arrow and the new-tab announcement.
+- Without link: a card with no `href`. Justified: the root element itself changes with `href`, which the linked stories cannot show.
 
 ## Constraints — DO NOT
 

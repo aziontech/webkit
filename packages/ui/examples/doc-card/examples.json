@@ -4,13 +4,26 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "A linked card: glyph, title, copy, and the call-to-action row it closes on.",
+      "summary": "Use a linked card to send the reader to another page of the docs: a glyph, a title, copy, and the call-to-action row it closes on.",
       "file": "default.vue"
     },
     {
-      "name": "Variants",
-      "summary": "The axes that change the anatomy: with and without an overline, an external destination, and a card with no `href` at all — whose root element is a block rather than an anchor.",
-      "file": "variants.vue"
+      "name": "WithEyebrow",
+      "group": "Content",
+      "summary": "Use `eyebrow` when the title does not say who makes the thing or when: the overline sits above the title.",
+      "file": "with-eyebrow.vue"
+    },
+    {
+      "name": "External",
+      "group": "Behavior",
+      "summary": "Use `target=\"_blank\"` for a card that leaves the documentation: it trades the chevron for a diagonal arrow and says it opens in a new tab.",
+      "file": "external.vue"
+    },
+    {
+      "name": "WithoutLink",
+      "group": "Behavior",
+      "summary": "Leave `href` out when the card is not a destination: the root element is a block rather than an anchor, so it is neither focusable nor announced as a link.",
+      "file": "without-link.vue"
     }
   ]
 }

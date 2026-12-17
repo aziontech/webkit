@@ -6,8 +6,11 @@ import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import Autoplay from '../../../../examples/doc-frame/autoplay.vue'
+import Clip from '../../../../examples/doc-frame/clip.vue'
 import Default from '../../../../examples/doc-frame/default.vue'
-import Media from '../../../../examples/doc-frame/media.vue'
+import Image from '../../../../examples/doc-frame/image.vue'
+import WithHint from '../../../../examples/doc-frame/with-hint.vue'
+import WithRichCaption from '../../../../examples/doc-frame/with-rich-caption.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import DocFrame from './doc-frame.vue'
 
@@ -419,14 +422,57 @@ describe('DocFrame', () => {
     })
   })
 
+  describe('documented examples', () => {
+    it('renders a high-priority still with its box reserved in the Image example', () => {
+      const { container } = render(Image)
+      const image = container.querySelector('img')
+      expect(container.querySelector('video')).toBeNull()
+      expect(image?.getAttribute('fetchpriority')).toBe('high')
+      expect(image?.getAttribute('width')).toBe('1200')
+      expect(image?.getAttribute('height')).toBe('800')
+    })
+
+    it('renders a player the reader starts in the Clip example', () => {
+      const { container } = render(Clip)
+      const video = container.querySelector('video')
+      expect(container.querySelector('img')).toBeNull()
+      expect(video?.hasAttribute('controls')).toBe(true)
+      expect(video?.hasAttribute('autoplay')).toBe(false)
+    })
+
+    it('sets the hint before the frame in the WithHint example', () => {
+      const { getByTestId } = render(WithHint)
+      const hint = getByTestId('doc-frame__hint')
+      expect(hint).toMatchTextContent('Everything below starts from one screen:')
+      expect(
+        hint.compareDocumentPosition(getByTestId('doc-frame__caption')) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+    })
+
+    it('fills the caption slot with a bold run, a link and code in the WithRichCaption example', () => {
+      const caption = render(WithRichCaption).getByTestId('doc-frame__caption')
+      expect(caption.querySelector('strong')).not.toBeNull()
+      expect(caption.querySelector('a')?.getAttribute('href')).toBe(
+        'https://www.azion.com/en/documentation/'
+      )
+      expect(caption.querySelector('code')).toMatchTextContent('azion deploy')
+    })
+  })
+
   describe('accessibility', () => {
     it('has no violations on the default render', async () => {
       const { container } = render(Default)
       await expectNoA11yViolations(container)
     })
 
-    it('has no violations across the media variants', async () => {
-      const { container } = render(Media)
+    it.each([
+      ['Image', Image],
+      ['Clip', Clip],
+      ['WithHint', WithHint],
+      ['WithRichCaption', WithRichCaption]
+    ])('has no violations in the %s example', async (_, example) => {
+      const { container } = render(example)
       await expectNoA11yViolations(container)
     })
 

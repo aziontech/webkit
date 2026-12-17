@@ -4,9 +4,9 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 34bec7a554f9e85b286fd91edf2662d5cd4add0436b7679d04115f1563684e3e
+checksum: ab596a926da13597976a80ba8acfa827cd4eb8b9bf8501abd7a5dda33d97e94c
 created: 2026-08-22
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # DocPrompt — Component Spec
@@ -149,8 +149,8 @@ DocPrompt renders text the reader is meant to **run, not read**: the block a doc
 
 ## Examples
 
-- Default
-- Variants: composite story rendering `block` and `line` side by side. This is the component's only variant axis; it stands in for the template's `Types` story.
+- Default: `variant="block"`, the default.
+- Line: `variant="line"`, the other value of the component's only variant axis.
 - Capped: a `block` prompt long enough to earn its disclosure control, which is the state the four-line cap exists for and the only one that renders the `Show more` button. Justified as a state story: `capped` is measured at runtime, not a prop, so no args delta can reach it from `Default`.
 - Bare: no `title`, the shape a "Prompts to try" list uses, where the heading above has already said what the prompts are. Justified: the bare anatomy (no title row, no divided surface) is a rendered-structure variant a `Default` args delta cannot show beside the titled shape.
 

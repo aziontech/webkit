@@ -13,16 +13,7 @@
         href="https://github.com/aziontech"
         target="_blank"
       >
-        A row that leaves the documentation trades the chevron for a diagonal arrow.
-      </DocItem>
-      <DocItem
-        title="Rule"
-        icon="az az-filter"
-      >
-        With no href the row is inert — no hover, no anchor, no trailing arrow.
-      </DocItem>
-      <DocItem title="Binding">
-        The glyph is optional too: a named connection from a function to the resource it reads.
+        Start a project from a template the community keeps on GitHub.
       </DocItem>
     </ItemList>
   </RegistrationFrame>

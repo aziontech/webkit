@@ -4,9 +4,9 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: 1788a2cafc08614929410ce95737d2f9b58749ace1578d1ca68626119a42ab48
+checksum: 6c916ed0bf4cb0a917f06690deb2f00543875b41646553a6d60b67c28dc4e7ef
 created: 2026-08-22
-last_updated: 2026-12-16
+last_updated: 2026-12-17
 ---
 
 # DocFrame — Component Spec
@@ -147,9 +147,11 @@ The FLIP transform itself is an inline style because it is a measurement (the re
 ## Examples
 
 - Default: a frame around composed markup (default slot) with a plain-text caption.
-- Media: composite story: one `src` renders a still as an image and a clip source as a player, each with its `width` and `height`. Justified in writing here because the rendered element itself switches on the source extension, which no single-arg story can show.
+- Image: a still `src` with its `width`, `height` and `fetchPriority="high"`.
+- Clip: a clip `src` the frame renders as a player with controls. Justified in writing here because the rendered element itself switches on the source extension.
+- WithHint: the `hint` before the frame, with a plain `caption` under it.
+- WithRichCaption: the `caption` slot carrying rich content (a bold run, a link, a code chip) over its string-prop fallback. Justified in writing here because the slot-with-prop-fallback shape is the component's prose contract and is invisible in the arg-driven story.
 - Autoplay: state story for the `autoplay` prop, shown on both authoring paths (the prop, and a hand-written clip in the slot the frame adopts), each with its pause control, the two paths are the contract, so both must be visible.
-- Prose: the caption and hint slots carrying rich content (a bold run, a link, a code chip) over their string-prop fallbacks. Justified in writing here because the slot-with-prop-fallback shape is the component's prose contract and is invisible in the arg-driven story.
 
 ## Constraints — DO NOT
 

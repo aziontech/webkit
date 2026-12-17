@@ -4,7 +4,7 @@ import { nextTick, ref } from 'vue'
 
 import Bare from '../../../../examples/doc-prompt/bare.vue'
 import Default from '../../../../examples/doc-prompt/default.vue'
-import Kinds from '../../../../examples/doc-prompt/variants.vue'
+import Line from '../../../../examples/doc-prompt/line.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import DocPrompt from './doc-prompt.vue'
 
@@ -272,14 +272,23 @@ describe('DocPrompt', () => {
     })
   })
 
+  it.each([
+    ['Default', Default, 'block'],
+    ['Line', Line, 'line']
+  ])('renders exactly the variant its name says in the %s example', (_, example, variant) => {
+    const prompts = render(example).getAllByTestId('doc-prompt')
+    expect(prompts).toHaveLength(1)
+    expect(prompts[0]?.getAttribute('data-variant')).toBe(variant)
+  })
+
   describe('a11y', () => {
     it('has no violations on the default story', async () => {
       const { container } = render(Default)
       await expectNoA11yViolations(container)
     })
 
-    it('has no violations across both variants', async () => {
-      const { container } = render(Kinds)
+    it('has no violations in the Line example', async () => {
+      const { container } = render(Line)
       await expectNoA11yViolations(container)
     })
 

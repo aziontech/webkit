@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 9
-checksum: c10c99e215cb3d8977cb3eb9fd8f7676c5f10c041a72de73bef0f81fd97b9591
+checksum: 04f9aaab972ee8e3ab9e76590bceb7beb1566cd65cd45b5301a1018f88f9afff
 created: 2026-08-21
 last_updated: 2026-12-17
 ---
@@ -150,7 +150,7 @@ The typography contract every documentation page inherits. A markdown or MDX pip
 
 - Default: the full ladder over the semantic HTML a Markdown source renders to: headings, paragraphs, links, inline code, both list kinds, a blockquote and an `hr`. The source goes through `DocMarkdown`, the way a documentation page reaches `DocProse`; the Chrome boundary example keeps hand-written markup, which shows the contract is not tied to that renderer.
 - Sizes: the same short README at `medium` and at `small`, the size for prose inside a drawer, card or panel.
-- Variants: the same short answer at `page` (muted running text) and at `answer` (default running text, the quote still muted).
+- Answer: a short answer at `variant="answer"` (default running text, the quote still muted); `page` (muted running text) is the Default.
 - Chrome boundary: the same prose wrapping a subtree marked `data-doc-chrome`, whose headings and paragraphs keep their own styling. Justified in writing here because "styles descendants, but stops at a component's edge" is the component's other core promise, and it is invisible in the Default story.
 
 ## Constraints — DO NOT

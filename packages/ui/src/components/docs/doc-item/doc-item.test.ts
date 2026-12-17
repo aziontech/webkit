@@ -2,7 +2,9 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/doc-item/default.vue'
-import Variants from '../../../../examples/doc-item/variants.vue'
+import External from '../../../../examples/doc-item/external.vue'
+import Inert from '../../../../examples/doc-item/inert.vue'
+import WithoutIcon from '../../../../examples/doc-item/without-icon.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import DocItem from './doc-item.vue'
 
@@ -125,14 +127,43 @@ describe('DocItem', () => {
     })
   })
 
+  describe('documented examples', () => {
+    it('opens a new tab behind the diagonal arrow in the External example', () => {
+      const { container, getAllByTestId } = render(External)
+      expect(getAllByTestId('doc-item')).toHaveLength(1)
+      expect(container.querySelector('a')?.getAttribute('target')).toBe('_blank')
+      expect(container.querySelector('.az-arrow-up-right')).not.toBeNull()
+    })
+
+    it('renders a row with no anchor and no trailing glyph in the Inert example', () => {
+      const { container, getAllByTestId } = render(Inert)
+      expect(getAllByTestId('doc-item')).toHaveLength(1)
+      expect(container.querySelector('a')).toBeNull()
+      expect(container.querySelector('.az-chevron-right')).toBeNull()
+    })
+
+    it('renders a linked row with no leading glyph in the WithoutIcon example', () => {
+      const { container, getAllByTestId } = render(WithoutIcon)
+      expect(getAllByTestId('doc-item')).toHaveLength(1)
+      expect(container.querySelector('a')).not.toBeNull()
+      expect(
+        container.querySelector('[data-testid="doc-item"] i[class*="az-"]:not(.az-chevron-right)')
+      ).toBeNull()
+    })
+  })
+
   describe('accessibility', () => {
     it('has no violations on the composed default list', async () => {
       const { container } = render(Default)
       await expectNoA11yViolations(container)
     })
 
-    it('has no violations across the anatomy variants', async () => {
-      const { container } = render(Variants)
+    it.each([
+      ['External', External],
+      ['Inert', Inert],
+      ['WithoutIcon', WithoutIcon]
+    ])('has no violations in the %s example', async (_, example) => {
+      const { container } = render(example)
       await expectNoA11yViolations(container)
     })
   })

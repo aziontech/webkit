@@ -2,7 +2,9 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/doc-card/default.vue'
-import Variants from '../../../../examples/doc-card/variants.vue'
+import External from '../../../../examples/doc-card/external.vue'
+import WithEyebrow from '../../../../examples/doc-card/with-eyebrow.vue'
+import WithoutLink from '../../../../examples/doc-card/without-link.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import DocCard from './doc-card.vue'
 
@@ -119,14 +121,45 @@ describe('DocCard', () => {
     })
   })
 
+  describe('examples', () => {
+    it('renders the Default example as a link closing on its call to action', () => {
+      const { getByTestId, getByText } = render(Default)
+      expect(getByTestId('doc-card').tagName).toBe('A')
+      expect(getByText('Read the guide')).toBeInTheDocument()
+    })
+
+    it('renders the overline of the WithEyebrow example', () => {
+      const { getByText } = render(WithEyebrow)
+      expect(getByText('Azion CLI')).toBeInTheDocument()
+    })
+
+    it('opens the External example in a new tab behind the diagonal arrow', () => {
+      const { getByTestId } = render(External)
+      const root = getByTestId('doc-card')
+      expect(root.getAttribute('target')).toBe('_blank')
+      expect(root.getAttribute('rel')).toBe('noopener noreferrer')
+    })
+
+    it('renders the WithoutLink example as a block, not a link', () => {
+      const { getByTestId } = render(WithoutLink)
+      const root = getByTestId('doc-card')
+      expect(root.tagName).not.toBe('A')
+      expect(root.hasAttribute('href')).toBe(false)
+    })
+  })
+
   describe('accessibility', () => {
     it('has no violations on the default render', async () => {
       const { container } = render(Default)
       await expectNoA11yViolations(container)
     })
 
-    it('has no violations across the anatomy variants', async () => {
-      const { container } = render(Variants)
+    it.each([
+      ['WithEyebrow', WithEyebrow],
+      ['External', External],
+      ['WithoutLink', WithoutLink]
+    ])('has no violations on the %s example', async (_name, Example) => {
+      const { container } = render(Example)
       await expectNoA11yViolations(container)
     })
   })

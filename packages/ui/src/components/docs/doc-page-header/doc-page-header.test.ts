@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest'
 
 import Actions from '../../../../examples/doc-page-header/actions.vue'
 import Default from '../../../../examples/doc-page-header/default.vue'
-import Regions from '../../../../examples/doc-page-header/regions.vue'
 import Slots from '../../../../examples/doc-page-header/slots.vue'
+import WithoutDate from '../../../../examples/doc-page-header/without-date.vue'
+import WithoutMeta from '../../../../examples/doc-page-header/without-meta.vue'
+import WrittenDate from '../../../../examples/doc-page-header/written-date.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import DocPageHeader, { type DocPageHeaderAction } from './doc-page-header.vue'
 
@@ -286,14 +288,31 @@ describe('DocPageHeader', () => {
       await expectNoA11yViolations(container)
     })
 
-    // The Regions story is deliberately a GALLERY — four mastheads stacked so the optional
-    // regions can be compared — and four `header`s in one container is four `banner`
-    // landmarks, which axe rightly flags. That is the story's shape, not the component's:
-    // a page has one masthead, and each variant it shows is covered by the prop-driven
-    // renders above. Asserting here would be asserting the gallery.
-    it('renders every region variant', () => {
-      const { container } = render(Regions)
-      expect(container.querySelectorAll('header')).toHaveLength(4)
+    it('prints a written date alone, with no time element, in the WrittenDate example', async () => {
+      const { container, getByTestId } = render(WrittenDate)
+      const root = getByTestId('doc-page-header')
+      expect(root.textContent).toContain('Updated this morning')
+      expect(root.querySelector('time')).toBeNull()
+      expect(root.querySelector('[data-testid="doc-page-header__description"]')).toBeNull()
+      await expectNoA11yViolations(container)
+    })
+
+    it('starts the meta line with the entries in the WithoutDate example', async () => {
+      const { container, getByTestId } = render(WithoutDate)
+      const root = getByTestId('doc-page-header')
+      expect(root.querySelector('time')).toBeNull()
+      expect(root.querySelector('[data-undated]')).not.toBeNull()
+      expect(root.querySelectorAll('button')).toHaveLength(2)
+      await expectNoA11yViolations(container)
+    })
+
+    it('renders no meta line in the WithoutMeta example', async () => {
+      const { container, getByTestId } = render(WithoutMeta)
+      const root = getByTestId('doc-page-header')
+      expect(root.querySelector('time')).toBeNull()
+      expect(root.querySelector('[data-undated]')).toBeNull()
+      expect(root.querySelector('button, a')).toBeNull()
+      await expectNoA11yViolations(container)
     })
 
     it('has no violations with the title and details slots filled', async () => {

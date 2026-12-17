@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent, h } from 'vue'
 
+import Answer from '../../../../examples/doc-prose/answer.vue'
 import ChromeBoundary from '../../../../examples/doc-prose/chrome-boundary.vue'
 import Default from '../../../../examples/doc-prose/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -277,9 +278,23 @@ describe('DocProse', () => {
     })
   })
 
+  it.each([
+    ['Default', Default, 'page'],
+    ['Answer', Answer, 'answer']
+  ])('renders exactly the variant its name says in the %s example', (_, example, variant) => {
+    const roots = render(example).getAllByTestId('doc-prose')
+    expect(roots).toHaveLength(1)
+    expect(roots[0]?.getAttribute('data-variant')).toBe(variant)
+  })
+
   describe('accessibility', () => {
     it('has no violations over the full ladder', async () => {
       const { container } = render(Default)
+      await expectNoA11yViolations(container)
+    })
+
+    it('has no violations in the Answer example', async () => {
+      const { container } = render(Answer)
       await expectNoA11yViolations(container)
     })
 

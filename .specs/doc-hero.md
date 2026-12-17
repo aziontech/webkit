@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: be0c83c6eaaed007476fd14ec6a58f474c7d4fff8e26557cb93361368e53b0b7
+checksum: f4cf26dd99722dfc91bafdc177907b256fcfac6dce0b8c244cbbcae3b38c03eb
 created: 2026-11-12
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # DocHero — Component Spec
@@ -143,7 +143,7 @@ _none_
 ## Examples
 
 - Default: the docs-home masthead with `Get started`, `CopyPromptButton` and the note.
-- Title only: `title` alone, for a section landing with no actions.
+- TitleOnly: `title` alone, for a section landing with no actions.
 
 ## Constraints — DO NOT
 

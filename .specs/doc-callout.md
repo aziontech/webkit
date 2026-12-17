@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: ebc6319db46132aaf408e6c50d4af3e8764480e0e1d7cabb7ff930904574eb29
+checksum: 5eb30cbcfc3988a0a9c65bfe113504bce98a128f5491925b33c7c0c878a0dc79
 created: 2026-08-22
 last_updated: 2026-12-17
 ---
@@ -125,8 +125,9 @@ The admonition a documentation page interrupts itself with (Note, Info, Tip, Che
 
 ## Examples
 
-- Default: a single callout with the default `variant`.
-- Variants: composite story rendering all six variants side by side, which is the only way to read the severity ladder and the neutral `tip` against each other.
+- Default: a single callout with the default `variant` (`note`).
+- Info, Tip, Check, Warning, Danger: one story per remaining `variant` value, so each admonition is copied on its own; the Tip story carries a `<code data-command>` chip.
+- Prose: a paragraph followed by a list in one callout. Justified: the flow container that keeps server-rendered block markup inside the box is a layout no single-sentence story shows.
 
 ## Constraints — DO NOT
 

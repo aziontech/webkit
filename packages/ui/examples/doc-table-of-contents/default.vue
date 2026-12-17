@@ -1,5 +1,7 @@
 <script setup>
   import DocTableOfContents from '@aziontech/ui/doc-table-of-contents'
+
+  const onSelect = (event, item) => document.getElementById(item.id)?.scrollIntoView()
 </script>
 
 <template>
@@ -20,7 +22,7 @@
           ]
         }
       ]"
-      @select="(event, item) => scrollToHeading(item.id)"
+      @select="onSelect"
     />
   </div>
 </template>

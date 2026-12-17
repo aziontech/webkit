@@ -2,7 +2,8 @@ import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/doc-previous-next/default.vue'
-import Ends from '../../../../examples/doc-previous-next/ends.vue'
+import FirstPage from '../../../../examples/doc-previous-next/first-page.vue'
+import LastPage from '../../../../examples/doc-previous-next/last-page.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import DocPreviousNext from './doc-previous-next.vue'
 
@@ -133,14 +134,35 @@ describe('DocPreviousNext', () => {
     })
   })
 
+  describe('documented examples', () => {
+    it('keeps a placeholder before the lone next link in the FirstPage example', () => {
+      const { getByTestId, queryByTestId } = render(FirstPage)
+      const nav = getByTestId('doc-previous-next')
+      expect(queryByTestId('doc-previous-next__previous')).toBeNull()
+      expect(nav.lastElementChild).toBe(getByTestId('doc-previous-next__next'))
+      expect(nav.children).toHaveLength(2)
+    })
+
+    it('keeps a placeholder after the lone previous link in the LastPage example', () => {
+      const { getByTestId, queryByTestId } = render(LastPage)
+      const nav = getByTestId('doc-previous-next')
+      expect(queryByTestId('doc-previous-next__next')).toBeNull()
+      expect(nav.firstElementChild).toBe(getByTestId('doc-previous-next__previous'))
+      expect(nav.children).toHaveLength(2)
+    })
+  })
+
   describe('accessibility', () => {
     it('has no violations with both neighbours', async () => {
       const { container } = render(Default)
       await expectNoA11yViolations(container)
     })
 
-    it('has no violations at the ends of a series', async () => {
-      const { container } = render(Ends)
+    it.each([
+      ['FirstPage', FirstPage],
+      ['LastPage', LastPage]
+    ])('has no violations in the %s example', async (_, example) => {
+      const { container } = render(example)
       await expectNoA11yViolations(container)
     })
   })

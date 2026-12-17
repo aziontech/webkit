@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 7e8b70b12bfc36b432a95ae72d3b1a29f711adeb4e1243e0788051103c757282
+checksum: 09b53f1f4d56842e856fbec89cdf379101ecf9dfa2a0dce93c1e03946eebab83
 created: 2026-08-22
 last_updated: 2026-12-17
 ---
@@ -148,7 +148,9 @@ One row of the documentation's related-content list: a leading glyph in a framed
 ## Examples
 
 - Default: the documented pattern: a `RegistrationFrame` holding an `ItemList` of linked rows. Justified in writing here: a lone row is not the unit the page composes, `role="listitem"` requires a `role="list"` parent to be valid (axe `aria-required-parent`), so even the default render is the composed list rather than a single-row arg canvas.
-- Variants: composite story covering the axes that change the anatomy: an external destination (diagonal arrow + `rel="noopener noreferrer"`), a row without a glyph, and inert rows with no `href` at all: where the anchor and the trailing glyph region disappear. Justified in writing here because the rendered structure itself changes with `href` and the destination, which no single-arg story can show.
+- WithoutIcon: a linked row without a glyph.
+- External: an external destination (diagonal arrow + `rel="noopener noreferrer"`).
+- Inert: a row with no `href` at all, where the anchor and the trailing glyph region disappear. Justified in writing here because the rendered structure itself changes with `href` and the destination.
 
 ## Constraints — DO NOT
 

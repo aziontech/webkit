@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 12
 template: 2
-checksum: b9ae1044f7e3953a78758bf4ebe66328933ee8ad7f32174388072c17c1cb4ef2
+checksum: 145d5637c4733d39bdcf5cdfceabca0f0773015806698781b940a406a39db425
 created: 2026-11-12
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # DocLayout — Component Spec
@@ -215,7 +215,7 @@ A page (the route's component) is only its article; its anchored headings fill t
 ## Examples
 
 - Default: the layout with a docs tree, section links, an article whose anchored headings fill and drive the outline, a call to action in the end rail and the footer.
-- Persisted rail: `v-model:navigation-open` and `v-model:navigation-width` bound to local storage, so the rail keeps its size and collapsed state across reloads.
+- PersistedRail: `v-model:navigation-open` and `v-model:navigation-width` bound to local storage, so the rail keeps its size and collapsed state across reloads.
 
 ## Constraints — DO NOT
 

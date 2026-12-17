@@ -24,7 +24,7 @@
           label: 'Community',
           links: [
             { label: 'Discord', href: 'https://discord.gg', icon: 'az az-comments' },
-            { label: 'Forum', href: 'https://forum.example', icon: 'az az-users' }
+            { label: 'Forum', href: 'https://forum.example.com', icon: 'az az-users' }
           ]
         }
       ]"

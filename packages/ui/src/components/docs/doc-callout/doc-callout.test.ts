@@ -5,8 +5,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
+import Check from '../../../../examples/doc-callout/check.vue'
+import DangerExample from '../../../../examples/doc-callout/danger.vue'
 import Default from '../../../../examples/doc-callout/default.vue'
-import Kinds from '../../../../examples/doc-callout/variants.vue'
+import Info from '../../../../examples/doc-callout/info.vue'
+import Prose from '../../../../examples/doc-callout/prose.vue'
+import Tip from '../../../../examples/doc-callout/tip.vue'
+import Warning from '../../../../examples/doc-callout/warning.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import DocProse from '../doc-prose/doc-prose.vue'
 import DocCallout from './doc-callout.vue'
@@ -192,6 +197,28 @@ describe('DocCallout', () => {
     })
   })
 
+  describe('examples', () => {
+    it.each([
+      ['Default', Default, 'note'],
+      ['Info', Info, 'info'],
+      ['Tip', Tip, 'tip'],
+      ['Check', Check, 'check'],
+      ['Warning', Warning, 'warning'],
+      ['Danger', DangerExample, 'danger']
+    ])('renders the %s example with its variant', (_name, Example, variant) => {
+      const { getByTestId } = render(Example)
+      expect(getByTestId('doc-callout').getAttribute('data-variant')).toBe(variant)
+    })
+
+    it('keeps the paragraph and the list of the Prose example inside the copy', () => {
+      const { getByTestId } = render(Prose)
+      const content = getByTestId('doc-callout__content')
+      expect(getByTestId('doc-callout').getAttribute('data-variant')).toBe('warning')
+      expect(content.querySelector('p')).not.toBeNull()
+      expect(content.querySelectorAll('li')).toHaveLength(2)
+    })
+  })
+
   describe('the DocProse contract', () => {
     it('marks itself as a block and as chrome', () => {
       const { getByTestId } = render(DocCallout, { slots: { default: 'Copy.' } })
@@ -215,7 +242,7 @@ describe('DocCallout', () => {
 
     it('copies the whole command on click with a brief Copied', async () => {
       const writeText = stubClipboard()
-      const { getByText } = render(Kinds)
+      const { getByText } = render(Tip)
       await fireEvent.click(getByText('azion deploy --local'))
       expect(writeText).toHaveBeenCalledWith('azion deploy --local')
       await waitFor(() => expect(copyTip()?.textContent).toBe('Copied'))
@@ -226,7 +253,7 @@ describe('DocCallout', () => {
 
     it('reaches the command with Tab and copies it with Enter', async () => {
       const writeText = stubClipboard()
-      const { getByRole } = render(Kinds)
+      const { getByRole } = render(Tip)
       const chip = getByRole('button', { name: 'Copy azion deploy --local' })
       chip.focus()
       await fireEvent.keyDown(chip, { key: 'Enter' })
@@ -252,8 +279,15 @@ describe('DocCallout', () => {
       await expectNoA11yViolations(container)
     })
 
-    it('has no violations across all six variants', async () => {
-      const { container } = render(Kinds)
+    it.each([
+      ['Info', Info],
+      ['Tip', Tip],
+      ['Check', Check],
+      ['Warning', Warning],
+      ['Danger', DangerExample],
+      ['Prose', Prose]
+    ])('has no violations on the %s example', async (_name, Example) => {
+      const { container } = render(Example)
       await expectNoA11yViolations(container)
     })
   })
