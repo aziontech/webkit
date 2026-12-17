@@ -25,12 +25,11 @@ export interface UseSidebarMenuLevelsReturn {
   playEnter: () => void
 }
 
-export function useSidebarMenuLevels(path: Ref<string[]>): UseSidebarMenuLevelsReturn {
-  const labels = ref<Record<string, string>>({})
-  const triggers = new Map<string, globalThis.HTMLElement | null>()
-  const backEl = shallowRef<globalThis.HTMLElement | null>(null)
+function useLevelMotion(leaving: Ref<string[]>): {
+  motion: Ref<SidebarMenuMotion>
+  start: (next: SidebarMenuMotion) => void
+} {
   const motion = ref<SidebarMenuMotion>('none')
-  const leaving = ref<string[]>([])
   let motionTimer: ReturnType<typeof globalThis.setTimeout> | undefined
   const start = (next: SidebarMenuMotion) => {
     motion.value = next
@@ -44,6 +43,15 @@ export function useSidebarMenuLevels(path: Ref<string[]>): UseSidebarMenuLevelsR
   onScopeDispose(() => {
     if (motionTimer !== undefined) globalThis.clearTimeout(motionTimer)
   })
+  return { motion, start }
+}
+
+export function useSidebarMenuLevels(path: Ref<string[]>): UseSidebarMenuLevelsReturn {
+  const labels = ref<Record<string, string>>({})
+  const triggers = new Map<string, globalThis.HTMLElement | null>()
+  const backEl = shallowRef<globalThis.HTMLElement | null>(null)
+  const leaving = ref<string[]>([])
+  const { motion, start } = useLevelMotion(leaving)
 
   const push = (level: SidebarMenuLevel, trigger: globalThis.HTMLElement | null) => {
     if (path.value.includes(level.id)) return

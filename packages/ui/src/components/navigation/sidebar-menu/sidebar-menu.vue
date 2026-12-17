@@ -3,7 +3,6 @@
     computed,
     type ComputedRef,
     h,
-    nextTick,
     onMounted,
     provide,
     ref,
@@ -18,12 +17,13 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { cn } from '../../../utils/cn'
+  import { useSidebarMenuExpanded } from './composables/use-sidebar-menu-expanded'
+  import { useSidebarMenuFilterState } from './composables/use-sidebar-menu-filter-state'
   import { useSidebarMenuLevels } from './composables/use-sidebar-menu-levels'
   import {
     type SidebarMenuGroupNode,
     SidebarMenuInjectionKey,
-    type SidebarMenuNode,
-    type SidebarMenuRowFilter
+    type SidebarMenuNode
   } from './injection-key'
   import { describeSidebarMenuShapeProblem, sidebarMenuShapeProblems } from './lib/menu-shape'
   import SidebarMenuGroup from './sidebar-menu-group/sidebar-menu-group.vue'
@@ -91,24 +91,9 @@
   const rootEl = ref<globalThis.HTMLElement | null>(null)
   const levelHostEl = shallowRef<globalThis.HTMLElement | null>(null)
   const backHostEl = shallowRef<globalThis.HTMLElement | null>(null)
-  const filterHostEl = shallowRef<globalThis.HTMLElement | null>(null)
-  const query = ref('')
-  const rowFilter = shallowRef<SidebarMenuRowFilter | null>(null)
+  const { levelRows, ...filterState } = useSidebarMenuFilterState(path, levelState.isCurrentLevel)
 
-  watch(path, () => (query.value = ''))
-
-  const seededExpandable = new Set<string>()
   const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
-
-  let pendingKeys: string[] | null = null
-
-  const setExpanded = (id: string, open: boolean) => {
-    const current = pendingKeys ?? expandedModel.value
-    if (open === current.includes(id)) return
-    if (!pendingKeys) void nextTick(() => (pendingKeys = null))
-    pendingKeys = open ? [...current, id] : current.filter((entry) => entry !== id)
-    expandedModel.value = pendingKeys
-  }
 
   provide(SidebarMenuInjectionKey, {
     ...levelState,
@@ -118,25 +103,9 @@
     setBackHost: (el: globalThis.HTMLElement | null) => {
       backHostEl.value = el
     },
-    filterHost: filterHostEl,
-    setFilterHost: (el: globalThis.HTMLElement | null) => {
-      filterHostEl.value = el
-    },
+    ...filterState,
     groups: computed(() => props.groups),
-    query: computed(() => query.value),
-    setQuery: (value: string) => {
-      query.value = value
-    },
-    setRowFilter: (filter: SidebarMenuRowFilter | null) => {
-      rowFilter.value = filter
-    },
-    isExpanded: (id: string) => expandedModel.value.includes(id),
-    setExpanded,
-    registerExpandable: (id: string, defaultOpen: boolean) => {
-      if (seededExpandable.has(id)) return
-      seededExpandable.add(id)
-      if (defaultOpen) setExpanded(id, true)
-    }
+    ...useSidebarMenuExpanded(expandedModel)
   })
 
   onMounted(() => {
@@ -197,11 +166,6 @@
       active: isActiveRow(node.id),
       onClick: (event: globalThis.MouseEvent) => emit('navigate', event, node)
     })
-
-  const levelRows = (id: string, groups: SidebarMenuGroupNode[]) =>
-    query.value && rowFilter.value && levelState.isCurrentLevel(id)
-      ? rowFilter.value(groups, query.value)
-      : groups
 
   const renderNode = (node: SidebarMenuNode): VNode => {
     const children = node.children ?? []
