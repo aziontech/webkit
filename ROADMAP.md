@@ -1718,6 +1718,21 @@ The build and contributor prompts, the flow routes, the block content slots and 
 | 6   | The docs deploy needs Azion CLI 4.28.0 (4.26.2 fails with "Azion configuration not found"): pin the version in the deploy script and the README                                   | Open                                      |
 | 7   | The pre-existing CI failures on the branch (docs build budget, CI-only size rounding, axe 4.14, the visual and audit-probe failures)                                              | Tracked in "CI speed", rows 2, 3, 4 and 6 |
 
+## Component gallery follow-ups (2026-12-17)
+
+The gallery page and the example standard are on every component (F12-GAL-1 to F12-GAL-3) and on `feat/webkit-ai-ready`. What is left:
+
+| #   | Item                                                                                                                                                                                                                                                                                                            | Status         |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| 1   | `GaugeChart`, `MapChart` and `BarList` lose contrast while they refetch (axe fails on the dimmed text): fix the refetching state, then add back the refetch examples the rollout dropped                                                                                                                       | Open           |
+| 2   | A disabled `CodeEditor`'s scroll region cannot take keyboard focus (axe `scrollable-region-focusable`): fix it, then add back the disabled example                                                                                                                                                              | Open           |
+| 3   | The Examples list of 14 specs still names the old example files: `icon-button`, `split-button`, `agent-activity`, `toggle-group`, `bar-list`, `command`, `switch`, `textarea`, `card-grid`, `network-section`, `steps-list-section`, `media-split-section`, `site-footer-section`, `tooltip`                  | Open           |
+| 4   | The Constraints line of `.specs/_template.md`, "do not split Types/Sizes into one example per variant", contradicts F12-GAL-2 (one card per value, one card for the whole size scale); the block is verbatim and checked, so changing it needs an owner decision                                              | Owner question |
+| 5   | Regenerate the visual baselines for the new example files (`/baselines-regenerate`)                                                                                                                                                                                                                            | Open           |
+| 6   | The docs build warns `INEFFECTIVE_DYNAMIC_IMPORT` (a module imported both statically and dynamically, so the lazy chunk is not split)                                                                                                                                                                          | Open           |
+| 7   | The `@aziontech/ui-mcp` `render_ui` test needs `dist/generative-view.html`, so it fails before a build: build it in the test setup or skip with a reason                                                                                                                                                       | Open           |
+| 8   | CI was already red on the branch at `3fff91fe74` (reflow, view-console-layout column widths, clipped-content, view-blocks-layout and the docs shell drawer differ by a few pixels in the CI container); the local load-only failures are in `KNOWN_FAILURES.md` (F12-GAL-3)                                    | Tracked in "CI speed" |
+
 ## How to keep it current
 
 When an item closes, delete its row in the same PR. The maintenance rules themselves live in
