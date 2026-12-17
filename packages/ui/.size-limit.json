@@ -29,7 +29,7 @@
   {
     "name": "doc-layout",
     "path": "src/components/docs/doc-layout/doc-layout.vue",
-    "limit": "93.1 KB",
+    "limit": "93.2 KB",
     "entryOnly": true
   },
   {
@@ -595,7 +595,7 @@
   {
     "name": "site-header-section",
     "path": "src/components/section/site-header-section/site-header-section.vue",
-    "limit": "70.95 KB",
+    "limit": "71.05 KB",
     "entryOnly": true
   },
   {

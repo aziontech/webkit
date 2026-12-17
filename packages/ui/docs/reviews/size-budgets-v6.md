@@ -8098,4 +8098,8 @@ Budget-raise: site-layout 102.1 KB → 102.4 KB (measured 102.34 KB): it compose
 
 Budget-raise: config-provider 17.6 KB → 17.7 KB (measured 17.64 KB): it bundles the English messages, which gained the three `sidebarMenu` filter strings (OD-1217-5).
 
+Budget-raise: doc-layout 93.1 KB → 93.2 KB (measured 93.13 KB): its SidebarMenu filter and open state moved into two composables to meet the 200-line script limit; the extra module costs about 30 bytes (OD-1217-5).
+
+Budget-raise: site-header-section 70.95 KB → 71.05 KB (measured 71 KB): the same SidebarMenu composable split, about 50 bytes (OD-1217-5).
+
 Budget-raise: locales-pt-BR 16 KB → 16.1 KB (measured 16.03 KB): the Portuguese catalog gained the three `sidebarMenu` filter strings (OD-1217-5).
