@@ -43,6 +43,7 @@ export type {
 export type { SidebarMenuContext } from './injection-key'
 export type { SidebarMenuProps } from './sidebar-menu.vue'
 export type { SidebarMenuBackProps } from './sidebar-menu-back/sidebar-menu-back.vue'
+export type { SidebarMenuFilterProps } from './sidebar-menu-filter/sidebar-menu-filter.vue'
 export type { SidebarMenuGroupProps } from './sidebar-menu-group/sidebar-menu-group.vue'
 export type {
   SidebarMenuItemTagSeverity,

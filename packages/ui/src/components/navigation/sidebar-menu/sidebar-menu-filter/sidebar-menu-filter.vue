@@ -3,7 +3,6 @@
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
-  import { cn } from '../../../../utils/cn'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import ListState from '../../../feedback/list-state/list-state.vue'
   import Input from '../../../input/input/input.vue'
@@ -125,7 +124,7 @@
       v-bind="$attrs"
       role="search"
       :data-testid="testId"
-      :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
+      :class="ROOT_CLASS"
       @keydown="onKeydown"
     >
       <div class="flex w-full min-w-0 items-center gap-(--spacing-2xs)">
