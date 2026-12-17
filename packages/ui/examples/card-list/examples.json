@@ -4,33 +4,38 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "A collection shown as cards: the `header` slot names each card and the default slot lays out its fields. Four columns in a wide container, then three, two and one as it narrows (container queries, not the viewport).",
+      "summary": "Use it for a collection people scan as cards rather than rows: the `header` slot names each card and the default slot lays out its fields. Four columns in a wide container, then three, two and one as it narrows (container queries, not the viewport).",
       "file": "default.vue"
     },
     {
-      "name": "Selectable",
-      "summary": "Bound to `useCollection` with multi selection: each card gets a checkbox named by its header, a visible Select all on this page sits above the cards (it selects the cards of the page shown), and the selection survives paging.",
-      "file": "selectable.vue"
-    },
-    {
-      "name": "SingleSelection",
-      "summary": "`selection-mode=\"single\"` with `v-model:selected-keys`: one radio per card named by its header, and no Select all.",
-      "file": "single-selection.vue"
-    },
-    {
       "name": "Loading",
-      "summary": "`loading` shows placeholder cards and sets `aria-busy` while the items load.",
+      "group": "States",
+      "summary": "`loading` while the items load: placeholder cards show and the list sets `aria-busy`.",
       "file": "loading.vue"
     },
     {
       "name": "Empty",
-      "summary": "With no items the default empty state shows; the `empty` slot replaces it with resource copy and a create action.",
+      "group": "States",
+      "summary": "When there are no items yet. The default empty state shows on its own; the `empty` slot replaces it with resource copy and a create action.",
       "file": "empty.vue"
     },
     {
       "name": "Error",
-      "summary": "`error` holds the message of a failed load: the cards give way to a danger state announced as an alert, never the empty state, with a Try again button that emits `retry` when the app listens to it.",
+      "group": "States",
+      "summary": "When the load failed: `error` holds the message, and the cards give way to a danger state announced as an alert, never the empty state, with a Try again button that emits `retry` when the app listens to it.",
       "file": "error.vue"
+    },
+    {
+      "name": "Selectable",
+      "group": "Behavior",
+      "summary": "When people act on several cards at once. Bound to `useCollection` with multi selection: each card gets a checkbox named by its header, a visible Select all on this page sits above the cards (it selects the cards of the page shown), and the selection survives paging.",
+      "file": "selectable.vue"
+    },
+    {
+      "name": "SingleSelection",
+      "group": "Behavior",
+      "summary": "When people pick exactly one card, such as a plan. `selection-mode=\"single\"` with `v-model:selected-keys`: one radio per card named by its header, and no Select all.",
+      "file": "single-selection.vue"
     }
   ]
 }

@@ -1,5 +1,4 @@
 <script setup>
-  import Input from '@aziontech/ui/input'
   import Tree from '@aziontech/ui/tree'
   import { computed, ref } from 'vue'
 
@@ -15,19 +14,12 @@
     ['scripts', 'styles']
   ]
 
-  const loaded = ref(pages[0].map(folder))
-  const query = ref('')
+  const items = ref(pages[0].map(folder))
   const error = ref('')
   const loadingMore = ref(false)
   const failNext = ref(true)
 
-  const items = computed(() =>
-    loaded.value.filter((item) => item.label.includes(query.value.trim().toLowerCase()))
-  )
-  const noMatch = computed(() =>
-    query.value.trim() ? `No folders match “${query.value.trim()}”.` : ''
-  )
-  const moreRows = computed(() => loaded.value.length < pages.flat().length)
+  const moreRows = computed(() => items.value.length < pages.flat().length)
 
   const loadNextPage = () => {
     error.value = ''
@@ -39,22 +31,16 @@
         error.value = 'Could not load more folders.'
         return
       }
-      loaded.value = [...loaded.value, ...pages[1].map(folder)]
+      items.value = [...items.value, ...pages[1].map(folder)]
     }, 800)
   }
 </script>
 
 <template>
-  <div class="flex max-w-(--container-sm) flex-col gap-(--spacing-sm)">
-    <Input
-      v-model="query"
-      aria-label="Filter folders"
-      placeholder="Filter folders"
-    />
+  <div class="max-w-(--container-sm)">
     <Tree
       :items="items"
       :error="error"
-      :no-match="noMatch"
       :more-rows="moreRows && !error"
       :loading-more="loadingMore"
       aria-label="Bucket folders"

@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/data-table/default.vue'
+import Densities from '../../../../examples/data-table/densities.vue'
 import Empty from '../../../../examples/data-table/empty.vue'
 import ErrorExample from '../../../../examples/data-table/error.vue'
 import ExportExample from '../../../../examples/data-table/export.vue'
@@ -1289,6 +1290,15 @@ describe('DataTable', () => {
       expect(bodyRows[1]?.className).toContain('[--table-row-bg:var(--bg-surface-overlay)]')
       expect(bodyRows[1]?.className).toContain('dark:[--table-row-bg:var(--bg-surface-raised)]')
       expect(bodyRows[0]?.className).not.toContain('[--table-row-bg:var(--bg-surface-overlay)]')
+    })
+
+    it('renders the Densities example with one table per density, in scale order', async () => {
+      const { getAllByTestId, container } = render(Densities)
+      const densities = getAllByTestId('data-table').map((root) =>
+        root.getAttribute('data-density')
+      )
+      expect(densities).toEqual(['comfortable', 'compact'])
+      await expectNoA11yViolations(container)
     })
   })
 

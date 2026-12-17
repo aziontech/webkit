@@ -4,9 +4,9 @@ category: data
 structure: composition
 status: implemented
 spec_version: 8
-checksum: b19568d19bbbb222c0353cac3526ce5f9c986a586a031d177205f3942896df04
+checksum: b63b4f1c0a3eaccce64f9e70d9e347f251a5f792b48c4cc172908bd77fefb558
 created: 2026-06-25
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # Transfer List — Component Spec
@@ -238,10 +238,12 @@ The root also **exposes** `move`, `moveAll`, `hasSelection`, and `count` on its 
 
 ## Examples
 
-- Default: also documents double-click-to-move (on by default); the `moveOnDoubleClick` control toggles the auto-move while `item-double-click` keeps firing.
+- Default: also documents double-click-to-move (on by default); `moveOnDoubleClick` set to `false` cancels the auto-move while `item-double-click` keeps firing.
 - Disabled
-- Loading: justified: the list `loading` prop swaps a list's items for a spinner and locks the move controls; the story documents both-sides and single-side loading, which no other story exercises.
-- List states: justified: the list state contract (failed load with Try again, Load more, a custom empty title) is new surface no other example shows.
+- Loading: justified: the list `loading` prop swaps a list's items for a spinner and locks the move controls; the story shows single-side loading, which no other story exercises.
+- Error: justified: the failed state of the list state contract, with Try again (`retry`), is surface no other example shows.
+- Empty: justified: a custom empty title and description on the target list.
+- Load more: justified: `moreRows` with Load more (`load-more`) appending the next page.
 - With options: justified: `options` with `v-model:targetKeys` is the data path, rows rendered from the option labels with no slot; the other examples use the bound pair.
 
 ## Constraints — DO NOT

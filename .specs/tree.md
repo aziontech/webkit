@@ -3,11 +3,11 @@ name: tree
 category: data
 structure: monolithic
 status: implemented
-checksum: 2180cb18b828096a5f7d8e6bffb079d082bfaa0780431bee73f9fb823a2b7e04
+checksum: e37e6c9004a18fdf283d5820d313180a6698cc766f2675e72d6ad972c0cbc724
 spec_version: 17
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # Tree — Component Spec
@@ -259,10 +259,12 @@ Layout: each row is the height of its `size` (24 / 32 / 40px), full width of its
 - Selectable: `selectable` with `v-model:selected-key` bound and the selected id shown beside the tree; justified because selection changes the row state, the ARIA (`aria-selected`) and the activation behavior.
 - Custom Item: the `item` slot rendering the label with a `Tag` (status) and the `actions` slot rendering an `IconButton` per row; justified because the two scoped slots are the component's only customization surface and need a worked, copy-paste example.
 - Loading: `loading`.
+- Error: `error` with Try again; justified because the failed state replaces the nodes with an alert, never the empty state.
 - Empty: `items` empty, showing the default `EmptyState` with `emptyTitle` / `emptyDescription`; justified because the empty state is a distinct presentation owned by the component.
 - Lazy Children: `lazy` folders whose listings load on expand behind the loading row; justified because the loading row and the `update:openKeys` > patch flow are a distinct state and a copy-paste pattern.
 - Rename: `editable` with F2, a per-row `Rename` `IconButton` calling `startRename`, and `item-double-click` opening a file; justified because the field, its keys and the exposed method need a worked example.
-- List States: a failed load with Try again, a filter with no match (`noMatch`) and top-level Load more (`moreRows` / `loadingMore`); justified because the list state contract adds three states and two events the other examples do not show.
+- No Match: an app filter that leaves no folders, with `noMatch`; justified because the list state contract adds a no-match state the other examples do not show.
+- Load More: top-level Load more (`moreRows` / `loadingMore`) with a failed page and Try again; justified because the list state contract adds the load-more state and the `load-more` and `retry` events.
 - Multi Select: `selectable="multiple"` with `v-model:selected-keys` and the count beside the tree; justified because multi-selection changes the ARIA, the keyboard map and the model.
 
 ## Open questions

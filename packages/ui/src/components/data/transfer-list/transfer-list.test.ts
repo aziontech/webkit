@@ -4,7 +4,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 
 import Default from '../../../../examples/transfer-list/default.vue'
-import ListStates from '../../../../examples/transfer-list/list-states.vue'
+import DisabledExample from '../../../../examples/transfer-list/disabled.vue'
+import EmptyExample from '../../../../examples/transfer-list/empty.vue'
+import ErrorExample from '../../../../examples/transfer-list/error.vue'
+import LoadMoreExample from '../../../../examples/transfer-list/load-more.vue'
+import LoadingExample from '../../../../examples/transfer-list/loading.vue'
 import WithOptions from '../../../../examples/transfer-list/with-options.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeListboxPattern } from '../../../test/patterns'
@@ -879,16 +883,64 @@ describe('TransferList', () => {
     })
 
     it('has no aria-live region of its own', () => {
-      const view = render(ListStates)
+      const view = render(ErrorExample)
       expect(view.container.querySelector('[aria-live]')).toBeNull()
     })
 
-    it('renders the List states example without axe violations', async () => {
-      const view = render(ListStates)
-      expect(view.getByTestId('transfer-list-source__state').getAttribute('data-type')).toBe(
-        'error'
-      )
+    it('renders the Error example: the failed source retries and then lists the services', async () => {
+      const view = render(ErrorExample)
+      const state = view.getByTestId('transfer-list-source__state')
+      expect(state.getAttribute('data-type')).toBe('error')
+      await waitFor(() => expect(state.textContent).toContain('Could not load the services.'))
       await expectNoA11yViolations(view.container)
+      await fireEvent.click(view.getByTestId('transfer-list-source__state__retry'))
+      await waitFor(() =>
+        expect(
+          within(view.getByTestId('transfer-list-source__list')).getAllByRole('option')
+        ).toHaveLength(3)
+      )
+    })
+
+    it('renders the LoadMore example: Load more appends the next page and goes away', async () => {
+      const view = render(LoadMoreExample)
+      await fireEvent.click(view.getByTestId('transfer-list-source__state__load-more'))
+      await waitFor(() =>
+        expect(
+          within(view.getByTestId('transfer-list-source__list')).getAllByRole('option')
+        ).toHaveLength(5)
+      )
+      expect(view.queryByTestId('transfer-list-source__state__load-more')).toBeNull()
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('renders the Empty example with the empty title and description of the target', async () => {
+      const view = render(EmptyExample)
+      const state = view.getByTestId('transfer-list-target__state')
+      expect(state.getAttribute('data-type')).toBe('empty')
+      await waitFor(() => expect(state.textContent).toContain('No services picked'))
+      expect(state.textContent).toContain('Move services here to add them to the application.')
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('renders the Loading example busy on the source, with every move locked', () => {
+      const view = render(LoadingExample)
+      const source = view.getByTestId('transfer-list-source__list')
+      expect(source.getAttribute('aria-busy')).toBe('true')
+      expect(
+        (view.getByTestId('transfer-list-controls__move-all-to-target') as HTMLButtonElement)
+          .disabled
+      ).toBe(true)
+      expect(
+        within(view.getByTestId('transfer-list-target__list')).getAllByRole('option')
+      ).toHaveLength(1)
+    })
+
+    it('renders the Disabled example with the lists and the controls inert', () => {
+      const view = render(DisabledExample)
+      expect(view.getByTestId('transfer-list').getAttribute('data-disabled')).toBe('true')
+      expect(view.getByTestId('transfer-list-source__list').getAttribute('aria-disabled')).toBe(
+        'true'
+      )
     })
 
     it('marks every part root with its data-slot', () => {

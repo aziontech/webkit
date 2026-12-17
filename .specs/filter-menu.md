@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 11
 template: 2
-checksum: face830d1e79af780ec624f71a356d64667029d7c98af90529a66469a5d27d97
+checksum: 26ddbd82b5cd69089fe33085278f64c4d01efea87a9a77005401c780ba2e41b9
 created: 2026-11-14
-last_updated: 2026-12-04
+last_updated: 2026-12-17
 ---
 
 # FilterMenu — Component Spec
@@ -301,6 +301,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 - Default: a menu with an author field (avatars), a status field (`single`) and a date field, with its chips below and one filter applied.
 - Sizes: composite example rendering the trigger at every `size` side by side.
+- Disabled: a disabled trigger over a status field; the menu does not open (`disabled.vue`).
 
 The table pairing (`TableFilter type="menu"` with `FilterMenu.ChipGroup` in the `filters` slot) is shown by the DataTable's Filter Menu example.
 

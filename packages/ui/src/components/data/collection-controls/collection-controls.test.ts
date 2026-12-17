@@ -295,6 +295,36 @@ describe('CollectionControls', () => {
     expect(server.getByTestId('collection-controls__note').textContent).toContain('Owner')
   })
 
+  it.each([
+    ['Default', Default, false],
+    ['Menus', Menus, true]
+  ])('shows the preferences its name says in the %s example', async (_, example, menus) => {
+    const view = render(example)
+    await nextTick()
+    expect(view.queryByTestId('collection-controls__preferences') === null).toBe(menus)
+    expect(view.queryByRole('button', { name: 'View settings' }) !== null).toBe(menus)
+  })
+
+  it('spins Refresh and keeps Download enabled in the Loading example', () => {
+    const view = render(Loading)
+    expect(view.getByTestId('collection-controls').hasAttribute('data-loading')).toBe(true)
+    expect(view.getByRole('button', { name: 'Refresh' }).getAttribute('aria-busy')).toBe('true')
+    expect(
+      view.getByRole('button', { name: 'Download CSV' }).getAttribute('aria-disabled')
+    ).not.toBe('true')
+  })
+
+  it('turns the filter and Download off but keeps Refresh in the Disabled example', () => {
+    const view = render(Disabled)
+    expect(view.getByTestId('collection-controls').hasAttribute('data-disabled')).toBe(true)
+    expect((view.getByRole('combobox') as HTMLInputElement).disabled).toBe(true)
+    const download = view.getByRole('button', { name: 'Download CSV' })
+    expect(download.getAttribute('title')).toBe('Available once the list loads.')
+    expect(view.getByRole('button', { name: 'Refresh' }).getAttribute('aria-disabled')).not.toBe(
+      'true'
+    )
+  })
+
   it('has no axe violations in every example', async () => {
     for (const example of [Default, Server, Loading, Disabled, WithLeading, Menus]) {
       const view = render(example)

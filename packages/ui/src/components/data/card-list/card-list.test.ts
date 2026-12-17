@@ -166,6 +166,21 @@ describe('CardList', () => {
     expect((single.getByRole('radio', { name: 'Pro' }) as HTMLInputElement).checked).toBe(true)
   })
 
+  it('marks the list busy and draws placeholder cards in the Loading example', () => {
+    const view = render(LoadingExample)
+    expect(view.getByTestId('card-list').getAttribute('aria-busy')).toBe('true')
+    expect(view.getAllByTestId('card-list__loading').length).toBeGreaterThan(0)
+  })
+
+  it.each([
+    ['Default', Default, 'none'],
+    ['Selectable', Selectable, 'multiple'],
+    ['SingleSelection', SingleSelection, 'single']
+  ])('uses exactly the selection mode its name says in the %s example', (_, example, mode) => {
+    const view = render(example)
+    expect(view.getByTestId('card-list').getAttribute('data-selection')).toBe(mode)
+  })
+
   it('keeps the selection across pages with useCollection', async () => {
     const view = render(Selectable)
     await fireEvent.click(view.getByLabelText('Select all on this page'))

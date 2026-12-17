@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/filter-menu/default.vue'
+import Disabled from '../../../../examples/filter-menu/disabled.vue'
 import Sizes from '../../../../examples/filter-menu/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import FilterMenu, {
@@ -349,6 +350,22 @@ describe('FilterMenu', () => {
         .map((badge) => badge.parentElement as HTMLElement)
         .find((holder) => holder.dataset['size'] === 'small') as HTMLElement
       expect(small.classList.contains('data-[size=small]:-end-3.5')).toBe(true)
+      expect(badges.map((badge) => (badge.parentElement as HTMLElement).dataset['size'])).toEqual([
+        'small',
+        'medium',
+        'large'
+      ])
+    })
+
+    it('render the Disabled example with a trigger that does not open', async () => {
+      const view = render(Disabled)
+      await settle()
+      expect(trigger().disabled).toBe(true)
+      expect(byTestId('filter-menu')?.hasAttribute('data-disabled')).toBe(true)
+      await fireEvent.click(trigger())
+      await settle()
+      expect(panel()).toBeNull()
+      await expectNoA11yViolations(view.container)
     })
   })
 

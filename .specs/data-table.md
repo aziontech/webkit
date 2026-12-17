@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: f41d603325aa7f82e3cfe5f16d26e394a805b303c7df06465027d274735d3597
+checksum: 57a9e55e898d3b650588ad8fe2c9219f483e0f6f489c43ca6476c0e95e4329ce
 created: 2026-11-15
-last_updated: 2026-12-15
+last_updated: 2026-12-17
 ---
 
 # DataTable — Component Spec
@@ -411,13 +411,13 @@ Per-column slots are name-computed at runtime, one per column id, so they are ty
 
 ## Examples
 
-This component has no `type`/`size`, so the canonical Types/Sizes examples do not apply. Instead there is one example per scenario (the component's value is the behaviors, not root variants) plus a Full reference; each handles its own events.
+This component has no `variant`/`type`/`size`, so the canonical Variants/Types examples do not apply; its one ordered scale, `density`, is the Densities comparison card. Otherwise there is one example per scenario (the component's value is the behaviors, not root variants) plus a Full reference; each handles its own events.
 
 Every example passes `data` + `columns` with per-column `cell-<id>` slots and a shared row-action menu (the hand-composed form and the cell presets are documented under `table`).
 
 - Default: a bordered, sortable data-driven table paged by `DataTablePagination` with status tags, row actions and a linked principal column (the keyboard path that `row-click` duplicates); justified as the baseline every other example varies.
 - With Checkboxes: selection scenario; `selectable` adds the leading checkbox column with a select-all header (all / none / indeterminate) and per-row selection via `v-model:selected-keys`; justified because the selection surface (`type="checkbox"` cell + select-all) is a distinct behavior.
-- Compact Header: a denser header via `density="compact"` (reduced header-row height, inline padding kept on the column's text), with no toolbar band so the table opens straight onto that header row; justified because the compact header density is a distinct presentation.
+- Densities: the whole `density` scale side by side (`comfortable`, then `compact`), one bordered table each (`densities.vue`); `compact` reduces the header-row and body-row height while the inline padding stays on the column's text, and combines with frozen start/end columns with no further change; justified because density is the one ordered scale of the table, shown as one comparison card.
 - Selected Row: a pre-selected row (the `var(--bg-selected)` surface + `aria-selected`) seeded through `v-model:selected-keys`, with `select-on-row-click` toggling selection on inert row clicks; justified because the selected-row state and row-click selection are distinct behaviors.
 - Fixed Layout with Column Sizes: every column declares an explicit pixel `width` (fixed layout, columns keep their declared size and scroll horizontally past the surface); justified because explicit column sizing is distinct from the grow-to-fill default.
 - Column Width Floors: the short-content columns declare a `minWidth` floor instead of a fixed `width`: the table measures each one (its header, sort affordance included, and every rendered cell) and prefers the larger of the two, so `Status` settles on its header while `Protocol` grows past the floor to fit `HTTP & HTTPS`, and in a narrower box each shrinks back to its floor and truncates; justified because the measured floor is the counterpart to explicit `width` and is the only sizing that is right in both directions for a chip column.
@@ -425,7 +425,6 @@ Every example passes `data` + `columns` with per-column `cell-<id>` slots and a 
 - Movable Columns: every column but the frozen name sets `movable`, and `@column-move` hands back the new order, shown under the table and passed back through `columns`; justified because moving a column by drag or keyboard is a distinct behavior with its own grip, keys and announcements.
 - Column Lines: every column sets `divided`, so a line rules each column from the header to the last row; justified because a ruled grid is the Column lines preference of a list page's View settings (`useCollection` `columnLines`).
 - Sticky Column: freeze scenario; a frozen start column (Name) and a frozen actions (end) column inside a horizontally scrollable container, with the CSS-only edge fade; justified because the freeze system is the primary differentiator of this component.
-- Compact Header with Sticky Column: the compact header density (`density="compact"`) combined with frozen start/end columns inside a horizontally scrollable container; justified because combining the compact header with frozen columns is a distinct composite scenario.
 - Empty, no rows: the default `empty` slot block; justified because `empty` is a state the table owns.
 - No Match: a `TableSearch` whose text matches no row: `DataTableEmpty` in the `empty` slot names both blocks (`no-match="No workloads match your search"`) and keeps the Clear filters button, distinct from the empty state; justified because no match is one of the five load states (roadmap 1.11).
 - Virtual Rows: `virtual` over thousands of rows inside `max-height`; justified because windowed rendering is a distinct mode.

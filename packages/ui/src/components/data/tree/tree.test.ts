@@ -8,10 +8,15 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import CustomItemExample from '../../../../examples/tree/custom-item.vue'
 import PatternTreeDefault from '../../../../examples/tree/default.vue'
+import EmptyExample from '../../../../examples/tree/empty.vue'
+import ErrorExample from '../../../../examples/tree/error.vue'
 import LazyChildren from '../../../../examples/tree/lazy-children.vue'
-import ListStatesExample from '../../../../examples/tree/list-states.vue'
+import LoadMoreExample from '../../../../examples/tree/load-more.vue'
+import LoadingExample from '../../../../examples/tree/loading.vue'
 import MultiSelect from '../../../../examples/tree/multi-select.vue'
+import NoMatchExample from '../../../../examples/tree/no-match.vue'
 import RenameExample from '../../../../examples/tree/rename.vue'
+import SelectableExample from '../../../../examples/tree/selectable.vue'
 import SizesExample from '../../../../examples/tree/sizes.vue'
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -915,13 +920,71 @@ describe('Tree', () => {
   })
 
   describe('feature examples', () => {
-    it('shows Load more and the no-match text in the ListStates example', async () => {
-      const view = render(ListStatesExample)
-      expect(view.getByTestId('tree__state__load-more')).toBeTruthy()
-      await userEvent.type(view.getByRole('textbox', { name: 'Filter folders' }), 'zzz')
-      expect(await view.findByText('No folders match “zzz”.')).toBeTruthy()
+    it('replaces the tree with the no-match text in the NoMatch example', async () => {
+      const view = render(NoMatchExample)
+      expect(await view.findByText('No folders match “logs”.')).toBeTruthy()
+      expect(view.getByTestId('tree__state').getAttribute('data-type')).toBe('no-match')
       expect(view.queryByRole('tree')).toBeNull()
       await expectNoA11yViolations(view.container)
+      await userEvent.clear(view.getByRole('textbox', { name: 'Filter folders' }))
+      expect(await view.findByRole('tree')).toBeTruthy()
+    })
+
+    it('loads the next page through a failed one in the LoadMore example', async () => {
+      const view = render(LoadMoreExample)
+      await userEvent.click(view.getByTestId('tree__state__load-more'))
+      await vi.waitFor(
+        () => expect(view.getByTestId('tree__state').getAttribute('data-type')).toBe('error'),
+        { timeout: 3000 }
+      )
+      await vi.waitFor(() =>
+        expect(view.getByTestId('tree__state').textContent).toContain(
+          'Could not load more folders.'
+        )
+      )
+      await expectNoA11yViolations(view.container)
+      await userEvent.click(view.getByRole('button', { name: /Try again/ }))
+      await vi.waitFor(() => expect(rowOf(view.container, 'styles')).toBeTruthy(), {
+        timeout: 3000
+      })
+      expect(view.queryByTestId('tree__state__load-more')).toBeNull()
+    })
+
+    it('renders Skeleton rows and aria-busy in the Loading example', () => {
+      const view = render(LoadingExample)
+      expect(view.getByTestId('tree').getAttribute('aria-busy')).toBe('true')
+      expect(view.queryByRole('tree')).toBeNull()
+    })
+
+    it('renders the empty title and description in the Empty example', async () => {
+      const view = render(EmptyExample)
+      const state = view.getByTestId('tree__state')
+      expect(state.getAttribute('data-type')).toBe('empty')
+      await vi.waitFor(() => expect(state.textContent).toContain('No objects yet'))
+      expect(state.textContent).toContain('Objects added to this bucket appear here.')
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('renders the failed state with Try again in the Error example', async () => {
+      const view = render(ErrorExample)
+      const state = view.getByTestId('tree__state')
+      expect(state.getAttribute('data-type')).toBe('error')
+      await vi.waitFor(() =>
+        expect(state.textContent).toContain('The storage service did not answer.')
+      )
+      await expectNoA11yViolations(view.container)
+      await userEvent.click(view.getByRole('button', { name: /Try again/ }))
+      expect(view.getByTestId('tree').getAttribute('aria-busy')).toBe('true')
+    })
+
+    it('marks the activated node selected in the Selectable example', async () => {
+      const view = render(SelectableExample)
+      expect(node(view.container, 'assets/images/hero.webp').getAttribute('aria-selected')).toBe(
+        'true'
+      )
+      await userEvent.click(rowOf(view.container, 'index.html'))
+      await vi.waitFor(() => expect(view.container.textContent).toContain('Selected: index.html'))
+      expect(node(view.container, 'index.html').getAttribute('aria-selected')).toBe('true')
     })
 
     it('opens the row menu from the ellipsis in the CustomItem example and reports the picked action', async () => {

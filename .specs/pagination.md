@@ -7,9 +7,9 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=483-929
   node_id: 483:929
-checksum: e4ab2881ed6d9a21fa24a2b6a98d783c311321bb256bdf57ec4c021e425827b6
+checksum: f15771afebc08c1ed1d1b9b9eec2cdf067cd37012b3321e243fc1f9bd05c5591
 created: 2026-06-16
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # Pagination — Component Spec
@@ -234,7 +234,9 @@ _None of its own._ The two-way values above are the root's only emits.
 ## Examples
 
 - Default: full pagination with page-info text, Previous/numbers/overflow/Next, and a rows-per-page selector.
-- Buttons: PaginationButton in every `type` (`previous` / `next` / `number` / `more`) and state (`default` / `active` / `disabled`); justified because the button types and the current-page (`active`) and `disabled` treatments are the core sub-component API and are not all visible in the Default story.
+- Previous, Next, Number, More: one PaginationButton `type` per example (`previous.vue`, `next.vue`, `number.vue`, `more.vue`); justified because the button types are the core sub-component API and are not all visible in the Default story.
+- Active: the current-page (`active`) treatment, file `active.vue`; justified because it is the one state the consumer sets by hand in composition mode.
+- Disabled: disabled Previous, number and Next, file `disabled.vue`.
 - DataDriven: `total`-driven pagination with `v-model:page` / `v-model:page-size`; justified because the data-driven mode (internal rendering of info text, windowed page numbers, overflow ellipsis, page-size selector) and its emitted events are a distinct API surface from the slot-composition Default story and cannot be exercised there.
 
 ## Constraints — DO NOT

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 
 import Default from '../../../../examples/collection-preferences/default.vue'
+import Disabled from '../../../../examples/collection-preferences/disabled.vue'
 import InADrawer from '../../../../examples/collection-preferences/in-a-drawer.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
@@ -230,6 +231,30 @@ describe('CollectionPreferences', () => {
     await settle()
     expect(dialog()).toBeTruthy()
     expect(within(dialog()).getByText('Density')).toBeTruthy()
+  })
+
+  it.each([
+    ['Default', Default, 'Preferences', 'dialog-content'],
+    ['InADrawer', InADrawer, 'Table settings', 'drawer-content']
+  ])(
+    'opens in the container its name says in the %s example',
+    async (_, example, trigger, slot) => {
+      const view = render(example)
+      await fireEvent.click(view.getByRole('button', { name: trigger }))
+      await settle()
+      expect(document.body.querySelector(`[data-slot="${slot}"]`)).toBeTruthy()
+    }
+  )
+
+  it('keeps the panel closed from the off trigger in the Disabled example', async () => {
+    const view = render(Disabled)
+    const trigger = view.getByTestId('collection-preferences__trigger')
+    expect((trigger as HTMLButtonElement).disabled).toBe(true)
+    await fireEvent.click(trigger)
+    await settle()
+    expect(view.getByTestId('collection-preferences').getAttribute('data-state')).toBe('closed')
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+    await expectNoA11yViolations(view.container)
   })
 
   it('has no axe violations, closed and open', async () => {

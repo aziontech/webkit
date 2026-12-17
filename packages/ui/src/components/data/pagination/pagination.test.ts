@@ -4,8 +4,14 @@ import { fireEvent, render, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 
+import ActiveExample from '../../../../examples/pagination/active.vue'
 import DataDriven from '../../../../examples/pagination/data-driven.vue'
 import Default from '../../../../examples/pagination/default.vue'
+import DisabledExample from '../../../../examples/pagination/disabled.vue'
+import MoreExample from '../../../../examples/pagination/more.vue'
+import NextExample from '../../../../examples/pagination/next.vue'
+import NumberExample from '../../../../examples/pagination/number.vue'
+import PreviousExample from '../../../../examples/pagination/previous.vue'
 import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describePaginationPattern } from '../../../test/patterns'
@@ -549,6 +555,70 @@ describe('Pagination', () => {
         const { getByTestId } = render(Composed)
         expect(getByTestId('pagination-description')).toBeTruthy()
         expect(getByTestId('pagination-page-size')).toBeTruthy()
+      })
+    })
+
+    describe('the type and state examples show what their names say', () => {
+      const buttonsOf = (container: Element) =>
+        Array.from(container.querySelectorAll('[data-slot="pagination-button"]'))
+
+      it.each([
+        ['Previous', PreviousExample, 'previous'],
+        ['Next', NextExample, 'next'],
+        ['Number', NumberExample, 'number']
+      ])('the %s example renders only %s buttons', (_, example, type) => {
+        const buttons = buttonsOf(render(example).container)
+        expect(buttons.length).toBeGreaterThan(0)
+        expect(buttons.map((button) => button.getAttribute('data-type'))).toEqual(
+          buttons.map(() => type)
+        )
+      })
+
+      it('the More example renders one inert overflow between page numbers', () => {
+        const buttons = buttonsOf(render(MoreExample).container)
+        expect(buttons.map((button) => button.getAttribute('data-type'))).toEqual([
+          'number',
+          'more',
+          'number'
+        ])
+        expect(buttons[1]?.getAttribute('aria-hidden')).toBe('true')
+      })
+
+      it('the Active example marks exactly one current page', () => {
+        const { container } = render(ActiveExample)
+        const active = buttonsOf(container).filter((button) => button.hasAttribute('data-active'))
+        expect(active).toHaveLength(1)
+        expect(active[0]?.getAttribute('aria-current')).toBe('page')
+        expect(active[0]?.textContent?.trim()).toBe('2')
+      })
+
+      it('the Disabled example disables every button and keeps Previous and Next focusable', () => {
+        const buttons = buttonsOf(render(DisabledExample).container)
+        expect(buttons.map((button) => button.getAttribute('data-type'))).toEqual([
+          'previous',
+          'number',
+          'next'
+        ])
+        for (const button of buttons) {
+          expect(button.getAttribute('aria-disabled')).toBe('true')
+        }
+        expect(buttons.map((button) => button.hasAttribute('disabled'))).toEqual([
+          false,
+          true,
+          false
+        ])
+      })
+
+      it.each([
+        ['Previous', PreviousExample],
+        ['Next', NextExample],
+        ['Number', NumberExample],
+        ['More', MoreExample],
+        ['Active', ActiveExample],
+        ['Disabled', DisabledExample]
+      ])('the %s example has no axe violations', async (_, example) => {
+        const { container } = render(example)
+        await expectNoA11yViolations(container)
       })
     })
 
