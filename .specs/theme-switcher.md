@@ -3,13 +3,13 @@ name: theme-switcher
 category: input
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5721-5138
   node_id: 5721:5138
-checksum: 083c539b7d9687f4cf15be01fa14c273d6cf60c96ba948f0f86628a6fe0b4fc7
+checksum: e73a2e57fc5be3522b006da69784113f6a513e5a7cc1c2f1e30c0f3fcb7a7035
 created: 2026-07-13
-last_updated: 2026-11-27
+last_updated: 2026-12-17
 ---
 
 # Theme Switcher — Component Spec
@@ -31,7 +31,7 @@ A compact segmented control drawn like `toggle-group` (same radius, surface and 
 
 ## Related
 
-- `toggle-group`: the generic mutually exclusive option group, with labels and sizes; ThemeSwitcher shares its look (radius, surface, indicator, sizes), with the header controls' `--border-default` outline instead of its `--border-muted`, so a header row draws one outline colour.
+- `toggle-group`: the generic mutually exclusive option group, with labels and sizes; ThemeSwitcher shares its look (radius, surface, indicator, sizes) and its `--border-default` outline, the outline of the header controls, so a header row draws one outline colour.
 - `switch`: boolean toggle for a single setting.
 
 ## Best practices

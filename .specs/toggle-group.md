@@ -3,14 +3,14 @@ name: toggle-group
 category: action
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2904-5892
   node_id: 2904:5892
-checksum: 57d2446f310c6ceeb410b6a6f5d495fe7be3bf9653ef83357bd8763c569c958b
+checksum: d97244e78f83563fff564b0b09951c68b07ca6170d85a2393ae1213b64e4a081
 created: 2026-11-09
-last_updated: 2026-12-11
+last_updated: 2026-12-17
 ---
 
 # ToggleGroup — Component Spec
@@ -136,7 +136,7 @@ ToggleGroup is a connected group of buttons that picks exactly one value out of 
 | typography (large)                | `.text-label-md`                                                                              |
 | height                            | `min-h-7` (small) · `min-h-8` (medium) · `min-h-10` (large): one row; a wrapped group grows   |
 | group surface                     | `var(--bg-surface)`                                                                           |
-| group border                      | `var(--border-muted)`                                                                         |
+| group border                      | `var(--border-default)`                                                                       |
 | group padding / gap               | `var(--spacing-2xs)`                                                                          |
 | segment padding.x                 | `var(--spacing-xs)` (small) · `var(--spacing-sm)` (medium) · `var(--spacing-md)` (large)      |
 | segment gap (label to lock icon)  | `var(--spacing-xs)`                                                                           |
