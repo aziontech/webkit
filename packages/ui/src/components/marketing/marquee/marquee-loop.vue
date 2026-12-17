@@ -59,10 +59,12 @@
     () => (trackEl.value?.firstElementChild as globalThis.HTMLElement | null) ?? null
   )
 
+  const MAX_REPEATS = 12
+
   const measureRepeats = () => {
     const strip = loopEl.value?.clientWidth ?? 0
     const row = firstRow.value?.offsetWidth ?? 0
-    repeats.value = row > 0 ? Math.max(1, Math.ceil(strip / row)) : 1
+    repeats.value = row > 0 ? Math.min(MAX_REPEATS, Math.max(1, Math.ceil(strip / row))) : 1
   }
 
   let observer: globalThis.ResizeObserver | null = null
@@ -84,7 +86,7 @@
     'has-[[data-slot=marquee-loop-viewport]:focus-visible]:after:block'
 
   const LOOP_CLASS =
-    'group/loop relative w-full overflow-hidden focus-visible:outline-none ' +
+    'group/loop relative w-full overflow-hidden contain-inline-size focus-visible:outline-none ' +
     'data-[faded]:mask-[linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] ' +
     'data-[reduced=scroll]:motion-reduce:overflow-x-auto data-[reduced=wrap]:motion-reduce:mask-none'
 

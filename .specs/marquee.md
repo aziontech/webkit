@@ -3,8 +3,8 @@ name: marquee
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 6
-checksum: 0c40641a18e3df1dd483e9119b4c3420e12e504f69c802515ab0e60614146251
+spec_version: 7
+checksum: ac8bbf1e374cd8ebfa080c9db52a08f409514c5a12fd8c54dd9c01a0561f8ec1
 created: 2026-09-23
 last_updated: 2026-12-17
 ---
@@ -87,7 +87,7 @@ An endlessly looping row of brand marks: the trust strip that names the companie
 - `data-content` is `items` when `items` is set and `marks` otherwise; in `items` mode the cells size to their text, the row gap widens to `--spacing-2xl` (never under twice `--spacing-xl`, so a phone keeps room between claims)
 - `data-variant` mirrors the `variant` prop; `band` paints the page canvas and the strip's own vertical rhythm so nothing behind it shows through while the fill still matches the band it floors, `plain` leaves it transparent over whatever it sits on
 - `data-duplicate` marks every `aria-hidden` copy after the first: the copies the loop translates into place, and the ones hidden outright under reduced motion
-- Short rows: the row repeats until half the track is at least as wide as the strip, so a strip with few marks never shows an empty run; the pass lengthens with each repeat so the speed stays the same
+- Short rows: the row repeats until half the track is at least as wide as the strip, so a strip with few marks never shows an empty run; the pass lengthens with each repeat so the speed stays the same; the strip never takes its width from its own track (inline-size containment) and the row repeats at most 12 times, so a host that sizes to its content (an auto grid column, a fit-content box) cannot feed the track's width back into the repeats
 - Empty: when `marks` and `items` are both empty the row renders nothing, so a page with no marks to name shows no empty band
 - Reduced motion: the track stops and wraps into a centred static grid, with the duplicate rows removed, so every mark stays reachable; below `sm` a row of marks lays out on two equal columns, so the marks never fall into uneven pairs
 - Artwork is drawn once: each registered mark renders a single time as an SVG `symbol` in a hidden, `aria-hidden` drawing (`data-slot="marquee-symbols"`), and every cell of every copy is a small `svg` with a `use` reference to it, so a repeated strip costs one node per cell instead of the mark's whole drawing; the track holds its loop (`data-loading`) until each mark's box is measured
