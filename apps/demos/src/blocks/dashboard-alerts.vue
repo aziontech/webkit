@@ -226,7 +226,7 @@
 <template>
   <div
     data-block="dashboard/dashboard-alerts"
-    class="layout-boundary flex flex-1 flex-col"
+    class="@container/dashboard layout-boundary flex flex-1 flex-col"
   >
     <ConfigProvider
       :now="clock"
@@ -264,7 +264,7 @@
         />
 
         <section :aria-label="copy.summary">
-          <ul class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 xl:grid-cols-4">
+          <ul class="grid grid-cols-1 gap-(--spacing-md) @min-[40rem]/dashboard:grid-cols-2 @min-[80rem]/dashboard:grid-cols-4">
             <li
               v-for="tile in tiles"
               :key="tile.metric"
@@ -312,7 +312,7 @@
 
         <div
           v-else
-          class="grid grid-cols-1 items-stretch gap-(--spacing-md) [--chart-grid-columns:1] lg:grid-cols-12 lg:[--chart-grid-columns:12]"
+          class="grid grid-cols-1 items-stretch gap-(--spacing-md) [--chart-grid-columns:1] @min-[64rem]/dashboard:grid-cols-12 @min-[64rem]/dashboard:[--chart-grid-columns:12]"
         >
           <AlertsCard
             :span="8"

@@ -64,14 +64,18 @@
           <dd
             class="m-0 text-heading-xs tabular-nums text-(--text-default) data-raised:text-(--danger-foreground)"
             :data-raised="summary.errors ? true : null"
-            :aria-label="copy.errorsAriaLabel(summary.errors, errorShareLabel)"
           >
             <Skeleton
               v-if="loading"
               width="3rem"
               height="1.5rem"
             />
-            <template v-else>{{ formatNumber(summary.errors) }}</template>
+            <template v-else>
+              <span aria-hidden="true">{{ formatNumber(summary.errors) }}</span>
+              <span class="sr-only">{{
+                copy.errorsAriaLabel(summary.errors, errorShareLabel)
+              }}</span>
+            </template>
           </dd>
         </div>
         <div class="flex flex-col">

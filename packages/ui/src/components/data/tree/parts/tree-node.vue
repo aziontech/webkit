@@ -48,6 +48,7 @@
   const ctx = context
 
   const labelId = useId()
+  const groupId = `${labelId}-group`
   const { announce } = useAnnouncer()
   const onLoadingMounted = (): void => announce(ctx.loadingLabel.value)
 
@@ -73,6 +74,7 @@
   const tabindex = computed(() => (ctx.tabStop.value === props.item.id ? 0 : -1))
   const grid = computed(() => ctx.grid.value)
 
+  const ownsGroup = computed(() => expanded.value && (!props.flat || Boolean(props.item.loading)))
   const focusAttrs = computed(() => ({
     role: grid.value ? 'row' : 'treeitem',
     'data-testid': `${ctx.testId.value}__item`,
@@ -83,6 +85,7 @@
     'aria-posinset': props.posinset,
     'aria-labelledby': labelId,
     'aria-expanded': isParent.value ? expanded.value : undefined,
+    'aria-owns': !grid.value && ownsGroup.value ? groupId : undefined,
     'aria-selected': ctx.selectable.value ? selected.value : undefined,
     'aria-disabled': props.item.disabled || undefined,
     tabindex: tabindex.value
@@ -158,8 +161,7 @@
     "after:content-[''] " +
     'data-[selected]:bg-(--bg-selected) ' +
     'data-[disabled]:cursor-default ' +
-    'focus-visible:outline-none focus-visible:after:opacity-100 [:focus-visible>&]:after:opacity-100 ' +
-    '[:focus-visible>[data-tree-indent]_&]:after:opacity-100 ' +
+    'focus-visible:outline-none focus-visible:after:opacity-100 ' +
     'group-data-[size=small]/tree:min-h-6 group-data-[size=small]/tree:gap-(--spacing-2xs) group-data-[size=small]/tree:px-(--spacing-2xs) group-data-[size=small]/tree:text-label-md ' +
     'group-data-[size=large]/tree:min-h-10 group-data-[size=large]/tree:px-(--spacing-sm) ' +
     'pointer-coarse:min-h-11 group-data-[size=small]/tree:pointer-coarse:min-h-11'
@@ -189,12 +191,12 @@
 
 <template>
   <li
-    v-bind="grid ? { role: 'none' } : focusAttrs"
-    class="m-0 list-none p-0 focus-visible:outline-none"
+    role="none"
+    class="m-0 list-none p-0"
   >
     <Indent :depth="flat ? level - 1 : 0">
       <div
-        v-bind="grid ? focusAttrs : {}"
+        v-bind="focusAttrs"
         data-slot="tree-row"
         :data-state="state"
         :data-selected="selected || null"
@@ -272,7 +274,8 @@
         </span>
       </div>
       <ul
-        v-if="expanded && (!flat || item.loading)"
+        v-if="ownsGroup"
+        :id="groupId"
         :role="grid ? 'none' : 'group'"
         :aria-busy="(!grid && item.loading) || undefined"
         class="m-0 ms-(--spacing-md) list-none border-s border-(--border-muted) p-0 group-data-[size=small]/tree:ms-(--spacing-sm) group-data-[size=large]/tree:ms-[calc(var(--spacing-sm)+0.5rem)]"

@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
@@ -81,6 +82,21 @@ describe('ConnectorsSection', () => {
 
     const { queryByRole } = band({ primaryAction: { label: 'Nowhere', href: '' } })
     expect(queryByRole('link')).toBeNull()
+  })
+
+  it('reaches the action with Tab and follows it with Enter', async () => {
+    const user = userEvent.setup()
+    const { getByRole } = band({
+      primaryAction: { label: 'Become a partner', href: '/partners', trailing: true }
+    })
+    const link = getByRole('link', { name: 'Become a partner' })
+    let followed = 0
+    link.addEventListener('click', () => (followed += 1))
+
+    await user.tab()
+    expect(link).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(followed).toBe(1)
   })
 
   it('renders nothing but the root when marks is empty, header included', () => {

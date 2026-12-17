@@ -287,7 +287,7 @@
 <template>
   <div
     data-block="dashboard/dashboard-security"
-    class="layout-boundary flex flex-1 flex-col"
+    class="@container/dashboard layout-boundary flex flex-1 flex-col"
   >
     <div class="layout-column flex min-h-full min-w-0 flex-1 flex-col gap-(--layout-group-gap)">
       <PageHeader
@@ -314,7 +314,7 @@
         data-testid="dashboard-security__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
-      <ul class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-3">
+      <ul class="grid grid-cols-1 gap-(--spacing-md) @min-[40rem]/dashboard:grid-cols-3">
         <li class="flex min-w-0 flex-col">
           <StatTile
             :label="copy.requestsBlocked"
@@ -386,7 +386,7 @@
       </EmptyState>
       <div
         v-else
-        class="grid grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] lg:grid-cols-12 lg:[--chart-grid-columns:12]"
+        class="grid grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] @min-[64rem]/dashboard:grid-cols-12 @min-[64rem]/dashboard:[--chart-grid-columns:12]"
       >
         <SecurityCard
           v-model:form="form"

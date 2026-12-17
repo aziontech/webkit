@@ -237,6 +237,7 @@
       aria-hidden="true"
     />
     <span class="truncate">{{ modelLabel }}</span>
+    <template v-if="modeName">{{ ' ' }}</template>
     <span
       v-if="modeName"
       class="truncate text-(--text-muted)"

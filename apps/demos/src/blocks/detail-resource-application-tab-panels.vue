@@ -1,6 +1,9 @@
 <script setup lang="ts">
   import type { FlowDiagramNodeData } from '@aziontech/ui/flow-diagram-root'
 
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, resourceTabsOf } from './detail-resource.resource-copy'
   import {
     applicationDeployments,
     applicationDeploymentSeverity,
@@ -12,6 +15,7 @@
     type ApplicationOverviewApplication
   } from './detail-resource-application-overview.vue'
   import ApplicationVersionsTab from './detail-resource-application-versions-tab.vue'
+  import TabRouteEmpty from './detail-resource-tab-route-empty.vue'
   import TopologyPanel from './detail-resource-topology-panel.vue'
 
   export interface ApplicationTabPanelsProps {
@@ -27,7 +31,7 @@
     stagedNote: string
   }
 
-  defineProps<ApplicationTabPanelsProps>()
+  const props = defineProps<ApplicationTabPanelsProps>()
 
   const activeTab = defineModel<string>({ required: true })
   const openKeys = defineModel<string[]>('openKeys', { required: true })
@@ -37,16 +41,43 @@
     remove: [key: string]
     create: [key: string]
   }>()
+
+  const routeTab = computed(() =>
+    resourceTabsOf(RESOURCE_COPY).find(
+      (tab) => tab.value === activeTab.value && (tab.value === 'build' || tab.value === 'settings')
+    )
+  )
 </script>
 
 <template>
   <section class="min-h-0 flex-1">
-    <div class="layout-column layout-boundary flex min-w-0 flex-col">
-      <ApplicationOverview
-        v-if="activeTab === 'overview'"
-        :application="application"
-        @open-version="activeTab = 'versions'"
-      />
+    <TabRouteEmpty
+      v-if="routeTab"
+      :label="routeTab.label"
+      :href="`/applications/${props.application.name}/${routeTab.value}`"
+    />
+    <div
+      v-else
+      class="layout-column layout-boundary flex min-w-0 flex-col"
+    >
+      <template v-if="activeTab === 'overview'">
+        <ApplicationOverview
+          :application="application"
+          @open-version="activeTab = 'versions'"
+        />
+        <TopologyPanel
+          v-model:open-keys="openKeys"
+          class="flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap)"
+          :description="topologyDescription"
+          :nodes="nodes"
+          :edges="applicationEdges"
+          :staged-count="stagedCount"
+          :staged-note="stagedNote"
+          @bind="(key: string, value: string) => emit('bind', key, value)"
+          @remove="(key: string) => emit('remove', key)"
+          @create="(key: string) => emit('create', key)"
+        />
+      </template>
       <ApplicationVersionsTab
         v-else-if="activeTab === 'versions'"
         :versions="applicationVersions"
@@ -56,19 +87,6 @@
         v-else-if="activeTab === 'deployments'"
         :deployments="applicationDeployments"
         :severity="applicationDeploymentSeverity"
-      />
-      <TopologyPanel
-        v-else
-        v-model:open-keys="openKeys"
-        class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap)"
-        :description="topologyDescription"
-        :nodes="nodes"
-        :edges="applicationEdges"
-        :staged-count="stagedCount"
-        :staged-note="stagedNote"
-        @bind="(key: string, value: string) => emit('bind', key, value)"
-        @remove="(key: string) => emit('remove', key)"
-        @create="(key: string) => emit('create', key)"
       />
     </div>
   </section>

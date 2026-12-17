@@ -1,5 +1,6 @@
+import userEvent from '@testing-library/user-event'
 import { render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -182,6 +183,28 @@ describe('StepsListSection', () => {
     unmount()
     const bare = band({ primaryAction: { label: 'Become a partner', href: '' } })
     expect(bare.queryByRole('link')).toBeNull()
+  })
+
+  it('reaches the header button with Tab and follows it with Enter', async () => {
+    const user = userEvent.setup()
+    const action = { label: 'Become a partner', href: 'https://example.com/partners' }
+    const { getByRole } = band({ variant: 'card', primaryAction: action })
+    const link = getByRole('link', { name: action.label })
+    let followed = 0
+    link.addEventListener('click', () => (followed += 1))
+
+    await user.tab()
+    expect(link).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(followed).toBe(1)
+  })
+
+  it('marks the card list data-started once it is in view', async () => {
+    const { getByTestId } = band({ variant: 'card' })
+    const list = getByTestId(`${TESTID}__list`)
+
+    list.scrollIntoView()
+    await vi.waitFor(() => expect(list).toHaveAttribute('data-started'))
   })
 
   it('has no a11y violations in the card variant with a header button', async () => {

@@ -80,25 +80,6 @@
     Boolean(age.value || props.item.locked) ||
     props.item.status === 'running' ||
     props.item.status === 'error'
-  const describedBy = (): string | undefined => {
-    const own = !ctx.slots['item']
-    const meta = ctx.slots['item-meta']
-      ? ['meta']
-      : [
-          props.item.locked ? 'locked' : '',
-          props.item.status === 'running' || props.item.status === 'error' ? 'status' : '',
-          age.value ? 'age' : ''
-        ]
-    const ids = [
-      own && props.item.tag ? 'tag' : '',
-      own && props.item.description ? 'description' : '',
-      ...meta
-    ]
-      .filter(Boolean)
-      .map((part) => `${uid}-${part}`)
-    return ids.length ? ids.join(' ') : undefined
-  }
-
   const Outlet: FunctionalComponent<{ name: 'item' | 'item-meta' | 'item-actions' }> = (outlet) =>
     ctx.slots[outlet.name]?.({ item: props.item })
 
@@ -158,8 +139,6 @@
       :data-description="Boolean(item.description) || null"
       :data-rich="(!ctx.slots['item'] && Boolean(item.description)) || null"
       :aria-current="active ? 'page' : undefined"
-      :aria-labelledby="ctx.slots['item'] ? `${uid}-content` : `${uid}-title`"
-      :aria-describedby="describedBy()"
       :class="BUTTON_CLASS"
       @pointerenter="titleWhenTruncated"
       @click="ctx.select(item.id)"
@@ -185,6 +164,7 @@
               class="shrink-0"
               :data-testid="`${testId}__tag`"
             />
+            <template v-if="item.tag">{{ ' ' }}</template>
             <bdi
               :id="`${uid}-title`"
               dir="auto"
@@ -192,6 +172,7 @@
               >{{ item.title }}</bdi
             >
           </span>
+          <template v-if="item.description">{{ ' ' }}</template>
           <bdi
             v-if="item.description"
             :id="`${uid}-description`"
@@ -202,6 +183,7 @@
           >
         </template>
       </span>
+      <template v-if="hasMeta()">{{ ' ' }}</template>
       <span
         v-if="hasMeta()"
         :id="`${uid}-meta`"
@@ -222,7 +204,7 @@
               :id="`${uid}-locked`"
               class="sr-only"
               >{{ ctx.t('conversationHistory.locked') }}</span
-            >
+            >{{ ' ' }}
           </template>
           <template v-if="item.status === 'running'">
             <Spinner
@@ -233,7 +215,7 @@
               :id="`${uid}-status`"
               class="sr-only"
               >{{ ctx.t('conversationHistory.working') }}</span
-            >
+            >{{ ' ' }}
           </template>
           <template v-else-if="item.status === 'error'">
             <i
@@ -245,7 +227,7 @@
               :id="`${uid}-status`"
               class="sr-only"
               >{{ ctx.t('conversationHistory.failed') }}</span
-            >
+            >{{ ' ' }}
           </template>
           <time
             v-if="age"

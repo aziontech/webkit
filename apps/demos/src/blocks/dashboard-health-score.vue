@@ -167,7 +167,7 @@
 <template>
   <div
     data-block="dashboard/dashboard-health-score"
-    class="layout-boundary"
+    class="@container/dashboard layout-boundary"
   >
     <div class="layout-column flex flex-col gap-(--layout-group-gap)">
       <PageHeader
@@ -200,7 +200,7 @@
       />
 
       <div
-        class="grid grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] lg:grid-cols-12 lg:[--chart-grid-columns:12]"
+        class="grid grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] @min-[64rem]/dashboard:grid-cols-12 @min-[64rem]/dashboard:[--chart-grid-columns:12]"
       >
         <ChartCard :span="12">
           <ChartCard.Header>
@@ -226,7 +226,7 @@
             />
             <div
               v-else
-              class="grid grid-cols-1 items-center gap-(--spacing-lg) md:grid-cols-[minmax(0,12rem)_1fr]"
+              class="grid grid-cols-1 items-center gap-(--spacing-lg) @min-[48rem]/dashboard:grid-cols-[minmax(0,12rem)_1fr]"
             >
               <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
                 <Skeleton

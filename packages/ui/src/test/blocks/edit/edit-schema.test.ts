@@ -321,7 +321,7 @@ describe('edit/edit-schema Change type and Truncate', () => {
       return el!
     })
     expect(dialog.textContent).toContain('Truncate customers')
-    expect(dialog.textContent).toContain('Type customers to confirm.')
+    expect(within(dialog).getByRole('textbox', { name: 'Type customers to confirm.' })).toBeTruthy()
     expect(dialog.querySelector('[aria-label="Statement that will run"]')).not.toBeNull()
   })
 

@@ -80,7 +80,7 @@ describe('settings/settings-api-key', () => {
     )
     const options = within(openai).getByRole('button', { name: 'OpenAI key options' })
     expect(options.getAttribute('data-variant')).toBe('outline')
-    expect(first(row(view.container, 'gemini'), 'Add Google Gemini key')).toBeTruthy()
+    expect(first(row(view.container, 'gemini'), 'Add key for Google Gemini')).toBeTruthy()
     expect(view.container.querySelector('input')).toBeNull()
     await expectNoA11yViolations(view.container)
   })
@@ -94,10 +94,10 @@ describe('settings/settings-api-key', () => {
 
   it('adds a key: validates an empty field, emits save, then closes and focuses the row', async () => {
     const view = render(SettingsApiKey, { props: { groups, savedKeys: [] } })
-    await userEvent.click(first(row(view.container, 'gitlab'), 'Add GitLab key'))
+    await userEvent.click(first(row(view.container, 'gitlab'), 'Add key for GitLab'))
     await waitFor(() => expect(openPanel()).not.toBeNull())
     expect(view.emitted('update:editingKey')).toEqual([['gitlab']])
-    expect(openPanel()!.textContent).toContain('Add GitLab key')
+    expect(openPanel()!.textContent).toContain('Add key for GitLab')
     await waitFor(() => expect(document.activeElement).toBe(keyField()))
     const field = keyField()
     expect(field.type).toBe('password')
@@ -131,7 +131,7 @@ describe('settings/settings-api-key', () => {
 
   it('submits the key drawer with Meta+Enter from the field', async () => {
     const view = render(SettingsApiKey, { props: { groups, savedKeys: [] } })
-    await userEvent.click(first(row(view.container, 'github'), 'Add GitHub key'))
+    await userEvent.click(first(row(view.container, 'github'), 'Add key for GitHub'))
     await waitFor(() => expect(document.activeElement).toBe(keyField()))
     const submit = within(openPanel()!).getByRole('button', { name: /Save key/ })
     expect(submit.getAttribute('aria-keyshortcuts')).toContain('Meta+Enter')
@@ -155,7 +155,7 @@ describe('settings/settings-api-key', () => {
     expect(provider).toBe('github')
     menu = await openMenu(view.container, 'GitHub')
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Replace key' }))
-    await waitFor(() => expect(openPanel()?.textContent).toContain('Replace GitHub key'))
+    await waitFor(() => expect(openPanel()?.textContent).toContain('Replace key for GitHub'))
     expect(openPanel()!.textContent).toContain('••••3f9a')
     expect(within(openPanel()!).getByRole('button', { name: /Replace key/ })).toBeTruthy()
   })
@@ -204,7 +204,7 @@ describe('settings/settings-api-key', () => {
     await waitFor(() => expect(openPanel()).toBeNull())
     await view.rerender({ groups, savedKeys: [] })
     await waitFor(() =>
-      expect(document.activeElement?.getAttribute('aria-label')).toBe('Add GitHub key')
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Add key for GitHub')
     )
   })
 
@@ -227,14 +227,14 @@ describe('settings/settings-api-key', () => {
     const view = render(SettingsApiKey, {
       props: { groups, savedKeys: [{ ...githubKey, status: 'error' as const }] }
     })
-    await userEvent.click(first(row(view.container, 'github'), 'Replace GitHub key'))
-    await waitFor(() => expect(openPanel()?.textContent).toContain('Replace GitHub key'))
+    await userEvent.click(first(row(view.container, 'github'), 'Replace key for GitHub'))
+    await waitFor(() => expect(openPanel()?.textContent).toContain('Replace key for GitHub'))
     expect(view.emitted('update:editingKey')).toEqual([['github']])
   })
 
   it('asks before closing the drawer with a key typed', async () => {
     const view = render(SettingsApiKey, { props: { groups, savedKeys: [] } })
-    await userEvent.click(first(row(view.container, 'github'), 'Add GitHub key'))
+    await userEvent.click(first(row(view.container, 'github'), 'Add key for GitHub'))
     await waitFor(() => expect(document.activeElement).toBe(keyField()))
     await userEvent.type(keyField(), 'not-a-real-key')
     await userEvent.click(within(openPanel()!).getByRole('button', { name: 'Cancel' }))
