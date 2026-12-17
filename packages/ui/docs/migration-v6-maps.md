@@ -45,7 +45,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Components, types and parts
 
-`v6.json`, 930 entries.
+`v6.json`, 955 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -72,16 +72,10 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | components | `pick-list` | `transfer-list` |
 | components | `radio-cards` | `radio-group` |
 | components | `radio-button` | `radio-group-item` |
-| components | `assets/americamovil-extended-color.svg` | `assets/america-movil-extended-color.svg` |
 | components | `assets/gpa-photo.jpg` | `assets/gpa-photo.webp` |
 | components | `assets/netshoes-photo.jpg` | `assets/netshoes-photo.webp` |
 | components | `assets/calvinklein-extended-mono.svg` | `assets/calvin-klein-extended-mono.svg` |
 | components | `assets/calvinklein-extended-reversed.svg` | `assets/calvin-klein-extended-reversed.svg` |
-| components | `assets/cocacola-extended-color.svg` | `assets/coca-cola-extended-color.svg` |
-| components | `assets/cocacola-extended-mono.svg` | `assets/coca-cola-extended-mono.svg` |
-| components | `assets/cocacola-extended-reversed.svg` | `assets/coca-cola-extended-reversed.svg` |
-| components | `assets/crateandbarrel-extended-mono.svg` | `assets/crate-and-barrel-extended-mono.svg` |
-| components | `assets/crateandbarrel-extended-reversed.svg` | `assets/crate-and-barrel-extended-reversed.svg` |
 | components | `assets/getninjas-extended-mono.svg` | `assets/get-ninjas-extended-mono.svg` |
 | components | `assets/getninjas-extended-reversed.svg` | `assets/get-ninjas-extended-reversed.svg` |
 | components | `assets/gfg-extended-mono.svg` | `assets/global-fashion-group-extended-mono.svg` |
@@ -94,9 +88,6 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | components | `assets/lojadomecanico-extended-reversed.svg` | `assets/loja-do-mecanico-extended-reversed.svg` |
 | components | `assets/lojaintegrada-extended-color.svg` | `assets/loja-integrada-extended-color.svg` |
 | components | `assets/lojaintegrada-extended-reversed.svg` | `assets/loja-integrada-extended-reversed.svg` |
-| components | `assets/newbalance-extended-color.svg` | `assets/new-balance-extended-color.svg` |
-| components | `assets/newbalance-extended-mono.svg` | `assets/new-balance-extended-mono.svg` |
-| components | `assets/newbalance-extended-reversed.svg` | `assets/new-balance-extended-reversed.svg` |
 | components | `assets/omeleteco-extended-mono.svg` | `assets/omelete-co-extended-mono.svg` |
 | components | `assets/omeleteco-extended-reversed.svg` | `assets/omelete-co-extended-reversed.svg` |
 | components | `assets/primevideo-extended-color.svg` | `assets/prime-video-extended-color.svg` |
@@ -284,6 +275,40 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | removed | `svg/error-403` | the error illustrations are retired with illustrations (ASSET-6); draw the page with EmptyState from @aziontech/ui/empty-state and icon="az az-lock" |
 | removed | `svg/error-404` | the error illustrations are retired with illustrations (ASSET-6); draw the page with EmptyState from @aziontech/ui/empty-state and icon="az az-search" |
 | removed | `svg/illustration-layers` | remove it; no replacement: illustrations are retired (ASSET-6); show the product with ConsoleMockup from @aziontech/ui/console-mockup |
+| removed | `assets/americamovil-extended-color.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/cocacola-extended-color.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/cocacola-extended-mono.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/cocacola-extended-reversed.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/crateandbarrel-extended-mono.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/crateandbarrel-extended-reversed.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/newbalance-extended-color.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/newbalance-extended-mono.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/newbalance-extended-reversed.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/americanas-extended-color.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/americanas-extended-mono.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/americanas-extended-reversed.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/motorola-extended-color.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/motorola-extended-mono.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/motorola-extended-reversed.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/panasonic-extended-color.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/panasonic-extended-mono.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/panasonic-extended-reversed.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/saraiva-extended-color.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/saraiva-extended-mono.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/saraiva-extended-reversed.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/submarino-extended-color.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/submarino-extended-mono.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/submarino-extended-reversed.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/incognia-extended-color.png` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/america-movil-extended-color.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/coca-cola-extended-color.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/coca-cola-extended-mono.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/coca-cola-extended-reversed.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/crate-and-barrel-extended-mono.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/crate-and-barrel-extended-reversed.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/new-balance-extended-color.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/new-balance-extended-mono.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
+| removed | `assets/new-balance-extended-reversed.svg` | the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it |
 | types | `BoxGridSelectionItem` | `RadioGroupOption` |
 | types | `CommandMenuContext` | `CommandContext` |
 | types | `CommandMenuItemValue` | `CommandItemValue` |

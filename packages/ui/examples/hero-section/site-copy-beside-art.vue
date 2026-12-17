@@ -9,8 +9,8 @@
 
   const marqueeMarks = [
     'agibank',
-    'radware',
-    'america-movil',
+    'renner',
+    'netshoes',
     'gpa',
     'fourbank',
     'global-fashion-group',

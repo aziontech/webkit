@@ -42,6 +42,12 @@ export type SidebarMenuGroupNode = {
   items: SidebarMenuNode[]
 }
 
+/** Narrows the sections of a level to the rows that match a query. */
+export type SidebarMenuRowFilter = (
+  groups: SidebarMenuGroupNode[],
+  query: string
+) => SidebarMenuGroupNode[]
+
 /** One entry of the drill stack. */
 export interface SidebarMenuLevel {
   /** Id of the sub that owns the level — its `SidebarMenuNode.id` in data-driven mode. */
@@ -89,6 +95,20 @@ export interface SidebarMenuContext {
   backHost: ShallowRef<globalThis.HTMLElement | null>
   /** Registers that anchor; only the level that is current may claim it. */
   setBackHost: (el: globalThis.HTMLElement | null) => void
+  /** Anchor inside the current drill level, under the Back anchor, that `SidebarMenuFilter` renders into. */
+  filterHost: ShallowRef<globalThis.HTMLElement | null>
+  /** Registers the filter anchor; only the level that is current may claim it. */
+  setFilterHost: (el: globalThis.HTMLElement | null) => void
+  /** The data-driven tree the root renders; empty when the menu is composed by hand. */
+  groups: ComputedRef<SidebarMenuGroupNode[]>
+  /** Text that narrows the rows of the current level; cleared whenever the level changes. */
+  query: ComputedRef<string>
+  /** Sets the text that narrows the rows of the current level. */
+  setQuery: (value: string) => void
+  /** Registers the function that narrows a level's rows by the query; set by `SidebarMenuFilter`. */
+  setRowFilter: (filter: SidebarMenuRowFilter | null) => void
+  /** Replaces the current level with a sibling level of the same parent. */
+  swap: (level: SidebarMenuLevel) => void
   /** Whether the inline sub with this id is expanded. */
   isExpanded: (id: string) => boolean
   /** Expands or collapses the inline sub with this id. */

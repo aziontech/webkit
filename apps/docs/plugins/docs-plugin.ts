@@ -57,8 +57,9 @@ const EXAMPLES = 'virtual:docs-examples:'
 const BLOCK_LOADERS = 'virtual:docs-block-loaders'
 const BLOCK = 'virtual:docs-block-files:'
 const MARKDOWN_LOADERS = 'virtual:docs-markdown-loaders'
-const CLIENT_LOGOS = 'virtual:docs-client-logos'
-const CLIENT_LOGO_TARGET = /^\.\/src\/assets\/logos\/clients\/([^/]+\.(?:svg|png|webp))$/
+const LOGO_FILE_EXPORTS = 'virtual:docs-logo-files'
+const LOGO_FILE_TARGET =
+  /^\.\/src\/assets\/logos\/((?:clients|investors|partners)\/[^/]+\.(?:svg|png|webp))$/
 const EXAMPLES_DIR = packageContent(AZION_UI, 'examples')
 const BLOCKS_DIR = packageContent(AZION_UI, 'blocks')
 const HIGHLIGHT = '\0docs-highlight:'
@@ -246,7 +247,7 @@ export function markdownLoaders(): string {
   return `export default ${loaderMap(entries)}`
 }
 
-export function clientLogoExports(): [file: string, specifier: string][] {
+export function logoFileExports(): [file: string, specifier: string][] {
   const { exports } = JSON.parse(
     readFileSync(packageContent(AZION_UI, 'package.json'), 'utf8')
   ) as {
@@ -254,14 +255,14 @@ export function clientLogoExports(): [file: string, specifier: string][] {
   }
   return Object.entries(exports)
     .flatMap(([key, target]): [string, string][] => {
-      const file = typeof target === 'string' ? CLIENT_LOGO_TARGET.exec(target)?.[1] : undefined
+      const file = typeof target === 'string' ? LOGO_FILE_TARGET.exec(target)?.[1] : undefined
       return file ? [[file, `@aziontech/ui/${key.slice(2)}`]] : []
     })
     .sort(([a], [b]) => a.localeCompare(b))
 }
 
-function clientLogos(): string {
-  const logos = clientLogoExports()
+function logoFileModule(): string {
+  const logos = logoFileExports()
   return [
     ...logos.map(
       ([, specifier], index) =>
@@ -292,7 +293,7 @@ export function docsPlugin(): Plugin {
         id === EXAMPLE_LOADERS ||
         id === BLOCK_LOADERS ||
         id === MARKDOWN_LOADERS ||
-        id === CLIENT_LOGOS ||
+        id === LOGO_FILE_EXPORTS ||
         id.startsWith(COMPONENT) ||
         id.startsWith(EXAMPLES) ||
         id.startsWith(BLOCK)
@@ -363,7 +364,7 @@ export function docsPlugin(): Plugin {
         return `export default ${loaderMap(dirs.map((dir) => [dir, `() => import(${JSON.stringify(BLOCK + dir)})`]))}`
       }
       if (id === `\0${MARKDOWN_LOADERS}`) return markdownLoaders()
-      if (id === `\0${CLIENT_LOGOS}`) return clientLogos()
+      if (id === `\0${LOGO_FILE_EXPORTS}`) return logoFileModule()
       if (id.startsWith(`\0${BLOCK}`)) {
         const dir = id.slice(BLOCK.length + 1)
         this.addWatchFile(join(BLOCKS_DIR, dir, 'block.json'))

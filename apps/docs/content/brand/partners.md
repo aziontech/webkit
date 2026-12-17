@@ -1,11 +1,11 @@
 ---
-title: Partners and co-branding
+title: Co-branding
 description: How the Azion logo sits next to a partner's or a customer's logo, and which lockup to use.
 page: /brand/partners
 source: Azion Brand Book v3 (2026-03-17), pages 41 and 44
 ---
 
-# Partners and co-branding
+# Co-branding
 
 When the Azion logo shares a piece with another brand, the owner of the piece decides the order, and both logos keep their own rules.
 

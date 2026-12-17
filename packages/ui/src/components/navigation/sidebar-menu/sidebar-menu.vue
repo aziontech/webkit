@@ -22,7 +22,8 @@
   import {
     type SidebarMenuGroupNode,
     SidebarMenuInjectionKey,
-    type SidebarMenuNode
+    type SidebarMenuNode,
+    type SidebarMenuRowFilter
   } from './injection-key'
   import { describeSidebarMenuShapeProblem, sidebarMenuShapeProblems } from './lib/menu-shape'
   import SidebarMenuGroup from './sidebar-menu-group/sidebar-menu-group.vue'
@@ -90,6 +91,11 @@
   const rootEl = ref<globalThis.HTMLElement | null>(null)
   const levelHostEl = shallowRef<globalThis.HTMLElement | null>(null)
   const backHostEl = shallowRef<globalThis.HTMLElement | null>(null)
+  const filterHostEl = shallowRef<globalThis.HTMLElement | null>(null)
+  const query = ref('')
+  const rowFilter = shallowRef<SidebarMenuRowFilter | null>(null)
+
+  watch(path, () => (query.value = ''))
 
   const seededExpandable = new Set<string>()
   const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
@@ -111,6 +117,18 @@
     backHost: backHostEl,
     setBackHost: (el: globalThis.HTMLElement | null) => {
       backHostEl.value = el
+    },
+    filterHost: filterHostEl,
+    setFilterHost: (el: globalThis.HTMLElement | null) => {
+      filterHostEl.value = el
+    },
+    groups: computed(() => props.groups),
+    query: computed(() => query.value),
+    setQuery: (value: string) => {
+      query.value = value
+    },
+    setRowFilter: (filter: SidebarMenuRowFilter | null) => {
+      rowFilter.value = filter
     },
     isExpanded: (id: string) => expandedModel.value.includes(id),
     setExpanded,
@@ -180,6 +198,11 @@
       onClick: (event: globalThis.MouseEvent) => emit('navigate', event, node)
     })
 
+  const levelRows = (id: string, groups: SidebarMenuGroupNode[]) =>
+    query.value && rowFilter.value && levelState.isCurrentLevel(id)
+      ? rowFilter.value(groups, query.value)
+      : groups
+
   const renderNode = (node: SidebarMenuNode): VNode => {
     const children = node.children ?? []
     const type = node.type ?? 'inline'
@@ -208,7 +231,7 @@
           h(SidebarMenuSubContent, null, {
             default: () =>
               type === 'drill'
-                ? (levelGroups ?? [{ items: children }]).map(renderGroup)
+                ? levelRows(node.id, levelGroups ?? [{ items: children }]).map(renderGroup)
                 : children.map(renderNode)
           })
         ]

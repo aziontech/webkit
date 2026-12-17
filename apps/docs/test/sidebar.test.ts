@@ -192,7 +192,7 @@ test('the phone menu holds every area as a level, and opens on the page that is 
   )
   assert.deepEqual(full('/').path, [])
   assert.equal(full('/').activeKey, '/')
-  assert.ok(root.every((node) => !node.groups || !node.href))
+  assert.ok(root.every((node) => !node.groups || !node.href || node.id === levelId('/product-ui')))
   assert.deepEqual(full('/foundations/color').path, ['level:/foundations'])
   assert.deepEqual(full('/components/button').path, ['level:/product-ui', 'level:/components'])
   assert.equal(full('/components/button').activeKey, '/components/button')
@@ -207,4 +207,82 @@ test('the phone menu holds every area as a level, and opens on the page that is 
       [],
       node.label
     )
+})
+
+const opensLevel = (node: SidebarMenuNode) =>
+  (node.children?.length ?? 0) > 0 || (node.type === 'drill' && (node.groups?.length ?? 0) > 0)
+
+const everyNode = (groups: SidebarMenuGroupNode[]): SidebarMenuNode[] =>
+  rows(groups).flatMap((node) => [
+    node,
+    ...everyNode(node.groups ?? []),
+    ...everyNode(node.children ? [{ items: node.children }] : [])
+  ])
+
+test('every row that owns children renders the trigger that opens them', () => {
+  const full = (route: string) => fullSidebarTree(nav, t, area(route), route)
+  for (const route of ['/', ...ROUTES])
+    for (const node of everyNode(full(route).groups)) {
+      const owns = (node.groups?.length ?? 0) > 0 || (node.children?.length ?? 0) > 0
+      assert.equal(opensLevel(node), owns, `${route}: "${node.label}" (${node.id})`)
+    }
+})
+
+test('the check catches a row whose level SidebarMenu would drop with its arrow', () => {
+  const root = fullSidebarTree(nav, t, 'product-ui', '/product-ui').groups[0]!.items
+  const product = root.find((node) => node.id === levelId('/product-ui'))!
+  const { type: _type, ...inline } = product
+  assert.equal(opensLevel(inline), false)
+})
+
+test('a sidebar level lists each page once, and one row at most is the current page', () => {
+  const full = (route: string) => fullSidebarTree(nav, t, area(route), route)
+  const levels = (groups: SidebarMenuGroupNode[]): SidebarMenuGroupNode[][] => [
+    groups,
+    ...rows(groups).flatMap((node) => (node.groups ? levels(node.groups) : []))
+  ]
+  for (const route of ['/', ...ROUTES]) {
+    const { groups, activeKey } = full(route)
+    for (const level of levels(groups)) {
+      const hrefs = rows(level)
+        .map((node) => node.href)
+        .filter(Boolean)
+      assert.deepEqual(
+        hrefs.filter((href, at) => hrefs.indexOf(href) !== at),
+        [],
+        `${route}: a level lists a page twice`
+      )
+    }
+    for (const level of levels(groups)) {
+      const active = rows(level).filter((node) => node.id === activeKey)
+      assert.ok(active.length <= 1, `${route}: ${active.length} rows are the current page`)
+    }
+  }
+})
+
+test('a written page lives in one area only', () => {
+  const piece = (href: string) => href.startsWith('/components/') || href.startsWith('/blocks/')
+  const homes = new Map<string, string>()
+  for (const entry of Object.keys(AREA_MENUS) as MenuArea[]) {
+    const own = everyNode(sidebarTree(nav, t, entry, AREA_MENUS[entry][0]!).groups)
+    for (const href of new Set(own.map((node) => node.href).filter(Boolean))) {
+      if (piece(href!)) continue
+      const other = homes.get(href!)
+      assert.ok(!other, `${href} is listed in ${other} and ${entry}`)
+      homes.set(href!, entry)
+    }
+  }
+})
+
+test('Product UI opens on Get started, with no Overview row', () => {
+  const full = fullSidebarTree(nav, t, 'product-ui', '/product-ui')
+  const product = full.groups[0]!.items.find((node) => node.id === levelId('/product-ui'))!
+  const first = rows(product.groups ?? [])
+  assert.equal(first[0]?.href, '/product-ui')
+  assert.equal(first[0]?.label, 'getStarted')
+  assert.ok(!first.some((node) => node.label === 'overview'))
+  assert.equal(full.activeKey, '/product-ui')
+  assert.equal(product.href, '/product-ui')
+  const brand = full.groups[0]!.items.find((node) => node.id === levelId('/brand'))!
+  assert.equal(brand.href, undefined)
 })

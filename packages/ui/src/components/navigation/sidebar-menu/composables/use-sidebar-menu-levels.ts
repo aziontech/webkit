@@ -20,6 +20,7 @@ export interface UseSidebarMenuLevelsReturn {
   push: (level: SidebarMenuLevel, trigger: globalThis.HTMLElement | null) => void
   pop: () => void
   popTo: (depth: number) => void
+  swap: (level: SidebarMenuLevel) => void
   setBackElement: (el: globalThis.HTMLElement | null) => void
   playEnter: () => void
 }
@@ -67,6 +68,16 @@ export function useSidebarMenuLevels(path: Ref<string[]>): UseSidebarMenuLevelsR
 
   const pop = () => popTo(path.value.length - 1)
 
+  const swap = (level: SidebarMenuLevel) => {
+    const current = path.value[path.value.length - 1]
+    if (current === undefined || path.value.includes(level.id)) return
+    labels.value = { ...labels.value, [level.id]: level.label }
+    path.value = [...path.value.slice(0, -1), level.id]
+    leaving.value = [...leaving.value, current]
+    start('push')
+    nextTick(() => backEl.value?.focus())
+  }
+
   return {
     levels: computed(() => path.value.map((id) => ({ id, label: labels.value[id] ?? '' }))),
     motion: computed(() => motion.value),
@@ -79,6 +90,7 @@ export function useSidebarMenuLevels(path: Ref<string[]>): UseSidebarMenuLevelsR
     push,
     pop,
     popTo,
+    swap,
     setBackElement: (el) => {
       backEl.value = el
     },

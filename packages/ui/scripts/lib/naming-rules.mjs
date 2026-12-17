@@ -237,7 +237,7 @@ const DOMAIN_PARTS = {
   pagination: ['button', 'size'],
   'prompt-input': ['button', 'picker', 'tools'],
   resizable: ['handle', 'pane'],
-  'sidebar-menu': ['back', 'sub'],
+  'sidebar-menu': ['back', 'filter', 'sub'],
   stepper: ['step'],
   table: [
     'actions',

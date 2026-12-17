@@ -35,7 +35,7 @@ export const sampleHomePage: SitePageProps = {
           'caixa',
           'agibank',
           'prime-video',
-          'america-movil',
+          'magalu',
           'gpa',
           'fourbank'
         ],

@@ -147,6 +147,16 @@ test('migrateSource lists removed components as manual work and leaves other cod
   ])
 })
 
+test('migrateSource warns on a removed client logo under its 5.x and its 6.0 name', () => {
+  for (const file of ['cocacola-extended-color.svg', 'coca-cola-extended-color.svg']) {
+    const sfc = `<script setup>\nimport logo from '@aziontech/ui/assets/${file}'\n</script>`
+    const { source, warnings } = migrateSource(sfc, loadMigration(6))
+    assert.equal(source, sfc)
+    assert.equal(warnings.length, 1)
+    assert.match(warnings[0], new RegExp(`assets/${file} was removed in v6: the logo was removed`))
+  }
+})
+
 test('migrateSource flags a removed prop as manual work and leaves the tag alone', () => {
   const v6 = loadMigration(6)
   const sfc =
@@ -394,14 +404,14 @@ test('migrateIcons moves the v5 X mark to az-x-brand only for a v5 project', () 
 test('migrateSource rewrites a renamed logo asset path and keeps its binding', () => {
   const sfc = [
     '<script setup>',
-    "import cocacola from '@aziontech/ui/assets/cocacola-extended-color.svg'",
+    "import calvinklein from '@aziontech/ui/assets/calvinklein-extended-mono.svg'",
     "import gfg from '@aziontech/ui/assets/gfg-extended-mono.svg'",
     '</script>'
   ].join('\n')
   const { source } = migrateSource(sfc, loadMigration(6))
   assert.match(
     source,
-    /import cocacola from '@aziontech\/ui\/assets\/coca-cola-extended-color\.svg'/
+    /import calvinklein from '@aziontech\/ui\/assets\/calvin-klein-extended-mono\.svg'/
   )
   assert.match(
     source,

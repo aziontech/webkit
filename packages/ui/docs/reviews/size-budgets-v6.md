@@ -8073,3 +8073,29 @@ Budget-raise: console-layout 109.7 KB → 110.05 KB (measured 110.01 KB): it ren
 Budget-raise: sidebar-menu 24.15 KB → 24.55 KB (measured 24.53 KB): it renders `SidebarMenu.Back`, whose trail now stays on one line, scrolls to its last crumbs and fades the edge it hides (OD-1217-2).
 
 Budget-raise: sidebar-menu-back 13.9 KB → 14.3 KB (measured 14.28 KB): `SidebarMenu.Back` keeps its trail on one line (OD-1217-2): it scrolls to its last crumbs when the stack changes and on resize, and fades the edge it hides.
+
+## SidebarMenu filter on long levels (2026-12-17, OD-1217-5)
+
+`sidebar-menu-filter` is a new companion part with its own budget, 39.7 KB (measured 39.67 KB, entry only): it composes `Input`, `IconButton`, `DropdownMenu` and `ListState`, and only a host that declares it loads them.
+
+Budget-raise: sidebar-menu 24.55 KB → 24.9 KB (measured 24.85 KB): the root now holds the `SidebarMenuFilter` query, its row filter hook and the sideways `swap` of a level (OD-1217-5).
+
+Budget-raise: sidebar-menu-root 23.05 KB → 23.35 KB (measured 23.32 KB): the root now holds the `SidebarMenuFilter` query, its row filter hook and the sideways `swap` of a level (OD-1217-5).
+
+Budget-raise: sidebar-menu-sub-content 13.2 KB → 13.25 KB (measured 13.24 KB): a drill level renders a second anchor under Back's for `SidebarMenuFilter` (OD-1217-5).
+
+Budget-raise: sidebar-menu-back 14.3 KB → 14.35 KB (measured 14.33 KB): `SidebarMenu.Back` reads the English `sidebarMenu` catalog, which gained the three `SidebarMenuFilter` strings (OD-1217-5).
+
+Budget-raise: console-layout-root 109.45 KB → 109.7 KB (measured 109.64 KB): it renders `SidebarMenu`, whose root now holds the filter query, the row filter hook and the level `swap` (OD-1217-5).
+
+Budget-raise: console-layout 110.05 KB → 110.3 KB (measured 110.26 KB): it renders `SidebarMenu`, whose root now holds the filter query, the row filter hook and the level `swap` (OD-1217-5).
+
+Budget-raise: doc-layout 92.85 KB → 93.1 KB (measured 93.08 KB): it renders `SidebarMenu`, whose root now holds the filter query, the row filter hook and the level `swap` (OD-1217-5).
+
+Budget-raise: site-header-section 70.7 KB → 70.95 KB (measured 70.93 KB): it renders `SidebarMenu`, whose root now holds the filter query, the row filter hook and the level `swap` (OD-1217-5).
+
+Budget-raise: site-layout 102.1 KB → 102.4 KB (measured 102.34 KB): it composes SiteHeaderSection, whose menu context now carries the level filter state (`SidebarMenuFilter`, OD-1217-5).
+
+Budget-raise: config-provider 17.6 KB → 17.7 KB (measured 17.64 KB): it bundles the English messages, which gained the three `sidebarMenu` filter strings (OD-1217-5).
+
+Budget-raise: locales-pt-BR 16 KB → 16.1 KB (measured 16.03 KB): the Portuguese catalog gained the three `sidebarMenu` filter strings (OD-1217-5).

@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import type { SidebarMenuNode } from '@aziontech/ui/sidebar-menu'
   import SidebarMenuBack from '@aziontech/ui/sidebar-menu-back'
+  import SidebarMenuFilter from '@aziontech/ui/sidebar-menu-filter'
   import SidebarMenuRoot from '@aziontech/ui/sidebar-menu-root'
   import { type ComponentPublicInstance, computed, nextTick, onMounted, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
@@ -73,5 +74,6 @@
     @navigate="onNavigate"
   >
     <SidebarMenuBack :label="tree.label" />
+    <SidebarMenuFilter />
   </SidebarMenuRoot>
 </template>

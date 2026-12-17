@@ -90,7 +90,7 @@
 
   const CRUMB_CLASS =
     'inline-flex min-h-8 pointer-coarse:min-h-11 items-center whitespace-nowrap rounded-(--shape-control) px-(--spacing-2xs) ' +
-    'text-start text-label-md text-(--text-muted) underline-offset-4 ' +
+    'text-start text-label-sm text-(--text-muted) underline-offset-4 ' +
     'hover:text-(--text-default) hover:underline focus-visible:text-(--text-default) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none focus-ring-inset'
 
@@ -187,7 +187,7 @@
           <span
             aria-current="location"
             :data-testid="`${testId}__current`"
-            class="inline-flex min-h-8 pointer-coarse:min-h-11 items-center whitespace-nowrap px-(--spacing-2xs) text-title-sm text-(--text-default)"
+            class="inline-flex min-h-8 pointer-coarse:min-h-11 items-center whitespace-nowrap px-(--spacing-2xs) text-label-sm text-(--text-default)"
           >
             {{ current }}
           </span>

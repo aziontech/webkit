@@ -11,6 +11,7 @@ import SidebarMenuDefault from '../../../../examples/sidebar-menu/default.vue'
 import DisabledExample from '../../../../examples/sidebar-menu/disabled.vue'
 import DrillExample from '../../../../examples/sidebar-menu/drill.vue'
 import WithBackLink from '../../../../examples/sidebar-menu/with-back-link.vue'
+import WithFilter from '../../../../examples/sidebar-menu/with-filter.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeDisclosurePattern } from '../../../test/patterns'
 import SidebarMenu, {
@@ -23,6 +24,7 @@ import SidebarMenu, {
   SidebarMenuSubContent,
   SidebarMenuSubTrigger
 } from './index'
+import SidebarMenuFilter from './sidebar-menu-filter/sidebar-menu-filter.vue'
 import menuGroupSource from './sidebar-menu-group/sidebar-menu-group.vue?raw'
 
 const COMPONENTS = {
@@ -1252,6 +1254,136 @@ describe('SidebarMenu', () => {
       } finally {
         warn.mockRestore()
       }
+    })
+  })
+
+  describe('SidebarMenuFilter', () => {
+    const field = () =>
+      waitFor(() => {
+        const input = document.querySelector<HTMLInputElement>(
+          '[data-testid="sidebar-menu-filter__input"]'
+        )
+        if (!input) throw new Error('no filter field yet')
+        return input
+      })
+    const rows = (container: Element) =>
+      [
+        ...container.querySelectorAll<HTMLElement>(
+          '[data-slot="sidebar-menu-sub-content"][data-state="open"] li a'
+        )
+      ].map((row) => row.textContent?.trim())
+    const current = (container: Element) =>
+      container.querySelector('[data-testid="sidebar-menu-back__current"]')?.textContent?.trim()
+
+    it('renders on a level with more than 20 rows, named by the level', async () => {
+      const { container } = render(WithFilter)
+      const input = await field()
+      expect(input.getAttribute('aria-label')).toBe('Filter Components')
+      expect(input.getAttribute('placeholder')).toBe('Filter…')
+      expect(container.querySelector('[data-slot="sidebar-menu-filter"]')).not.toBeNull()
+      await expectNoA11yViolations(container)
+    })
+
+    it('narrows the rows as you type and says when nothing matches', async () => {
+      const { container } = render(WithFilter)
+      const input = await field()
+      await userEvent.type(input, 'tab')
+      await waitFor(() => expect(rows(container)).toEqual(['Table', 'Tabs']))
+      await userEvent.clear(input)
+      await userEvent.type(input, 'zzz')
+      await waitFor(() => expect(rows(container)).toEqual([]))
+      expect(container.querySelector('[data-slot="list-state"]')?.textContent).toMatch(/\S/)
+    })
+
+    it('clears on Escape and keeps the level', async () => {
+      const { container } = render(WithFilter)
+      const input = await field()
+      await userEvent.type(input, 'tab')
+      await userEvent.keyboard('{Escape}')
+      expect(input.value).toBe('')
+      await waitFor(() => expect(rows(container).length).toBe(26))
+      expect(current(container)).toBe('Components')
+      await userEvent.keyboard('{ArrowLeft}')
+      expect(current(container)).toBe('Components')
+    })
+
+    it('moves to the first row on ArrowDown and opens the first match on Enter', async () => {
+      const { container } = render(WithFilter)
+      const input = await field()
+      input.focus()
+      await userEvent.keyboard('{ArrowDown}')
+      expect(document.activeElement?.textContent?.trim()).toBe('Accordion')
+      input.focus()
+      await userEvent.type(input, 'tooltip')
+      const first = container.querySelector<HTMLAnchorElement>(
+        '[data-slot="sidebar-menu-sub-content"][data-state="open"] li a'
+      )
+      const onClick = vi.fn((event: Event) => event.preventDefault())
+      first?.addEventListener('click', onClick)
+      await userEvent.keyboard('{Enter}')
+      expect(onClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('jumps to another level of the parent from the picker', async () => {
+      const { container } = render(WithFilter)
+      await field()
+      await userEvent.click(
+        document.querySelector<HTMLElement>('[data-testid="sidebar-menu-filter__picker"]')!
+      )
+      const blocks = await waitFor(() => {
+        const item = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')].find(
+          (row) => row.textContent?.includes('Blocks')
+        )
+        if (!item) throw new Error('no picker row yet')
+        return item
+      })
+      await userEvent.click(blocks)
+      await waitFor(() => expect(current(container)).toBe('Blocks'))
+      expect(document.querySelector('[data-testid="sidebar-menu-filter__input"]')).toBeNull()
+    })
+
+    it('follows its threshold and placeholder, with no picker for a lone level', async () => {
+      const view = render(
+        defineComponent({
+          components: { SidebarMenu, SidebarMenuBack, SidebarMenuFilter },
+          setup: () => ({
+            path: ref(['short']),
+            groups: [
+              {
+                items: [
+                  {
+                    id: 'short',
+                    label: 'Short',
+                    type: 'drill',
+                    groups: [
+                      {
+                        items: ['One', 'Two', 'Three'].map((label) => ({
+                          id: label,
+                          label,
+                          href: `/${label}`
+                        }))
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }),
+          template: `
+            <SidebarMenu v-model:path="path" :groups="groups" aria-label="Docs">
+              <SidebarMenuBack />
+              <SidebarMenuFilter :threshold="2" placeholder="Find a page" data-testid="finder" />
+            </SidebarMenu>`
+        })
+      )
+      const input = await waitFor(() => {
+        const el = view.container.querySelector<HTMLInputElement>('[data-testid="finder__input"]')
+        if (!el) throw new Error('no field yet')
+        return el
+      })
+      expect(input.placeholder).toBe('Find a page')
+      expect(view.container.querySelector('[data-testid="finder"]')).not.toBeNull()
+      expect(view.container.querySelector('[data-testid="finder__picker"]')).toBeNull()
     })
   })
 

@@ -723,7 +723,7 @@ const ASSET_KINDS = {
   brandMarks: {
     title: 'Brand marks',
     summary:
-      'Client, analyst, partner and framework marks drawn as theme-aware SVG. Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `recognition` entry is an analyst firm, a review site or one of its badges: its logo files are for the Azion team (Marketing › Recognitions, `@aziontech/ui/assets/recognition-registry`) and it stays out of the public Brand marks gallery; a `wordmark` recognition (the G2 Leader and High Performer badges) renders as its label in plain text until its badge file ships. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.',
+      'Client, analyst, partner and framework marks drawn as theme-aware SVG. Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `recognition` entry is an analyst firm, a review site or one of its badges: its logo files are for the Azion team (`@aziontech/ui/assets/recognition-registry`); a `wordmark` recognition (the G2 Leader and High Performer badges) renders as its label in plain text until its badge file ships. A `client` entry is an Azion client and a `partner` entry an Azion partner: their logo files are for the Azion team. The docs site shows every non-framework mark, the client, investor and partner logo files and the recognitions on one team page, Marketing › Logos.',
     markers: ['assets/logos/marks/registry.ts'],
     registry: 'src/assets/logos/marks/registry.ts',
     unknown:
@@ -1076,6 +1076,12 @@ export function buildAssets(imports) {
         )
       )
       const client = (name) => (clients.has(name) ? { client: true } : {})
+      const partners = new Set(
+        readdirSync(resolve(SRC, 'assets/logos/partners')).map((file) =>
+          file.replace(/-(extended|symbol)-.*$/, '')
+        )
+      )
+      const partner = (name) => (partners.has(name) ? { partner: true } : {})
       const recognitions = new Map(
         objectKeys(RECOGNITION_NAMES_FILE, 'RECOGNITION_NAMES').map((e) => [e.name, e.value])
       )
@@ -1088,6 +1094,7 @@ export function buildAssets(imports) {
           name,
           label: labels.get(name) ?? name,
           ...client(name),
+          ...partner(name),
           ...recognition(name)
         })),
         ...[...recognitions]

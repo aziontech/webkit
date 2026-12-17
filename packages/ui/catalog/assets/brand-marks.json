@@ -14,11 +14,6 @@
    "label": "Amazon S3"
   },
   {
-   "name": "america-movil",
-   "label": "América Móvil",
-   "client": true
-  },
-  {
    "name": "angular",
    "label": "Angular"
   },
@@ -55,11 +50,6 @@
   {
    "name": "cloudflare-workers",
    "label": "Cloudflare Workers"
-  },
-  {
-   "name": "coca-cola",
-   "label": "Coca-Cola",
-   "client": true
   },
   {
    "name": "contabilizei",
@@ -258,7 +248,7 @@
   {
    "name": "radware",
    "label": "Radware",
-   "client": true
+   "partner": true
   },
   {
    "name": "react",

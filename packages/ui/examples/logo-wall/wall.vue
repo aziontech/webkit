@@ -1,8 +1,8 @@
 <script setup>
-  import americanasLogo from '@aziontech/ui/assets/americanas-extended-color.svg'
-  import americanasLogoDark from '@aziontech/ui/assets/americanas-extended-reversed.svg'
   import arezzoLogo from '@aziontech/ui/assets/arezzo-extended-color.svg'
   import arezzoLogoDark from '@aziontech/ui/assets/arezzo-extended-reversed.svg'
+  import b2wLogo from '@aziontech/ui/assets/b2w-extended-color.svg'
+  import b2wLogoDark from '@aziontech/ui/assets/b2w-extended-reversed.svg'
   import caixaLogo from '@aziontech/ui/assets/caixa-extended-color.svg'
   import caixaLogoDark from '@aziontech/ui/assets/caixa-extended-reversed.svg'
   import exameLogo from '@aziontech/ui/assets/exame-extended-color.svg'
@@ -78,7 +78,12 @@
           alt: 'Marisa',
           href: 'https://www.azion.com/en/success-case/marisa/'
         },
-        { src: americanasLogo, srcDark: americanasLogoDark, alt: 'Americanas' },
+        {
+          src: b2wLogo,
+          srcDark: b2wLogoDark,
+          alt: 'B2W',
+          href: 'https://www.azion.com/en/success-case/b2w/'
+        },
         { src: arezzoLogo, srcDark: arezzoLogoDark, alt: 'Arezzo' },
         { src: caixaLogo, srcDark: caixaLogoDark, alt: 'Caixa' }
       ]"

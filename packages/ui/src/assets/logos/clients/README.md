@@ -1,5 +1,8 @@
 # Client marks
 
+Investor logos (Qualcomm Ventures, Monashees) live in `../investors/` and partner logos (Radware) in
+`../partners/`, under the same naming. The docs Logos page groups each file by its folder.
+
 Every file here resolves to an asset URL, so a mark is one `<img src>`. `registry.ts` indexes them:
 
 - **`CLIENTS`** — the trust-strip form of each client (an `extended` logo).
@@ -13,7 +16,7 @@ Both key on `normalizeClientName` (NFD, accents folded, non-alphanumerics droppe
 Every logo in `logos/` is `<brand>-<type>-<colormode>.<ext>`, one file per combination:
 
 - **brand** — the brand name in kebab case, one word per word, spelled the same as its mark in
-  `assets/logos/marks/` (`coca-cola`, `prime-video`, `global-fashion-group`, `loja-do-mecanico`).
+  `assets/logos/marks/` (`prime-video`, `global-fashion-group`, `loja-do-mecanico`).
 - **type** — `extended` (the full logo) or `symbol` (the mark alone).
 - **colormode** — classified by the fills the file actually declares:
   - `color` — the brand's own colours, for a light surface.
@@ -109,6 +112,6 @@ Some files deliberately differ from Figma, so a re-sync must not overwrite them:
 - The analyst marks keep their optical box: the ink is sized by eye inside a 32-unit-tall viewBox. Their
   `-mono` files use the same box, so all three colormodes swap at the same size.
 
-Figma's second `petz-logo` row is Neon (`neon-*`), the two Radware rows are the same drawing, and Linx is
-left out because both of its variants are a PNG on an opaque grey box. Incognia, Kroton and the Petz
+Figma's second `petz-logo` row is Neon (`neon-*`), the two Radware rows are the same drawing (it lives in `../partners/`), and Linx is
+left out because both of its variants are a PNG on an opaque grey box. Kroton and the Petz
 colour logo exist only as rasters, so they ship as `.png`. Petz is cropped above its tagline, as in Figma.

@@ -1059,7 +1059,10 @@ export const ptBR: Messages = {
     collapse: 'Recolher',
     collapseNamed: 'Recolher {label}',
     expand: 'Expandir',
-    expandNamed: 'Expandir {label}'
+    expandNamed: 'Expandir {label}',
+    filterPlaceholder: 'Filtrar…',
+    filterNamed: 'Filtrar {label}',
+    switchLevel: 'Ir para outra seção'
   },
   messageThread: {
     label: 'Conversa',

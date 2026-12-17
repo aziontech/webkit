@@ -2993,15 +2993,15 @@ Descriptions: foundations/diagrams.md.
 
 > Client, analyst, partner and framework marks drawn as theme-aware SVG.
 
-Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `recognition` entry is an analyst firm, a review site or one of its badges: its logo files are for the Azion team (Marketing › Recognitions, `@aziontech/ui/assets/recognition-registry`) and it stays out of the public Brand marks gallery; a `wordmark` recognition (the G2 Leader and High Performer badges) renders as its label in plain text until its badge file ships. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.
+Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `recognition` entry is an analyst firm, a review site or one of its badges: its logo files are for the Azion team (`@aziontech/ui/assets/recognition-registry`); a `wordmark` recognition (the G2 Leader and High Performer badges) renders as its label in plain text until its badge file ships. A `client` entry is an Azion client and a `partner` entry an Azion partner: their logo files are for the Azion team. The docs site shows every non-framework mark, the client, investor and partner logo files and the recognitions on one team page, Marketing › Logos.
 
-68 names. These are the only values the components accept. An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark. The MCP tool `list_assets({ kind: "brandMarks" })` returns the same list (with a `query` to filter), and `catalog.json#assets.brandMarks` points at it as data.
+66 names. These are the only values the components accept. An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark. The MCP tool `list_assets({ kind: "brandMarks" })` returns the same list (with a `query` to filter), and `catalog.json#assets.brandMarks` points at it as data.
 
 Used by: ClientQuotesSection, Hero, HeroFormSection, HeroSection, Marquee, QuoteTabs, SitePage, TemplateGallerySection.
 
 ## Names
 
-`agibank` · `amazon-kinesis` · `amazon-s3` · `america-movil` · `angular` · `anthropic` · `astro` · `aws` · `axur` · `azure` · `bigquery` · `caixa` · `cloudflare-workers` · `coca-cola` · `contabilizei` · `dafiti` · `datadog` · `docusaurus` · `drizzle` · `elastic` · `eleventy` · `equinix` · `exame` · `forrester` · `fourbank` · `frost-and-sullivan` · `g2` · `g2-high-performer` · `g2-leader` · `gartner` · `gatsby` · `gcp` · `gigaom` · `github` · `global-fashion-group` · `gpa` · `grafana` · `graphql` · `groq` · `herospark` · `hexo` · `hono` · `hugo` · `itau` · `jekyll` · `kafka` · `madeiramadeira` · `magalu` · `netshoes` · `nextjs` · `nodejs` · `nuxt` · `nzn` · `openai` · `preact` · `prime-video` · `qwik` · `radware` · `react` · `remix` · `renner` · `rust` · `splunk` · `sqlite` · `terraform` · `vite` · `vitepress` · `vue`
+`agibank` · `amazon-kinesis` · `amazon-s3` · `angular` · `anthropic` · `astro` · `aws` · `axur` · `azure` · `bigquery` · `caixa` · `cloudflare-workers` · `contabilizei` · `dafiti` · `datadog` · `docusaurus` · `drizzle` · `elastic` · `eleventy` · `equinix` · `exame` · `forrester` · `fourbank` · `frost-and-sullivan` · `g2` · `g2-high-performer` · `g2-leader` · `gartner` · `gatsby` · `gcp` · `gigaom` · `github` · `global-fashion-group` · `gpa` · `grafana` · `graphql` · `groq` · `herospark` · `hexo` · `hono` · `hugo` · `itau` · `jekyll` · `kafka` · `madeiramadeira` · `magalu` · `netshoes` · `nextjs` · `nodejs` · `nuxt` · `nzn` · `openai` · `preact` · `prime-video` · `qwik` · `radware` · `react` · `remix` · `renner` · `rust` · `splunk` · `sqlite` · `terraform` · `vite` · `vitepress` · `vue`
 
 Descriptions: foundations/brand-marks.md.
 
@@ -36625,7 +36625,7 @@ Use it for the second-level navigation of a resource detail page: a full-bleed s
 - **A row renders no icon box when it has no icon.** An empty box misreports where the row's content starts, so the label sits off the column its siblings hold and the rail anchors to blank space. This rule is what makes the column hold.
 - Hover and active are `::before` / `::after` **ghost layers** per the interactive-states standard ([`component-states.md`](https://github.com/aziontech/webkit/blob/main/contributing/rules/component-states.md)): never a `transition-colors` on the row root, and never a `background-color` swap that discards the selected fill.
 - Pick one affordance per meaning: `chevron-down` expands children in place, `chevron-right` replaces the menu. A **group title carries no affordance at all**: it separates rows without folding them, so it never competes with the rows it labels. Folding belongs to a row, which has a chevron and a rail to say which rows it owns.
-- **The menu is typed in the `label` family, not `body`.** A menu row is compact UI text, which is what `.text-label-*` is for. Rows (`SidebarMenu.Item` and `SidebarMenu.SubTrigger`) are `.text-label-md` (14 px) in `var(--text-default)`, and the crumbs of `SidebarMenu.Back` keep that same class, so the trail reads at the rows' size instead of shrinking into chrome; its current level is `.text-title-sm`. **Only the first-level group title is smaller and muted:** `.text-label-sm` (12 px) in `var(--text-muted)`, which replaced the overline and is the one place the menu changes register. Hierarchy below that is carried by the indent and the rail, not by shrinking each level, and a component with two render branches must give both the same label class, or the same menu renders two sizes.
+- **The menu is typed in the `label` family, not `body`.** A menu row is compact UI text, which is what `.text-label-*` is for. Rows (`SidebarMenu.Item` and `SidebarMenu.SubTrigger`) are `.text-label-md` (14 px) in `var(--text-default)`, while the trail of `SidebarMenu.Back` is path chrome above the rows and reads at 12 px: its crumbs are `.text-label-sm` in `var(--text-muted)` and its current level `.text-label-sm` in `var(--text-default)` (decision OD-1217-3; the theme has no 12 px title role, so the current level stands out by colour, never by a weight utility). **Apart from the trail, only the first-level group title is smaller and muted:** `.text-label-sm` (12 px) in `var(--text-muted)`, which replaced the overline and is the one place the menu changes register. Hierarchy below that is carried by the indent and the rail, not by shrinking each level, and a component with two render branches must give both the same label class, or the same menu renders two sizes.
 - **A row's destination is `href`, and only `href`.** A `SidebarMenuNode` (and `SidebarMenu.Item` / `SidebarMenu.SubTrigger`) renders as an anchor when it has an `href`; any other key (`path`, `to`, `url`, `route`) is not read, and the row renders as a button with no destination. `path` on the root is a different thing: `v-model:path`, the drill stack.
 - **Vue Router:** put the route's path in `href` (for a named route, `router.resolve(to).href`), then take over the click in `@navigate`: `(event, node) => { event.preventDefault(); router.push(node.href) }`, and derive `active-key` from the current route. The row stays a real link (open in a new tab, copy link address) while the router does the navigation. A modified click (Ctrl, ⌘, Shift, middle button) should be left to the browser: skip `preventDefault` when `event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0`.
 - Prefer `groups` when the tree is data. Hand-composing a recursive tree with `v-for` means re-implementing recursion in the consuming app; the data path renders through the same sub-components.
@@ -36681,6 +36681,7 @@ Use it for the second-level navigation of a resource detail page: a full-bleed s
 - `@aziontech/ui/sidebar-menu-sub-trigger`
 - `@aziontech/ui/sidebar-menu-sub-content`
 - `@aziontech/ui/sidebar-menu-back`
+- `@aziontech/ui/sidebar-menu-filter`
 - `@aziontech/ui/sidebar-menu-item`
 
 ## Sub-components
@@ -36740,13 +36741,20 @@ element instead of three.
   - A `SidebarMenu.Group` nested inside a drilled level is part of that level and never steps aside on its own: the level slides as one piece. Only a **root-level** group translates out on a push.
   - Slots: `default`: the nested rows.
 - `sidebar-menu-back/sidebar-menu-back.vue`: The way out of a drill level, drawn as **one line of the levels above it ending on the current level** (decisions OD-1217-1 and OD-1217-2, the owner's option 21 with `›` sepa…
-  - **The trail.** A `<nav>` named `Menu path` holding an `<ol>`: first the root crumb, named by `label` (the root has no trigger to name itself; falls back to `Menu`), then one crumb per level above the current one, then the current level in `.text-title-sm` with `aria-current="location"`. Crumbs are `<button type="button">`s in `.text-label-md` and `var(--text-muted)`, underlined in `var(--text-default)` on hover; each is 32 px tall (44 px on a coarse pointer) and activating it returns to its level in one step, however deep the reader is. Separators are the `az-chevron-right` glyph, `aria-hidden`, mirrored by the stylesheet under `dir="rtl"`. The trail starts on the rows' text column (its inline-start padding is `--spacing-sm` less the crumb's own `--spacing-2xs`) and spans the level's width, like a row.
+  - **The trail.** A `<nav>` named `Menu path` holding an `<ol>`: first the root crumb, named by `label` (the root has no trigger to name itself; falls back to `Menu`), then one crumb per level above the current one, then the current level in `.text-label-sm` and `var(--text-default)` with `aria-current="location"`. Crumbs are `<button type="button">`s in `.text-label-sm` and `var(--text-muted)`, so the whole trail is 12 px (decision OD-1217-3); underlined in `var(--text-default)` on hover; each is 32 px tall (44 px on a coarse pointer) and activating it returns to its level in one step, however deep the reader is. Separators are the `az-chevron-right` glyph, `aria-hidden`, mirrored by the stylesheet under `dir="rtl"`. The trail starts on the rows' text column (its inline-start padding is `--spacing-sm` less the crumb's own `--spacing-2xs`) and spans the level's width, like a row.
   - **One line that scrolls.** The trail never wraps. When it is wider than the level, the `<ol>` scrolls sideways with its scrollbar hidden, and it opens scrolled to its end, so the current level and the level above it show; it scrolls to its end again whenever the stack changes. The hidden part fades out over at most 24 px at the edge it runs past (measured on scroll and resize and written to `--sidebar-menu-back-fade-left` and `--sidebar-menu-back-fade-right` on the list outside the render, swapped under `dir="rtl"`, for one `mask-image` gradient). Every crumb stays reachable: by a sideways scroll or swipe, and by `Tab`, which scrolls the focused crumb into view. A crumb draws its focus ring inside its box (`focus-ring-inset`), so the scroller never clips it. The wrapper carries `mb-(--spacing-sm)` so the trail heads the level rather than reads as its first row.
   - **Focus.** On push, focus moves to the last crumb (the level the reader came from), so `Enter` goes straight back. A crumb returns focus to the row that opened the outermost level it removed.
   - **Icon rail.** In the icon rail Back stays one 32 px chevron that leaves the current level, its text (`Back to <previous level>`, or `Back to <label>` from the first level) kept for screen readers and shown in the sidebar's tooltip, like every other row.
   - **Link mode (`href`).** Per [`root-element.md`](https://github.com/aziontech/webkit/blob/main/contributing/rules/root-element.md) the root switches element on a **data** prop: with an `href` Back renders an `<a href>`, without one a `<button type="button">`. A link is a way back to a **page**, not a move inside the menu, so it does not pop: activating it follows the link like any anchor (middle-click and open-in-new-tab work; a host that routes on the client intercepts the plain left click from `click`, which falls through to the anchor), and whatever the route change does to `v-model:path` decides the next level. Because its destination is a page rather than the level below on the stack, a link Back also **renders at the root level**, in its declared place (the `default` slot, ahead of the `groups` tree), where no level exists to host it; when a level is current it teleports into that level exactly like the button. This is the shape of a server-rendered menu that draws one level flat at the root, because a drill level renders through a Teleport only the client has, and still needs its way back to the area above it in the served markup: the docs sidebar is the case (R1-HDOCS-4). A link Back is a single menu row (the chevron in the 32 px icon box, the label after it, the rows' hover and pressed layers, `mb-(--spacing-sm)`), never the trail: it leaves the menu for a page. Its `default` slot is its text; set `label` to name the link's destination.
   - Props: `label?: string` (default `''`: names the menu root, the first crumb of the trail and the rail chevron's destination from the first level, or a link's page), `href?: string` (default `''`: the page Back links to; set, Back renders a single anchor row that follows it instead of the trail, and renders at the root level too).
   - Slots: `default`: replaces the label text.
+- `sidebar-menu-filter/sidebar-menu-filter.vue`: **Companion part** (decision OD-1217-5), exported as `./sidebar-menu-filter` and **not attached** to the compound, because it composes `Input`, `IconButton`, `DropdownMen…
+  - **Where it renders.** Like Back it teleports into the current drill level, into a second anchor the level renders under Back's, so it slides with its level and takes no space in the root's flow. It renders only in **data mode** (`groups`), on a drill level that holds **more rows than `threshold`** (top-level rows across the level's groups, default 20), and never in the icon rail. On the root level, a short level or a hand-composed menu it renders nothing, so it can be declared unconditionally.
+  - **The row.** A `role="search"` box holding one row: a `medium` `Input` (32 px) with the `az-filter` glyph at its start, the placeholder `Filter…` and the accessible name `Filter <level>`, then, when the parent level holds two or more drill rows, a ghost `medium` `IconButton` (`az-layout-grid`, named `Go to another section`) that opens a `DropdownMenu`. The menu is titled by the parent level's label and lists the parent's drill rows as radio items, the current level checked. Picking another one replaces the current level with it (the stack keeps its depth: `Product UI › Components` becomes `Product UI › Blocks`) with the push slide and focus on the trail; it does not navigate. Under the row, while the query is not empty, a `small` `ListState` (`filtered`, `count` = the matching rows) announces the result count and says `No matches` when nothing matches. The box takes `mb-(--spacing-sm)` like Back. Only the field carries an outline: the picker is ghost, so the row keeps one border colour.
+  - **Filtering.** The query lives in the root and applies to the current level only: a row stays when its label contains the query, compared without case and without accents; an inline row whose own label misses stays with only its children that match; a group with no row left is dropped, title included. The root clears the query whenever the stack changes (a push, a pop, a swap), so a level never opens pre-filtered.
+  - **Keys.** In the field, `Escape` clears a non-empty query and stops there (an empty field lets `Escape` leave the level as usual); `ArrowLeft` / `ArrowRight` move the caret and never leave the level; `ArrowDown` moves focus to the first row the level shows; `Enter` with a query activates the first matching row.
+  - Props: `threshold?: number` (default `20`: the filter shows on a drill level holding more rows than this), `placeholder?: string` (default `''`: the field's placeholder; empty uses the locale catalog).
+  - Test ids: `sidebar-menu-filter` on the box, `${testId}__input` on the field and `${testId}__picker` on the picker button.
 
 **Test ids.** The root derives `data-testid="sidebar-menu"` (its own name) and each part its own name (`sidebar-menu-item`, …). The 6.0 rename from `menu` to `sidebar-menu` also ended the old clash with the horizontal `navigation-menu`, whose root used the same `navigation-menu` string.
 
@@ -36775,8 +36783,13 @@ packages/ui/src/components/navigation/
     │   └── sidebar-menu-sub-trigger.vue
     ├── sidebar-menu-sub-content/
     │   └── sidebar-menu-sub-content.vue
-    └── sidebar-menu-back/
-        └── sidebar-menu-back.vue
+    ├── sidebar-menu-back/
+    │   └── sidebar-menu-back.vue
+    ├── sidebar-menu-filter/
+    │   └── sidebar-menu-filter.vue (companion part, not attached to the compound)
+    └── lib/
+        ├── menu-shape.ts
+        └── menu-filter.ts          (level lookup, row count and the row filter)
 ```
 
 **Scope: additive only.** Every file in the `sidebar-menu/` tree above is **new**. Two existing files are
@@ -36798,7 +36811,8 @@ folder only). 6.0 renamed every key from `./menu*` to `./sidebar-menu*`, with no
 "./sidebar-menu-sub": "./src/components/navigation/sidebar-menu/sidebar-menu-sub/sidebar-menu-sub.vue",
 "./sidebar-menu-sub-trigger": "./src/components/navigation/sidebar-menu/sidebar-menu-sub-trigger/sidebar-menu-sub-trigger.vue",
 "./sidebar-menu-sub-content": "./src/components/navigation/sidebar-menu/sidebar-menu-sub-content/sidebar-menu-sub-content.vue",
-"./sidebar-menu-back": "./src/components/navigation/sidebar-menu/sidebar-menu-back/sidebar-menu-back.vue"
+"./sidebar-menu-back": "./src/components/navigation/sidebar-menu/sidebar-menu-back/sidebar-menu-back.vue",
+"./sidebar-menu-filter": "./src/components/navigation/sidebar-menu/sidebar-menu-filter/sidebar-menu-filter.vue"
 ```
 
 The compound `./sidebar-menu` also exports `useSidebarMenuContext` and the `SidebarMenuContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside `<SidebarMenu>`.
@@ -36819,6 +36833,7 @@ The compound `./sidebar-menu` also exports `useSidebarMenuContext` and the `Side
 - `data-disabled` mirrors the `disabled` prop on `SidebarMenu.Item` and `SubTrigger` (on the row box and on its label alike, so a test can read it from either)
 - `data-level` on `SubContent`: nesting depth, drives the indent step
 - `data-motion` values: `push` | `pop` | `none`, on a drill level, so the direction of the slide is a Tailwind `data-[motion=…]` variant instead of a `:class` ternary (see Motion)
+- Filtered: while `SidebarMenuFilter` holds a query, the current level renders only the matching rows, and its `ListState` announces the count or shows `No matches` (see the Filter sub-component)
 - `data-node-id` on a `Sub` rendered from `groups`: carries the `SidebarMenuNode.id` so `update:path` reports real node ids rather than generated ones
 - Empty: `groups` is `[]` and the `default` slot is empty: the root renders nothing; the empty
   message belongs to the host shell, not the menu.
@@ -36907,7 +36922,7 @@ Use it for the side navigation of a console: two titled groups and an active row
 </template>
 ```
 
-5 more example(s) in [components/sidebar-menu.md](components/sidebar-menu.md).
+6 more example(s) in [components/sidebar-menu.md](components/sidebar-menu.md).
 
 ---
 

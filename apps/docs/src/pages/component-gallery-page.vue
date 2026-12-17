@@ -1,8 +1,10 @@
 <script setup lang="ts">
   import DocHeading from '@aziontech/ui/doc-heading'
   import DocPreviousNext from '@aziontech/ui/doc-previous-next'
+  import IconButton from '@aziontech/ui/icon-button'
   import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import Tooltip from '@aziontech/ui/tooltip'
   import { useHead } from '@unhead/vue'
   import {
     computed,
@@ -200,6 +202,9 @@
     return items
   })
 
+  const QUICK_NAV_PAGES = new Set(['button', 'avatar'])
+  const showQuickNav = computed(() => QUICK_NAV_PAGES.has(name.value))
+
   const neighbours = computed(() => {
     const path = `/components/${name.value}`
     const flat =
@@ -213,6 +218,22 @@
       ? { previous: null, next: null }
       : { previous: link(flat[at - 1]), next: link(flat[at + 1]) }
   })
+
+  const quickNav = computed(() =>
+    [
+      { key: 'previous', icon: 'az az-arrow-left', link: neighbours.value.previous },
+      { key: 'next', icon: 'az az-arrow-right', link: neighbours.value.next }
+    ].map((entry) => ({
+      ...entry,
+      label: entry.link
+        ? format(entry.key === 'previous' ? t.galleryPreviousPage : t.galleryNextPage, {
+            name: entry.link.label
+          })
+        : entry.key === 'previous'
+          ? t.galleryFirstPage
+          : t.galleryLastPage
+    }))
+  )
 
   let stopSync = () => {}
   onScopeDispose(() => stopSync())
@@ -259,6 +280,43 @@
               size="small"
             />
           </div>
+        </template>
+        <template
+          v-if="showQuickNav"
+          #actions
+        >
+          <nav
+            :aria-label="t.galleryPageNavigation"
+            class="flex shrink-0 items-center gap-(--spacing-xs)"
+            data-docs-quick-nav
+          >
+            <template
+              v-for="entry in quickNav"
+              :key="entry.key"
+            >
+              <Tooltip
+                v-if="entry.link"
+                :content="entry.link.label"
+              >
+                <IconButton
+                  :icon="entry.icon"
+                  variant="outline"
+                  size="medium"
+                  :href="entry.link.href"
+                  :aria-label="entry.label"
+                />
+              </Tooltip>
+              <IconButton
+                v-else
+                :icon="entry.icon"
+                variant="outline"
+                size="medium"
+                disabled
+                :disabled-reason="entry.label"
+                :aria-label="entry.label"
+              />
+            </template>
+          </nav>
         </template>
         <template #details>
           <div class="flex flex-col gap-(--spacing-xs)">

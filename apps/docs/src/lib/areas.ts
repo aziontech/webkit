@@ -85,7 +85,7 @@ const SOURCE_PAGES: SourcePage[] = [
     area: 'brand',
     source: 'brand/partners',
     copy: 'brandPartners',
-    title: 'Partners and co-branding',
+    title: 'Co-branding',
     summary:
       "How the Azion logo sits next to a partner's or a customer's logo, and which lockup to use."
   },
@@ -146,6 +146,7 @@ export type PageSource = { route: string; path: string; markdown: string }
 
 export const PAGE_SOURCES: PageSource[] = [
   { route: 'brand', path: '/brand', source: 'brand/overview' },
+  { route: 'foundations', path: '/foundations', source: 'foundations/overview' },
   { route: 'brand-logo', path: '/brand/logo', source: 'brand/logo' },
   { route: 'icons', path: '/foundations/icons', source: 'brand/iconography' },
   { route: 'brand-voice', path: '/brand/voice-and-tone', source: 'content/voice-and-tone' }
@@ -349,8 +350,7 @@ export type PlannedKey =
   | 'templatesSpreadsheets'
   | 'templatesSocial'
   | 'templatesEvents'
-  | 'templatesClientLogos'
-  | 'templatesRecognitions'
+  | 'templatesLogos'
 
 export type PlannedPage = {
   path: string
@@ -373,8 +373,7 @@ export const PLANNED_PAGES: PlannedPage[] = [
   { path: '/marketing/website/page-files', area: 'marketing', key: 'websitePageFiles' },
   template('social', 'templatesSocial'),
   template('events', 'templatesEvents'),
-  template('client-logos', 'templatesClientLogos'),
-  template('recognitions', 'templatesRecognitions')
+  template('logos', 'templatesLogos')
 ]
 
 export type MenuArea = 'brand' | 'product-ui' | 'marketing' | 'ai'
@@ -386,7 +385,6 @@ export const ASSET_KINDS = [
   'scenes',
   'diagrams',
   'backdrops',
-  'brand-marks',
   'illustrations'
 ] as const
 export type AssetKind = (typeof ASSET_KINDS)[number]
@@ -458,7 +456,7 @@ const ASSET_PATHS = [
 ]
 
 export const ASSET_LIBRARY_LEAD =
-  'Every product visual, scene, diagram, backdrop and brand mark Azion UI ships, built in code to one visual language. Pick by name; never draw your own.'
+  'Every product visual, scene, diagram and backdrop Azion UI ships, built in code to one visual language. Pick by name; never draw your own. Logos are in Marketing › Logos.'
 
 export const ASSET_KIND_COPY: Record<
   AssetKind,
@@ -490,13 +488,6 @@ export const ASSET_KIND_COPY: Record<
     summary: 'Ambient layers behind words: textures, the network map and the globe.',
     catalog: 'backdrops',
     renderer: 'Texture, NetworkMap, Backdrop'
-  },
-  'brand-marks': {
-    title: 'Brand marks',
-    summary:
-      'Partner, framework and certification marks, drawn theme-aware. Client logos and analyst recognitions are for the Azion team, in Marketing › Client logos and Marketing › Recognitions.',
-    catalog: 'brandMarks',
-    renderer: 'Marquee, QuoteTabs, LogoWall'
   },
   illustrations: {
     title: 'Illustrations',
@@ -617,7 +608,10 @@ export const MOVED: Record<string, string> = {
   '/brand/downloads': '/brand/logo',
   '/foundations/illustrations': '/marketing/assets/illustrations',
   '/foundations/diagrams': '/marketing/assets/diagrams',
-  '/foundations/brand-marks': '/marketing/assets/brand-marks',
+  '/foundations/brand-marks': '/marketing/logos',
+  '/marketing/assets/brand-marks': '/marketing/logos',
+  '/marketing/client-logos': '/marketing/logos',
+  '/marketing/recognitions': '/marketing/logos',
   '/foundations/getting-started': '/product-ui',
   '/foundations/site-pages': '/marketing/website/rules',
   '/foundations/icon': '/foundations/icons',

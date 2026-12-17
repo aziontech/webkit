@@ -12,6 +12,6 @@
     illustration="global-network"
     illustration-aria-label="A global network of Azion data centers"
     marquee-label="Trusted by teams running critical workloads"
-    :marquee-marks="['agibank', 'radware', 'america-movil', 'gpa', 'fourbank']"
+    :marquee-marks="['agibank', 'renner', 'magalu', 'gpa', 'fourbank']"
   />
 </template>

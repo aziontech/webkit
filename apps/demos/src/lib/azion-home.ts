@@ -54,7 +54,7 @@ export const azionHomePage: SitePageProps = {
           'caixa',
           'agibank',
           'prime-video',
-          'america-movil',
+          'magalu',
           'gpa',
           'fourbank'
         ]

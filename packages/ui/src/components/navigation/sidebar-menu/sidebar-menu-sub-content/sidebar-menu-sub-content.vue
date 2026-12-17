@@ -114,19 +114,31 @@
   )
 
   const anchorEl = shallowRef<globalThis.HTMLElement | null>(null)
+  const filterAnchorEl = shallowRef<globalThis.HTMLElement | null>(null)
 
-  const backAnchor = (el: globalThis.Element | ComponentPublicInstance | null) => {
-    const node = el as globalThis.HTMLElement | null
-    anchorEl.value = node
-    if (node === null) {
-      if (ctx.backHost.value?.dataset['levelId'] === sub.id) ctx.setBackHost(null)
-    } else if (isCurrent.value) {
-      ctx.setBackHost(node)
+  const anchor =
+    (
+      store: typeof anchorEl,
+      host: typeof ctx.backHost,
+      claim: (el: globalThis.HTMLElement | null) => void
+    ) =>
+    (el: globalThis.Element | ComponentPublicInstance | null) => {
+      const node = el as globalThis.HTMLElement | null
+      store.value = node
+      if (node === null) {
+        if (host.value?.dataset['levelId'] === sub.id) claim(null)
+      } else if (isCurrent.value) {
+        claim(node)
+      }
     }
-  }
+
+  const backAnchor = anchor(anchorEl, ctx.backHost, ctx.setBackHost)
+  const filterAnchor = anchor(filterAnchorEl, ctx.filterHost, ctx.setFilterHost)
 
   watch(isCurrent, (current) => {
-    if (current && anchorEl.value) ctx.setBackHost(anchorEl.value)
+    if (!current) return
+    if (anchorEl.value) ctx.setBackHost(anchorEl.value)
+    if (filterAnchorEl.value) ctx.setFilterHost(filterAnchorEl.value)
   })
 </script>
 
@@ -160,6 +172,11 @@
           :ref="backAnchor"
           :data-level-id="sub.id"
           :data-testid="`${testId}__back-host`"
+        />
+        <div
+          :ref="filterAnchor"
+          :data-level-id="sub.id"
+          :data-testid="`${testId}__filter-host`"
         />
         <slot />
       </div>

@@ -131,7 +131,7 @@ live outside a package are named in one list, `REPO_CONTENT`: `.specs/`, `skills
 
 - `virtual:docs-markdown-loaders` — the lazy loader of every Markdown page, built from the same
   list as the pages.
-- `virtual:docs-client-logos` — the client logos, from the `./assets/*` exports of
+- `virtual:docs-logo-files` — the client, investor and partner logo files (`clients/`, `investors/`, `partners/`), from the `./assets/*` exports of
   `@aziontech/ui`.
 - The `.md` pages at `/llms/` with the code inline are rebuilt from the shipped `llms/` pages.
 

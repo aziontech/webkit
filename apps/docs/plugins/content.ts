@@ -1357,8 +1357,13 @@ export function buildAssets() {
     backdrops: assetItems<{ name: string; label: string; component: string; variant?: string }>(
       'backdrops'
     ),
-    brandMarks: assetItems<{ name: string; label: string; wordmark?: boolean; client?: boolean }>(
-      'brand-marks'
-    )
+    brandMarks: assetItems<{
+      name: string
+      label: string
+      wordmark?: boolean
+      client?: boolean
+      partner?: boolean
+      recognition?: boolean
+    }>('brand-marks')
   }
 }

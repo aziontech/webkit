@@ -8,5 +8,8 @@ export const sidebarMenu = {
   collapse: 'Collapse',
   collapseNamed: 'Collapse {label}',
   expand: 'Expand',
-  expandNamed: 'Expand {label}'
+  expandNamed: 'Expand {label}',
+  filterPlaceholder: 'Filter…',
+  filterNamed: 'Filter {label}',
+  switchLevel: 'Go to another section'
 } as const

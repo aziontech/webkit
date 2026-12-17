@@ -17,7 +17,6 @@ export const normalizeClientName = (name: string | null | undefined): string =>
 
 export const CLIENT_BRANDS: Record<string, ClientBrand> = {
   agibank: { base: '#0e89ff', glow: '#0e89ff' },
-  americanas: { base: '#e60014', glow: '#ff4d5e' },
   arezzo: { base: '#2b2b2b', glow: '#6b6b6b' },
   dafiti: { base: '#ffffff', glow: '#ffffff', ink: 'dark' },
   herospark: { base: '#a31e3a', glow: '#ff305c' },

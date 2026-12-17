@@ -11,7 +11,12 @@
     { metaActions: () => [] }
   )
 
-  defineSlots<{ title?(): unknown; description?(): unknown; details?(): unknown }>()
+  defineSlots<{
+    title?(): unknown
+    actions?(): unknown
+    description?(): unknown
+    details?(): unknown
+  }>()
 
   const interactive = useInteractive()
   const links = computed(() => props.metaActions.filter((action) => action.href))
@@ -24,6 +29,12 @@
       #title
     >
       <slot name="title" />
+    </template>
+    <template
+      v-if="$slots['actions']"
+      #actions
+    >
+      <slot name="actions" />
     </template>
     <template
       v-if="$slots['description']"

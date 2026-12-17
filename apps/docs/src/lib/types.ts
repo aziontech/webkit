@@ -143,6 +143,7 @@ export type DocsNamedAsset = {
   type?: string
   wordmark?: boolean
   client?: boolean
+  partner?: boolean
   recognition?: boolean
   replacedBy?: string
 }

@@ -56,6 +56,7 @@ const withOverview = (
   row: NavItem,
   groups: SidebarMenuGroupNode[]
 ): SidebarMenuGroupNode[] => {
+  if (groups.some((group) => group.items.some((node) => node.id === row.to))) return groups
   const overview = { id: row.to, label: t.overview, href: row.to }
   const [only, ...rest] = groups
   if (only && !only.label && !rest.length) return [{ items: [overview, ...only.items] }]
@@ -159,6 +160,8 @@ function areaTree(nav: Nav, t: Messages, area: AreaId | ''): SidebarMenuGroupNod
   }))
 }
 
+const OPENS_ITS_PAGE: AreaId = 'product-ui'
+
 const drillOnly = (node: SidebarMenuNode): SidebarMenuNode => {
   if (!node.groups) return node
   const { href: _href, ...rest } = node
@@ -185,7 +188,12 @@ export function fullSidebarTree(
   })
   const groups: SidebarMenuGroupNode[] = [
     {
-      items: [{ id: '/', label: t.homeNav, href: '/' }, ...nodes.map(({ node }) => drillOnly(node))]
+      items: [
+        { id: '/', label: t.homeNav, href: '/' },
+        ...nodes.map(({ id, node }) =>
+          id === OPENS_ITS_PAGE ? { ...drillOnly(node), href: node.href } : drillOnly(node)
+        )
+      ]
     }
   ]
   const current = route.replace(/\/+$/, '') || '/'

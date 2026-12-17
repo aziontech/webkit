@@ -9,7 +9,6 @@
   import Diagram from '@aziontech/ui/diagram'
   import Illustration from '@aziontech/ui/illustration'
   import Link from '@aziontech/ui/link'
-  import Marquee from '@aziontech/ui/marquee'
   import NetworkMap from '@aziontech/ui/network-map'
   import Tag from '@aziontech/ui/tag'
   import Texture from '@aziontech/ui/texture'
@@ -90,15 +89,12 @@
     ]
   }
 
-  const publicMarks = assets.brandMarks.filter((mark) => !mark.client && !mark.recognition)
-
   const counts: Record<AssetKind, number> = {
     illustrations: assets.illustrations.length,
     'product-visuals': assets.productVisuals.length,
     scenes: assets.scenes.length,
     diagrams: assets.diagrams.length,
-    backdrops: assets.backdrops.length,
-    'brand-marks': publicMarks.length
+    backdrops: assets.backdrops.length
   }
 
   const overview = ASSET_KINDS.map((item) => ({
@@ -189,13 +185,8 @@
       { label: 'Texture', to: '/components/texture' },
       { label: 'NetworkMap', to: '/components/network-map' },
       { label: 'Backdrop', to: '/components/backdrop' }
-    ],
-    'brand-marks': [{ label: 'Marquee', to: '/components/marquee' }]
+    ]
   }
-
-  const marqueeMarks = computed(() =>
-    publicMarks.filter((mark) => !mark.wordmark).map((mark) => mark.name)
-  )
 </script>
 
 <template>
@@ -591,27 +582,6 @@
           </Card>
         </li>
       </ul>
-
-      <template v-else-if="kind === 'brand-marks'">
-        <DeferredRender>
-          <Marquee :marks="marqueeMarks" />
-        </DeferredRender>
-        <ul class="grid grid-cols-1 gap-(--spacing-xs) sm:grid-cols-2 xl:grid-cols-4">
-          <li
-            v-for="item in publicMarks"
-            :key="item.name"
-            class="flex flex-col gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-default) p-(--spacing-xs)"
-          >
-            <CopyText
-              :value="item.name"
-              size="small"
-            />
-            <span class="text-body-xs text-(--text-muted)">
-              {{ item.label }}{{ item.wordmark ? ' · text wordmark' : '' }}
-            </span>
-          </li>
-        </ul>
-      </template>
     </template>
   </div>
 </template>

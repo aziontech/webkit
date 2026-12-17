@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { buildIndex } from '../plugins/content.ts'
 import {
   brandContentLlms,
-  clientLogoExports,
+  logoFileExports,
   markdownLoaders,
   redirectPage,
   redirectPages
@@ -217,8 +217,7 @@ const PROPOSAL = {
     '/marketing/spreadsheets',
     '/marketing/social',
     '/marketing/events',
-    '/marketing/client-logos',
-    '/marketing/recognitions'
+    '/marketing/logos'
   ],
   ai: [
     '/ai',
@@ -262,11 +261,7 @@ test('every page the areas proposal lists is built, in its area and in its sideb
 
 // Team pages the owner opened before the SSO gate (ROADMAP 2.23): they show their content,
 // still noindex and out of search, until the gate covers them.
-const TEAM_OPEN = new Set([
-  '/marketing/client-logos',
-  '/marketing/recognitions',
-  '/product-ui/demos'
-])
+const TEAM_OPEN = new Set(['/marketing/logos', '/product-ui/demos'])
 
 test('a page still being written has its own body file with a Coming soon state', () => {
   for (const path of PLANNED_PAGES.map((page) => page.path)) {
@@ -275,18 +270,18 @@ test('a page still being written has its own body file with a Coming soon state'
     if (!TEAM_OPEN.has(path) && path !== '/product-ui/demos')
       assert.match(read(file), /<PlannedNotice/, file)
   }
-  assert.match(
-    read('src/pages/planned/marketing-client-logos.vue'),
-    /from 'virtual:docs-client-logos'/
-  )
-  const logos = clientLogoExports()
-  assert.ok(logos.length > 200, 'every client logo the package exports')
-  for (const [file, specifier] of logos)
-    assert.equal(specifier, `@aziontech/ui/assets/${file}`, file)
-  assert.match(
-    read('src/pages/planned/marketing-recognitions.vue'),
-    /from '@aziontech\/ui\/assets\/recognition-registry'/
-  )
+  const logosPage = read('src/pages/planned/marketing-logos.vue')
+  assert.match(logosPage, /from 'virtual:docs-logo-files'/)
+  assert.match(logosPage, /from '@aziontech\/ui\/assets\/recognition-registry'/)
+  const logos = logoFileExports()
+  assert.ok(logos.length > 180, 'every client, investor and partner logo the package exports')
+  for (const [path, specifier] of logos)
+    assert.equal(specifier, `@aziontech/ui/assets/${path.split('/')[1]}`, path)
+  for (const group of ['clients', 'investors', 'partners'])
+    assert.ok(
+      logos.some(([path]) => path.startsWith(`${group}/`)),
+      `${group} logo files`
+    )
   assert.match(read('src/pages/brand-page.vue'), /from '\.\/planned\/brand\.vue'/)
   assert.match(read('src/pages/brand-voice-page.vue'), /from '\.\/planned\/brand-voice\.vue'/)
   const notice = read('src/components/planned-notice.vue')

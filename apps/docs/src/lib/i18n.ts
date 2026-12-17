@@ -62,7 +62,6 @@ const en = {
   footerAzionUi: 'Azion UI',
   siteName: 'Design',
   siteTitle: 'Azion Design',
-  guides: 'Guides',
   footerAzion: 'Azion',
   footerGithub: 'GitHub',
   footerNpm: 'npm',
@@ -93,6 +92,11 @@ const en = {
   howItIsBuilt: 'How it is built',
   galleryExamples: '{count} examples',
   galleryLayout: 'Example layout',
+  galleryPreviousPage: 'Previous: {name}',
+  galleryNextPage: 'Next: {name}',
+  galleryPageNavigation: 'Component pages',
+  galleryFirstPage: 'This is the first component',
+  galleryLastPage: 'This is the last component',
   galleryTwoColumns: 'Two columns',
   galleryOneColumn: 'One column',
   galleryViewCode: 'View code',
@@ -296,7 +300,6 @@ const en = {
   brandPhotographyNote: 'The brand owner will supply the style and the sample photos.',
   illustrationsLead:
     'Product scenes drawn as inline SVG and repainted from the theme. Pass the name to Illustration.',
-  iconsAssetLead: 'Every class of @aziontech/icons, searchable, with click to copy.',
   iconsLead:
     'Every icon of @aziontech/icons, grouped as Azion products and platform, interface glyphs and third-party logos. Select one to copy it.',
   brandOnDark: 'On dark',
@@ -416,7 +419,7 @@ const en = {
       lead: 'The brand typefaces, the sizes for headlines and print, and how they relate to the product type, Rubik and Roboto Mono.'
     },
     brandPartners: {
-      title: 'Partners and co-branding',
+      title: 'Co-branding',
       summary: 'How the Azion logo sits next to another logo.',
       lead: 'How the Azion logo sits next to a partner or customer logo, the extended technologies lockup for administrative documents, and the tagline lockup.'
     },
@@ -533,15 +536,11 @@ const en = {
       summary: 'Badges, booth banners and stage screens.',
       lead: 'Event badges, booth banners, stage backdrops and the screens shown between talks, with the Azion brand.'
     },
-    templatesClientLogos: {
-      title: 'Client logos',
-      summary: 'Logos of Azion clients, for the Azion team.',
-      lead: 'The logos of Azion clients, in color, one-ink and reversed versions. They are for the Azion team only and are kept apart from the public brand marks.'
-    },
-    templatesRecognitions: {
-      title: 'Recognitions',
-      summary: 'Analyst firms, review sites and their badges, for the Azion team.',
-      lead: 'The logos of the analyst firms and review sites that recognize Azion, and their badges, for a light and a dark surface. They are for the Azion team only and are kept apart from the public brand marks.'
+    templatesLogos: {
+      title: 'Logos',
+      summary:
+        'Every logo Azion shows next to its own: clients, investors, technology, partners and recognitions.',
+      lead: 'The logos Azion uses in decks, documents and pages, in one place. Each file comes in the versions its owner publishes, shown on a light and a dark surface. The page is for the Azion team: use a client, investor or partner logo only where Azion has the right to show it.'
     }
   },
   logo: 'Logo',

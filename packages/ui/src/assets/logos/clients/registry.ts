@@ -1,10 +1,8 @@
 import agibankColor from './agibank-extended-color.svg'
 import agibank from './agibank-extended-reversed.svg'
-import americaMovil from './america-movil-extended-color.svg'
 import { CLIENT_BRANDS, type ClientBrand, normalizeClientName } from './brands'
 import caixa from './caixa-extended-color.svg'
 import caixaSymbol from './caixa-symbol-color.svg'
-import cocaCola from './coca-cola-extended-color.svg'
 import dafitiMono from './dafiti-extended-mono.svg'
 import dafiti from './dafiti-extended-reversed.svg'
 import exame from './exame-extended-color.svg'
@@ -36,8 +34,6 @@ import gpaPhoto from './photos/gpa-photo.webp'
 import netshoesPhoto from './photos/netshoes-photo.webp'
 import primeVideoMono from './prime-video-extended-mono.svg'
 import primeVideo from './prime-video-extended-reversed.svg'
-import radwareColor from './radware-extended-color.svg'
-import radware from './radware-extended-reversed.svg'
 import renner from './renner-extended-color.svg'
 import rennerSymbol from './renner-symbol-reversed.svg'
 import traySymbol from './tray-symbol-color.svg'
@@ -73,8 +69,6 @@ export const KNOCKOUT_FILTER = 'brightness-0'
 export const CLIENTS: Client[] = [
   { name: 'Agibank', logo: agibank, logoLight: agibankColor },
   { name: 'iFood', logo: ifood, artwork: 'color' },
-  { name: 'Radware', logo: radware, logoLight: radwareColor },
-  { name: 'América Móvil', logo: americaMovil, artwork: 'color' },
   { name: 'GPA', logo: gpa, logoLight: gpaColor },
   { name: 'Fourbank', logo: fourbank, logoLight: fourbankColor },
   { name: 'Global Fashion Group', logo: globalFashionGroup, logoLight: globalFashionGroupMono },
@@ -108,7 +102,6 @@ export const CLIENTS: Client[] = [
     brand: CLIENT_BRANDS['renner']
   },
   { name: 'Netshoes', logo: netshoes, logoLight: netshoesColor },
-  { name: 'Coca-Cola', logo: cocaCola, artwork: 'color' },
   { name: 'Prime Video', logo: primeVideo, logoLight: primeVideoMono },
   { name: 'Dafiti', logo: dafiti, logoLight: dafitiMono },
   { name: 'Caixa', logo: caixa, artwork: 'color' },

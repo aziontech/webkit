@@ -1060,7 +1060,10 @@ export const es: Messages = {
     collapse: 'Contraer',
     collapseNamed: 'Contraer {label}',
     expand: 'Expandir',
-    expandNamed: 'Expandir {label}'
+    expandNamed: 'Expandir {label}',
+    filterPlaceholder: 'Filtrar…',
+    filterNamed: 'Filtrar {label}',
+    switchLevel: 'Ir a otra sección'
   },
   messageThread: {
     label: 'Conversación',

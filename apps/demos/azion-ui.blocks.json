@@ -6226,7 +6226,7 @@
           "path": "src/blocks/page-home.sample.ts",
           "source": "blocks/page/page-home/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:34cf9ea3d34b303fce581c27ed42ad9987acb5994e3ac1dc133596dd43cdb31b"
+          "checksum": "sha256:0755e6914056d97087ade6a59beb41bfa6e9a0b58a2571c861c18ca9f508748b"
         },
         {
           "path": "src/blocks/page-home.vue",

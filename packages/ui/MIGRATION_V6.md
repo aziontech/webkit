@@ -257,12 +257,16 @@ market name (`paginator`, `message`, `modal`, `sheet`, `tiles`, `segmented-contr
 component.
 
 Client logo files spell the brand one word per word, and the codemod rewrites their import paths:
-`assets/americamovil-*` → `assets/america-movil-*`, `cocacola` → `coca-cola`, `primevideo` →
-`prime-video`, `gfg` → `global-fashion-group`, `calvinklein` → `calvin-klein`, `crateandbarrel` →
-`crate-and-barrel`, `gruposabemi` → `grupo-sabemi`, `lojadomecanico` → `loja-do-mecanico`,
-`lojaintegrada` → `loja-integrada`, `newbalance` → `new-balance`, `omeleteco` → `omelete-co`,
-`queroquero` → `quero-quero`, `rocketchat` → `rocket-chat`, `todocartoes` → `todo-cartoes`,
-`getninjas` → `get-ninjas` (each `-extended-*` / `-symbol-*` file).
+`assets/primevideo-*` → `assets/prime-video-*`, `gfg` → `global-fashion-group`, `calvinklein` →
+`calvin-klein`, `gruposabemi` → `grupo-sabemi`, `lojadomecanico` → `loja-do-mecanico`,
+`lojaintegrada` → `loja-integrada`, `omeleteco` → `omelete-co`, `queroquero` → `quero-quero`,
+`rocketchat` → `rocket-chat`, `todocartoes` → `todo-cartoes`, `getninjas` → `get-ninjas` (each
+`-extended-*` / `-symbol-*` file).
+
+Ten client logos are gone in v6, with no replacement: América Móvil, Americanas, Coca-Cola, Crate &
+Barrel, Incognia, Motorola, New Balance, Panasonic, Saraiva and Submarino. The codemod warns on each
+import; keep your own copy of the file if a page still needs it. The `america-movil` and `coca-cola`
+brand marks are gone too: `Marquee` prints an unknown name as a text wordmark.
 
 ## 3. Renamed props and values
 

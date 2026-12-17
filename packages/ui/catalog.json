@@ -694,14 +694,8 @@
   "article-cards": "article-cards-section",
   "article-highlight": "article-highlight-section",
   "article-index": "article-index-section",
-  "assets/americamovil-extended-color.svg": "assets/america-movil-extended-color.svg",
   "assets/calvinklein-extended-mono.svg": "assets/calvin-klein-extended-mono.svg",
   "assets/calvinklein-extended-reversed.svg": "assets/calvin-klein-extended-reversed.svg",
-  "assets/cocacola-extended-color.svg": "assets/coca-cola-extended-color.svg",
-  "assets/cocacola-extended-mono.svg": "assets/coca-cola-extended-mono.svg",
-  "assets/cocacola-extended-reversed.svg": "assets/coca-cola-extended-reversed.svg",
-  "assets/crateandbarrel-extended-mono.svg": "assets/crate-and-barrel-extended-mono.svg",
-  "assets/crateandbarrel-extended-reversed.svg": "assets/crate-and-barrel-extended-reversed.svg",
   "assets/getninjas-extended-mono.svg": "assets/get-ninjas-extended-mono.svg",
   "assets/getninjas-extended-reversed.svg": "assets/get-ninjas-extended-reversed.svg",
   "assets/gfg-extended-mono.svg": "assets/global-fashion-group-extended-mono.svg",
@@ -716,9 +710,6 @@
   "assets/lojaintegrada-extended-color.svg": "assets/loja-integrada-extended-color.svg",
   "assets/lojaintegrada-extended-reversed.svg": "assets/loja-integrada-extended-reversed.svg",
   "assets/netshoes-photo.jpg": "assets/netshoes-photo.webp",
-  "assets/newbalance-extended-color.svg": "assets/new-balance-extended-color.svg",
-  "assets/newbalance-extended-mono.svg": "assets/new-balance-extended-mono.svg",
-  "assets/newbalance-extended-reversed.svg": "assets/new-balance-extended-reversed.svg",
   "assets/omeleteco-extended-mono.svg": "assets/omelete-co-extended-mono.svg",
   "assets/omeleteco-extended-reversed.svg": "assets/omelete-co-extended-reversed.svg",
   "assets/primevideo-extended-color.svg": "assets/prime-video-extended-color.svg",
@@ -861,6 +852,40 @@
  "removed": {
   "article-index-blog": "ArticleIndexSection from @aziontech/ui/article-index-section (filters defaults to category-search)",
   "article-index-resource-hub": "ArticleIndexSection from @aziontech/ui/article-index-section with filters=\"facets\"",
+  "assets/america-movil-extended-color.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/americamovil-extended-color.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/americanas-extended-color.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/americanas-extended-mono.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/americanas-extended-reversed.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/coca-cola-extended-color.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/coca-cola-extended-mono.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/coca-cola-extended-reversed.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/cocacola-extended-color.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/cocacola-extended-mono.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/cocacola-extended-reversed.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/crate-and-barrel-extended-mono.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/crate-and-barrel-extended-reversed.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/crateandbarrel-extended-mono.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/crateandbarrel-extended-reversed.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/incognia-extended-color.png": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/motorola-extended-color.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/motorola-extended-mono.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/motorola-extended-reversed.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/new-balance-extended-color.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/new-balance-extended-mono.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/new-balance-extended-reversed.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/newbalance-extended-color.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/newbalance-extended-mono.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/newbalance-extended-reversed.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/panasonic-extended-color.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/panasonic-extended-mono.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/panasonic-extended-reversed.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/saraiva-extended-color.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/saraiva-extended-mono.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/saraiva-extended-reversed.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/submarino-extended-color.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/submarino-extended-mono.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
+  "assets/submarino-extended-reversed.svg": "the logo was removed in v6: Azion no longer shows this client; keep your own copy of the file if a page still needs it",
   "banner": "CallToAction from @aziontech/ui/call-to-action with variant=\"announcement\"; the aside slot becomes the default slot",
   "calendar-preset": "DatePicker picks one date and has no presets; for preset ranges use DateRangePicker with relative-options",
   "closing-call-to-action-agents": "ClosingCallToActionSection from @aziontech/ui/closing-call-to-action-section with variant=\"primary\" and the same audiences, typedLead, typedWords and description",
@@ -5092,7 +5117,7 @@
    "kind": "component",
    "compoundRoot": true,
    "treeShakeableImport": "@aziontech/ui/sidebar-menu-root",
-   "subcomponents": ["@aziontech/ui/sidebar-menu-group","@aziontech/ui/sidebar-menu-sub","@aziontech/ui/sidebar-menu-sub-trigger","@aziontech/ui/sidebar-menu-sub-content","@aziontech/ui/sidebar-menu-back","@aziontech/ui/sidebar-menu-item"],
+   "subcomponents": ["@aziontech/ui/sidebar-menu-group","@aziontech/ui/sidebar-menu-sub","@aziontech/ui/sidebar-menu-sub-trigger","@aziontech/ui/sidebar-menu-sub-content","@aziontech/ui/sidebar-menu-back","@aziontech/ui/sidebar-menu-filter","@aziontech/ui/sidebar-menu-item"],
    "category": "navigation",
    "structure": "composition",
    "ariaPatterns": ["disclosure"],
@@ -5160,6 +5185,16 @@
    "attached": false,
    "surface": "app",
    "docsFile": "catalog/components/sidebar-menu-back.json"
+  },
+  "sidebar-menu-filter": {
+   "import": "@aziontech/ui/sidebar-menu-filter",
+   "target": "./src/components/navigation/sidebar-menu/sidebar-menu-filter/sidebar-menu-filter.vue",
+   "kind": "subcomponent",
+   "parent": "sidebar-menu",
+   "treeShakeableImport": "@aziontech/ui/sidebar-menu-filter",
+   "attached": false,
+   "surface": "app",
+   "docsFile": "catalog/components/sidebar-menu-filter.json"
   },
   "sidebar-menu-item": {
    "import": "@aziontech/ui/sidebar-menu-item",
@@ -5971,34 +6006,6 @@
    "treeShakeableImport": "@aziontech/ui/assets/alpargatas-extended-mono.svg",
    "surface": "site"
   },
-  "assets/america-movil-extended-color.svg": {
-   "import": "@aziontech/ui/assets/america-movil-extended-color.svg",
-   "target": "./src/assets/logos/clients/america-movil-extended-color.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/america-movil-extended-color.svg",
-   "surface": "site"
-  },
-  "assets/americanas-extended-color.svg": {
-   "import": "@aziontech/ui/assets/americanas-extended-color.svg",
-   "target": "./src/assets/logos/clients/americanas-extended-color.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/americanas-extended-color.svg",
-   "surface": "site"
-  },
-  "assets/americanas-extended-mono.svg": {
-   "import": "@aziontech/ui/assets/americanas-extended-mono.svg",
-   "target": "./src/assets/logos/clients/americanas-extended-mono.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/americanas-extended-mono.svg",
-   "surface": "site"
-  },
-  "assets/americanas-extended-reversed.svg": {
-   "import": "@aziontech/ui/assets/americanas-extended-reversed.svg",
-   "target": "./src/assets/logos/clients/americanas-extended-reversed.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/americanas-extended-reversed.svg",
-   "surface": "site"
-  },
   "assets/angeloni-extended-color.svg": {
    "import": "@aziontech/ui/assets/angeloni-extended-color.svg",
    "target": "./src/assets/logos/clients/angeloni-extended-color.svg",
@@ -6286,27 +6293,6 @@
    "treeShakeableImport": "@aziontech/ui/assets/cobasi-extended-color.svg",
    "surface": "site"
   },
-  "assets/coca-cola-extended-color.svg": {
-   "import": "@aziontech/ui/assets/coca-cola-extended-color.svg",
-   "target": "./src/assets/logos/clients/coca-cola-extended-color.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/coca-cola-extended-color.svg",
-   "surface": "site"
-  },
-  "assets/coca-cola-extended-mono.svg": {
-   "import": "@aziontech/ui/assets/coca-cola-extended-mono.svg",
-   "target": "./src/assets/logos/clients/coca-cola-extended-mono.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/coca-cola-extended-mono.svg",
-   "surface": "site"
-  },
-  "assets/coca-cola-extended-reversed.svg": {
-   "import": "@aziontech/ui/assets/coca-cola-extended-reversed.svg",
-   "target": "./src/assets/logos/clients/coca-cola-extended-reversed.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/coca-cola-extended-reversed.svg",
-   "surface": "site"
-  },
   "assets/codex-symbol-mono.svg": {
    "import": "@aziontech/ui/assets/codex-symbol-mono.svg",
    "target": "./src/assets/logos/agents/codex-symbol-mono.svg",
@@ -6384,20 +6370,6 @@
    "target": "./src/assets/logos/certifications/cpra-symbol-color.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/cpra-symbol-color.svg",
-   "surface": "site"
-  },
-  "assets/crate-and-barrel-extended-mono.svg": {
-   "import": "@aziontech/ui/assets/crate-and-barrel-extended-mono.svg",
-   "target": "./src/assets/logos/clients/crate-and-barrel-extended-mono.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/crate-and-barrel-extended-mono.svg",
-   "surface": "site"
-  },
-  "assets/crate-and-barrel-extended-reversed.svg": {
-   "import": "@aziontech/ui/assets/crate-and-barrel-extended-reversed.svg",
-   "target": "./src/assets/logos/clients/crate-and-barrel-extended-reversed.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/crate-and-barrel-extended-reversed.svg",
    "surface": "site"
   },
   "assets/crefisa-extended-color.svg": {
@@ -7058,13 +7030,6 @@
    "treeShakeableImport": "@aziontech/ui/assets/ifood-symbol-color.svg",
    "surface": "site"
   },
-  "assets/incognia-extended-color.png": {
-   "import": "@aziontech/ui/assets/incognia-extended-color.png",
-   "target": "./src/assets/logos/clients/incognia-extended-color.png",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/incognia-extended-color.png",
-   "surface": "site"
-  },
   "assets/infoblox-extended-mono.svg": {
    "import": "@aziontech/ui/assets/infoblox-extended-mono.svg",
    "target": "./src/assets/logos/frameworks/infoblox-extended-mono.svg",
@@ -7347,14 +7312,14 @@
   },
   "assets/monashees-extended-mono.svg": {
    "import": "@aziontech/ui/assets/monashees-extended-mono.svg",
-   "target": "./src/assets/logos/clients/monashees-extended-mono.svg",
+   "target": "./src/assets/logos/investors/monashees-extended-mono.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/monashees-extended-mono.svg",
    "surface": "site"
   },
   "assets/monashees-extended-reversed.svg": {
    "import": "@aziontech/ui/assets/monashees-extended-reversed.svg",
-   "target": "./src/assets/logos/clients/monashees-extended-reversed.svg",
+   "target": "./src/assets/logos/investors/monashees-extended-reversed.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/monashees-extended-reversed.svg",
    "surface": "site"
@@ -7364,27 +7329,6 @@
    "target": "./src/assets/logos/frameworks/mongodb-symbol-color.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/mongodb-symbol-color.svg",
-   "surface": "site"
-  },
-  "assets/motorola-extended-color.svg": {
-   "import": "@aziontech/ui/assets/motorola-extended-color.svg",
-   "target": "./src/assets/logos/clients/motorola-extended-color.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/motorola-extended-color.svg",
-   "surface": "site"
-  },
-  "assets/motorola-extended-mono.svg": {
-   "import": "@aziontech/ui/assets/motorola-extended-mono.svg",
-   "target": "./src/assets/logos/clients/motorola-extended-mono.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/motorola-extended-mono.svg",
-   "surface": "site"
-  },
-  "assets/motorola-extended-reversed.svg": {
-   "import": "@aziontech/ui/assets/motorola-extended-reversed.svg",
-   "target": "./src/assets/logos/clients/motorola-extended-reversed.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/motorola-extended-reversed.svg",
    "surface": "site"
   },
   "assets/mysql-symbol-reversed.svg": {
@@ -7441,27 +7385,6 @@
    "target": "./src/assets/logos/clients/photos/netshoes-photo.webp",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/netshoes-photo.webp",
-   "surface": "site"
-  },
-  "assets/new-balance-extended-color.svg": {
-   "import": "@aziontech/ui/assets/new-balance-extended-color.svg",
-   "target": "./src/assets/logos/clients/new-balance-extended-color.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/new-balance-extended-color.svg",
-   "surface": "site"
-  },
-  "assets/new-balance-extended-mono.svg": {
-   "import": "@aziontech/ui/assets/new-balance-extended-mono.svg",
-   "target": "./src/assets/logos/clients/new-balance-extended-mono.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/new-balance-extended-mono.svg",
-   "surface": "site"
-  },
-  "assets/new-balance-extended-reversed.svg": {
-   "import": "@aziontech/ui/assets/new-balance-extended-reversed.svg",
-   "target": "./src/assets/logos/clients/new-balance-extended-reversed.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/new-balance-extended-reversed.svg",
    "surface": "site"
   },
   "assets/nextjs-symbol-mono.svg": {
@@ -7560,27 +7483,6 @@
    "target": "./src/assets/logos/agents/opencode-symbol-mono.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/opencode-symbol-mono.svg",
-   "surface": "site"
-  },
-  "assets/panasonic-extended-color.svg": {
-   "import": "@aziontech/ui/assets/panasonic-extended-color.svg",
-   "target": "./src/assets/logos/clients/panasonic-extended-color.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/panasonic-extended-color.svg",
-   "surface": "site"
-  },
-  "assets/panasonic-extended-mono.svg": {
-   "import": "@aziontech/ui/assets/panasonic-extended-mono.svg",
-   "target": "./src/assets/logos/clients/panasonic-extended-mono.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/panasonic-extended-mono.svg",
-   "surface": "site"
-  },
-  "assets/panasonic-extended-reversed.svg": {
-   "import": "@aziontech/ui/assets/panasonic-extended-reversed.svg",
-   "target": "./src/assets/logos/clients/panasonic-extended-reversed.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/panasonic-extended-reversed.svg",
    "surface": "site"
   },
   "assets/panvel-extended-color.svg": {
@@ -7844,14 +7746,14 @@
   },
   "assets/qualcomm-extended-mono.svg": {
    "import": "@aziontech/ui/assets/qualcomm-extended-mono.svg",
-   "target": "./src/assets/logos/clients/qualcomm-extended-mono.svg",
+   "target": "./src/assets/logos/investors/qualcomm-extended-mono.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/qualcomm-extended-mono.svg",
    "surface": "site"
   },
   "assets/qualcomm-extended-reversed.svg": {
    "import": "@aziontech/ui/assets/qualcomm-extended-reversed.svg",
-   "target": "./src/assets/logos/clients/qualcomm-extended-reversed.svg",
+   "target": "./src/assets/logos/investors/qualcomm-extended-reversed.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/qualcomm-extended-reversed.svg",
    "surface": "site"
@@ -7893,21 +7795,21 @@
   },
   "assets/radware-extended-color.svg": {
    "import": "@aziontech/ui/assets/radware-extended-color.svg",
-   "target": "./src/assets/logos/clients/radware-extended-color.svg",
+   "target": "./src/assets/logos/partners/radware-extended-color.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/radware-extended-color.svg",
    "surface": "site"
   },
   "assets/radware-extended-mono.svg": {
    "import": "@aziontech/ui/assets/radware-extended-mono.svg",
-   "target": "./src/assets/logos/clients/radware-extended-mono.svg",
+   "target": "./src/assets/logos/partners/radware-extended-mono.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/radware-extended-mono.svg",
    "surface": "site"
   },
   "assets/radware-extended-reversed.svg": {
    "import": "@aziontech/ui/assets/radware-extended-reversed.svg",
-   "target": "./src/assets/logos/clients/radware-extended-reversed.svg",
+   "target": "./src/assets/logos/partners/radware-extended-reversed.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/radware-extended-reversed.svg",
    "surface": "site"
@@ -8116,27 +8018,6 @@
    "treeShakeableImport": "@aziontech/ui/assets/samsung-extended-reversed.svg",
    "surface": "site"
   },
-  "assets/saraiva-extended-color.svg": {
-   "import": "@aziontech/ui/assets/saraiva-extended-color.svg",
-   "target": "./src/assets/logos/clients/saraiva-extended-color.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/saraiva-extended-color.svg",
-   "surface": "site"
-  },
-  "assets/saraiva-extended-mono.svg": {
-   "import": "@aziontech/ui/assets/saraiva-extended-mono.svg",
-   "target": "./src/assets/logos/clients/saraiva-extended-mono.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/saraiva-extended-mono.svg",
-   "surface": "site"
-  },
-  "assets/saraiva-extended-reversed.svg": {
-   "import": "@aziontech/ui/assets/saraiva-extended-reversed.svg",
-   "target": "./src/assets/logos/clients/saraiva-extended-reversed.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/saraiva-extended-reversed.svg",
-   "surface": "site"
-  },
   "assets/serverless-symbol-color.svg": {
    "import": "@aziontech/ui/assets/serverless-symbol-color.svg",
    "target": "./src/assets/logos/frameworks/serverless-symbol-color.svg",
@@ -8219,27 +8100,6 @@
    "target": "./src/assets/logos/frameworks/stripe-extended-reversed.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/stripe-extended-reversed.svg",
-   "surface": "site"
-  },
-  "assets/submarino-extended-color.svg": {
-   "import": "@aziontech/ui/assets/submarino-extended-color.svg",
-   "target": "./src/assets/logos/clients/submarino-extended-color.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/submarino-extended-color.svg",
-   "surface": "site"
-  },
-  "assets/submarino-extended-mono.svg": {
-   "import": "@aziontech/ui/assets/submarino-extended-mono.svg",
-   "target": "./src/assets/logos/clients/submarino-extended-mono.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/submarino-extended-mono.svg",
-   "surface": "site"
-  },
-  "assets/submarino-extended-reversed.svg": {
-   "import": "@aziontech/ui/assets/submarino-extended-reversed.svg",
-   "target": "./src/assets/logos/clients/submarino-extended-reversed.svg",
-   "kind": "asset",
-   "treeShakeableImport": "@aziontech/ui/assets/submarino-extended-reversed.svg",
    "surface": "site"
   },
   "assets/supabase-symbol-color.svg": {
@@ -9633,11 +9493,11 @@
   },
   "brandMarks": {
    "title": "Brand marks",
-   "summary": "Client, analyst, partner and framework marks drawn as theme-aware SVG. Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `recognition` entry is an analyst firm, a review site or one of its badges: its logo files are for the Azion team (Marketing › Recognitions, `@aziontech/ui/assets/recognition-registry`) and it stays out of the public Brand marks gallery; a `wordmark` recognition (the G2 Leader and High Performer badges) renders as its label in plain text until its badge file ships. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.",
+   "summary": "Client, analyst, partner and framework marks drawn as theme-aware SVG. Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `recognition` entry is an analyst firm, a review site or one of its badges: its logo files are for the Azion team (`@aziontech/ui/assets/recognition-registry`); a `wordmark` recognition (the G2 Leader and High Performer badges) renders as its label in plain text until its badge file ships. A `client` entry is an Azion client and a `partner` entry an Azion partner: their logo files are for the Azion team. The docs site shows every non-framework mark, the client, investor and partner logo files and the recognitions on one team page, Marketing › Logos.",
    "unknown": "An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark.",
    "registry": "src/assets/logos/marks/registry.ts",
    "usedBy": ["client-quotes-section","hero","hero-form-section","hero-section","marquee","quote-tabs","site-page","template-gallery-section"],
-   "count": 68,
+   "count": 66,
    "file": "catalog/assets/brand-marks.json"
   },
   "productVisuals": {

@@ -2,9 +2,9 @@
 
 > Client, analyst, partner and framework marks drawn as theme-aware SVG.
 
-Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `recognition` entry is an analyst firm, a review site or one of its badges: its logo files are for the Azion team (Marketing › Recognitions, `@aziontech/ui/assets/recognition-registry`) and it stays out of the public Brand marks gallery; a `wordmark` recognition (the G2 Leader and High Performer badges) renders as its label in plain text until its badge file ships. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.
+Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `recognition` entry is an analyst firm, a review site or one of its badges: its logo files are for the Azion team (`@aziontech/ui/assets/recognition-registry`); a `wordmark` recognition (the G2 Leader and High Performer badges) renders as its label in plain text until its badge file ships. A `client` entry is an Azion client and a `partner` entry an Azion partner: their logo files are for the Azion team. The docs site shows every non-framework mark, the client, investor and partner logo files and the recognitions on one team page, Marketing › Logos.
 
-68 names. These are the only values the components accept. An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark. The MCP tool `list_assets({ kind: "brandMarks" })` returns the same list (with a `query` to filter), and `catalog.json#assets.brandMarks` points at it as data.
+66 names. These are the only values the components accept. An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark. The MCP tool `list_assets({ kind: "brandMarks" })` returns the same list (with a `query` to filter), and `catalog.json#assets.brandMarks` points at it as data.
 
 Used by: [ClientQuotesSection](../components/client-quotes-section.md), [Hero](../components/hero.md), [HeroFormSection](../components/hero-form-section.md), [HeroSection](../components/hero-section.md), [Marquee](../components/marquee.md), [QuoteTabs](../components/quote-tabs.md), [SitePage](../components/site-page.md), [TemplateGallerySection](../components/template-gallery-section.md).
 
@@ -27,7 +27,6 @@ Used by: [ClientQuotesSection](../components/client-quotes-section.md), [Hero](.
 | `agibank` | Agibank | Mark (client, Azion team only) |
 | `amazon-kinesis` | Amazon Kinesis | Mark |
 | `amazon-s3` | Amazon S3 | Mark |
-| `america-movil` | América Móvil | Mark (client, Azion team only) |
 | `angular` | Angular | Mark |
 | `anthropic` | Anthropic | Mark |
 | `astro` | Astro | Mark |
@@ -37,7 +36,6 @@ Used by: [ClientQuotesSection](../components/client-quotes-section.md), [Hero](.
 | `bigquery` | Google BigQuery | Mark |
 | `caixa` | Caixa | Mark (client, Azion team only) |
 | `cloudflare-workers` | Cloudflare Workers | Mark |
-| `coca-cola` | Coca-Cola | Mark (client, Azion team only) |
 | `contabilizei` | Contabilizei | Mark (client, Azion team only) |
 | `dafiti` | Dafiti | Mark (client, Azion team only) |
 | `datadog` | Datadog | Mark |
@@ -81,7 +79,7 @@ Used by: [ClientQuotesSection](../components/client-quotes-section.md), [Hero](.
 | `preact` | Preact | Mark |
 | `prime-video` | Prime Video | Mark (client, Azion team only) |
 | `qwik` | Qwik | Mark |
-| `radware` | Radware | Mark (client, Azion team only) |
+| `radware` | Radware | Mark (partner, Azion team only) |
 | `react` | React | Mark |
 | `remix` | Remix | Mark |
 | `renner` | Renner | Mark (client, Azion team only) |
