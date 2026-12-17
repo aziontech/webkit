@@ -27,6 +27,12 @@ import { useToastRegion } from '../../toast-region'
 useToastRegion()
 
 afterEach(() => cleanup())
+
+const shownStatuses = (root: HTMLElement) =>
+  within(root)
+    .getAllByRole('status')
+    .filter((status) => !status.closest('[hidden]'))
+
 describe('detail/detail-deployment-logs', () => {
   it('holds skeleton lines while loading and never shows the sample run', () => {
     const view = render(DetailDeploymentLogs, { props: { loading: true } })
@@ -47,7 +53,9 @@ describe('detail/detail-deployment-logs', () => {
     const view = render(DetailDeploymentLogs)
     const root = view.container as HTMLElement
     expect(view.getByRole('heading', { name: 'Deployment logs', level: 2 })).toBeTruthy()
-    expect(within(root).getByRole('status').textContent).toMatch(/3\/8 steps\s*Build/)
+    const statuses = shownStatuses(root)
+    expect(statuses).toHaveLength(1)
+    expect(statuses[0]!.textContent).toMatch(/3\/8 steps\s*Build/)
     expect(view.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('38')
     const publish = within(root).getByText('Publish').closest('button') as HTMLElement
     expect(publish.textContent).not.toMatch(/\d+s/)
@@ -55,7 +63,7 @@ describe('detail/detail-deployment-logs', () => {
 
   it('announces the run in one status region and gives every step its status in words', () => {
     const view = render(DetailDeploymentLogs)
-    expect(within(view.container as HTMLElement).getAllByRole('status')).toHaveLength(1)
+    expect(shownStatuses(view.container as HTMLElement)).toHaveLength(1)
     const triggers = view.getAllByRole('button', { expanded: false })
     expect(triggers.some((trigger) => /Done/.test(trigger.textContent ?? ''))).toBe(true)
     expect(triggers.some((trigger) => /Not started/.test(trigger.textContent ?? ''))).toBe(true)

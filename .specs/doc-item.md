@@ -3,10 +3,10 @@ name: doc-item
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 3
-checksum: 7cd1204a6300170b71d227621c47abb1324f67c0730fb5f951a8ad0d9278ac55
+spec_version: 4
+checksum: 7e8b70b12bfc36b432a95ae72d3b1a29f711adeb4e1243e0788051103c757282
 created: 2026-08-22
-last_updated: 2026-12-15
+last_updated: 2026-12-17
 ---
 
 # DocItem — Component Spec
@@ -95,7 +95,7 @@ One row of the documentation's related-content list: a leading glyph in a framed
 - The anchor appears on data, not on a mode prop: the title wraps in an anchor when `href` is set, and the trailing glyph region renders only then
 - An external destination (absolute URL, `mailto:`, or explicit `target="_blank"`) swaps the chevron for the diagonal arrow (mirrored in right-to-left, so it points up and toward the inline end and its hover nudge follows it) and, for `target="_blank"`, adds `rel="noopener noreferrer"`
 - `data-doc-chrome` is the `DocProse` contract (prose rules stop at the row's edge)
-- Inline code: the chip `DocProse` defines (`.text-label-code-sm`, one step under the 14px text around it, 2px block padding (`py-0.5`), `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` only under `forced-colors`, `wrap-anywhere` + `box-decoration-clone`), so it is never taller than the `.text-body-sm` line and chips on consecutive wrapped lines keep at least a 1px gap; code inside `pre` never takes the chip (`src/test/inline-code.test.ts`)
+- Inline code: the chip `DocProse` defines (`.text-label-code-sm`, one step under the 14px text around it, 1px block padding (`py-px`), `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` only under `forced-colors`, `wrap-anywhere` + `box-decoration-clone`), so it is never taller than the `.text-body-sm` line and chips on consecutive wrapped lines keep at least a 1px gap; code inside `pre` never takes the chip (`src/test/inline-code.test.ts`)
 - Below `sm` an internal link drops its chevron column (the whole row is already the link), so the text gets the row width; an external link keeps its new-tab arrow.
 
 ## Motion & Animations

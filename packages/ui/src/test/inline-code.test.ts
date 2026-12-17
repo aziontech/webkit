@@ -1,7 +1,8 @@
 import './reflow.css'
+import '../../../theme/dist/fonts.css'
 
 import { render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
 import CodeBlock from '../components/code/code-block/code-block.vue'
@@ -48,6 +49,13 @@ const Narrow = defineComponent({
 })
 
 describe('inline code chips on wrapped lines', () => {
+  beforeAll(async () => {
+    await document.fonts.load('400 12px "Roboto Mono"')
+    await document.fonts.load('400 14px "Roboto Mono"')
+    await document.fonts.load('400 14px Rubik')
+    await document.fonts.load('400 16px Rubik')
+  })
+
   it('keep a gap in a DocProse table cell', () => {
     const { container } = render(() =>
       h(Narrow, null, () =>

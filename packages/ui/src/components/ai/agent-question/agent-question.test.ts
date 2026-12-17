@@ -103,8 +103,10 @@ describe('AgentQuestion', () => {
     })
     const field = getByRole('textbox', { name: 'Which domain should I use?' })
     expect(field).toHaveAttribute('placeholder', 'example.com')
+    expect(field).not.toHaveAttribute('dir')
+    await userEvent.type(field, 'shop.example.com')
     expect(field).toHaveAttribute('dir', 'auto')
-    await userEvent.type(field, 'shop.example.com{Enter}')
+    await userEvent.keyboard('{Enter}')
     const [event, value] = emitted<unknown[]>('submit')![0]!
     expect(event).toBeInstanceOf(Event)
     expect(value).toBe('shop.example.com')
@@ -477,7 +479,9 @@ describe('AgentQuestion', () => {
       modelValue: ['staging', 'production'],
       status: 'success'
     })
-    expect(getByTestId('agent-question__outcome')).toHaveTextContent('Staging, Production')
+    expect(getByTestId('agent-question__outcome')).toHaveTextContent(
+      `Answered: ${isolate('Staging, Production')}`
+    )
   })
 
   it('counts the question in a run only when the run holds more than one', async () => {

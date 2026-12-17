@@ -808,9 +808,9 @@ describe('SchemaForm', () => {
       expect(trigger.getAttribute('aria-expanded')).toBe('false')
       const folded = view.container.querySelector('[data-widget="section"]:not(fieldset)')!
       expect(folded.classList).toContain('[--accordion-inset:0]')
-      expect(view.queryByLabelText(/Retries/)).toBeNull()
+      expect(view.getByLabelText(/Retries/).closest('[hidden]')).not.toBeNull()
       await fireEvent.click(trigger)
-      await waitFor(() => expect(view.getByLabelText(/Retries/)).toBeTruthy())
+      await waitFor(() => expect(view.getByLabelText(/Retries/).closest('[hidden]')).toBeNull())
     })
 
     it('opens a folded section when validate() lands on it', async () => {

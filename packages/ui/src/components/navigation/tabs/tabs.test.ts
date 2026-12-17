@@ -112,7 +112,7 @@ describe('Tabs', () => {
         const second = getByText('Content two') as HTMLElement
         expect(second).toHaveAttribute('data-entering')
         expect(second.className).toContain(
-          'data-[entering]:not-data-[enter-from]:animate-content-enter'
+          'not-data-[enter-from]:data-[entering]:animate-content-enter'
         )
         expect(second.className).toContain('motion-reduce:animate-none')
         expect(second).not.toHaveAttribute('data-slide')

@@ -70,9 +70,9 @@ describe('account/account-deployment-settings', () => {
       'Service defaults'
     ])
     expect(view.getByRole('button', { name: 'Refresh' })).toBeTruthy()
-    expect(view.queryByRole('list', { name: 'Services' })).toBeNull()
+    expect(view.getByRole('list', { name: 'Services' }).closest('[hidden]')).not.toBeNull()
     await openTab(view, 'Services')
-    expect(view.getByRole('list', { name: 'Services' })).toBeTruthy()
+    expect(view.getByRole('list', { name: 'Services' }).closest('[hidden]')).toBeNull()
     await openTab(view, 'Service defaults')
     expect(view.getByRole('combobox', { name: 'Binding policy' })).toBeTruthy()
     expect(view.emitted<unknown[]>('update:tab')?.map(([value]) => value)).toEqual([
@@ -188,7 +188,9 @@ describe('account/account-deployment-settings', () => {
       }
     ]
     const view = render(BuildDeployment, { props: { settings, services } })
-    await waitFor(() => expect(view.getByText('acme-store')).toBeTruthy())
+    await waitFor(() =>
+      expect(view.container.querySelector('table')?.textContent).toContain('acme-store')
+    )
     expect(view.queryByText('legacy-rollout')).toBeNull()
     await openTab(view, 'Services')
     await waitFor(() => expect(view.getByText('acme-shop')).toBeTruthy())
