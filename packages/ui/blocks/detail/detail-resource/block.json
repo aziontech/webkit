@@ -87,6 +87,7 @@
     "parts/build-branch-row.vue",
     "parts/build-command-row.vue",
     "parts/build-repository-row.vue",
+    "parts/build-token-group.vue",
     "parts/application-build-overview.vue",
     "parts/application-build-page.vue",
     "parts/deploy-action.vue",

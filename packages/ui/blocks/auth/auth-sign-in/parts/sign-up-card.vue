@@ -4,11 +4,11 @@
   import Card from '@aziontech/ui/card'
   import PageHeader from '@aziontech/ui/page-header'
   import Separator from '@aziontech/ui/separator'
-  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import type { SignInProvider, SignInValues } from '../auth-sign-in.vue'
-  import { fillCopy, resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
+  import { useSignInCopy } from '../composables/use-sign-in-copy'
+  import { fillCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { emailError, newPasswordError } from '../lib/sign-in-rules'
   import EmailField from './email-field.vue'
   import PasswordField from './password-field.vue'
@@ -44,11 +44,7 @@
     submit: [event: Event, values: SignInValues]
   }>()
 
-  const { locale } = useLocale()
-  const copy = computed<SignInCopy>(() => ({
-    ...resolveSignInCopy(locale.value),
-    ...props.labels
-  }))
+  const copy = useSignInCopy(() => props.labels)
 
   const email = ref(props.defaultEmail)
   const password = ref('')

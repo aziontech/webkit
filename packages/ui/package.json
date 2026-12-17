@@ -4430,6 +4430,9 @@
       "compliance-logos-section": [
         "./types/components/section/compliance-logos-section/compliance-logos-section.vue.d.ts"
       ],
+      "connectors-section": [
+        "./types/components/section/connectors-section/connectors-section.vue.d.ts"
+      ],
       "contact-hub-section": [
         "./types/components/section/contact-hub-section/contact-hub-section.vue.d.ts"
       ],

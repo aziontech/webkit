@@ -25,7 +25,11 @@
     src?: string
     /** Alternative text describing what the image shows; empty keeps it decorative. */
     alt?: string
-    /** Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. */
+    /**
+     * Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the
+     * page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep
+     * it lazy.
+     */
     fetchPriority?: MediaTileFetchPriority
     /**
      * Inset the media — inside the frame in the `frame` register, from the cell's edges in `plain`. Turn

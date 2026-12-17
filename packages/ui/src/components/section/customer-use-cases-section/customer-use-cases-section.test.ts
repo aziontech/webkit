@@ -114,7 +114,9 @@ describe('CustomerUseCasesSection', () => {
   })
 
   it('has no a11y violations with a linked item', async () => {
-    const { container } = band({ items: [{ ...items[0], href: '/marketplace' }, ...items.slice(1)] })
+    const { container } = band({
+      items: [{ ...items[0], href: '/marketplace' }, ...items.slice(1)]
+    })
 
     await expectNoA11yViolations(container)
   })

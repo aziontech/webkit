@@ -100,7 +100,10 @@
         <span
           :data-wide="wide ? '' : undefined"
           class="hidden items-center gap-(--spacing-xs) @min-[40rem]/dashboard:flex"
-          :class="{ '@min-[64rem]/dashboard:hidden @min-[80rem]/dashboard:flex': fit !== 'sm', 'data-wide:@min-[64rem]/dashboard:flex': fit === 'wide' }"
+          :class="{
+            '@min-[64rem]/dashboard:hidden @min-[80rem]/dashboard:flex': fit !== 'sm',
+            'data-wide:@min-[64rem]/dashboard:flex': fit === 'wide'
+          }"
         >
           <span
             class="text-label-sm text-(--text-muted)"

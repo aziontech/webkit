@@ -104,7 +104,9 @@ describe('ConnectorsSection', () => {
   it('mirrors the layout on the region', () => {
     const { getByTestId } = band()
 
-    expect(['side', 'stack']).toContain(getByTestId(`${TESTID}__region`).getAttribute('data-layout'))
+    expect(['side', 'stack']).toContain(
+      getByTestId(`${TESTID}__region`).getAttribute('data-layout')
+    )
   })
 
   it('hides the connectors from assistive technology', () => {

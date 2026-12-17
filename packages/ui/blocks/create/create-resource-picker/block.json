@@ -33,7 +33,12 @@
     "name": "Existing",
     "file": "create-resource-picker.vue"
   },
-  "files": ["sample.ts", "composables/use-paged-list.ts", "resource-picker-copy.ts"],
+  "files": [
+    "sample.ts",
+    "composables/use-paged-list.ts",
+    "resource-picker-copy.ts",
+    "parts/picker-wire-rows.vue"
+  ],
   "variants": [
     {
       "name": "New",

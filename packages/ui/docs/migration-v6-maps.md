@@ -45,7 +45,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Components, types and parts
 
-`v6.json`, 928 entries.
+`v6.json`, 930 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -130,6 +130,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | components | `site-nav` | `site-header-section` |
 | components | `setting-row` | `settings-row` |
 | components | `hero-band` | `hero-section` |
+| components | `connectors-band` | `connectors-section` |
 | components | `stats-band` | `stats-section` |
 | components | `media-split-band` | `media-split-section` |
 | components | `logo-wall-quote` | `logo-wall-section` |
@@ -259,6 +260,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | removed | `customer-spotlight` | ClientStoryColumnsSection from @aziontech/ui/client-story-columns-section with reveal="hover"; items become cells and each card's description becomes story |
 | removed | `sticky-carousel` | ProcessScrollSection from @aziontech/ui/process-scroll-section with pinned and title-variant="centered"; items become steps |
 | removed | `quote-carousel` | ClientQuotesSection from @aziontech/ui/client-quotes-section, or Quote cards in a CardCarouselSection |
+| removed | `step-grid` | StepsListSection from @aziontech/ui/steps-list-section with variant="card" and title-align="split"; items become steps |
 | removed | `compare-support-tiers` | PlanComparisonSection from @aziontech/ui/plan-comparison-section; pass the tiers as plans |
 | removed | `article-index-blog` | ArticleIndexSection from @aziontech/ui/article-index-section (filters defaults to category-search) |
 | removed | `article-index-resource-hub` | ArticleIndexSection from @aziontech/ui/article-index-section with filters="facets" |
@@ -980,7 +982,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Props, values, slots and events
 
-`v6-props.json`, 695 entries.
+`v6-props.json`, 699 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -1679,6 +1681,10 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | registration-frame › marks › value | `top-right` | `top-end` |
 | registration-frame › marks › value | `bottom-left` | `bottom-start` |
 | registration-frame › marks › value | `bottom-right` | `bottom-end` |
+| stats-section | `kind` | `titleAlign` |
+| stats-section › kind › value | `centered` | `center` |
+| stats-section › kind › value | `left` | `start` |
+| stats-section › kind › value | `horizontal` | `split` |
 
 ## Block ids
 
@@ -1988,7 +1994,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Test ids
 
-`v6-testids.json`, 436 entries.
+`v6-testids.json`, 438 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -2417,6 +2423,8 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 |  | `sections-section-command` | `copy-command-section` |
 |  | `sections-site-footer` | `site-footer-section` |
 |  | `sections-site-nav` | `site-header-section` |
+|  | `sections-connectors-band` | `connectors-section` |
+|  | `sections-step-grid` | `steps-list-section` |
 |  | `sections-stats-band` | `stats-section` |
 |  | `sections-story-library` | `story-index-section` |
 |  | `sections-subject-library` | `subject-grid-section` |

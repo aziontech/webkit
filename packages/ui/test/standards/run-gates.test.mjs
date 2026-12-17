@@ -284,7 +284,8 @@ test('with --bail the pool cancels the running gates and starts no more', async 
 test('the longest gates start first, from the last run timings when there are any', async () => {
   const { scheduleOrder } = await import('../../scripts/run-gates.mjs')
   const order = scheduleOrder(GATES).map((g) => g.id)
-  assert.equal(order[0], 'types-tests')
+  assert.equal(order[0], 'browser')
+  assert.equal(order[1], 'types-tests')
   const timed = scheduleOrder(GATES, { naming: 999 }).map((g) => g.id)
   assert.equal(timed[0], 'naming')
   assert.equal(order.length, GATES.length)

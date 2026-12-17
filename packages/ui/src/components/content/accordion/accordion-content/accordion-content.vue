@@ -69,13 +69,13 @@
     }
   )
 
-  const onTransitionEnd = (event: globalThis.TransitionEvent) => {
+  const onTransitionend = (event: globalThis.TransitionEvent) => {
     if (event.target !== regionEl.value || itemCtx.open.value) return
     collapsed.value = true
   }
 
-  useEventListener(regionEl, 'transitionend', onTransitionEnd)
-  useEventListener(regionEl, 'transitioncancel', onTransitionEnd)
+  useEventListener(regionEl, 'transitionend', onTransitionend)
+  useEventListener(regionEl, 'transitioncancel', onTransitionend)
 
   useEventListener(regionEl, 'beforematch', () => {
     if (itemCtx.open.value || itemCtx.disabled.value) return
@@ -92,6 +92,12 @@
     'flex-1 data-[padded]:px-[var(--accordion-inset,var(--spacing-md))] data-[padded]:pt-(--spacing-xs) data-[padded]:pb-(--spacing-md) ' +
     'data-[padded]:data-[icon-position=leading]:data-[size=medium]:ps-[calc(var(--accordion-inset,var(--spacing-md))+var(--text-body-sm-font-size)+var(--spacing-xs))] ' +
     'data-[padded]:data-[icon-position=leading]:data-[size=large]:ps-[calc(var(--accordion-inset,var(--spacing-md))+var(--text-body-md-font-size)+var(--spacing-xs))]'
+
+  const REGION_CLASS =
+    'grid-rows-[0fr] text-body-sm text-(--text-muted) opacity-0 transition-[grid-template-rows,opacity] ' +
+    'duration-fast-02 ease-productive-exit not-[[hidden]]:grid data-[revealed]:transition-none ' +
+    'data-[state=open]:grid-rows-[1fr] data-[state=open]:opacity-100 data-[state=open]:duration-moderate-01 ' +
+    'data-[state=open]:ease-productive-entrance motion-reduce:transition-none'
 </script>
 
 <template>
@@ -107,8 +113,7 @@
     :data-state="itemCtx.open.value ? 'open' : 'closed'"
     :data-revealed="revealed || null"
     :data-size="ctx.size.value"
-    :class="attrs.class"
-    class="grid-rows-[0fr] text-body-sm text-(--text-muted) opacity-0 transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-exit not-[[hidden]]:grid data-[revealed]:transition-none data-[state=open]:grid-rows-[1fr] data-[state=open]:opacity-100 data-[state=open]:duration-moderate-01 data-[state=open]:ease-productive-entrance motion-reduce:transition-none"
+    :class="[REGION_CLASS, attrs.class]"
   >
     <div class="flex min-h-0 flex-col overflow-hidden">
       <div

@@ -10,11 +10,11 @@
   import Select from '../../../input/select/select.vue'
   import SelectContent from '../../../input/select/select-content/select-content.vue'
   import SelectTrigger from '../../../input/select/select-trigger/select-trigger.vue'
-  import Switch from '../../../input/switch/switch.vue'
   import Popover from '../../../overlay/popover/popover.vue'
   import PopoverContent from '../../../overlay/popover/popover-content/popover-content.vue'
   import PopoverTrigger from '../../../overlay/popover/popover-trigger/popover-trigger.vue'
   import Tooltip from '../../../overlay/tooltip/tooltip.vue'
+  import CollectionControlsSwitchRow from './collection-controls-switch-row.vue'
 
   defineOptions({ name: 'CollectionControlsViewSettings', inheritAttrs: false })
 
@@ -185,21 +185,16 @@
                 </Select>
               </div>
             </div>
-            <label
+            <CollectionControlsSwitchRow
               v-for="item in appearance"
+              :id="`${uid}-${item.key}`"
               :key="item.key"
-              :for="`${uid}-${item.key}`"
-              :class="ROW_CLASS"
-            >
-              <span>{{ item.label }}</span>
-              <Switch
-                :id="`${uid}-${item.key}`"
-                :model-value="item.value"
-                @update:model-value="
-                  (value: boolean) => emit('update:preferences', { [item.key]: value })
-                "
-              />
-            </label>
+              :label="item.label"
+              :model-value="item.value"
+              @update:model-value="
+                (value: boolean) => emit('update:preferences', { [item.key]: value })
+              "
+            />
           </section>
           <div
             role="presentation"
@@ -215,21 +210,16 @@
             >
               {{ t('collectionControls.columns') }}
             </p>
-            <label
+            <CollectionControlsSwitchRow
               v-for="item in columnSettings"
+              :id="`${uid}-${item.key}`"
               :key="item.key"
-              :for="`${uid}-${item.key}`"
-              :class="ROW_CLASS"
-            >
-              <span>{{ item.label }}</span>
-              <Switch
-                :id="`${uid}-${item.key}`"
-                :model-value="item.value"
-                @update:model-value="
-                  (value: boolean) => emit('update:preferences', { [item.key]: value })
-                "
-              />
-            </label>
+              :label="item.label"
+              :model-value="item.value"
+              @update:model-value="
+                (value: boolean) => emit('update:preferences', { [item.key]: value })
+              "
+            />
           </section>
         </template>
         <Button

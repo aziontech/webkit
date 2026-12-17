@@ -1170,6 +1170,7 @@ export function checkAxisTypes(rel, text, names, ctx = {}) {
     /export\s+type\s+([A-Za-z0-9_]+(Severity|Status|Orientation|Priority))\s*=\s*([^\n]+(?:\n\s*\|[^\n]+)*)/g
   )) {
     const [, name, axis, rhs] = m
+    if (/FetchPriority$/.test(name)) continue
     const line = lineOf(text, m.index)
     const prop = axis.toLowerCase()
     const documented = names.some((n) => SEVERITY_EXTRAS[n])

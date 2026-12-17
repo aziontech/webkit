@@ -3,10 +3,10 @@ name: media-tile
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 checksum: 63cae8a2801314b724c9b304bf6505fc73a0f3ce7ab0eb5e78efa38e0b9c24bd
 created: 2026-09-25
-last_updated: 2026-11-15
+last_updated: 2026-12-16
 ---
 
 # Media Tile — Component Spec

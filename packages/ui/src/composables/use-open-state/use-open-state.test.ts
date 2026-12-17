@@ -28,6 +28,15 @@ describe('useOpenState', () => {
     expect(model.value).toBe(false)
   })
 
+  it('reads and writes through the writable open ref', () => {
+    const model = ref<boolean | undefined>(undefined)
+    const { open } = useOpenState(model, { defaultOpen: false, disabled: false })
+    expect(open.value).toBe(false)
+    open.value = true
+    expect(open.value).toBe(true)
+    expect(model.value).toBe(true)
+  })
+
   it('follows a bound model', () => {
     const model = ref<boolean | undefined>(true)
     const { isOpen } = useOpenState(model, { defaultOpen: false, disabled: false })

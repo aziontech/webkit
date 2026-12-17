@@ -1,10 +1,5 @@
 <script setup lang="ts">
-  import {
-    defaultDocument,
-    useEventListener,
-    useMediaQuery,
-    useMounted
-  } from '@vueuse/core'
+  import { defaultDocument, useEventListener, useMediaQuery, useMounted } from '@vueuse/core'
   import { computed, nextTick, onMounted, ref, useAttrs, watch } from 'vue'
 
   import { useFocusTrap } from '../../../composables/use-focus-trap'
@@ -29,7 +24,11 @@
     src?: string
     /** Alternative text for the framed media. */
     alt?: string
-    /** Browser fetch priority of a still (`fetchpriority`): `'high'` for a screenshot at the top of a page, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. The full-screen copy is unaffected. */
+    /**
+     * Browser fetch priority of a still (`fetchpriority`): `'high'` for a screenshot at the top of
+     * a page, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. The full-screen copy
+     * is unaffected.
+     */
     fetchPriority?: DocFrameFetchPriority
     /** Plays the clip on its own, muted, inline and looping, with a pause control instead of the player controls; off under reduced motion. */
     autoplay?: boolean
@@ -197,7 +196,6 @@
     if (event.target !== zoomImageEl.value || event.propertyName !== 'transform') return
     if (flip.value) zoomed.value = false
   }
-
 
   useFocusTrap(overlayEl, zoomed)
 

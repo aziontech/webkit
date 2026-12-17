@@ -276,7 +276,6 @@ bundle gets 80% of it split between the two, between 3 and 6 GB of heap, and a h
 7.5 GB builds the two bundles one after the other instead of side by side. The render workers are
 capped at one per 768 MB. The first line of the build log says which it chose.
 
-
 - **A page holds text, a component holds its look.** The HTML of a page has its titles, text, tables
   and links. Controls (buttons, menus, copy buttons, live examples) mount in the browser from
   `interactive-only.vue`, so a change to a component changes JavaScript and CSS files and no page.

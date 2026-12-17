@@ -6,7 +6,6 @@
   import Item from '@aziontech/ui/item'
   import ListState from '@aziontech/ui/list-state'
   import SettingsRow from '@aziontech/ui/settings-row'
-  import Skeleton from '@aziontech/ui/skeleton'
   import Switch from '@aziontech/ui/switch'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
@@ -16,6 +15,7 @@
   import type { ResourcePickerOption } from '../create-resource-picker.vue'
   import { RESOURCE_PICKER_COPY, type ResourcePickerCopy } from '../resource-picker-copy'
   import { sampleFirewallModules as firewallModules, sampleFirewalls } from '../sample'
+  import PickerWireRows from './picker-wire-rows.vue'
 
   export interface FirewallBindingProps {
     /** The firewalls that can be bound; searched and paged in the browser. Left out, the sample renders. */
@@ -47,8 +47,6 @@
     { label: copy.value.newFirewall, value: 'new' }
   ])
   const projectName = 'web-app'
-  const wireWidths = ['62%', '48%', '70%', '54%', '44%']
-  const wireSubWidths = ['84%', '66%', '78%', '58%', '72%']
 
   const usePicker = () => {
     const chosen = ref('')
@@ -230,34 +228,10 @@
                         </Item.Actions>
                       </Item>
 
-                      <template v-if="firewallPicker.loading">
-                        <Item
-                          v-for="index in firewallPicker.nextBatch"
-                          :key="'wire-' + index"
-                          size="small"
-                          aria-hidden="true"
-                        >
-                          <Item.Media>
-                            <Skeleton
-                              variant="rectangle"
-                              width="2rem"
-                              height="2rem"
-                            />
-                          </Item.Media>
-                          <Item.Content>
-                            <div class="flex flex-col gap-(--spacing-xs)">
-                              <Skeleton
-                                :width="wireWidths[(index - 1) % wireWidths.length]"
-                                height="0.875rem"
-                              />
-                              <Skeleton
-                                :width="wireSubWidths[(index - 1) % wireSubWidths.length]"
-                                height="0.75rem"
-                              />
-                            </div>
-                          </Item.Content>
-                        </Item>
-                      </template>
+                      <PickerWireRows
+                        v-if="firewallPicker.loading"
+                        :count="firewallPicker.nextBatch"
+                      />
                     </Item.List>
                   </div>
 

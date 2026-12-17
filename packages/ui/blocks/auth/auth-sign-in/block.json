@@ -133,6 +133,7 @@
     "lib/invite-copy.ts",
     "lib/sign-in-rules.ts",
     "composables/use-code-check.ts",
+    "composables/use-sign-in-copy.ts",
     "parts/sign-in-frame.vue",
     "parts/auth-card.vue",
     "parts/email-field.vue",

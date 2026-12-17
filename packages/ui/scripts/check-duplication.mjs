@@ -30,6 +30,7 @@ export function findClones(pkgDir = PKG) {
     '10',
     '--min-tokens',
     '70',
+    '--absolute',
     '--reporters',
     'json',
     '--output',

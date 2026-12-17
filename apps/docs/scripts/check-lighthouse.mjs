@@ -25,11 +25,7 @@ const FRAME_BUDGET = { lcp: 3000 }
 const REFERENCE_BENCHMARK = 4200
 const MOBILE_SLOWDOWN = 4
 
-const SEARCH = [
-  { click: '[data-slot="search-trigger"]' },
-  { type: 'table' },
-  { press: 'Escape' }
-]
+const SEARCH = [{ click: '[data-slot="search-trigger"]' }, { type: 'table' }, { press: 'Escape' }]
 
 const VIEWPORTS = {
   mobile: {
@@ -185,7 +181,10 @@ async function interactionDelay(url, preset, slowdown, steps) {
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
         if (!entry.interactionId) continue
-        worst.set(entry.interactionId, Math.max(worst.get(entry.interactionId) ?? 0, entry.duration))
+        worst.set(
+          entry.interactionId,
+          Math.max(worst.get(entry.interactionId) ?? 0, entry.duration)
+        )
       }
     }).observe({ type: 'event', durationThreshold: 16, buffered: true })
   })

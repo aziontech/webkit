@@ -102,6 +102,11 @@
   const ruleDelay = (index: number) => ({
     '--steps-list-section-rule-delay': `calc(var(--transition-duration-slow-01) * ${index})`
   })
+
+  const RULE_CLASS =
+    'absolute inset-0 origin-left scale-x-0 bg-(--primary) transition-[scale] duration-slow-01 ' +
+    'ease-productive-entrance [transition-delay:var(--steps-list-section-rule-delay)] ' +
+    'group-data-[started]/steps:scale-x-100 motion-reduce:transition-none rtl:origin-right'
 </script>
 
 <template>
@@ -160,7 +165,7 @@
           >
             <span
               :style="ruleDelay(index)"
-              class="absolute inset-0 origin-left scale-x-0 bg-(--primary) transition-[scale] duration-slow-01 ease-productive-entrance [transition-delay:var(--steps-list-section-rule-delay)] group-data-[started]/steps:scale-x-100 motion-reduce:transition-none rtl:origin-right"
+              :class="RULE_CLASS"
             />
           </span>
         </div>
