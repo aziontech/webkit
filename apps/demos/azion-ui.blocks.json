@@ -7683,7 +7683,7 @@
           "imports": {
             "../view-events-explorer.vue": "./view-events-explorer.vue"
           },
-          "checksum": "sha256:cf0288471223382fc94df953f4d0f5fd5f3974d987c913e5f84985e026cda239"
+          "checksum": "sha256:42ecc37aa72557edc6fc0493a4934658bdc4de5ffcc37bf889cc41fd5ddd394d"
         },
         {
           "path": "src/blocks/view-events-explorer.use-events-explorer-document.ts",

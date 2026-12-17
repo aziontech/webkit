@@ -61,8 +61,10 @@ describe('view blocks, styled layout', () => {
   it('fits every shown column at 1280 instead of cutting the last one (events explorer)', async () => {
     await atWidth(1280)
     const view = render(EventsExplorerSessions)
-    const header = await waitFor(() => view.getByRole('columnheader', { name: /Remote address/ }))
+    await waitFor(() => expect(view.getByRole('columnheader', { name: /Status/ })).toBeTruthy())
     await settle()
+    const headers = view.getAllByRole('columnheader')
+    const header = headers[headers.length - 1]!
     const scroller = header.closest<HTMLElement>('[data-testid$="__scroll"]')
     const edge = (scroller ?? view.container).getBoundingClientRect().right
     expect(header.getBoundingClientRect().right).toBeLessThanOrEqual(edge + 1)
