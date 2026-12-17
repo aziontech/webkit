@@ -15,7 +15,6 @@ const CEILING: Record<string, Record<string, number>> = {
     'src/components/direction-toggle.vue': 1,
     'src/components/do-dont.vue': 2,
     'src/components/docs-shell.vue': 2,
-    'src/components/example-card.vue': 1,
     'src/components/header-nav.vue': 1,
     'src/components/header-settings.vue': 1,
     'src/components/icons-view.vue': 1,

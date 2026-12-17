@@ -1,8 +1,11 @@
-# Rule: content channels — one component, three ways in
+# Rule: content channels — one component, three content channels
 
 A content component (a diagram, a table, a callout, a card, stats, a quote, logos, code, a chart)
-is written once and used in three places. Each place has its own way in, and a content component
-is usable through all three unless the Azion UI channel registry records why not.
+is written once and used in three places where a person writes content. Each place has its own
+way in, and a content component is usable through all three unless the Azion UI channel registry
+records why not. A fourth channel, `chat`, is Generative UI (below). A channel is what the
+[Surfaces](https://github.com/aziontech/webkit/blob/main/packages/ui/docs/SURFACES.md) page calls
+a surface.
 
 | Channel | Who writes it                     | Way in                                                                                |
 | ------- | --------------------------------- | ------------------------------------------------------------------------------------- |
@@ -12,17 +15,23 @@ is usable through all three unless the Azion UI channel registry records why not
 
 The catalog lists the channels a component is wired for (`channels` on its entry, and the
 `channels` legend at the top), so `get_component` tells you which ways in exist before you write.
+The separate `surface` field, and the `surface` filter of the MCP tools, say which product a
+component is built for (`app`, `site`, `docs`, `edge`), not where it renders.
 
-## Agents
+## Generative UI
 
-An AI agent reaches every component, content or not, through every channel above. A coding agent
-finds the component and writes its Vue import, its Markdown tag or its page JSON through the MCP
-server `@aziontech/ui-mcp` (`search_components`, `get_component`), the catalog and the `llms/`
-files. Inside an AI chat, an app shows a component for a tool's result with the `tool` slot of the
-`ai/ai-chat` block, and for a typed answer with its `structured` slot. A fourth channel, `chat`,
-marks the components a model may draw itself at run time: they form the generative catalog
-(`catalog/generative.json`, skill `azion-ui-generative-ui`). The four ways side by side:
-[Ways to use a component](https://github.com/aziontech/webkit/blob/main/packages/ui/docs/WAYS_TO_USE.md).
+The fourth channel, `chat`, is Generative UI: a model in your app's AI chat answers with a tree of
+components, and `GenerativeView` draws it. It marks the components a model may draw itself at run
+time, the ones that work from JSON alone; they form the generative catalog
+(`catalog/generative.json`, skill `azion-ui-generative-ui`). An app can also draw its own component
+for a tool's result with the `tool` slot of the `ai/ai-chat` block, and for a typed answer with its
+`structured` slot. Component pages list the four channels under **Available in**: Vue app,
+Generative UI, Docs (MDX) and Site (page JSON). The four side by side:
+[Surfaces](https://github.com/aziontech/webkit/blob/main/packages/ui/docs/SURFACES.md).
+
+A coding agent is not a channel. It reaches every component, content or not, and writes its Vue
+import, its Markdown tag, its page JSON or its tree through the MCP server `@aziontech/ui-mcp`
+(`search_components`, `get_component`), the catalog and the `llms/` files.
 
 ## Do
 
@@ -83,8 +92,9 @@ marks the components a model may draw itself at run time: they form the generati
 - On the site, place a scene on a band with no texture behind it: `console-showcase-section` with
   `variant: "diagram"` draws its scene on the plain canvas. The texture goes behind text only
   (see `azion-ui-styling`); `SitePage` marks every content scene so a texture beside it hides itself.
-- Some components are app-only, and the registry says why (an editor, a live log, a run explorer,
-  the data-driven table). Show their content another way: a code fence, a `Chart`, a pipe table.
+- Some components stay off docs and site pages, and the registry says why (an editor, a live log,
+  a run explorer, the data-driven table). Show their content another way there: a code fence, a
+  `Chart`, a pipe table. `LogViewer` and `Trace` can still answer in Generative UI.
 
 ## Don't
 
@@ -96,5 +106,5 @@ marks the components a model may draw itself at run time: they form the generati
 ## Why
 
 The owner's decision RV-F2-1 (2026-11-18): the app, the docs and the site show the same things
-(a request path, a pricing table, a quote), and two copies drift. One component with three ways
-in keeps one look, one accessibility contract and one place to fix.
+(a request path, a pricing table, a quote), and two copies drift. One component with three content
+channels keeps one look, one accessibility contract and one place to fix.

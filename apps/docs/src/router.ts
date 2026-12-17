@@ -18,9 +18,13 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('./pages/components-page.vue')
   },
   {
+    path: '/gallery/components/:name(.*)',
+    redirect: (to) => ({ path: `/components/${String(to.params.name)}`, hash: to.hash })
+  },
+  {
     path: '/components/:name(.*)',
     name: 'component',
-    component: () => import('./pages/component-page.vue')
+    component: () => import('./pages/component-gallery-page.vue')
   },
   { path: '/blocks', name: 'blocks', component: () => import('./pages/blocks-page.vue') },
   { path: '/blocks/:id(.*)', name: 'block', component: () => import('./pages/block-page.vue') },

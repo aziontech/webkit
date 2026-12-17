@@ -91,7 +91,45 @@ const en = {
   accessibility: 'Accessibility',
   rightToLeftSection: 'Right-to-left',
   howItIsBuilt: 'How it is built',
-  moreExamples: 'More examples',
+  galleryExamples: '{count} examples',
+  galleryLayout: 'Example layout',
+  galleryTwoColumns: 'Two columns',
+  galleryOneColumn: 'One column',
+  galleryViewCode: 'View code',
+  galleryDrawerContext: '{component} · {group}',
+  galleryInstallation: 'Installation',
+  galleryPackageManager: 'Package manager',
+  galleryCopyInstall: 'Copy the {manager} install command',
+  galleryCopySetup: 'Copy the {manager} setup commands',
+  galleryCopyExampleCode: 'Copy the {example} example code',
+  galleryForAgents: 'For AI agents',
+  galleryForAgentsLead:
+    'Hand your agent the Markdown page or the MCP call, not a screenshot. Both read the same catalog this page shows.',
+  galleryAgentMarkdown: 'Markdown',
+  galleryAgentMcp: 'MCP',
+  galleryAgentInstall: 'Install',
+  galleryAgentExample: 'Example',
+  galleryRequired: 'Required',
+  availableIn: 'Available in',
+  availableInHintLabel: 'Where {component} renders',
+  availableInHint: '{component} renders when you {ways}.',
+  availableInHintSame: 'Each way draws the same component.',
+  availableInApp: 'Vue app',
+  availableInAppPhrase: 'import it in a Vue app',
+  availableInChat: 'Generative UI',
+  availableInChatPhrase: 'let a model return it in a Generative UI tree',
+  availableInDocs: 'Docs (MDX)',
+  availableInDocsPhrase: 'write its tag in a docs MDX page',
+  availableInSite: 'Site (page JSON)',
+  availableInSitePhrase: 'add it to a site page JSON',
+  galleryAssets: 'Assets',
+  galleryAssetsIcons:
+    'Icons: every valid name is in the <a href="/foundations/icons">icon gallery</a> (MCP <code>list_assets({ kind: "icons" })</code>). An unknown class renders nothing.',
+  galleryTagRule:
+    'Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.',
+  galleryVModel: 'v-model',
+  galleryInternationalization: 'Internationalization',
+  galleryResponsive: 'Responsive',
   jumpToCategory: 'Jump to a category',
   copyForAi: 'Copy for AI',
   viewMarkdown: 'View as Markdown',
@@ -101,12 +139,6 @@ const en = {
   states: 'States',
   stabilityPreview: 'Preview',
   deprecated: 'Deprecated',
-  waysIn: 'Ways in',
-  waysInApp: 'App (Vue)',
-  waysInDocs: 'Docs (Markdown)',
-  waysInSite: 'Site (page JSON)',
-  waysInChat: 'Chat',
-  waysInAgent: 'Agents',
   previewNote: 'Preview: the API may still change in a minor release until it is marked GA.',
   previewLink: 'How preview and GA work',
   guidelines: 'Guidelines',
@@ -408,10 +440,11 @@ const en = {
       summary: 'Spelling, punctuation, numbers and capitals outside the product interface.',
       lead: 'Spelling, punctuation, numbers and capitals for everything Azion writes outside the product interface.'
     },
-    productUiWaysToUse: {
-      title: 'Ways to use a component',
-      summary: 'One component, four ways in: app, docs page, site page and AI agent.',
-      lead: 'How the same component reaches an app, a docs page, a site page and an AI agent, and which kinds of component take which way.'
+    foundationsSurfaces: {
+      title: 'Surfaces',
+      summary:
+        'Where a component renders: a Vue app, Generative UI, a docs page in MDX and a site page in JSON.',
+      lead: 'The four surfaces one component renders on, the same StatTile on each, and which kinds of component render where. Each component page lists its surfaces under Available in.'
     },
     productUiBuild: {
       title: 'Build a component or a block',
@@ -421,8 +454,41 @@ const en = {
     aiGenerativeUi: {
       title: 'Generative UI',
       summary:
-        'A model answers with Azion UI components: the levels, the tree, the catalog and A2UI.',
-      lead: 'How a model answers with Azion UI components instead of only text: the three levels, the tree it writes, the catalog it picks from, the chat convention, the MCP tools and the A2UI adapter.'
+        'A model answers with Azion UI components: the levels side by side and when to pick each.',
+      lead: 'How a model answers with Azion UI components instead of only text: the controlled, declarative and open-ended levels, when to pick each, and the pages of this section.'
+    },
+    aiGenerativeUiControlled: {
+      title: 'Controlled components',
+      summary: 'The model calls a tool and your app draws its own component with the result.',
+      lead: 'The controlled level: your app draws its own component for a tool call or a structured answer, and maps the call to the component props.'
+    },
+    aiGenerativeUiTrees: {
+      title: 'Component trees',
+      summary: 'The JSON tree a model writes, and what GenerativeView does with each node.',
+      lead: 'The declarative level: the shape of the tree a model writes, a full example, and what GenerativeView does with a valid, streaming, invalid or unknown node.'
+    },
+    aiGenerativeUiCatalog: {
+      title: 'Generative catalog',
+      summary: 'Which components and props a model may use, and how to narrow them for one app.',
+      lead: 'The generative catalog: what each entry says, which components join it, how to narrow it for one app and how a model reads it.'
+    },
+    aiGenerativeUiActions: {
+      title: 'Actions and safety',
+      summary:
+        'Why a tree is untrusted, what the view holds back, and how an action meets your allow-list.',
+      lead: 'How GenerativeView treats model output as untrusted, how to validate a tree, and how an action reaches the allow-list of your app.'
+    },
+    aiGenerativeUiChat: {
+      title: 'Chat and MCP',
+      summary:
+        'The render_ui convention in the chat blocks, the MCP tools a model writes with, and the open-ended level (McpAppFrame).',
+      lead: 'How the AI chat blocks draw a tree a model sends through render_ui, the MCP tools that hand a model the catalog and check its tree, and the open-ended level (McpAppFrame).'
+    },
+    aiGenerativeUiA2ui: {
+      title: 'A2UI',
+      summary:
+        'Read A2UI 1.0 views through an adapter, and offer the Azion UI catalog to an agent.',
+      lead: 'How fromA2ui reads A2UI 1.0 messages into an Azion UI tree, the component mapping, how an agent targets the Azion UI catalog directly, and the limits.'
     },
     productUiDemos: {
       title: 'Demos',

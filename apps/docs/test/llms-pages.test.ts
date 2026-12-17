@@ -10,7 +10,15 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf
 test('the site serves block and component pages with their code inlined, the package names the files', () => {
   const pages = inlineLlmsPages()
   assert.match(pages['blocks/view/view-table.md'] ?? '', /^## Code \(`Default`\)\n\n```vue\n/m)
-  assert.match(pages['components/table.md'] ?? '', /^### Default\n\n```vue\n/m)
+  assert.match(
+    pages['components/table.md'] ?? '',
+    /^### Default\n\nUse the compound API[^\n]*\n\n```vue\n/m
+  )
+  assert.match(
+    pages['components/button.md'] ?? '',
+    /^### Variants\n\n#### Default\n\nThe primary action[^\n]*\n\n```vue\n/m
+  )
+  assert.doesNotMatch(pages['components/button.md'] ?? '', /^File: `/m)
   const shipped = read('../../../packages/ui/llms/blocks/view/view-table.md')
   assert.doesNotMatch(shipped, /^## Code \(/m)
   assert.match(shipped, /^- `blocks\/view\/view-table\/view-table\.vue` \(`Default`\)$/m)

@@ -12,6 +12,7 @@ import { FOUNDATIONS } from '../src/lib/foundations.ts'
 import { PATTERN_REFERENCES, PATTERNS } from '../src/lib/patterns.ts'
 import { spacedTitle } from '../src/lib/words.ts'
 import { oncePerBuild } from './build-cache.ts'
+import { generativeEntry } from './generative-trees.ts'
 import {
   AZION_UI,
   type Catalog,
@@ -654,7 +655,7 @@ export async function renderMarkdownFile(
 
 const DONT_PRACTICE = /^\*\*(don['’]t|do not|never|avoid)\*\*\s*/i
 
-type ExampleMeta = { name: string; summary?: string; file: string; json?: string }
+type ExampleMeta = { name: string; summary?: string; file: string; json?: string; group?: string }
 type ExamplesFile = { component: string; title?: string; examples: ExampleMeta[] }
 
 const readExampleDirs = oncePerBuild((): { dir: string; data: ExamplesFile }[] =>
@@ -961,13 +962,12 @@ function specSections(name: string): Record<string, string> {
 
 const WAYS_IN = ['app', 'docs', 'site', 'chat'] as const
 
-export function waysIn(entry: CatalogEntry): ((typeof WAYS_IN)[number] | 'agent')[] {
+export function waysIn(entry: CatalogEntry): (typeof WAYS_IN)[number][] {
   const listed = Array.isArray(entry.channels) ? (entry.channels as string[]) : []
   const section = entry.category === 'section'
-  const ways = WAYS_IN.filter(
+  return WAYS_IN.filter(
     (way) => way === 'app' || listed.includes(way) || (way === 'site' && section)
   )
-  return [...ways, 'agent']
 }
 
 export async function buildComponent(name: string, catalog: Catalog = readCatalog()) {
@@ -989,6 +989,7 @@ export async function buildComponent(name: string, catalog: Catalog = readCatalo
     .filter(([, sub]) => sub.parent === name)
     .map(([subName, sub]) => ({ name: subName, import: sub.import, props: rows(sub.props) }))
   const sections = specSections(name)
+  const generative = waysIn(entry).includes('chat') && generativeEntry(name) !== null
   const practices = (entry.bestPractices as string[]) ?? []
   const found = readExampleDirs().find(({ data }) => data.component === name)
   const examplesDir = found
@@ -1019,11 +1020,13 @@ export async function buildComponent(name: string, catalog: Catalog = readCatalo
     events: rows(entry.events),
     slots: rows(entry.slots),
     subcomponents,
+    generative,
     examples: (examplesDir?.data.examples ?? []).map((example) => ({
       name: example.name,
       summary: inline(example.summary ?? ''),
       file: example.file,
-      ...(example.json ? { json: example.json } : {})
+      ...(example.json ? { json: example.json } : {}),
+      ...(example.group ? { group: example.group } : {})
     })),
     exampleDir: examplesDir
       ? relative(packageContent(AZION_UI, 'examples'), dirname(examplesDir.file))

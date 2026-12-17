@@ -2,6 +2,7 @@ import { copyText as writeClipboard } from '@aziontech/ui/utils/clipboard'
 
 import { cached, keys } from './route-data'
 import type { BlockIndexItem, ComponentDoc, ComponentIndexItem, Highlighted, Row } from './types'
+import { sentenceTitle } from './words'
 
 function text(html: string): string {
   return html
@@ -14,6 +15,50 @@ function text(html: string): string {
     .replace(/&#39;/g, "'")
     .replace(/&amp;/g, '&')
     .trim()
+}
+
+function markdown(html: string): string {
+  return text(
+    html
+      .replace(/<code>([^<]*`[^<]*)<\/code>/g, '`` $1 ``')
+      .replace(
+        /<a href="\/(?:components|blocks)\/[^"]*">([A-Za-z][\w/-]*)<\/a>/g,
+        '<code>$1</code>'
+      )
+      .replace(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/g, '[$2]($1)')
+      .replace(/<\/?strong>/g, '**')
+      .replace(/<\/?em>/g, '*')
+  )
+}
+
+function exampleMarkdown(title: string, summary: string, code: string, depth: number): string {
+  const heading = `${'#'.repeat(depth)} ${title}`
+  const lead = summary ? `${markdown(summary)}\n\n` : ''
+  const fence = code.includes('```') ? '````' : '```'
+  return `${heading}\n\n${lead}${fence}vue\n${code}\n${fence}`
+}
+
+function examplesMarkdown(doc: ComponentDoc): string {
+  if (!doc.exampleDir) return ''
+  const exampleDir = doc.exampleDir
+  const withCode = doc.examples.flatMap((example) => {
+    const source = cached<Highlighted>(keys.exampleSource(exampleDir, example.file))
+    return source ? [{ ...example, code: source.code.replace(/\s+$/, '') }] : []
+  })
+  if (!withCode.length) return ''
+  const grouped = withCode.some((example) => example.group)
+  const sections: string[] = ['## Examples']
+  let group = ''
+  for (const example of withCode) {
+    if (grouped && (example.group ?? 'Examples') !== group) {
+      group = example.group ?? 'Examples'
+      sections.push(`### ${group}`)
+    }
+    sections.push(
+      exampleMarkdown(sentenceTitle(example.name), example.summary, example.code, grouped ? 4 : 3)
+    )
+  }
+  return sections.join('\n\n')
 }
 
 function table(rows: Row[], columns: string[]): string {
@@ -50,15 +95,7 @@ export function componentMarkdown(item: ComponentIndexItem, doc: ComponentDoc): 
       '## Best practices\n' +
         [...doc.bestPractices, ...doc.avoidPractices].map((line) => `- ${text(line)}`).join('\n')
     )
-  if (doc.exampleDir) {
-    for (const example of doc.examples) {
-      const source = cached<Highlighted>(keys.exampleSource(doc.exampleDir, example.file))
-      if (!source) continue
-      parts.push(
-        `## Example: ${example.name}\n${text(example.summary)}\n\n\`\`\`vue\n${source.code}\n\`\`\``
-      )
-    }
-  }
+  parts.push(examplesMarkdown(doc))
   return parts.filter(Boolean).join('\n\n') + '\n'
 }
 

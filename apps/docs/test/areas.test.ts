@@ -49,6 +49,7 @@ const prerendered = new Set([
   ...AREA_ROUTES,
   ...FOUNDATION_SLUGS.map((slug) => `/foundations/${slug}`),
   ...PATTERN_SLUGS.map((slug) => `/patterns/${slug}`),
+  ...components.map((item) => `/components/${item.name}`),
   ...PATTERN_REFERENCES.map((reference) => reference.path)
 ])
 
@@ -194,7 +195,6 @@ const PROPOSAL = {
   ],
   'product-ui': [
     '/product-ui',
-    '/product-ui/ways-to-use',
     '/product-ui/build',
     '/components',
     '/blocks',
@@ -220,7 +220,16 @@ const PROPOSAL = {
     '/marketing/client-logos',
     '/marketing/recognitions'
   ],
-  ai: ['/ai', '/ai/generative-ui']
+  ai: [
+    '/ai',
+    '/ai/generative-ui',
+    '/ai/generative-ui/controlled',
+    '/ai/generative-ui/trees',
+    '/ai/generative-ui/catalog',
+    '/ai/generative-ui/actions',
+    '/ai/generative-ui/chat',
+    '/ai/generative-ui/a2ui'
+  ]
 } as const
 
 test('every page the areas proposal lists is built, in its area and in its sidebar, in order', () => {
@@ -233,6 +242,7 @@ test('every page the areas proposal lists is built, in its area and in its sideb
   }
   assert.ok(prerendered.has('/foundations/icons'))
   for (const path of [
+    '/foundations/surfaces',
     '/foundations/visual-language',
     '/foundations/messages',
     '/foundations/sample-data'

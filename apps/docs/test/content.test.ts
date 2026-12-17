@@ -342,26 +342,41 @@ test('a link to a repository file opens a new tab and says so', async () => {
   assert.match(html, /<a href="#start">the start<\/a>/)
 })
 
-test('a component page lists its ways in from the catalog channels, agents on every component', () => {
+test('a component page lists the ways it renders from the catalog channels, never a coding agent', () => {
   const catalog = readCatalog()
   const ways = (name: string) => waysIn(catalog.imports[name] ?? { import: '', kind: 'component' })
-  assert.deepEqual(ways('stat-tile'), ['app', 'docs', 'site', 'chat', 'agent'])
-  assert.deepEqual(ways('doc-callout'), ['app', 'docs', 'agent'])
-  assert.deepEqual(ways('hero-section'), ['app', 'site', 'agent'])
-  assert.deepEqual(ways('data-table'), ['app', 'agent'])
-  assert.deepEqual(ways('button'), ['app', 'chat', 'agent'])
-  assert.deepEqual(ways('alert'), ['app', 'chat', 'agent'])
-  assert.deepEqual(ways('tabs'), ['app', 'chat', 'agent'])
-  const page = readFileSync(new URL('../src/pages/component-page.vue', import.meta.url), 'utf8')
-  assert.match(page, /href="\/product-ui\/ways-to-use"/)
-  assert.match(page, /aria-labelledby="ways-in-label"/)
+  assert.deepEqual(ways('stat-tile'), ['app', 'docs', 'site', 'chat'])
+  assert.deepEqual(ways('doc-callout'), ['app', 'docs'])
+  assert.deepEqual(ways('hero-section'), ['app', 'site'])
+  assert.deepEqual(ways('data-table'), ['app'])
+  assert.deepEqual(ways('button'), ['app', 'chat'])
+  assert.deepEqual(ways('alert'), ['app', 'chat'])
+  assert.deepEqual(ways('tabs'), ['app', 'chat'])
+  const page = readFileSync(
+    new URL('../src/pages/component-gallery-page.vue', import.meta.url),
+    'utf8'
+  )
+  assert.match(page, /<AvailableIn\b/)
+  assert.doesNotMatch(page, /ways-to-use|waysIn|'agent'/)
 })
 
-test('the Generative UI page renders its tree example, the A2UI mapping and its Do / Don’t', async () => {
-  const file = fileURLToPath(new URL('../../../packages/ui/docs/GENERATIVE_UI.md', import.meta.url))
-  const { parts, title, toc } = await renderMarkdownFile(file)
-  assert.equal(title, 'Generative UI')
-  const code = parts.flatMap((part) => ('code' in part ? [part.code] : []))
+test('the Generative UI section renders its overview, tree example, A2UI mapping and one Do / Don’t', async () => {
+  const doc = (name: string) =>
+    fileURLToPath(new URL(`../../../packages/ui/docs/${name}`, import.meta.url))
+  const overview = await renderMarkdownFile(doc('GENERATIVE_UI.md'))
+  assert.equal(overview.title, 'Generative UI')
+  const pairs = overview.parts.flatMap((part) => ('pair' in part ? [part.pair] : []))
+  assert.equal(pairs.length, 1)
+  assert.equal(pairs[0]?.type, 'guidance')
+  assert.match(pairs[0]?.do ?? '', /allow-list/)
+  assert.match(pairs[0]?.dont ?? '', /v-html/)
+  const links = overview.parts.flatMap((part) => ('html' in part ? [part.html] : [])).join('')
+  for (const slug of ['controlled', 'trees', 'catalog', 'actions', 'chat', 'a2ui'])
+    assert.match(links, new RegExp(`href="/ai/generative-ui/${slug}"`), slug)
+  assert.match(links, /href="\/foundations\/surfaces"/)
+  const trees = await renderMarkdownFile(doc('generative-ui/trees.md'))
+  assert.equal(trees.title, 'Component trees')
+  const code = trees.parts.flatMap((part) => ('code' in part ? [part.code] : []))
   const tree = code.find((block) => block.lang === 'json' && block.code.includes('StatTileGroup'))
   assert.ok(tree, 'the full tree example is a JSON code part')
   const nodes = JSON.parse(tree.code) as { component: string }[]
@@ -369,17 +384,31 @@ test('the Generative UI page renders its tree example, the A2UI mapping and its 
     nodes.map((node) => node.component),
     ['StatTileGroup', 'KeyValueList', 'Button']
   )
-  const pairs = parts.flatMap((part) => ('pair' in part ? [part.pair] : []))
-  assert.equal(pairs.length, 1)
-  assert.equal(pairs[0]?.type, 'guidance')
-  assert.match(pairs[0]?.do ?? '', /allow-list/)
-  assert.match(pairs[0]?.dont ?? '', /v-html/)
-  const html = parts.flatMap((part) => ('html' in part ? [part.html] : [])).join('')
+  const a2ui = await renderMarkdownFile(doc('generative-ui/a2ui.md'))
+  assert.equal(a2ui.title, 'A2UI')
+  const html = a2ui.parts.flatMap((part) => ('html' in part ? [part.html] : [])).join('')
   assert.match(
     html,
     /a2uiComponentMap[\s\S]*<table[^>]*>[\s\S]*<a href="\/components\/button">Button<\/a>/
   )
-  assert.ok(toc.some((heading) => heading.id === 'a2ui'))
+  assert.ok(a2ui.toc.some((heading) => heading.id === 'mapping'))
+})
+
+test('the Surfaces page names the four surfaces and no coding agent way', async () => {
+  const file = fileURLToPath(new URL('../../../packages/ui/docs/SURFACES.md', import.meta.url))
+  const { parts, title } = await renderMarkdownFile(file)
+  assert.equal(title, 'Surfaces')
+  const html = parts.flatMap((part) => ('html' in part ? [part.html] : [])).join('')
+  for (const label of ['Vue app', 'Generative UI', 'Docs (MDX)', 'Site (page JSON)'])
+    assert.ok(html.includes(label), label)
+  assert.doesNotMatch(html, /<td>Agents<\/td>|Ways in/)
+  assert.match(html, /href="\/ai\/generative-ui"/)
+  const code = parts.flatMap((part) => ('code' in part ? [part.code] : []))
+  const tree = code.find((block) => block.lang === 'json' && block.code.trimStart().startsWith('['))
+  assert.deepEqual(
+    (JSON.parse(tree?.code ?? '[]') as { component: string }[]).map((node) => node.component),
+    ['StatTile']
+  )
 })
 
 test('every reference file of a rendered skill is listed, rendered and linked (F12-SR-1)', async () => {

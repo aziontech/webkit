@@ -3,6 +3,9 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { availableHint, availableWays } from '../src/lib/available-in.ts'
+import type { ComponentChannel } from '../src/lib/types.ts'
+
 const src = fileURLToPath(new URL('../src/', import.meta.url))
 const read = (path: string) => readFileSync(`${src}${path}`, 'utf8')
 
@@ -25,7 +28,7 @@ test('the index leads and the Copy for AI tips come from the catalog', () => {
   }
   const pages = ['components/component-grid.vue', 'pages/blocks-page.vue']
   for (const page of pages) assert.doesNotMatch(read(page), /each with its/, page)
-  for (const page of ['pages/component-page.vue', 'pages/block-page.vue'])
+  for (const page of ['pages/component-gallery-page.vue', 'pages/block-page.vue'])
     assert.doesNotMatch(read(page), /tip: '/, page)
 })
 
@@ -41,10 +44,11 @@ test('every element that opens a new tab says so in its accessible name', () => 
 })
 
 test('How it is built is an open section like Accessibility, never a disclosure', () => {
-  const page = read('pages/component-page.vue')
+  assert.doesNotMatch(read('pages/component-gallery-page.vue'), /<DocHeading[^>]*\bclass=/)
+  const page = read('pages/component-gallery-page.vue')
   assert.match(
     page,
-    /<DocHeading\s+anchor="how-it-is-built"\s+class="text-heading-md"\s*>\{\{ t\.howItIsBuilt \}\}<\/DocHeading\s*>/
+    /<DocHeading\s+anchor="how-it-is-built"\s*>\{\{ t\.howItIsBuilt \}\}<\/DocHeading\s*>\s*<LaterProse\b/
   )
   assert.doesNotMatch(page, /<details|<summary/)
 })
@@ -111,4 +115,46 @@ test('a page still being written takes every word from the catalog', () => {
     assert.doesNotMatch(template, />\s*[A-Za-z][^<{]*</, file)
     assert.doesNotMatch(template, /\s(title|description)="[A-Za-z]/, file)
   }
+})
+
+test('the gallery code drawer holds Installation and Code only', () => {
+  const drawer = read('components/example-code-drawer.vue')
+  assert.match(drawer, /t\.galleryInstallation/)
+  assert.match(drawer, /t\.code\b/)
+  assert.doesNotMatch(drawer, /@aziontech\/ui\/tabs|GenerativeView|useIn/)
+  const open = /:aria-label="([^"]+)"/.exec(drawer.slice(drawer.indexOf('openInNewTab')))?.[1]
+  assert.equal(open?.match(/newTab|openInNewTab/g)?.length, 1)
+})
+
+test('the available-in line explains itself with a Hint and no link', () => {
+  const line = read('components/available-in.vue')
+  assert.match(line, /import Hint from '@aziontech\/ui\/hint'/)
+  assert.doesNotMatch(line, /href=/)
+  assert.doesNotMatch(line, /agent|Popover|KeyValueList/i)
+  const gallery = read('pages/component-gallery-page.vue')
+  assert.doesNotMatch(gallery, /Popover|KeyValueList|availableInExplain/)
+})
+
+test('the available-in surfaces keep their order and hide Generative UI outside the catalog', () => {
+  const labels = (channels: ComponentChannel[], generative: boolean) =>
+    availableWays(channels, generative).map((way) => way.label)
+  assert.deepEqual(labels(['app', 'chat', 'docs'], false), ['Vue app', 'Docs (MDX)'])
+  assert.deepEqual(labels(['site', 'chat', 'docs', 'app'], true), [
+    'Vue app',
+    'Generative UI',
+    'Docs (MDX)',
+    'Site (page JSON)'
+  ])
+  assert.deepEqual(labels([], false), ['Vue app'])
+})
+
+test('the available-in hint names each surface in one sentence', () => {
+  assert.equal(
+    availableHint('StatTile', availableWays(['app', 'chat', 'docs'], false)),
+    'StatTile renders when you import it in a Vue app or write its tag in a docs MDX page. Each way draws the same component.'
+  )
+  assert.equal(
+    availableHint('GenerativeView', availableWays(['app'], false)),
+    'GenerativeView renders when you import it in a Vue app.'
+  )
 })

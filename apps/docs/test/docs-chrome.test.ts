@@ -36,7 +36,7 @@ test('the docs chrome named in the A8 audit reads the catalog', () => {
     /aria-label="Motion"/
   ])
     assert.doesNotMatch(assets, literal)
-  assert.doesNotMatch(read('pages/component-page.vue'), /label: 'Import'/)
+  assert.doesNotMatch(read('pages/component-gallery-page.vue'), /label: 'Import'/)
 })
 
 test('docs controls draw the focus ring through the theme utilities', () => {

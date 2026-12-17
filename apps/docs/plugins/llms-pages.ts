@@ -5,7 +5,7 @@ import { AZION_UI, CATALOG, LLMS, packageContent, walk } from './paths.ts'
 
 const INLINE_PAGE = /^(blocks\/.+|components\/[a-z0-9-]+)\.md$/
 const EXAMPLES_LEAD = 'Each example ships in `@aziontech/ui`: open its file for the code.'
-const EXAMPLE_ITEM = /^- (.+): `(examples\/[^`]+)`$/
+const EXAMPLE_FILE = /^File: `(examples\/[^`]+)`$/
 const BLOCK_ITEM = /^- `([^`]+)`(?: \(`([^`]+)`\))?$/
 
 let cache: { stamp: number; pages: Record<string, string> } | null = null
@@ -29,13 +29,11 @@ function listAfter(lines: string[], start: number): { items: string[]; end: numb
 function inlineExamples(lines: string[]): string[] {
   const at = lines.indexOf(EXAMPLES_LEAD)
   if (at < 0) return lines
-  const { items, end } = listAfter(lines, at + 1)
-  const sections = items.flatMap((item) => {
-    const [, name = '', file = ''] = EXAMPLE_ITEM.exec(item) ?? []
-    return [`### ${name}`, '', code(read(file)), '']
+  const rest = lines.slice(at + (lines[at + 1] === '' ? 2 : 1)).map((line) => {
+    const [, file] = EXAMPLE_FILE.exec(line) ?? []
+    return file ? code(read(file)) : line
   })
-  const rest = lines.slice(end)
-  return [...lines.slice(0, at), ...sections, ...(rest[0] === '' ? rest.slice(1) : rest)]
+  return [...lines.slice(0, at), ...rest]
 }
 
 function inlineBlockFiles(lines: string[]): string[] {

@@ -10,7 +10,6 @@ export const PENDING_VISUAL_REVIEW = {
     'src/components/direction-toggle.vue',
     'src/components/do-dont.vue',
     'src/components/docs-shell.vue',
-    'src/components/example-card.vue',
     'src/components/header-nav.vue',
     'src/components/header-settings.vue',
     'src/components/icons-view.vue',

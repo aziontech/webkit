@@ -20,7 +20,15 @@ export type GuidelinesDoc = {
 }
 export type Row = Record<string, string>
 
-export type ComponentChannel = 'app' | 'docs' | 'site' | 'chat' | 'agent'
+export type ComponentChannel = 'app' | 'docs' | 'site' | 'chat'
+
+export type ComponentExample = {
+  name: string
+  summary: string
+  file: string
+  json?: string
+  group?: string
+}
 
 export type ComponentDoc = {
   name: string
@@ -40,7 +48,8 @@ export type ComponentDoc = {
   events: Row[]
   slots: Row[]
   subcomponents: { name: string; import: string; props: Row[] }[]
-  examples: { name: string; summary: string; file: string; json?: string }[]
+  generative: boolean
+  examples: ComponentExample[]
   exampleDir: string | null
   spec: Record<string, string>
 }

@@ -167,6 +167,47 @@ function fromPattern(slug: string, path: string, area: AreaId): AreaPage {
   }
 }
 
+const GENERATIVE_UI_PAGES = [
+  {
+    slug: 'controlled',
+    title: 'Controlled components',
+    summary: 'The model calls a tool and your app draws its own component with the result.',
+    copy: 'aiGenerativeUiControlled'
+  },
+  {
+    slug: 'trees',
+    title: 'Component trees',
+    summary: 'The JSON tree a model writes, and what GenerativeView does with each node.',
+    copy: 'aiGenerativeUiTrees'
+  },
+  {
+    slug: 'catalog',
+    title: 'Generative catalog',
+    summary: 'Which components and props a model may use, and how to narrow them for one app.',
+    copy: 'aiGenerativeUiCatalog'
+  },
+  {
+    slug: 'actions',
+    title: 'Actions and safety',
+    summary:
+      'Why a tree is untrusted, what the view holds back, and how an action meets your allow-list.',
+    copy: 'aiGenerativeUiActions'
+  },
+  {
+    slug: 'chat',
+    title: 'Chat and MCP',
+    summary:
+      'The render_ui convention in the chat blocks, the MCP tools a model writes with, and the open-ended level (McpAppFrame).',
+    copy: 'aiGenerativeUiChat'
+  },
+  {
+    slug: 'a2ui',
+    title: 'A2UI',
+    summary: 'Read A2UI 1.0 views through an adapter, and offer the Azion UI catalog to an agent.',
+    copy: 'aiGenerativeUiA2ui'
+  }
+] as const satisfies readonly { slug: string; title: string; summary: string; copy: PlannedKey }[]
+
 export const AREA_PAGES: AreaPage[] = [
   {
     path: '/product-ui',
@@ -175,15 +216,6 @@ export const AREA_PAGES: AreaPage[] = [
     summary: 'Install Azion UI, add the theme and render the first component.',
     markdown: 'packages/ui/README.md',
     llms: '/llms/foundations/usage.md'
-  },
-  {
-    path: '/product-ui/ways-to-use',
-    area: 'product-ui',
-    title: 'Ways to use a component',
-    summary: 'One component, four ways in: app, docs page, site page and AI agent.',
-    markdown: 'packages/ui/docs/WAYS_TO_USE.md',
-    llms: '/llms/foundations/ways-to-use.md',
-    copy: 'productUiWaysToUse'
   },
   {
     path: '/product-ui/build',
@@ -199,11 +231,20 @@ export const AREA_PAGES: AreaPage[] = [
     area: 'ai',
     title: 'Generative UI',
     summary:
-      'A model answers with Azion UI components: the levels, the tree, the catalog and A2UI.',
+      'A model answers with Azion UI components: the levels side by side and when to pick each.',
     markdown: 'packages/ui/docs/GENERATIVE_UI.md',
     llms: '/llms/foundations/generative-ui.md',
     copy: 'aiGenerativeUi'
   },
+  ...GENERATIVE_UI_PAGES.map(({ slug, title, summary, copy }): AreaPage => ({
+    path: `/ai/generative-ui/${slug}`,
+    area: 'ai',
+    title,
+    summary,
+    markdown: `packages/ui/docs/generative-ui/${slug}.md`,
+    llms: `/llms/foundations/generative-ui-${slug}.md`,
+    copy
+  })),
   fromPattern('site-pages', '/marketing/website', 'marketing'),
   {
     path: '/marketing/website/rules',
@@ -215,6 +256,16 @@ export const AREA_PAGES: AreaPage[] = [
     llms: '/llms/foundations/site-pages.md'
   },
   fromPattern('microcopy', '/brand/interface-text', 'brand'),
+  {
+    path: '/foundations/surfaces',
+    area: 'foundations',
+    title: 'Surfaces',
+    summary:
+      'Where a component renders: a Vue app, Generative UI, a docs page in MDX and a site page in JSON.',
+    markdown: 'packages/ui/docs/SURFACES.md',
+    llms: '/llms/foundations/surfaces.md',
+    copy: 'foundationsSurfaces'
+  },
   {
     path: '/foundations/visual-language',
     area: 'foundations',
@@ -281,9 +332,15 @@ export type PlannedKey =
   | 'contentMessages'
   | 'contentMessaging'
   | 'contentStyle'
-  | 'productUiWaysToUse'
+  | 'foundationsSurfaces'
   | 'productUiBuild'
   | 'aiGenerativeUi'
+  | 'aiGenerativeUiControlled'
+  | 'aiGenerativeUiTrees'
+  | 'aiGenerativeUiCatalog'
+  | 'aiGenerativeUiActions'
+  | 'aiGenerativeUiChat'
+  | 'aiGenerativeUiA2ui'
   | 'productUiDemos'
   | 'productUiReleases'
   | 'websitePageFiles'
@@ -468,6 +525,7 @@ export const OFFICE_TEMPLATES = [
 ]
 
 export const FOUNDATIONS_CONTENT = [
+  '/foundations/surfaces',
   '/foundations/visual-language',
   '/foundations/messages',
   '/foundations/sample-data'
@@ -491,7 +549,6 @@ export const AREA_SECTIONS: Record<MenuArea, MenuSection[]> = {
     {
       paths: [
         '/product-ui',
-        '/product-ui/ways-to-use',
         '/product-ui/build',
         '/components',
         '/blocks',
@@ -520,7 +577,15 @@ export const AREA_SECTIONS: Record<MenuArea, MenuSection[]> = {
       ]
     }
   ],
-  ai: [{ paths: ['/ai', '/ai/generative-ui'] }]
+  ai: [
+    {
+      paths: [
+        '/ai',
+        '/ai/generative-ui',
+        ...GENERATIVE_UI_PAGES.map(({ slug }) => `/ai/generative-ui/${slug}`)
+      ]
+    }
+  ]
 }
 
 export const AREA_MENUS = Object.fromEntries(
@@ -545,6 +610,9 @@ export const AREA_ROUTES = [
 ]
 
 export const MOVED: Record<string, string> = {
+  '/product-ui/ways-to-use': '/foundations/surfaces',
+  '/gallery/components/button': '/components/button',
+  '/gallery/components/tag': '/components/tag',
   '/brand/illustration': '/brand/imagery',
   '/brand/downloads': '/brand/logo',
   '/foundations/illustrations': '/marketing/assets/illustrations',
