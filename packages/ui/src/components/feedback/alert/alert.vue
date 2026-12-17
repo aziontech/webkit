@@ -294,7 +294,7 @@
         icon="az az-x"
         variant="ghost"
         :size="size"
-        :ariaLabel="t('alert.close')"
+        :aria-label="t('alert.close')"
         :data-testid="`${testId}__close`"
         @click="onClose"
       />

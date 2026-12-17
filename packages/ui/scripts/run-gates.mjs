@@ -285,6 +285,14 @@ export const GATES = [
     steps: [['pnpm', '--filter', '@aziontech/ui', 'test:ssr']]
   },
   {
+    id: 'browser-touched',
+    inputs: PACKAGE_INPUTS,
+    label:
+      'Browser tests of the components and blocks this branch changed against its base (part of the pre-push gates; the full browser and visual suites stay in CI)',
+    ci: 'pnpm exec vitest run --shard=${{ matrix.shard }}/4',
+    steps: [['node', 'scripts/test-touched.mjs']]
+  },
+  {
     id: 'types-tests',
     inputs: PACKAGE_INPUTS,
     label: 'Tests TypeScript check',
@@ -349,6 +357,7 @@ export const GATE_MEMORY_GB = {
   'type-coverage': 3,
   'sfc-type-coverage': 3,
   ssr: 2,
+  'browser-touched': 3,
   size: 2,
   'docs-tests': 2,
   packages: 2,
@@ -363,6 +372,7 @@ export const GATE_SECONDS = {
   toolkit: 60,
   browser: 600,
   ssr: 78,
+  'browser-touched': 60,
   size: 65,
   typecheck: 64,
   lint: 45,

@@ -8033,3 +8033,8 @@ Budget-raise: feature-widgets-section 16.85 KB → 16.9 KB (measured 16.85 KB, 0
 Budget-raise: css-icons 16.5 KB → 16.55 KB (measured 16.50 KB gzip, a few bytes over): the theme sets `scrollbar-gutter: stable` on `html` (see css-button) and `@aziontech/ui/styles` adds the `:where([data-anchored-popover])` reset of the shared useAnchoredPopover, both in the stylesheet of an app that imports Button and the icons.
 
 Budget-raise: css-console 28.05 KB → 28.1 KB (measured 28.05 KB gzip): the chart bars read their stagger from `--chart-bar-delay` through a `[transition-delay:var(--chart-bar-delay)]` class instead of an inline `transition-delay`, so replacing the values of a 1k-category bar chart restyles its paths from the matched property cache (192 ms → 92 ms on Chromium 160); the console fixture imports Chart.
+## TagEditor limit message in the singular (2026-12-16, role prompts follow-ups)
+
+Budget-raise: tag-editor 26.75 KB → 26.8 KB (measured 26.76 KB): the tag limit message is a one/other plural, so a limit of one reads "limit of 1 tag", and TagEditor passes the limit as its count.
+
+Budget-raise: schema-form 75.2 KB → 75.25 KB (measured 75.20 KB): its tag field is TagEditor, which gained the one/other limit message.

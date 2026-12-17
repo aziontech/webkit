@@ -72,6 +72,27 @@ test('matches a row by its usual test spellings only', () => {
   assert.ok(isCovered({ kind: 'key', name: 'Escape' }, 'describeListboxPattern(Example)'))
 })
 
+test('a bare boolean attribute in a tag covers its prop, a stray word does not', () => {
+  const disabled = { kind: 'prop', name: 'disabled' }
+  const showHeader = { kind: 'prop', name: 'showHeader' }
+  assert.ok(isCovered(disabled, '<TagEditor disabled />'))
+  assert.ok(isCovered(disabled, 'template: \'<TagEditor v-model="tags" disabled />\''))
+  assert.ok(isCovered(disabled, '<TagEditor\n  v-model="tags"\n  disabled\n>'))
+  assert.ok(isCovered(disabled, 'render(TagEditor, { props: { disabled: true } })'))
+  assert.ok(isCovered(showHeader, '<Card show-header>'))
+  assert.ok(isCovered(showHeader, '<Card :title="a > b" show-header />'))
+  assert.ok(!isCovered(disabled, "it('renders the disabled state', () => {})"))
+  assert.ok(!isCovered(disabled, '// <TagEditor disabled />'))
+  assert.ok(!isCovered(disabled, '/* <TagEditor disabled /> */'))
+  assert.ok(!isCovered(disabled, '<!-- <TagEditor disabled /> -->'))
+  assert.ok(!isCovered(disabled, '<TagEditor aria-disabled />'))
+  assert.ok(!isCovered(disabled, '<TagEditor data-disabled="true" />'))
+  assert.ok(!isCovered(disabled, '<TagEditor title=disabled />'))
+  assert.ok(!isCovered(disabled, 'expect(el.disabled).toBe(true)'))
+  assert.ok(!isCovered(showHeader, '<Card show-header-actions />'))
+  assert.ok(!isCovered(showHeader, "it('show header when asked')"))
+})
+
 test('names the uncovered rows of a component', () => {
   const source = "harness({ maxRows: 3, status }); keyboard('{Enter}{Escape}')"
   assert.deepEqual(uncoveredRows('x', SPEC, source), [

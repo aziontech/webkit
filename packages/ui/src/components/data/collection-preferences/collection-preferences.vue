@@ -234,7 +234,7 @@
         icon="az az-settings"
         variant="outline"
         size="medium"
-        :ariaLabel="heading"
+        :aria-label="heading"
         :disabled="disabled"
         :data-testid="`${testId}__trigger`"
         aria-haspopup="dialog"
@@ -335,7 +335,7 @@
                       variant="ghost"
                       size="small"
                       data-move="up"
-                      :ariaLabel="
+                      :aria-label="
                         t('collectionPreferences.moveUp', { column: columnLabel(column.id) })
                       "
                       :disabled="index === 0"
@@ -346,7 +346,7 @@
                       variant="ghost"
                       size="small"
                       data-move="down"
-                      :ariaLabel="
+                      :aria-label="
                         t('collectionPreferences.moveDown', { column: columnLabel(column.id) })
                       "
                       :disabled="index === draftColumns.length - 1"

@@ -37,7 +37,7 @@
     data-slot="popover-close"
     v-bind="attrs"
     icon="az az-x"
-    :ariaLabel="props.ariaLabel || t('popover.close')"
+    :aria-label="props.ariaLabel || t('popover.close')"
     variant="outline"
     size="small"
     :data-testid="testId"

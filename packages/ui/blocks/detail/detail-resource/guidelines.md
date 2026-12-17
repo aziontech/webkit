@@ -23,7 +23,7 @@ The second-level page of one resource. The user arrives from a list row or a dep
 
 ### A. Tab bar — `PageTabs`, `Tabs`, `EmptyState` (required)
 
-A full-bleed `PageTabs` with one `Tabs.Trigger` per concern: Overview, Versions, Build, Deployments, Settings, first in the body and in a `sticky top-0` wrapper on the canvas fill, so it stays in view while the layout's content region scrolls the tab under it. On a tabbed page the primary action (an outlined Deploy) sits on the tab row at medium size. Each tab is a child route of the resource page (`/resources/<id>` for Overview, `/resources/<id>/<tab>` for the others), as GitHub, Vercel and Stripe address theirs: the page route renders the block once, its children name the tab, so a tab switch keeps the tab bar mounted, only the panel animates, and `ConsoleLayout` leaves focus on the tab instead of moving it to the `h1` (`useAppNavigation` reads sibling children of one nested route as the same page). An old `?tab=` link redirects to its path. A variant renders the open tab's panel (Application renders all of its panels), and a tab whose panel the variant does not draw shows an `EmptyState` with an Open link to its child route, so no tab is dead. A resource has one tab set on every page: the Settings tab is the `edit/edit-resource` page, which draws the same five tabs, so moving between the overview and the settings keeps the bar in place.
+A full-bleed `PageTabs` with one `Tabs.Trigger` per concern: Overview, Versions, Build, Deployments, Settings, first in the body and in a `sticky top-0` wrapper on the canvas fill, so it stays in view while the layout's content region scrolls the tab under it. On a tabbed page the primary action (an outlined Deploy) sits on the tab row at medium size. Each tab is a child route of the resource page (`/resources/<id>` for Overview, `/resources/<id>/<tab>` for the others), as GitHub, Vercel and Stripe address theirs: the page route renders the block once, its children name the tab, so a tab switch keeps the tab bar mounted, only the panel animates, and `ConsoleLayout` leaves focus on the tab instead of moving it to the `h1` (`useAppNavigation` reads sibling children of one nested route as the same page). An old `?tab=` link redirects to its path. A variant renders the open tab's panel (Application renders all of its panels), and a tab whose panel the variant does not draw shows an `EmptyState` with an Open link to its child route, so no tab is dead. The primary takes each panel from the slot named after its tab and the Open address from `tabHref`. A resource has one tab set on every page: the Settings tab is the `edit/edit-resource` page, which draws the same five tabs, so moving between the overview and the settings keeps the bar in place.
 
 ### B. Summary subject band — `Card`, `TableCellLink`, `Button`, `DropdownMenu`, `IconButton` (required)
 
@@ -87,13 +87,23 @@ The primary (ResourceOverview) takes the resource through a prop, owns the open 
 
 The parts of those screens report their controls instead of acting on their own: the service summary card takes `service` (ID, domains, custom domains, environments, author with photo, creation date) and emits `select` from its actions menu, `add-domain` and `add-environment`; the application Versions tab reads its states (`active`, `ready`, `draft`) from the catalog and emits `add-version`; the resource versions table emits `refresh`, `open` and `deploy`; the resource Build page emits `save (event, settings)`, `deploy` and `connect`, and takes `saving` from the parent, counting the settings as saved when it turns false. The state band sentence is one catalog entry (`deployHint`, `buildHint`) with `{drop}`, `{command}` and `{branch}` placeholders, so a translation can move the command anywhere in the sentence.
 
-| Prop / model    | Type                     | What it does                                                                                                                                                                                                    |
-| --------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resource`      | `ResourceDetailResource` | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab addresses.                                                                                             |
-| `v-model:tab`   | `ResourceDetailTab`      | The open tab (`overview` by default); a route-driven page binds it to the `tab` query.                                                                                                                          |
-| `loading`       | `boolean`                | The resource is loading: with no `resource` passed, the resource page wire (`parts/resource-page-skeleton.vue`, the ResourcePage wire of `state/state-page-skeleton`) stands in for the page, never the sample. |
-| `error`         | `ResourceErrorInput`     | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access, with the request ID; 404: Couldn't find, with View resources; anything else: Couldn't load with Retry.            |
-| `resourcesHref` | `string`                 | The address of the resource list, for View resources on the not-found state (default `/resources`).                                                                                                             |
+| Prop / model    | Type                                 | What it does                                                                                                                                                                                                    |
+| --------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resource`      | `ResourceDetailResource`             | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab addresses.                                                                                             |
+| `v-model:tab`   | `ResourceDetailTab`                  | The open tab (`overview` by default); a route-driven page binds it to the `tab` query.                                                                                                                          |
+| `loading`       | `boolean`                            | The resource is loading: with no `resource` passed, the resource page wire (`parts/resource-page-skeleton.vue`, the ResourcePage wire of `state/state-page-skeleton`) stands in for the page, never the sample. |
+| `error`         | `ResourceErrorInput`                 | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access, with the request ID; 404: Couldn't find, with View resources; anything else: Couldn't load with Retry.            |
+| `resourcesHref` | `string`                             | The address of the resource list, for View resources on the not-found state (default `/resources`).                                                                                                             |
+| `tabHref`       | `(tab: ResourceDetailTab) => string` | Builds the address the Open link of a tab with no slot content leads to. Left out, it is `/resources/<name>/<tab>`.                                                                                             |
+
+The Versions, Build, Deployments and Settings tabs take their content from slots named after them. Left out, a tab shows the `EmptyState` with Open, linking to its route through `tabHref`, so the app either renders the tab in the page or sends the person to its own route, without editing the copy.
+
+| Slot          | Scope          | What goes in it                                                                                                    |
+| ------------- | -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `versions`    | `{ resource }` | The Versions tab: a small Versions heading over `parts/resource-versions-table.vue`, as ResourceVersions draws it. |
+| `build`       | `{ resource }` | The Build tab: the repository, build configuration and token bands.                                                |
+| `deployments` | `{ resource }` | The Deployments tab: the controls row over the deployments table, scoped to the resource.                          |
+| `settings`    | `{ resource }` | The Settings tab, for an app that keeps it on this page instead of the `edit/edit-resource` route.                 |
 
 | Event                | Payload          | When                                                        |
 | -------------------- | ---------------- | ----------------------------------------------------------- |
@@ -187,8 +197,8 @@ and lists the rest in `unavailable`, so each reads Not available instead of a cl
 | `status`, `statusSeverity`             | none                           | Status reads Not available, never Not deployed                   |
 | `framework`, `frameworkIcon`           | none                           | the Framework fact is hidden                                     |
 
-Addresses: the sample builds the tab addresses from `name`; a v6 page builds them from the
-application `id` (`/resources/1774/build`), because a name can change. `modules` and `debug` belong to the
+Addresses: the block builds the tab addresses from `name` by default; a v6 page passes `tabHref`
+to build them from the application `id` (`/resources/1774/build`), because a name can change. `modules` and `debug` belong to the
 version Settings tab (`detail/detail-version`), not to this summary.
 
 ## Do

@@ -1481,7 +1481,10 @@ export const es: Messages = {
       one: 'Puedes agregar {count} etiqueta más.',
       other: 'Puedes agregar {count} etiquetas más.'
     },
-    limitReached: 'Alcanzaste el límite de {limit} etiquetas.',
+    limitReached: {
+      one: 'Alcanzaste el límite de {count} etiqueta.',
+      other: 'Alcanzaste el límite de {count} etiquetas.'
+    },
     keyRequired: 'Ingresa una clave.',
     keyDuplicate: 'Otra etiqueta ya usa esta clave.',
     keyReserved: 'Las claves no pueden empezar con "{prefix}".',

@@ -1,6 +1,6 @@
 ---
 name: spec-reviewer
-description: Second-agent review of a draft `.specs/<name>.md` (step 4 of `/component-new`). Runs a fixed checklist — naming, reuse, prop vocabulary, states, internationalization, right-to-left, responsive, accessibility, tokens, performance, code quality, events and slots, examples — and either approves (hands off to `spec-validate`, which writes the checksum) or returns findings. Never edits the spec body.
+description: Second-agent review of a draft `.specs/<name>.md` (step 4 of `/component-new`). Runs a fixed checklist — naming, reuse, prop vocabulary, states, internationalization, right-to-left, responsive, accessibility, tokens, performance, code quality, events and slots, examples — and either approves (hands off to `spec-validate`, which writes the checksum) or returns findings. In change mode it reviews only the sections a change to an implemented spec touches. Never edits the spec body.
 status: active
 scope: ui
 ---
@@ -149,9 +149,33 @@ Read `guidelines.md` against the section plan in the same pass, and fail the ite
 The guidelines must agree with the skills the block lists (`azion-ui-form`, `azion-ui-lists`,
 `azion-ui-tables`, …): a rule that contradicts a skill fails the item it belongs to.
 
+## Change mode
+
+When the orchestrator changes an existing component (owner decision RP-7), the spec is already
+`implemented` and stays so. You receive the spec, the diff of the spec (`git diff <base> --
+.specs/<name>.md`) and the issue. The review comes before the code, so there is usually no code
+diff; read one only if the author already has it. Then:
+
+- Run the thirteen items **only on the sections the diff touches**, each against today's
+  template, and on anything the change makes wrong elsewhere in the spec (a new prop the States,
+  Accessibility, Internationalization or Examples sections now contradict or leave out; a renamed
+  event still named in the Usage block). A touched section that misses today's template fails.
+- An item whose sections the change does not touch is `pass` with the reason "not touched by the
+  change".
+- List every older gap you notice in an untouched section under `pre_existing`, with the section
+  and what today's template asks. They are **not blocking**: the author lists them in the PR under
+  "Pre-existing gaps (not fixed here)" and does not fix them in this change.
+- Do not ask for `template: 2` or `status: draft`. Instead confirm that `status` is still
+  `implemented`, that `spec_version` went up by one against the base, that `last_updated` is
+  today, and that the `checksum` matches the body (`bodyChecksum` in
+  `contributing/hooks/lib/spec.mjs`).
+- On approve, there is no `spec-validate` hand-off: the author goes on to the code. On return, the
+  author fixes the touched sections and the orchestrator spawns a fresh reviewer, as below.
+
 ## Verdict
 
-- **Approve** only when all thirteen items pass. The orchestrator then runs the `spec-validator`
+- **Approve** only when all thirteen items pass (in change mode, `pre_existing` never blocks, and
+  there is no hand-off: see Change mode). For a new spec, the orchestrator then runs the `spec-validator`
   sub-agent (`spec-validate` skill), which re-checks schema and body, writes the checksum and flips
   `status: draft → approved`. You never write the status or the checksum yourself.
 - **Return** when any item fails. Every finding names the checklist item, the spec section and the
@@ -163,7 +187,8 @@ The guidelines must agree with the skills the block lists (`azion-ui-form`, `azi
 - Do not edit `.specs/<name>.md` or any other file.
 - Do not approve with open findings, "minor" or not.
 - Do not add requirements outside the checklist; put suggestions under `notes`.
-- Do not review the code: there is none yet.
+- Do not review the code: there is none yet (in change mode, read the code diff only to find
+  what the spec change must cover).
 
 ## Outputs
 
@@ -186,6 +211,7 @@ The guidelines must agree with the skills the block lists (`azion-ui-form`, `azi
     { "item": "examples", "pass": true, "reason": "..." }
   ],
   "findings": [{ "item": "<checklist item>", "section": "## <heading>", "change": "<what to change>" }],
+  "pre_existing": [{ "section": "## <heading>", "gap": "<what today's template asks>" }],
   "notes": []
 }
 ```

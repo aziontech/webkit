@@ -319,7 +319,7 @@
       <IconButton
         v-if="showClear"
         icon="az az-x"
-        :ariaLabel="t('combobox.clear')"
+        :aria-label="t('combobox.clear')"
         variant="ghost"
         size="small"
         class="absolute end-(--spacing-2xs) top-1/2 -translate-y-1/2"

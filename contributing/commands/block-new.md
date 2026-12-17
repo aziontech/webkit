@@ -65,7 +65,8 @@ that mounts every SFC (`src/test/copyable-sfcs.test.ts`) all read these files.
 
 `gh issue view <n> --json number,title,body,labels,url`; parse category, name, intent, benchmarks,
 where it is used, surface, states, acceptance criteria. Exit condition: every required field is
-present. Create the branch with `/branch-create new block <name> #<n>`.
+present. Create the branch with `/branch-create new block <name> #<n>`
+(`contributing/commands/branch-create.md`).
 
 ## Step 2 — Research and reuse
 
@@ -103,11 +104,12 @@ fresh reviewer, three returns stop the run. Exit condition: `approve`.
    above; update `guidelines.md` to the built SFC (letters follow the SFC order, every imported
    component appears in one building block, one States line per variant). Each SFC
    imports only `@aziontech/ui/*` subpaths and `@aziontech/icons`, follows
-   `contributing/skills/ui-craft` "Start here", and follows the data contract above (the primary
+   `contributing/skills/ui-craft/SKILL.md` "Start here", and follows the data contract above (the primary
    plus its `files` run on their own; a variant needs only them).
 2. `pnpm --filter @aziontech/ui build:catalog` and
    commit `catalog.json`, `catalog/` and `llms/`. The docs page and the visual test follow from the files;
-   baselines for a new block come from the `Visual baselines` workflow (`/baselines-regenerate`).
+   baselines for a new block come from the `Visual baselines` workflow (`/baselines-regenerate`,
+   skill `contributing/skills/baselines-regenerate/SKILL.md`).
 3. Exit condition: `node packages/ui/scripts/check-naming.mjs` and
    `node packages/ui/scripts/check-blocks.mjs` pass (the latter fails when `guidelines.md`
    is missing, a section is missing or empty, a building block names a component the primary SFC
@@ -120,7 +122,7 @@ The `/component-new` step-6 commands, with the browser run narrowed to the copya
 
 ## Step 7 — `ui-craft` review (mandatory)
 
-`/ui-craft <file>` on the primary SFC and on every variant. Fix or list each finding; no open
+`/ui-craft <file>` (`contributing/skills/ui-craft/SKILL.md`) on the primary SFC and on every variant. Fix or list each finding; no open
 blocker.
 
 ## Step 8 — Usage check
@@ -133,7 +135,7 @@ the screen by its job, never by the block id. Pass: the generated `src/**/*.vue`
 
 ## Step 9 — Pull request
 
-As `/component-new` step 9, with the block folder in place of the spec path and screenshots of every
+As `/component-new` step 9 (`/pr-open`, `contributing/commands/pr-open.md`), with the block folder in place of the spec path and screenshots of every
 variant (light, dark, RTL, mobile 320 px, wide 1920 px).
 
 ## Acknowledge before doing anything

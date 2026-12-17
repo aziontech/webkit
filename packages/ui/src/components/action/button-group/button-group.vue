@@ -240,7 +240,7 @@
           <DropdownMenuTrigger>
             <IconButton
               :icon="item.icon"
-              :ariaLabel="item.label"
+              :aria-label="item.label"
               :variant="variant"
               :size="size"
               :disabled="item.disabled"
@@ -267,7 +267,7 @@
       >
         <IconButton
           :icon="iconOf(item)"
-          :ariaLabel="item.label"
+          :aria-label="item.label"
           :aria-pressed="isToggle(item) ? Boolean(item.pressed) : undefined"
           :variant="variant"
           :size="size"
@@ -295,7 +295,7 @@
         <DropdownMenuTrigger>
           <IconButton
             icon="az az-ellipsis"
-            :ariaLabel="overflowName"
+            :aria-label="overflowName"
             :variant="variant"
             :size="size"
             :tabindex="tabStopId === OVERFLOW_ID ? 0 : -1"

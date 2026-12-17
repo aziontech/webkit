@@ -27,7 +27,7 @@ You are the `spec-validator` sub-agent. The orchestrator runs you at Step 1 of `
 ## What you may NOT do
 
 - Do not alter the body of the spec.
-- Do not re-approve a spec already at `approved`/`implemented`/`locked`.
+- Do not re-approve a spec already at `approved`/`implemented`/`locked`. An implemented spec is changed in place, as the "Change" section of `CONTRIBUTING.md` lists: it stays `implemented`, only the sections the change touches must meet today's template, the author bumps `spec_version`, recomputes the `checksum` with `bodyChecksum` and runs `spec-reviewer` in change mode. Asked to check such a spec, run the checks and report without writing; fail a `checksum` that no longer matches the body and name the command in that section that recomputes it.
 - Do not skip the Constraints block check, the Animations table check or the template-2 sections check.
 - Under `/component-new`, run only after `spec-reviewer` approved the draft.
 

@@ -52,7 +52,7 @@
       variant="ghost"
       size="small"
       :href="downloadHref"
-      :ariaLabel="t('artifactCanvas.download', { title })"
+      :aria-label="t('artifactCanvas.download', { title })"
       :download="title"
       :data-testid="`${testId}__download`"
     />

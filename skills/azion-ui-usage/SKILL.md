@@ -1,9 +1,9 @@
 ---
 name: azion-ui-usage
-description: Entry point for building UI on @aziontech/ui. Use when adding or reviewing UI in a project that depends on @aziontech/ui — compose the app layout once (ConsoleLayout, SiteLayout, DocLayout) and start each screen from a block, find the right component, import it with the flat path, style with @aziontech/theme tokens, keep bundles small, and pick the focused skill for each task (forms, tables, lists, errors, states, layout, copy, polish, verification).
+description: Entry point for building UI on @aziontech/ui. Use when adding or reviewing UI in a project that depends on @aziontech/ui — start the app from the demos (create --template, or init + shell/shell-console), compose the app layout once (ConsoleLayout, SiteLayout, DocLayout), build each screen from a demo flow, then a block, then existing components, find the right component, import it with the flat path, style with @aziontech/theme tokens, keep bundles small, and pick the focused skill for each task (forms, tables, lists, errors, states, layout, copy, polish, verification).
 scope: general
 status: active
-last_updated: 2026-12-15
+last_updated: 2026-12-16
 enforced_by:
   [
     azion-ui-imports,
@@ -19,7 +19,47 @@ enforced_by:
 
 ## Overview
 
-`@aziontech/ui` is the Azion design system: a set of themed, accessible Vue 3 components. This project depends on it. When you build or review UI here, reach for an Azion UI component first, import it with the flat path, and style with `@aziontech/theme` tokens. This skill is the paste-safe reference for doing that right.
+`@aziontech/ui` is the Azion design system: a set of themed, accessible Vue 3 components. This project depends on it. When you build or review UI here, start from what already exists (a demo flow, then a block, then a component), import it with the flat path, and style with `@aziontech/theme` tokens. This skill is the paste-safe reference for doing that right.
+
+## The build order
+
+Build in this order, every time. The `azion-ui` MCP server answers every lookup.
+
+1. **Start from the demos.**
+   - The whole console as the demos show it: `npx @aziontech/ui create <name> --template app`
+     (`--template site` for a marketing site, `--template docs` for a documentation site). It copies
+     every demo page of this release and runs `init`.
+   - Only some screens (most apps): create a Vue app with TypeScript and Vue Router
+     (`npm create vue@latest <name>`), delete its starter views, components and assets, run
+     `git init`, then `npx @aziontech/ui init`. Step 4 adds one flow per screen, and the first flow
+     brings the console layout; run `npx @aziontech/ui add shell/shell-console` only when no flow
+     fits.
+   - An existing Vue app: `git init` if it is not a repository yet, then `npx @aziontech/ui init`,
+     and go on as above.
+2. **Read before writing UI:** `AGENTS.md`, this skill, the skill it points to for the task (for a
+   console, `azion-ui-navigation` first) and the rules in `.agents/rules/`.
+3. **Import correctly** (§ Imports below): in `src/main.ts`, keep what `create` or `init` already
+   wired; otherwise add `./azion-ui.css` and `@aziontech/icons` once, one `ConfigProvider` at the app
+   root and `.use(ToastPlugin)` unless a `<Toaster>` is already mounted. One component per import
+   from its own flat path, never guessed.
+4. **For every screen, in this order:**
+   - the demo flow that does it: `search_demos` (or `npx @aziontech/ui add flow` to list them), then
+     `npx @aziontech/ui add flow/<name>`;
+   - otherwise the block: `search_blocks`, then `npx @aziontech/ui add <block-id>`;
+   - otherwise existing components only, used exactly as `get_component` documents them.
+
+   Never hand-build a control, and never edit a copied block: pass your content and data through
+   its props and handle its events. A block that needs a change gets it upstream, then
+   `add <block-id> --force`.
+
+   Demo flows run on sample data: replace the sample imports and the demo store in your own pages and
+   glue (`src/pages`, `src/lib`) with your data, and pass it to the blocks through their props. Never
+   change the sample in a block copy.
+5. **If nothing existing fits, stop and report what is missing.** Do not invent it: no hand-made
+   control, no guessed component, prop or import path.
+6. **Done** only when `npx @aziontech/ui check --strict`, the type check (`npm run type-check` when the app has that script, otherwise `npx vue-tsc --noEmit`) and the build pass,
+   and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed, so every pull
+   request runs the same checks (§ Done below).
 
 ## Start here: one app layout, then each screen is a page body
 
@@ -67,9 +107,10 @@ around the routes that share it, when sign-in or a focused create renders withou
   never add a hand-made Back row.
 
 The shell blocks (`shell/shell-console`, `shell/shell-site`, `shell/shell-docs`) are these layouts with
-the real navigation: copy one as your `App.vue` and replace its stand-in body with `<RouterView />`.
-`npx @aziontech/ui add shell/shell-console` writes the block into your views folder and prints the
-path (`src/views/console.vue`): move that file to `src/App.vue`, and skip the route it suggests.
+the real navigation. Keep the copy where `npx @aziontech/ui add shell/shell-console` writes it, and
+as it is (`check --strict` fails a moved or edited copy): render it once from `App.vue` (or from one
+parent route component), pass your navigation and account through its props, and put
+`<RouterView />` in its default slot. A demo flow already does this in its `console-shell-page.vue`.
 A page never renders its own `<main>`, `AppLayout`, `Sidebar`, `AppHeader`, `SiteHeaderSection`,
 `SiteFooterSection` or `Command`. Every platform block is a page body; the one exception is a screen with no rail: a
 create flow (`create/*`, headed by the `top-bar/top-bar-creation` bar) or a
@@ -80,24 +121,35 @@ and its docs) does the same: `App.vue` picks `SiteLayout` or `DocLayout` from a 
 variants are such bodies: `azion-ui add shell/shell-docs --variant Article` copies the shell (your App.vue
 or docs layout) and the page side by side.
 
-## A screen begins from a block
+## A screen begins from a demo flow or a block
 
-Before composing anything, check whether the screen already exists as a block:
+Before composing anything, check whether the screen already runs in a demo flow: a set of screens
+wired together (onboarding, support, sign-in, the resources list to delete). Find it with the MCP
+`search_demos` (`npx @aziontech/ui add flow` lists the flows, `catalog/demos.json` holds them) and
+install it with `npx @aziontech/ui add flow/<name>`: its pages, block copies and glue, exactly as the
+demo runs them, and its routes in `src/router/flows/<name>.ts` (import it in the app router and
+spread it into `routes`; console pages sit inside the console shell with its 404). Take only some
+of its pages with `--page <route name>`; do not delete pages by hand. Files the app already has are
+kept, never overwritten without `--force`. The flow runs on sample data until you replace it: swap
+the sample imports and the demo store in the pages and glue (`src/pages`, `src/lib`) for your own
+data, and leave the block copies as `add` wrote them.
+
+When no flow does it, check whether the screen exists as a block:
 `npx @aziontech/ui search <the screen in plain words>` ("login", "account settings", "delete
 confirmation"), or the `azion-ui` MCP `search_blocks`. Read the best one with
 `npx @aziontech/ui view <block-id>` (or `get_block`), then start the screen with
 `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state, with only the files that
 state reaches): it copies the SFC
 into the views directory, checks its imports, records it in `azion-ui.blocks.json` and prints the
-route entry. A set of screens wired together (onboarding, support, sign-in, the resources list to
-delete) is a flow: `npx @aziontech/ui add flow/<name>` installs its pages, block copies and glue
-exactly as the demo runs them (`add flow` lists the flows, `catalog/demos.json` holds them). `npx @aziontech/ui diff <block-id>` later shows what you changed against the
+route entry. `npx @aziontech/ui diff <block-id>` later shows what you changed against the
 canonical block (`--rehash` records a reviewed upstream change, so `check` stops reporting it), and `npx @aziontech/ui remove <block-id>` (`--dry-run` first) deletes a copy you
 no longer need with its `azion-ui.blocks.json` entry, then lists the imports left to remove. Before adapting it, read the guidelines (`view`, or the `guidelines` field
 `get_block` returns): when to use the screen and when another block fits better, what each building block (A,
 B, C…) is for, do and don't, the copy rules and the accessibility rules. If "When not to use"
-matches your case, switch to the block it names. Then change only the content of the copy,
-keeping to the guidelines. Only when no block fits, compose from components (below).
+matches your case, switch to the block it names. Then change only its content, keeping to the
+guidelines: pass your data through its props and handle its events; never edit its markup or
+classes. Only when no block fits, compose from existing components, exactly as `get_component`
+documents them (below). When no component fits either, stop and report the missing piece.
 
 A block takes its data through props and emits its actions; it fetches nothing. `add` copies its
 data files beside it (`<name>.sample.ts`, and an API adapter when the block ships one) and its parts
@@ -105,12 +157,10 @@ as kebab SFCs (`<name>-<part>.vue`). To go live,
 do not rewrite the block: render it from the routed page that owns the request and pass what the
 request returns (its `## Data` guidelines list the props and events):
 `<TableView :resources="rows" :loading="pending" :error="message" @refresh="load" @retry="load" />`.
-A data prop left out renders the sample; pass `[]` for none. Once real data flows, drop the sample
-from the copy in four steps: (1) pass every data prop the `## Data` table lists from the page, (2)
-in the copy, replace each `?? sampleX` / `withDefaults` sample default with `[]` or `undefined`,
-(3) move any type the copy still imports from `<name>.sample.ts` into the page or a `types.ts`
-beside it, then delete the import and the file, and (4) run `vue-tsc` and the page check
-(`azion-ui page`); `azion-ui diff` now reports the copy as changed, which is expected. A state variant (`--variant Empty`) is the same block with other
+A data prop left out renders the sample; pass `[]` for none. Once real data flows, pass every data
+prop the `## Data` table lists from the page, so the sample never renders; the copy itself stays as
+`add` wrote it. `check --strict` fails a copy that differs from the canonical block: a change the
+block needs goes upstream, then `npx @aziontech/ui add <block-id> --force` copies it again. A state variant (`--variant Empty`) is the same block with other
 props, so it imports the primary instead of copying it. A marketing band is a page section, not a block (rule
 `azion-ui-sections`).
 
@@ -251,12 +301,28 @@ Also in the app shell: `SkipLink` is the first child of every page shell (the la
 for you). For a plan row use `PricingCard`; for an official product scene, `Illustration`; to run
 real components in a device-sized viewport in docs, `BrowserFrame`.
 
+## Imports
+
+- Once, in `src/main.ts`, keep what `create` or `init` already wired; otherwise add
+  `import './azion-ui.css'` (the file `init` writes) and `import '@aziontech/icons'`, mount one
+  `ConfigProvider` at the app root, and wire toasts with `.use(ToastPlugin)` unless a `<Toaster>` is
+  already mounted (§ App-level setup).
+- One component per import, from its own path: `import Button from '@aziontech/ui/button'`. The
+  binding is the last path segment in PascalCase (`@aziontech/ui/icon-button` is `IconButton`).
+- A component made of parts (Dialog, Table, Tabs): import the root once and use its parts with a dot
+  (`<Dialog.Header>`). Import `@aziontech/ui/<name>-root` when you only need the root.
+- Never guess a path: get it from `get_import` or `get_component`. Never import from `@aziontech/ui`
+  alone, from a path that carries the category folder (`action/button`) or from `src/`.
+- Icons are `<i class="az az-<name>" />`. Colours, spacing and type come from `@aziontech/theme`
+  tokens only: no hex values, no Tailwind colour names.
+
 ## How to find a component
 
 Do not guess a component name or import path. Look it up.
 
 1. Ask the Azion UI MCP. The server exposes tools grounded in the exact Azion UI version this project installed. Arguments are JSON fields of the call; required ones are in bold, and `surface` is `app`, `site` or `docs` (console screens: `app`):
-   - `search_blocks`: **`query`** (the screen in plain words), `surface`, `fragments` (boolean). Start every screen here.
+   - `search_demos`: **`query`** (the page or flow in plain words), `area` (`app`, `site` or `docs`): the demo pages with the blocks they use. Start every screen here, then `add flow/<name>`.
+   - `search_blocks`: **`query`** (the screen in plain words), `surface`, `fragments` (boolean). The next stop when no flow does the screen.
    - `get_block`: **`id`**, `variant`, `sections` (`["guidelines"]` or `["sfc"]`).
    - `suggest_component`: **`need`** (what you are building, e.g. `"a ranked top list"`), `surface`; the block, section or component that fits, with alternatives.
    - `search_components`: **`query`**, `surface`.
@@ -477,16 +543,28 @@ A routed page renders one root element. When the app wraps `RouterView` in a `<T
 page fade in the shell), Vue warns about, and does not animate, a page whose template has several
 roots or starts with a comment: wrap the page in one `<div>`.
 
-## Quality Checklist
+## Done
 
-Before you finish UI work in this project:
+UI work is done only when all of these hold:
 
-- [ ] Every Azion UI import is flat (`@aziontech/ui/<name>`), no category, no `/src/`, no barrel.
-- [ ] Every binding is PascalCase of its subpath's last segment.
-- [ ] No hardcoded colors: all color/spacing/typography via `@aziontech/theme` tokens.
-- [ ] Icons imported individually; the whole set is never bulk-imported.
-- [ ] Root-only usage takes the `-root` path; heavy overlays are lazy-loaded.
-- [ ] No custom component reinvents something Azion UI already provides (checked via MCP or `catalog.json`).
-- [ ] `./azion-ui.css` and `@aziontech/icons` are imported once at the app entry, and `npx @aziontech/ui css --check` passes (the Vite plugin keeps it so).
-- [ ] The page's primary flow passes `npx @aziontech/ui page <url> <steps>` by role and name: fill, submit, see the success state.
-- [ ] `ConfigProvider` wraps the app once with the user's locale, and `catalogs` registers every non-English language the app offers.
+1. `npx @aziontech/ui check --strict` passes: lint, the built-in scans, and every copied block
+   identical to its canonical block.
+2. `npx vue-tsc --noEmit` passes.
+3. The app's build passes.
+4. `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed, so every pull
+   request runs the same checks.
+
+What those checks hold you to:
+
+- Every Azion UI import is flat (`@aziontech/ui/<name>`): no category, no `/src/`, no barrel, and its
+  binding is the PascalCase of its last path segment.
+- No hardcoded colours: colour, spacing and typography come from `@aziontech/theme` tokens.
+- Root-only usage takes the `-root` path; heavy overlays are lazy-loaded.
+- No custom control reinvents something Azion UI already provides (checked via the MCP or
+  `catalog.json`).
+- `./azion-ui.css` and `@aziontech/icons` are imported once at the app entry, and
+  `npx @aziontech/ui css --check` passes (the Vite plugin keeps it so).
+- The page's primary flow passes `npx @aziontech/ui page <url> <steps>` by role and name: fill,
+  submit, see the success state.
+- `ConfigProvider` wraps the app once with the user's locale, and `catalogs` registers every
+  non-English language the app offers.

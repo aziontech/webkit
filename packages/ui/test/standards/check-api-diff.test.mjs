@@ -7,11 +7,12 @@ import {
   evaluate,
   formatTable,
   isBreakingTitle,
+  isFixTitle,
   mentionsComponent,
   specVersion,
   surfaceFromCatalog
 } from '../../scripts/check-api-diff.mjs'
-import { baseCandidates } from '../../scripts/lib/base-ref.mjs'
+import { baseCandidates, releaseBaseOpen } from '../../scripts/lib/base-ref.mjs'
 
 const none = { components: {}, removed: {}, props: {}, blocks: {} }
 
@@ -210,16 +211,30 @@ test('formatTable prints one row per change', () => {
   assert.equal(formatTable([]), 'No public API change.')
 })
 
-test('the base ref comes from GITHUB_BASE_REF, then the integration branch', () => {
-  assert.deepEqual(baseCandidates({ env: { GITHUB_BASE_REF: 'main' } }), [
+test('the base ref comes from GITHUB_BASE_REF, then the open release branch, then main', () => {
+  const open = () => true
+  const merged = () => false
+  assert.deepEqual(baseCandidates({ env: { GITHUB_BASE_REF: 'main' }, releaseOpen: open }), [
     'origin/main',
     'main',
-    'origin/feat/webkit-ai-ready'
+    'origin/feat/webkit-ai-ready',
+    'origin/main'
   ])
-  assert.deepEqual(baseCandidates({ env: {} }), ['origin/feat/webkit-ai-ready'])
+  assert.deepEqual(baseCandidates({ env: {}, releaseOpen: open }), [
+    'origin/feat/webkit-ai-ready',
+    'origin/main'
+  ])
+  assert.deepEqual(baseCandidates({ env: {}, releaseOpen: merged }), ['origin/main'])
   assert.deepEqual(baseCandidates({ against: 'v5.0.0', env: { GITHUB_BASE_REF: 'main' } }), [
     'v5.0.0'
   ])
+})
+
+test('the release branch stops being a base once main holds it', () => {
+  const exists = () => true
+  assert.equal(releaseBaseOpen({ exists, merged: () => false }), true)
+  assert.equal(releaseBaseOpen({ exists, merged: () => true }), false)
+  assert.equal(releaseBaseOpen({ exists: () => false, merged: () => false }), false)
 })
 
 test('a prop and its update event moved into defineModel are not a change', () => {
@@ -344,4 +359,52 @@ test('a part the base catalog never documented reports no prop, event or slot ch
     }
   })
   assert.deepEqual(diffSurface(base, head), [])
+})
+
+const addedSize = () =>
+  diff({}, { props: [...catalog({}).imports.badge.props, prop('size', "'small'", "'small'")] })
+
+test('a fix that adds a prop fails and lists the change', () => {
+  const failures = evaluate(addedSize(), ctx({ prTitle: 'fix(ui): badge size' }))
+  assert.equal(failures.length, 1)
+  assert.match(failures[0], /^1 public API change\(s\) in a fix: a fix ships as a patch/)
+  assert.match(failures[0], /Retitle the PR feat\(ui\): … \(minor\), or feat\(ui\)!: …/)
+  assert.match(failures[0], /badge: prop size added/)
+})
+
+test('a fix with no public API change passes', () => {
+  assert.deepEqual(evaluate([], ctx({ prTitle: 'fix(ui): badge focus ring' })), [])
+})
+
+test('a feat that adds a prop passes', () => {
+  assert.deepEqual(evaluate(addedSize(), ctx({ prTitle: 'feat(ui): badge size' })), [])
+})
+
+test('a fix with a breaking change still asks for "!"', () => {
+  const failures = evaluate(
+    diff({}, { events: [] }),
+    ctx({ prTitle: 'fix(ui): badge', migrationLines: ['- `Badge` drops `remove`.'] })
+  )
+  assert.equal(failures.length, 1)
+  assert.match(failures[0], /no "!" before the colon/)
+})
+
+test('a preview API change under a fix title fails: it ships in a minor', () => {
+  const changes = diff({ stability: 'preview' }, { stability: 'preview', events: [] })
+  const failures = evaluate(changes, ctx({ prTitle: 'fix: badge' }))
+  assert.equal(failures.length, 1)
+  assert.match(failures[0], /badge: event remove removed \(preview\)/)
+})
+
+test('a promotion to GA alone is not an API change in a fix', () => {
+  const changes = diff({ stability: 'preview' }, {})
+  assert.deepEqual(evaluate(changes, ctx({ prTitle: 'fix(ui): badge' })), [])
+})
+
+test('the fix type is read from the PR title', () => {
+  assert.equal(isFixTitle('fix(ui): x'), true)
+  assert.equal(isFixTitle('fix: x'), true)
+  assert.equal(isFixTitle('fix(ui)!: x'), false)
+  assert.equal(isFixTitle('feat(ui): fix x'), false)
+  assert.equal(isFixTitle(''), false)
 })

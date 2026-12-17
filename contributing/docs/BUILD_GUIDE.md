@@ -4,7 +4,8 @@ The one guide to adding a component or a block to Azion UI, from the request to 
 People read it on the docs site at `/product-ui/build`; agents read this file. The commands
 ([`/component-new`](../commands/component-new.md), [`/block-new`](../commands/block-new.md),
 [`/component-create`](../commands/component-create.md)) run these steps and link here instead of
-repeating them.
+repeating them. A demo flow in `apps/demos` runs the same request-to-PR flow with its own steps:
+see [Demo flow](#demo-flow).
 
 The guide copies no rule. Each step and each checklist item names the rule that holds it and the
 gate that checks it, so a rule change never leaves the guide behind. The rules are the 28
@@ -103,6 +104,8 @@ spec (a review finding, a measured budget) bumps `spec_version`, goes back to a 
 changes the API, and gets a new checksum from `bodyChecksum` in
 [`spec.mjs`](../hooks/lib/spec.mjs), the function the hooks compare against. The
 third `return` on the same spec or brief stops the run; an `approve` on the third review passes.
+A change to an implemented spec skips this draft and approve round: the reviewer runs in change
+mode on the touched sections only (see [Change an existing component](#change-an-existing-component)).
 
 - **Do:** spawn a fresh reviewer after each revision.
 - **Don't:** approve your own spec, or edit it after approval without bumping `spec_version`.
@@ -149,7 +152,9 @@ browser, every state, the keyboard map, axe, focus trap and return for an overla
 `dir="rtl"` case. A test in another language renders under `ConfigProvider` with
 `catalogs: LOCALES` (from `src/test/locales`); without the catalogs every locale falls back to
 English. Every row of the spec's Props, v-model, Events, Slots, the `data-*` attributes of
-its States and the keys of its Accessibility section is named by a test.
+its States and the keys of its Accessibility section is named by a test. Adding text that
+names a `data-*` attribute to a spec's States section creates a new `spec-coverage` row, so a
+spec edit there needs a test that names that attribute in the same change.
 
 - **Do:** query by role and accessible name, and run the shared WAI-ARIA pattern check where the
   pattern exists.
@@ -190,7 +195,8 @@ entry with `node scripts/check-size.mjs <name>`; it counts every shared module t
 `pnpm --filter @aziontech/ui run gates`, with lint, types, format, size, the server render and the
 Vitest browser run of the new files. To replay the write-time hooks on this change only, pass the
 base: `node contributing/scripts/hooks-on-diff.mjs --base HEAD` (uncommitted work) or
-`--base <first commit>^`; the default diffs the whole branch against `main`. Add `--pipeline` for a
+`--base <first commit>^`, or `--base <the branch you started from>` for the whole branch. Without
+`--base` it uses its default and prints which base it used (`--help` lists the options). Add `--pipeline` for a
 new component: outside a Claude Code session `enforce-component-create` has no transcript to read
 and blocks every new `.vue` without it. A new block adds
 about 100 KB to the npm package (its files, `llms/blocks/` and the catalog), which the `toolkit`
@@ -246,6 +252,80 @@ and [`deprecation`](../rules/deprecation.md).
 
 **Checked by:** commitlint on the title, the `api-diff` and `migrations` gates, and the head of
 design's approval.
+
+## Change an existing component
+
+A change to a shipped component (an issue from **Change a component** or **Visual bug**) runs the
+steps above from step 2, with the existing spec edited in place. Owner decision RP-7: only the
+spec sections the change touches must meet today's template. Older gaps in the sections it does
+not touch are listed in the pull request under "Pre-existing gaps (not fixed here)", not fixed in
+it, and the spec review does not fail the change over them. The spec keeps its template version: a
+spec without `template: 2` is not moved to it on a change.
+
+The exact steps (status stays `implemented`, edit the touched sections, bump `spec_version`,
+recompute the `checksum`, `spec-reviewer` in change mode, then the code) are in
+[CONTRIBUTING, Change](../../CONTRIBUTING.md#change). There is no draft and approve round trip,
+and `spec-validate` writes nothing on an implemented spec.
+
+- **Do:** write every section you touch to today's template, and list the older gaps you saw in
+  the pull request.
+- **Don't:** set the spec back to `draft`, add `template: 2` without filling its four sections, or
+  fix untouched sections in the same change.
+
+**Checked by:** the `spec-integrity` gate (status and checksum), `api-diff` (a `spec_version`
+bump on any API change), `spec-coverage` (a test for every new States row) and the reviewer's
+change-mode verdict in the pull request.
+
+## Demo flow
+
+A demo flow is a set of routes in `apps/demos` that shows blocks working together as a product, on
+mock data, and that an app installs with `npx @aziontech/ui add flow/<name>`. It goes from the
+request to the pull request like a block; only the build differs. The app itself is described in
+[`apps/demos/README.md`](../../apps/demos/README.md).
+
+1. **Request.** Open an issue from **New demo flow** (`.github/ISSUE_TEMPLATE/new-demo-flow.yml`):
+   the flow in plain words, its routes, the blocks it is expected to use, its agent task and the
+   pieces no block draws yet.
+2. **Research and reuse.** Find a block for every page with the MCP `search_blocks` (or
+   `node packages/ui/src/cli/cli.js search "<words>"`), and check `search_demos` for a flow that
+   already does the job. A page no block draws becomes a block first: open a **New block** issue and
+   run [`/block-new`](../commands/block-new.md) before the flow goes on.
+3. **Copy the blocks.** Pages are made only from block copies. From `apps/demos`, as in its README
+   ("How it was built"):
+   `node ../../packages/ui/src/cli/cli.js add <block> --dest src/blocks` (outside this repository,
+   `npx @aziontech/ui add <block> --dest src/blocks`). Never edit a copy: when a page needs more
+   from a block, change the block in `packages/ui/blocks/` (a prop, a slot, a `labels` entry or an
+   event, through the block flow), run `pnpm --filter @aziontech/ui build:catalog`, and copy it again
+   with `--force`.
+4. **Wire the pages.** Each route in `src/routes/*.ts` renders a page in `src/pages/` that passes
+   the block its data and handles its events. Glue is pure data, the router or a store (`src/lib/`):
+   no `.vue`, no Azion UI component and no `h()`. A screen that is demo chrome (the demo bar) is
+   allowed only through `apps/demos/demos-allowed.json` under `chrome`, with its reason; glue and
+   seed ids are listed there too.
+5. **Register the flow.** Add the flow and its routes to `apps/demos/flows.json` (every route belongs
+   to exactly one flow; `labels` names a route whose title is set at run time) and one task to
+   `apps/demos/agent-tasks.json`: steps by ARIA role and accessible name, as `npx @aziontech/ui page`
+   runs them. When a flow changes, change its task in the same commit.
+6. **Links.** Every `to`, `href`, `router.push`, route `example` and path constant must resolve to a
+   real route, and a param must be an id the seed lookups in `demos-allowed.json` know. A link to a
+   missing page gets a real page with seeded data, never an exception.
+7. **Gates.** `pnpm --filter @aziontech/ui build:catalog` (it writes `catalog/demos.json`), then
+   `pnpm --filter @aziontech/ui check:demos` and `pnpm --filter @aziontech/ui run gates`. In CI the
+   `visual` job runs the agent tasks (`apps/visual/tests/agent-tasks.spec.ts`), crawls every demo
+   link (`demo-links.spec.ts`) and screenshots every route (`demos.spec.ts`); new routes need their
+   baselines from [`/baselines-regenerate`](../commands/baselines-regenerate.md).
+8. **`ui-craft` review.** Run [`ui-craft`](../skills/ui-craft/SKILL.md) on every new page, as in
+   step 9 above.
+9. **Pull request.** As in step 11 above, with `Closes #<n>`, the gate table, the `ui-craft` report
+   and the agent task's result.
+
+- **Do:** add a missing option to the block upstream, then copy the block again.
+- **Don't:** edit a file in `src/blocks`, put markup or components in glue, or add an exception
+  list: the `demos` gate takes none.
+
+**Checked by:** the `demos` gate (`check-demos.mjs`: copies byte for byte, chrome and glue listed,
+no stale `catalog/demos.json`, every route in one flow, every link resolving), the agent tasks, demo
+links and demo screenshots in the `visual` job, and review.
 
 ## Checklists
 
@@ -389,6 +469,22 @@ A whole site page, at `blocks/page/page-<type>/` with `surface: "site"`.
 - One `SitePage` over the page JSON in `sample.ts`, each entry `{ _id, props }` seeded from its
   section's site JSON ([`azion-ui-site-pages`](../../rules/azion-ui-site-pages.md); `blocks`).
 - Lists the `azion-ui-site-pages` skill and is composed inside the `shell/shell-site` layout.
+
+### Demo flow
+
+A set of routes in `apps/demos` ([Demo flow](#demo-flow)).
+
+- An issue from **New demo flow**; every piece no block drew went through `block-new` first.
+- Pages made only from block copies in `src/blocks`, each its canonical block byte for byte and
+  recorded in `azion-ui.blocks.json` (`demos`).
+- Glue is pure data, the router or a store; chrome only through `demos-allowed.json` with its reason
+  (`demos`).
+- The routes in `flows.json`, one flow each, and `catalog/demos.json` regenerated with
+  `build:catalog` (`demos`).
+- One task in `agent-tasks.json` that an agent finishes by role and name (`visual`).
+- Every link resolves to a real route with seeded ids (`demos`, `demo-links.spec.ts`).
+- The `ui-craft` review on every new page, and the route baselines from the Visual baselines
+  workflow (`visual`).
 
 The lifecycle of a shipped component (change, deprecate, remove, preview and GA) is in
 [CONTRIBUTING, Component lifecycle](../../CONTRIBUTING.md#component-lifecycle).

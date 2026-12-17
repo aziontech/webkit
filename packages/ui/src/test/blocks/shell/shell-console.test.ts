@@ -4,7 +4,11 @@ import { defineComponent, h, ref } from 'vue'
 
 import AccountSwitchPage from '../../../../blocks/shell/shell-console/parts/account-switch-page.vue'
 import AgentHistoryPart from '../../../../blocks/shell/shell-console/parts/agent-history.vue'
-import { sampleAgentChats, sampleNavigation } from '../../../../blocks/shell/shell-console/sample'
+import {
+  sampleAgentChats,
+  sampleNavigation,
+  sampleShellConsole
+} from '../../../../blocks/shell/shell-console/sample'
 import ConsoleShell from '../../../../blocks/shell/shell-console/shell-console.vue'
 import AccountSwitch from '../../../../blocks/shell/shell-console/variants/account-switch.vue'
 import AccountSwitchError from '../../../../blocks/shell/shell-console/variants/account-switch-error.vue'
@@ -29,10 +33,10 @@ afterEach(() => {
 const dialog = () =>
   document.querySelector('[role="dialog"], [role="alertdialog"]') as HTMLElement | null
 
-const at = (component: object, width: number) =>
+const at = (component: object, width: number, props: Record<string, unknown> = {}) =>
   render(
     defineComponent({
-      render: () => h('div', { style: { width: `${width}px` } }, [h(component)])
+      render: () => h('div', { style: { width: `${width}px` } }, [h(component, props)])
     })
   )
 
@@ -42,7 +46,7 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   ) as HTMLButtonElement
 describe('shell/shell-console account placement (SHELL-AC-1)', () => {
   it('keeps the signed-in account at the foot of the icon bar and out of the header', async () => {
-    const view = at(ConsoleShell, 1280)
+    const view = at(ConsoleShell, 1280, sampleShellConsole)
     const header = within(view.getByTestId('console-layout__header'))
     expect(header.queryByRole('button', { name: /account menu/i })).toBeNull()
     expect(header.queryByText('Daniel Park')).toBeNull()
@@ -166,14 +170,24 @@ describe('shell/shell-console#AccountSwitch', () => {
 })
 
 describe('shell/shell-console', () => {
+  it('renders no sample data when the app leaves the data props out', () => {
+    const view = at(ConsoleShell, 1280)
+    expect(view.queryByRole('link', { name: 'Applications' })).toBeNull()
+    expect(view.queryByTestId('console-layout__account')).toBeNull()
+    expect(view.queryByText('Daniel Park')).toBeNull()
+    expect(view.queryByTestId('sidebar-limits')).toBeNull()
+    expect(view.queryByTestId('sidebar-agent-setup')).toBeNull()
+    expect(view.getByRole('link', { name: 'Create' })).toHaveAttribute('href', '/create')
+  })
+
   it('leaves the list controls row to view-table', () => {
-    const view = render(ConsoleShell)
+    const view = render(ConsoleShell, { props: sampleShellConsole })
     expect(view.queryByRole('button', { name: 'Download CSV' })).toBeNull()
     expect(buttonByText('Filter', view.container as HTMLElement)).toBeUndefined()
   })
 
   it('renders the console bar: the search trigger opens the Command palette', async () => {
-    const view = render(ConsoleShell)
+    const view = render(ConsoleShell, { props: sampleShellConsole })
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     await fireEvent.click(view.getByRole('button', { name: /Search/ }))
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull())
@@ -190,7 +204,9 @@ describe('shell/shell-console', () => {
   })
 
   it('the stand-in Create application action leads to createHref', () => {
-    const view = render(ConsoleShell, { props: { createHref: '/applications/new' } })
+    const view = render(ConsoleShell, {
+      props: { ...sampleShellConsole, createHref: '/applications/new' }
+    })
     expect(view.getByRole('link', { name: 'Create application' })).toHaveAttribute(
       'href',
       '/applications/new'
@@ -198,13 +214,13 @@ describe('shell/shell-console', () => {
   })
 
   it('the header Agent goes to the assistant page as a link, not a button', () => {
-    const view = render(ConsoleShell)
+    const view = render(ConsoleShell, { props: sampleShellConsole })
     expect(view.getByRole('link', { name: 'Agent' })).toHaveAttribute('href', '/assistant')
     expect(view.queryByRole('button', { name: 'Agent' })).toBeNull()
   })
 
   it('mounts no toast region of its own: the app plugin region is the only one', async () => {
-    render(ConsoleShell)
+    render(ConsoleShell, { props: sampleShellConsole })
     toast.info('Shell toast')
     await waitFor(() => expect(document.body.textContent).toContain('Shell toast'))
     expect(document.body.querySelectorAll('[data-testid="toast__live-polite"]')).toHaveLength(1)
@@ -252,7 +268,7 @@ describe('shell/shell-console sign-out', () => {
   it('emits sign-out with the event when Log out is chosen, and nothing for other items', async () => {
     const host = document.body.appendChild(document.createElement('div'))
     host.style.width = '1280px'
-    const view = render(ConsoleShell, { container: host })
+    const view = render(ConsoleShell, { container: host, props: sampleShellConsole })
     const footer = within(view.getByTestId('console-layout__account'))
     await fireEvent.click(footer.getByRole('button', { name: 'Account menu' }))
     const settings = await waitFor(() =>
@@ -294,6 +310,7 @@ describe('shell/shell-console#NoAgent', () => {
 
   it('shows the status page summary it is given at the menu foot', async () => {
     const { menu } = await openAccountMenu(ConsoleShell, {
+      ...sampleShellConsole,
       systemStatus: { severity: 'warning', label: 'Degraded performance' }
     })
     expect(menu.textContent).toContain('Degraded performance')
@@ -308,7 +325,7 @@ describe('shell/shell-console profile', () => {
   it('opens the account menu on Your profile and forwards it as account-select', async () => {
     const host = document.body.appendChild(document.createElement('div'))
     host.style.width = '1280px'
-    const view = render(ConsoleShell, { container: host })
+    const view = render(ConsoleShell, { container: host, props: sampleShellConsole })
     const footer = within(view.getByTestId('console-layout__account'))
     await fireEvent.click(footer.getByRole('button', { name: 'Account menu' }))
     const profile = await waitFor(() =>
@@ -328,7 +345,7 @@ describe('shell/shell-console account menu keyboard', () => {
   it('reaches every action with the arrow keys: Upgrade and Log out are menu items', async () => {
     const host = document.body.appendChild(document.createElement('div'))
     host.style.width = '1280px'
-    const view = render(ConsoleShell, { container: host })
+    const view = render(ConsoleShell, { container: host, props: sampleShellConsole })
     const footer = within(view.getByTestId('console-layout__account'))
     await fireEvent.click(footer.getByRole('button', { name: 'Account menu' }))
     const names: string[] = []
@@ -346,7 +363,7 @@ describe('shell/shell-console account menu keyboard', () => {
   it('switches the theme from the ThemeSwitcher only and keeps the menu open', async () => {
     const host = document.body.appendChild(document.createElement('div'))
     host.style.width = '1280px'
-    const view = render(ConsoleShell, { container: host })
+    const view = render(ConsoleShell, { container: host, props: sampleShellConsole })
     const footer = within(view.getByTestId('console-layout__account'))
     await fireEvent.click(footer.getByRole('button', { name: 'Account menu' }))
     const menu = await waitFor(() => within(document.body).getByRole('menu'))
@@ -365,7 +382,10 @@ describe('shell/shell-console organization row', () => {
   const openAccountMenu = async (props: Record<string, unknown> = {}) => {
     const host = document.body.appendChild(document.createElement('div'))
     host.style.width = '1280px'
-    const view = render(ConsoleShell, { container: host, props })
+    const view = render(ConsoleShell, {
+      container: host,
+      props: { ...sampleShellConsole, ...props }
+    })
     const footer = within(view.getByTestId('console-layout__account'))
     await fireEvent.click(footer.getByRole('button', { name: 'Account menu' }))
     await waitFor(() => within(document.body).getByRole('menuitem', { name: 'Your profile' }))
@@ -546,8 +566,8 @@ describe('shell/shell-console app wiring', () => {
     expect(header.textContent).toContain('storefront')
   })
 
-  it('marks Applications in the sample tree and follows the route with its own navigation', () => {
-    const sample = render(ConsoleShell, { container: wide() })
+  it('marks the active row it is given and follows the route with its own navigation', () => {
+    const sample = render(ConsoleShell, { container: wide(), props: sampleShellConsole })
     const rail = sample.getByRole('navigation', { name: 'Main navigation' })
     expect(within(rail).getByRole('link', { name: 'Applications' })).toHaveAttribute(
       'aria-current',
@@ -611,6 +631,7 @@ describe('shell/shell-console app wiring', () => {
     const view = render(ConsoleShell, {
       container: wide(),
       props: {
+        ...sampleShellConsole,
         accountItems: [
           { value: 'profile', label: 'Your profile', icon: 'az az-user' },
           { value: 'keys', label: 'Integration keys', href: '/app/keys' },
@@ -656,6 +677,7 @@ describe('shell/shell-console app wiring', () => {
   it('renders the search slot first in the palette and emits search-select for a recent', async () => {
     const view = render(ConsoleShell, {
       container: wide(),
+      props: sampleShellConsole,
       slots: {
         search: ({ query }: { query: string }) =>
           h('p', { 'data-testid': 'app-search' }, `App groups ${query}`)
@@ -722,7 +744,7 @@ describe('shell/shell-console#AgentHistory', () => {
 
 describe('shell/shell-console plan usage', () => {
   it('puts Plan usage in the icon bar while the sidebar is open, never in the sidebar', () => {
-    const view = at(ConsoleShell, 1280)
+    const view = at(ConsoleShell, 1280, sampleShellConsole)
     const bar = within(view.getByTestId('console-layout__activity'))
     const item = bar.getByRole('link', { name: 'Plan usage: 2 products near the limit' })
 
@@ -734,7 +756,7 @@ describe('shell/shell-console plan usage', () => {
   })
 
   it('opens every limit in a popover on hover, the most used first', async () => {
-    const view = at(ConsoleShell, 1280)
+    const view = at(ConsoleShell, 1280, sampleShellConsole)
 
     view
       .getByTestId('sidebar-limits')
@@ -756,7 +778,10 @@ describe('shell/shell-console plan usage', () => {
     const onUpgrade = vi.fn()
     const view = render(
       defineComponent({
-        render: () => h('div', { style: { width: '1280px' } }, [h(ConsoleShell, { onUpgrade })])
+        render: () =>
+          h('div', { style: { width: '1280px' } }, [
+            h(ConsoleShell, { ...sampleShellConsole, onUpgrade })
+          ])
       })
     )
 
@@ -776,6 +801,7 @@ describe('shell/shell-console plan usage', () => {
   it('takes the limits and the usage route as data, and drops the item when there are none', () => {
     const one = render(ConsoleShell, {
       props: {
+        ...sampleShellConsole,
         limits: [{ id: 'requests', label: 'Requests', used: 2, included: 10, unit: 'M' }],
         usageHref: '/billing/usage'
       }
@@ -784,13 +810,15 @@ describe('shell/shell-console plan usage', () => {
     expect(one.queryByTestId('sidebar-limits__near-count')).toBeNull()
     cleanup()
 
-    const none = render(ConsoleShell, { props: { limits: [], agentPrompt: '' } })
+    const none = render(ConsoleShell, {
+      props: { ...sampleShellConsole, limits: [], agentPrompt: '' }
+    })
     expect(none.queryByTestId('sidebar-limits')).toBeNull()
     expect(none.queryByTestId('console-layout__navigation__secondary')).toBeNull()
   })
 
   it('renders nothing in the compact drawer', async () => {
-    const view = at(ConsoleShell, 480)
+    const view = at(ConsoleShell, 480, sampleShellConsole)
 
     await waitFor(() => expect(view.queryByTestId('sidebar-limits')).toBeNull())
   })
@@ -800,7 +828,10 @@ describe('shell/shell-console agent setup', () => {
   const wide = (props: Record<string, unknown> = {}) =>
     render(
       defineComponent({
-        render: () => h('div', { style: { width: '1280px' } }, [h(ConsoleShell, props)])
+        render: () =>
+          h('div', { style: { width: '1280px' } }, [
+            h(ConsoleShell, { ...sampleShellConsole, ...props })
+          ])
       })
     )
   const pillOf = (view: ReturnType<typeof wide>) => view.getByTestId('sidebar-agent-setup')
@@ -841,14 +872,14 @@ describe('shell/shell-console agent setup', () => {
   })
 
   it('drops the pill without a prompt and keeps Plan usage', () => {
-    const view = render(ConsoleShell, { props: { agentPrompt: '' } })
+    const view = render(ConsoleShell, { props: { ...sampleShellConsole, agentPrompt: '' } })
 
     expect(view.queryByTestId('sidebar-agent-setup')).toBeNull()
     expect(view.getByTestId('sidebar-limits')).toBeTruthy()
   })
 
   it('keeps the pill when there are no limits', () => {
-    const view = render(ConsoleShell, { props: { limits: [] } })
+    const view = render(ConsoleShell, { props: { ...sampleShellConsole, limits: [] } })
 
     expect(view.getByTestId('sidebar-agent-setup')).toBeTruthy()
     expect(view.queryByTestId('sidebar-limits')).toBeNull()
@@ -876,7 +907,7 @@ describe('shell/shell-console agent setup', () => {
   })
 
   it('renders nothing in the compact drawer', async () => {
-    const view = at(ConsoleShell, 480)
+    const view = at(ConsoleShell, 480, sampleShellConsole)
 
     await waitFor(() => expect(view.queryByTestId('sidebar-agent-setup')).toBeNull())
   })
@@ -892,7 +923,7 @@ describe('shell/shell-console agent setup', () => {
   })
 
   it('has no accessibility violations', async () => {
-    const view = at(ConsoleShell, 1280)
+    const view = at(ConsoleShell, 1280, sampleShellConsole)
 
     await expectNoA11yViolations(view.getByTestId('console-layout__navigation__secondary'))
   })
@@ -955,7 +986,7 @@ describe('shell/shell-console#navigation', () => {
   })
 
   it('gives every group a button in the activity bar and opens the chats from AI', async () => {
-    const view = at(ConsoleShell, 1280)
+    const view = at(ConsoleShell, 1280, sampleShellConsole)
     const panel = () => within(view.getByTestId('console-layout__activity-panel'))
 
     for (const group of sampleNavigation)

@@ -229,6 +229,12 @@ export function isBreakingTitle(title) {
   return /^[a-z]+(\([^)]*\))?!:\s/.test(String(title ?? '').trim())
 }
 
+export function isFixTitle(title) {
+  return /^fix(\([^)]*\))?:\s/.test(String(title ?? '').trim())
+}
+
+const API_CHANGE_IN_FIX = (c) => !c.breaking && c.area !== 'stability'
+
 export function coveredByCodemod(c, migrations) {
   if (c.area === 'export' && c.kind === 'removed') {
     return Boolean(
@@ -279,6 +285,18 @@ export function evaluate(changes, ctx) {
       ctx.prTitle
         ? `${breaking.length} breaking change(s), but the PR title "${ctx.prTitle}" has no "!" before the colon (e.g. "feat(ui)!: …").`
         : `${breaking.length} breaking change(s): the PR title must carry "!" before the colon (set PR_TITLE to check it locally).`
+    )
+  }
+  const inFix = isFixTitle(ctx.prTitle) ? changes.filter(API_CHANGE_IN_FIX) : []
+  if (inFix.length) {
+    failures.push(
+      [
+        `${inFix.length} public API change(s) in a fix: a fix ships as a patch and leaves the API as it is. Retitle the PR feat(ui): … (minor), or feat(ui)!: … when a change is breaking.`,
+        ...inFix.map(
+          (c) =>
+            `    ${c.subpath}: ${c.area} ${c.name} ${c.kind}${c.preview ? ' (preview)' : ''}${c.detail ? ` (${c.detail})` : ''}`
+        )
+      ].join('\n')
     )
   }
   for (const c of breaking) {

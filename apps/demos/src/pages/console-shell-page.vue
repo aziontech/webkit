@@ -7,6 +7,7 @@
   import { computed, defineAsyncComponent, reactive, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
+  import { sampleAgentPrompt, sampleLimits } from '../blocks/shell-console.sample'
   import ShellConsole, {
     type ShellConsoleAccountItem,
     type ShellConsoleCreateItem,
@@ -185,6 +186,8 @@
     :account-items="accountItems"
     docs-href="https://example.com/docs"
     :hierarchy="switchAccounts"
+    :limits="sampleLimits"
+    :agent-prompt="sampleAgentPrompt"
     v-model:workspace-key="workspaceKey"
     v-model:agent-setup="settings.agentSetup"
     @account-select="onAccountSelect"

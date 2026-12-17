@@ -24,13 +24,13 @@ You are the orchestrator for `/component-create`. **You do not write component c
 
 ### Step 1 — Spec validation (blocking)
 
-Spawn the `spec-validator` sub-agent with the universal envelope (see `contributing/agents/_README.md`). It re-runs the schema, body, and Constraints checks. On `FAIL`, surface every failure and exit. No writes happen until this passes.
+Spawn the `spec-validator` sub-agent (`contributing/agents/spec-validator.md`, skill `contributing/skills/spec-validate/SKILL.md`) with the universal envelope (see `contributing/agents/_README.md`). It re-runs the schema, body, and Constraints checks. On `FAIL`, surface every failure and exit. No writes happen until this passes.
 
 ### Step 2 — Parallel discovery (read-only, safe to parallelize)
 
-- `figma-extractor` (only if `spec.figma.url` is set) — emits tokens JSON.
-- `reuse-auditor` — emits reuse JSON.
-- After `figma-extractor` returns, run `token-mapper` on its output — emits mapping + theme gaps.
+- `figma-extractor` (`contributing/agents/figma-extractor.md`, skill `contributing/skills/figma-extract/SKILL.md`; only if `spec.figma.url` is set) — emits tokens JSON.
+- `reuse-auditor` (`contributing/agents/reuse-auditor.md`, skill `contributing/skills/reuse-audit/SKILL.md`) — emits reuse JSON.
+- After `figma-extractor` returns, run `token-mapper` (`contributing/agents/token-mapper.md`, skill `contributing/skills/token-map/SKILL.md`) on its output — emits mapping + theme gaps.
 
 ### Step 3 — Reconciliation (blocking)
 
@@ -42,7 +42,7 @@ If `--dry-run`, print the planned writes here and exit 0.
 
 ### Step 4 — Scaffold (writes)
 
-Spawn the `component-scaffolder` sub-agent. Envelope includes: spec verbatim + Constraints + the construction rules — `no-invention`, `naming`, `imports`, `compound-api`, `component-structure`, `props`, `prop-vocabulary`, `v-model`, `emits`, `event-payloads`, `slots`, `composables`, `root-element`, `component-states`, `styling`, `accessibility`, `testid`, `comments`, `dependencies`, `bundle-budget` — + `contributing/docs/TOKENS.md` (tokens) + `contributing/docs/CODE_QUALITY.md` § 3 (size limits, grouped class strings, extension points) + `component-scaffold` skill + the reference components to inspect (`button`, `pricing-card`, found through the MCP `get_component`). Task tells it exactly which files to write: the `.vue` files, the starter `<name>.test.ts`, and the flat `package.json#exports` entries.
+Spawn the `component-scaffolder` sub-agent (`contributing/agents/component-scaffolder.md`). Envelope includes: spec verbatim + Constraints + the construction rules — `no-invention`, `naming`, `imports`, `compound-api`, `component-structure`, `props`, `prop-vocabulary`, `v-model`, `emits`, `event-payloads`, `slots`, `composables`, `root-element`, `component-states`, `styling`, `accessibility`, `testid`, `comments`, `dependencies`, `bundle-budget` — + `contributing/docs/TOKENS.md` (tokens) + `contributing/docs/CODE_QUALITY.md` § 3 (size limits, grouped class strings, extension points) + the `component-scaffold` skill (`contributing/skills/component-scaffold/SKILL.md`) + the reference components to inspect (`button`, `pricing-card`, found through the MCP `get_component`). Task tells it exactly which files to write: the `.vue` files, the starter `<name>.test.ts`, and the flat `package.json#exports` entries.
 
 The scaffolder writes the root `.vue` first and its starter test right after (`validate-references` blocks a test whose import does not exist yet; `enforce-test-exists` reports the `.vue` until the test is there). It runs `pnpm --filter @aziontech/ui build:exports` itself; when it did not, run it so the new entries take the typed `{ types, default }` shape and `typesVersions` follows (`exports` gate). A component with built-in strings also gets its keys, from the spec's `## Internationalization`, in `packages/ui/src/locales/en/<component>.ts` (one module per namespace, which `en.ts` imports, re-exports and adds to its catalog object), `pt-BR.ts` and `es.ts` (camelCase component namespace; `test/standards/i18n-catalogs.test.mjs`). A native control or ARIA widget role it renders gets its owner entry in `packages/ui/src/eslint-plugin/owners.json`.
 
@@ -59,11 +59,11 @@ Write `packages/ui/examples/<name>/`: `examples.json` (`component`, `title`, `ex
 
 ### Step 6 — Code Connect (writes or skip)
 
-Spawn the `code-connect-writer` sub-agent. Skips itself if `@figma/code-connect` is not installed; that becomes a Pending Item in the final report.
+Spawn the `code-connect-writer` sub-agent (`contributing/agents/code-connect-writer.md`, skill `contributing/skills/code-connect-write/SKILL.md`). Skips itself if `@figma/code-connect` is not installed; that becomes a Pending Item in the final report.
 
 ### Step 7 — Echo cross-check (read-only)
 
-Spawn the `echo-reporter` sub-agent. Independently re-parses every file written and diffs against the spec. Exit codes:
+Spawn the `echo-reporter` sub-agent (`contributing/agents/echo-reporter.md`, skill `contributing/skills/echo-report/SKILL.md`). Independently re-parses every file written and diffs against the spec. Exit codes:
 
 - 0 — parity (hook + echo agree). Continue.
 - 1 — mismatch. Block the run; surface diffs.
@@ -71,7 +71,7 @@ Spawn the `echo-reporter` sub-agent. Independently re-parses every file written 
 
 ### Step 8 — Validation (read-only)
 
-Spawn the `component-validate` sub-agent. Runs `pnpm lint:ui && pnpm typecheck:ui && pnpm check:ui:type-coverage && pnpm --filter @aziontech/ui test:ssr`. Surfaces failures. The full gate set (`pnpm --filter @aziontech/ui run gates`) runs in `/component-new` step 6, after the size entry, `build:catalog` and the visual baseline exist.
+Spawn a sub-agent with the `component-validate` skill (`contributing/skills/component-validate/SKILL.md`). It runs `pnpm lint:ui && pnpm typecheck:ui && pnpm check:ui:type-coverage && pnpm --filter @aziontech/ui test:ssr`. Surfaces failures. The full gate set (`pnpm --filter @aziontech/ui run gates`) runs in `/component-new` step 6, after the size entry, `build:catalog` and the visual baseline exist.
 
 ### Step 9 — Finalize
 

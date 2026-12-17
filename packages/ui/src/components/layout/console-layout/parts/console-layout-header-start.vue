@@ -95,7 +95,7 @@
       >
         <IconButton
           icon="az az-menu"
-          :ariaLabel="openNavigationLabel"
+          :aria-label="openNavigationLabel"
           variant="outline"
           size="medium"
           @click="emit('open-navigation', $event)"

@@ -10,7 +10,7 @@ import site from './routes/site'
 
 const routes: RouteRecordRaw[] = [...demo, ...app, ...auth, ...site, ...docs]
 
-export const router = createRouter({
+const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: withHome(routes),
   scrollBehavior: () => ({ top: 0 })
@@ -18,3 +18,5 @@ export const router = createRouter({
 
 acceptBasePaths(router)
 watchPages(router)
+
+export default router

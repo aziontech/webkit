@@ -32,7 +32,8 @@ const KINDS = [
   'Page section',
   'Docs component',
   'Block',
-  'Page block'
+  'Page block',
+  'Demo flow'
 ]
 
 const HOOKS = readdirSync(join(ROOT, 'contributing/hooks'))

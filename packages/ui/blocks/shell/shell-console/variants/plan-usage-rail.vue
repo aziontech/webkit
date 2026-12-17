@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { ref } from 'vue'
 
+  import { sampleShellConsole } from '../sample'
   import ShellConsole from '../shell-console.vue'
 
   const emit = defineEmits<{ 'sign-out': [event: MouseEvent | KeyboardEvent] }>()
@@ -10,6 +11,7 @@
 
 <template>
   <ShellConsole
+    v-bind="sampleShellConsole"
     v-model:navigation-open="navigationOpen"
     @sign-out="(event) => emit('sign-out', event)"
   />

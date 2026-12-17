@@ -78,6 +78,9 @@ function applyPlan(projectDir, plan, parsed, apply) {
   return written
 }
 
+const filesWith = (plan, status) =>
+  [...plan.files, plan.routesFile].filter((file) => file.status === status).map((f) => f.path)
+
 function flowReport(id, plan, parsed, written) {
   return {
     ok: plan.ok,
@@ -86,8 +89,13 @@ function flowReport(id, plan, parsed, written) {
     ...(plan.ok
       ? {
           files: plan.files.map((file) => file.path),
+          routesFile: plan.routesFile.path,
+          unchanged: filesWith(plan, 'unchanged'),
+          kept: filesWith(plan, 'kept'),
           blocks: Object.keys(plan.blocks),
           routes: plan.routes,
+          router: plan.router.path,
+          registered: plan.registered,
           requires: plan.requires,
           packages: plan.packages
         }
@@ -96,20 +104,74 @@ function flowReport(id, plan, parsed, written) {
   }
 }
 
+const FILE_VERBS = {
+  new: ['wrote', 'would write'],
+  update: ['updated', 'would update'],
+  overwrite: ['overwrote', 'would overwrite'],
+  kept: ['kept', 'would keep']
+}
+
+function fileLine(file, dryRun) {
+  const verb = FILE_VERBS[file.status][dryRun ? 1 : 0]
+  const note = file.status === 'kept' ? ' (yours differs from the demo; --force replaces it)' : ''
+  return `${verb} ${file.path}${note}\n`
+}
+
+const camelCase = (name) => name.replace(/-([a-z0-9])/g, (_, char) => char.toUpperCase())
+
+function routesImport(plan) {
+  const binding = `${camelCase(plan.flow)}Routes`
+  const target = plan.routesFile.path.replace(/\.ts$/, '')
+  const from = plan.router.path?.startsWith('src/router/') ? 'src/router/' : 'src/'
+  return { binding, spec: `./${target.slice(from.length)}` }
+}
+
+function printRouteWiring(plan) {
+  if (plan.registered) {
+    out(`\nThe app registers these routes already, in src/routes/*.ts (an app made with create).\n`)
+    return
+  }
+  const { binding, spec } = routesImport(plan)
+  const router = plan.router.path ?? 'your router'
+  out(
+    `\nThe routes of these pages are in ${plan.routesFile.path}, the console 404 inside the shell.\n`
+  )
+  out(
+    `Register them in ${router}: import ${binding} from '${spec}', add ...${binding} to routes.\n`
+  )
+  for (const route of plan.routes) {
+    out(`  ${route.path}${route.name ? `  (${route.name})` : ''}\n`)
+  }
+}
+
+function printRouterNote(plan) {
+  if (!plan.importsRouter || plan.router.defaultExport) return
+  const where = plan.router.path ?? 'src/router/index.ts'
+  out(`\nThe pages import the app router as the default export of ${where}: export it there.\n`)
+}
+
 function printFlowAdded(id, plan, dryRun) {
-  const verb = dryRun ? 'would write' : 'wrote'
   out(`\n${id} (${plan.title}): the pages, block copies and glue the demo runs\n\n`)
-  for (const file of plan.files) out(`${verb} ${file.path}\n`)
+  const all = [...plan.files, plan.routesFile]
+  for (const file of all) if (file.status !== 'unchanged') out(fileLine(file, dryRun))
+  const unchanged = all.filter((file) => file.status === 'unchanged').length
+  if (unchanged) out(`unchanged ${unchanged} file(s) the app already has with the same content\n`)
   out(
     `${dryRun ? 'would record' : 'recorded'} ${Object.keys(plan.blocks).join(', ')} in ${MANIFEST}\n`
   )
-  out('\nAdd the routes (the demo registers them in src/routes/*.ts):\n')
-  for (const route of plan.routes) out(`  ${route.path}  → ${route.files.join(', ')}\n`)
+  printRouteWiring(plan)
+  printRouterNote(plan)
   if (plan.packages.length)
     out(`\nInstall the packages the pages import: ${plan.packages.join(' ')}\n`)
   if (plan.requires.length) out(`\nThe pages also read: ${plan.requires.join(', ')}\n`)
   if (dryRun) out('\nDry run — no files were written.\n')
 }
+
+const pageList = (value) =>
+  String(value ?? '')
+    .split(',')
+    .map((page) => page.trim())
+    .filter(Boolean)
 
 function runAddFlow(projectDir, id, parsed) {
   if (id === 'flow/' || id === 'flow') {
@@ -117,7 +179,7 @@ function runAddFlow(projectDir, id, parsed) {
     else printFlows()
     return 0
   }
-  const plan = planAddFlow(projectDir, id, { force: parsed.force })
+  const plan = planAddFlow(projectDir, id, { force: parsed.force, pages: pageList(parsed.pages) })
   const written = applyPlan(projectDir, plan, parsed, applyAddFlow)
   if (parsed.json) {
     json(flowReport(id, plan, parsed, written))

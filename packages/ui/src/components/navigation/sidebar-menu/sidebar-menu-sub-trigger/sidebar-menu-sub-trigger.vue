@@ -271,7 +271,7 @@
       :icon="arrowIcon"
       variant="ghost"
       size="small"
-      :ariaLabel="arrowAriaLabel"
+      :aria-label="arrowAriaLabel"
       :aria-expanded="hasReference && isInline ? sub.open.value : undefined"
       :aria-controls="hasReference && isInline ? sub.contentId : undefined"
       :aria-hidden="hasReference ? undefined : 'true'"

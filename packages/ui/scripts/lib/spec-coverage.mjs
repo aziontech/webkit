@@ -111,8 +111,25 @@ function patterns({ kind, name }) {
 
 const PATTERN_CHECK = /\bdescribe[A-Z]\w*Pattern\(/
 
+const COMMENT = /\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(^|[^:\\])\/\/[^\n]*/g
+const OPEN_TAG =
+  /<[A-Za-z][\w.:-]*((?:\s+[^\s=<>"'/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*\/?>/g
+const ATTRIBUTE = /([^\s=<>"'/]+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?/g
+
+function hasBareAttribute(name, source) {
+  const names = new Set([name, kebab(name)])
+  const code = source.replace(COMMENT, (_m, lead = '') => lead)
+  for (const [, attributes] of code.matchAll(OPEN_TAG)) {
+    for (const [whole, attribute] of (attributes ?? '').matchAll(ATTRIBUTE)) {
+      if (whole === attribute && names.has(attribute)) return true
+    }
+  }
+  return false
+}
+
 export function isCovered(row, source) {
   if (row.kind === 'key' && PATTERN_CHECK.test(source)) return true
+  if (row.kind === 'prop' && hasBareAttribute(row.name, source)) return true
   return patterns(row).some((pattern) => new RegExp(pattern).test(source))
 }
 

@@ -167,7 +167,7 @@
       :icon="voiceActive ? 'az az-microphone-off' : listening ? 'az az-stop' : 'az az-microphone'"
       :variant="voiceActive || listening ? 'secondary' : 'ghost'"
       size="medium"
-      :ariaLabel="listening ? t('promptInput.dictateStop') : ariaLabel || t('promptInput.dictate')"
+      :aria-label="listening ? t('promptInput.dictateStop') : ariaLabel || t('promptInput.dictate')"
       :disabled="disabled || voiceActive"
       :disabled-reason="disabledReason || undefined"
       :data-testid="testId"

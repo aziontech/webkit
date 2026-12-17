@@ -220,7 +220,7 @@
               icon="az az-x"
               variant="ghost"
               size="small"
-              :ariaLabel="
+              :aria-label="
                 t(uploading(item) ? 'fileTokenGroup.cancelUpload' : 'fileTokenGroup.remove', {
                   name: relativePathOf(item.file)
                 })

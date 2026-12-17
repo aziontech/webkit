@@ -19,18 +19,7 @@
   import ConsoleAccountMenu from './parts/console-account-menu.vue'
   import ConsoleHeaderActions from './parts/console-header-actions.vue'
   import ConsoleSidebarFoot from './parts/console-sidebar-foot.vue'
-  import {
-    sampleAccount,
-    sampleAgentPrompt,
-    sampleChats,
-    sampleChatsNow,
-    sampleLimits,
-    sampleNavigation,
-    sampleRecents,
-    sampleSwitchAccounts,
-    sampleWorkspaceKey,
-    type ShellConsoleSwitchAccount
-  } from './sample'
+  import type { ShellConsoleSwitchAccount } from './sample'
 
   /** A page the search palette lists under Recents. */
   export interface ShellConsoleRecent {
@@ -99,7 +88,7 @@
   export interface ShellConsoleProps {
     /** Accessible name of the tools region the tools slot fills. */
     toolsLabel?: string
-    /** The rail's navigation tree. Left out, the sample console tree renders. */
+    /** The rail's navigation tree; empty leaves the rail without rows. */
     navigation?: ConsoleLayoutNavGroup[]
     /** Id of the current navigation row. Empty matches the current route against each row's href. */
     activeKey?: string
@@ -115,21 +104,23 @@
     accountItems?: ShellConsoleAccountItem[]
     /** Where the account menu's Docs item links; empty keeps it a plain item. */
     docsHref?: string
-    /** The signed-in account at the rail's foot. Left out, the sample account renders. */
+    /** The signed-in account at the rail's foot, with the account menu; left out, the rail shows no account. */
     account?: ConsoleLayoutAccount
-    /** The pages the search palette lists under Recents. Left out, the sample renders. */
+    /** The pages the search palette lists under Recents; empty leaves Recents out. */
     recents?: ShellConsoleRecent[]
     /** The system status at the account menu's foot. Left out, All systems operational renders; null leaves the foot out. */
     systemStatus?: ShellConsoleSystemStatus | null
-    /** The AI chats the AI panel of the activity bar lists. Left out, the sample chats render. */
+    /** The AI chats the AI panel of the activity bar lists. */
     chats?: ConversationHistoryItem[]
-    /** The plan's metered resources, in the Plan usage popover at the foot of the sidebar. Left out, the sample limits render; an empty list hides the item. */
+    /** Reference time for the ages of the AI chats, as ISO 8601. Empty uses the nearest ConfigProvider now, then the current time. */
+    now?: string
+    /** The plan's metered resources, in the Plan usage popover at the foot of the sidebar; empty hides the item. */
     limits?: ShellConsoleLimit[]
     /** Where the Plan usage item leads: the app's usage page. */
     usageHref?: string
-    /** The prompt Set up your coding agent copies, above Plan usage at the foot of the sidebar. Left out, the sample prompt; empty hides the button. */
+    /** The prompt Set up your coding agent copies, above Plan usage at the foot of the sidebar; empty hides the button. */
     agentPrompt?: string
-    /** The account tree (organizations, groups and workspaces) behind the account menu's Organization row. Left out, the sample tree renders; an empty list hides the row. */
+    /** The account tree (organizations, groups and workspaces) behind the account menu's Organization row; empty hides the row. */
     hierarchy?: ShellConsoleSwitchAccount[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: ShellConsoleLabels
@@ -137,7 +128,7 @@
 
   const props = withDefaults(defineProps<ShellConsoleProps>(), {
     toolsLabel: '',
-    navigation: () => sampleNavigation,
+    navigation: () => [],
     activeKey: '',
     breadcrumbs: () => [],
     createHref: '/create',
@@ -145,14 +136,15 @@
     createItems: () => [],
     accountItems: undefined,
     docsHref: '',
-    account: () => sampleAccount,
-    recents: () => sampleRecents,
+    account: undefined,
+    recents: () => [],
     systemStatus: undefined,
-    chats: () => sampleChats,
-    limits: () => sampleLimits,
+    chats: () => [],
+    now: '',
+    limits: () => [],
     usageHref: '/settings/usage',
-    agentPrompt: sampleAgentPrompt,
-    hierarchy: () => sampleSwitchAccounts,
+    agentPrompt: '',
+    hierarchy: () => [],
     labels: () => ({})
   })
 
@@ -190,7 +182,7 @@
   const activeChatKey = defineModel<string | null>('activeChatKey', { default: null })
 
   /** Id of the account in `hierarchy` the console works in; the account menu's Organization row names its organization and it. */
-  const workspaceKey = defineModel<string>('workspaceKey', { default: sampleWorkspaceKey })
+  const workspaceKey = defineModel<string>('workspaceKey', { default: '' })
 
   /** Whether Set up your coding agent shows at the foot of the sidebar; Dismiss sets it to false, so persist it to remove the button for good. */
   const agentSetup = defineModel<boolean>('agentSetup', { default: true })
@@ -219,10 +211,6 @@
   const { mode: theme } = useColorMode()
 
   const copy = computed<ConsoleCopy>(() => ({ ...CONSOLE_COPY, ...props.labels }))
-
-  const currentId = computed(
-    () => props.activeKey || (props.navigation === sampleNavigation ? 'applications' : '')
-  )
 
   const status = computed<ShellConsoleSystemStatus | null>(() =>
     props.systemStatus === undefined
@@ -260,7 +248,7 @@
     data-block="shell/shell-console"
     :navigation="navigation"
     :account="account"
-    :active-key="currentId"
+    :active-key="activeKey"
     :breadcrumbs="breadcrumbs"
     v-model:tools-open="toolsOpen"
     v-model:navigation-open="navigationOpen"
@@ -292,7 +280,7 @@
         v-model="activeChatKey"
         :aria-label="copy.aiChats"
         :items="chats"
-        :now="chats === sampleChats ? sampleChatsNow : undefined"
+        :now="now || undefined"
         creatable
         show-time
         @create="(event: MouseEvent) => emit('chat-create', event)"
@@ -397,7 +385,10 @@
       </Command.Group>
     </template>
 
-    <template #account-menu>
+    <template
+      v-if="account"
+      #account-menu
+    >
       <ConsoleAccountMenu
         v-model:theme="theme"
         :account="account"

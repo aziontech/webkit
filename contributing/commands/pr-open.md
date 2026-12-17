@@ -26,7 +26,19 @@ Run `git diff` (staged + unstaged) and determine, from the change itself:
 
 - **type** → `feat` (new component / prop / event / slot / public export), `fix` (bug, a11y, visual regression — anything that must ship), `refactor`, `perf`, `docs`, `style`, `chore`, `test`, `ci`, `revert`. Release effect (release-please): `feat`→minor; `fix`→patch; breaking→major; **every other type → no release on its own** (urgent production fixes are `fix` — there is no `hotfix` type).
 - **scope** → the package without its namespace (`ui`, `theme`, `icons`), inferred from the changed paths.
-- **breaking?** → a removed or renamed public prop, event, slot, or export ⇒ major. Mark it with `!` and a `BREAKING CHANGE:` footer. **Confirm with the user before marking a change breaking.**
+- **breaking?** → a removed or renamed public prop, event, slot, value or export, a changed type, default or payload, or a new required prop, on a **GA** part ⇒ major. Mark it with `!` and a `BREAKING CHANGE:` footer, ship the migration entry (a codemod entry in `packages/ui/src/cli/migrations/`, or a line in `packages/ui/MIGRATION_V<N>.md`), and prefer a deprecation cycle. **Confirm with the user before marking a change breaking.**
+
+#### Release rules (pick the type honestly)
+
+The PR title is the commit release-please reads, so its type is the release:
+
+- `fix(ui): …` is a **patch**: a bug fix that leaves the public API as it is. A `fix` must not change the API; `check:api-diff` fails a `fix` whose diff changes a prop, event, slot, model, part or export.
+- `feat(ui): …` is a **minor**: a new component or block (it ships as preview), or a new optional prop, event or slot on an existing component.
+- A breaking change to a **GA** part is a **major**: `!` in the title (`feat(ui)!: …`) and the migration entry. `check:api-diff` fails a breaking change without `!`.
+- A **preview** part (`stability: preview`) may still change its API in a minor (`feat`), with the change named in the commit body and no `!` ([`deprecation.md`](../rules/deprecation.md) § Preview parts).
+- `docs(ui): …` or `test(ui): …` releases **nothing**: a change to examples, docs or tests only. Examples ship in the package but are documentation, so an example-only diff is `docs(ui)` and a test-only diff is `test(ui)`; a diff that also changes the component's code is `fix` or `feat`.
+
+When the diff changes the API, the type is `feat` (or `!` for a breaking change to a GA part), never `fix`.
 
 ### 1b. Version gate — before any commit or PR
 
@@ -45,7 +57,7 @@ If the diff spans multiple packages, prefer **one commit per scope** (CONTRIBUTI
 
 ### 3. Ensure a `main`-based feature branch
 
-- If on `main` (or not on a `main`-based feature branch), run the `/branch-create` flow (type from step 1, issue from step 2), carrying the working changes over.
+- If on `main` (or not on a `main`-based feature branch), run the `/branch-create` flow (`contributing/commands/branch-create.md`) (type from step 1, issue from step 2), carrying the working changes over.
 - **Never** open a PR directly from `main`.
 
 ### 4. Commit by context
@@ -59,7 +71,7 @@ If the diff spans multiple packages, prefer **one commit per scope** (CONTRIBUTI
 
 ### 5. Show the plan and confirm
 
-- Show the planned commit header(s), the implied version bump (minor/patch/major/none), and the target base (`main`). Confirm with the user before pushing. A `major` here must already have been confirmed in step 1b — if it was not, go back and ask.
+- Show the planned commit header(s), the implied version bump (minor/patch/major/none), and the target base (`main`). Before pushing, `pnpm --filter @aziontech/ui run gates` passes (it also runs the browser tests of the components and blocks the branch touched), and so does the `ui-craft` review (`contributing/skills/ui-craft/SKILL.md`) for a component or block change. Confirm with the user before pushing. A `major` here must already have been confirmed in step 1b — if it was not, go back and ask.
 
 ### 6. Push and open the PR
 

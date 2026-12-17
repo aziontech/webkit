@@ -3,7 +3,8 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
-const DEFAULT_BASE = 'origin/feat/webkit-ai-ready'
+const RELEASE_BASE = 'origin/feat/webkit-ai-ready'
+const MAIN_BASE = 'origin/main'
 
 const git = (args) =>
   execFileSync('git', args, {
@@ -13,11 +14,32 @@ const git = (args) =>
     maxBuffer: 256 * 1024 * 1024
   })
 
-export function baseCandidates({ against = null, env = process.env } = {}) {
+const succeeds = (args) => {
+  try {
+    git(args)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function releaseBaseOpen({
+  exists = (ref) => succeeds(['rev-parse', '--verify', '--quiet', ref]),
+  merged = (ref) => succeeds(['merge-base', '--is-ancestor', ref, MAIN_BASE])
+} = {}) {
+  return exists(RELEASE_BASE) && !merged(RELEASE_BASE)
+}
+
+export function baseCandidates({
+  against = null,
+  env = process.env,
+  releaseOpen = releaseBaseOpen
+} = {}) {
   if (against) return [against]
   const out = []
   if (env.GITHUB_BASE_REF) out.push(`origin/${env.GITHUB_BASE_REF}`, env.GITHUB_BASE_REF)
-  out.push(DEFAULT_BASE)
+  if (releaseOpen()) out.push(RELEASE_BASE)
+  out.push(MAIN_BASE)
   return out
 }
 

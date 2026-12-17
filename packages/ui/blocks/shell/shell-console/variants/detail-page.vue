@@ -8,6 +8,7 @@
   import { ref } from 'vue'
 
   import EnvironmentBreadcrumb from '../parts/environment-breadcrumb.vue'
+  import { sampleShellConsole } from '../sample'
   import ShellConsole from '../shell-console.vue'
 
   const emit = defineEmits<{ 'sign-out': [event: MouseEvent | KeyboardEvent] }>()
@@ -22,7 +23,10 @@
 </script>
 
 <template>
-  <ShellConsole @sign-out="(event) => emit('sign-out', event)">
+  <ShellConsole
+    v-bind="sampleShellConsole"
+    @sign-out="(event) => emit('sign-out', event)"
+  >
     <EnvironmentBreadcrumb />
 
     <div

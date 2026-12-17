@@ -67,6 +67,8 @@
     error?: ResourceErrorInput
     /** The address of the resources list the not-found state links back to. */
     resourcesHref?: string
+    /** Builds the address a tab with no slot content links to. Left out, the tab links to its route under the resources list (`/resources/web-app/versions`). */
+    tabHref?: (tab: ResourceDetailTab) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ResourceDetailLabels
   }
@@ -76,6 +78,7 @@
     loading: false,
     error: '',
     resourcesHref: '/resources',
+    tabHref: undefined,
     labels: () => ({})
   })
 
@@ -90,6 +93,17 @@
 
   const activeTab = defineModel<ResourceDetailTab>('tab', { default: 'overview' })
 
+  defineSlots<{
+    /** The Versions tab; left out, the tab links to its own route. */
+    versions?(props: { resource: ResourceDetailResource }): unknown
+    /** The Build tab; left out, the tab links to its own route. */
+    build?(props: { resource: ResourceDetailResource }): unknown
+    /** The Deployments tab; left out, the tab links to its own route. */
+    deployments?(props: { resource: ResourceDetailResource }): unknown
+    /** The Settings tab; left out, the tab links to its own route. */
+    settings?(props: { resource: ResourceDetailResource }): unknown
+  }>()
+
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const skeleton = computed(() => props.loading && !props.resource)
@@ -97,6 +111,12 @@
 
   const resourceTabs = computed(() => resourceTabsOf(copy.value))
   const { enterFrom } = useEnterFrom(() => resourceTabs.value.map((tab) => tab.value), activeTab)
+
+  const tabAddress = computed(() =>
+    props.tabHref
+      ? props.tabHref(activeTab.value)
+      : `/resources/${resource.value.name}/${activeTab.value}`
+  )
 
   const tabLabel = computed(
     () => resourceTabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
@@ -195,9 +215,15 @@
           :data-enter-from="enterFrom ?? undefined"
           class="relative flex min-h-0 flex-1 flex-col"
         >
+          <slot
+            v-if="$slots[activeTab]"
+            :name="activeTab"
+            :resource="resource"
+          />
           <TabRouteEmpty
+            v-else
             :label="tabLabel"
-            :href="`/resources/${resource.name}/${activeTab}`"
+            :href="tabAddress"
             :labels="labels"
           />
         </div>

@@ -38,10 +38,10 @@ const COMMANDS = new Set([
 const HELP = `@aziontech/ui — adopt the design system in one command
 
 Usage:
-  npx @aziontech/ui create <name> [--template app|site|docs]
+  npx @aziontech/ui create <name> [--template app|site|docs] [--no-ci]
   npx @aziontech/ui init [options]
   npx @aziontech/ui add <block-id> [--variant <name>] [--dest <dir|file.vue>] [options]
-  npx @aziontech/ui add flow/<name> [--dry-run] [--force] [--json]
+  npx @aziontech/ui add flow/<name> [--page <name,...>] [--dry-run] [--force] [--json]
   npx @aziontech/ui remove <block-id|path> [--dry-run] [--json]
   npx @aziontech/ui diff <block-id|path> [--rehash] [--json]
   npx @aziontech/ui search <query> [--json]
@@ -59,14 +59,18 @@ Commands:
   create          Start a new app in ./<name> from the demo pages of this release:
                    --template app (console screens and the sign-in flow, the default),
                    site (marketing pages) or docs (documentation pages). Then runs init,
-                   so the app has the agent files, the MCP server and the lint setup.
+                   so the app has the agent files, the MCP server, the lint setup and
+                   the CI workflow (--no-ci skips it, as in init).
   init            Wire @aziontech/ui into the current project.
   add             Start a screen: copy a block (the reviewed SFC) into the project, check
                    its imports against the installed ui, record it in azion-ui.blocks.json
                    and print the route entry to add.
-                   add flow/<name> installs a whole demo flow (its pages, the block
-                   copies they import and their glue in src/lib), byte for byte what the
-                   demo runs, and prints the routes to register; add flow lists them.
+                   add flow/<name> installs a demo flow (its pages, the block copies
+                   they import and their glue in src/lib), byte for byte what the demo
+                   runs, and writes their routes to src/router/flows/<name>.ts for the app
+                   router to import; --page narrows it to some of its pages (route name or
+                   path). A file that exists with other content is kept unless --force;
+                   add flow lists the flows.
   remove          Delete a copied block: its files (the primary, variants, data files and
                    guidelines; a path removes that one file) and its azion-ui.blocks.json
                    entry. Lists the app files that still import it and the route to drop.
@@ -109,6 +113,9 @@ Options (init):
   -y, --yes       Accept every default; never prompt (CI / scripted runs).
   --no-icons      Skip @aziontech/icons (the icon font) and its entry import.
   --no-entry      Do not edit the app entry (src/main.*); print the imports instead.
+  --no-ci         Do not write .github/workflows/azion-ui.yml, the GitHub Actions workflow
+                  that runs azion-ui check --strict, vue-tsc --noEmit and the build on
+                  every pull request. An existing file is never overwritten.
   --claude        Also write the Claude Code adapter (.claude/ pointers, CLAUDE.md). Written
                   anyway when the project already has .claude/ or CLAUDE.md.
   -h, --help      Show this help.

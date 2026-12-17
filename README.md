@@ -33,44 +33,101 @@ Every component follows one [component lifecycle](./CONTRIBUTING.md#component-li
 
 ## For AI agents: start here
 
-Creating or changing Azion UI itself? Skip to [Changing Azion UI](#changing-azion-ui-contribute). Building
-a screen or an app with Azion UI? Follow these steps.
+Two doors, one prompt each. Copy the prompt for what you are doing into your agent (Claude Code,
+Codex, Cursor, Copilot, Gemini); it works the same in any of them.
 
-1. Run `npx @aziontech/ui init`. It installs the `azion-ui` MCP server, the lint, the skills and
-   rules (in `.agents/`), and writes the Azion UI block into `AGENTS.md`.
-2. A whole screen (login, signup, settings, a list, a create flow): start from a block.
-   `npx @aziontech/ui search <the screen in plain words>`, then
-   `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state). It copies the
-   reviewed SFC into your views, checks its imports against the installed version, records it in
-   `azion-ui.blocks.json` and prints the route to add. Change only the content. Do not build the
-   screen from scratch. (The MCP gives an agent the same blocks: `search_blocks`, `get_block`.)
-   Several screens wired together (support, sign-in, onboarding) install as one flow:
-   `npx @aziontech/ui add flow/<name>` copies the pages, block copies and glue the demo runs. Blocks are grouped by job (`<account|ai|auth|create|dashboard|detail|edit|settings|state|view|shell|top-bar>/…`),
-   one per job with its states as variants; an id from before v6 still resolves, with a `note`
-   naming the new one.
-3. A single piece: `suggest_component`, then `get_component`.
-4. Follow the `azion-ui-usage` skill, which points to the skill for each case. Building a console:
-   read [`azion-ui-navigation`](./skills/azion-ui-navigation/SKILL.md) before the first screen. It fixes
-   the shell, the navigation levels and where a drawer may open (never as the way into a resource).
-5. Before you hand it over: `npx @aziontech/ui check` (the CI gate: setup, v5 names, imports,
-   lint, blocks drifting from the canonical copy) and the `azion-ui-verify` skill.
+### Build with Azion UI
 
-Rules for this path: [`skills/`](./skills/) and [`rules/`](./rules/). Do not use `contributing/`,
-`.specs/` or `apps/` to build screens; they belong to the people who maintain Azion UI.
+This is the same prompt as the Start building card on [design.azion.run](https://design.azion.run/).
+
+```text
+Build my app with Azion UI (Vue 3). Follow these steps in order.
+
+1. Start from the demos.
+   - The whole console as the demos show it: run `npx @aziontech/ui create <name> --template app` (use `--template site` for a marketing site, `--template docs` for a documentation site). It copies every demo page of this release and runs `init`.
+   - Only some screens (most apps): create a Vue app with TypeScript and Vue Router (`npm create vue@latest <name>`), delete its starter views, components and assets, run `git init`, then `npx @aziontech/ui init`. Step 4 adds one flow per screen, and the first flow brings the console layout; run `npx @aziontech/ui add shell/shell-console` only when no flow fits.
+   - An existing Vue app: run `git init` if it is not a repository yet, then `npx @aziontech/ui init`, and go on as above.
+2. Before writing any UI, read `AGENTS.md`, the `azion-ui-usage` skill in `.agents/skills/` and the skill it points to for each task (for a console, `azion-ui-navigation` first), and the rules in `.agents/rules/`. Use the `azion-ui` MCP server for every lookup.
+3. Import correctly.
+   - Once, in `src/main.ts`, keep what `create` or `init` already wired; otherwise add `import './azion-ui.css'` (the file `init` writes) and `import '@aziontech/icons'`, mount one `ConfigProvider` at the app root, and wire toasts with `.use(ToastPlugin)` unless a `<Toaster>` is already mounted.
+   - One component per import, from its own path: `import Button from '@aziontech/ui/button'`. The binding is the last path segment in PascalCase (`@aziontech/ui/icon-button` is `IconButton`).
+   - A component made of parts (Dialog, Table, Tabs): import the root once and use its parts with a dot (`<Dialog.Header>`). Import `@aziontech/ui/<name>-root` when you only need the root.
+   - Never guess a path: get it from `get_import` or `get_component`. Never import from `@aziontech/ui` alone, from a category path (`@aziontech/ui/action/button`) or from `src/`.
+   - Icons are `<i class="az az-<name>" />`. Colours, spacing and type come from `@aziontech/theme` tokens only: no hex values, no Tailwind colour names.
+4. For every screen, in this order:
+   - the demo flow that does it (`search_demos`, or `npx @aziontech/ui add flow` to list them, then `npx @aziontech/ui add flow/<name>`);
+   - otherwise the block (`search_blocks`, then `npx @aziontech/ui add <block-id>`);
+   - otherwise existing components only, used exactly as `get_component` documents them.
+   Never hand-build a control, and never edit a copied block: pass your content and data through its props and handle its events. A block that needs a change gets it upstream, then `add <block-id> --force`.
+   Demo flows run on sample data: replace the sample imports and the demo store in your own pages and glue (`src/pages`, `src/lib`) with your data, and pass it to the blocks through their props.
+5. If nothing existing fits, stop and tell me what is missing. Do not invent it.
+6. It is done only when `npx @aziontech/ui check --strict`, the type check (`npm run type-check` when the app has that script, otherwise `npx vue-tsc --noEmit`) and the build pass, and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed, so every pull request runs the same checks.
+```
+
+### Contribute to Azion UI
+
+This is the same prompt as the Start contributing card on [design.azion.run](https://design.azion.run/).
+
+```text
+I want to contribute to Azion UI.
+
+1. Set up: clone `https://github.com/aziontech/webkit` and run `pnpm install`, which turns on the commit and push checks.
+2. Read before anything else, in this order: `AGENTS.md`, `contributing/AGENTS.md`, `contributing/rules/README.md` and `contributing/docs/BUILD_GUIDE.md`. Once you know the change, read every rule in `contributing/rules/` that applies to it.
+3. Skills and agents are not optional. Whenever a step names a skill, open `contributing/skills/<name>/SKILL.md` and follow it yourself, even if your tool did not load it. When a step names an agent, use `contributing/agents/<name>.md` as that agent's brief. Never skip a step because a command did not trigger it.
+4. Every change starts from a GitHub issue made with its template: New component, New block, New demo flow, Change a component or Visual bug.
+5. Follow the flow for the kind of change:
+   - New component: `contributing/commands/component-new.md`.
+   - New block: `contributing/commands/block-new.md`.
+   - Change or bug fix: the same flow from step 2 with the existing spec. Edit the spec first, as the "Change" section of `CONTRIBUTING.md` says (bump `spec_version`, recompute the checksum; only the sections you touch must meet today's template, and older gaps are listed in the PR, not fixed in it), then the code.
+   - Demo flow (`apps/demos`): the "Demo flow" section of `contributing/docs/BUILD_GUIDE.md`. Pages are made only from block copies (`npx @aziontech/ui add <block> --dest src/blocks`); never edit a copy: change the block in `packages/ui/blocks/`, run `pnpm --filter @aziontech/ui build:catalog` and copy it again with `--force`. Add the route to `flows.json` and a task to `agent-tasks.json`. If no block draws what a page needs, build that block first with `block-new`.
+6. Pick the release type honestly; the PR title is the commit release-please reads.
+   - `fix(ui): …` is a patch: a bug fix that leaves the public API as it is.
+   - `feat(ui): …` is a minor: a new component or block (it ships as preview), or a new optional prop, event or slot on an existing component.
+   - A breaking change to a GA component (a removed or renamed prop, event, slot, value or export; a changed type, default or payload; a new required prop) is a major: put `!` in the title (`feat(ui)!: …`), ship the migration entry, and prefer a deprecation cycle. A preview component may still change its API in a minor.
+   - `docs(ui): …` or `test(ui): …` releases nothing on its own: a change to examples, docs or tests only.
+   - `check:api-diff` fails a `fix` that changes the API and a breaking change without `!`.
+7. Before the PR, all of these pass: `pnpm --filter @aziontech/ui run gates` (it also runs the browser tests of the components and blocks you touched); for a demo flow, `pnpm --filter @aziontech/ui check:demos`; the `ui-craft` review (`contributing/skills/ui-craft/SKILL.md`); and the usage check.
+8. Without Claude Code, run `node contributing/scripts/hooks-on-diff.mjs --base <the branch you started from>` after every write: it runs the same checks the Claude Code hooks run.
+9. Open the PR with the `contributing/commands/pr-open.md` flow (signed commits). Never use `--no-verify`. If a gate fails and you cannot fix it, stop and tell me.
+```
+
+Building an app? Use [`skills/`](./skills/) and [`rules/`](./rules/) (`init` copies them into the
+app's `.agents/`). `contributing/`, `.specs/` and `apps/` belong to the people who maintain Azion
+UI; do not build screens from them.
 
 ## Building with Azion UI (consume)
 
-The path for apps and screens that use the packages. AI agents start with the blocks in the `azion-ui` MCP (above); agents without the MCP read `node_modules/@aziontech/ui/llms/llms.txt`, a page per block, component and foundation.
+The path for apps and screens that use the packages, in the order of the
+[build prompt](#build-with-azion-ui). Agents without the `azion-ui` MCP read
+`node_modules/@aziontech/ui/llms/llms.txt`, a page per block, component and foundation.
 
 ### Use in your app
 
-The `ui` CLI ships inside the `@aziontech/ui` package — there is no separate CLI to install. One command adopts the design system in an existing project:
+The `ui` CLI ships inside the `@aziontech/ui` package — there is no separate CLI to install.
+
+There are three starts, all from the demos.
+
+**The whole console as the demos show it.** `create` writes a Vite + Vue app from every demo page
+of this release and runs `init` in it:
 
 ```bash
+npx @aziontech/ui create my-app --template app   # --template site (marketing site), --template docs (documentation site)
+```
+
+**Only some screens (most apps).** Create a Vue app with TypeScript and Vue Router, make it a
+repository, then adopt the design system; each screen then comes in as one demo flow, and the
+first flow brings the console layout (`add shell/shell-console` only when no flow fits). Delete the
+starter views, components and assets first: the lint-on-commit hook `init` adds rejects them.
+
+```bash
+npm create vue@latest my-app
+cd my-app && git init
 npx @aziontech/ui init
 ```
 
-`init` reads the project before it writes anything, never clobbers a file, and is safe to re-run. It records `@aziontech/ui`, `@aziontech/theme` and `@aziontech/icons` (plus the lint peers) in `package.json`, writes the ESLint, Stylelint and PostCSS configs, creates `src/azion-ui.css` as the single CSS entry (with `src/azion-ui.sources.css`, the Azion UI files the app imports, so the stylesheet holds only their classes; init adds the `@aziontech/ui/vite-plugin` plugin to `vite.config` to keep that list current), registers the Azion UI MCP server in `.mcp.json` so AI tools get the component catalog, adds a lint-on-commit hook, and prepends the entry imports to `src/main.*`. Preview the whole plan with `--dry-run`, and use `-y` for CI or scripted runs.
+**An existing Vue app** runs `git init` if it is not a repository yet, then the same `init`.
+
+`init` reads the project before it writes anything, never clobbers a file, and is safe to re-run. It records `@aziontech/ui`, `@aziontech/theme` and `@aziontech/icons` (plus the lint peers) in `package.json`, writes the ESLint, Stylelint and PostCSS configs, creates `src/azion-ui.css` as the single CSS entry (with `src/azion-ui.sources.css`, the Azion UI files the app imports, so the stylesheet holds only their classes; init adds the `@aziontech/ui/vite-plugin` plugin to `vite.config` to keep that list current), registers the Azion UI MCP server in `.mcp.json` so AI tools get the component catalog, writes the skills and rules to `.agents/` and the Azion UI block to `AGENTS.md`, adds a lint-on-commit hook, writes `.github/workflows/azion-ui.yml` (the same checks on every pull request; an existing file is never overwritten, `--no-ci` skips it), and prepends the entry imports to `src/main.*`. Preview the whole plan with `--dry-run`, and use `-y` for CI or scripted runs.
 
 `init` records the dependencies but does not install them — run your package manager afterwards, then confirm the wiring:
 
@@ -79,9 +136,22 @@ pnpm install
 npx @aziontech/ui doctor
 ```
 
-`doctor` writes nothing and exits non-zero on a broken setup, so it also works as a CI gate. To pull in a newer Azion UI's agent files (`.agents/` and the `AGENTS.md` block) later, run `npx @aziontech/ui sync` (`--check` reports drift without writing). Full flag reference: [`packages/ui/docs/toolkit/CLI.md`](./packages/ui/docs/toolkit/CLI.md).
+`doctor` writes nothing and exits non-zero on a broken setup. To pull in a newer Azion UI's agent files (`.agents/` and the `AGENTS.md` block) later, run `npx @aziontech/ui sync` (`--check` reports drift without writing). Full flag reference: [`packages/ui/docs/toolkit/CLI.md`](./packages/ui/docs/toolkit/CLI.md).
 
-Once the project is wired, import components by path:
+### Build each screen in this order
+
+1. **A demo flow** that does the job: `search_demos` in the MCP (or `npx @aziontech/ui add flow` to list them), then `npx @aziontech/ui add flow/<name>` (the pages, block copies and glue the demo runs, and the routes in `src/router/flows/<name>.ts` to import in your router; `--page <name>` takes only some of its pages). A flow runs on sample data: replace the sample imports and the demo store in your own pages and glue (`src/pages`, `src/lib`) with your data, and pass it to the blocks through their props.
+2. **Otherwise a block**: `npx @aziontech/ui search <the screen in plain words>` (or `search_blocks`), then `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state). It copies the reviewed SFC into your views and records it in `azion-ui.blocks.json`. Never edit the copy: pass your content and data through its props and handle its events. A block that needs a change gets it upstream, then `add <block-id> --force` (`check --strict` fails an edited copy).
+3. **Otherwise existing components**, used exactly as `get_component` documents them (`suggest_component` finds one). Never hand-build a control.
+4. **Nothing fits?** Stop and report what is missing. Do not invent it.
+
+Building a console: read the [`azion-ui-navigation`](./skills/azion-ui-navigation/SKILL.md) skill before the first screen. Every case starts from the [`azion-ui-usage`](./skills/azion-ui-usage/SKILL.md) skill.
+
+A screen is done when `npx @aziontech/ui check --strict`, the type check (`npm run type-check` when the app has that script, otherwise `npx vue-tsc --noEmit`) and the build pass, and `.github/workflows/azion-ui.yml` is committed.
+
+### Import components
+
+Once, in `src/main.ts`, keep what `create` or `init` already wired; otherwise add `import './azion-ui.css'` and `import '@aziontech/icons'`, one `ConfigProvider` at the app root and `.use(ToastPlugin)` unless a `<Toaster>` is already mounted. Then one component per import, from its own path; take the path from `get_import` or `get_component`, never guess it:
 
 ```vue App.vue
 <script setup>
@@ -136,31 +206,50 @@ Once the project is wired, import components by path:
 
 ### Live previews
 
-- **Docs site** — `apps/docs` (`pnpm dev:docs`) — every component's API and examples beside their source, every block in every state, the foundations. Publishing it at <https://design.azion.com/> is pending (ROADMAP M2.10).
+- **Docs site** — `apps/docs` (`pnpm dev:docs`) — every component's API and examples beside their source, every block in every state, the foundations. Live at <https://design.azion.run/> (the demos at <https://design.azion.run/demos/>).
 - **Icon catalog** — <https://icons-gallery.azion.app/> — Searchable browser for the icon sets of `@aziontech/icons`.
 
 Run them locally with `pnpm dev:docs`, `pnpm dev:demos` and `pnpm dev:icons-gallery`.
 
 ## Changing Azion UI (contribute)
 
-The path for people and agents who maintain the design system itself.
+The path for people and agents who maintain the design system itself, in the order of the
+[contribute prompt](#contribute-to-azion-ui) (also at the top of [CONTRIBUTING.md](./CONTRIBUTING.md#contribute-with-an-ai-agent)).
 
-Every component moves through one practice, the
-[component lifecycle](./CONTRIBUTING.md#component-lifecycle): **Add** (an issue, `/component-new`, a
-spec reviewed by a second agent, the build, the gates, the `ui-craft` review, the usage check, a
-PR), **Change** (spec first, then code; a breaking change carries `!` in the PR title and a
-migration), **Deprecate** (`@deprecated` naming the replacement and the removal version, kept for
-one major) and **Remove** (a major, with everything the component shipped removed together).
-Designers file the issue forms and review screenshots: see
-[For designers](./CONTRIBUTING.md#for-designers).
+1. Clone the repo and run `pnpm install` (it turns on the commit and push checks).
+2. Read [`AGENTS.md`](./AGENTS.md), [`contributing/AGENTS.md`](./contributing/AGENTS.md),
+   [`contributing/rules/README.md`](./contributing/rules/README.md) and
+   [`contributing/docs/BUILD_GUIDE.md`](./contributing/docs/BUILD_GUIDE.md); once you know the
+   change, read every rule in `contributing/rules/` that applies to it. Any agent reads the
+   rules in `contributing/rules/` and the skills in `contributing/skills/<name>/SKILL.md` itself: a
+   command names the skill, and the agent opens and follows it even when its tool did not load it.
+3. Every change starts from an issue made with its template: New component, New block, New demo
+   flow, Change a component or Visual bug.
+4. The flow by kind: a new component runs
+   [`contributing/commands/component-new.md`](./contributing/commands/component-new.md), a new block
+   [`contributing/commands/block-new.md`](./contributing/commands/block-new.md), a change or a fix the
+   same flow with the existing spec (spec first: bump `spec_version`, recompute the checksum, and
+   only the sections you touch must meet today's template), and a demo flow in `apps/demos` the
+   "Demo flow" section of the build guide (pages only from block copies; never edit a copy).
+5. The release type is honest, because the PR title is the commit release-please reads: `fix(ui):`
+   is a patch and leaves the public API as it is; `feat(ui):` is a minor (a new component or block,
+   which ships as preview, or a new optional prop, event or slot); a breaking change to a GA
+   component is a major with `!` in the title and a migration entry. A preview component may still
+   change its API in a minor. `docs(ui):` or `test(ui):` (examples, docs or tests only) releases
+   nothing on its own. `check:api-diff` fails a `fix` that changes the API and a breaking
+   change without `!`.
+6. Before the PR: `pnpm --filter @aziontech/ui run gates` (it also runs the browser tests of the
+   components and blocks you touched), `pnpm --filter @aziontech/ui check:demos` for a demo flow,
+   the `ui-craft` review and the usage check. Without Claude Code, run
+   `node contributing/scripts/hooks-on-diff.mjs --base <the branch you started from>` after every
+   write. Open the PR with
+   [`contributing/commands/pr-open.md`](./contributing/commands/pr-open.md) (signed commits, never
+   `--no-verify`); a gate you cannot fix stops the work.
 
-1. Read [`contributing/AGENTS.md`](./contributing/AGENTS.md).
-2. Every component starts from a spec in `.specs/`, through `/component-new`.
-3. Every block in `packages/ui/blocks/` is a screen agents copy and every folder in
-   `packages/ui/examples/` documents a component. Changed one? Run
-   `pnpm --filter @aziontech/ui build:catalog`; the docs page and the styled visual test follow
-   from the files.
-4. Before the PR: "What to update when Azion UI changes", in [CONTRIBUTING.md](./CONTRIBUTING.md).
+Every component moves through one [component lifecycle](./CONTRIBUTING.md#component-lifecycle):
+Add, Change, Deprecate, Remove. Designers file the issue forms and review screenshots: see
+[For designers](./CONTRIBUTING.md#for-designers). What to regenerate when a block or an example
+changes: "What to update when Azion UI changes", in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ### What is in this repository
 
@@ -313,21 +402,14 @@ pnpm gates             # Lint + type-check + format + audit
 
 ### Development flow
 
-New components follow a **spec-driven pipeline**: spec → scaffold → verify. The spec at `.specs/<name>.md` is the contract; the `.vue`, examples, and exports are generated from it.
-
-1. Draft the spec with `/spec-create <name>`, then flip `status: draft` → `approved`.
-2. Scaffold with `/component-create <name>`.
-3. Verify with `/component-verify <name>` and `pnpm gates`.
-4. Commit using Conventional Commits with a package scope (e.g. `feat(ui): …`).
-5. Open a pull request.
-
-Changing, deprecating or removing a component: [component lifecycle](./CONTRIBUTING.md#component-lifecycle). Full workflow, commit-scope table, and review checklist: [CONTRIBUTING.md](./CONTRIBUTING.md). Non-negotiable rules: [`contributing/rules/`](./contributing/rules/).
-
-### Claude Code commands for contributors
-
-The slash commands above (`/spec-create`, `/component-create`, `/component-verify`) are [Claude Code](https://claude.com/claude-code) commands defined in [`contributing/commands/`](./contributing/commands/), which orchestrate lower-level skills in [`contributing/skills/`](./contributing/skills/) (spec-validate, component-scaffold, code-connect-write, echo-report, etc.).
-
-If your tooling does not run these natively (Cursor, Copilot, plain ChatGPT with repo access), read the corresponding `.md` file under `contributing/commands/<name>.md` and follow the steps manually — each command is a documented procedure, not a black box. The constraints in [`contributing/rules/`](./contributing/rules/) apply regardless of which tool runs them; treat that directory as load-bearing context for any contribution.
+The steps are the ones in [Changing Azion UI](#changing-azion-ui-contribute). The commands in
+[`contributing/commands/`](./contributing/commands/) are documented procedures, not black boxes:
+Claude Code runs them as slash commands (`/component-new`, `/block-new`, `/pr-open`), and any other
+agent reads the `.md` file and follows it, opening each skill in
+[`contributing/skills/`](./contributing/skills/) and each agent brief in
+[`contributing/agents/`](./contributing/agents/) it names. Commit types, scopes and the review
+checklist: [CONTRIBUTING.md](./CONTRIBUTING.md). The rules in
+[`contributing/rules/`](./contributing/rules/) apply whatever tool runs them.
 
 ## Related docs
 

@@ -193,7 +193,7 @@
       :definition="definition"
       :errors="rowErrors"
       :new-item="newTag"
-      :limit="limit + marked"
+      :limit="isDisabled ? undefined : limit + marked"
       :disabled="isDisabled"
       :add-button-label="t('tagEditor.add')"
       :remove-button-label="t('tagEditor.remove')"
@@ -269,7 +269,7 @@
             "
             :disabled="isDisabled || left === 0"
             :disabled-reason="
-              !isDisabled && left === 0 ? t('tagEditor.limitReached', { limit }) : ''
+              !isDisabled && left === 0 ? t('tagEditor.limitReached', { count: limit }) : ''
             "
             :data-testid="`${testId}__undo`"
             @click="setRemoval(index, false, $event)"
@@ -284,7 +284,7 @@
             icon="az az-trash"
             variant="outline"
             size="medium"
-            :ariaLabel="removeLabel"
+            :aria-label="removeLabel"
             :data-testid="`${testId}__remove`"
             @click="(event) => (item.existing ? setRemoval(index, true, event) : remove(event))"
           />
@@ -293,7 +293,7 @@
       <template #limit>
         {{
           left === 0
-            ? t('tagEditor.limitReached', { limit })
+            ? t('tagEditor.limitReached', { count: limit })
             : t('tagEditor.remaining', { count: left })
         }}
       </template>

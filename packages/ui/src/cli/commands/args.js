@@ -8,6 +8,7 @@ const KNOWN_FLAGS = new Set([
   '-y',
   '--no-icons',
   '--no-entry',
+  '--no-ci',
   '--check',
   '--force',
   '--json',
@@ -30,7 +31,8 @@ const VALUE_FLAGS = new Set([
   '--width',
   '--timeout',
   '--allow-host',
-  '--template'
+  '--template',
+  '--page'
 ])
 
 function splitValues(args) {
@@ -66,6 +68,7 @@ export function parseArgs(argv) {
     yes: flags.has('--yes') || flags.has('-y'),
     noIcons: flags.has('--no-icons'),
     noEntry: flags.has('--no-entry'),
+    noCi: flags.has('--no-ci'),
     help: flags.has('-h') || flags.has('--help'),
     format: values['--format'],
     failOn: values['--fail-on'],
@@ -87,6 +90,7 @@ export function parseArgs(argv) {
     timeout: values['--timeout'],
     allowHost: values['--allow-host'],
     template: values['--template'],
+    pages: values['--page'],
     strict: flags.has('--strict')
   }
 }

@@ -98,7 +98,7 @@
         :icon="icon"
         variant="ghost"
         size="medium"
-        :ariaLabel="label"
+        :aria-label="label"
         :disabled="disabled"
         :data-testid="testId"
       />

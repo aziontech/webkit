@@ -2,6 +2,35 @@
 
 Thanks for working on Azion UI. This document covers how to propose changes that pass review and ship cleanly.
 
+## Contribute with an AI agent
+
+Hand this prompt to the agent that will do the work. It is the same prompt as the "Start
+contributing" card on the docs home page, and it must stay identical to
+`apps/docs/src/lib/role-prompts.ts` (a test compares them).
+
+```text
+I want to contribute to Azion UI.
+
+1. Set up: clone `https://github.com/aziontech/webkit` and run `pnpm install`, which turns on the commit and push checks.
+2. Read before anything else, in this order: `AGENTS.md`, `contributing/AGENTS.md`, `contributing/rules/README.md` and `contributing/docs/BUILD_GUIDE.md`. Once you know the change, read every rule in `contributing/rules/` that applies to it.
+3. Skills and agents are not optional. Whenever a step names a skill, open `contributing/skills/<name>/SKILL.md` and follow it yourself, even if your tool did not load it. When a step names an agent, use `contributing/agents/<name>.md` as that agent's brief. Never skip a step because a command did not trigger it.
+4. Every change starts from a GitHub issue made with its template: New component, New block, New demo flow, Change a component or Visual bug.
+5. Follow the flow for the kind of change:
+   - New component: `contributing/commands/component-new.md`.
+   - New block: `contributing/commands/block-new.md`.
+   - Change or bug fix: the same flow from step 2 with the existing spec. Edit the spec first, as the "Change" section of `CONTRIBUTING.md` says (bump `spec_version`, recompute the checksum; only the sections you touch must meet today's template, and older gaps are listed in the PR, not fixed in it), then the code.
+   - Demo flow (`apps/demos`): the "Demo flow" section of `contributing/docs/BUILD_GUIDE.md`. Pages are made only from block copies (`npx @aziontech/ui add <block> --dest src/blocks`); never edit a copy: change the block in `packages/ui/blocks/`, run `pnpm --filter @aziontech/ui build:catalog` and copy it again with `--force`. Add the route to `flows.json` and a task to `agent-tasks.json`. If no block draws what a page needs, build that block first with `block-new`.
+6. Pick the release type honestly; the PR title is the commit release-please reads.
+   - `fix(ui): …` is a patch: a bug fix that leaves the public API as it is.
+   - `feat(ui): …` is a minor: a new component or block (it ships as preview), or a new optional prop, event or slot on an existing component.
+   - A breaking change to a GA component (a removed or renamed prop, event, slot, value or export; a changed type, default or payload; a new required prop) is a major: put `!` in the title (`feat(ui)!: …`), ship the migration entry, and prefer a deprecation cycle. A preview component may still change its API in a minor.
+   - `docs(ui): …` or `test(ui): …` releases nothing on its own: a change to examples, docs or tests only.
+   - `check:api-diff` fails a `fix` that changes the API and a breaking change without `!`.
+7. Before the PR, all of these pass: `pnpm --filter @aziontech/ui run gates` (it also runs the browser tests of the components and blocks you touched); for a demo flow, `pnpm --filter @aziontech/ui check:demos`; the `ui-craft` review (`contributing/skills/ui-craft/SKILL.md`); and the usage check.
+8. Without Claude Code, run `node contributing/scripts/hooks-on-diff.mjs --base <the branch you started from>` after every write: it runs the same checks the Claude Code hooks run.
+9. Open the PR with the `contributing/commands/pr-open.md` flow (signed commits). Never use `--no-verify`. If a gate fails and you cannot fix it, stop and tell me.
+```
+
 ## Before you start
 
 - Read the [README](./README.md) for repo layout and the consumer-facing API.
@@ -47,7 +76,33 @@ An issue from **New component** or **New block** runs the eleven steps of
 [Build a component or a block](./contributing/docs/BUILD_GUIDE.md): request, research and reuse,
 spec, review, build, tests, examples, gates, `ui-craft` review, usage check and PR. Each step names
 the gate that checks it and stops the run on failure. When the PR is built, the spec moves to
-`implemented`.
+`implemented`. A new component or block ships as preview, and its PR title is `feat(ui): …` (a
+minor).
+
+An issue from **New demo flow** (a routed flow in `apps/demos`) runs the "Demo flow" section of
+[Build a component or a block](./contributing/docs/BUILD_GUIDE.md). Its pages are made only from
+block copies (`npx @aziontech/ui add <block> --dest src/blocks`). A copy is never edited: change the
+block in `packages/ui/blocks/`, run `pnpm --filter @aziontech/ui build:catalog` and copy it again
+with `--force`. The flow adds its route to `flows.json` and a task to `agent-tasks.json`, and
+`pnpm --filter @aziontech/ui check:demos` passes before the PR. When no block draws what a page
+needs, that block is built first with `/block-new`.
+
+### Release type
+
+The PR title is the commit release-please reads, so pick its type honestly:
+
+- `fix(ui): …` is a **patch**: a bug fix that leaves the public API as it is. A fix must not
+  change the API: `api-diff` fails a `fix` whose diff changes a prop, event, slot, model, part or
+  export.
+- `feat(ui): …` is a **minor**: a new component or block (it ships as preview), or a new optional
+  prop, event or slot on an existing component.
+- A breaking change to a **GA** part (a removed or renamed prop, event, slot, value or export; a
+  changed type, default or payload; a new required prop) is a **major**: put `!` in the title
+  (`feat(ui)!: …`), ship the migration entry, and prefer a deprecation cycle. `api-diff` fails a
+  breaking change without `!`.
+- A **preview** part may still change its API in a minor (see [Preview and GA](#preview-and-ga)).
+- `docs(ui): …` or `test(ui): …` releases **nothing** on its own: a change to examples, docs or
+  tests only. Examples ship in the package, but they are documentation, not API.
 
 ### Preview and GA
 
@@ -75,17 +130,46 @@ is `stability`, separate from the spec `status` (which tracks the authoring pipe
 
 An issue from **Change a component** (`.github/ISSUE_TEMPLATE/change-component.yml`), or
 **Visual bug** (`visual-bug.yml`) for a look that is wrong today. The change runs the same flow
-from step 2, with the existing spec:
+from step 2, with the existing spec.
 
-- **Non-breaking** (a new prop, event, slot, state or example; a fix). Edit the spec first, then
-  the code. Bump `spec_version` for any API change, and move the spec to `template: 2`. The
-  spec stays `implemented`; recompute its `checksum` after the edit:
-  ```bash
-  node -e "import('./contributing/hooks/lib/spec.mjs').then((m) => console.log(m.bodyChecksum(m.parseSpecFile('.specs/<name>.md').body)))"
-  ```
-  The PR title is `feat(ui): …` for an addition (minor) or `fix(ui): …` for a fix (patch).
-- **Breaking** (a removed or renamed prop, event, slot, value or export; a changed default or
-  payload). Put `!` in the PR title (`feat(ui)!: …`): merges are squashed, so the title is the
+Only the spec sections the change touches must meet today's template (owner decision RP-7).
+Older gaps in sections you do not touch are listed in the PR under "Pre-existing gaps (not fixed
+here)", not fixed in it, and the spec review does not fail the change over them. A spec without
+`template: 2` keeps its template: do not add `template: 2` on a change unless you fill all four
+template-2 sections.
+
+Edit an implemented spec in this order; there is no draft and approve round trip:
+
+1. Keep `status: implemented`. Never set it back to `draft` or `approved` (a `locked` spec is the
+   one exception, below).
+2. Edit only the sections the change touches (Props, Events, States, Examples…), and write each
+   of them to today's template.
+3. Bump `spec_version` by one (it is an integer) and set `last_updated` to today.
+4. Recompute the `checksum` and write it into the frontmatter:
+   ```bash
+   node -e "import('./contributing/hooks/lib/spec.mjs').then((m) => console.log(m.bodyChecksum(m.parseSpecFile('.specs/<name>.md').body)))"
+   ```
+5. Run the [`spec-reviewer`](./contributing/agents/spec-reviewer.md) in change mode on the
+   touched sections. It also flags anything the change makes wrong elsewhere in the spec, and
+   lists older gaps as pre-existing, not blocking.
+6. Change the code yourself: the build sub-agents of `/component-create` (scaffolder, Figma,
+   token map, structure, Code Connect) are for a new component and do not run on a change. Then
+   re-run `/component-verify <name>`, the gates (`PR_TITLE` set) and the `ui-craft` review.
+   The usage check needs an API key; without one, run it with `--dry-run`, say so in the PR and
+   leave the PR as a draft.
+
+Text you add to the States section that names a `data-*` attribute creates a spec coverage row,
+and that row needs a test in the component's `<name>.test.ts`.
+
+- **Non-breaking** (a new optional prop, event, slot or state; a fix). The PR title is
+  `feat(ui): …` for an addition (minor) or `fix(ui): …` for a fix (patch). A
+  fix must not change the public API: `api-diff` fails a `fix` whose diff adds, removes or
+  changes a prop, event, slot, model, part or export, so an API change is always `feat` (or `!`).
+- **Docs or tests only** (a new or changed example, a doc page, JSDoc wording, a test). The PR
+  title is `docs(ui): …` or `test(ui): …`, which releases nothing on its own. Examples ship in the
+  package but they are documentation, so an example-only change is `docs(ui)`.
+- **Breaking** (a removed or renamed prop, event, slot, value or export; a changed type, default
+  or payload; a new required prop) on a **GA** part. Put `!` in the PR title (`feat(ui)!: …`): merges are squashed, so the title is the
   commit release-please reads, and it cuts a major. Ship a codemod entry in
   `packages/ui/src/cli/migrations/` (the `azion-ui migrate` map), or, when no codemod can do it,
   a new line naming the component in the migration guide (`packages/ui/MIGRATION_V6.md` for
@@ -126,7 +210,8 @@ section, docs component, block and page block), each item with its rule and gate
 Two more gates hold the Change and Remove stages to their rules:
 
 - `api-diff` compares the public API (exports, props, events, slots, models, sub-components)
-  with the PR's base branch. A breaking change fails without `!` in the PR title and a
+  with the PR's base branch. A `fix` title fails when the API changes at all (a fix must not
+  change the API). A breaking change fails without `!` in the PR title and a
   migration: a codemod entry, or a new line naming the component in
   `packages/ui/MIGRATION_V<N>.md`. Any API change, breaking or not, fails without a
   `spec_version` bump in that component's spec. A preview part is exempt from the `!` and the
@@ -222,7 +307,8 @@ cached like the others when `packages/` did not change, and is skipped only with
 Its time is printed on its own line and is not part of the `gates-total` budget. The two
 TypeScript checks keep an incremental cache in `node_modules/.cache`, so a second run checks only
 what changed. The Husky `pre-push` hook runs the gates with `--bail`, so a push cannot skip them (a
-push that only deletes branches skips them); set `AZION_UI_GATES_DONE=1` for one push when you have
+push that only deletes branches skips them). The pre-push run also includes the Vitest browser
+tests of the components and blocks the branch touched, so a broken test fails before CI; set `AZION_UI_GATES_DONE=1` for one push when you have
 just run them yourself. The `toolkit` job of
 `.github/workflows/governance.yml` runs the same commands on **every** PR, except `check:size`, which
 runs in the `build` job; the lint, type, size, Vitest browser (including
@@ -471,21 +557,21 @@ Every browser test in this repo runs on **one Playwright version**, written in o
 
 We use [Conventional Commits](https://www.conventionalcommits.org/). Merges to `main` are **squash merges**, and [release-please](https://github.com/googleapis/release-please) parses the squashed commit — the **PR title** — to compute version bumps and changelogs through its Release PR, so the scope and type matter.
 
-| Type                                        | When                                                                                                           | Release |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------- |
-| `feat`                                      | New component, new prop/event/slot, new public export                                                          | minor   |
-| `fix`                                       | Bug fix, accessibility correction, visual regression — anything that must ship (incl. urgent production fixes) | patch   |
-| `chore`                                     | Tooling, dependency bumps, internal cleanup                                                                    | none    |
-| `docs`                                      | README, spec body, JSDoc                                                                                       | none    |
-| `style`                                     | Formatting / whitespace only                                                                                   | none    |
-| `refactor`                                  | Internal restructure with no API change                                                                        | none    |
-| `perf`                                      | Performance improvement (use `fix` if it must ship on its own)                                                 | none    |
-| `test`                                      | Test additions or changes                                                                                      | none    |
-| `ci`                                        | CI/CD pipeline changes                                                                                         | none    |
-| `revert`                                    | Reverting a prior commit                                                                                       | none    |
-| `!` after type or `BREAKING CHANGE:` footer | Removed/renamed prop, event, slot, or export                                                                   | major   |
+| Type                                        | When                                                                                                 | Release |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------- |
+| `feat`                                      | New component or block (ships as preview), new optional prop/event/slot, new public export           | minor   |
+| `fix`                                       | Bug fix, a11y correction, visual regression that leaves the public API as it is (incl. urgent fixes) | patch   |
+| `chore`                                     | Tooling, dependency bumps, internal cleanup                                                          | none    |
+| `docs`                                      | README, spec body, JSDoc, examples only (`docs(ui)`)                                                 | none    |
+| `style`                                     | Formatting / whitespace only                                                                         | none    |
+| `refactor`                                  | Internal restructure with no API change                                                              | none    |
+| `perf`                                      | Performance improvement (use `fix` if it must ship on its own)                                       | none    |
+| `test`                                      | Test additions or changes only (`test(ui)`)                                                          | none    |
+| `ci`                                        | CI/CD pipeline changes                                                                               | none    |
+| `revert`                                    | Reverting a prior commit                                                                             | none    |
+| `!` after type or `BREAKING CHANGE:` footer | Removed/renamed prop, event, slot, or export                                                         | major   |
 
-Types marked **none** never release on their own — they ride along in the next release cut by a `feat`/`fix`. Release-please cannot be configured to change this mapping; the full contract is [`contributing/rules/release-types.md`](./contributing/rules/release-types.md).
+A `fix` must not change the public API: `check:api-diff` fails a `fix` that does, and a breaking change to a GA part without `!` (see [Release type](#release-type)). Types marked **none** never release on their own — they ride along in the next release cut by a `feat`/`fix`. Release-please cannot be configured to change this mapping; the full contract is [`contributing/rules/release-types.md`](./contributing/rules/release-types.md).
 
 ### Alert shape
 

@@ -32,12 +32,12 @@ If `--figma` is absent, you are in **Mode B** — do not quietly infer from inte
 
 3. **Refuse to overwrite** any existing `.specs/<name>.md` whose `status ∈ {approved, implemented, locked}`.
 
-4. **Invoke the `spec-creator` sub-agent** with the universal envelope from `contributing/agents/_README.md`. Pass it the user's arguments, the **mode** (A or B), and ask it to:
-   - **Mode A (Figma):** run `figma-extractor` + `token-mapper` to pre-fill Tokens/regions/states; confirm the extracted values with the user; ask only about behavior/a11y/examples the frame cannot express. Derive the component **name** from the frame's `component_name` (normalize to kebab, confirm) unless `<name>` was passed (which overrides); **if the frame has no usable name, ask the user for it.** Infer the category from the frame + confirm.
+4. **Invoke the `spec-creator` sub-agent** (`contributing/agents/spec-creator.md`) with the universal envelope from `contributing/agents/_README.md`. Pass it the user's arguments, the **mode** (A or B), and ask it to:
+   - **Mode A (Figma):** run `figma-extractor` (`contributing/agents/figma-extractor.md`, skill `contributing/skills/figma-extract/SKILL.md`) + `token-mapper` (`contributing/agents/token-mapper.md`, skill `contributing/skills/token-map/SKILL.md`) to pre-fill Tokens/regions/states; confirm the extracted values with the user; ask only about behavior/a11y/examples the frame cannot express. Derive the component **name** from the frame's `component_name` (normalize to kebab, confirm) unless `<name>` was passed (which overrides); **if the frame has no usable name, ask the user for it.** Infer the category from the frame + confirm.
    - **Mode B (Name + Category):** ask about **every** section, one at a time — Purpose / When to use / When NOT to use / Props / Events / Slots / Sub-components (only when composition) / States / Motion & Animations / Accessibility / Internationalization / Right-to-left / Responsive / Performance / Examples — and **map each token to TOKENS.md with the user, never infer**. Confirm the category first. If the user leaves any mandatory section unanswered, emit `BLOCKED:` and write nothing (**no silent `TBD`** in this mode).
    - Write `.specs/<name>.md` with `status: draft`.
 
-5. **Echo the result** with the path to the new spec and tell the user: review it, edit anything wrong, then run `/component-create <name>`. `spec-validator` will flip `status: draft → approved` automatically when the spec is valid.
+5. **Echo the result** with the path to the new spec and tell the user: review it, edit anything wrong, then run `/component-create <name>` (`contributing/commands/component-create.md`). `spec-validator` (`contributing/agents/spec-validator.md`, skill `contributing/skills/spec-validate/SKILL.md`) will flip `status: draft → approved` automatically when the spec is valid.
 
 ## Hard rules
 

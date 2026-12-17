@@ -53,8 +53,23 @@ Decide whether a spec is good enough to drive code generation. The `spec-validat
 ## Rules
 
 - **Do not** alter the spec body. Only frontmatter (`status`, `checksum`, `last_updated`) may change, and only when all checks pass.
-- **Do not** approve a spec whose status is already `approved`, `implemented`, or `locked`; leave it alone, return `OK` (or `FAIL` if body diverges from checksum).
+- **Do not** approve a spec whose status is already `approved`, `implemented`, or `locked`; leave it alone, return `OK` (or `FAIL` if body diverges from checksum). An implemented spec is changed in place, not re-approved: see Changing an implemented spec below.
 - **Do not** echo TOKENS.md back to the user; just verify references.
+
+## Changing an implemented spec
+
+A change to an existing component never sends its spec back through `draft → approved`. The
+author follows the "Change" section of `CONTRIBUTING.md` (owner decision RP-7): keep
+`status: implemented`, edit only the sections the change touches (each to today's template), bump
+`spec_version` by one, set `last_updated`, recompute the `checksum` with `bodyChecksum`, and run
+`spec-reviewer` in change mode. Older gaps in untouched sections are listed in the PR under
+"Pre-existing gaps (not fixed here)", not fixed.
+
+When you are asked to validate such a spec (`/component-verify`, or a check after the edit), run
+steps 1 to 9 and report, but do not write anything: no status flip, no checksum. A spec without
+`template: 2` stays exempt from step 8; never add `template: 2` to it unless all four template-2
+sections are filled. Return `FAIL` when the `checksum` no longer matches the body, and say which
+command recomputes it.
 
 ## Fallbacks
 

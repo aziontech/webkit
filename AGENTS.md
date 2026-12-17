@@ -3,15 +3,21 @@
 Azion UI has two audiences, and each has one door. Any coding agent works with both (Claude Code,
 Codex, Cursor, Copilot, Gemini); nothing depends on one vendor.
 
-| You are                                                                           | Your door                                                                                                                                                                                                                                                        | Where the material lives                                                                                                                 |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Using Azion UI**: building an app on it (a person or an agent)                  | Run `npx @aziontech/ui init` in the app. It writes an Azion UI block into the app's `AGENTS.md`, which sends the agent to the `azion-ui-usage` skill, then to the pattern for the job; the MCP server `@aziontech/ui-mcp` answers component and block questions. | In the npm package: `skills/` (patterns and working steps), `rules/`, the catalog and `llms/`. Nothing from this repo's `contributing/`. |
-| **Improving Azion UI**: adding or changing components, blocks, tokens (this repo) | This file, then [`contributing/AGENTS.md`](./contributing/AGENTS.md).                                                                                                                                                                                            | `contributing/` (rules, skills, commands, agents, hooks, docs) and `.specs/`. Never shipped.                                             |
+| You are | Your door | Where the material lives |
+| --- | --- | --- |
+| **Using Azion UI**: building an app on it (a person or an agent) | A new app: `npx @aziontech/ui create <name> --template app` (it copies the demo pages and runs `init`); an existing app: `npx @aziontech/ui init`. Then give your agent the build prompt in [README.md, "Build with Azion UI"](./README.md#build-with-azion-ui). `init` writes the Azion UI block into the app's `AGENTS.md`, which sends the agent to the `azion-ui-usage` skill; the MCP server `@aziontech/ui-mcp` answers demo, block and component questions. | In the npm package: `skills/` (patterns and working steps), `rules/`, the catalog and `llms/`. Nothing from this repo's `contributing/`. |
+| **Improving Azion UI**: adding or changing components, blocks, demo flows, tokens (this repo) | This file, then [`contributing/AGENTS.md`](./contributing/AGENTS.md), following the contribute prompt in [`CONTRIBUTING.md`, "Contribute with an AI agent"](./CONTRIBUTING.md#contribute-with-an-ai-agent) (the same text as [README.md, "Contribute to Azion UI"](./README.md#contribute-to-azion-ui)). | `contributing/` (rules, skills, commands, agents, hooks, docs) and `.specs/`. Never shipped. |
+
+Both prompts are the same text as the Start building and Start contributing cards on the docs home
+page (<https://design.azion.run/>).
 
 If you are building an app, stop here and follow the first door.
 
-**Any agent, same flow.** Without slash commands or hooks (Codex, Cursor, Copilot, Gemini), ask the
-agent to run a command file (`contributing/commands/component-new.md`), check its writes with
+**Any agent, same flow.** Any agent reads the rules in `contributing/rules/` and the skills in
+`contributing/skills/<name>/SKILL.md` itself: when a step names a skill, the agent opens that file and
+follows it, and when it names an agent, it uses `contributing/agents/<name>.md` as the brief. Do not
+count on a command loading a skill for you; outside Claude Code it does not. Without slash commands
+or hooks (Codex, Cursor, Copilot, Gemini), ask the agent to run a command file (`contributing/commands/component-new.md`), check its writes with
 `node contributing/scripts/hooks-on-diff.mjs`, or run the whole flow hands-off with
 `node contributing/scripts/component-new.mjs <issue> --agent <name>`
 ([`contributing/README.md`](./contributing/README.md), "Contributing with any agent").

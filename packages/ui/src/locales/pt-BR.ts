@@ -1483,7 +1483,10 @@ export const ptBR: Messages = {
       one: 'Você pode adicionar mais {count} tag.',
       other: 'Você pode adicionar mais {count} tags.'
     },
-    limitReached: 'Você atingiu o limite de {limit} tags.',
+    limitReached: {
+      one: 'Você atingiu o limite de {count} tag.',
+      other: 'Você atingiu o limite de {count} tags.'
+    },
     keyRequired: 'Digite uma chave.',
     keyDuplicate: 'Esta chave já é usada por outra tag.',
     keyReserved: 'As chaves não podem começar com "{prefix}".',

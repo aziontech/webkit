@@ -26,7 +26,7 @@ Before scaffolding, prove whatever logic the new component needs does not alread
   - `packages/ui/src/composables/` (shared composables: `use-announcer`, `use-button-root`, `use-controllable`, `use-focus-trap`, …)
   - `packages/ui/src/components/<category>/` (siblings of the new component)
   - `packages/ui/package.json#exports` and `packages/ui/catalog.json` (export names, `aliases`), through the Azion UI MCP (`search_components`, `suggest_component`, `get_component`) first
-  - `packages/theme/src/` (animations, transitions)
+  - `packages/theme/src/tokens/primitives/animations/` (animations, transitions)
 
 ## Workflow
 
@@ -47,7 +47,7 @@ Before scaffolding, prove whatever logic the new component needs does not alread
      {
        "spec_needs": "loading state",
        "reuse": "@aziontech/ui/spinner",
-       "rationale": "Existing utility that Button and PricingCard already render"
+       "rationale": "Existing component that Button already renders for its loading state"
      }
    ]
    ```
