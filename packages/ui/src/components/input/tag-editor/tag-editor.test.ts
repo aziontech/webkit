@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/tag-editor/default.vue'
+import Disabled from '../../../../examples/tag-editor/disabled.vue'
 import Validation from '../../../../examples/tag-editor/validation.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Field from '../field'
@@ -229,6 +230,26 @@ describe('TagEditor', () => {
     expect(keys(view)).toHaveLength(2)
   })
 
+  it('disables every field and Add, and renders no Remove, when disabled', () => {
+    const view = render(
+      Harness(
+        [
+          { key: 'team', value: 'payments', existing: true },
+          { key: 'cost-center', value: 'cc-1042', existing: true }
+        ],
+        { disabled: true }
+      )
+    )
+    expect(view.getByTestId('tag-editor').hasAttribute('data-disabled')).toBe(true)
+    const fields = [...keys(view), ...(view.getAllByLabelText('Value') as HTMLInputElement[])]
+    expect(fields).toHaveLength(4)
+    expect(fields.every((field) => field.disabled)).toBe(true)
+    expect(view.queryByRole('button', { name: /^Remove tag/ })).toBeNull()
+    expect((view.getByRole('button', { name: 'Add new tag' }) as HTMLButtonElement).disabled).toBe(
+      true
+    )
+  })
+
   it('takes its name, description, invalid and disabled state from Field', async () => {
     const Host = defineComponent({
       components: {
@@ -326,7 +347,8 @@ describe('TagEditor', () => {
 
   it.each([
     ['Default', Default],
-    ['Validation', Validation]
+    ['Validation', Validation],
+    ['Disabled', Disabled]
   ])('renders the %s example with no axe violations', async (name, Example) => {
     const view = render(Example)
     if (name === 'Default') await view.findAllByRole('combobox')

@@ -1,6 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { cleanup, render, waitFor } from '@testing-library/vue'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { commands } from 'vitest/browser'
 import { h } from 'vue'
 
 import shipped from '../../../../catalog/generative.json'
@@ -422,6 +423,8 @@ describe('GenerativeView', () => {
   })
 
   it('draws generated audio, video, images and files from https URLs', async () => {
+    await commands.holdRequests('https://cdn.example.com/**')
+    onTestFinished(() => commands.releaseRequests('https://cdn.example.com/**'))
     const result = view({
       tree: [
         {
