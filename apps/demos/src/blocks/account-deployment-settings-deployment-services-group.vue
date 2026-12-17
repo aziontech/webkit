@@ -34,11 +34,16 @@
     settingList: DeploymentSettingsSetting[]
     /** The first load is in flight. */
     firstLoad: boolean
+    /** The address of a service's page; without it the service name is plain text. */
+    serviceHref?: (service: DeploymentSettingsService) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DeploymentSettingsCopy>
   }
 
-  const props = withDefaults(defineProps<DeploymentServicesGroupProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<DeploymentServicesGroupProps>(), {
+    serviceHref: undefined,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     rebind: [
@@ -219,7 +224,7 @@
         >
           <TableCellLink
             :label="service.name"
-            :href="`/services/${service.id}`"
+            :href="serviceHref?.(service)"
             :destination="copy.servicesDestination"
           />
           <div

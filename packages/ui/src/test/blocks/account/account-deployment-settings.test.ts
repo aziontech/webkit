@@ -45,6 +45,24 @@ const openTab = async (view: ReturnType<typeof render>, name: string) => {
 }
 
 describe('account/account-deployment-settings', () => {
+  it('links a service name only when serviceHref is set', async () => {
+    const plain = render(BuildDeployment, { props: { services: sampleServices } })
+    await openTab(plain, 'Services')
+    await waitFor(() => expect(plain.getByText('storefront')).toBeTruthy())
+    expect(plain.queryByRole('link', { name: /storefront/ })).toBeNull()
+    plain.unmount()
+
+    const linked = render(BuildDeployment, {
+      props: {
+        services: sampleServices,
+        serviceHref: (service: DeploymentSettingsService) => `/applications/${service.id}`
+      }
+    })
+    await openTab(linked, 'Services')
+    const link = await waitFor(() => linked.getByRole('link', { name: /storefront/ }))
+    expect(link.getAttribute('href')).toBe('/applications/svc-storefront')
+  })
+
   it('rewords the page through labels', () => {
     const view = render(BuildDeployment, {
       props: {
