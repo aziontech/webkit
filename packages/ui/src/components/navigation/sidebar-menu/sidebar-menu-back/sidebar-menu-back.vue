@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { type ComponentPublicInstance, computed, useAttrs } from 'vue'
+  import { type ComponentPublicInstance, computed, nextTick, ref, useAttrs, watch } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -81,19 +81,59 @@
     'az az-chevron-left size-4 shrink-0 leading-none text-[length:inherit] text-(--text-muted) ' +
     'group-hover:text-(--text-default) group-focus-visible:text-(--text-default) rtl:-scale-x-100'
 
-  const TRAIL_CLASS = 'relative mb-(--spacing-sm) flex w-full min-w-0 shrink-0 flex-col'
+  const TRAIL_CLASS =
+    'relative mb-(--spacing-sm) flex w-full min-w-0 shrink-0 ps-[calc(var(--spacing-sm)-var(--spacing-2xs))]'
+
+  const LIST_CLASS =
+    'flex w-full min-w-0 flex-nowrap items-center overflow-x-auto [scrollbar-width:none] ' +
+    'mask-[linear-gradient(to_right,transparent,black_var(--sidebar-menu-back-fade-left),black_calc(100%-var(--sidebar-menu-back-fade-right)),transparent)]'
 
   const CRUMB_CLASS =
-    'inline-flex min-h-8 pointer-coarse:min-h-11 items-center rounded-(--shape-control) px-(--spacing-2xs) ' +
+    'inline-flex min-h-8 pointer-coarse:min-h-11 items-center whitespace-nowrap rounded-(--shape-control) px-(--spacing-2xs) ' +
     'text-start text-label-md text-(--text-muted) underline-offset-4 ' +
     'hover:text-(--text-default) hover:underline focus-visible:text-(--text-default) ' +
-    'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none focus-ring'
+    'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none focus-ring-inset'
 
   const consumerClass = computed(() => attrs.class as string | undefined)
 
   const rootClass = computed(() => cn(ROOT_CLASS, consumerClass.value))
 
   const trailClass = computed(() => cn(TRAIL_CLASS, consumerClass.value))
+
+  const trailEl = ref<HTMLElement | null>(null)
+
+  const fade = (px: number) => `${px > 4 ? Math.min(24, Math.round(px)) : 0}px`
+
+  const measure = () => {
+    const el = trailEl.value
+    if (!el) return
+    const left = Math.abs(el.scrollLeft)
+    const right = el.scrollWidth - el.clientWidth - left
+    const rtl = getComputedStyle(el).direction === 'rtl'
+    el.style.setProperty('--sidebar-menu-back-fade-left', fade(rtl ? right : left))
+    el.style.setProperty('--sidebar-menu-back-fade-right', fade(rtl ? left : right))
+  }
+
+  const showLast = async () => {
+    await nextTick()
+    const el = trailEl.value
+    if (!el) return
+    el.scrollLeft = getComputedStyle(el).direction === 'rtl' ? -el.scrollWidth : el.scrollWidth
+    measure()
+  }
+
+  watch([trailEl, crumbs, current], showLast, { flush: 'post' })
+
+  watch(
+    trailEl,
+    (el, _previous, onCleanup) => {
+      if (!el || typeof ResizeObserver === 'undefined') return
+      const observer = new ResizeObserver(measure)
+      observer.observe(el)
+      onCleanup(() => observer.disconnect())
+    },
+    { flush: 'post' }
+  )
 
   const onCrumbClick = (depth: number) => ctx.popTo(depth)
 
@@ -116,12 +156,16 @@
       :data-testid="testId"
       :class="trailClass"
     >
-      <ol class="flex min-w-0 flex-wrap items-baseline">
+      <ol
+        ref="trailEl"
+        :class="LIST_CLASS"
+        @scroll.passive="measure"
+      >
         <template
           v-for="(crumb, index) in crumbs"
           :key="crumb.depth"
         >
-          <li class="flex min-w-0 items-center">
+          <li class="flex shrink-0 items-center">
             <button
               :ref="index === crumbs.length - 1 ? registerElement : undefined"
               type="button"
@@ -134,28 +178,21 @@
           </li>
           <li
             aria-hidden="true"
-            class="flex items-center self-center"
+            class="flex shrink-0 items-center self-center"
           >
             <i class="az az-chevron-right size-4 shrink-0 leading-none text-(--text-muted)" />
           </li>
         </template>
-        <li class="flex min-w-0 items-center">
+        <li class="flex shrink-0 items-center">
           <span
             aria-current="location"
             :data-testid="`${testId}__current`"
-            class="inline-flex min-h-8 pointer-coarse:min-h-11 min-w-0 items-center px-(--spacing-2xs) text-title-sm text-(--text-default)"
+            class="inline-flex min-h-8 pointer-coarse:min-h-11 items-center whitespace-nowrap px-(--spacing-2xs) text-title-sm text-(--text-default)"
           >
-            <span class="truncate">{{ current }}</span>
+            {{ current }}
           </span>
         </li>
       </ol>
-      <p
-        aria-hidden="true"
-        :data-testid="`${testId}__title`"
-        class="px-(--spacing-2xs) pt-(--spacing-2xs) text-title-md text-(--text-default)"
-      >
-        {{ current }}
-      </p>
     </nav>
     <div
       v-else

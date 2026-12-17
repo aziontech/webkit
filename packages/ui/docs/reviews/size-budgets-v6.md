@@ -8059,3 +8059,17 @@ Budget-raise: sidebar-menu 23.6 KB → 24.15 KB (measured 24.12 KB): its compoun
 Budget-raise: sidebar-menu-root 23 KB → 23.05 KB (measured 23.01 KB): its level stack gained `popTo`, which the trail's crumbs call to pop several levels at once.
 
 Budget-raise: sidebar-menu-back 13.3 KB → 13.9 KB (measured 13.87 KB): `SidebarMenu.Back` draws the trail of the levels above the current one (`Menu › Product UI › Components`, each crumb returning to its level) over the level's title, beside the single row it keeps for the icon rail and link mode.
+
+Budget-raise: console-layout-root 109.1 KB → 109.45 KB (measured 109.39 KB): it renders `SidebarMenu.Back`, whose trail now stays on one line, scrolls to its last crumbs and fades the edge it hides (OD-1217-2).
+
+Budget-raise: site-layout 101.7 KB → 102.1 KB (measured 102.06 KB): it renders `SidebarMenu.Back`, whose trail now stays on one line, scrolls to its last crumbs and fades the edge it hides (OD-1217-2).
+
+Budget-raise: doc-layout 92.45 KB → 92.85 KB (measured 92.81 KB): it renders `SidebarMenu.Back`, whose trail now stays on one line, scrolls to its last crumbs and fades the edge it hides (OD-1217-2).
+
+Budget-raise: site-header-section 70.3 KB → 70.7 KB (measured 70.64 KB): it renders `SidebarMenu.Back`, whose trail now stays on one line, scrolls to its last crumbs and fades the edge it hides (OD-1217-2).
+
+Budget-raise: console-layout 109.7 KB → 110.05 KB (measured 110.01 KB): it renders `SidebarMenu.Back`, whose trail now stays on one line, scrolls to its last crumbs and fades the edge it hides (OD-1217-2).
+
+Budget-raise: sidebar-menu 24.15 KB → 24.55 KB (measured 24.53 KB): it renders `SidebarMenu.Back`, whose trail now stays on one line, scrolls to its last crumbs and fades the edge it hides (OD-1217-2).
+
+Budget-raise: sidebar-menu-back 13.9 KB → 14.3 KB (measured 14.28 KB): `SidebarMenu.Back` keeps its trail on one line (OD-1217-2): it scrolls to its last crumbs when the stack changes and on resize, and fades the edge it hides.

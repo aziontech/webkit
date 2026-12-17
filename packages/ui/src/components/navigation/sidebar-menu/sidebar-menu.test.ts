@@ -690,8 +690,7 @@ describe('SidebarMenu', () => {
       await userEvent.click(arrow(view, 'Settings'))
       await waitFor(() => expect(currentLevel(view)).toBe('Settings'))
       expect(crumbs(view)).toEqual(['Menu'])
-      expect(view.getByTestId('sidebar-menu-back__title').textContent?.trim()).toBe('Settings')
-      expect(view.getByTestId('sidebar-menu-back__title').getAttribute('aria-hidden')).toBe('true')
+      expect(view.queryByTestId('sidebar-menu-back__title')).toBeNull()
       expect(view.getByTestId('sidebar-menu-back__current').getAttribute('aria-current')).toBe(
         'location'
       )
@@ -704,6 +703,32 @@ describe('SidebarMenu', () => {
       await userEvent.click(crumb(view, 'Settings'))
       await waitFor(() => expect(currentLevel(view)).toBe('Settings'))
       expect(crumbs(view)).toEqual(['Menu'])
+    })
+
+    it('a trail wider than its level stays on one line, shows its last crumbs and fades the start', async () => {
+      const style = document.createElement('style')
+      style.textContent =
+        '[data-testid="sidebar-menu-back"] ol { display: flex; overflow-x: auto; width: 96px }' +
+        '[data-testid="sidebar-menu-back"] li { flex-shrink: 0; white-space: nowrap }'
+      document.head.append(style)
+      try {
+        const view = render(nested('label="A long menu root"'))
+
+        await userEvent.click(arrow(view, 'Settings'))
+        await userEvent.click(await waitFor(() => arrow(view, 'Security')))
+        await waitFor(() => expect(currentLevel(view)).toBe('Security'))
+
+        const list = view.getByTestId('sidebar-menu-back').querySelector('ol')
+        if (!list) throw new Error('no trail list')
+        await waitFor(() => {
+          expect(list.scrollWidth).toBeGreaterThan(list.clientWidth)
+          expect(list.scrollLeft + list.clientWidth).toBeGreaterThanOrEqual(list.scrollWidth - 1)
+          expect(list.style.getPropertyValue('--sidebar-menu-back-fade-left')).not.toBe('0px')
+          expect(list.style.getPropertyValue('--sidebar-menu-back-fade-right')).toBe('0px')
+        })
+      } finally {
+        style.remove()
+      }
     })
 
     it('the root crumb leaves every level at once and refocuses the row that opened the first', async () => {
