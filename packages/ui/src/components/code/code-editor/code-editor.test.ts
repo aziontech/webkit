@@ -6,6 +6,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import Borderless from '../../../../examples/code-editor/borderless.vue'
 import Default from '../../../../examples/code-editor/default.vue'
 import Diff from '../../../../examples/code-editor/diff.vue'
+import InvalidExample from '../../../../examples/code-editor/invalid.vue'
 import ReadonlyExample from '../../../../examples/code-editor/readonly.vue'
 import WithToolbar from '../../../../examples/code-editor/with-toolbar.vue'
 import { en, provideLocale } from '../../../composables/use-locale'
@@ -843,10 +844,29 @@ describe('CodeEditor', () => {
     await waitFor(() => expect(view.getByText('Response: Hello')).toBeTruthy())
   })
 
+  it('locks a disabled editor and takes it out of the tab order', () => {
+    const view = render(CodeEditor, {
+      props: { modelValue: 'export default {}', disabled: true, ariaLabel: 'Function code' }
+    })
+    expect(view.getByTestId('code-editor').hasAttribute('data-disabled')).toBe(true)
+    expect(textarea(view.container).disabled).toBe(true)
+  })
+
+  it('paints the Invalid example invalid, with its marker and the Field error', async () => {
+    const view = render(InvalidExample)
+    await nextTick()
+    expect(view.getByTestId('code-editor').hasAttribute('data-invalid')).toBe(true)
+    const input = view.getByRole('textbox', { name: 'Function code' })
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(view.container.querySelector('[data-severity="danger"]')).not.toBeNull()
+    expect(view.getByText('Fix the error on line 2 before you save.')).toBeTruthy()
+  })
+
   it.each([
     ['Borderless', Borderless],
     ['Default', Default],
     ['Diff', Diff],
+    ['Invalid', InvalidExample],
     ['Readonly', ReadonlyExample],
     ['WithToolbar', WithToolbar]
   ])('renders the %s example without a11y violations', async (_name, Example) => {

@@ -6,6 +6,8 @@ import { defineComponent, h } from 'vue'
 
 import ComputedDiff from '../../../../examples/code-block/computed-diff.vue'
 import Default from '../../../../examples/code-block/default.vue'
+import Output from '../../../../examples/code-block/output.vue'
+import SplitDiff from '../../../../examples/code-block/split-diff.vue'
 import { en, provideLocale } from '../../../composables/use-locale'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
@@ -1522,9 +1524,40 @@ describe('CodeBlock', () => {
       expect(mounted).toBeLessThan(4000)
     })
 
-    it('has no axe violations in the computed diff example', async () => {
-      const view = render(ComputedDiff)
+    it.each([
+      ['ComputedDiff', ComputedDiff],
+      ['SplitDiff', SplitDiff],
+      ['Output', Output]
+    ])('has no axe violations in the %s example', async (_name, Example) => {
+      const view = render(Example)
       await expectNoA11yViolations(view.container)
+    })
+  })
+
+  describe('examples', () => {
+    it('draws the Output example as a muted output block with no copy control', () => {
+      const { getByTestId, queryByTestId } = render(Output)
+      const root = getByTestId('code-block')
+      expect(root.getAttribute('data-type')).toBe('output')
+      expect(queryByTestId('code-block__copy-anchor')).toBeNull()
+      expect(getByTestId('code-block__label-text').textContent?.trim()).toBe('Output')
+    })
+
+    it('draws the ComputedDiff example unified, removed lines before added ones', () => {
+      const view = render(ComputedDiff)
+      expect(view.getByTestId('code-block__panel').hasAttribute('data-split')).toBe(false)
+      const states = view.getAllByTestId('code-block__line').map((line) => line.dataset.state)
+      expect(states).toContain('removed')
+      expect(states).toContain('added')
+      expect(states.indexOf('removed')).toBeLessThan(states.indexOf('added'))
+    })
+
+    it('draws the SplitDiff example side by side, Original beside Modified', () => {
+      const view = render(SplitDiff)
+      expect(view.getByTestId('code-block__panel').hasAttribute('data-split')).toBe(true)
+      const [left, right] = view.getAllByRole('group') as HTMLElement[]
+      expect(left?.getAttribute('aria-label')).toBe('Original')
+      expect(right?.getAttribute('aria-label')).toBe('Modified')
     })
   })
 

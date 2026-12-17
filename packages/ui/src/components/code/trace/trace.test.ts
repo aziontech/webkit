@@ -9,7 +9,9 @@ import Empty from '../../../../examples/trace/empty.vue'
 import ErrorExample from '../../../../examples/trace/error.vue'
 import Loading from '../../../../examples/trace/loading.vue'
 import Selected from '../../../../examples/trace/selected.vue'
+import Slowest from '../../../../examples/trace/slowest.vue'
 import SpanEvents from '../../../../examples/trace/span-events.vue'
+import Tree from '../../../../examples/trace/tree.vue'
 import Views from '../../../../examples/trace/views.vue'
 import WithError from '../../../../examples/trace/with-error.vue'
 import Zoom from '../../../../examples/trace/zoom.vue'
@@ -387,6 +389,20 @@ describe('Trace', () => {
       expect(list.textContent).toMatch(/\+30 ms\s*cache-miss[\s\S]*\+110 ms\s*first-byte/)
     })
 
+    it('flags only the slowest span under the root in the Slowest example', async () => {
+      const view = render(Slowest)
+      const flagged = rows(view).filter((row) => row.hasAttribute('data-slowest'))
+      expect(flagged.map((row) => row.getAttribute('data-span-id'))).toEqual(['origin'])
+      expect(view.getByTestId('trace__slowest-tag').textContent).toContain('Slowest')
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('draws the SpanEvents example with event markers and no slowest flag', () => {
+      const view = render(SpanEvents)
+      expect(view.getAllByTestId('trace__event').length).toBeGreaterThan(0)
+      expect(view.queryByTestId('trace__slowest')).toBeNull()
+    })
+
     it('flags the slowest span under the root only when asked', () => {
       const plain = render(Trace, { props: { spans } })
       expect(plain.queryByTestId('trace__slowest')).toBeNull()
@@ -591,6 +607,15 @@ describe('Trace', () => {
       timeline.unmount()
       const tree = render(Trace, { props: { spans, view: 'tree', selectedKey: 'a' } })
       await expectNoA11yViolations(tree.container)
+    })
+
+    it('lists the Tree example as text, with no bars', async () => {
+      const view = render(Tree)
+      expect(view.getByTestId('trace').getAttribute('data-view')).toBe('tree')
+      expect(view.getByRole('treegrid')).toBeTruthy()
+      expect(view.queryAllByTestId('trace__bar')).toHaveLength(0)
+      expect(view.getAllByTestId('trace__times').length).toBeGreaterThan(0)
+      await expectNoA11yViolations(view.container)
     })
   })
 })

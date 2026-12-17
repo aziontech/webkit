@@ -33,11 +33,5 @@
 </script>
 
 <template>
-  <div class="flex flex-col gap-(--spacing-md)">
-    <CodeBlock :tabs="tabs" />
-    <CodeBlock
-      :tabs="tabs"
-      diff-view="split"
-    />
-  </div>
+  <CodeBlock :tabs="tabs" />
 </template>

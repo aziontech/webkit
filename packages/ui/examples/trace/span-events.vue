@@ -51,7 +51,6 @@
   <Trace
     v-model:selected-key="selected"
     :spans="spans"
-    highlight-slowest
     aria-label="Trace of the test run"
   />
 </template>

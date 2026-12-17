@@ -10,8 +10,12 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import AccordionWithLog from '../../../../examples/accordion/with-log-viewer.vue'
 import Borderless from '../../../../examples/log-viewer/borderless.vue'
 import Default from '../../../../examples/log-viewer/default.vue'
+import DisabledExample from '../../../../examples/log-viewer/disabled.vue'
+import EmptyExample from '../../../../examples/log-viewer/empty.vue'
 import ErrorExample from '../../../../examples/log-viewer/error.vue'
 import Levels from '../../../../examples/log-viewer/levels.vue'
+import LoadingExample from '../../../../examples/log-viewer/loading.vue'
+import NoMatchExample from '../../../../examples/log-viewer/no-match.vue'
 import StepsExample from '../../../../examples/log-viewer/step-logs.vue'
 import StepsError from '../../../../examples/log-viewer/step-logs-error.vue'
 import StepsRunning from '../../../../examples/log-viewer/step-logs-running.vue'
@@ -803,6 +807,34 @@ describe('LogViewer', () => {
         await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
         expect(view.queryByRole('alert')).toBeNull()
         expect(view.getAllByTestId('log-viewer__line')).toHaveLength(3)
+      })
+
+      it('shows the spinner in the Loading example', () => {
+        const view = render(LoadingExample)
+        expect(view.getByTestId('log-viewer').hasAttribute('data-loading')).toBe(true)
+        expect(view.queryAllByTestId('log-viewer__line')).toHaveLength(0)
+        expect(within(view.getByTestId('log-viewer-content')).getByRole('status')).toBeTruthy()
+      })
+
+      it('shows the empty state in the Empty example', () => {
+        const view = render(EmptyExample)
+        expect(view.getByTestId('log-viewer__empty').textContent).toContain('No log lines yet.')
+      })
+
+      it('shows the no-match state in the NoMatch example and clears the search', async () => {
+        const view = render(NoMatchExample)
+        const empty = view.getByTestId('log-viewer__empty')
+        expect(empty.textContent).toContain('No line matches “timeout”.')
+        await fireEvent.click(within(empty).getByRole('button', { name: 'Clear search' }))
+        expect(view.getAllByTestId('log-viewer__line')).toHaveLength(3)
+      })
+
+      it('locks the controls of the Disabled example and keeps its lines', async () => {
+        const view = render(DisabledExample)
+        expect(view.getByTestId('log-viewer').getAttribute('data-disabled')).toBe('true')
+        expect(view.getByRole('textbox', { name: 'Search logs' })).toHaveProperty('disabled', true)
+        expect(view.getAllByTestId('log-viewer__line')).toHaveLength(3)
+        await expectNoA11yViolations(view.container)
       })
 
       it('keeps the same box height while loading, empty and failed', () => {

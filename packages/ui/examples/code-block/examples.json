@@ -4,87 +4,116 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Language switcher: two tabs with a filename bar, syntax highlighting, and copy.",
+      "group": "Types",
+      "summary": "Code a reader runs or reads, in more than one language, such as one function in JavaScript and TypeScript: two tabs over a filename bar, with syntax highlighting, line numbers and copy. `type=\"code\"` is the default.",
       "file": "default.vue"
     },
     {
-      "name": "WithoutLineNumbers",
-      "summary": "Same language switcher with the line-number gutter hidden.",
-      "file": "without-line-numbers.vue"
+      "name": "Output",
+      "group": "Types",
+      "summary": "What a command prints, on its own: `type=\"output\"` draws the block flat and muted under an \"Output\" label, with no copy control unless `copyable` turns it on.",
+      "file": "output.vue"
     },
     {
-      "name": "WithoutCopy",
-      "summary": "Same language switcher with the copy control removed via `:copyable=\"false\"`, for a decorative block nobody copies from.",
-      "file": "without-copy.vue"
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "The whole scale side by side: `size=\"small\"` (12 px code on 20 px rows, the default) for docs pages, and `size=\"medium\"` (14 px on 22 px rows) for a chat answer.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "WithTabIcons",
+      "group": "Icons",
+      "summary": "One tab per coding agent, each opening its own config file with the agent mark beside its name. The `tab-icon` slot receives the tab, so the mark is chosen from `tab.value`; the marks are drawn as a mask, so they take the tab text colour in both themes.",
+      "file": "with-tab-icons.vue"
     },
     {
       "name": "WithFileName",
-      "summary": "Single snippet with a raised filename bar and no tab header.",
+      "group": "Content",
+      "summary": "One snippet that lives in a known file: a raised filename bar names it, with no tab header.",
       "file": "with-file-name.vue"
     },
     {
       "name": "WithDiff",
-      "summary": "Per-line added/removed markers driven by the active tab’s `lineChanges`.",
+      "group": "Content",
+      "summary": "A change you describe line by line: the active tab’s `lineChanges` draws added and removed markers per line.",
       "file": "with-diff.vue"
     },
     {
       "name": "ComputedDiff",
-      "summary": "Two versions of one cache configuration passed as original and code: the block computes the line diff itself. Unified on top, removed lines before the added ones, each numbered on its own side; split below, the original and the modified file side by side with each change paired line for line.",
+      "group": "Content",
+      "summary": "Two versions of one file, such as a cache configuration before and after an edit: pass them as `original` and `code` and the block computes the line diff itself. The unified view, the default, lists the removed lines before the added ones, each numbered on its own side.",
       "file": "computed-diff.vue"
     },
     {
+      "name": "SplitDiff",
+      "group": "Content",
+      "summary": "The same computed diff with `diff-view=\"split\"`, for a wide review pane: the original and the modified file side by side, each change paired line for line. Below 640 px of content it draws unified.",
+      "file": "split-diff.vue"
+    },
+    {
       "name": "WithHighlightedLine",
-      "summary": "One active line with an info background and leading bar via `highlightedLine`.",
+      "group": "Content",
+      "summary": "A walkthrough that points at one line: `highlightedLine` gives it an info background and a leading bar.",
       "file": "with-highlighted-line.vue"
     },
     {
-      "name": "WithAnimatedLines",
-      "summary": "Staggered line entrance for website layouts via `animateLines`.",
-      "file": "with-animated-lines.vue"
-    },
-    {
       "name": "Shell",
-      "summary": "A CLI snippet under `language: \"bash\"`. A command line has a different shape from an expression, so it is read as one: the first word is the program being run, flags modify it, an operator hands off to the next program, and the rest is data — mapped onto the same code-syntax palette JavaScript uses, with no new syntax token. `sh`, `shell`, `zsh` and `console` resolve here too.",
+      "group": "Content",
+      "summary": "A CLI snippet, under `language: \"bash\"`; `sh`, `shell`, `zsh` and `console` resolve here too. A command line is read as one: the first word is the program being run, flags modify it, an operator hands off to the next program, and the rest is data. It uses the same code-syntax palette as JavaScript, with no new syntax token.",
       "file": "shell.vue"
     },
     {
+      "name": "WithoutLineNumbers",
+      "group": "Layout",
+      "summary": "A short snippet where line numbers add nothing: the same language switcher with the gutter hidden.",
+      "file": "without-line-numbers.vue"
+    },
+    {
       "name": "Borderless",
-      "summary": "The outer card border dropped via `:bordered=\"false\"` — for embedding inside a surface that already frames the block. Internal dividers are unaffected.",
+      "group": "Layout",
+      "summary": "A block inside a surface that already frames it: `:bordered=\"false\"` drops the outer card border. Internal dividers stay.",
       "file": "borderless.vue"
     },
     {
       "name": "SingleLine",
-      "summary": "The smallest block there is: one line, no tabs, no filename bar. The copy control is centred on that single row instead of pinned to a top inset it would overshoot, and the line reserves the control its own width so a long command scrolls under nothing.",
+      "group": "Layout",
+      "summary": "One command to copy, the smallest block there is: one line, no tabs, no filename bar. The copy control is centred on that row instead of pinned to a top inset it would overshoot, and the line keeps the control’s width free, so a long command scrolls under nothing.",
       "file": "single-line.vue"
     },
     {
+      "name": "Fill",
+      "group": "Layout",
+      "summary": "A block inside a pane of fixed height, here 384 px: `fill` with `:bordered=\"false\"` takes the pane’s height instead of stopping at 320 px. The CSS grammar colours the stylesheet’s selectors, properties, at-rules and values.",
+      "file": "fill.vue"
+    },
+    {
+      "name": "WithoutCopy",
+      "group": "Behavior",
+      "summary": "A decorative block nobody copies from: `:copyable=\"false\"` removes the copy control from the language switcher.",
+      "file": "without-copy.vue"
+    },
+    {
+      "name": "WithAnimatedLines",
+      "group": "Behavior",
+      "summary": "A website layout where the code enters line by line: `animateLines` staggers the entrance.",
+      "file": "with-animated-lines.vue"
+    },
+    {
       "name": "UnevenTabs",
-      "summary": "Two tabs holding a different number of lines — the only geometry where the shell changes height on a swap. It animates between the two heights while the new snippet enters line by line, so neither the block nor the page under it jumps a whole row set in one frame.",
+      "group": "Behavior",
+      "summary": "Tabs that hold a different number of lines, the only case where the block changes height on a swap. It animates between the two heights while the new snippet enters line by line, so neither the block nor the page under it jumps a whole row set in one frame.",
       "file": "uneven-tabs.vue"
     },
     {
-      "name": "WithTabIcons",
-      "summary": "One tab per coding agent, each opening its own config file with the agent mark beside its name. The `tab-icon` slot receives the tab, so the mark is chosen from `tab.value`; the marks are drawn as a mask so they take the tab text color in both themes.",
-      "file": "with-tab-icons.vue"
-    },
-    {
       "name": "CommandAndOutput",
+      "group": "Compositions",
       "summary": "A docs command and what it prints, as two blocks. The command block is titled \"Shell\" by its label header and copies only the command (the `$ ` prompt is drawn, not copied); the printout sits in a second, muted block with `type=\"output\"`, labelled \"Output\" and without a copy control.",
       "file": "command-and-output.vue"
     },
     {
-      "name": "Sizes",
-      "summary": "The same snippet at `size=\"small\"` (12 px code on 20 px rows, the docs size) and `size=\"medium\"` (14 px on 22 px rows, the size a chat answer uses).",
-      "file": "sizes.vue"
-    },
-    {
-      "name": "Fill",
-      "summary": "A stylesheet that fills a 384 px pane with `fill` and `:bordered=\"false\"`: the block takes the pane's height instead of stopping at 320 px, and the CSS grammar colours its selectors, properties, at-rules and values.",
-      "file": "fill.vue"
-    },
-    {
-      "name": "Page JSON",
-      "summary": "The same content in the marketing site's page JSON: `CodeBlock` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"` and `texture: \"none\"`, so nothing is painted behind it) and `SitePage` renders the entry with no code.",
+      "name": "PageJson",
+      "group": "Compositions",
+      "summary": "A code sample on a marketing page, with no code: `CodeBlock` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"` and `texture: \"none\"`, so nothing is painted behind it) and `SitePage` renders the entry.",
       "file": "page-entry.vue",
       "json": "page-entry.json"
     }
