@@ -93,3 +93,18 @@ jobs:
           attach "$THEME_TAG" aziontech-theme.cdx.json
           attach "$ICONS_TAG" aziontech-icons.cdx.json
           attach "$AZION_UI_MCP_TAG" aziontech-ui-mcp.cdx.json
+
+      # The release notes are docs, not part of the release: a failed dispatch is reported but
+      # never fails the job, and it runs after the SBOMs so it cannot skip them.
+      - name: Dispatch the release notes for the release
+        if: ${{ !cancelled() && steps.release.outputs.release_created == 'true' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.release.outputs.tag_name }}
+        run: |
+          if ! gh workflow run release-notes.yml --ref main -f version="$TAG"; then
+            echo "::warning::failed to dispatch release-notes.yml for tag $TAG; dispatch it by hand"
+            exit 1
+          fi

@@ -24,6 +24,7 @@
     "build:icons": "pnpm --filter @aziontech/icons run build",
     "check:icons": "pnpm --filter @aziontech/icons run check:svg && pnpm --filter @aziontech/icons run check:manifest",
     "release:icons": "pnpm --filter @aziontech/icons run release",
+    "release:notes": "node scripts/release-notes.mjs",
     "dev:docs": "pnpm build:icons && pnpm --filter @aziontech/ui-docs run dev",
     "build:docs": "pnpm build:icons && pnpm --filter @aziontech/ui-docs run build",
     "preview:docs": "pnpm --filter @aziontech/ui-docs run preview",

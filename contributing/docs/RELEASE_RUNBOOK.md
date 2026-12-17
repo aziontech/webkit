@@ -75,8 +75,14 @@ only here; never paste a value into an issue, a pull request or a chat.
    - `AZION_PERSONAL_TOKEN`: a personal token of the Azion account that owns the docs workload
      (`azion-design-docs`). `deploy-docs.yml` and `deploy-icons-gallery.yml` use it on every push
      to `main`. Check: the `Deploy docs` run on `main` is green.
-   - `ANTHROPIC_API_KEY`: for the manual `usage-check.yml` (the AI build test) and
-     `component-new.yml`. Not needed to merge or publish; needed for the check in step 12.
+   - `ANTHROPIC_API_KEY`: for the manual `usage-check.yml` (the AI build test),
+     `component-new.yml` and `release-notes.yml`, which writes the release notes of each
+     version on Product UI › Releases (OD-1217-11). Not needed to merge or publish; without it
+     the release-notes run after each release fails and the page shows no notes. Needed for the
+     check in step 12. Check: after a release, the `Release notes` run is green and opened a
+     pull request titled `docs(ui): release notes for <version>`. That pull request is opened
+     with the workflow token, so GitHub starts no checks on it: close and reopen it (or push an
+     edit) to run them, read the notes, and merge.
 2. npm publishes with **trusted publishing** (OpenID Connect from GitHub Actions, provenance on),
    so there is no npm token secret. A scope owner sets a trusted publisher on each of the four
    packages: repository `aziontech/webkit`, the workflow file (`publish-ui.yml`,
