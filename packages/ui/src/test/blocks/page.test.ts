@@ -42,7 +42,9 @@ describe('page blocks', () => {
         }
       }
     })
-    expect((await view.findByRole('heading', { level: 1 }, { timeout: 10000 })).textContent).toContain('Build on Acme')
+    expect(
+      (await view.findByRole('heading', { level: 1 }, { timeout: 10000 })).textContent
+    ).toContain('Build on Acme')
     expect(view.container.querySelector('[data-testid="capability-grid-section"]')).toBeNull()
     view.unmount()
   })

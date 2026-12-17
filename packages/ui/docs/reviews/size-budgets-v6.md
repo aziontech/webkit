@@ -7877,6 +7877,7 @@ Budget-raise: connectors-section 11 KB → 12.3 KB (measured 12.23 KB): the budg
 Budget-raise: css-button 11.9 KB → 11.95 KB (measured 11.92 KB without the anchored-popover reset): the theme sets `scrollbar-gutter: stable` on `html` so a scroll lock does not shift the page, and every app's stylesheet carries it. The `:where([data-anchored-popover])` reset in `@aziontech/ui/styles` adds about 0.03 KB more and is left to the overlay lane.
 
 Budget-raise: css-console 28 KB → 28.05 KB (measured 28.01 KB without the anchored-popover reset): the theme's `scrollbar-gutter: stable` and the `hidden="until-found"` and data-attribute enter classes of the Tabs panels. The anchored-popover reset is left to the overlay lane.
+
 ## Overlays on the shared anchored popover (2026-12-16, lane fix-overlays)
 
 Budget-raise: console-layout-root 105.3 KB → 108.55 KB (measured 108.49 KB): the overlay moved to the shared useAnchoredPopover, which opens the panel in the top layer with CSS anchor positioning and keeps the script placement as the fallback (browsers without anchor positioning, a transformed ancestor), about 3 KB gzip in every entry that opens a popover, tooltip, menu or picker panel.

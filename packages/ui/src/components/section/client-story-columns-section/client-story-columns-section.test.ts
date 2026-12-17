@@ -249,7 +249,9 @@ describe('ClientStoryColumnsSection', () => {
         props: { cells: [cells[0]], reveal: 'hover', ariaLabel: ARIA_LABEL, linkLabel: 'Read it' }
       })
       expect(getByRole('list', { name: ARIA_LABEL })).toBeInTheDocument()
-      expect(getByRole('link', { name: /^Magalu: .*\. Read it$/ })).not.toHaveAttribute('aria-label')
+      expect(getByRole('link', { name: /^Magalu: .*\. Read it$/ })).not.toHaveAttribute(
+        'aria-label'
+      )
       for (const img of container.querySelectorAll('img')) expect(img).toHaveAttribute('alt', '')
     })
 
