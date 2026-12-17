@@ -9628,7 +9628,7 @@ On the block page: [blocks/settings/settings-api-key.md](blocks/settings/setting
 ## Accessibility
 
 - No `main` of its own (the layout's is the only one); the `PageHeader` title is the only `h1`, each section's `Subheader` is an `h2`, and each list is named by its section title.
-- Every row control names its provider: `Add OpenAI key`, `OpenAI key options`.
+- Every row control names its provider: `Add key for OpenAI`, `OpenAI key options`.
 - Each saved key's status sits in a `role="status"` region, so a test result is announced.
 - The key drawer is named by its title and described by its sentence; the field carries the storage note through `aria-describedby`, and an empty submit sets `aria-invalid`, adds `Enter an API key.` to it and keeps focu…
 - `⌘ Enter` (`Ctrl Enter`) submits the key drawer from its field; the primary button carries `aria-keyshortcuts` while shortcuts are on, and its `Kbd` hint is hidden from screen readers.
@@ -15370,7 +15370,7 @@ never read as new.
 ## Accessibility
 
 - The root is a `nav` named by `ariaLabel`; each group is a `ul` labelled by its heading (`aria-labelledby`).
-- A chat is a `button` named by its title (`aria-labelledby`), described by its description and end (`aria-describedby`: age, `Locked`, `Working`, `Failed`); the open one is `aria-current="page"`.
+- A chat is a `button` named by its content in reading order: tag, title, description and end (`Locked`, `Working`, `Failed`, age), so the name holds every word the row shows (WCAG 2.5.3); the open one is `aria-current=…
 - Section headers and project rows are `button`s with `aria-expanded` and `aria-controls`; the list they open is labelled by them.
 - Row actions are `IconButton`s named `Pin <title>` / `Unpin <title>`, `More actions for <title>`, `Delete <title>`, `New chat in <project>`; always in the tab order.
 - Announcements go through `useListState` and the page's one polite region (`useAnnouncer`), never a live region of its own: `listState.loading` when loading starts; when it ends, the row count (`listState.count`), `con…
