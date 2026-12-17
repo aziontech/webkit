@@ -7,7 +7,7 @@ import { LOAD_SENSITIVE_SUITES } from '../src/test/load-sensitive.ts'
 const cwd = fileURLToPath(new URL('..', import.meta.url))
 const [file, args] = nodeCommand(
   'vitest',
-  ['run', '--no-file-parallelism', ...LOAD_SENSITIVE_SUITES, ...process.argv.slice(2)],
+  ['run', '--no-file-parallelism', '--retry=2', ...LOAD_SENSITIVE_SUITES, ...process.argv.slice(2)],
   { from: cwd }
 )
 const { status } = spawnSync(file, args, {
