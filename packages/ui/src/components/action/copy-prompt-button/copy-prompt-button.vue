@@ -189,7 +189,7 @@
       :content="t('copyPromptButton.tooltip')"
       side="top"
       :data-testid="`${testId}__tooltip`"
-      class="min-w-0 max-w-full"
+      class="min-w-0 max-w-full shrink!"
     >
       <button
         data-slot="copy-prompt-button"
