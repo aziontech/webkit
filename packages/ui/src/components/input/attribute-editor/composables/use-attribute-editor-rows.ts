@@ -6,7 +6,7 @@ import type { AttributeEditorColumn } from '../types'
 type RowEvent = MouseEvent | KeyboardEvent
 
 export interface UseAttributeEditorRowsReturn {
-  add: (event: MouseEvent, groupIndex?: number) => void
+  add: (event: MouseEvent, groupIndex?: number, fields?: Record<string, unknown>) => void
   addGroup: (event: MouseEvent) => void
   remove: (event: RowEvent, index: number, groupIndex?: number) => void
   update: (index: number, groupIndex: number | undefined, key: string, value: unknown) => void
@@ -162,11 +162,11 @@ export function useAttributeEditorRows<TItem extends object>(
 ): UseAttributeEditorRowsReturn {
   const createItem = () => newItem(props)
 
-  const add = (event: MouseEvent, groupIndex?: number) => {
+  const add = (event: MouseEvent, groupIndex?: number, fields?: Record<string, unknown>) => {
     const next = w.cloneGroups()
     const target = groupIndex ?? 0
     if (!next[target]) next[target] = []
-    next[target].push(createItem())
+    next[target].push(fields ? { ...createItem(), ...fields } : createItem())
     const index = next[target].length - 1
     w.commit(next, () =>
       [

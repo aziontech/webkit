@@ -17,6 +17,9 @@ export type AttributeEditorErrors =
 
 export type AttributeEditorSize = 'small' | 'medium' | 'large'
 
+/** How a row joins the one before it in grouped mode with joinKey, the Rules Engine conditional. */
+export type AttributeEditorJoin = 'and' | 'or'
+
 /** Scope of a cell slot named cell- plus the column key; value is that field of the row, update takes whatever the control emits. */
 export type AttributeEditorCellScope<TItem = AttributeEditorItem, TValue = unknown> = {
   item: TItem

@@ -1,61 +1,113 @@
 <script setup>
   import AttributeEditor from '@aziontech/ui/attribute-editor'
-  import Select from '@aziontech/ui/select'
-  import Switch from '@aziontech/ui/switch'
-  import { ref } from 'vue'
+  import Checkbox from '@aziontech/ui/checkbox'
+  import Field from '@aziontech/ui/field'
+  import IconButton from '@aziontech/ui/icon-button'
+  import InputGroupAddon from '@aziontech/ui/input-group-addon'
+  import InputGroupInput from '@aziontech/ui/input-group-input'
+  import InputGroupRoot from '@aziontech/ui/input-group-root'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import { computed, ref, useId } from 'vue'
 
-  const definition = [
-    { key: 'name', label: 'Header', placeholder: 'X-Request-Id' },
-    { key: 'action', label: 'Action' },
-    { key: 'enabled', label: 'Enabled' }
-  ]
-
-  const actions = [
-    { value: 'set', label: 'Set' },
-    { value: 'append', label: 'Append' },
-    { value: 'remove', label: 'Remove' }
-  ]
+  const formId = useId()
+  let nextId = 3
 
   const items = ref([
-    { name: 'Cache-Control', action: 'set', enabled: true },
-    { name: 'X-Frame-Options', action: 'set', enabled: false }
+    { id: 1, key: 'API_URL', value: 'https://api.example.com', secret: false, visible: false },
+    { id: 2, key: 'API_TOKEN', value: 'tok_live_51Hx', secret: true, visible: false }
   ])
 
-  const newItem = () => ({ name: '', action: 'set', enabled: true })
+  const newItem = () => {
+    nextId += 1
+    return { id: nextId, key: '', value: '', secret: false, visible: false }
+  }
+
+  const canAdd = computed(() => {
+    const last = items.value.at(-1)
+    return !last || (last.key.trim() !== '' && last.value !== '')
+  })
+
+  const fieldId = (item, part) => `${formId}-${part}-${item.id}`
 </script>
 
 <template>
   <AttributeEditor
     v-model:items="items"
-    :definition="definition"
     :new-item="newItem"
-    add-button-label="Add header"
-    remove-button-label="Remove header"
-    aria-label="Response headers"
+    :min-items="1"
+    :add-disabled="!canAdd"
+    add-button-label="Add variable"
+    remove-button-label="Remove variable"
+    aria-label="Environment variables"
   >
-    <template #cell-action="{ value, update }">
-      <Select
-        :model-value="value"
-        size="medium"
-        @update:model-value="update"
-      >
-        <Select.Trigger />
-        <Select.Content>
-          <Select.Item
-            v-for="action in actions"
-            :key="action.value"
-            :value="action.value"
-            >{{ action.label }}</Select.Item
-          >
-        </Select.Content>
-      </Select>
-    </template>
-    <template #cell-enabled="{ value, update }">
-      <div class="flex h-8 items-center">
-        <Switch
-          :model-value="Boolean(value)"
-          @update:model-value="update"
-        />
+    <template #row="{ item, remove, removable, removeLabel }">
+      <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+        <Field>
+          <InputGroupRoot size="large">
+            <InputGroupAddon>
+              <span class="inline-block w-20">
+                <Field.Label :for="fieldId(item, 'key')">Key</Field.Label>
+              </span>
+            </InputGroupAddon>
+            <InputGroupInput
+              :id="fieldId(item, 'key')"
+              v-model="item.key"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <Tooltip
+              v-if="removable"
+              content="Remove variable"
+            >
+              <IconButton
+                icon="az az-trash"
+                variant="outline"
+                size="large"
+                :aria-label="removeLabel"
+                @click="remove"
+              />
+            </Tooltip>
+          </InputGroupRoot>
+        </Field>
+
+        <Field>
+          <InputGroupRoot size="large">
+            <InputGroupAddon>
+              <span class="inline-block w-20">
+                <Field.Label :for="fieldId(item, 'value')">Value</Field.Label>
+              </span>
+            </InputGroupAddon>
+            <InputGroupInput
+              :id="fieldId(item, 'value')"
+              v-model="item.value"
+              :type="item.secret && !item.visible ? 'password' : 'text'"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <Tooltip
+              v-if="item.secret"
+              :content="item.visible ? 'Hide value' : 'Show value'"
+            >
+              <IconButton
+                :icon="item.visible ? 'az az-eye-off' : 'az az-eye'"
+                variant="outline"
+                size="large"
+                :aria-label="item.visible ? 'Hide value' : 'Show value'"
+                :aria-pressed="item.visible"
+                @click="item.visible = !item.visible"
+              />
+            </Tooltip>
+            <InputGroupAddon>
+              <Field orientation="horizontal">
+                <Field.Label :for="fieldId(item, 'secret')">Secret</Field.Label>
+                <Checkbox
+                  :id="fieldId(item, 'secret')"
+                  v-model="item.secret"
+                />
+              </Field>
+            </InputGroupAddon>
+          </InputGroupRoot>
+        </Field>
       </div>
     </template>
   </AttributeEditor>
