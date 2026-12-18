@@ -312,7 +312,8 @@
               <ListState
                 v-if="status === 'no-match'"
                 size="medium"
-                class="flex-1"
+                :heading-level="3"
+                class="flex-1 justify-center"
                 :count="gridItems.length"
                 :filtered="filtersActive"
                 :no-match="copy.noMatchTitle"

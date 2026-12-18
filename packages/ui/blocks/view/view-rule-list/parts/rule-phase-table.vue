@@ -170,6 +170,7 @@
     <template #empty>
       <ListState
         size="medium"
+        :heading-level="3"
         :count="group.items.length"
         :filtered="filtered"
         :no-match="copy.noMatchTitle(phaseNoun(group.value, copy))"

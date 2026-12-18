@@ -107,7 +107,7 @@ Each chart keeps its box (`No matched requests in this period` / `Nothing was re
 `ListState` says `No matching rows` / `Change the search.` When no rule set exists at all, the Empty variant
 replaces the whole grid with one bordered `EmptyState` and its `Add rule set` button.
 
-### Q. Request activity by actor — `PageHeader`, `Select`, `IconButton`, `PropertyFilter`, `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `DataTable`, `Tag`, `EmptyState` (optional)
+### Q. Request activity by actor — `PageHeader`, `Select`, `IconButton`, `PropertyFilter`, `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `DataTable`, `Tag`, `EmptyState`, `ListState` (optional)
 
 Variant ByActor only; it adds `PropertyFilter`, `Tooltip`, `Button`, `Table` and `SeverityTag` to the page: the same blocked and allowed data, pivoted per known actor, with the rule that
 decided each request. Title `Request activity`. The heading's actions hold the time range `Select`
@@ -115,8 +115,8 @@ decided each request. Title `Request activity`. The heading's actions hold the t
 emits `refresh`). Under it, one full-width `PropertyFilter` named `Filter requests` in a container
 labelled `Filters`, as on every list: free text, and the properties Actor, Outcome, Category and
 Destination, each token naming its property. The filters are global: every tile, chart, breakdown and the log read them; when
-they match nothing, the chart and the log show `No requests match these filters` with an outlined
-`Clear filters` `Button`, and the tiles show a dash.
+they match nothing, the chart and the log show `No requests match these filters`, the log through its
+`ListState` with a secondary `Clear filters` `Button`, and the tiles show a dash.
 
 Seven outcome `StatTile`s in a `StatTileGroup` labelled `Outcomes` (one band that fills its rows, never a grid with an empty cell) (requests, allowed, blocked, held, approved,
 denied, over budget), each with its delta and a `Hint`; pass `inverse` on every outcome where a rise

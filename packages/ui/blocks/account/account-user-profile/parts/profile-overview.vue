@@ -254,6 +254,7 @@
         <ListState
           v-if="!loading && filtered && history.length === 0"
           size="medium"
+          :heading-level="3"
           :count="0"
           filtered
           :no-match="emptyTitle"

@@ -3,8 +3,8 @@
   import ChartCard from '@aziontech/ui/chart-card'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Hint from '@aziontech/ui/hint'
+  import ListState from '@aziontech/ui/list-state'
   import SeverityTag from '@aziontech/ui/severity-tag'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import { computed } from 'vue'
@@ -109,31 +109,26 @@
           />
         </template>
       </DataTable>
-      <EmptyState
-        key="empty-state-1"
-        v-else-if="filtering"
-        size="small"
-        icon="az az-filter-off"
-        :title="copy.noFilterMatchTitle"
-        :description="copy.noFilterMatchDescription"
+      <ListState
+        v-else
+        size="medium"
+        :count="rows.length"
+        :filtered="filtering"
+        empty-icon="az az-list"
+        :empty-title="copy.noRequestsTitle"
+        :empty-description="copy.noRequestsDescription"
+        :no-match="copy.noFilterMatchTitle"
+        :no-match-description="copy.noFilterMatchDescription"
       >
-        <template #actions>
+        <template #no-match-actions>
           <Button
             :label="copy.clearFilters"
-            variant="outline"
+            variant="secondary"
             size="small"
             @click="(event: MouseEvent) => emit('clear', event)"
           />
         </template>
-      </EmptyState>
-      <EmptyState
-        key="empty-state-2"
-        v-else
-        size="small"
-        icon="az az-list"
-        :title="copy.noRequestsTitle"
-        :description="copy.noRequestsDescription"
-      />
+      </ListState>
     </ChartCard.Content>
   </ChartCard>
 </template>

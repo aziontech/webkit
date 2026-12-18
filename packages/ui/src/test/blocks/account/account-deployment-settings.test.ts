@@ -333,7 +333,7 @@ describe('account/account-deployment-settings', () => {
     })
   })
 
-  it('shows an EmptyState with Clear filters when no service matches', async () => {
+  it('shows the ListState no-match state with Clear filters when no service matches', async () => {
     const view = render(BuildDeployment, { props: { tab: 'services' } })
     const search = await waitFor(() => view.getByRole('combobox', { name: 'Filter services' }))
     await fireEvent.update(search, 'no-such-service')
@@ -388,7 +388,7 @@ describe('account/account-deployment-settings', () => {
   it('renders the empty state with no services and no a11y violations', async () => {
     const view = render(Empty)
     await openTab(view, 'Services')
-    expect(view.getByText('No services yet')).toBeTruthy()
+    expect(await view.findByText('No services yet')).toBeTruthy()
     await expectNoA11yViolations(view.container)
   })
 })

@@ -116,7 +116,7 @@ in its row and growing to its width, not in the page header.
 
 A filterable, paginated table of hosts with tabular figures, right-aligned numbers.
 
-### M. Empty regions — `EmptyState` (required)
+### M. Empty regions — `EmptyState`, `ListState` (required)
 
 Each card keeps its box with its own empty state: `No traffic yet` /
 `Metrics appear here once a service serves requests.` for charts, and `No matching rows` /
@@ -317,7 +317,7 @@ Then delete `sample.ts` and its import.
 - MetricsOverview: six cross-product tiles and six highlight cards, each with a footer link to its product dashboard.
 - Usage: the Data usage page, consumption per meter and per project against the previous period.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- HostsNoMatch: `defaultSearch="kubernetes"`, a Top hosts free-text token that matches no host or service; the other cards keep their figures and the table says No matching rows.
+- HostsNoMatch: `defaultSearch="kubernetes"`, a Top hosts free-text token that matches no host or service; the other cards keep their figures and the table's `ListState` says No matching rows.
 
 ## Related
 

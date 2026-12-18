@@ -343,7 +343,7 @@
               <ListState
                 v-if="noMatches"
                 size="medium"
-                class="flex-1"
+                class="flex-1 justify-center"
                 :count="0"
                 filtered
                 :no-match="copy.noMatchesTitle(rangeNoun(range))"

@@ -90,6 +90,7 @@
       <template #empty>
         <ListState
           size="medium"
+          :heading-level="3"
           :count="matchingRows.length"
           :filtered="query.tokens.length > 0"
           :no-match="copy.noMatchTitle"

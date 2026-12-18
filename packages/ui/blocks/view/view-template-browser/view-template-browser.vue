@@ -184,7 +184,7 @@
           <ListState
             v-if="loading || (!error && status === 'no-match')"
             size="medium"
-            class="flex-1"
+            class="flex-1 justify-center"
             :loading="loading"
             :loading-label="copy.loadingAriaLabel"
             :count="items.length"

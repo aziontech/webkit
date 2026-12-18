@@ -17,8 +17,8 @@ describe('dashboard/dashboard-analytics MetricsOverview', () => {
 
   it('opens Top hosts with the default search as a filter token and clears it', async () => {
     const view = render(DashboardAnalytics, { props: { defaultSearch: 'kubernetes' } })
-    expect(view.container.textContent).toContain('No matching rows')
-    await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
+    await waitFor(() => expect(view.container.textContent).toContain('No matching rows'))
+    await fireEvent.click(await view.findByRole('button', { name: 'Clear filters' }))
     await waitFor(() => expect(view.container.textContent).not.toContain('No matching rows'))
   })
 

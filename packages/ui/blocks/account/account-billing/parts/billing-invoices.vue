@@ -288,6 +288,7 @@
             <template #empty>
               <ListState
                 size="medium"
+                :heading-level="3"
                 :count="tableProps.data.length"
                 :filtered="filtersActive"
                 :no-match="copy.noMatchTitle"
