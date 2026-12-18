@@ -156,14 +156,16 @@ describe('Trace', () => {
     expect(names(view)).toEqual(['root', 'a', 'a1'])
     await fireEvent.update(search, 'nothing')
     expect(view.queryByRole('treegrid')).toBeNull()
-    expect(view.getByTestId('trace__empty').textContent).toContain('No span matches “nothing”.')
-    await fireEvent.click(view.getByRole('button', { name: 'Clear search' }))
+    const noMatch = await view.findByTestId('trace__state__no-match')
+    expect(await within(noMatch).findByText('No span matches “nothing”.')).toBeTruthy()
+    await fireEvent.click(within(noMatch).getByRole('button', { name: 'Clear search' }))
     expect(names(view)).toEqual(['root', 'a', 'a1', 'b'])
   })
 
-  it('shows the empty state with no spans', () => {
+  it('shows the empty state with no spans', async () => {
     const view = render(Trace)
-    expect(view.getByTestId('trace__empty').textContent).toContain('No spans in this trace.')
+    const empty = await view.findByTestId('trace__state__empty')
+    expect(await within(empty).findByText('No spans in this trace.')).toBeTruthy()
   })
 
   it('keeps the selection itself when no v-model is bound', async () => {
@@ -174,19 +176,20 @@ describe('Trace', () => {
     expect(view.getByRole('region', { name: 'Details of fetch' })).toBeTruthy()
   })
 
-  it('renders the empty and no-match states through EmptyState', async () => {
+  it('renders the no-match state through ListState with Clear search', async () => {
     const view = render(Trace, { props: { spans } })
     await fireEvent.update(view.getByRole('textbox', { name: 'Search spans' }), 'nothing')
-    const empty = view.getByTestId('trace__empty')
-    expect(within(empty).getByTestId('empty-state')).toBeTruthy()
-    expect(within(empty).getByRole('button', { name: 'Clear search' })).toBeTruthy()
+    const state = await view.findByTestId('trace__state')
+    expect(state.getAttribute('data-type')).toBe('no-match')
+    expect(await within(state).findByTestId('empty-state')).toBeTruthy()
+    expect(within(state).getByRole('button', { name: 'Clear search' })).toBeTruthy()
   })
 
-  it('shows placeholder rows in a status region while loading', () => {
+  it('shows placeholder rows in the loading state while loading', async () => {
     const view = render(Trace, { props: { spans, loading: true, selectedKey: 'b' } })
     expect(view.getByTestId('trace').getAttribute('aria-busy')).toBe('true')
-    expect(view.getByRole('status', { name: 'Loading spans' })).toBeTruthy()
-    expect(view.getAllByTestId('trace__skeleton').length).toBeGreaterThan(0)
+    const loading = await view.findByTestId('trace__state__loading')
+    expect(within(loading).getAllByTestId('trace__skeleton')).toHaveLength(7)
     expect(view.queryByRole('treegrid')).toBeNull()
     expect(view.queryByRole('region')).toBeNull()
     expect((view.getByRole('textbox', { name: 'Search spans' }) as HTMLInputElement).disabled).toBe(
@@ -194,16 +197,16 @@ describe('Trace', () => {
     )
   })
 
-  it('shows a failed load as a danger alert, never as empty', () => {
+  it('shows a failed load as the failed state, never as empty', async () => {
     const view = render(Trace, {
       props: { spans, error: 'The trace service timed out.', selectedKey: 'b' }
     })
     expect(view.getByTestId('trace').hasAttribute('data-error')).toBe(true)
-    const alert = view.getByRole('alert')
-    expect(alert.textContent).toContain("Couldn't load the trace")
-    expect(alert.textContent).toContain('The trace service timed out.')
-    expect(view.queryByTestId('trace__empty')).toBeNull()
-    expect(view.queryByRole('status')).toBeNull()
+    const error = await view.findByTestId('trace__state__error')
+    expect(await within(error).findByText("Couldn't load the trace")).toBeTruthy()
+    expect(error.textContent).toContain('The trace service timed out.')
+    expect(view.queryByTestId('trace__state__empty')).toBeNull()
+    expect(view.queryByTestId('trace__state__loading')).toBeNull()
     expect(view.queryByRole('treegrid')).toBeNull()
     expect(view.queryByRole('region')).toBeNull()
     expect(view.getByTestId('trace__axis')).toBeTruthy()
@@ -215,24 +218,25 @@ describe('Trace', () => {
 
   it('offers Try again only when the page listens to retry', async () => {
     const silent = render(Trace, { props: { error: 'Timed out.' } })
-    expect(silent.queryByRole('button', { name: 'Try again' })).toBeNull()
+    await silent.findByText("Couldn't load the trace")
+    expect(silent.queryByTestId('trace__state__retry')).toBeNull()
     silent.unmount()
     const view = render(Trace, { props: { error: 'Timed out.', onRetry: () => undefined } })
-    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+    await fireEvent.click(await view.findByTestId('trace__state__retry'))
     expect(view.emitted<unknown[]>('retry')[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 
   it('loads the spans from the Error example when Try again is pressed', async () => {
     const view = render(ErrorExample)
-    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
-    expect(view.queryByRole('alert')).toBeNull()
+    await fireEvent.click(await view.findByRole('button', { name: 'Try again' }))
+    expect(view.queryByTestId('trace__state__error')).toBeNull()
     expect(view.getByRole('treegrid')).toBeTruthy()
   })
 
-  it('keeps loading over error', () => {
+  it('keeps loading over error', async () => {
     const view = render(Trace, { props: { loading: true, error: 'Timed out.' } })
-    expect(view.getByRole('status', { name: 'Loading spans' })).toBeTruthy()
-    expect(view.queryByRole('alert')).toBeNull()
+    expect((await view.findByTestId('trace__state')).getAttribute('data-type')).toBe('loading')
+    expect(view.queryByTestId('trace__state__error')).toBeNull()
     expect(view.getByTestId('trace').hasAttribute('data-error')).toBe(false)
   })
 
@@ -587,7 +591,11 @@ describe('Trace', () => {
       expect(dim).toEqual(['root', 'a', 'a1'])
       await fireEvent.update(view.getByRole('textbox', { name: 'Search spans' }), 'nothing')
       expect(view.queryByRole('listbox')).toBeNull()
-      expect(view.getByTestId('trace__empty').textContent).toContain('No span matches')
+      expect(
+        await within(await view.findByTestId('trace__state__no-match')).findByText(
+          /No span matches/
+        )
+      ).toBeTruthy()
     })
 
     it('lists the tree with start and duration as text and no bars or minimap', () => {

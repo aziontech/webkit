@@ -3,11 +3,11 @@ name: card-list
 category: data
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
-checksum: a7c2d911cab6679a3b455bb0c2be6d67536c5a5d74af32fe4242475be068bfbd
+checksum: 26203387ec0cf5922a54fc0981d8e05bb72194d3f67b3951631d13d220d81f4f
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-18
 ---
 
 # CardList — Component Spec
@@ -35,6 +35,7 @@ A collection shown as cards, after Cloudscape's cards: one card per item, named 
 - `table`: the same collection as rows; same item and selection model.
 - `property-filter`, `collection-preferences`, `pagination`: the controls around it.
 - `card`: one standalone card.
+- `list-state`: draws the loading, failed and empty states; pass `loading` and `error` here instead of placing a ListState or an EmptyState beside the list.
 
 ## Best practices
 
@@ -100,7 +101,7 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 ## States
 
 - Visual states: `default`, `selected`, `loading`, `empty`, `error`
-- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws two rows of placeholder cards (six in the markup; the cards past the second row are hidden at one and two columns) and sets `aria-busy`. Each placeholder card has the card anatomy: a title bar (with a selection-control square when `selectionMode` is not `none`) over `loadingFields` label and value pairs in a 2:3 grid, so the grid keeps its height when the cards arrive; with `selectionMode="multiple"` a placeholder select-all row (`__select-all-loading`, `aria-hidden`) holds the select-all's place. Loading, empty and failed keep one box: each state is as tall as the two placeholder rows for `loadingFields`, and at least 15rem (`--card-list-state-height` on the root), and the empty and failed blocks centre in it, so the list does not jump when the load ends or fails (R2-E3-1). Empty (no data) draws the neutral `EmptyState` (`cardList.emptyTitle`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `cardList.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
+- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws two rows of placeholder cards (six in the markup; the cards past the second row are hidden at one and two columns) and sets `aria-busy`. Each placeholder card has the card anatomy: a title bar (with a selection-control square when `selectionMode` is not `none`) over `loadingFields` label and value pairs in a 2:3 grid, so the grid keeps its height when the cards arrive; with `selectionMode="multiple"` a placeholder select-all row (`__select-all-loading`, `aria-hidden`) holds the select-all's place. Loading, empty and failed keep one box: each state is as tall as the two placeholder rows for `loadingFields`, and at least 15rem (`--card-list-state-height` on the root), and the empty and failed blocks centre in it, so the list does not jump when the load ends or fails (R2-E3-1). The states render through the shared `ListState` part at `size="medium"` (test id `__state`, so `__state__loading`, `__state__error`, `__state__retry`, `__state__empty`), the list state contract every Azion UI list follows: the placeholder cards sit in its `loading` slot, and it announces each state through the page announcer. Empty (no data) draws ListState's neutral block (`az-layout-grid`, `cardList.emptyTitle`, `cardList.emptyDescription`), or the `empty` slot through ListState's `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to ListState's danger block (`role="none"`, announced through the page announcer) with `cardList.errorTitle` as `errorTitle`, the `error` message and a secondary Try again button that emits `retry`, shown while the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
 - `data-state` on each card: `selected` | `unselected`; `data-selected` when selected
 - `data-selection` on the root mirrors `selectionMode`; `aria-busy` while loading
 
@@ -145,7 +146,7 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 | `cardList.emptyTitle`       | No items yet                | `empty` slot  |
 | `cardList.emptyDescription` | Items you create show here. | `empty` slot  |
 | `cardList.errorTitle`       | Could not load the items    | —             |
-| `cardList.retry`            | Try again                   | —             |
+| `listState.retry`           | Try again                   | —             |
 
 - Formatting: none; the slots format the item's fields.
 
@@ -165,7 +166,7 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 
 ## Performance
 
-- Bundle budget: 11.7 KB gzip for `./card-list` (it carries `checkbox`, `radio-group`, `skeleton` and `empty-state`) in `.size-limit.json`.
+- Bundle budget: 11.7 KB gzip for `./card-list` (it carries `checkbox`, `radio-group`, `skeleton` and `list-state`, whose `empty-state` loads on demand) in `.size-limit.json`.
 - Runtime budget: a page of cards (≤ 100) renders in one frame; paging is the answer to more. Above 120 items the cards mount in chunks of 60 as the list scrolls near them (`useLazyChunks`; a full-row placeholder holds the place of each chunk not yet mounted). Selection is looked up in a `Set` built once per change, so select-all and each card's selected state cost O(1) per card. The `CardList with 1k items: mount and select all` scenario of `performance.test.ts` holds an unpaged list to its budget in `perf-budgets.json`.
 - Heavy parts: none.
 

@@ -255,12 +255,13 @@ describe('LogViewer', () => {
         expect(getByTestId('log-viewer-header__line-count').textContent?.trim()).toBe('3 lines')
       })
 
-      it('renders the empty region (default text) when no lines are provided', () => {
+      it('renders the empty region (default text) when no lines are provided', async () => {
         const { Host } = makeHost({ lines: [] })
-        const { getByTestId, queryAllByTestId } = render(Host)
+        const { findByTestId, queryAllByTestId } = render(Host)
         expect(queryAllByTestId('log-viewer__line')).toHaveLength(0)
-        expect(getByTestId('log-viewer__empty').textContent).toContain('No log lines yet.')
-        expect(within(getByTestId('log-viewer__empty')).getByTestId('empty-state')).toBeTruthy()
+        const empty = await findByTestId('log-viewer-content__state__empty')
+        expect(await within(empty).findByTestId('empty-state')).toBeTruthy()
+        expect(empty.textContent).toContain('No log lines yet.')
       })
     })
 
@@ -316,14 +317,14 @@ describe('LogViewer', () => {
 
       it('shows the empty region when the query matches nothing', async () => {
         const { Host } = makeHost({})
-        const { getByTestId, queryAllByTestId } = render(Host)
+        const { findByTestId, getByTestId, queryAllByTestId } = render(Host)
 
         await fireEvent.update(getByTestId('log-viewer-header__search'), 'zzz-no-match-zzz')
 
         expect(queryAllByTestId('log-viewer__line')).toHaveLength(0)
-        const empty = getByTestId('log-viewer__empty')
-        expect(empty.textContent).toContain('No line matches “zzz-no-match-zzz”.')
-        await fireEvent.click(within(empty).getByRole('button', { name: 'Clear search' }))
+        const noMatch = await findByTestId('log-viewer-content__state__no-match')
+        expect(await within(noMatch).findByText('No line matches “zzz-no-match-zzz”.')).toBeTruthy()
+        await fireEvent.click(within(noMatch).getByRole('button', { name: 'Clear search' }))
         expect(queryAllByTestId('log-viewer__line')).toHaveLength(LINES.length)
       })
     })
@@ -737,13 +738,13 @@ describe('LogViewer', () => {
     })
 
     describe('loading, error and test ids', () => {
-      it('replaces the body with a labelled status while loading and hides copy', () => {
+      it('replaces the body with the loading state while loading and hides copy', async () => {
         const view = render(LogViewer, {
           props: { lines: LINES, loading: true, loadingLabel: 'Fetching logs' },
           slots: { default: () => [h(LogViewerHeader), h(LogViewerContent)] }
         })
-        const status = within(view.getByTestId('log-viewer-content')).getByRole('status')
-        expect(status.textContent).toContain('Fetching logs')
+        const loading = await view.findByTestId('log-viewer-content__state__loading')
+        expect(loading.textContent).toContain('Fetching logs')
         expect(view.queryAllByTestId('log-viewer__line')).toHaveLength(0)
         expect(view.queryByTestId('log-viewer__copy')).toBeNull()
         expect(view.getByTestId('log-viewer').hasAttribute('data-loading')).toBe(true)
@@ -753,13 +754,13 @@ describe('LogViewer', () => {
         expect(view.getByRole('textbox', { name: 'Search logs' })).toHaveProperty('disabled', true)
       })
 
-      it('shows the error message in place of the body and hides copy', () => {
+      it('shows the error message in place of the body and hides copy', async () => {
         const view = render(LogViewer, {
           props: { lines: LINES, error: 'The log could not be loaded.' },
           slots: { default: () => [h(LogViewerContent)] }
         })
-        const error = view.getByTestId('log-viewer-content__error')
-        expect(error.textContent).toContain('The log could not be loaded.')
+        const error = await view.findByTestId('log-viewer-content__state__error')
+        expect(await within(error).findByText('The log could not be loaded.')).toBeTruthy()
         expect(view.queryAllByTestId('log-viewer__line')).toHaveLength(0)
         expect(view.queryByTestId('log-viewer__copy')).toBeNull()
       })
@@ -774,15 +775,15 @@ describe('LogViewer', () => {
         expect(view.getByRole('textbox', { name: 'Search logs' })).toHaveProperty('disabled', true)
       })
 
-      it('announces a failed load as a danger alert, never as the empty state', () => {
+      it('shows a failed load as the failed state, never as the empty state', async () => {
         const view = render(LogViewer, {
           props: { lines: [], error: 'The log service timed out.' },
           slots: { default: () => [h(LogViewerHeader), h(LogViewerContent)] }
         })
-        const alert = view.getByRole('alert')
-        expect(alert.textContent).toContain("Couldn't load the logs")
-        expect(alert.textContent).toContain('The log service timed out.')
-        expect(view.queryByTestId('log-viewer__empty')).toBeNull()
+        const error = await view.findByTestId('log-viewer-content__state__error')
+        expect(await within(error).findByText("Couldn't load the logs")).toBeTruthy()
+        expect(error.textContent).toContain('The log service timed out.')
+        expect(view.queryByTestId('log-viewer-content__state__empty')).toBeNull()
         expect(view.getByTestId('log-viewer').hasAttribute('data-error')).toBe(true)
       })
 
@@ -791,41 +792,44 @@ describe('LogViewer', () => {
           props: { error: 'Timed out.' },
           slots: { default: () => [h(LogViewerContent)] }
         })
+        await silent.findByTestId('log-viewer-content__state__error')
+        await silent.findByText("Couldn't load the logs")
         expect(silent.queryByRole('button', { name: 'Try again' })).toBeNull()
         silent.unmount()
         const view = render(LogViewer, {
           props: { error: 'Timed out.', onRetry: () => undefined },
           slots: { default: () => [h(LogViewerContent)] }
         })
-        await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+        await fireEvent.click(await view.findByTestId('log-viewer-content__state__retry'))
         expect(view.emitted<unknown[]>('retry')[0]?.[0]).toBeInstanceOf(MouseEvent)
       })
 
       it('loads the lines from the Error example when Try again is pressed, with no axe violations', async () => {
         const view = render(ErrorExample)
         await expectNoA11yViolations(view.container)
-        await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
-        expect(view.queryByRole('alert')).toBeNull()
+        await fireEvent.click(await view.findByRole('button', { name: 'Try again' }))
+        expect(view.queryByTestId('log-viewer-content__state__error')).toBeNull()
         expect(view.getAllByTestId('log-viewer__line')).toHaveLength(3)
       })
 
-      it('shows the spinner in the Loading example', () => {
+      it('shows the loading state in the Loading example', async () => {
         const view = render(LoadingExample)
         expect(view.getByTestId('log-viewer').hasAttribute('data-loading')).toBe(true)
         expect(view.queryAllByTestId('log-viewer__line')).toHaveLength(0)
-        expect(within(view.getByTestId('log-viewer-content')).getByRole('status')).toBeTruthy()
+        expect(await view.findByTestId('log-viewer-content__state__loading')).toBeTruthy()
       })
 
-      it('shows the empty state in the Empty example', () => {
+      it('shows the empty state in the Empty example', async () => {
         const view = render(EmptyExample)
-        expect(view.getByTestId('log-viewer__empty').textContent).toContain('No log lines yet.')
+        const empty = await view.findByTestId('log-viewer-content__state__empty')
+        expect(await within(empty).findByText('No log lines yet.')).toBeTruthy()
       })
 
       it('shows the no-match state in the NoMatch example and clears the search', async () => {
         const view = render(NoMatchExample)
-        const empty = view.getByTestId('log-viewer__empty')
-        expect(empty.textContent).toContain('No line matches “timeout”.')
-        await fireEvent.click(within(empty).getByRole('button', { name: 'Clear search' }))
+        const noMatch = await view.findByTestId('log-viewer-content__state__no-match')
+        expect(await within(noMatch).findByText('No line matches “timeout”.')).toBeTruthy()
+        await fireEvent.click(within(noMatch).getByRole('button', { name: 'Clear search' }))
         expect(view.getAllByTestId('log-viewer__line')).toHaveLength(3)
       })
 
@@ -837,22 +841,23 @@ describe('LogViewer', () => {
         await expectNoA11yViolations(view.container)
       })
 
-      it('keeps the same box height while loading, empty and failed', () => {
-        const heightOf = (props: Record<string, unknown>) => {
+      it('keeps the same box height while loading, empty and failed', async () => {
+        const heightOf = async (props: Record<string, unknown>) => {
           const view = render(LogViewer, {
             props: { lines: [], ...props },
             slots: { default: () => [h(LogViewerHeader), h(LogViewerContent)] }
           })
+          await view.findByTestId('log-viewer-content__state')
           const height = view.getByTestId('log-viewer').getBoundingClientRect().height
           view.unmount()
           return height
         }
-        const loading = heightOf({ loading: true })
+        const loading = await heightOf({ loading: true })
         expect(loading).toBeGreaterThan(200)
-        expect(heightOf({})).toBe(loading)
-        expect(heightOf({ error: 'The log service timed out.', onRetry: () => undefined })).toBe(
-          loading
-        )
+        expect(await heightOf({})).toBe(loading)
+        expect(
+          await heightOf({ error: 'The log service timed out.', onRetry: () => undefined })
+        ).toBe(loading)
       })
 
       it('takes the consumer data-testid on the root, which prefixes the lines; parts keep their own names', async () => {
@@ -1103,15 +1108,17 @@ describe('LogViewer', () => {
           { id: 'b', title: 'Skipped step', status: 'skipped', lines: [] }
         ]
         const pending = render(LogViewerSteps, { props: { steps, openStep: 'a' } })
-        expect(pending.getByText('Waiting to start…')).toBeTruthy()
+        expect(
+          (await pending.findByTestId('log-viewer-content__state__loading')).textContent
+        ).toContain('Waiting to start…')
         pending.unmount()
         const skipped = render(LogViewerSteps, { props: { steps, openStep: 'b' } })
-        expect(skipped.getByText('Never ran.')).toBeTruthy()
+        expect(await skipped.findByText('Never ran.')).toBeTruthy()
       })
 
-      it('fills the header, step-meta and step-empty slots', () => {
+      it('fills the header, step-meta and step-empty slots', async () => {
         const steps: LogViewerStep[] = [{ id: 'a', title: 'Publish', status: 'skipped', lines: [] }]
-        const { getByTestId, getByText } = render(LogViewerSteps, {
+        const { findByText, getByTestId, getByText } = render(LogViewerSteps, {
           props: { steps, openStep: 'a' },
           slots: {
             header: '<h2>Deployment logs</h2>',
@@ -1123,7 +1130,7 @@ describe('LogViewer', () => {
           within(getByTestId('log-viewer-steps__toolbar')).getByText('Deployment logs')
         ).toBeTruthy()
         expect(getByText('meta-tag')).toBeTruthy()
-        expect(getByText('Stopped earlier')).toBeTruthy()
+        expect(await findByText('Stopped earlier')).toBeTruthy()
       })
 
       it('lets a consumer data-testid win and derives the parts from it', () => {

@@ -2,6 +2,7 @@
   import { computed, defineAsyncComponent, provide, ref, useAttrs } from 'vue'
 
   import { useScrollEdges } from '../../../composables/use-scroll-edges'
+  import ListState from '../../feedback/list-state/parts/list-state-lazy.vue'
   import { useFrozenEndCue } from './composables/use-frozen-end-cue'
   import { useTableFrame } from './composables/use-table-frame'
   import {
@@ -86,11 +87,6 @@
   )
 
   const TableTruncatedHint = defineAsyncComponent(() => import('./parts/table-truncated-hint.vue'))
-
-  const ListState = defineAsyncComponent(() => {
-    void import('../../feedback/empty-state/empty-state.vue')
-    return import('../../feedback/list-state/list-state.vue')
-  })
 
   const listState = computed<TableListState | null>(() => {
     const on =

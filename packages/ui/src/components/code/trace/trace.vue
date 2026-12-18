@@ -6,8 +6,7 @@
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
   import ToggleGroup from '../../action/toggle-group/toggle-group.vue'
-  import EmptyState from '../../feedback/empty-state/empty-state.vue'
-  import EmptyStateError from '../../feedback/empty-state/parts/empty-state-error.vue'
+  import ListState from '../../feedback/list-state/parts/list-state-lazy.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
   import Input from '../../input/input/input.vue'
   import { useTraceDetail } from './composables/use-trace-detail'
@@ -82,6 +81,7 @@
 
   const attrs = useAttrs()
   const hasListener = useHasListener()
+  const onRetry = (event: MouseEvent): void => emit('retry', event)
   const { t, locale } = useTranslate({ trace: en.trace })
   const uid = useId()
   const detailId = `${uid}-detail`
@@ -140,6 +140,11 @@
       ? props.spans.length > 0 && (!shown.value || shown.value.size > 0)
       : rows.value.length > 0
   )
+  const showSpans = computed<boolean>(() => !props.loading && !props.error && hasContent.value)
+  const stateCount = computed<number>(() => {
+    if (!hasContent.value) return 0
+    return term.value ? props.spans.filter(matches).length : props.spans.length
+  })
 
   const viewOptions = computed(() =>
     (['waterfall', 'timeline', 'tree'] as const).map((value) => ({
@@ -344,47 +349,8 @@
         <span class="absolute inset-y-0 start-3/4 w-px bg-(--border-muted)" />
       </div>
 
-      <div
-        v-if="loading"
-        role="status"
-        :aria-label="t('trace.loading')"
-        :data-testid="`${testId}__loading`"
-        class="flex min-h-68 flex-col"
-      >
-        <div
-          v-for="n in 7"
-          :key="n"
-          :data-testid="`${testId}__skeleton`"
-          :class="SKELETON_CLASS"
-        >
-          <span class="px-(--spacing-sm) py-(--spacing-xs)">
-            <Skeleton
-              height="0.75rem"
-              width="70%"
-            />
-          </span>
-          <span class="px-(--spacing-md) py-(--spacing-xs)">
-            <Skeleton height="0.75rem" />
-          </span>
-        </div>
-      </div>
-
-      <div
-        v-else-if="error"
-        class="flex min-h-68 flex-col justify-center p-(--spacing-md)"
-        :data-testid="`${testId}__error`"
-      >
-        <EmptyStateError
-          :title="t('trace.errorTitle')"
-          :description="error"
-          :retry-label="hasListener('retry') ? t('trace.retry') : ''"
-          :test-id="testId"
-          @retry="emit('retry', $event)"
-        />
-      </div>
-
       <TraceTimeline
-        v-else-if="layout === 'timeline' && hasContent"
+        v-if="showSpans && layout === 'timeline'"
         :lanes="lanes"
         :tab-stop="tabStop"
         :selected-key="current"
@@ -398,7 +364,7 @@
       />
 
       <TraceRows
-        v-else-if="layout !== 'timeline' && rows.length"
+        v-else-if="showSpans"
         :rows="rows"
         :layout="layout"
         :tab-stop="tabStop"
@@ -412,29 +378,51 @@
         @toggle="(_event: MouseEvent, row: TraceRow) => toggle(row)"
       />
 
-      <div
+      <ListState
         v-else
-        class="flex min-h-68 flex-col justify-center p-(--spacing-md)"
-        :data-testid="`${testId}__empty`"
+        size="medium"
+        :data-testid="`${testId}__state`"
+        class="min-h-68 justify-center p-(--spacing-md) data-[type=loading]:justify-start data-[type=loading]:p-0"
+        :loading="loading"
+        :loading-label="t('trace.loading')"
+        :error="error"
+        :error-title="t('trace.errorTitle')"
+        :count="stateCount"
+        :filtered="Boolean(term)"
+        :empty-title="t('trace.emptyTitle')"
+        empty-icon="az az-sitemap"
+        :no-match="t('trace.noMatch', { query: search.trim() })"
+        v-on="hasListener('retry') ? { retry: onRetry } : {}"
       >
-        <EmptyState
-          size="small"
-          :icon="term ? 'az az-search' : 'az az-sitemap'"
-          :title="term ? t('trace.noMatch', { query: search.trim() }) : t('trace.emptyTitle')"
-        >
-          <template
-            v-if="term"
-            #actions
-          >
-            <Button
-              :label="t('trace.clearSearch')"
-              variant="ghost"
-              size="medium"
-              @click="search = ''"
-            />
-          </template>
-        </EmptyState>
-      </div>
+        <template #loading>
+          <div class="flex flex-col">
+            <div
+              v-for="n in 7"
+              :key="n"
+              :data-testid="`${testId}__skeleton`"
+              :class="SKELETON_CLASS"
+            >
+              <span class="px-(--spacing-sm) py-(--spacing-xs)">
+                <Skeleton
+                  height="0.75rem"
+                  width="70%"
+                />
+              </span>
+              <span class="px-(--spacing-md) py-(--spacing-xs)">
+                <Skeleton height="0.75rem" />
+              </span>
+            </div>
+          </div>
+        </template>
+        <template #no-match-actions>
+          <Button
+            :label="t('trace.clearSearch')"
+            variant="secondary"
+            size="small"
+            @click="search = ''"
+          />
+        </template>
+      </ListState>
     </div>
 
     <TraceDetail

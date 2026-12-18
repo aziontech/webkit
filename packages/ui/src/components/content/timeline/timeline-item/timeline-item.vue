@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, inject, useAttrs } from 'vue'
+  import { computed, inject, onScopeDispose, useAttrs } from 'vue'
 
   import type { Severity } from '../../../../utils/severity'
   import Timestamp, { type TimestampFormat } from '../../timestamp/timestamp.vue'
@@ -48,8 +48,9 @@
   }>()
 
   const attrs = useAttrs()
-  const { size, timeFormat } = useTimelineContext()
+  const { size, timeFormat, registerItem } = useTimelineContext()
   const group = inject(TimelineGroupInjectionKey, { grouped: false })
+  onScopeDispose(registerItem())
 
   const testId = computed(() => String(attrs['data-testid'] ?? 'timeline-item'))
 

@@ -4,7 +4,7 @@
   import { useScrollEdges } from '../../../composables/use-scroll-edges'
   import { intlLocale, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
-  import EmptyState from '../../feedback/empty-state/empty-state.vue'
+  import ListState from '../../feedback/list-state/parts/list-state-lazy.vue'
   import Checkbox from '../../input/checkbox/checkbox.vue'
   import { useDataGridCells } from './composables/use-data-grid-cells'
   import { type DataGridEdit, useDataGridClipboard } from './composables/use-data-grid-clipboard'
@@ -370,20 +370,22 @@
             </div>
           </div>
         </div>
-        <div
-          v-if="rows.length === 0"
-          :data-testid="`${testId}__empty`"
-          class="sticky start-0 w-full"
+        <ListState
+          size="medium"
+          :data-testid="`${testId}__state`"
+          class="sticky start-0"
+          :count="rows.length"
+          :empty-title="t('dataGrid.emptyTitle')"
+          :empty-description="t('dataGrid.emptyDescription')"
+          empty-icon="az az-table"
         >
-          <slot name="empty">
-            <EmptyState
-              size="small"
-              icon="az az-table"
-              :title="t('dataGrid.emptyTitle')"
-              :description="t('dataGrid.emptyDescription')"
-            />
-          </slot>
-        </div>
+          <template
+            v-if="$slots['empty']"
+            #empty
+          >
+            <slot name="empty" />
+          </template>
+        </ListState>
       </div>
       <span
         aria-hidden="true"

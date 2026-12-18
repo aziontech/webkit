@@ -1,8 +1,8 @@
 import '../../../test/reflow.css'
 
-import { cleanup, fireEvent, render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
+import { afterEach, describe, expect, it } from 'vitest'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import DangerExample from '../../../../examples/timeline/danger.vue'
 import Default from '../../../../examples/timeline/default.vue'
@@ -17,6 +17,7 @@ import Success from '../../../../examples/timeline/success.vue'
 import Warning from '../../../../examples/timeline/warning.vue'
 import WithIcon from '../../../../examples/timeline/with-icon.vue'
 import WithMarker from '../../../../examples/timeline/with-marker.vue'
+import { announced, clearAnnouncer, recordAnnouncements } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import { useTimelineContext } from './composables/use-timeline-context'
@@ -44,6 +45,8 @@ function mount(props: Record<string, unknown> = {}, children = items) {
       )
   })
 }
+
+afterEach(clearAnnouncer)
 
 describe('Timeline', () => {
   it('exposes Item and Group on the compound', () => {
@@ -159,19 +162,21 @@ describe('Timeline', () => {
     expect(flat.getAllByTestId('timestamp')[0]?.getAttribute('data-format')).toBe('local')
   })
 
-  it('shows placeholders and a hidden loading label while loading, and hides the slot', () => {
-    const { getByTestId, getAllByTestId, queryByText, getByText } = mount({ loading: true })
+  it('shows placeholders and announces the loading label while loading, and hides the slot', async () => {
+    const { findByTestId, getByTestId, getAllByTestId, queryByText } = mount({ loading: true })
     const root = getByTestId('timeline')
     expect(root.getAttribute('aria-busy')).toBe('true')
     expect(root.dataset.loading).toBe('true')
-    expect(getAllByTestId('timeline__loading')).toHaveLength(3)
-    for (const row of getAllByTestId('timeline__loading'))
-      expect(row.getAttribute('aria-hidden')).toBe('true')
-    expect(getByText('Loading activity').classList).toContain('sr-only')
+    expect((await findByTestId('timeline__state')).dataset.type).toBe('loading')
+    expect(getAllByTestId('timeline__placeholder')).toHaveLength(3)
+    expect(
+      getByTestId('timeline__state__loading').firstElementChild?.getAttribute('aria-hidden')
+    ).toBe('true')
+    expect(announced()).toBe('Loading activity')
     expect(queryByText('SLA breached')).toBeNull()
   })
 
-  it('draws each placeholder like an item, so the loaded list keeps its shape', () => {
+  it('draws each placeholder like an item, so the loaded list keeps its shape', async () => {
     const described = () =>
       [1, 2].map((index) =>
         h(TimelineItem, {
@@ -188,30 +193,32 @@ describe('Timeline', () => {
     const itemHeight = firstItem!.getBoundingClientRect().height
     cleanup()
     const loading = mount({ loading: true, loadingCount: 2, style: 'width: 960px' })
-    const [first, last] = loading.getAllByTestId('timeline__loading') as [HTMLElement, HTMLElement]
-    expect(Math.abs(first.getBoundingClientRect().height - itemHeight)).toBeLessThan(1)
-    const [connector, lastConnector] = loading.getAllByTestId('timeline__loading-connector') as [
+    const [first, last] = (await loading.findAllByTestId('timeline__placeholder')) as [
       HTMLElement,
       HTMLElement
     ]
+    expect(Math.abs(first.getBoundingClientRect().height - itemHeight)).toBeLessThan(1)
+    const [connector, lastConnector] = loading.getAllByTestId(
+      'timeline__placeholder-connector'
+    ) as [HTMLElement, HTMLElement]
     expect(connector.getBoundingClientRect().height).toBeGreaterThan(0)
     expect(getComputedStyle(lastConnector).display).toBe('none')
     expect(first.contains(connector) && last.contains(lastConnector)).toBe(true)
   })
 
-  it('draws loadingCount placeholders, never fewer than one', () => {
+  it('draws loadingCount placeholders, never fewer than one', async () => {
     expect(
-      mount({ loading: true, loadingCount: 5 }).getAllByTestId('timeline__loading')
+      await mount({ loading: true, loadingCount: 5 }).findAllByTestId('timeline__placeholder')
     ).toHaveLength(5)
     cleanup()
     expect(
-      mount({ loading: true, loadingCount: 0 }).getAllByTestId('timeline__loading')
+      await mount({ loading: true, loadingCount: 0 }).findAllByTestId('timeline__placeholder')
     ).toHaveLength(1)
   })
 
-  it('uses loadingLabel over the catalog', () => {
-    const { getByText } = mount({ loading: true, loadingLabel: 'Loading ticket history' })
-    expect(getByText('Loading ticket history')).toBeTruthy()
+  it('uses loadingLabel over the catalog', async () => {
+    mount({ loading: true, loadingLabel: 'Loading ticket history' })
+    expect(announced()).toBe('Loading ticket history')
   })
 
   it('is not busy when not loading', () => {
@@ -221,23 +228,25 @@ describe('Timeline', () => {
 
   it('shows the empty state only when the slot renders no item', async () => {
     const filled = mount()
-    expect(filled.getByTestId('timeline__empty').checkVisibility()).toBe(false)
-    expect(filled.queryByRole('status')).toBeNull()
+    expect(filled.queryByTestId('timeline__state')?.checkVisibility() ?? false).toBe(false)
+    await nextTick()
+    expect(filled.queryByTestId('timeline__state')).toBeNull()
     filled.unmount()
     const empty = mount({}, () => [])
-    const status = await empty.findByRole('status')
-    expect(empty.getByTestId('timeline__empty').checkVisibility()).toBe(true)
-    expect(status.textContent).toContain('No activity yet')
-    expect(status.textContent).toContain('Events show up here as they happen.')
+    const state = await empty.findByTestId('timeline__state__empty')
+    expect(state.checkVisibility()).toBe(true)
+    await waitFor(() => expect(state.textContent).toContain('No activity yet'))
+    expect(state.textContent).toContain('Events show up here as they happen.')
+    expect(state.querySelector('.az-history')).not.toBeNull()
   })
 
   it('uses emptyTitle and emptyDescription over the catalog', async () => {
-    const status = await render(Empty).findByRole('status')
-    expect(status.textContent).toContain('No activity on this ticket yet')
-    expect(status.textContent).toContain('Status changes, assignments and comments show up here.')
+    const state = await render(Empty).findByTestId('timeline__state__empty')
+    await waitFor(() => expect(state.textContent).toContain('No activity on this ticket yet'))
+    expect(state.textContent).toContain('Status changes, assignments and comments show up here.')
   })
 
-  it('renders the empty and failed titles as h2 headings by default', async () => {
+  it('renders the empty and failed titles as h2 headings', async () => {
     const empty = mount({}, () => [])
     expect((await empty.findByRole('heading', { name: 'No activity yet' })).tagName).toBe('H2')
     empty.unmount()
@@ -250,9 +259,40 @@ describe('Timeline', () => {
     const empty = mount({ headingLevel: 3 }, () => [])
     expect((await empty.findByRole('heading', { name: 'No activity yet' })).tagName).toBe('H3')
     empty.unmount()
-    const failed = mount({ headingLevel: 4, error: 'Timed out.' })
+    const failed = mount({ error: 'Timed out.', headingLevel: 4 })
     const heading = await failed.findByRole('heading', { name: "Couldn't load the activity" })
     expect(heading.tagName).toBe('H4')
+  })
+
+  it('announces the number of events when the load ends, never a false empty', async () => {
+    const loading = ref(true)
+    const view = render({
+      render: () =>
+        h(ConfigProvider, { now: NOW, timeZone: 'UTC', locale: 'en-US' }, () =>
+          h(TimelineRoot, { loading: loading.value }, items)
+        )
+    })
+    expect(announced()).toBe('Loading activity')
+    const { messages, stop } = recordAnnouncements()
+    loading.value = false
+    await waitFor(() => expect(announced()).toBe('2 results'))
+    stop()
+    expect(messages).not.toContain('No activity yet')
+    expect(view.getAllByTestId('timeline-item')).toHaveLength(2)
+    expect(view.queryByTestId('timeline__state')).toBeNull()
+  })
+
+  it('announces a failed load through the page announcer, never as an alert', async () => {
+    const error = ref('')
+    const view = render({
+      render: () =>
+        h(ConfigProvider, { now: NOW, timeZone: 'UTC', locale: 'en-US' }, () =>
+          h(TimelineRoot, { loading: !error.value, error: error.value }, items)
+        )
+    })
+    error.value = 'The activity service timed out.'
+    await waitFor(() => expect(announced()).toBe('The activity service timed out.'))
+    expect(view.queryByRole('alert')).toBeNull()
   })
 
   it('keeps the space before the first group when the hidden empty item sits before it', () => {
@@ -261,32 +301,33 @@ describe('Timeline', () => {
     expect(getComputedStyle(groups[1]).paddingTop).not.toBe('0px')
   })
 
-  it('shows a failed load as a danger alert in place of the items, never as empty', async () => {
-    const { getByTestId, findByRole, queryByTestId, queryByText } = mount({
+  it('shows a failed load in place of the items, announced, never as empty', async () => {
+    const { getByTestId, findByTestId, queryByTestId, queryByText, queryByRole } = mount({
       error: 'The activity service timed out.'
     })
-    const alert = await findByRole('alert')
+    const state = await findByTestId('timeline__state__error')
     expect(getByTestId('timeline').dataset.error).toBe('true')
-    expect(alert.textContent).toContain("Couldn't load the activity")
-    expect(alert.textContent).toContain('The activity service timed out.')
-    expect(queryByTestId('timeline__empty')).toBeNull()
+    await waitFor(() => expect(state.textContent).toContain("Couldn't load the activity"))
+    expect(state.textContent).toContain('The activity service timed out.')
+    expect(queryByRole('alert')).toBeNull()
+    expect(queryByTestId('timeline__state__empty')).toBeNull()
     expect(queryByText('SLA breached')).toBeNull()
   })
 
   it('keeps loading over error', () => {
-    const { getByTestId, queryByRole } = mount({ loading: true, error: 'Timed out.' })
+    const { getByTestId, queryByTestId } = mount({ loading: true, error: 'Timed out.' })
     expect(getByTestId('timeline').hasAttribute('data-error')).toBe(false)
-    expect(queryByRole('alert')).toBeNull()
+    expect(queryByTestId('timeline__state__error')).toBeNull()
   })
 
-  it('offers Try again only when the page listens to retry', async () => {
+  it('offers Try again only when the page listens to retry, and emits retry from it', async () => {
     const silent = mount({ error: 'Timed out.' })
-    await silent.findByRole('alert')
-    expect(silent.queryByRole('button', { name: 'Try again' })).toBeNull()
+    await silent.findByText("Couldn't load the activity")
+    expect(silent.queryByTestId('timeline__state__retry')).toBeNull()
     silent.unmount()
     const view = render(ErrorExample)
     await fireEvent.click(await view.findByRole('button', { name: 'Try again' }))
-    expect(view.queryByRole('alert')).toBeNull()
+    expect(view.queryByTestId('timeline__state__error')).toBeNull()
     expect(view.getAllByTestId('timeline-item')).toHaveLength(2)
   })
 
@@ -328,7 +369,7 @@ describe('Timeline', () => {
     await expectNoA11yViolations(render(Loading).container)
     await expectNoA11yViolations(render(WithMarker).container)
     const empty = render(Empty)
-    await empty.findByRole('status')
+    await empty.findByRole('heading', { name: 'No activity on this ticket yet' })
     await expectNoA11yViolations(empty.container)
     const failed = render(ErrorExample)
     await failed.findByRole('button', { name: 'Try again' })

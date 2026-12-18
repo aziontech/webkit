@@ -14,6 +14,8 @@ export interface TimelineContext {
   size: ComputedRef<TimelineSize>
   /** The format every item's Timestamp renders in. */
   timeFormat: ComputedRef<TimelineTimeFormat>
+  /** Counts one mounted item; call the returned function when the item goes away. */
+  registerItem: () => () => void
 }
 
 export const TimelineInjectionKey: InjectionKey<TimelineContext> = Symbol('Timeline')

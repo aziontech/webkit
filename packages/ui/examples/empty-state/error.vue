@@ -7,7 +7,7 @@
   <EmptyState
     severity="danger"
     icon="az az-circle-alert"
-    title="Could not load the applications"
+    title="Could not load the usage report"
     description="The service did not answer. Check your connection and try again."
     size="small"
     bordered
