@@ -28,6 +28,8 @@ export interface UseListStateOptions {
   loadingMore?: MaybeRefOrGetter<boolean>
   /** What is spoken for each state. */
   messages: MaybeRefOrGetter<ListStateMessages>
+  /** Speak the state changes; false when another part already speaks them. */
+  announce?: MaybeRefOrGetter<boolean>
 }
 
 export interface UseListStateReturn {
@@ -82,7 +84,7 @@ export function useListState(options: UseListStateOptions): UseListStateReturn {
     snapshot,
     (next, previous) => {
       const shown = spokenView(next, previous)
-      if (shown) announce(spoken(shown))
+      if (shown && toValue(options.announce ?? true)) announce(spoken(shown))
     },
     { immediate: true }
   )

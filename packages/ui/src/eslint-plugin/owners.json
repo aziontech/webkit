@@ -60,7 +60,11 @@
         "src/components/content/avatar-group": "AvatarGroup: the +N overflow is the last circle of the overlapping avatar stack and the disclosure button (popovertarget) of the hidden names.",
         "src/components/ai/prompt-queue/prompt-queue.vue": "PromptQueue: the Show more toggle of a clamped message, a native button so the entry stays small (A5P3-050).",
         "src/components/ai/prompt-input/prompt-input-model-picker": "PromptInput.ModelPicker: the provider rail tabs and the model and mode rows of its picker panel (rows with an icon, a trailing check and a shortcut or description).",
-        "src/components/content/console-mockup/parts/mockup-filter-menu.vue": "MockupFilterMenu: draws FilterMenu's open panel inert inside a product visual and repeats FilterMenu's own clear row, which is a native button there too (ASSET-10)."
+        "src/components/content/console-mockup/parts/mockup-filter-menu.vue": "MockupFilterMenu: draws FilterMenu's open panel inert inside a product visual and repeats FilterMenu's own clear row, which is a native button there too (ASSET-10).",
+        "src/components/input/date-range-picker/parts/date-range-relative.vue": "DateRangePicker: the Custom range and Quick ranges rows that switch the panel view, drawn as full-width popover option rows beside the quick range list.",
+        "src/components/input/field/field-legend/field-legend.vue": "Field.Legend: the disclosure button (aria-expanded) of a collapsible Field.Set, the legend text with its chevron, the job of Accordion.Trigger.",
+        "src/components/input/schema-form/parts/schema-form-nodes.vue": "SchemaForm section: the disclosure button (aria-expanded) of a collapsible section legend, the job of Accordion.Trigger.",
+        "src/components/input/select/parts/select-item-row.vue": "Select and MultiSelect footer item: an option-sized row rendered as a button when it sits in the footer, focused by the listbox keyboard."
       }
     },
     "a": {
@@ -135,7 +139,8 @@
         "src/components/data/data-grid": "DataGrid: the in-cell text editor of an editable grid cell, sized to the cell.",
         "src/components/data/tree/parts/tree-node.vue": "Tree node: the in-place rename field of a tree item, sized to the row.",
         "src/components/input/date-range-picker/parts/date-range-relative.vue": "DateRangePicker: the quick ranges are a staged single choice (native radios, applied with Apply, the Cloudscape relative-range list) drawn as compact popover option rows with a trailing check in a column-filled two-column grid; RadioGroup draws circles or cards.",
-        "src/components/ai/prompt-input/prompt-input-model-picker": "PromptInput.ModelPicker: the borderless search field at the top of its picker panel."
+        "src/components/ai/prompt-input/prompt-input-model-picker": "PromptInput.ModelPicker: the borderless search field at the top of its picker panel.",
+        "src/components/overlay/command/command-input": "Command.Input: the borderless search field of the command palette combobox, full width under its border."
       }
     },
     "textarea": {

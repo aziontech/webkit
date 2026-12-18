@@ -10,6 +10,7 @@ const LAYOUT_PROPS =
   /(^|;|\s)(height|width|max-height|max-width|top|left|right|bottom|margin[a-z-]*|padding[a-z-]*)\s*:/
 const PAIRS = [
   ['fade-in', 'fade-out'],
+  ['content-enter', 'content-exit'],
   ['popup-scale-in', 'popup-scale-out'],
   ['slide-in-start', 'slide-out-start'],
   ['slide-in-end', 'slide-out-end'],

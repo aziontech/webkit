@@ -35,7 +35,9 @@ export const promptInput = {
   dictationFailed: 'Dictation stopped. Try again',
   model: 'Model',
   mode: 'Mode',
-  searchModels: 'Search models...',
+  searchModels: 'Search models',
+  providers: 'Providers',
+  noFavorites: 'No favorites yet. Star a model to keep it here.',
   favorites: 'Favorites',
   addFavorite: 'Add to favorites',
   removeFavorite: 'Remove from favorites',
@@ -51,5 +53,10 @@ export const promptInput = {
   moreModels: 'More models',
   favorite: 'Favorite',
   favoriteAdded: '{model} added to favorites',
-  favoriteRemoved: '{model} removed from favorites'
+  favoriteRemoved: '{model} removed from favorites',
+  addFavoriteFor: 'Add to favorites: {model}',
+  removeFavoriteFor: 'Remove from favorites: {model}',
+  modelTrigger: 'Model: {model}',
+  modelTriggerMode: 'Model: {model}, {mode}',
+  accessTrigger: '{title}: {mode}'
 } as const

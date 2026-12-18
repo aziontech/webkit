@@ -7,16 +7,23 @@ export const es: Messages = {
     approved: 'Aprobado',
     denied: 'Denegado',
     expired: 'Solicitud vencida',
+    pending: 'Pendiente de aprobación',
+    details: 'Detalles',
     confirmLabel: 'Escribe {phrase} para confirmar',
     arguments: 'Argumentos',
     invalidArguments: 'Estos argumentos no son válidos. Corrígelos para aprobar.',
     phraseMismatch: 'El texto no coincide con {phrase}. Escríbelo exactamente para confirmar.'
   },
   agentQuestion: {
-    pickAnswer: 'Elige una respuesta.',
+    pickAnswer: 'Selecciona una respuesta.',
     enterAnswer: 'Escribe una respuesta.',
     previous: 'Atrás',
     progress: 'Pregunta {index} de {count}',
+    answers: 'Tus respuestas',
+    previousAnswer: 'Respuesta anterior',
+    nextAnswer: 'Siguiente respuesta',
+    position: '{index} de {count}',
+    reviewed: 'Pregunta {index} de {count}: {title} {outcome}',
     submit: 'Enviar',
     yes: 'Sí',
     no: 'No',
@@ -46,6 +53,7 @@ export const es: Messages = {
   },
   mcpAppFrame: {
     loading: 'Cargando {title}',
+    loadingLabel: 'Cargando app',
     errorTitle: 'No se puede mostrar {title}',
     errorDescription: 'La app se bloqueó o no se pudo cargar aquí.'
   },
@@ -140,14 +148,21 @@ export const es: Messages = {
     dictationFailed: 'El dictado se detuvo. Inténtalo de nuevo',
     model: 'Modelo',
     mode: 'Modo',
-    searchModels: 'Buscar modelos...',
     moreModels: 'Más modelos',
+    searchModels: 'Buscar modelos',
+    providers: 'Proveedores',
+    noFavorites: 'Aún no hay favoritos. Marca un modelo con la estrella para tenerlo aquí.',
     favorites: 'Favoritos',
     addFavorite: 'Añadir a favoritos',
     removeFavorite: 'Quitar de favoritos',
     favorite: 'Favorito',
     favoriteAdded: '{model} añadido a favoritos',
     favoriteRemoved: '{model} quitado de favoritos',
+    addFavoriteFor: 'Añadir a favoritos: {model}',
+    removeFavoriteFor: 'Quitar de favoritos: {model}',
+    modelTrigger: 'Modelo: {model}',
+    modelTriggerMode: 'Modelo: {model}, {mode}',
+    accessTrigger: '{title}: {mode}',
     access: 'Permisos',
     context: 'Elegir contexto',
     contextRemove: 'Quitar contexto',
@@ -275,6 +290,9 @@ export const es: Messages = {
     remove: 'Quitar elemento',
     rowAction: '{label} {index}',
     addGroup: 'Agregar grupo O',
+    addAnd: 'Y',
+    addOr: 'O',
+    addJoined: '{label} unida con {word}',
     emptyTitle: 'Todavía no hay elementos.',
     remaining: {
       one: 'Puedes agregar {count} más.',
@@ -286,6 +304,9 @@ export const es: Messages = {
     group: 'Grupo {index}',
     and: 'y',
     or: 'o',
+    if: 'si',
+    changeCombinator: '{word}, cambiar combinador',
+    joinChanged: 'Elemento {index} ahora unido con {word}.',
     reorder: 'Reordenar elemento {index}',
     reorderHint: 'Arrastra o presiona Flecha arriba o Flecha abajo para mover.',
     moveUp: 'Mover elemento {index} hacia arriba',
@@ -485,7 +506,9 @@ export const es: Messages = {
   },
   command: {
     back: 'Volver de {page}',
-    noMatch: 'No se encontraron resultados.',
+    clearSearch: 'Borrar búsqueda',
+    noMatch: 'No se encontraron resultados',
+    noMatchDescription: 'Prueba otra palabra o revisa la ortografía.',
     placeholder: 'Buscar en todo',
     title: 'Menú de comandos'
   },
@@ -598,7 +621,22 @@ export const es: Messages = {
     unpinProject: 'Dejar de fijar proyecto',
     projectSettings: 'Configuración del proyecto',
     removeProject: 'Eliminar proyecto',
-    newChatIn: 'Nuevo chat en {title}'
+    newChatIn: 'Nuevo chat en {title}',
+    more: 'Más acciones',
+    branch: 'Rama',
+    pullRequestCount: {
+      one: '{count} pull request',
+      other: '{count} pull requests'
+    },
+    pullRequestCountOf: {
+      one: '{count} pull request en {title}',
+      other: '{count} pull requests en {title}'
+    },
+    pullRequestsOf: 'Pull requests de {title}',
+    pullRequestOpen: 'Abierto',
+    pullRequestMerged: 'Fusionado',
+    pullRequestClosed: 'Cerrado',
+    diffStat: '{additions} líneas añadidas, {deletions} líneas eliminadas'
   },
   qrCode: {
     label: 'Código QR'
@@ -702,7 +740,9 @@ export const es: Messages = {
     order: 'El fin debe ser posterior al inicio.',
     outOfBounds: 'Elige un intervalo dentro de las fechas permitidas.',
     tooLong: 'Elige un intervalo de {duration} como máximo.',
-    invalidAmount: 'Introduce un número entero mayor que 0.'
+    invalidAmount: 'Introduce un número entero mayor que 0.',
+    timeZoneSearch: 'Buscar zona horaria',
+    timeZoneNoMatch: 'No se encontró ninguna zona horaria.'
   },
   dialog: {
     close: 'Cerrar'
@@ -1107,6 +1147,7 @@ export const es: Messages = {
     errorTitle: 'No se pudo cargar la lista',
     retry: 'Reintentar',
     loadMore: 'Cargar más',
+    loadMoreCount: 'Cargar {count} más',
     emptyTitle: 'Sin elementos',
     noMatch: 'Sin resultados',
     count: {
@@ -1315,7 +1356,9 @@ export const es: Messages = {
     advanced: 'Configuración avanzada',
     mapKey: 'Clave',
     mapValue: 'Valor',
-    duplicateKey: 'Cada clave debe ser única.'
+    duplicateKey: 'Cada clave debe ser única.',
+    summaryOn: 'Activado',
+    summaryOff: 'Desactivado'
   },
   subheader: {
     copyLink: 'Copiar enlace a la sección {title}',
@@ -1351,6 +1394,10 @@ export const es: Messages = {
   },
   skipLink: {
     label: 'Saltar al contenido'
+  },
+  slider: {
+    start: 'Mínimo',
+    end: 'Máximo'
   },
   siteHeaderSection: {
     open: 'Abrir navegación',
@@ -1479,7 +1526,9 @@ export const es: Messages = {
   },
   tabs: {
     close: 'Cerrar pestaña',
-    unsaved: 'Cambios sin guardar'
+    unsaved: 'Cambios sin guardar',
+    previous: 'Pestañas anteriores',
+    next: 'Pestañas siguientes'
   },
   tagEditor: {
     label: 'Etiquetas',
@@ -1814,7 +1863,7 @@ export const es: Messages = {
     title: 'Configura tu agente de código',
     description:
       'Conecta el agente que ya usas a los servidores MCP de Azion con un token personal y deja que cree y publique con la CLI de Azion.',
-    pickAgent: 'Elige tu agente',
+    pickAgent: 'Selecciona tu agente',
     token: 'Crea un token personal',
     tokenHint:
       'Los servidores MCP de Azion firman cada llamada con tu token personal. La consola lo muestra una sola vez: guárdalo en tu configuración de usuario, nunca en un archivo del repositorio.',
@@ -1890,6 +1939,7 @@ export const es: Messages = {
     write: 'Escribir',
     preview: 'Vista previa',
     toolbar: 'Formato',
+    showFormatting: 'Mostrar formato',
     bold: 'Negrita',
     italic: 'Cursiva',
     link: 'Enlace',
@@ -1897,6 +1947,10 @@ export const es: Messages = {
     numberedList: 'Lista numerada',
     quote: 'Cita',
     code: 'Código',
+    codeBlock: 'Bloque de código',
+    rule: 'Divisor',
+    expand: 'Expandir',
+    collapse: 'Contraer',
     shortcut: '{label} ({keys})',
     linkPlaceholder: 'url',
     emptyTitle: 'Nada que previsualizar',

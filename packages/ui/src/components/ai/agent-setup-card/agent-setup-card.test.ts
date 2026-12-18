@@ -47,7 +47,7 @@ describe('AgentSetupCard', () => {
     expect(root.tagName).toBe('SECTION')
     expect(getByRole('region', { name: 'Set up your coding agent' })).toBe(root)
     expect(getByRole('heading', { level: 2, name: 'Set up your coding agent' })).toBeTruthy()
-    expect(getByRole('radiogroup', { name: 'Pick your agent' })).toBeTruthy()
+    expect(getByRole('radiogroup', { name: 'Select your agent' })).toBeTruthy()
     expect(getAllByRole('radio')).toHaveLength(AGENT_SETUP_IDS.length)
     expect(getByRole('radio', { name: 'Claude Code' })).toBeChecked()
     expect(root).toHaveAttribute('data-agent', 'claude-code')

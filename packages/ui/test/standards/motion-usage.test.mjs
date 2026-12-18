@@ -100,6 +100,7 @@ const LOOP_OWNERS = {
   ],
   'progress-indeterminate': ['packages/ui/src/components/feedback/progress/'],
   'progress-indeterminate-short': ['packages/ui/src/components/feedback/progress/'],
+  'ring-pulse': ['packages/ui/src/components/navigation/stepper/'],
   'flow-dash': [
     'packages/ui/blocks/detail/detail-deployment-logs/parts/cloning-wire.vue',
     'apps/demos/src/blocks/detail-deployment-logs-cloning-wire.vue'
