@@ -50,8 +50,6 @@ export const promptInput = {
   camera: 'Camera',
   photos: 'Photos',
   files: 'Files',
-  moreModels: 'More models',
-  favorite: 'Favorite',
   favoriteAdded: '{model} added to favorites',
   favoriteRemoved: '{model} removed from favorites',
   addFavoriteFor: 'Add to favorites: {model}',

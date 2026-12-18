@@ -18,6 +18,5 @@ export const chatMessage = {
   branch: 'Branch in new chat',
   edit: 'Edit message',
   editField: 'Edit your message',
-  cancel: 'Cancel',
-  send: 'Send'
+  cancel: 'Cancel'
 } as const
