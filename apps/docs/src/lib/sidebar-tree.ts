@@ -7,6 +7,8 @@ import {
   assetKindPath,
   type MenuArea,
   OPENS_ITS_PAGE,
+  SCENE_PAGES,
+  SCENE_USE,
   VISUAL_CATEGORIES,
   visualCategoryPath,
   WEBSITE_INDEXES,
@@ -63,12 +65,14 @@ const withOverview = (
   return [{ items: [overview] }, ...groups]
 }
 
+const ASSET_LEVELS = new Set([assetKindPath('product-visuals'), assetKindPath('scenes')])
+
 const drill = (t: Messages, row: NavItem, groups: SidebarMenuGroupNode[]): SidebarMenuNode => ({
   id: levelId(row.to),
   label: row.label,
   href: row.to,
   type: 'drill',
-  groups: withOverview(t, row, groups)
+  groups: ASSET_LEVELS.has(row.to) ? groups : withOverview(t, row, groups)
 })
 
 function websiteLevel(
@@ -105,10 +109,22 @@ const visualsLevel = (t: Messages): SidebarMenuGroupNode[] =>
     }
   ])
 
-const scenesLevel = (t: Messages, nav: Nav): SidebarMenuGroupNode[] => {
-  const scenes = nav.componentGroups().find((group) => group.id === 'scenes')?.items ?? []
-  return scenes.length ? toGroups(t, [{ label: '', items: scenes }]) : []
-}
+const sceneTitle = (name: string) =>
+  name
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join('')
+
+const scenesLevel = (t: Messages): SidebarMenuGroupNode[] =>
+  toGroups(t, [
+    {
+      label: '',
+      items: Object.keys(SCENE_USE).map((name) => ({
+        label: sceneTitle(name),
+        to: SCENE_PAGES[name] ?? `${assetKindPath('scenes')}#scene-${name}`
+      }))
+    }
+  ])
 
 function levelsOf(t: Messages, nav: Nav, area: AreaId | ''): Map<string, SidebarMenuGroupNode[]> {
   if (area === 'product-ui')
@@ -123,7 +139,7 @@ function levelsOf(t: Messages, nav: Nav, area: AreaId | ''): Map<string, Sidebar
         (view) => [websiteIndexPath(view), websiteLevel(t, nav, view)] as const
       ),
       [assetKindPath('product-visuals'), visualsLevel(t)] as const,
-      [assetKindPath('scenes'), scenesLevel(t, nav)] as const
+      [assetKindPath('scenes'), scenesLevel(t)] as const
     ])
   return new Map()
 }
@@ -141,6 +157,7 @@ function trail(groups: SidebarMenuGroupNode[], id: string): string[] | null {
       if (!node.groups) continue
       const below = trail(node.groups, id)
       if (below) return [node.id, ...below]
+      if (node.href === id) return [node.id]
     }
   return null
 }
@@ -174,6 +191,7 @@ function areaNode(t: Messages, nav: Nav, id: AreaId, to: string): SidebarMenuNod
 
 const drillOnly = (node: SidebarMenuNode): SidebarMenuNode => {
   if (!node.groups) return node
+  if (node.href && ASSET_LEVELS.has(node.href)) return node
   const { href: _href, ...rest } = node
   return {
     ...rest,

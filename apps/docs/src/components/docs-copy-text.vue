@@ -17,7 +17,7 @@
     <template #placeholder>
       <span
         dir="ltr"
-        class="inline-flex min-h-7 max-w-full items-center text-start text-label-code-sm wrap-anywhere"
+        class="inline-flex min-h-7 max-w-full items-center text-start text-label-code-sm wrap-break-word"
         >{{ value }}</span
       >
     </template>

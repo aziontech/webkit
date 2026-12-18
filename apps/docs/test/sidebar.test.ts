@@ -56,6 +56,8 @@ const t = new Proxy({} as Messages, {
 
 const tree = (route: string) => sidebarTree(nav, t, area(route), route)
 
+const ASSET_LEVELS = new Set(['/marketing/assets/product-visuals', '/marketing/assets/scenes'])
+
 const ROUTES = [
   '/',
   '/ai',
@@ -159,7 +161,8 @@ test('a page with children is a drill row whose level opens with that page', () 
     const { groups } = sidebarTree(nav, t, id, to)
     const row = rows(groups).find((node) => node.href === to)
     assert.equal(row?.type, 'drill', to)
-    assert.equal(rows(row?.groups ?? [])[0]?.href, to, `${to} level opens with its own page`)
+    if (!ASSET_LEVELS.has(to))
+      assert.equal(rows(row?.groups ?? [])[0]?.href, to, `${to} level opens with its own page`)
     assert.ok(rows(row?.groups ?? []).length > 1, `${to} level lists its children`)
   }
 })
@@ -177,7 +180,7 @@ test('every page sits in its own sidebar, with the level that holds it open', ()
     assert.equal(path.length, 1, `${route} opens one level`)
     const level = rows(groups).find((node) => node.id === path[0])
     assert.ok(
-      rows(level?.groups ?? []).some((node) => node.id === route),
+      level?.href === route || rows(level?.groups ?? []).some((node) => node.id === route),
       `${route} is in the open level`
     )
   }
@@ -347,7 +350,7 @@ test('Marketing opens on Building a website, in three labelled sections, with no
   )
 })
 
-test('Assets lists its kinds directly; Scenes is a level with its page and the three scene pages', () => {
+test('Assets lists its kinds directly; Scenes lists every scene its page shows, with no Overview row', () => {
   const { groups } = sidebarTree(nav, t, 'marketing', '/marketing/assets/scenes')
   const assets = groups[1]!.items
   assert.deepEqual(
@@ -365,12 +368,24 @@ test('Assets lists its kinds directly; Scenes is a level with its page and the t
   assert.equal(scenes.type, 'drill')
   assert.deepEqual(
     rows(scenes.groups ?? []).map((node) => node.href),
-    ['/marketing/assets/scenes', ...SCENES]
+    [...SCENES, '/marketing/assets/scenes#scene-brand-globe-scene']
   )
+  assert.deepEqual(
+    rows(scenes.groups ?? []).map((node) => node.label),
+    ['ConsoleApplicationScene', 'ConsoleTraceScene', 'RuntimeApiScene', 'BrandGlobeScene']
+  )
+  assert.equal(scenes.href, '/marketing/assets/scenes')
   assert.ok(!(scenes.groups ?? []).some((group) => group.label === 'Scenes'))
   const visuals = assets[0]!
-  assert.equal(rows(visuals.groups ?? [])[0]?.href, '/marketing/assets/product-visuals')
+  assert.ok(!rows(visuals.groups ?? []).some((node) => node.label === 'overview'))
+  assert.ok(!rows(scenes.groups ?? []).some((node) => node.label === 'overview'))
+  assert.equal(visuals.href, '/marketing/assets/product-visuals')
   assert.ok(rows(visuals.groups ?? []).some((node) => node.href?.endsWith('/product-visuals/dns')))
+  for (const route of ['/marketing/assets/scenes', '/marketing/assets/product-visuals']) {
+    const own = tree(route)
+    assert.deepEqual(own.path, [levelId(route)], route)
+    assert.equal(own.activeKey, route)
+  }
   for (const route of SCENES) {
     assert.equal(area(route), 'marketing', route)
     const own = tree(route)
