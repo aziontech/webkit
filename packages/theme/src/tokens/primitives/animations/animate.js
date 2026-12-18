@@ -12,6 +12,7 @@ const SLOW_03 = '1100ms'
 const SLOW_04 = '2100ms'
 const SETTLE_SPIN = '4200ms'
 const SETTLE_WAVE = '4800ms'
+const RING_PULSE = '2400ms'
 
 export const curve = {
   'productive-entrance': PRODUCTIVE_ENTRANCE,
@@ -39,10 +40,12 @@ export const animate = {
   'ping-settle': 'ping 1s cubic-bezier(0, 0, 0.2, 1) 3',
   'status-pulse': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
   'blink-settle': 'blink 1s step-end 4',
+  'ring-pulse': `ringPulse ${RING_PULSE} cubic-bezier(0.4, 0, 0.2, 1) infinite`,
   'fade-in': 'fadeIn 220ms ease-in-out',
   'fade-out': 'fadeOut 220ms ease-in-out',
   'page-enter': `pageEnter ${MODERATE_02} ${PRODUCTIVE_ENTRANCE}`,
   'content-enter': `contentEnter ${MODERATE_02} ${PRODUCTIVE_ENTRANCE} var(--content-enter-delay, 0s) backwards`,
+  'content-exit': `contentExit ${MODERATE_02} ${PRODUCTIVE_EXIT} forwards`,
   'content-enter-from-end': `contentEnterFromEnd ${MODERATE_02} ${PRODUCTIVE_ENTRANCE} backwards`,
   'content-enter-from-start': `contentEnterFromStart ${MODERATE_02} ${PRODUCTIVE_ENTRANCE} backwards`,
   'popup-scale-in': `popupScaleIn ${MODERATE_01} ${PRODUCTIVE_ENTRANCE}`,
@@ -77,6 +80,8 @@ export const useWhen = {
     'Four caret blinks, then a solid caret (4s): a decorative cursor that stops by itself within 5 seconds (WCAG 2.2.2), as in Eyebrow and HeroTitle. Not while text is really being typed (blink).',
   'spin-settle':
     'One eased revolution, then still (4.2s): a decorative rotating glow that stops by itself within 5 seconds (WCAG 2.2.2), as in HighlightButton and CopyPromptButton. Ends on its start frame. Not for loading (Spinner).',
+  'ring-pulse':
+    'A soft ring breathing out from the mark of the item the reader is on, one slow pulse every 2.4s for as long as it stays active, in --primary at low alpha: the active dot of Stepper (owner decision CR-NAV-6). Needs a round element that does not clip its own shadow. Not for a status that lasts (status-pulse) or a ring radiating outward (ping-settle).',
   'ping-settle':
     'Three attention rings radiating from a small element, then still (3s): draws the eye once without looping (WCAG 2.2.2), as in the TutorialPanel hotspot. Remount the element to replay it. Not for a status that lasts (status-pulse).',
   'fade-in':
@@ -96,6 +101,8 @@ export const useWhen = {
     'A page arriving on a route change, on the CONTENT ZONE only, never the shell: ConsoleLayout and the docs shell already do it, so a block rendered inside them adds nothing. A full page without a shell (create, onboarding, sign-in, error pages) puts it on its <main>, keyed on the route path. Never on a tab panel. Nothing inside the page may animate on mount at the same time: the two run in lockstep and read as one element travelling on a diagonal.',
   'content-enter':
     'Content settling INSIDE a page that is already on screen: loading resolving to content, a wire resolving to a result, a tab or step switching, a filtered list swapping, a row being added. Never on first paint: wrap the swap in a Transition WITHOUT appear (mode="out-in", enter-active-class="animate-content-enter motion-reduce:animate-none"), so only later swaps move. Also the scroll-into-view entrance of a marketing scene. Stagger a follower with --content-enter-delay.',
+  'content-exit':
+    'The exit of content-enter, on the same element (leave-active-class): the content sinks back the same distance and fades out over the same duration, so a row or block removed from a page already on screen leaves the way it came. Not for a backdrop or banner (fade-out) or an anchored popup (popup-scale-out).',
   'content-enter-from-end':
     'Content of a later tab or step sliding in from the end edge while the tab bar stays still: the tab panel of Tabs, the content under PageTabs, the next Wizard step. Pick the side with useEnterFrom (@aziontech/ui/use-enter-from) and set it as data-enter-from on the entering element; flips with the reading direction. Never on first paint (a Transition without appear).',
   'content-enter-from-start':
