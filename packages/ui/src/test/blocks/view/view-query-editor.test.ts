@@ -315,7 +315,9 @@ describe('view/view-query-editor data contract', () => {
     empty.unmount()
     const loading = render(ViewQueryEditor, { props: { loading: true } })
     expect(loading.container.textContent).not.toContain('customers')
-    expect(loading.container.querySelector('[aria-label="Loading tables"]')).not.toBeNull()
+    expect(
+      loading.container.querySelector('[data-slot="list-state"][data-type="loading"]')
+    ).not.toBeNull()
   })
 
   it('asks before it deletes a row, then emits delete-rows and drops it from the table', async () => {

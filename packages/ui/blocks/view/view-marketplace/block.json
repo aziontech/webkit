@@ -70,7 +70,7 @@
     },
     {
       "name": "NoMatch",
-      "summary": "The Integrations tab with a search that matches no integration: the Featured row hides, the token stays and a medium EmptyState offers Clear filters.",
+      "summary": "The Integrations tab with a search that matches no integration: the Featured row hides, the token stays and a medium ListState offers Clear filters.",
       "file": "variants/no-match.vue",
       "visual": true
     },

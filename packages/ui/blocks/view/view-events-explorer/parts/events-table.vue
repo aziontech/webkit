@@ -5,6 +5,7 @@
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
+  import ListState from '@aziontech/ui/list-state'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -201,31 +202,27 @@
             :title="copy.noTrafficTitle"
             :description="copy.noTrafficDescription"
           />
-          <EmptyState
-            v-else-if="filtered"
+          <ListState
+            v-else
             key="no-match"
-            size="small"
-            icon="az az-filter-off"
-            :title="copy.noMatchTitle"
-            :description="copy.noMatchDescription"
+            size="medium"
+            :count="events.length"
+            filtered
+            :no-match="filtered ? copy.noMatchTitle : copy.noEventsTitle"
+            :no-match-description="filtered ? copy.noMatchDescription : copy.noEventsDescription"
           >
-            <template #actions>
+            <template
+              v-if="filtered"
+              #no-match-actions
+            >
               <Button
                 :label="copy.clearFilters"
-                variant="outline"
+                variant="secondary"
                 size="small"
                 @click="(event: MouseEvent) => emit('clear-filters', event)"
               />
             </template>
-          </EmptyState>
-          <EmptyState
-            v-else
-            key="no-events"
-            size="small"
-            icon="az az-filter-off"
-            :title="copy.noEventsTitle"
-            :description="copy.noEventsDescription"
-          />
+          </ListState>
         </template>
         <template
           v-if="paging === 'more'"

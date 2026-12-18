@@ -62,6 +62,7 @@
     propertyFilterProps,
     preferencesProps,
     status,
+    filtersActive,
     clearFilters,
     loading: fetching
   } = useCollection({
@@ -202,6 +203,7 @@
                   :table-props="tableProps"
                   :pagination-props="paginationProps"
                   :loading="firstLoad || (fetching && items.length === 0)"
+                  :filtered="filtersActive"
                   :labels="labels"
                   @open="(event, row) => emit('open', event, row)"
                   @action="(event, { value, row }) => onRowAction(event, value, row)"

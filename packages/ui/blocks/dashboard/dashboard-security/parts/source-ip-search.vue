@@ -2,8 +2,8 @@
   import Button from '@aziontech/ui/button'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
+  import ListState from '@aziontech/ui/list-state'
   import { matchesText } from '@aziontech/ui/use-collection'
   import { computed } from 'vue'
 
@@ -69,24 +69,27 @@
       :loading="loading"
     >
       <template #empty>
-        <EmptyState
-          size="small"
-          icon="az az-search"
-          :title="copy.noMatchingRows"
-          :description="copy.changeSearch"
+        <ListState
+          size="medium"
+          :count="matchingRows.length"
+          :filtered="search.trim() !== ''"
+          :no-match="copy.noMatchingRows"
+          :no-match-description="copy.changeSearch"
+          :empty-title="copy.noMatchingRows"
+          :empty-description="copy.changeSearch"
         >
           <template
             v-if="search"
-            #actions
+            #no-match-actions
           >
             <Button
               :label="copy.clearSearch"
-              variant="outline"
+              variant="secondary"
               size="small"
               @click="search = ''"
             />
           </template>
-        </EmptyState>
+        </ListState>
       </template>
       <template #cell-requests="{ row }">
         <span class="tabular-nums">{{ formatCount(row.requests) }}</span>

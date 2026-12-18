@@ -466,7 +466,7 @@ describe('ai/ai-chat', () => {
       const view = render(AiChat, { props: { messages: thread } })
       const panel = await historyPanel(view)
       expect(panel).toHaveAttribute('data-state', 'open')
-      expect(panel.classList.contains('transition-[width]')).toBe(true)
+      expect(panel.classList.contains('transition-all')).toBe(true)
       await userEvent.click(view.getByRole('button', { name: 'Hide conversation history' }))
       expect(panel).toHaveAttribute('data-state', 'closed')
       expect(panel.inert).toBe(true)

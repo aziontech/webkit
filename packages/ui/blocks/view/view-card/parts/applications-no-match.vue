@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import { computed } from 'vue'
 
   import { CARD_COPY, type CardCopy } from '../card-copy'
@@ -20,19 +20,20 @@
 </script>
 
 <template>
-  <EmptyState
+  <ListState
     size="medium"
-    icon="az az-filter-off"
-    :title="copy.noMatchTitle"
-    :description="copy.noMatchDescription"
+    :count="0"
+    filtered
+    :no-match="copy.noMatchTitle"
+    :no-match-description="copy.noMatchDescription"
   >
-    <template #actions>
+    <template #no-match-actions>
       <Button
         :label="copy.clearFilters"
-        variant="outline"
+        variant="secondary"
         size="small"
         @click="(event: MouseEvent) => emit('clear', event)"
       />
     </template>
-  </EmptyState>
+  </ListState>
 </template>

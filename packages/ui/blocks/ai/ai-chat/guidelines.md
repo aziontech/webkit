@@ -44,7 +44,7 @@ The assistant's response as plain text across the reading column, at the prose r
 
 ### F. Sources — `Sources`
 
-At the end of the action row of a complete response that used documents: a pill with up to three overlapping site marks, named by the count, that opens the list under the row; a citation opens it too. Item n is citation [n].
+Under a complete response that used documents, above its action row and never inside it: a pill with up to three overlapping site marks, named by the count, that opens the list in place; a citation opens it too. Item n is citation [n].
 
 ### G. Response actions — `ChatMessage`, `ResponseBranches`, `FeedbackReasonDialog`
 

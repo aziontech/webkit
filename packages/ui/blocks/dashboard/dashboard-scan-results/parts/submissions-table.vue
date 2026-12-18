@@ -2,8 +2,8 @@
   import Button from '@aziontech/ui/button'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import EmptyState from '@aziontech/ui/empty-state'
   import FileSize from '@aziontech/ui/file-size'
+  import ListState from '@aziontech/ui/list-state'
   import PropertyFilter, { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
@@ -88,22 +88,22 @@
       :loading="loading"
     >
       <template #empty>
-        <EmptyState
-          :heading-level="3"
-          size="small"
-          icon="az az-search"
-          :title="copy.noMatchTitle"
-          :description="copy.noMatchDescription"
+        <ListState
+          size="medium"
+          :count="matchingRows.length"
+          :filtered="query.tokens.length > 0"
+          :no-match="copy.noMatchTitle"
+          :no-match-description="copy.noMatchDescription"
         >
-          <template #actions>
+          <template #no-match-actions>
             <Button
               :label="copy.clearFilters"
-              variant="outline"
+              variant="secondary"
               size="small"
               @click="clearFilters"
             />
           </template>
-        </EmptyState>
+        </ListState>
       </template>
       <template #cell-name="{ row }">
         <div class="flex min-w-0 items-center gap-(--spacing-xs)">
