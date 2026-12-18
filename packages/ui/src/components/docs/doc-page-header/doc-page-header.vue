@@ -61,6 +61,8 @@
     breadcrumbs(): unknown
     /** The page's name; replaces the built-in `h1`, for a title that is more than a string. */
     title(): unknown
+    /** A short fact beside the name, such as a Preview tag; it sits outside the title scroller, so it never scrolls away. */
+    'title-trailing'(): unknown
     /** A control on the title's line (a DocPager); filled, the title keeps one line beside it at every width. Empty by default; the meta line carries the page's actions. */
     actions(): unknown
     /** Rich deck content such as a link or an inline command in code; the description prop is its plain-text fallback. */
@@ -121,7 +123,7 @@
     </slot>
     <div
       v-if="$slots['actions']"
-      class="flex items-center gap-(--spacing-md)"
+      class="flex items-center gap-(--spacing-sm)"
     >
       <DocPageHeaderTitle
         :title="title"
@@ -133,19 +135,36 @@
           </h1>
         </slot>
       </DocPageHeaderTitle>
-      <div class="flex shrink-0 items-center">
+      <div
+        v-if="$slots['title-trailing']"
+        :data-testid="`${testId}__title-trailing`"
+        class="flex shrink-0 items-center"
+      >
+        <slot name="title-trailing" />
+      </div>
+      <div class="ms-auto flex shrink-0 items-center ps-(--spacing-2xs)">
         <slot name="actions" />
       </div>
     </div>
     <div
       v-else
-      class="flex flex-col items-start"
+      :data-trailing="$slots['title-trailing'] ? '' : null"
+      class="flex flex-col items-start gap-(--spacing-sm) data-[trailing]:flex-row data-[trailing]:flex-wrap data-[trailing]:items-center"
     >
       <slot name="title">
-        <h1 class="m-0 w-full min-w-0 text-heading-2xl text-(--text-default) sm:text-heading-xl">
+        <h1
+          class="m-0 w-full min-w-0 text-heading-2xl text-(--text-default) sm:text-heading-xl [[data-trailing]>&]:w-auto"
+        >
           {{ title }}
         </h1>
       </slot>
+      <div
+        v-if="$slots['title-trailing']"
+        :data-testid="`${testId}__title-trailing`"
+        class="flex shrink-0 items-center"
+      >
+        <slot name="title-trailing" />
+      </div>
     </div>
     <p
       v-if="$slots['description'] || description"

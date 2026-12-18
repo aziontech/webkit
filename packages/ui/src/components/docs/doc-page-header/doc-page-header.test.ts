@@ -9,6 +9,7 @@ import Actions from '../../../../examples/doc-page-header/actions.vue'
 import Default from '../../../../examples/doc-page-header/default.vue'
 import Slots from '../../../../examples/doc-page-header/slots.vue'
 import WithPager from '../../../../examples/doc-page-header/with-pager.vue'
+import WithTitleTrailing from '../../../../examples/doc-page-header/with-title-trailing.vue'
 import WithoutDate from '../../../../examples/doc-page-header/without-date.vue'
 import WithoutMeta from '../../../../examples/doc-page-header/without-meta.vue'
 import WrittenDate from '../../../../examples/doc-page-header/written-date.vue'
@@ -391,6 +392,76 @@ describe('DocPageHeader', () => {
         await vi.waitFor(() => expect(scroller).toHaveAttribute('data-overflow-start'))
         const control = getByText('Arrows').getBoundingClientRect()
         expect(control.right).toBeLessThanOrEqual(scroller.getBoundingClientRect().left)
+      })
+    })
+
+    it('keeps the title-trailing content in view before the actions while the title scrolls', async () => {
+      await at390(async () => {
+        const { getByTestId, getByText } = render(DocPageHeader, {
+          props: { title: LONG },
+          slots: { actions: ACTIONS, 'title-trailing': '<span>Preview</span>' }
+        })
+        const scroller = getByTestId('doc-page-header__title')
+        const trailing = getByTestId('doc-page-header__title-trailing')
+        await vi.waitFor(() => expect(scroller).toHaveAttribute('data-overflow-end'))
+        expect(scroller.contains(trailing)).toBe(false)
+        const a = scroller.getBoundingClientRect()
+        const t = trailing.getBoundingClientRect()
+        const b = getByText('Arrows').getBoundingClientRect()
+        expect(t.width).toBeGreaterThan(0)
+        expect(a.right).toBeLessThanOrEqual(t.left)
+        expect(t.right).toBeLessThanOrEqual(b.left)
+        expect(t.left).toBeGreaterThanOrEqual(0)
+        expect(b.right).toBeLessThanOrEqual(390)
+        scroller.scrollLeft = 200
+        scroller.dispatchEvent(new Event('scroll'))
+        await vi.waitFor(() => expect(scroller).toHaveAttribute('data-overflow-start'))
+        expect(trailing.getBoundingClientRect().left).toBe(t.left)
+      })
+    })
+
+    it('puts the title-trailing content right after a title that fits', async () => {
+      await page.viewport(1280, 800)
+      try {
+        const { getByTestId, getByText } = render(DocPageHeader, {
+          props: { title: 'Button' },
+          slots: { actions: ACTIONS, 'title-trailing': '<span>Preview</span>' }
+        })
+        const heading = getByTestId('doc-page-header__title').querySelector('h1')!
+        const trailing = getByTestId('doc-page-header__title-trailing').getBoundingClientRect()
+        const gap = trailing.left - heading.getBoundingClientRect().right
+        expect(gap).toBeGreaterThan(0)
+        expect(gap).toBeLessThanOrEqual(16)
+        expect(getByText('Arrows').getBoundingClientRect().left - trailing.right).toBeGreaterThan(
+          100
+        )
+      } finally {
+        await page.viewport(414, 896)
+      }
+    })
+
+    it('puts the title-trailing content beside the name without the actions slot', () => {
+      const { getByTestId, getByRole } = render(DocPageHeader, {
+        props: { title: 'Button' },
+        slots: { 'title-trailing': '<span>Preview</span>' }
+      })
+      const trailing = getByTestId('doc-page-header__title-trailing')
+      expect(trailing.parentElement).toHaveAttribute('data-trailing')
+      const heading = getByRole('heading', { level: 1 }).getBoundingClientRect()
+      const box = trailing.getBoundingClientRect()
+      expect(
+        Math.abs(heading.top + heading.height / 2 - (box.top + box.height / 2))
+      ).toBeLessThanOrEqual(2)
+      expect(box.left).toBeGreaterThan(heading.right)
+    })
+
+    it('renders the WithTitleTrailing example with no violations', async () => {
+      await at390(async () => {
+        const { container, getByTestId, getByText } = render(WithTitleTrailing)
+        expect(getByTestId('doc-page-header__title-trailing')).toContainElement(
+          getByText('Preview')
+        )
+        await expectNoA11yViolations(container)
       })
     })
 

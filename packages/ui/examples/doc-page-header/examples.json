@@ -14,6 +14,12 @@
       "file": "written-date.vue"
     },
     {
+      "name": "WithTitleTrailing",
+      "group": "Content",
+      "summary": "Use the `title-trailing` slot for a short fact about the page beside its name, such as a Preview `Tag`. It sits outside the title's scroller, so on a phone, where a long title scrolls under the arrows, the tag stays pinned before them and never scrolls away. On a wide screen it sits right after the name.",
+      "file": "with-title-trailing.vue"
+    },
+    {
       "name": "WithoutDate",
       "group": "Layout",
       "summary": "Leave `lastUpdated` out on a page that has no meaningful date. The meta entries then start the line, and the line is pulled toward the start by one step so the first label lands on the column the title and deck start on.",

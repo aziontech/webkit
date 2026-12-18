@@ -14,6 +14,13 @@
    "file": "examples/doc-page-header/written-date.vue"
   },
   {
+   "name": "WithTitleTrailing",
+   "title": "With title trailing",
+   "group": "Content",
+   "summary": "Use the `title-trailing` slot for a short fact about the page beside its name, such as a Preview `Tag`. It sits outside the title's scroller, so on a phone, where a long title scrolls under the arrows, the tag stays pinned before them and never scrolls away. On a wide screen it sits right after the name.",
+   "file": "examples/doc-page-header/with-title-trailing.vue"
+  },
+  {
    "name": "WithoutDate",
    "title": "Without date",
    "group": "Layout",

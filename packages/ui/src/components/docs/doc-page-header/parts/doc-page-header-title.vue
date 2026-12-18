@@ -41,7 +41,7 @@
   )
 
   const SCROLLER_CLASS =
-    '-my-(--spacing-2xs) min-w-0 flex-1 overflow-x-auto py-(--spacing-2xs) whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-ring-inset ' +
+    '-my-(--spacing-2xs) min-w-0 flex-initial overflow-x-auto py-(--spacing-2xs) whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-ring-inset ' +
     '[--doc-page-header-title-fade-start:0%] [--doc-page-header-title-fade-end:0%] ' +
     'data-[overflow-start]:[--doc-page-header-title-fade-start:var(--spacing-lg)] ' +
     'data-[overflow-end]:[--doc-page-header-title-fade-end:var(--spacing-lg)] ' +

@@ -31,6 +31,7 @@
   "Let `lastUpdated` come from the page's own frontmatter. It is the author's claim that the content changed, not the file's mtime.",
   "Put the current page last in `breadcrumbs`; it is marked `active` for you.",
   "Use `title` and `details` for a page ABOUT something (a tool, a product): its mark and maker are a title, and its facts belong between the deck and the meta line.",
+  "Put a page's status (a Preview `Tag`) in the `title-trailing` slot, never inside the `title` slot: inside the title it scrolls away with a long name on a phone, outside it stays in view.",
   "Put the title's line controls (a `DocPager`, one icon button) in the `actions` slot and keep them compact: they never shrink, so every pixel they take is a pixel the title scrolls under on a phone.",
   "Fill the `description` slot only when the deck needs markup: a command the reader copies (`npx @aziontech/ui add <id>`) sits in `code`, a reference is a link. A plain sentence stays the `description` prop."
  ],
@@ -95,6 +96,11 @@
    "notes": "Rich deck content (a link, an inline command in `code`); the `description` prop is its plain-text fallback."
   },
   {
+   "name": "title-trailing",
+   "scope": "—",
+   "notes": "A short fact beside the name, such as a Preview `Tag`. It sits outside the title scroller, so it never scrolls away: right after the name while the name fits, pinned at the strip's end before the `actions` once the name scrolls."
+  },
+  {
    "name": "actions",
    "scope": "—",
    "notes": "A control on the title's line (a `DocPager`); filled, the title keeps one line beside it at every width. Empty by default; the meta line carries the page's actions."
@@ -120,6 +126,13 @@
    "group": "Content",
    "summary": "Pass `lastUpdated` a ready-made string when the author would rather write the date themselves: it prints alone, with no prefix and no `time` element. Every region is independently optional, and an absent one closes up instead of leaving an empty row; here there is no deck.",
    "file": "examples/doc-page-header/written-date.vue"
+  },
+  {
+   "name": "WithTitleTrailing",
+   "title": "With title trailing",
+   "group": "Content",
+   "summary": "Use the `title-trailing` slot for a short fact about the page beside its name, such as a Preview `Tag`. It sits outside the title's scroller, so on a phone, where a long title scrolls under the arrows, the tag stays pinned before them and never scrolls away. On a wide screen it sits right after the name.",
+   "file": "examples/doc-page-header/with-title-trailing.vue"
   },
   {
    "name": "WithoutDate",

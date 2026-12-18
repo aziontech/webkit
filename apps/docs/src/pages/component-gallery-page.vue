@@ -243,18 +243,15 @@
         :meta-actions="metaActions"
         @action-click="onMetaAction"
       >
-        <template #title>
-          <div class="flex items-center gap-(--spacing-sm)">
-            <h1 class="m-0 text-heading-2xl text-(--text-default) sm:text-heading-xl">
-              {{ item.title }}
-            </h1>
-            <Tag
-              v-if="isPreview"
-              :label="t.stabilityPreview"
-              severity="info"
-              size="small"
-            />
-          </div>
+        <template
+          v-if="isPreview"
+          #title-trailing
+        >
+          <Tag
+            :label="t.stabilityPreview"
+            severity="info"
+            size="small"
+          />
         </template>
         <template #actions>
           <DocPager

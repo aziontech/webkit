@@ -3,10 +3,10 @@ name: doc-page-header
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 8
-checksum: 1f3693e1e91df5f1031a562661f3ae19f4ffacbd265935801237c93c70a5aff1
+spec_version: 9
+checksum: 4440f73cf7e2b576a72643ed9d72a5f372c9feae58a6ce67b4ab4f4f658f1d01
 created: 2026-08-22
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # DocPageHeader — Component Spec
@@ -40,6 +40,7 @@ The masthead of a documentation page: where the reader is (the breadcrumb), what
 - Let `lastUpdated` come from the page's own frontmatter. It is the author's claim that the content changed, not the file's mtime.
 - Put the current page last in `breadcrumbs`; it is marked `active` for you.
 - Use `title` and `details` for a page ABOUT something (a tool, a product): its mark and maker are a title, and its facts belong between the deck and the meta line.
+- Put a page's status (a Preview `Tag`) in the `title-trailing` slot, never inside the `title` slot: inside the title it scrolls away with a long name on a phone, outside it stays in view.
 - Put the title's line controls (a `DocPager`, one icon button) in the `actions` slot and keep them compact: they never shrink, so every pixel they take is a pixel the title scrolls under on a phone.
 - Fill the `description` slot only when the deck needs markup: a command the reader copies (`npx @aziontech/ui add <id>`) sits in `code`, a reference is a link. A plain sentence stays the `description` prop.
 
@@ -122,6 +123,7 @@ A component page with previous / next arrows on the title's line: the title keep
 | `breadcrumbs` | —     | The trail; replaces the built-in `Breadcrumb` fed by the `breadcrumbs` prop.                                |
 | `title`       | —     | The page's name; replaces the built-in `h1`, for a title that is more than a string.                        |
 | `description` | —     | Rich deck content (a link, an inline command in `code`); the `description` prop is its plain-text fallback. |
+| `title-trailing` | —  | A short fact beside the name, such as a Preview `Tag`. It sits outside the title scroller, so it never scrolls away: right after the name while the name fits, pinned at the strip's end before the `actions` once the name scrolls. |
 | `actions`     | —     | A control on the title's line (a `DocPager`); filled, the title keeps one line beside it at every width. Empty by default; the meta line carries the page's actions. |
 | `details`     | —     | Rows between the deck and the meta line — a page's own facts, tags or references.                           |
 
@@ -131,8 +133,9 @@ A component page with previous / next arrows on the title's line: the title keep
 - Each region renders only when it has content: no breadcrumb, deck, or meta line appears empty. An unfilled slot with a `v-if`-ed fallback renders no element, so a masthead with no trail pays no gap for the region; an empty `metaActions` with no date renders no meta line at all.
 - `data-undated` on the meta line when there is no date: the line then starts with a `text` button, whose label sits one spacing step inside its own box, so the row is pulled left by exactly that padding to keep the ink on the column.
 - The rules between entries render from `md` up only. Below that the line wraps per entry, and a rule at the end of a wrapped line has nothing after it.
-- Without the `actions` slot the title region is as before: the `h1` (or the `title` slot) takes the line and wraps.
-- With the `actions` slot filled, the title region and the actions share ONE line at every width, phone included (decision OD-1217-9). The actions sit at the line's end at their natural width and never shrink (`shrink-0`); the title region sits in a scroller (`data-slot="doc-page-header-title"`, `min-w-0 flex-1`, `overflow-x-auto`, `whitespace-nowrap`, no visible scrollbar, `py-(--spacing-2xs)` with an equal negative block margin so the descenders of a line-height-1 heading are not clipped while the row keeps its height) that keeps the built-in `h1` or the `title` slot on one line and scrolls it sideways when it does not fit, passing under the actions' edge.
+- Without the `actions` slot the title region is as before: the `h1` (or the `title` slot) takes the line and wraps. With `title-trailing` filled and no `actions`, the region is a wrapping row (`data-trailing`): the name, then the trailing content `--spacing-sm` after it, moving under the name when the line is too narrow.
+- `title-trailing` renders in its own wrapper (`${testId}__title-trailing`, `shrink-0`) outside the title scroller, so it is never scrolled, clipped or faded. With `actions` filled, the row holds the scroller, the trailing wrapper and the actions, in that order, `--spacing-sm` apart: the scroller sizes to its title (`flex-initial`) and only shrinks when the line is full, so on a wide screen the trailing content sits right after the name, and on a phone it stays pinned at the strip's end, before the actions, while the name scrolls under it. The actions sit at the line's end (`ms-auto`, plus `--spacing-2xs`), never shrink, and keep `--spacing-md` from the content before them.
+- With the `actions` slot filled, the title region and the actions share ONE line at every width, phone included (decision OD-1217-9). The actions sit at the line's end at their natural width and never shrink (`shrink-0`); the title region sits in a scroller (`data-slot="doc-page-header-title"`, `min-w-0 flex-initial`, `overflow-x-auto`, `whitespace-nowrap`, no visible scrollbar, `py-(--spacing-2xs)` with an equal negative block margin so the descenders of a line-height-1 heading are not clipped while the row keeps its height) that keeps the built-in `h1` or the `title` slot on one line and scrolls it sideways when it does not fit, passing under the actions' edge.
 - The scroller is a private part (`parts/`, not exported) that the root renders only while the `actions` slot is filled. Its first child is the title content, sized to its text (`w-max`), so a longer or shorter title resizes it.
 - `data-overflow-end` on the scroller while text is hidden past its inline end edge; `data-overflow-start` while it is scrolled away from its inline start. Measured in script (`scrollWidth` against `clientWidth`, and the scroll position) through the shared `useScrollEdges` composable, called in the part's own setup: its `ResizeObserver` watches the scroller and the `w-max` title content, and is created when the part mounts and removed on scope dispose when it unmounts. A hidden run of 4 px or less counts as none, so a title that fits to the pixel never fades.
 - If the `actions` slot is filled only after the header mounted, the part mounts then and starts measuring; if the slot empties, the part unmounts, its observer is disconnected and the title wraps again.
@@ -191,7 +194,7 @@ _none_
 ## Responsive
 
 - Container queries: none; the title's line holds one row at every width once `actions` is filled.
-- Narrow (≤ 640 px): the title and the actions stay on one line; a title too long for it scrolls sideways and fades at its edges instead of wrapping. Without `actions` the title wraps as before. The meta line wraps per entry below `md`, as before.
+- Narrow (≤ 640 px): the title and the actions stay on one line; a title too long for it scrolls sideways and fades at its edges instead of wrapping. The `title-trailing` content stays on that line too, pinned before the actions, so a status such as Preview is always in view. Without `actions` the title wraps as before. The meta line wraps per entry below `md`, as before.
 - Touch: the scroller pans with a finger; the hidden scrollbar is never the only way to reach the text, because the fade marks that more text is there. The `actions` controls keep their own 44 px coarse-pointer targets.
 - Reflow: no horizontal page scroll at 320 px and 200 % zoom (WCAG 1.4.10); the title's sideways scroll stays inside its own scroller. A one-line page title that scrolls sideways is the owner's decision OD-1217-9, not an exception WCAG grants; the reader still gets the whole title without scrolling it: the `h1` text is read whole by assistive technology, the page's document title carries it, and the breadcrumb's last crumb names the same page. Without the `actions` slot the title wraps, as before.
 
@@ -209,6 +212,7 @@ _none_
 - WrittenDate: `lastUpdated` as a ready-made string, printed alone with no `time` element.
 - WithoutDate: the meta line with no date, which is the only way to see the left compensation that keeps the first label on the column.
 - WithoutMeta: no date and no entries, so the meta line renders no element.
+- WithTitleTrailing: a Preview `Tag` in the `title-trailing` slot beside a component title with a `DocPager`, which is the only way to show the tag staying in view at the strip's end while the title scrolls on a phone. File `with-title-trailing.vue`, group Content; justified in writing here because the slot has no other example.
 - WithPager: a long component title with a `DocPager` in the `actions` slot, which is what shows the title and the arrows on one line, the title scrolling under the arrows and the fade at its clipped end (and at its start once scrolled). File `with-pager.vue`, group Compositions; justified in writing here because the one-line title only exists when the `actions` slot is filled.
 - CustomRegions: the `title` and `details` regions carrying an identity card, which is what those slots exist for, and a `description` slot whose deck holds the install command in `code`.
 
