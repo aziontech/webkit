@@ -3,9 +3,9 @@ name: copy-button
 category: action
 structure: monolithic
 status: implemented
-checksum: bfb64469af900017025558d66a0fe87dbba90ac5a77148994658acf84c43abb4
-spec_version: 12
+spec_version: 13
 template: 2
+checksum: a9c365346ac679883ebc7788c5714ac4acebd150f3215dc2dbb637d18f6305bd
 created: 2026-06-02
 last_updated: 2026-12-18
 ---
@@ -140,10 +140,10 @@ Icon-only control that copies a string to the clipboard and briefly confirms suc
 | --------------- | -------------- | ------------- |
 | `common.copy`   | `Copy`         | `ariaLabel`   |
 | `common.copied` | `Copied`       | `copiedLabel` |
-| `copyButton.fallbackTitle` | `Copy manually` | — (provider messages) |
-| `copyButton.fallbackField` | `Value to copy` | — (provider messages) |
-| `copyButton.fallbackHint` | `Press Ctrl+C to copy.` (`Press ⌘C to copy.` on macOS) | — (provider messages) |
-| `copyButton.fallbackHintTouch` | `Touch and hold the text, then choose Copy.` | — (provider messages) |
+| `copyButton.fallbackTitle` | `Copy manually` | none (provider messages) |
+| `copyButton.fallbackField` | `Value to copy` | none (provider messages) |
+| `copyButton.fallbackHint` | `Press Ctrl+C to copy.` (`Press ⌘C to copy.` on macOS) | none (provider messages) |
+| `copyButton.fallbackHintTouch` | `Touch and hold the text, then choose Copy.` | none (provider messages) |
 
 ## Responsive
 
