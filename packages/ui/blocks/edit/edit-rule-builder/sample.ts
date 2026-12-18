@@ -6,7 +6,12 @@ export const sampleRule: RuleBuilderRule = {
   name: 'Docs rewrite',
   description: 'Rewrites the docs path and caches it as a static asset.',
   phase: 'request',
-  criteria: [[{ variable: '${uri}', operator: 'matches', argument: '^/docs/' }]],
+  criteria: [
+    [
+      { join: null, variable: '${uri}', operator: 'matches', argument: '^/docs/' },
+      { join: 'or', variable: '${uri}', operator: 'starts-with', argument: '/documentation/' }
+    ]
+  ],
   behaviors: [
     { type: 'rewrite-request', target: '/documentation${uri}' },
     { type: 'set-cache-policy', cacheId: 'cs-static' }

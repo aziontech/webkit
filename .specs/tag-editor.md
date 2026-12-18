@@ -3,9 +3,9 @@ name: tag-editor
 category: input
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
-checksum: 0bab4aff0ce8521c48496076749ece302f984f268eae38e0154d59035ce189d4
+checksum: e5310067f221eae6155a9141507b8537b3537e49a6e13e320aba53f74387e234
 created: 2026-11-11
 last_updated: 2026-12-18
 ---
@@ -105,7 +105,7 @@ Extension points: the consumer `class` and other attributes land on the root (`v
 
 ## States
 
-- Visual states: `default`, `empty`, `at limit` (Add disabled, and Undo unavailable with `tagEditor.limitReached` as its `disabledReason`, so it stays focusable and says why), `invalid` (per cell), `marked for removal` (controls disabled, a muted note, and an Undo icon button (`az-undo`, tooltip `tagEditor.undo`) in place of Remove, the same 32 px as the trash button, so the row keeps the action column of every other row), `disabled` (every control disabled, Add included, and no tags-left line under Add, since no tag can be added)
+- Visual states: `default`, `empty`, `at limit` (Add disabled, and Undo unavailable with `tagEditor.limitReached` as its `disabledReason`, so it stays focusable and says why), `invalid` (per cell), `marked for removal` (controls disabled, a muted note laid over the end of the value field on the disabled fill, truncated to at most 60 % of the field so the value stays readable, and an Undo icon button (`az-undo`, tooltip `tagEditor.undo`) in place of Remove, the same 32 px as the trash button, so the row keeps the action column of every other row), `disabled` (every control disabled, Add included, and no tags-left line under Add, since no tag can be added)
 - `data-disabled` mirrors `disabled` (the prop or the surrounding field's); `data-invalid` mirrors the field's `invalid`.
 - `empty`: no rows; the `tagEditor.emptyTitle` line (part `tag-editor__editor__empty`, rendered by `attribute-editor`) shows above Add, and Add stays available.
 - `disabled` drops the tags-left line (part `tag-editor__editor__limit`) and, with it, the `aria-describedby` of Add that points at it.
@@ -123,7 +123,7 @@ _none_
 
 | Region                  | Token (TOKENS.md)                    |
 | ----------------------- | ------------------------------------ |
-| marked-for-removal note | `.text-body-sm`, `var(--text-muted)` |
+| marked-for-removal note | `.text-body-sm`, `var(--text-muted)` on `var(--bg-disabled)`, end corners `var(--shape-control)` |
 | everything else         | inherited from `attribute-editor`    |
 
 ## Theme gaps

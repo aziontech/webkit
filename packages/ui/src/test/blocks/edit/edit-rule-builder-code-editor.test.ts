@@ -13,7 +13,7 @@ const rule: RuleBuilderRule = {
   name: 'Block admin',
   description: '',
   phase: 'request',
-  criteria: [[{ variable: '${uri}', operator: 'starts-with', argument: '/admin' }]],
+  criteria: [[{ join: null, variable: '${uri}', operator: 'starts-with', argument: '/admin' }]],
   behaviors: [{ type: 'deny' }],
   active: true
 }

@@ -38,6 +38,8 @@
 
   /** One condition: a variable compared with an argument. */
   export interface RuleBuilderCondition {
+    /** How the condition joins the one before it, and or or; null on the first condition of a group, as the Rules Engine conditional. */
+    join?: 'and' | 'or' | null
     /** The variable to compare, such as the request URI. */
     variable: string
     /** The comparison, such as is-equal or matches. */
@@ -62,7 +64,7 @@
     description: string
     /** The phase the rule runs in, one of `phases`. */
     phase: string
-    /** Groups of conditions: every condition in a group must match, any one group is enough. */
+    /** Groups of conditions joined by or; inside a group each condition joins the one before by its join. */
     criteria: RuleBuilderCondition[][]
     /** What the rule does, top to bottom. */
     behaviors: RuleBuilderBehavior[]

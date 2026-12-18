@@ -1503,6 +1503,11 @@ not rewrite handlers: a handler that ignores its arguments (`@retry="reload"`,
 
 `ButtonGroup`'s `variant` adds `contained`, one framed box with dividers between the buttons.
 
+`Slider` is generic over its value: `v-model` and the `change` payload are a `number` for one thumb
+and a `[start, end]` tuple for a range (`orientation="vertical"` and the `startAriaLabel` /
+`endAriaLabel` thumb names are new). A handler typed `(value: number)` on a range slider takes
+`(value: [number, number])`; a single-thumb slider needs no change.
+
 A slot function changed with them: the `AttributeEditor` `row` and `row-actions` slots pass
 `remove(event)`. Bind them to a click
 (`@click="remove"`) or pass the event on (`@click="(event) => apply(event)"`).
