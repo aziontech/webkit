@@ -127,7 +127,6 @@
 
   const environmentSelectOpen = ref(false)
 
-  const CREATE_ENVIRONMENT = '__create-environment__'
   const environmentOptions = computed(() => props.environments ?? sampleEnvironments)
   const resourceEnvironments = computed(
     () => props.connectedEnvironments ?? sampleConnectedEnvironments
@@ -218,12 +217,11 @@
       : copy.value.environmentPublishes(chosen.value.label, policy)
   })
 
+  const onCreateEnvironment = () => {
+    environmentOpen.value = true
+  }
+
   const onEnvironmentModel = (value: string) => {
-    if (value === CREATE_ENVIRONMENT) {
-      environmentSelectOpen.value = false
-      environmentOpen.value = true
-      return
-    }
     form.environment = value
     errors.environment = ''
   }
@@ -306,7 +304,10 @@
           @update:model-value="onEnvironmentModel"
         >
           <Select.Trigger id="domain-environment" />
-          <Select.Content>
+          <Select.Content
+            :action-label="copy.createEnvironment"
+            @action="onCreateEnvironment"
+          >
             <Select.Item
               v-for="option in environmentOptions"
               :key="option.value"
@@ -314,14 +315,6 @@
             >
               {{ option.label }}
             </Select.Item>
-            <template #footer>
-              <Select.Item
-                :value="CREATE_ENVIRONMENT"
-                class="w-full"
-              >
-                {{ copy.createEnvironment }}
-              </Select.Item>
-            </template>
           </Select.Content>
         </Select>
         <Field.Error v-if="errors.environment">{{ errors.environment }}</Field.Error>

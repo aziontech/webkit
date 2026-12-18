@@ -39,7 +39,7 @@ An outlined medium `Button` where the list lives: under the section on the resou
 
 ### E. Environment select — `Field`, `Select` (required)
 
-A large `Select` in a required `Field` with its `Field.Label` and a `Field.Description` that the `Field` ties to the trigger by `aria-describedby`; after a failed submit a `Field.Error` takes its place and the `Field` turns `invalid`. The options are every environment, and the panel ends with a Create environment option. The helper text says where the item answers, and changes to say when picking an environment the resource does not publish to yet connects it.
+A large `Select` in a required `Field` with its `Field.Label` and a `Field.Description` that the `Field` ties to the trigger by `aria-describedby`; after a failed submit a `Field.Error` takes its place and the `Field` turns `invalid`. The options are every environment, and the panel ends with a Create environment action row (`actionLabel` with `@action` on `Select.Content`). The helper text says where the item answers, and changes to say when picking an environment the resource does not publish to yet connects it.
 
 ### F. Domain source — `Field`, `RadioGroup` (required)
 
@@ -103,7 +103,7 @@ The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, Depl
 | ------------------------ | ----------------- | ----------------------------------------------------------------------------------------- |
 | `submit`                 | `(event, values)` | A valid Add domain, or Retry in the error alert; `values` adds `host`, the full address.  |
 | `update:open`            | `(open)`          | The trigger, or Cancel, the close button, the overlay or Escape once the guard allows it. |
-| `update:environmentOpen` | `(open)`          | The Create environment option at the foot of the Environment select.                      |
+| `update:environmentOpen` | `(open)`          | The Create environment action at the foot of the Environment select.                      |
 
 The `trigger` slot replaces the Add button (an environment menu, a row menu) and receives `open` to call.
 

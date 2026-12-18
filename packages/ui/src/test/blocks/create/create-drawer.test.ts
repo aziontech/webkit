@@ -235,7 +235,7 @@ describe('create-drawer', () => {
     const dialog = await screen.findByRole('dialog')
     const select = within(dialog).getByRole('combobox', { name: /Environment/ })
     await fireEvent.click(select)
-    await fireEvent.click(await screen.findByRole('option', { name: 'Create environment' }))
+    await fireEvent.click(await screen.findByTestId('select-content__action'))
     expect(view.emitted('update:environmentOpen')?.[0]).toEqual([true])
     await view.rerender({
       environments: [
@@ -319,7 +319,7 @@ describe('create-drawer#CreateEnvironment', () => {
       return lastDialog()
     })
     await fireEvent.click(within(domain).getByRole('combobox', { name: /^Environment/ }))
-    await fireEvent.click(await screen.findByRole('option', { name: 'Create environment' }))
+    await fireEvent.click(await screen.findByTestId('select-content__action'))
     const stacked = await waitFor(() => {
       expect(dialogs()).toHaveLength(2)
       return lastDialog()
@@ -342,7 +342,7 @@ describe('create-drawer#NestedDrawer', () => {
       return lastDialog()
     })
     await fireEvent.click(within(page).getByRole('combobox', { name: /^Connector/ }))
-    await fireEvent.click(await screen.findByRole('option', { name: 'Create connector' }))
+    await fireEvent.click(await screen.findByTestId('select-content__action'))
     const nested = await waitFor(() => {
       expect(dialogs()).toHaveLength(2)
       return lastDialog()
@@ -615,7 +615,7 @@ describe('create-drawer keyboard', () => {
       return lastDialog()
     })
     await fireEvent.click(within(domain).getByRole('combobox', { name: /^Environment/ }))
-    await fireEvent.click(await screen.findByRole('option', { name: 'Create environment' }))
+    await fireEvent.click(await screen.findByTestId('select-content__action'))
     const stacked = await waitFor(() => {
       expect(dialogs()).toHaveLength(2)
       return lastDialog()

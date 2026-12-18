@@ -1,7 +1,7 @@
 import '../../../test/reflow.css'
 
 import { fireEvent, render } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { commands, page } from 'vitest/browser'
 import { nextTick } from 'vue'
 
@@ -122,6 +122,9 @@ describe('Dialog', () => {
       await settle()
       await fireEvent.click(byTestId('drawer-trigger')!)
       await settle()
+      await vi.waitFor(() =>
+        expect(getComputedStyle(byTestId('drawer-content__backdrop')!).opacity).toBe('1')
+      )
       await closeWithEscape()
       expect(names(byTestId('drawer-content'))).toEqual(['slideOutEnd'])
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))

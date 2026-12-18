@@ -75,6 +75,20 @@ const frameOf = (view: ReturnType<typeof render>) =>
 const windowOf = (view: ReturnType<typeof render>) =>
   within(view.container as HTMLElement).findByTestId(WINDOW_TESTID, {}, { timeout: 5000 })
 
+const drawnOf = async (frame: HTMLElement) => {
+  let previous: string | null | undefined
+  await vi.waitFor(
+    () => {
+      const current = frame.textContent
+      const steady = current === previous
+      previous = current
+      if (!steady) throw new Error('the frame is still drawing')
+    },
+    { timeout: 3000, interval: 150 }
+  )
+  return frame.textContent
+}
+
 const barText = (plated: HTMLElement) =>
   (plated.textContent ?? '').replace(within(plated).getByTestId(BODY_TESTID).textContent ?? '', '')
 
@@ -409,7 +423,7 @@ describe('ConsoleMockup', () => {
       })
       const view = render(Host)
       const frame = await frameOf(view)
-      const drawn = frame.textContent
+      const drawn = await drawnOf(frame)
 
       await new Promise((resolve) => globalThis.setTimeout(resolve, 600))
       expect(frame.textContent).toBe(drawn)
@@ -732,7 +746,7 @@ describe('ConsoleMockup', () => {
       )
       if (!playing) return
 
-      const held = frame.textContent
+      const held = await drawnOf(frame)
       await settle()
       expect(frame.textContent).toBe(held)
 
