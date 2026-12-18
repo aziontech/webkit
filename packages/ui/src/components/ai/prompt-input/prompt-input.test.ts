@@ -283,7 +283,7 @@ describe('PromptInput', () => {
       '{Shift>}{Enter}{/Shift}c{Shift>}{Enter}{/Shift}d{Shift>}{Enter}{/Shift}e'
     )
     const capped = textarea.getBoundingClientRect().height
-    expect(textarea.style.overflowY).toBe('auto')
+    expect(getComputedStyle(textarea).overflowY).toBe('auto')
     await userEvent.keyboard('{Shift>}{Enter}{/Shift}f')
     expect(textarea.getBoundingClientRect().height).toBe(capped)
   })
