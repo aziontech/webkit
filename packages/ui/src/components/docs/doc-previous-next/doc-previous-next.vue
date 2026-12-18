@@ -50,7 +50,7 @@
   const ariaLabel = computed(() => (attrs['aria-label'] as string) ?? t('docPreviousNext.label'))
 
   const PREVIOUS_CLASS =
-    'group -ms-(--spacing-xs) flex min-w-0 flex-col items-start justify-self-start gap-(--spacing-2xs) rounded-(--shape-control) p-(--spacing-xs) no-underline ' +
+    'group flex min-w-0 flex-col items-start justify-self-start gap-(--spacing-2xs) rounded-(--shape-control) py-(--spacing-xs) pe-(--spacing-xs) no-underline ' +
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)'
 
   const PREVIOUS_ICON_CLASS =
@@ -58,7 +58,7 @@
     'group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 motion-reduce:transition-none rtl:-scale-x-100'
 
   const NEXT_CLASS =
-    'group -me-(--spacing-xs) flex min-w-0 flex-col items-end justify-self-end gap-(--spacing-2xs) rounded-(--shape-control) p-(--spacing-xs) no-underline ' +
+    'group flex min-w-0 flex-col items-end justify-self-end gap-(--spacing-2xs) rounded-(--shape-control) py-(--spacing-xs) ps-(--spacing-xs) no-underline ' +
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)'
 
   const NEXT_ICON_CLASS =
