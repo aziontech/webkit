@@ -23,6 +23,7 @@
   <DropdownMenu
     :items="items"
     :more-rows="shown < workspaces.length"
+    :more-count="workspaces.length - shown"
     @load-more="loadMore"
   >
     <DropdownMenu.Trigger>

@@ -5,7 +5,8 @@
 <template>
   <Link
     label="Learn more"
-    icon="az az-external-link"
+    href="https://example.com/docs"
+    target="_blank"
     disabled
   />
 </template>

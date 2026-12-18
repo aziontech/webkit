@@ -11,7 +11,12 @@
     watchEffect
   } from 'vue'
 
+  import { useDirection } from '../../../composables/use-direction'
+  import { useMediaQuery } from '../../../composables/use-media-query'
+  import { useTranslate } from '../../../composables/use-translate'
+  import * as en from '../../../locales/en'
   import { cn } from '../../../utils/cn'
+  import IconButton from '../../action/icon-button/icon-button.vue'
   import { type TabsContext, TabsInjectionKey, type TabsValue } from './injection-key'
 
   defineOptions({
@@ -46,6 +51,10 @@
     throw new Error('Tabs.List must be used within Tabs.')
   }
 
+  const { t } = useTranslate({ tabs: en.tabs })
+  const dir = useDirection()
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+
   const listEl = ref<HTMLElement | null>(null)
   const indicatorEl = ref<HTMLElement | null>(null)
   const indicatorVisible = ref(false)
@@ -55,6 +64,7 @@
   const indicatorOffsetY = ref(0)
   const canScrollStart = ref(false)
   const canScrollEnd = ref(false)
+  const overflowing = ref(false)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'tabs-list')
 
@@ -77,6 +87,19 @@
     const scrolled = Math.abs(el.scrollLeft)
     canScrollStart.value = scrolled > 1
     canScrollEnd.value = Math.ceil(scrolled + el.clientWidth) < el.scrollWidth - 1
+    overflowing.value = el.scrollWidth - el.clientWidth > 1
+  }
+
+  const PAGE_RATIO = 0.8
+
+  const scrollPage = (direction: 1 | -1) => {
+    const el = listEl.value
+    if (!el) return
+    const inlineSign = dir.value === 'rtl' ? -1 : 1
+    el.scrollBy({
+      left: direction * inlineSign * el.clientWidth * PAGE_RATIO,
+      behavior: reducedMotion.value ? 'auto' : 'smooth'
+    })
   }
 
   let resizeObserver: ResizeObserver | null = null
@@ -135,24 +158,31 @@
     }
   }
 
-  const revealActive = () =>
-    revealTab(context.tabs.value.find((entry) => entry.value === indicatorTarget.value)?.el.value)
+  const MAX_REVEAL_PASSES = 3
+
+  const settleReveal = async (resolveTab: () => HTMLElement | null | undefined) => {
+    await nextTick()
+    for (let pass = 0; pass < MAX_REVEAL_PASSES; pass++) {
+      const before = `${canScrollStart.value}${canScrollEnd.value}`
+      revealTab(resolveTab())
+      updateScrollAffordance()
+      await nextTick()
+      if (before === `${canScrollStart.value}${canScrollEnd.value}`) break
+    }
+    syncIndicator()
+  }
+
+  const activeTabEl = () =>
+    context.tabs.value.find((entry) => entry.value === indicatorTarget.value)?.el.value
 
   const onFocusin = (event: globalThis.FocusEvent) => {
     const tabEl = context.tabs.value.find((entry) => entry.el.value === event.target)?.el.value
     if (!tabEl) return
-    nextTick(() => {
-      revealTab(tabEl)
-      updateScrollAffordance()
-    })
+    void settleReveal(() => tabEl)
   }
 
   const scheduleReveal = () => {
-    nextTick(() => {
-      revealActive()
-      syncIndicator()
-      updateScrollAffordance()
-    })
+    void settleReveal(activeTabEl)
   }
 
   const observeSizes = () => {
@@ -197,51 +227,77 @@
 </script>
 
 <template>
-  <div class="relative w-full">
-    <div
-      v-bind="passthroughAttrs"
-      ref="listEl"
-      role="tablist"
-      :class="cn(LIST_CLASS, attrs.class as string | undefined)"
-      :data-align="align"
-      :data-testid="testId"
-      data-slot="tabs-list"
-      :data-fade-start="canScrollStart || null"
-      :data-fade-end="canScrollEnd || null"
-      @keydown="context.onListKeydown"
-      @focusin="onFocusin"
-    >
-      <span
-        v-show="indicatorVisible"
-        ref="indicatorEl"
-        :class="INDICATOR_CLASS"
-        :data-testid="`${testId}__indicator`"
-        aria-hidden="true"
-      />
-      <slot />
-    </div>
+  <div class="flex w-full items-center gap-(--spacing-2xs)">
+    <IconButton
+      key="previous"
+      v-if="overflowing"
+      :disabled="!canScrollStart"
+      icon="az az-chevron-left"
+      variant="ghost"
+      size="small"
+      tabindex="-1"
+      :aria-label="t('tabs.previous')"
+      :data-testid="`${testId}__previous`"
+      @click="scrollPage(-1)"
+    />
+    <div class="relative min-w-0 flex-1">
+      <div
+        v-bind="passthroughAttrs"
+        ref="listEl"
+        role="tablist"
+        :class="cn(LIST_CLASS, attrs.class as string | undefined)"
+        :data-align="align"
+        :data-testid="testId"
+        data-slot="tabs-list"
+        :data-fade-start="canScrollStart || null"
+        :data-fade-end="canScrollEnd || null"
+        @keydown="context.onListKeydown"
+        @focusin="onFocusin"
+      >
+        <span
+          v-show="indicatorVisible"
+          ref="indicatorEl"
+          :class="INDICATOR_CLASS"
+          :data-testid="`${testId}__indicator`"
+          aria-hidden="true"
+        />
+        <slot />
+      </div>
 
-    <Transition
-      enter-active-class="animate-fade-in motion-reduce:animate-none"
-      leave-active-class="animate-fade-out motion-reduce:animate-none"
-    >
-      <span
-        v-if="canScrollStart"
-        :data-testid="`${testId}__fade-start`"
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-y-0 start-0 z-10 w-(--size-6) bg-gradient-to-r from-[var(--tabs-fade-background,var(--bg-canvas))] to-transparent rtl:bg-gradient-to-l"
-      />
-    </Transition>
-    <Transition
-      enter-active-class="animate-fade-in motion-reduce:animate-none"
-      leave-active-class="animate-fade-out motion-reduce:animate-none"
-    >
-      <span
-        v-if="canScrollEnd"
-        :data-testid="`${testId}__fade-end`"
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-y-0 end-0 z-10 w-(--size-6) bg-gradient-to-l from-[var(--tabs-fade-background,var(--bg-canvas))] to-transparent rtl:bg-gradient-to-r"
-      />
-    </Transition>
+      <Transition
+        enter-active-class="animate-fade-in motion-reduce:animate-none"
+        leave-active-class="animate-fade-out motion-reduce:animate-none"
+      >
+        <span
+          v-if="canScrollStart"
+          :data-testid="`${testId}__fade-start`"
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-0 start-0 z-10 w-(--size-6) bg-gradient-to-r from-[var(--tabs-fade-background,var(--bg-canvas))] to-transparent rtl:bg-gradient-to-l"
+        />
+      </Transition>
+      <Transition
+        enter-active-class="animate-fade-in motion-reduce:animate-none"
+        leave-active-class="animate-fade-out motion-reduce:animate-none"
+      >
+        <span
+          v-if="canScrollEnd"
+          :data-testid="`${testId}__fade-end`"
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-0 end-0 z-10 w-(--size-6) bg-gradient-to-l from-[var(--tabs-fade-background,var(--bg-canvas))] to-transparent rtl:bg-gradient-to-r"
+        />
+      </Transition>
+    </div>
+    <IconButton
+      key="next"
+      v-if="overflowing"
+      :disabled="!canScrollEnd"
+      icon="az az-chevron-right"
+      variant="ghost"
+      size="small"
+      tabindex="-1"
+      :aria-label="t('tabs.next')"
+      :data-testid="`${testId}__next`"
+      @click="scrollPage(1)"
+    />
   </div>
 </template>

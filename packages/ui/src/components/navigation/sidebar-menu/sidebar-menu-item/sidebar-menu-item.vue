@@ -94,7 +94,7 @@
     'text-(--text-default) transition-colors motion-reduce:transition-none focus-ring focus-visible:ring-offset-2 ' +
     'focus-visible:ring-offset-[var(--sidebar-menu-item-ring-offset,var(--bg-canvas))] ' +
     'not-data-[active]:hover:bg-(--bg-hover) not-data-[active]:focus-visible:bg-(--bg-hover) data-[active]:bg-(--bg-selected) ' +
-    'data-[disabled]:pointer-events-none data-[disabled]:text-(--text-disabled) data-[disabled]:hover:bg-transparent data-[disabled]:focus-visible:bg-transparent ' +
+    'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled) data-[disabled]:hover:bg-transparent data-[disabled]:focus-visible:bg-transparent ' +
     'data-[rail]:size-8 data-[rail]:justify-center data-[rail]:p-0!'
 
   const ICON_CLASS =
@@ -119,7 +119,7 @@
     v-bind="forwardedAttrs"
     :class="
       cn(
-        'relative w-full shrink-0 data-[rail]:flex data-[rail]:justify-center data-[rail]:not-data-[icon]:hidden',
+        'relative w-full shrink-0 list-none data-[rail]:flex data-[rail]:justify-center data-[rail]:not-data-[icon]:hidden',
         attrs.class as string | undefined
       )
     "

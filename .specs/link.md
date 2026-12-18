@@ -3,10 +3,10 @@ name: link
 category: navigation
 structure: monolithic
 status: implemented
-spec_version: 7
-checksum: b96369ebf115418aadc439ec305bb5e389d0e51f261731b7694e8682b5a16c6f
+spec_version: 8
+checksum: 50335f36077bfe6bd653276cee560c1e4c2db686b4b964d491c785d534218862
 created: 2026-05-22
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3548-578
   node_id: 3548:578
@@ -106,6 +106,7 @@ Helps users move between views or sections. Migrated from the existing implement
 - Visual states: `default`, `hover`, `focus-visible`, `disabled`
 - `hover` and `focus-visible` underline the label (`underline-offset-4`); there is no surface behind the link
 - `data-disabled` mirrors the `disabled` prop
+- `disabled`: the `not-allowed` cursor and no hover underline; the click stays blocked by the handler.
 - `inline`: the anchor carries the `text-link` style (link colour, underline at rest, stronger on hover, outline focus ring) and `data-inline`; no box height
 - Consumer attributes (`id`, `aria-*`, `download`, `rel`, `data-*`, listeners) land on the anchor through `v-bind="$attrs"`; a consumer `rel` overrides the computed one
 

@@ -5,6 +5,7 @@
   import { cn } from '../../../utils/cn'
   import Panel from '../panel/panel.vue'
   import { useModalContent } from '../parts/use-modal-content'
+  import { useDrawerStack } from './composables/use-drawer-stack'
   import DrawerClose from './drawer-close.vue'
   import { DrawerInjectionKey, DrawerPanelScrollInjectionKey } from './injection-key'
   import { DRAWER_EXIT_MS } from './presets/transitions'
@@ -32,6 +33,7 @@
     close: DrawerClose,
     isOpen
   })
+  const { stacked } = useDrawerStack(isOpen)
   provide(DrawerPanelScrollInjectionKey, true)
 
   const side = computed(() => ctx?.side ?? 'end')
@@ -43,10 +45,14 @@
     'data-[side=start]:md:rounded-s-(--shape-flat) data-[side=start]:md:rounded-e-(--shape-card) data-[side=end]:md:rounded-s-(--shape-card) data-[side=end]:md:rounded-e-(--shape-flat) ' +
     'data-[side=bottom]:h-fit data-[side=bottom]:max-h-[80dvh] data-[side=bottom]:w-full data-[side=bottom]:rounded-t-(--shape-card) data-[side=bottom]:rounded-b-(--shape-flat) ' +
     'data-[side=bottom]:max-sm:h-fit data-[side=bottom]:max-sm:max-h-[80dvh] data-[side=bottom]:max-sm:rounded-t-(--shape-card) data-[side=bottom]:max-sm:border ' +
-    'data-[side=bottom]:md:h-fit data-[side=bottom]:md:max-h-[80dvh]'
+    'data-[side=bottom]:md:h-fit data-[side=bottom]:md:max-h-[80dvh] ' +
+    'transition-[translate] duration-moderate-02 ease-productive-exit data-[stacked]:ease-productive-entrance motion-reduce:transition-none ' +
+    'ltr:data-[side=end]:md:data-[stacked]:-translate-x-(--spacing-lg) rtl:data-[side=end]:md:data-[stacked]:translate-x-(--spacing-lg) ' +
+    'ltr:data-[side=start]:md:data-[stacked]:translate-x-(--spacing-lg) rtl:data-[side=start]:md:data-[stacked]:-translate-x-(--spacing-lg) ' +
+    'data-[side=bottom]:data-[stacked]:-translate-y-(--spacing-lg)'
 
   const BACKDROP_CLASS =
-    'fixed inset-0 z-1000 bg-(--bg-backdrop) opacity-0 data-[state=open]:opacity-100 ' +
+    'fixed inset-0 z-1001 bg-(--bg-backdrop) opacity-0 data-[state=open]:opacity-100 ' +
     'transition-opacity duration-moderate-02 ease-productive-entrance ' +
     'data-[state=closed]:duration-slow-01 data-[state=closed]:ease-productive-exit ' +
     'motion-reduce:transition-none'
@@ -105,6 +111,7 @@
         <Panel
           data-fluid
           :data-side="side"
+          :data-stacked="stacked || null"
           :class="PANEL_SHELL_CLASS"
           :data-testid="`${testId}__panel-shell`"
         >

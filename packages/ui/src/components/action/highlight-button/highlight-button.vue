@@ -62,27 +62,40 @@
     'data-[inert]:border-transparent data-[inert]:bg-(--bg-disabled)'
 
   const GLOW_CLASS =
-    'absolute inset-0 pointer-events-none ' +
+    'absolute top-1/2 left-1/2 aspect-square w-[150%] -translate-1/2 pointer-events-none ' +
     'animate-spin-settle ' +
-    '[background:linear-gradient(90deg,var(--text-default),var(--brand-blue),var(--primary))] ' +
+    '[background:linear-gradient(90deg,var(--chart-series-3),var(--brand-blue),var(--primary))] ' +
     '[filter:blur(12px)] ' +
     'motion-reduce:animate-none ' +
     'group-data-[inert]/highlight:hidden'
 
   const BASE_CLASS =
-    'absolute inset-px pointer-events-none rounded-[inherit] ' +
-    '[background-image:linear-gradient(120deg,var(--color-brand-accent-900)_17%,var(--color-brand-accent-100)_53%,var(--color-brand-accent-600)_96%)] ' +
-    'transition-opacity duration-moderate-02 ease-productive-entrance motion-reduce:transition-none ' +
-    'group-hover/highlight:opacity-25 ' +
+    'absolute inset-0 pointer-events-none rounded-[inherit] opacity-50 ' +
+    '[background-image:linear-gradient(120deg,var(--chart-series-3)_17%,color-mix(in_oklab,var(--chart-series-3)_70%,white)_53%,var(--chart-series-3)_96%)] ' +
     'group-data-[inert]/highlight:[background-image:none] ' +
     'group-data-[inert]/highlight:bg-(--bg-disabled) ' +
     'group-data-[inert]/highlight:opacity-100'
 
   const SCRIM_CLASS =
-    'absolute inset-px pointer-events-none rounded-[inherit] ' +
-    'bg-(--bg-backdrop) ' +
+    'absolute inset-0 pointer-events-none rounded-[inherit] ' +
+    'bg-(--bg-surface)/70 ' +
     'transition-opacity duration-moderate-02 ease-productive-entrance motion-reduce:transition-none ' +
-    'group-hover/highlight:opacity-25 ' +
+    'motion-reduce:group-hover/highlight:opacity-75 ' +
+    'group-data-[inert]/highlight:hidden'
+
+  const SWEEP_CLASS =
+    'absolute inset-y-0 start-0 w-full pointer-events-none -translate-x-full rtl:translate-x-full ' +
+    '[background-image:linear-gradient(100deg,transparent_20%,color-mix(in_oklab,var(--chart-series-3)_20%,transparent)_50%,transparent_80%)] ' +
+    'dark:[background-image:linear-gradient(100deg,transparent_15%,color-mix(in_oklab,var(--chart-series-3)_45%,transparent)_50%,transparent_85%)] ' +
+    'group-hover/highlight:translate-x-full rtl:group-hover/highlight:-translate-x-full ' +
+    'group-hover/highlight:transition-transform group-hover/highlight:duration-slow-02 group-hover/highlight:ease-productive-entrance ' +
+    'motion-reduce:hidden group-data-[inert]/highlight:hidden'
+
+  const PRESS_CLASS =
+    'absolute inset-0 pointer-events-none rounded-[inherit] opacity-0 ' +
+    'bg-(--bg-hover) ' +
+    'transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'group-active/highlight:opacity-100 ' +
     'group-data-[inert]/highlight:hidden'
 
   const CONTENT_CLASS =
@@ -106,15 +119,13 @@
       aria-hidden="true"
       class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
     >
-      <span
-        data-theme="dark"
-        :class="GLOW_CLASS"
-      />
+      <span :class="GLOW_CLASS" />
       <span :class="BASE_CLASS" />
       <span :class="SCRIM_CLASS" />
+      <span :class="SWEEP_CLASS" />
+      <span :class="PRESS_CLASS" />
     </span>
     <span
-      :data-theme="rootAttrs['data-inert'] === '' ? undefined : 'dark'"
       :class="CONTENT_CLASS"
       :data-size="size"
     >

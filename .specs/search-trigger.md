@@ -3,11 +3,11 @@ name: search-trigger
 category: action
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 10
 template: 2
-checksum: 06c99b4ea7d32a3540b05a9265c679872d9ea49a8e305eed5c89cca480fcd7cb
+checksum: 3cc96b7274b65ad677a2395cd766d895376d77520defdb9149834d3abf11dde1
 created: 2026-11-12
-last_updated: 2026-12-11
+last_updated: 2026-12-18
 ---
 
 # SearchTrigger — Component Spec
@@ -85,17 +85,19 @@ _none_
 
 ## States
 
-- Visual states: `default`, `hover` (border strengthens), `focus-visible` (ring), `disabled`.
+- Visual states: `default`, `hover` (border strengthens to `--border-strong`), `focus-visible` (ring), `disabled` (the disabled fill, its outline kept, the icon and label in the disabled ink).
+- Field form (the trigger wider than the folded 32 px box: `w-56`, and every non-`collapsible` trigger): a search field look with a leading search icon at the `Input` adornment size, the `Input` frame timing and the toolbar outline `var(--border-default)`, so it shares one border colour with the outlined buttons beside it in a header (styling.md, One outline per row).
+- Folded form (`collapsible` in a container narrower than 47rem): the icon-only square is a toolbar control with the same outline `var(--border-default)` and the medium `IconButton` glyph, like the outline icon buttons beside it.
 - `data-disabled` mirrors `disabled`; `data-collapsible` mirrors `collapsible`.
 - Folded (`collapsible` in a container narrower than 47rem): a `Tooltip` (`side="bottom"`, test id `<testid>__tooltip`) shows the label on hover and focus. It is disabled while the trigger is unfolded or `disabled`; the trigger measures its own label with a `ResizeObserver` to know which form is drawn.
-- Not applicable: `loading`, `empty`, `error`, `readonly`, `invalid`, `open`/`closed` (the palette owns open state).
+- Not applicable: `loading`, `empty`, `error`, `readonly`, `invalid` (a trigger holds no value, no data and no validation) and `open`/`closed` (the palette owns open state). `disabled` applies.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘K / Ctrl K does not emit `open`, the keycap is not drawn and `aria-keyshortcuts` is dropped; the button still opens search on click, `Enter` and `Space`.
 
 ## Motion & Animations
 
 | Trigger                  | Animation / Transition                                        | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ------------------------ | ------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| hover/focus state change | `transition-colors duration-fast-02 ease-productive-entrance` | semantic (fast-02 · productive entrance)               | `motion-reduce:transition-none` |
+| hover/focus state change | `transition-colors duration-moderate-01 ease-productive-entrance`, the timing of the `Input` frame | semantic (moderate-01 · productive entrance)           | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -104,11 +106,12 @@ _none_
 | surface  | `var(--bg-surface)`                                                          |
 | border   | `var(--border-default)`, hover `var(--border-strong)`                        |
 | label    | `.text-label-sm`, `var(--text-muted)`                                        |
-| icon     | `.text-button-md` (the medium `IconButton` glyph, 12px), `var(--text-muted)` |
+| icon     | field `.text-label-sm` (the `Input` adornment), folded `.text-button-md` (the medium `IconButton` glyph); `var(--text-muted)` |
+| keycap   | `Kbd` (its own tokens), `size="small"`                                       |
 | spacing  | `var(--spacing-xs)` gap, `var(--spacing-sm)` inline padding                  |
 | shape    | `var(--shape-control)`                                                       |
 | ring     | `var(--ring-color)`, offset `var(--bg-canvas)`                               |
-| disabled | `var(--bg-disabled)`, `var(--text-disabled)`                                 |
+| disabled | `var(--bg-disabled)`, `var(--text-disabled)`; the outline stays, as on `Input` |
 
 ## Theme gaps
 
@@ -121,12 +124,13 @@ _none_
 - Pattern: a WAI-ARIA APG **button** (`<button type="button">`) named from its content: a visually hidden span (`sr-only`, test id `<testid>__name`) carries the label, and the drawn label, the magnifier and the keycap are `aria-hidden`. The name is exactly the visible label (`Search`), in the wide and in the folded form, and the button carries no `aria-label`, so the visible text (`Search ⌘K`) never disagrees with an author-supplied name (WCAG 2.5.3 Label in Name; axe `label-content-name-mismatch` only applies to `aria-label` / `aria-labelledby`). A consumer `aria-label` attribute still wins and must start with the visible text.
 - Shortcut: `aria-keyshortcuts="Meta+K Control+K"` (both chords `Command` listens for, in ARIA key syntax, so the server and the client render the same attribute) when `shortcut` is set; the keycap is `aria-hidden`, so the shortcut is announced once, through `aria-keyshortcuts`, and stays out of the name.
 - Keyboard map: `Tab` focuses; `Enter` and `Space` activate; `⌘K` / `Ctrl K` anywhere on the page opens search (handled by `Command` when one is mounted, otherwise by the trigger, which emits `open`).
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`.
-- Disabled: native `disabled` (out of the tab order, not announced as actionable); text and border keep ≥ 3:1 against the surface.
+- Visible focus: the theme utility `focus-ring-offset` (a 2 px `--ring-color` ring, 2 px clear of the button, on `--bg-canvas`).
+- Disabled: native `disabled` (out of the tab order, not announced as actionable); the label and icon take `--text-disabled` on `--bg-disabled` and the outline stays.
 - Disabled with a reason: with `disabledReason` on a `disabled` trigger, the button carries `aria-disabled` instead of the native `disabled` attribute, keeps its tab stop, shows the disabled look (`data-disabled`) and the reason as its `title`; `open` is not emitted.
-- Contrast: muted label ≥ 4.5:1 on `--bg-surface` in light and dark; magnifier ≥ 3:1.
+- Contrast: documented pairs only: `--text-muted` on `--bg-surface` for the label (≥ 4.5:1, light and dark) and the magnifier (≥ 3:1), `--text-default` on `--bg-surface`, the outline `--border-default` on the surface, and the focus ring `--ring-color` at ≥ 3:1 (non-text).
 - `motion-reduce:transition-none` on the colour transition.
-- Touch target: drawn 32 px tall in the wide form and 32 × 32 px folded on every pointer, the same box as the header's `IconButton` medium neighbours. On a coarse pointer an invisible `aria-hidden` span (`data-slot="touch-target"`, `inset-[min(0rem,calc(50%-22px))]`, the `IconButton` technique) grows the hit area to at least 44 × 44 px without changing the drawn size.
+- Touch target: drawn 32 px tall in the wide form and 32 × 32 px folded on every pointer, the same box as the header's `IconButton` medium neighbours. On a coarse pointer an invisible `aria-hidden` span (`data-slot="touch-target"`, `inset-[min(0rem,calc(50%-22px))]`, the `IconButton` technique) grows the hit area to 44 px minimum on both axes without changing the drawn size.
+- Extension points: the button carries `data-slot="search-trigger"` and the `data-testid` fallback `search-trigger` (the consumer's `data-testid` wins; inner parts are `search-trigger__icon`, `__name`, `__label`, `__shortcut`, and `search-trigger__tooltip` on the `collapsible` wrapper). The consumer `class` and attributes land on the button itself; layout classes (`ms-auto`, `order-*`) go on a parent, because under `collapsible` the button sits inside the `Tooltip` wrapper. The typed surface is the exported `SearchTriggerProps`.
 
 ## Internationalization
 
@@ -145,14 +149,14 @@ _none_
 
 ## Responsive
 
-- Container queries: with `collapsible`, while the nearest `@container` is narrower than 47rem (`@2xl`, 752 px, the `--container-2xl` token) the label and keycap hide and the button becomes a 32 × 32 px square with a tooltip; from 47rem it is the field (`w-56`), and it may shrink below that, its `Tooltip` wrapper with it, when the bar's end region gives way, so a crowded header narrows the field instead of overlapping the bar's start. The threshold is the design sample's measured one (the console bar with breadcrumb, Create, Agent and avatar runs out of room at 740 px of content box). It is written as `@min-[47rem]` and not `@2xl` because the theme ships its container scale in `:root`, not in `@theme`, so Tailwind's `@2xl` still compiles to its own 42rem.
+- Container queries: with `collapsible`, while the nearest `@container` is narrower than 47rem (the `@2xl:` variant, 752 px, the `--container-2xl` token: the theme declares its container scale in `@theme`, so `@2xl` is 752 px and the code writes the variant, never a raw `@min-[47rem]`) the label and keycap hide and the button becomes a 32 × 32 px square with a tooltip; from 47rem it is the field (`w-56`), and it may shrink below that, its `Tooltip` wrapper with it, when the bar's end region gives way, so a crowded header narrows the field instead of overlapping the bar's start. The threshold is the design sample's measured one (the console bar with breadcrumb, Create, Agent and avatar runs out of room at 740 px of content box).
 - Narrow: without `collapsible` the label truncates with an ellipsis and the keycap stays.
-- Touch: drawn at 32 px everywhere; the hit area grows invisibly to 44 px on `pointer: coarse`, and the keycap hides there (`pointer-coarse:hidden`), since a touch screen has no keyboard to press it (the label and `aria-keyshortcuts` stay); no hover-only affordance (hover only strengthens the border; the folded tooltip also opens on focus).
+- Touch: drawn at 32 px everywhere; the hit area grows invisibly to 44 px minimum on coarse pointers, and the keycap hides there (`pointer-coarse:hidden`), since a touch screen has no keyboard to press it (the label and `aria-keyshortcuts` stay); no hover-only affordance (hover only strengthens the border; the folded tooltip also opens on focus).
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the field shrinks to its content.
 
 ## Performance
 
-- Bundle budget: 10.5 KB gzip for `./search-trigger` in `.size-limit.json` (includes `Kbd`, `Tooltip` with its placement composable, the translate composable and the window `keydown` listener with the shared shortcut registry). Raised from 4 KB for the folded tooltip: `Tooltip` is 4.5 KB of it, and an app header already ships `Tooltip` for its other icon buttons, so the marginal cost in a real bundle is the wrapper alone.
+- Bundle budget: 10.5 KB gzip for `./search-trigger` in `.size-limit.json` (includes `Kbd`, `Tooltip` with its placement composable, the translate composable and the window `keydown` listener with the shared shortcut registry). `Tooltip` is 4.5 KB of it, and an app header already ships `Tooltip` for its other icon buttons, so the marginal cost in a real bundle is the wrapper alone.
 - Runtime budget: one `keydown` listener on the window and one `ResizeObserver` on the button (VueUse, disposed with the component) while mounted.
 - Heavy parts: none.
 

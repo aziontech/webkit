@@ -15,6 +15,12 @@
       "file": "outline.vue"
     },
     {
+      "name": "Contained",
+      "group": "Variants",
+      "summary": "Use `variant=\"contained\"` when the actions belong together as one control, such as a pager: the buttons sit in one framed box with a divider between each pair, the frame belongs to the group and the buttons inside stay ghost, so no outline is doubled.",
+      "file": "contained.vue"
+    },
+    {
       "name": "Sizes",
       "group": "Sizes",
       "summary": "The whole scale side by side: `small` (28px) in a card header or a dense row, `medium` (32px) beside medium fields, `large` (40px, the default) above a panel. Every button of a group takes its size.",

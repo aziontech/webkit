@@ -332,6 +332,24 @@ describe('Popover', () => {
       expect(document.activeElement).toBe(trigger)
     })
 
+    it('closes when a scroll moves the trigger, and returns focus to it', async () => {
+      const spacer = document.createElement('div')
+      spacer.style.height = '3000px'
+      document.body.appendChild(spacer)
+      render(host())
+      await userEvent.click(control())
+      await waitFor(() => expect(panel()).not.toBeNull())
+
+      window.scrollTo(0, 120)
+      document.dispatchEvent(new Event('scroll'))
+      await waitFor(() => expect(panel()).toBeNull())
+      expect(
+        control().contains(document.activeElement) || document.activeElement === control()
+      ).toBe(true)
+      window.scrollTo(0, 0)
+      spacer.remove()
+    })
+
     // ---- v-model:open round-trip -------------------------------------------------
     it('emits update:open(true) on open and update:open(false) on close', async () => {
       const events: boolean[] = []

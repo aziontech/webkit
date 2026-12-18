@@ -3,10 +3,10 @@ name: drawer
 category: overlay
 structure: composition
 status: implemented
-spec_version: 12
-checksum: fa2a7edcf7a3965024c8ba781311a42db20b214bebeb3a5ac65ecda549644026
+spec_version: 13
+checksum: f1b1a1bbf5c61e90aebb1936dec923e563083b683de325d97bf1420e681d885d
 created: 2026-05-22
-last_updated: 2026-12-11
+last_updated: 2026-12-18
 ---
 
 # Drawer — Component Spec
@@ -145,6 +145,7 @@ Tree-shaking: `@aziontech/ui/drawer-root` is the root alone (nothing attached), 
 - Phones: below `md` the drawer is a bottom sheet (full width, 80 dvh); below `sm` it becomes a full-height, full-width sheet (`top-0`, `h-dvh`, no radius, no border). A `bottom` drawer stays a bottom sheet at every width: the height of its content up to 80 dvh, the top corners rounded, full width on a phone and centred at its `size` width from `md` up. The `PanelFooter` stays pinned under the scrolling content with full-width actions.
 - Server render and hydration: the phone layout is CSS breakpoints only (`max-md:` / `md:`), so the server HTML and the hydrated DOM are identical at every width.
 - `data-side` and `data-size` on the `role="dialog"` element mirror `side` and `size`, reactively; `side`, `size` and `dismissible` are read live from the root, so `:dismissible="!saving"` locks an open drawer while it saves. The width comes from utilities on the element (`data-[size=small]:md:max-w-(--container-sm)`, `medium` `max(30vw, var(--container-md))`, `large` `max(40vw, var(--container-lg))`), not a JS map or an inline `max-width`.
+- Stacked: while a drawer opened after this one is still open, this drawer's panel shell carries `data-stacked` (set by `useDrawerStack`, a shared list of open drawers), and from `md` up it shifts `--spacing-lg` away from its edge (toward the start for an `end` drawer, mirrored under `dir="rtl"`; up for a `bottom` drawer), so the drawer underneath reads as a second plane. Closing the top drawer drops the attribute and the panel moves back.
 - Attributes: the `Drawer` root forwards every consumer attribute to its root element; `DrawerContent` forwards its attributes to the `role="dialog"` element. Every other exported part forwards its attributes too (`inheritAttrs: false` plus a bind on its own root): `Drawer.Trigger`, `Drawer.Close` (a consumer `@click` runs beside the close), `Drawer.Title`, `Drawer.Description`, `Drawer.Header`, `Drawer.Body` and `Drawer.Footer`; `class` is merged into the part's classes, and the context-owned `id` of the title and description still wins. The root carries `data-slot="drawer"`, which a wrapper such as `ConfirmDialog` replaces with its own name.
 
 ## Motion & Animations
@@ -153,6 +154,7 @@ Tree-shaking: `@aziontech/ui/drawer-root` is the root alone (nothing attached), 
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | panel open / close (from `md`)                                      | `animate-slide-in-end` / `animate-slide-out-end` (`side="end"`), `animate-slide-in-start` / `animate-slide-out-start` (`side="start"`)                                        | `animate['slide-in-*']` (`slow-01` · `expressive-entrance`) / `animate['slide-out-*']` (`moderate-02` · `expressive-exit`) from `@aziontech/theme/animations` | `motion-reduce:animate-none` (and the closed panel is hidden at once) |
 | panel open / close (below `md`, and `side="bottom"` at every width) | bottom sheet: `transition-[translate] duration-slow-01 ease-expressive-entrance`, closing `data-[state=closed]:duration-moderate-02 data-[state=closed]:ease-expressive-exit` | `duration['slow-01']` / `duration['moderate-02']` + `curve['expressive-entrance']` / `curve['expressive-exit']`                                               | `motion-reduce:transition-none`                                       |
+| stacked under another drawer (from `md`, and `side="bottom"`)       | panel shell `transition-[translate] duration-moderate-02`, `data-[stacked]:ease-productive-entrance` as it shifts, `ease-productive-exit` as it returns; `ltr:` / `rtl:` `translate-x` by `--spacing-lg`, `-translate-y` for `bottom` | `duration['moderate-02']` + `curve['productive-entrance']` / `curve['productive-exit']`, `--spacing-lg`                                                         | `motion-reduce:transition-none`                                       |
 | overlay open / close                                                | `transition-opacity duration-moderate-02 ease-productive-entrance`, closing `data-[state=closed]:duration-slow-01 data-[state=closed]:ease-productive-exit`                   | `duration['moderate-02']` / `duration['slow-01']` + `curve['productive-entrance']` / `curve['productive-exit']`                                               | `motion-reduce:transition-none`                                       |
 
 No element sets an inline `transition` or `animation`, so the `motion-reduce:` classes win and the panel appears in place under `prefers-reduced-motion` (pinned by `dialog-motion.test.ts`). The panel stays mounted until every exit has run (`duration['slow-01']`, the overlay's fade, the longest one).
@@ -185,7 +187,7 @@ No element sets an inline `transition` or `animation`, so the `motion-reduce:` c
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none` on every animated element.
 - Touch target ≥40×40 px where the control is interactive.
-- Overlay: a modal drawer (the default) always renders its overlay, so the page behind is never clickable while it is open. Tests: `drawer.test.ts` › overlay.
+- Overlay: a modal drawer (the default) always renders its overlay, so the page behind is never clickable while it is open. The overlay sits on the panel's layer (`z-1001`), so a nested drawer's overlay covers the drawer underneath as well as the page, and the reader sees which plane is active. Tests: `drawer.test.ts` › overlay.
 - Teleported content: the portal wraps its content (overlay and panel) in a `display: contents` element that binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 - WAI-ARIA patterns: `dialog`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
@@ -193,6 +195,7 @@ No element sets an inline `transition` or `animation`, so the `motion-reduce:` c
 
 - Default
 - Sizes
+- Nested: a `large` Add domain drawer whose Certificate `Select` offers Create certificate in its `#footer`; a `medium` drawer opens over it with its own overlay while the one underneath shifts back, and saving selects the new certificate in the parent.
 - Bottom: `side="bottom"`, a short choice in a sheet that rises from the foot of the screen.
 - ScrollContent: long `PanelBody` scrolls inside `ScrollArea`; header and footer stay in the panel flex layout (not sticky).
 

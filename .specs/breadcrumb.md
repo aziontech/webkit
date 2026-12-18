@@ -3,13 +3,13 @@ name: breadcrumb
 category: navigation
 structure: composition
 status: implemented
-spec_version: 9
+spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6301
   node_id: 3374:6301
-checksum: f4290bca92f7d367943f769a4cd996e1ab201a3bc87c8f7f6e6d9cbae1dd36a9
+checksum: c7726ba83faa1f440088ce0f66374a5f81d06b21bc61823bf8bc02a7524baa54
 created: 2026-05-25
-last_updated: 2026-12-11
+last_updated: 2026-12-18
 ---
 
 # Breadcrumb — Component Spec
@@ -164,6 +164,7 @@ _none_
 - Default
 - Depths: single, two-level and full five-level trails.
 - LongLabel: a segment wider than its container ellipsizes.
+- WithSwitchers: a hand-composed trail that ends in two ghost small Select switchers (environment and version), each with a search field and an add action in its footer; the slot trail cannot be inferred from the `items` examples.
 
 ## Constraints — DO NOT
 

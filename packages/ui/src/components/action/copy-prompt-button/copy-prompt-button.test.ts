@@ -11,6 +11,7 @@ import DefaultExample from '../../../../examples/copy-prompt-button/default.vue'
 import DisabledExample from '../../../../examples/copy-prompt-button/disabled.vue'
 import DisabledReasonExample from '../../../../examples/copy-prompt-button/disabled-reason.vue'
 import LabelOnlyExample from '../../../../examples/copy-prompt-button/label-only.vue'
+import SizesExample from '../../../../examples/copy-prompt-button/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -43,28 +44,41 @@ describe('CopyPromptButton', () => {
     )
   })
 
-  it('renders a dark-themed button named by the catalog label, with the fallback testids', () => {
+  it('renders a button named by the catalog label, with the fallback testids', () => {
     const { getByRole, getByTestId } = render(CopyPromptButton, { props: { value: PROMPT } })
     const button = getByRole('button', { name: 'Copy prompt' })
     expect(button).toBe(getByTestId('copy-prompt-button'))
     expect(button).toHaveAttribute('type', 'button')
     expect(button).not.toHaveAttribute('data-theme')
-    expect(button.querySelectorAll('[data-theme="dark"]')).toHaveLength(4)
     expect(button).toHaveAttribute('data-state', 'idle')
     expect(getByTestId('copy-prompt-button__label')).toMatchTextContent('Copy prompt')
+  })
+
+  it('maps size to the Button heights, large by default', () => {
+    const { getAllByRole } = render(SizesExample)
+    const buttons = getAllByRole('button', { name: 'Copy prompt' })
+    expect(buttons.map((button) => button.dataset['size'])).toEqual(['small', 'medium', 'large'])
+    expect(buttons.map((button) => button.getBoundingClientRect().height)).toEqual([28, 32, 40])
+    const tiles = buttons.map(
+      (button) => button.querySelector<HTMLElement>('[data-agent]')?.getBoundingClientRect().width
+    )
+    expect(tiles).toEqual([16, 16, 20])
+    const { container } = render(CopyPromptButton, { props: { value: PROMPT } })
+    expect(container.querySelector('[data-slot="copy-prompt-button"]')).toHaveAttribute(
+      'data-size',
+      'large'
+    )
   })
 
   it('draws the default agent marks, hidden from the name and named in the description', () => {
     const { getByRole, getByTestId } = render(CopyPromptButton, { props: { value: PROMPT } })
     const marks = getByTestId('copy-prompt-button__agents')
     expect(marks).toHaveAttribute('aria-hidden', 'true')
-    expect([...marks.querySelectorAll('i')].map((i) => i.dataset['agent'])).toEqual([
-      'Claude',
-      'ChatGPT',
-      'Gemini',
-      'Cursor'
-    ])
+    expect(
+      [...marks.querySelectorAll<HTMLElement>('[data-agent]')].map((el) => el.dataset['agent'])
+    ).toEqual(['Claude', 'ChatGPT', 'Gemini', 'Cursor'])
     expect(marks.querySelector('i')).toHaveClass('az', 'az-claude')
+    expect(marks.querySelector('i')).not.toHaveClass('az-color')
     expect(getByRole('button')).toHaveAccessibleDescription(
       'Works with Claude, ChatGPT, Gemini, and Cursor'
     )
@@ -92,12 +106,18 @@ describe('CopyPromptButton', () => {
       }
     })
     const marks = getByTestId('copy-prompt-button__agents')
-    await waitFor(() => expect(marks.querySelector('[data-agent="Claude"]')).not.toBeNull())
-    const logo = marks.querySelector<HTMLElement>('[data-agent="Claude"]')!
+    await waitFor(() =>
+      expect(
+        marks.querySelector('[data-agent="Claude"] [data-testid="third-party-logo"]')
+      ).not.toBeNull()
+    )
+    const logo = marks.querySelector<HTMLElement>(
+      '[data-agent="Claude"] [data-testid="third-party-logo"]'
+    )!
     expect(logo).toHaveAttribute('data-testid', 'third-party-logo')
     expect(logo).toHaveAttribute('data-variant', 'current')
     expect(logo).toHaveAttribute('aria-hidden', 'true')
-    expect(marks.querySelector('i[data-agent="Cursor"]')).toHaveClass('az-cursor')
+    expect(marks.querySelector('[data-agent="Cursor"] i')).toHaveClass('az-cursor')
   })
 
   it('wraps the chip in a tooltip that says what it does', async () => {
@@ -210,13 +230,6 @@ describe('CopyPromptButton', () => {
     await fireEvent.click(button)
     expect(spy).not.toHaveBeenCalled()
     expect(emitted('copy')).toBeUndefined()
-  })
-
-  it('turns the glow once and rests instead of spinning forever', () => {
-    const { getByRole } = render(CopyPromptButton, { props: { value: PROMPT } })
-    const glow = getByRole('button').querySelector('[aria-hidden="true"]')!
-    expect(glow.classList).toContain('animate-spin-settle')
-    expect(glow.classList).not.toContain('animate-spin')
   })
 
   it('opens the manual-copy fallback when the clipboard refuses', async () => {

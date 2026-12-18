@@ -5,7 +5,7 @@
   import geminiSymbol from '@aziontech/ui/assets/gemini-symbol-color.svg'
   import Button from '@aziontech/ui/button'
   import CopyPromptButton from '@aziontech/ui/copy-prompt-button'
-  import { ref } from 'vue'
+  import { nextTick, ref } from 'vue'
 
   const prompt = 'Set up the Azion CLI, connect the Azion docs over MCP and link this project.'
   const agents = [
@@ -15,11 +15,19 @@
     { name: 'Cursor', logo: cursorSymbol }
   ]
   const open = ref(true)
+  const chipEl = ref(null)
+
+  async function showPrompt() {
+    open.value = true
+    await nextTick()
+    chipEl.value?.$el?.querySelector('[data-slot="copy-prompt-button"]')?.focus()
+  }
 </script>
 
 <template>
   <div class="flex flex-col items-start gap-(--spacing-sm)">
     <CopyPromptButton
+      ref="chipEl"
       v-model:open="open"
       :value="prompt"
       label="Onboard your agent"
@@ -31,7 +39,7 @@
       label="Show the prompt again"
       variant="secondary"
       size="small"
-      @click="open = true"
+      @click="showPrompt"
     />
   </div>
 </template>

@@ -75,27 +75,28 @@
     'focus-visible:outline-none disabled:cursor-not-allowed disabled:hover:bg-transparent motion-reduce:transition-none'
 
   const DOT_CLASS =
-    'relative flex size-6 shrink-0 items-center justify-center rounded-(--radius-full) border border-(--border-default) bg-(--bg-surface) text-label-sm text-(--text-muted) ' +
+    'relative flex size-7 shrink-0 items-center justify-center rounded-(--radius-full) border border-(--border-default) bg-(--bg-surface) text-label-sm text-(--text-muted) ' +
     'transition-colors duration-fast-02 ease-productive-entrance ' +
     'group-data-[completed]/step:border-(--secondary) group-data-[completed]/step:bg-(--secondary) group-data-[completed]/step:text-(--secondary-foreground) ' +
     'group-data-[active]/step:border-(--secondary) ' +
     'group-data-[status=error]/step:border-(--danger-border) group-data-[status=error]/step:bg-(--danger) group-data-[status=error]/step:text-(--danger-foreground) ' +
-    'group-data-[status=running]/step:border-(--secondary) group-data-[status=running]/step:text-(--secondary) ' +
-    'motion-reduce:transition-none'
+    'group-data-[status=running]/step:text-(--secondary) ' +
+    'group-data-[active]/step:motion-safe:animate-ring-pulse ' +
+    'motion-reduce:transition-none motion-reduce:animate-none'
 
   const DISC_CLASS =
-    'pointer-events-none absolute inset-0 m-auto size-2 scale-0 rounded-(--radius-full) bg-(--secondary) transition-[scale] duration-fast-02 ease-productive-entrance ' +
+    'pointer-events-none absolute inset-0 m-auto size-2.5 scale-0 rounded-(--radius-full) bg-(--secondary) transition-[scale] duration-fast-02 ease-productive-entrance ' +
     'group-data-[active]/step:scale-100 ' +
     'motion-reduce:transition-none'
 
   const TITLE_CLASS =
-    'flex min-h-6 items-center text-label-md text-(--text-muted) transition-colors duration-fast-02 ease-productive-entrance ' +
+    'flex min-h-7 items-center text-label-md text-(--text-muted) transition-colors duration-fast-02 ease-productive-entrance ' +
     'group-data-[completed]/step:text-(--text-default) ' +
     'group-data-[active]/step:text-(--text-default) ' +
     'motion-reduce:transition-none'
 
   const CONNECTOR_CLASS =
-    'pointer-events-none absolute start-[calc(var(--spacing-sm)+0.75rem-0.5px)] top-[calc(var(--spacing-xs)*2+1.5rem)] bottom-0 min-h-6 w-px bg-(--border-default) ' +
+    'pointer-events-none absolute start-[calc(var(--spacing-sm)+0.875rem-0.5px)] top-[calc(var(--spacing-xs)*2+1.75rem)] bottom-0 min-h-7 w-px bg-(--border-default) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none'
 
   const CONNECTOR_FILL_CLASS =
@@ -126,7 +127,7 @@
       @click="activate"
     >
       <span
-        class="flex w-6 shrink-0 flex-col items-center"
+        class="flex w-7 shrink-0 flex-col items-center"
         aria-hidden="true"
       >
         <span
@@ -139,21 +140,21 @@
           />
           <Spinner
             v-if="shown === 'running'"
-            class="size-3"
+            class="size-4"
           />
           <span
             v-else-if="shown === 'success'"
-            class="az az-check text-label-sm"
+            class="az az-check text-label-lg"
           />
           <span
             v-else-if="shown === 'error'"
-            class="az az-triangle-alert text-label-sm"
+            class="az az-x text-label-lg"
           />
           <span v-else-if="shown !== 'active'">{{ index }}</span>
         </span>
         <span
           v-if="!isLast"
-          class="mt-(--spacing-xs) min-h-6 w-px flex-1"
+          class="mt-(--spacing-xs) min-h-7 w-px flex-1"
         />
       </span>
       <span class="flex min-w-0 flex-1 flex-col pb-(--spacing-sm) group-data-[has-body]/step:pb-0">
@@ -191,7 +192,7 @@
     <div
       v-if="$slots['default']"
       data-slot="step-body"
-      class="ps-[calc(var(--spacing-sm)*2+1.5rem)] pe-(--spacing-sm) pb-[calc(var(--spacing-sm)+var(--spacing-xs))]"
+      class="ps-[calc(var(--spacing-sm)*2+1.75rem)] pe-(--spacing-sm) pb-[calc(var(--spacing-sm)+var(--spacing-xs))]"
     >
       <slot />
     </div>

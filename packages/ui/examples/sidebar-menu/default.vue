@@ -7,40 +7,86 @@
 <template>
   <div class="w-[264px] overflow-hidden p-(--spacing-2xs)">
     <SidebarMenuRoot aria-label="Console navigation">
-      <SidebarMenuGroup label="User agents">
+      <SidebarMenuGroup>
         <SidebarMenuItem
-          label="End User"
-          icon="az az-user"
-          href="/end-user"
+          label="Overview"
+          icon="az az-home"
+          href="/"
           active
         />
         <SidebarMenuItem
-          label="Web Browser"
-          icon="az az-domains"
-          href="/web-browser"
-        />
-        <SidebarMenuItem
-          label="Device Groups"
-          icon="az az-mobile"
-          href="/device-groups"
+          label="Workloads"
+          icon="az az-workloads"
+          href="/workloads"
         />
       </SidebarMenuGroup>
-      <SidebarMenuGroup label="Azion platform">
+      <SidebarMenuGroup label="Build">
         <SidebarMenuItem
           label="Applications"
-          icon="az az-layout-grid"
+          icon="az az-applications"
           href="/applications"
         />
         <SidebarMenuItem
-          label="Firewall"
-          icon="az az-shield"
-          href="/firewall"
-          tag-value="Beta"
+          label="Functions"
+          icon="az az-functions"
+          href="/functions"
         />
         <SidebarMenuItem
+          label="Variables"
+          icon="az az-variables"
+          href="/variables"
+        />
+        <SidebarMenuItem
+          label="Connectors"
+          icon="az az-connectors"
+          href="/connectors"
+        />
+      </SidebarMenuGroup>
+      <SidebarMenuGroup label="Secure">
+        <SidebarMenuItem
+          label="Firewall"
+          icon="az az-firewall"
+          href="/firewall"
+        />
+        <SidebarMenuItem
+          label="Edge DNS"
+          icon="az az-edge-dns"
+          href="/edge-dns"
+        />
+        <SidebarMenuItem
+          label="WAF Rules"
+          icon="az az-waf"
+          href="/waf-rules"
+        />
+      </SidebarMenuGroup>
+      <SidebarMenuGroup label="Store">
+        <SidebarMenuItem
+          label="Object Storage"
+          icon="az az-object-storage"
+          href="/object-storage"
+        />
+        <SidebarMenuItem
+          label="SQL Database"
+          icon="az az-sql-database"
+          href="/sql-database"
+          tag-value="Preview"
+        />
+      </SidebarMenuGroup>
+      <SidebarMenuGroup label="Observe">
+        <SidebarMenuItem
           label="Real-Time Metrics"
-          icon="az az-chart-bar"
-          href="/metrics"
+          icon="az az-real-time-metrics"
+          href="/real-time-metrics"
+        />
+        <SidebarMenuItem
+          label="Real-Time Events"
+          icon="az az-real-time-events"
+          href="/real-time-events"
+        />
+        <SidebarMenuItem
+          label="Data Stream"
+          icon="az az-data-stream"
+          href="/data-stream"
         />
       </SidebarMenuGroup>
     </SidebarMenuRoot>

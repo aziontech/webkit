@@ -7,17 +7,20 @@
     <Link
       size="large"
       label="Learn more"
-      icon="az az-external-link"
+      href="https://example.com/docs"
+      target="_blank"
     />
     <Link
       size="medium"
       label="Learn more"
-      icon="az az-external-link"
+      href="https://example.com/docs"
+      target="_blank"
     />
     <Link
       size="small"
       label="Learn more"
-      icon="az az-external-link"
+      href="https://example.com/docs"
+      target="_blank"
     />
   </div>
 </template>

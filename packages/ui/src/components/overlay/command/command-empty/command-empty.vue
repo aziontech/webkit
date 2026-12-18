@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, useAttrs } from 'vue'
+  import { computed, defineAsyncComponent, onBeforeUnmount, useAttrs } from 'vue'
 
   import { useCommandContext } from '../composables/use-command-context'
 
@@ -7,6 +7,8 @@
     name: 'CommandEmpty',
     inheritAttrs: false
   })
+
+  const CommandNoMatch = defineAsyncComponent(() => import('../parts/command-no-match.vue'))
 
   defineSlots<{
     default(): unknown
@@ -26,8 +28,10 @@
     v-bind="attrs"
     :data-testid="testId"
     data-slot="command-empty"
-    class="p-(--spacing-sm) text-label-sm text-(--text-muted)"
+    class="px-(--spacing-2xs) pb-(--spacing-xs) text-body-sm text-(--text-muted)"
   >
-    <slot>{{ ctx.noMatchText.value }}</slot>
+    <slot>
+      <CommandNoMatch v-if="ctx.noMatch.value" />
+    </slot>
   </div>
 </template>

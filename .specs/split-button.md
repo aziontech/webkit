@@ -3,14 +3,14 @@ name: split-button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 9
+checksum: b80d17c73c041f2462d9dde0848bbbd9fe7938d6d7cd55ab04d7de6313424fee
+spec_version: 12
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=477-957&m=dev
   node_id: 477:957
-checksum: 2a2146fd823c5b0f753a9088b75e3d376c61dfb56ebf941c72b0bc16a84c16e9
 created: 2026-06-30
-last_updated: 2026-12-11
+last_updated: 2026-12-18
 ---
 
 # Split Button — Component Spec
@@ -114,13 +114,16 @@ A primary command button visually joined to a chevron toggle that opens an overl
 - The menu opens below the whole control, its start edge lined up with the primary segment's start (the segments' wrapper is the `dropdown-menu-anchor`); where that would overflow the viewport it is clamped inside it
 - When `loading`, the control takes the disabled status: the primary button shows the spinner over the disabled tokens and blocks activation (owned by `Button`), the menu toggle is natively disabled with the disabled tokens, and the composed `DropdownMenu` is disabled so the menu cannot open. No `click` or `item-click` is emitted while loading.
 - With `disabledReason` set while `disabled`, both segments keep their place in the tab order (`aria-disabled`, not `disabled`) and carry the reason as their `title`, which assistive technology reads as their description; `click` is suppressed and the menu still cannot open. While `loading` the toggle stays natively disabled.
+- Empty `items`: the toggle stays enabled and the menu still opens, showing the empty state of the composed `DropdownMenu` (its catalog text, since SplitButton passes no `emptyTitle`); the primary segment is unaffected. Disable the control with `disabled` when there is nothing to offer.
+- Not applicable: `readonly`, `invalid` and `error` (a SplitButton holds no value and no validation, and its menu holds no failed load); `disabled` and `loading` apply.
+- Disabled or loading, both segments take one look: the same disabled fill and text, and the seam between them drops from `--border-default` to `--border-muted`, the tone of a disabled frame, so the menu toggle does not read as a separate box.
 
 ## Motion & Animations
 
 | Trigger                   | Animation / Transition                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
-| hover/active state change | `transition-opacity` ghost layer (`duration-fast-02 ease-productive-entrance`) | semantic (matches `Button`)                            | `motion-reduce:transition-none` |
-| hover/focus state change  | `transition-colors duration-moderate-01 ease-productive-entrance`              | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| hover (`::before` layer), on both segments | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance` (owned by `Button` and `IconButton`) | `--duration-fast-02`, `--ease-productive-entrance` | `motion-reduce:before:transition-none` |
+| active, pressed (`::after` layer), on both segments | `after:transition-opacity after:duration-fast-02 after:ease-productive-entrance` (owned by `Button` and `IconButton`) | `--duration-fast-02`, `--ease-productive-entrance` | `motion-reduce:after:transition-none` |
 | menu open / close         | provided by the composed `dropdown-menu` overlay                               | semantic (owned by `DropdownMenu`)                     | owned by `DropdownMenu`         |
 
 ## Tokens
@@ -136,10 +139,11 @@ A primary command button visually joined to a chevron toggle that opens an overl
 | outlined surface            | `var(--bg-surface)`                                      |
 | neutral text                | `var(--text-default)`                                    |
 | segment divider / border    | `var(--border-default)`                                  |
-| hover overlay               | `var(--bg-hover)`                                        |
-| active overlay              | `var(--bg-active)`                                       |
+| hover overlay               | `var(--bg-hover)` (`var(--secondary-foreground)` at 12 % on `secondary`) |
+| active overlay              | `var(--bg-hover)` (`var(--secondary-foreground)` at 12 % on `secondary`), stacked over the hover layer (decision CR-ACT-1) |
+| segment divider (disabled)  | `var(--border-muted)`                                    |
 | outlined hover overlay      | `var(--bg-mask)`                                         |
-| spacing                     | `var(--spacing-md)`                                      |
+| spacing                     | `var(--spacing-xs)` gap and `var(--spacing-xs)`, `var(--spacing-sm)`, `var(--spacing-md)` inline padding (small, medium, large) |
 | shape                       | `var(--shape-button)`                                    |
 | ring                        | `var(--ring-color)`                                      |
 | ring offset                 | `var(--bg-canvas)`                                       |
@@ -154,12 +158,13 @@ A primary command button visually joined to a chevron toggle that opens an overl
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on both segments; the focused segment raises its z-index so the ring is not clipped by its neighbor.
+- Visible focus: the theme utility `focus-ring-offset` (a 2 px `--ring-color` ring, 2 px clear, on `--bg-canvas`) on both segments; the focused segment raises its z-index (`focus-visible:z-1`) so the ring is not clipped by its neighbor.
 - Keyboard map: `Tab` focuses each segment; `Enter`/`Space` activates the primary button; on the toggle `Enter`/`Space`/`Down` open the menu, arrows navigate items, `Esc` closes and returns focus to the toggle (behavior owned by `DropdownMenu`).
 - ARIA: the primary button is a native `button`; the toggle exposes `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` via `DropdownMenu.Trigger` and carries an `aria-label`; the chevron icon is `aria-hidden`; `aria-busy` reflects the loading state. An `aria-describedby` passed to `SplitButton` lands on both segments (the primary button and the toggle), the elements that take focus; an `aria-keyshortcuts` lands on the primary button only, the control the shortcut runs; every other attribute stays on the wrapper. While `loading`, the toggle is a natively disabled button, so the menu cannot be opened by pointer or keyboard and assistive tech perceives the whole control as non-interactive.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
-- `motion-reduce:transition-none` on animated states.
-- Touch target ≥40×40 px at the large size.
+- Contrast: text 4.5:1, icons and the focus ring 3:1 (non-text), on documented pairs only: `--primary-foreground` on `--primary` (accepted exception, Lc 46.6, WCAG 6.71:1), `--secondary-foreground` on `--secondary`, `--text-default` on `--bg-surface` (outline), `--border-default` for the seam, and `--text-disabled` on `--bg-disabled` for the inert state.
+- Motion: every transition pairs with `motion-reduce:*` (see Motion & Animations).
+- Touch target: 44 px minimum hit area on coarse pointers, on both segments (see Responsive).
+- Extension points: the wrapper carries `data-slot="split-button"` and the `data-testid` fallback `split-button` (the consumer's `data-testid` wins; inner ids are `split-button__primary`, `__toggle`, `__more`, `__menu` and `__item-<index>`); the segments' wrapper carries `data-slot="dropdown-menu-anchor"`. A consumer `class` and the other attributes land on the wrapper. The typed surface is the exported `SplitButtonProps`, `SplitButtonItem`, `SplitButtonVariant` and `SplitButtonSize`.
 - WAI-ARIA patterns: `menu-button`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
@@ -176,16 +181,17 @@ A primary command button visually joined to a chevron toggle that opens an overl
 | `splitButton.moreActions`    | `More actions`             | —             |
 | `splitButton.moreActionsFor` | `More actions for {label}` | —             |
 
+- Both toggle `aria-label` strings have no override prop: `More actions` (no label) and `More actions for {label}` change only through the locale catalog.
 - The primary label and the action labels are consumer copy.
 
 ## Responsive
 
 - The control never wraps; on narrow screens keep the label short or move the actions into a `DropdownMenu` behind an `IconButton`.
-- Touch: both segments use the Button and IconButton touch-target spans (44 px tall on a coarse pointer); the spans grow only vertically, so a tap on the edge of one segment never opens or fires the other. The menu segment is at least 44px wide on a coarse pointer (`pointer-coarse:min-w-11`), so its target is 44 × 44 at every size.
+- Touch: the hit area is 44 px minimum on coarse pointers. Both segments use the Button and IconButton touch-target spans (44 px tall); the spans grow only vertically, so a tap on the edge of one segment never opens or fires the other. The menu segment is at least 44 px wide (`pointer-coarse:min-w-11`), so its target is 44 × 44 at every size.
 
 ## Performance
 
-- Bundle budget: see `.size-limit.json` entry `split-button` (DropdownMenu included).
+- Bundle budget: 22.95 KB gzip (`.size-limit.json` entry `split-button`; DropdownMenu included).
 - Runtime: renders `items.length` menu rows only while the menu is open.
 
 ## Examples
@@ -210,13 +216,14 @@ A primary command button visually joined to a chevron toggle that opens an overl
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond Default + Variants + Sizes + one example per state the component declares (`Loading`, `Disabled`, or another state its States section lists), unless the spec's "Examples" section explicitly justifies the addition. Do not split Variants/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
+- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
 - Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
 - Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.

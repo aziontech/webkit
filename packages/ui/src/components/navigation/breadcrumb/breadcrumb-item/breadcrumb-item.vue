@@ -41,12 +41,13 @@
   const attrs = useAttrs()
 
   const ROOT_CLASS =
-    'group/breadcrumb-item relative flex min-h-6 min-w-0 items-center justify-center gap-(--spacing-xs) rounded-(--shape-button) px-(--spacing-xs) py-(--spacing-2xs) text-label-md ' +
+    'group/breadcrumb-item relative inline-flex min-h-6 min-w-0 items-center justify-center gap-(--spacing-xs) rounded-(--shape-button) px-(--spacing-xs) py-(--spacing-2xs) text-label-md ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'text-(--text-muted) hover:text-(--text-default) ' +
     'aria-[current=page]:text-(--text-default) aria-[current=page]:hover:text-(--text-default) ' +
     'data-[active=true]:text-(--text-default) data-[active=true]:hover:text-(--text-default) ' +
-    'data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled) ' +
+    'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled) data-[disabled]:hover:text-(--text-disabled) data-[disabled]:hover:before:opacity-0 ' +
+    'data-[disabled]:active:after:opacity-0 ' +
     "before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-(--bg-hover) before:opacity-0 before:content-[''] before:transition-opacity " +
     'before:duration-fast-02 before:ease-productive-entrance after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-(--bg-active) after:opacity-0 ' +
     "after:content-[''] after:transition-opacity after:duration-fast-02 after:ease-productive-entrance hover:before:opacity-100 active:after:opacity-100 " +

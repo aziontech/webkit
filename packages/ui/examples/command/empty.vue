@@ -24,7 +24,7 @@
   >
     <CommandInput placeholder="Search projects…" />
     <CommandList>
-      <CommandEmpty>No projects found.</CommandEmpty>
+      <CommandEmpty />
     </CommandList>
   </CommandRoot>
 </template>

@@ -3,13 +3,13 @@ name: navigation-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 17
+spec_version: 18
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6191
   node_id: 3374:6191
-checksum: 9b100c8e5ba7bca78e538f8ef035ef36c276e02384d6aeaaa13851ece55cb799
+checksum: 509da15bb7b54231440b9a3d09c3c5b9b778135c80779d28d5992d9bd7a7f0dd
 created: 2026-05-22
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # Navigation Menu — Component Spec
@@ -213,6 +213,7 @@ animation silently snaps. Only the positioner, whose placement is an inline
 - ARIA: the root is a `nav` landmark. A panel trigger is a disclosure button: `aria-expanded` reflects its panel and, while open, `aria-controls` names the panel (`role="region"`, labelled by its trigger through `aria-labelledby`); it carries no `aria-haspopup`, since the panel is navigation, not a menu. A link trigger carries `aria-current="page"` when `active`. Tests: `navigation-menu.test.ts` › axe on the closed bar, the open panel and the vertical menu.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
+- Pointer input: a mouse hovers to open (hover-intent `delay`, `close-delay`) and a click on a trigger opened by hover keeps its panel open, as with Radix. A touch or pen press ignores every hover handler of the triggers and the panel (`pointerenter` and `pointerleave` fire on touch too), so a tap on a panel trigger toggles its panel open and closed, a tap on another trigger switches, and a tap outside or on a panel link closes it. A press on the open trigger is not an outside press.
 - Touch target ≥40×40 px where the control is interactive; a `Trigger` grows to 44 px tall on a coarse pointer (`pointer-coarse:min-h-11`), like `Tabs.Trigger` and the `SidebarMenu` rows.
 - WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
@@ -231,6 +232,7 @@ animation silently snaps. Only the positioner, whose placement is an inline
 
 - Default
 - ActivePage: `activeKey` on the root marks the link of the current page (`aria-current="page"`, `data-active`) with no `active` on the link.
+- FromData: the same bar rendered with `v-for` from a menu model (menus with their entries, plus plain links).
 
 ## Constraints — DO NOT
 

@@ -4,13 +4,20 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Use it for the main navigation header of a site, composed from the menu primitives. Hover, tap or focus the \"Solutions\" and \"Products\" triggers to open their panels in the shared portal viewport; \"Pricing\" and \"Contact\" are plain link triggers. Below the sm breakpoint (40rem) \"Contact\" moves from the bar into the \"Products\" panel, so the row never wraps and the link stays one tap away.",
+      "summary": "Use it for the main navigation of a site, composed from the primitives in a site bar: \"Solutions\" and \"Products\" open their panels in the shared portal viewport, laid out in columns of entries with an icon, a title and a description, and \"Pricing\" and \"Contact\" are plain link triggers. Hover, tap or focus a trigger to open it; on a touch screen a tap opens the panel and a second tap closes it. Below the sm breakpoint (40rem) \"Contact\" moves from the bar into the \"Products\" panel, so the row never wraps and the link stays one tap away.",
       "file": "default.vue"
     },
     {
       "name": "ActivePage",
+      "group": "States",
       "summary": "Use `active-key` on the root to mark the page you are on: \"Pricing\" carries `aria-current=\"page\"` and the active look, with no `active` prop on its link. Moving `active-key` to \"functions\" would mark that entry inside the Products panel instead; each item compares its own value, so only the two items that change re-render.",
       "file": "active-page.vue"
+    },
+    {
+      "name": "FromData",
+      "group": "Compositions",
+      "summary": "Use it when the menu comes from data: an array of menus, each with a value, a label and its entries, and an array of plain links. A `v-for` renders each menu as an item with a trigger and a panel of entries, and each link as a link trigger, so adding an entry is a line in the array.",
+      "file": "from-data.vue"
     }
   ]
 }

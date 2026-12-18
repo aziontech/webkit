@@ -10,6 +10,7 @@
   import { useNavigationMenuListHighlightContext } from './composables/use-navigation-menu-list-highlight-context'
   import { createChangeEventDetails } from './composables/use-navigation-menu-root'
   import { resolveHostElement } from './lib/host-element'
+  import { isHoverPointer } from './lib/hover-pointer'
 
   defineOptions({ name: 'NavigationMenuTrigger', inheritAttrs: false })
 
@@ -106,7 +107,13 @@
     }
   }
 
+  const openedByHover = ref(false)
+
   const onPointerenter = (event: globalThis.PointerEvent) => {
+    if (!isHoverPointer(event)) {
+      return
+    }
+
     listHighlight?.setTarget(resolveElement())
 
     if (isLink.value) {
@@ -114,6 +121,7 @@
     }
 
     assertItemContext()
+    openedByHover.value = true
     root.cancelTimers()
     root.scheduleOpen(
       itemValueResolved.value,
@@ -122,6 +130,10 @@
   }
 
   const onPointerleave = (event: globalThis.PointerEvent) => {
+    if (!isHoverPointer(event)) {
+      return
+    }
+
     listHighlight?.onTargetPointerleave(event, resolveElement())
 
     if (isLink.value) {
@@ -161,6 +173,11 @@
 
     assertItemContext()
     root.cancelTimers()
+    if (itemOpen.value && openedByHover.value && event.detail > 0) {
+      openedByHover.value = false
+      return
+    }
+    openedByHover.value = false
     const nextValue = itemOpen.value ? null : itemValueResolved.value
     root.setValue(
       nextValue,
@@ -177,7 +194,12 @@
   watch(isActive, syncHighlight)
 
   watch(itemOpen, (open) => {
-    if (!isLink.value && open) {
+    if (!open) {
+      openedByHover.value = false
+      return
+    }
+
+    if (!isLink.value) {
       listHighlight?.setTarget(resolveElement())
     }
   })

@@ -3,13 +3,13 @@ name: popover
 category: overlay
 structure: composition
 status: implemented
-spec_version: 15
+spec_version: 16
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-954
   node_id: 482:954
-checksum: 58539756b4f49ce489ec7dcce04ab64c354b493d1ae3be55effb585fea79752e
+checksum: f49cc7b8dec0fe90959900241272cef7e2881d6eb697e35e24255e3e6f29b26e
 created: 2026-06-30
-last_updated: 2026-12-16
+last_updated: 2026-12-18
 ---
 
 # Popover — Component Spec
@@ -180,7 +180,7 @@ export default Object.assign(Popover, {
 | `disabled`    | `boolean`                                        | `false`     | false    | Prevents the trigger from opening the panel and applies disabled tokens.                                                                                                                                                                                                                                                                  |
 | `size`        | `PopoverSize` (`'small' \| 'medium' \| 'large'`) | `undefined` | false    | Panel width preset mapped to container tokens: `'small'` (`var(--container-xs)`), `'medium'` (`var(--container-sm)`), `'large'` (`var(--container-md)`). When omitted, the panel sizes fluidly between `var(--container-3xs)` and `var(--container-xs)`. Same name as the size preset of `Dialog`, `Drawer` and `ConfirmDialog`.          |
 | `defaultOpen` | `boolean`                                        | `false`     | false    | Initial open state when uncontrolled (`v-model:open` unbound).                                                                                                                                                                                                                                                                            |
-| `dismissible` | `boolean`                                        | `true`      | false    | Light-dismiss: when `true`, the panel closes on outside-click and `Esc`. Set `false` to keep it open until the trigger or `PopoverClose` closes it.                                                                                                                                                                                       |
+| `dismissible` | `boolean`                                        | `true`      | false    | Light-dismiss: when `true`, the panel closes on outside-click, `Esc` and a scroll that moves the trigger. Set `false` to keep it open until the trigger or `PopoverClose` closes it. |
 
 Types (exported from `@aziontech/ui/popover`): `PopoverSide` is `'top' | 'bottom' | 'start' | 'end'`; `PopoverAlign` is `'start' | 'center' | 'end'`. `start` and `end` follow the text direction: under `dir="rtl"`, `side="start"` opens on the right and `align="start"` lines the panel up with the trigger's right edge. On `start`/`end` sides, `align` runs top to bottom.
 

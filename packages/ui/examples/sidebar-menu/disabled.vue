@@ -10,28 +10,43 @@
 <template>
   <div class="w-[264px] overflow-hidden p-(--spacing-2xs)">
     <SidebarMenuRoot aria-label="Console navigation">
-      <SidebarMenuGroup label="Azion platform">
+      <SidebarMenuGroup label="Build">
         <SidebarMenuItem
           label="Applications"
-          icon="az az-layout-grid"
+          icon="az az-applications"
           href="/applications"
         />
         <SidebarMenuItem
+          label="Functions"
+          icon="az az-functions"
+          href="/functions"
+        />
+      </SidebarMenuGroup>
+      <SidebarMenuGroup label="Observe">
+        <SidebarMenuItem
+          label="Real-Time Metrics"
+          icon="az az-real-time-metrics"
+          href="/real-time-metrics"
+        />
+        <SidebarMenuItem
           label="Real-Time Purge"
-          icon="az az-refresh"
+          icon="az az-real-time-purge"
           disabled
         />
         <SidebarMenuSub>
           <SidebarMenuSubTrigger
-            label="Settings"
+            label="Data Stream"
             type="inline"
             disabled
           />
           <SidebarMenuSubContent>
             <SidebarMenuItem
-              label="General"
-              icon=""
-              href="/settings/general"
+              label="Streams"
+              href="/data-stream/streams"
+            />
+            <SidebarMenuItem
+              label="Connectors"
+              href="/data-stream/connectors"
             />
           </SidebarMenuSubContent>
         </SidebarMenuSub>
