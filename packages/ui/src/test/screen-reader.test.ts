@@ -86,11 +86,25 @@ describe('screen-reader smoke · overlays', () => {
     )
     expect(snapshot).toMatchInlineSnapshot(`
       "- dialog "Cache settings":
-        - heading "Cache settings" [level=2]
-        - button "Close"
-        - paragraph: Choose how long edge nodes keep a copy of each response before they ask the origin again.
-        - button "Cancel"
-        - button "Save""
+        - form "Cache settings":
+          - heading "Cache settings" [level=2]
+          - paragraph: How long edge nodes and browsers keep a copy of each response.
+          - button "Close"
+          - group "Expiration":
+            - text: Expiration
+            - paragraph: Edge nodes ask the origin again once a copy expires.
+            - group:
+              - text: Edge cache TTL
+              - spinbutton "Edge cache TTL" [required]: "3600"
+              - button "Increment"
+              - button "Decrement"
+              - paragraph: In seconds. 3600 keeps a copy for one hour.
+            - group:
+              - text: Browser cache
+              - combobox "Browser cache": Honor origin headers
+              - paragraph: What the response tells browsers to keep.
+          - button "Cancel"
+          - button "Save""
     `)
   })
 

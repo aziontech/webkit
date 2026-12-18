@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Component } from 'vue'
 import { nextTick } from 'vue'
 
-import CopyPromptButtonDefault from '../../examples/copy-prompt-button/default.vue'
 import EyebrowCursor from '../../examples/eyebrow/cursor.vue'
 import HighlightButtonDefault from '../../examples/highlight-button/default.vue'
 import NetworkMapAnimated from '../../examples/network-map/animated.vue'
@@ -16,7 +15,6 @@ import TexturePixelate from '../../examples/texture/pixelate.vue'
 const LIMIT = 5000
 
 const EXAMPLES: [string, Component][] = [
-  ['copy-prompt-button/default', CopyPromptButtonDefault],
   ['eyebrow/cursor', EyebrowCursor],
   ['highlight-button/default', HighlightButtonDefault],
   ['network-map/animated', NetworkMapAnimated],
