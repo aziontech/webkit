@@ -3,10 +3,10 @@ name: password-requirements
 category: input
 structure: monolithic
 status: implemented
-spec_version: 4
-checksum: 5c7da9afb10130c784aa2759fb7de4bd671c93debadfad361295114586e4f932
+spec_version: 5
+checksum: 62d23ba2d246604a9cc6ea60ce3572a517c673b1d91aabe5527e27c95b774ce2
 created: 2026-11-10
-last_updated: 2026-12-11
+last_updated: 2026-12-18
 ---
 
 # PasswordRequirements — Component Spec

@@ -1747,7 +1747,7 @@ describe('Select', () => {
       await vi.waitFor(() =>
         expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(3)
       )
-      await userEvent.click(getByRole('button', { name: 'Load more' }))
+      await userEvent.click(getByRole('button', { name: 'Load 3 more' }))
       await vi.waitFor(() =>
         expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(6)
       )

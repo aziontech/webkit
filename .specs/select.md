@@ -3,13 +3,13 @@ name: select
 category: input
 structure: composition
 status: implemented
-spec_version: 23
+spec_version: 24
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10801
   node_id: 3714:10801
-checksum: 3b5d875ffa174016224d3d35fcac0cc3b686739f8ac61b37929d4b92bd5e2b06
+checksum: 097d137629870444ed950fb4f2958af7a715de1cce6afd1faad1201b09741278
 created: 2026-06-15
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # Select — Component Spec

@@ -3,10 +3,10 @@ name: field
 category: input
 structure: composition
 status: implemented
-spec_version: 14
-checksum: ab11fc582b7cbf4adfff0bba0b3fb916ddc6eb9caf27da1a6f84f18479dc1878
+spec_version: 15
+checksum: 2267738ec5f0802cec4e1e811c524b1822d3a99a62b50885a4d56b6cf31dabc0
 created: 2026-11-10
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # Field — Component Spec

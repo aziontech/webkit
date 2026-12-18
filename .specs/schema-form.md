@@ -3,11 +3,11 @@ name: schema-form
 category: input
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
-checksum: 6d37b062c2ec20c359db4267bc4301f32c0c4ae529fee542536a9c41a1103dff
+checksum: 3d104fc0ce930510c75d48d222374192f61ee622c1e42d82e1abadb3fdaa3356
 created: 2026-11-11
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # SchemaForm — Component Spec

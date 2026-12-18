@@ -3,13 +3,13 @@ name: password-input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10788&m=dev
   node_id: 3714:10788
-checksum: 2edeac4a11174675b95f4b59e19ed91879e08ddbe89a27ab3e849ba14935020d
+checksum: d3157564472d00b207ec250aa173b2f1d59a818a15f1b3f542ecebf50375bb07
 created: 2026-06-16
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # Input Password — Component Spec

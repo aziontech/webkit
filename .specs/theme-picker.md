@@ -4,11 +4,11 @@ category: input
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: 6a0c4477fb5d0636f6b405cd69fa28e33bdf1c95d01509b4dc4bb75c2dcc3cce
+checksum: d8f3f7431d542425a58ccc62dd1764355249123d0d38f8c80a520a3f7ffab986
 created: 2026-12-09
-last_updated: 2026-12-09
+last_updated: 2026-12-18
 ---
 
 # Theme Picker — Component Spec

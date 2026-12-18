@@ -3,10 +3,10 @@ name: file-dropzone
 category: input
 structure: monolithic
 status: implemented
-checksum: 5f458ff7141c2acd966f9f690fbdfcbd289349d59ccce6c8c0cc54d6ff4566a9
-spec_version: 11
+checksum: 13af34ed5cbeabc637fb837b5ce900e63b698d09ba6d93d694d05926f96edb53
+spec_version: 12
 created: 2026-11-10
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # FileDropzone — Component Spec

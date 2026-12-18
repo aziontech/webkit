@@ -988,17 +988,18 @@ describe('PhoneInput', () => {
       expect(document.activeElement).not.toBe(getByTestId('phone-input__input'))
     })
 
-    it('rounds the dial-code trigger to the group corner instead of clipping it', () => {
+    it('rounds the dial-code trigger to the inner group corner instead of clipping it', () => {
       const { getByTestId } = render(PhoneInput, { attrs: { 'aria-label': 'Phone' } })
       const group = getByTestId('phone-input')
       const trigger = group.querySelector('button') as HTMLElement
       const radius = getComputedStyle(group).borderStartStartRadius
       expect(getComputedStyle(group).overflow).toBe('visible')
       expect(radius).not.toBe('0px')
-      expect(getComputedStyle(trigger).borderStartStartRadius).toBe(radius)
+      const inner = `${parseFloat(radius) - 1}px`
+      expect(getComputedStyle(trigger).borderStartStartRadius).toBe(inner)
       expect(getComputedStyle(trigger).borderStartEndRadius).toBe('0px')
       const input = getByTestId('phone-input__input')
-      expect(getComputedStyle(input).borderStartEndRadius).toBe(radius)
+      expect(getComputedStyle(input).borderStartEndRadius).toBe(inner)
       expect(getComputedStyle(input).borderStartStartRadius).toBe('0px')
     })
   })

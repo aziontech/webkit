@@ -3,13 +3,13 @@ name: theme-switcher
 category: input
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5721-5138
   node_id: 5721:5138
-checksum: e73a2e57fc5be3522b006da69784113f6a513e5a7cc1c2f1e30c0f3fcb7a7035
+checksum: 165855b835cec0bf7329722fbdc88b2d14fa19043808514c28d90a83d5c334a4
 created: 2026-07-13
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # Theme Switcher — Component Spec

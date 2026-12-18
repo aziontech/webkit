@@ -3,11 +3,11 @@ name: combobox
 category: input
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
-checksum: 3c9b362b87b59a957aac305e1b5cea11c898dd12d98e0850690fb9c6292301ca
+checksum: 7c207b481dea73e48915af2eb0ff0a149109547919c28d3b81794448f5e48906
 created: 2026-11-11
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # Combobox — Component Spec

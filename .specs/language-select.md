@@ -3,11 +3,11 @@ name: language-select
 category: input
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
 created: 2026-11-19
-last_updated: 2026-12-17
-checksum: c6210374dae2d65cf5e038a34de4f0385894100394e4a5394dcf5544eac3db99
+last_updated: 2026-12-18
+checksum: 36b0caa6cd6deaed3fc01dbe36ab9e5035ba663e60394d3b012d0038ecb93238
 ---
 
 # LanguageSelect — Component Spec

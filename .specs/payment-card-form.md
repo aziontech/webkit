@@ -4,11 +4,11 @@ category: input
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: 41f4bde4f1c65e851cf20721fcbf53a7bfc80274d446eabc4b1556b7bd615005
+checksum: 6433748e8424c4818ce6f012978404868b057a9b2ba713f575bdea70d51ed353
 created: 2026-12-12
-last_updated: 2026-12-12
+last_updated: 2026-12-18
 ---
 
 # PaymentCardForm — Component Spec

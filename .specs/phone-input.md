@@ -3,13 +3,13 @@ name: phone-input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2048-5713
   node_id: 2048:5713
-checksum: 64cff22c59ba1a75fa9268e5047ae7ab2a4a46842f8503388a6bf1fa68f45065
+checksum: 0b3ea63b3e9c6c15446eadd3f3c05b29850b6b6c1edfec7b876f9f64dbac0960
 created: 2026-11-10
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # PhoneInput — Component Spec

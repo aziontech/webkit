@@ -3,14 +3,14 @@ name: multi-select
 category: input
 structure: composition
 status: implemented
-spec_version: 20
+spec_version: 21
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3899-29362
   node_id: 3899:29362
-checksum: bbaaac09a1ea670c1f9ab62ae94b428455cfae0d65812d9a7118aca22168fc19
+checksum: 21868af72a6f706575a67857dbb3ec6f551acade7fcac049c62e415930c5e1ba
 created: 2026-06-25
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # MultiSelect — Component Spec
@@ -336,7 +336,8 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 ## Examples
 
 - Default
-- Chips: justification: documents `variant="chips"` with `chipLimit` (one line that folds into the `+N more` chip by width) and without it (wrapping chips that scroll inside the field), a trigger anatomy no other example shows.
+- Chips: justification: documents `variant="chips"` with `chipLimit` (one line that folds into the `+N more` chip by width), a trigger anatomy no other example shows.
+- WrappedChips: justification: documents `variant="chips"` without `chipLimit` (chips that wrap and scroll inside the field past three lines), the form layout of the chips trigger.
 - WithAvatars: justification: documents the trigger's `#chip` slot (an `Avatar` photo before each chip label) with the same photo before each option label.
 - Sizes: composite story rendering all three sizes side by side (canonical composite example).
 - Filled: justification: pre-populated `modelValue` array shows the filled visual state (checkbox indicators in their checked state for the selected rows), which is implicit (no prop).

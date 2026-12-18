@@ -11,25 +11,19 @@
     { value: 'eu-central', label: 'EU Central' },
     { value: 'eu-west', label: 'EU West' },
     { value: 'eu-north', label: 'EU North' },
-    { value: 'me-central', label: 'Middle East Central' },
-    { value: 'ap-south', label: 'Asia Pacific South' },
-    { value: 'ap-northeast', label: 'Asia Pacific Northeast' },
-    { value: 'ap-southeast', label: 'Asia Pacific Southeast' },
-    { value: 'af-south', label: 'Africa South' }
+    { value: 'ap-south', label: 'Asia Pacific South' }
   ]
-  const allRegions = regions.map((region) => region.value)
-  const served = ref(allRegions.slice(0, 8))
-  const cached = ref(allRegions.slice(0, 11))
+  const served = ref(['us-east', 'us-west', 'eu-central', 'eu-west', 'ap-south'])
 </script>
 
 <template>
-  <div class="flex w-full max-w-(--container-lg) flex-col gap-(--spacing-lg)">
+  <div class="w-full max-w-80">
     <Field>
       <Field.Label>Served regions</Field.Label>
       <MultiSelect
         v-model="served"
         variant="chips"
-        :chip-limit="8"
+        :chip-limit="3"
         :options="regions"
         placeholder="Select regions"
       >
@@ -37,19 +31,6 @@
         <MultiSelect.Content />
       </MultiSelect>
       <Field.Description>Stays on one line and folds the rest into a count.</Field.Description>
-    </Field>
-    <Field>
-      <Field.Label>Cached regions</Field.Label>
-      <MultiSelect
-        v-model="cached"
-        variant="chips"
-        :options="regions"
-        placeholder="Select regions"
-      >
-        <MultiSelect.Trigger />
-        <MultiSelect.Content />
-      </MultiSelect>
-      <Field.Description>Shows every region and scrolls inside the field.</Field.Description>
     </Field>
   </div>
 </template>

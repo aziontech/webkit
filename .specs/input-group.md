@@ -3,13 +3,13 @@ name: input-group
 category: input
 structure: composition
 status: implemented
-spec_version: 13
+spec_version: 14
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10802
   node_id: 3714:10802
-checksum: 04c65f282a575682f14376c00e8e0059f94aa357358198099173ddca5de1bbce
+checksum: a82b593430fe0f2f553142d364be64dea95e970fad08da56d1b56928806e2d94
 created: 2026-07-01
-last_updated: 2026-12-11
+last_updated: 2026-12-18
 ---
 
 # InputGroup — Component Spec

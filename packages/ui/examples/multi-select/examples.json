@@ -11,7 +11,7 @@
     {
       "name": "Chips",
       "group": "Variants",
-      "summary": "Use `variant=\"chips\"` when people need to see and remove each picked value from the trigger. Each value shows as a removable chip. With `chip-limit` the chips stay on one line and the ones that do not fit fold into a `+N more` chip; without it every chip wraps and the field scrolls once it holds three lines.",
+      "summary": "Use `variant=\"chips\"` when people need to see and remove each picked value from the trigger. Each value shows as a removable chip. With `chip-limit` the chips stay on one line and the ones that do not fit fold into a `+N more` chip, for a field in a dense row.",
       "file": "chips.vue"
     },
     {
@@ -97,6 +97,12 @@
       "group": "Content",
       "summary": "Use `options` when the list comes as data. Entries that share a `group` render under one heading, an entry can be `disabled`, and `MultiSelect.Content` needs no item children.",
       "file": "with-options.vue"
+    },
+    {
+      "name": "WrappedChips",
+      "group": "Layout",
+      "summary": "Use chips without `chip-limit` in a form, where every picked value stays visible and removable. The chips wrap onto new lines, and past three lines they scroll inside the field.",
+      "file": "wrapped-chips.vue"
     },
     {
       "name": "Searchable",
