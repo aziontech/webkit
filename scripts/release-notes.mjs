@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -86,7 +87,8 @@ export function patternName(file, patterns) {
   return pattern ? `${pattern.title} pattern` : null
 }
 
-export function userFacingArea(file, sources) {
+export function userFacingArea(path, sources) {
+  const file = path.replace(/^packages\/webkit\//, 'packages/ui/')
   if (TEST_FILE.test(file)) return null
   if (file.startsWith(COMPONENTS)) {
     const name = componentName(file, sources.catalog)
@@ -153,7 +155,12 @@ export const isReleaseTag = (tag) =>
 
 export function pickRange(tags, version, previous) {
   const releases = tags.filter(isReleaseTag).sort((a, b) => compareVersions(b, a))
-  const current = version ? (version.startsWith('v') ? version : `v${version}`) : releases[0]
+  const named = (wanted) =>
+    isReleaseTag(wanted)
+      ? wanted
+      : (releases.find((tag) => parseVersion(tag)?.join('.') === wanted.replace(/^v/, '')) ??
+        `v${wanted.replace(/^v/, '')}`)
+  const current = version ? named(version) : releases[0]
   if (!current) throw new Error('release-notes: no release tag found (vX.Y.Z).')
   const older = previous ?? releases.find((tag) => compareVersions(tag, current) < 0)
   if (!older) throw new Error(`release-notes: no release before ${current} to compare with.`)
@@ -329,6 +336,40 @@ export async function askClaude({ system, prompt }, client) {
   return text
 }
 
+export function claudeCodeArgs(system) {
+  return [
+    '-p',
+    '--model',
+    MODEL,
+    '--effort',
+    'medium',
+    '--system-prompt',
+    system,
+    '--tools',
+    '',
+    '--strict-mcp-config',
+    '--no-session-persistence',
+    '--output-format',
+    'text'
+  ]
+}
+
+export function askClaudeCode({ system, prompt }, run = execFileSync) {
+  const env = { ...process.env }
+  delete env.CLAUDECODE
+  const text = String(
+    run('claude', claudeCodeArgs(system), {
+      input: prompt,
+      cwd: tmpdir(),
+      env,
+      encoding: 'utf8',
+      maxBuffer: 16 * 1024 * 1024
+    })
+  ).trim()
+  if (!text) throw new Error('release-notes: Claude Code returned no text.')
+  return text
+}
+
 export async function generateNotes({ version, previous, changes }, write) {
   if (changes.length === 0) return NOTHING_CHANGED
   const [major] = parseVersion(version) ?? [0]
@@ -339,15 +380,20 @@ export async function generateNotes({ version, previous, changes }, write) {
 
 export function parseArgs(argv) {
   const positional = argv.filter((arg) => !arg.startsWith('--'))
-  return { version: positional[0], previous: positional[1], force: argv.includes('--force') }
+  return {
+    version: positional[0],
+    previous: positional[1],
+    force: argv.includes('--force'),
+    claudeCode: argv.includes('--claude-code')
+  }
 }
 
 export async function main(argv = process.argv.slice(2), env = process.env) {
-  if (!env.ANTHROPIC_API_KEY)
-    throw new Error(
-      'release-notes: ANTHROPIC_API_KEY is not set. The notes are written by Claude; set the key (a repository secret in CI) and run again.'
-    )
   const args = parseArgs(argv)
+  if (!env.ANTHROPIC_API_KEY && !args.claudeCode)
+    throw new Error(
+      'release-notes: ANTHROPIC_API_KEY is not set. The notes are written by Claude; set the key (a repository secret in CI), or run with --claude-code on a machine signed in to Claude Code.'
+    )
   const tags = git(['tag', '--list']).split('\n').filter(Boolean)
   const { current, previous } = pickRange(tags, args.version, args.previous)
   const version = current.replace(/^v/, '').replace(/^@aziontech\/(ui|webkit)@/, '')
@@ -358,11 +404,14 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     token: env.GITHUB_TOKEN,
     repository: env.GITHUB_REPOSITORY || REPOSITORY
   })
-  const Anthropic = await loadAnthropic()
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY })
-  const notes = await generateNotes({ version, previous, changes }, (request) =>
-    askClaude(request, client)
-  )
+  const write = args.claudeCode
+    ? (request) => askClaudeCode(request)
+    : await (async () => {
+        const Anthropic = await loadAnthropic()
+        const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY })
+        return (request) => askClaude(request, client)
+      })()
+  const notes = await generateNotes({ version, previous, changes }, write)
   const file = writeRelease({ version, date, notes }, ROOT, { force: args.force })
   console.log(
     `release-notes: ${version} (since ${previous}), ${changes.length} user-facing changes, wrote ${file.slice(ROOT.length + 1)}`

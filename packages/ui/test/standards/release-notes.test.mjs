@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 import {
   askClaude,
+  askClaudeCode,
   buildPrompt,
   collectChanges,
   DEFAULT_TEXT_AREA,
@@ -288,13 +289,62 @@ test('the release file carries its version and date, under the docs content fold
   }
 })
 
+test('a version names its tag, whether the tag is vX.Y.Z or an old package tag', () => {
+  const tags = ['@aziontech/webkit@5.13.1', '@aziontech/webkit@5.14.0', 'v6.0.0']
+  assert.equal(pickRange(tags, '@aziontech/webkit@5.14.0').current, '@aziontech/webkit@5.14.0')
+  assert.equal(pickRange(tags, '5.14.0').current, '@aziontech/webkit@5.14.0')
+  assert.equal(pickRange(tags, '5.14.0').previous, '@aziontech/webkit@5.13.1')
+  assert.equal(pickRange(tags, 'v6.0.0').current, 'v6.0.0')
+})
+
+test('files under the old package folder packages/webkit count as Azion UI', () => {
+  const sources = {
+    catalog: { imports: {}, blocks: {} },
+    patterns: { patterns: [] },
+    flows: { flows: [] }
+  }
+  assert.deepEqual(
+    userFacingArea('packages/webkit/src/components/sections/use-cases/use-cases.vue', sources),
+    {
+      kind: 'component',
+      name: 'UseCases'
+    }
+  )
+  assert.equal(
+    userFacingArea('packages/webkit/src/components/sections/use-cases/use-cases.test.ts', sources),
+    null
+  )
+})
+
 test('--force is a flag, not a version', () => {
   assert.deepEqual(parseArgs(['v6.1.0', '--force']), {
     version: 'v6.1.0',
     previous: undefined,
-    force: true
+    force: true,
+    claudeCode: false
   })
   assert.equal(parseArgs(['v6.1.0']).force, false)
+  assert.equal(parseArgs(['v6.1.0', '--claude-code']).claudeCode, true)
+})
+
+test('--claude-code writes the notes through the signed-in Claude Code CLI, with no tools', () => {
+  const calls = []
+  const run = (command, args, options) => {
+    calls.push({ command, args, options })
+    return '  The notes.  \n'
+  }
+  const text = askClaudeCode({ system: SYSTEM_PROMPT, prompt: 'Changes' }, run)
+  assert.equal(text, 'The notes.')
+  const [{ command, args, options }] = calls
+  assert.equal(command, 'claude')
+  assert.equal(args[args.indexOf('--model') + 1], MODEL)
+  assert.equal(args[args.indexOf('--system-prompt') + 1], SYSTEM_PROMPT)
+  assert.equal(args[args.indexOf('--tools') + 1], '')
+  assert.ok(args.includes('-p'))
+  assert.equal(options.input, 'Changes')
+  assert.equal(options.cwd, tmpdir())
+  assert.equal(options.env.CLAUDECODE, undefined)
+  assert.throws(() => askClaudeCode({ system: 's', prompt: 'p' }, () => ' '), /no text/)
 })
 
 test('without ANTHROPIC_API_KEY the script stops with a clear message', async () => {
