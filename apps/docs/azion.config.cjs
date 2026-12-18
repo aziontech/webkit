@@ -7,7 +7,11 @@ module.exports = {
   storage: [
     {
       name: 'design-docs',
+<<<<<<< Updated upstream
       prefix: 'v5-20261218065014',
+=======
+      prefix: 'v5-20261218071741',
+>>>>>>> Stashed changes
       dir: './dist',
       workloadsAccess: 'read_only'
     }
@@ -18,7 +22,11 @@ module.exports = {
       type: 'storage',
       attributes: {
         bucket: 'design-docs',
+<<<<<<< Updated upstream
         prefix: 'v5-20261218065014'
+=======
+        prefix: 'v5-20261218071741'
+>>>>>>> Stashed changes
       }
     }
   ],
