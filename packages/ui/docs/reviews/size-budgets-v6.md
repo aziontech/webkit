@@ -8135,3 +8135,33 @@ Budget-raise: backdrop 12.4 KB → 12.45 KB (measured 12.41 KB): it paints Netwo
 Budget-raise: brand-globe-scene 18.85 KB → 18.9 KB (measured 18.86 KB): it paints NetworkMap, whose painter now resolves colours through the canvas.
 
 Budget-raise: locales-pt-BR 16.1 KB → 16.15 KB (measured 16.10 KB): the catalog is unchanged, but the CI runner's gzip measures it a hair over 16.1 KB; the three `sidebarMenu` filter strings of OD-1217-5 left no headroom.
+
+## SidebarMenu filter scope and trail (2026-12-18, OD-1218-1)
+
+The Back trail stays above `SidebarMenuFilter`, and a `ToggleGroup` scope switch searches the current level or the whole tree.
+
+Budget-raise: console-layout-root 109.75 KB → 109.8 KB (measured 109.75 KB): it renders `SidebarMenu`, whose English catalog gained the three scope strings of `SidebarMenuFilter` (OD-1218-1).
+
+Budget-raise: site-layout 102.45 KB → 102.5 KB (measured 102.46 KB): it composes SiteHeaderSection, whose `SidebarMenu` reads the English catalog with the three new scope strings (OD-1218-1).
+
+Budget-raise: site-header-section 71.05 KB → 71.1 KB (measured 71.08 KB): it renders `SidebarMenu`, whose English catalog gained the three scope strings of `SidebarMenuFilter` (OD-1218-1).
+
+Budget-raise: locales-es 16.25 KB → 16.3 KB (measured 16.27 KB): the Spanish catalog gained the three `sidebarMenu` scope strings (OD-1218-1).
+
+Budget-raise: locales-pt-BR 16.15 KB → 16.2 KB (measured 16.14 KB): the Portuguese catalog gained the three `sidebarMenu` scope strings (OD-1218-1) and sits 0.01 KB under its limit, which the CI runner gzip has crossed before.
+
+Budget-raise: console-layout 110.35 KB → 110.4 KB (measured 110.37 KB): it renders `SidebarMenu`, whose English catalog gained the three scope strings of `SidebarMenuFilter` (OD-1218-1).
+
+Budget-raise: doc-layout 93.2 KB → 93.25 KB (measured 93.20 KB): it renders `SidebarMenu`, whose English catalog gained the three scope strings and now measures exactly at its limit (OD-1218-1).
+
+Budget-raise: config-provider 17.75 KB → 17.8 KB (measured 17.75 KB): it bundles the English messages, which gained the three `sidebarMenu` scope strings and now measure exactly at the limit (OD-1218-1).
+
+Budget-raise: sidebar-menu 24.95 KB → 25 KB (measured 24.96 KB): the compound reads the English `sidebarMenu` catalog, which gained the three scope strings of `SidebarMenuFilter` (OD-1218-1).
+
+Budget-raise: sidebar-menu-root 23.4 KB → 23.45 KB (measured 23.42 KB): the root reads the English `sidebarMenu` catalog, which gained the three scope strings of `SidebarMenuFilter` (OD-1218-1).
+
+Budget-raise: sidebar-menu-sub-trigger 16.85 KB → 16.9 KB (measured 16.89 KB): it reads the English `sidebarMenu` catalog, which gained the three scope strings of `SidebarMenuFilter` (OD-1218-1).
+
+Budget-raise: sidebar-menu-back 14.35 KB → 14.45 KB (measured 14.40 KB): `SidebarMenu.Back` reads the English `sidebarMenu` catalog, which gained the three scope strings (OD-1218-1).
+
+Budget-raise: sidebar-menu-filter 39.7 KB → 44.6 KB (measured 44.58 KB): `SidebarMenuFilter` now composes `ToggleGroup` for its In level / Everywhere scope switch, and searches the whole tree (OD-1218-1); a host loads it only when it declares the filter.

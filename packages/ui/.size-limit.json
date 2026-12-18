@@ -7,7 +7,7 @@
   {
     "name": "console-layout-root",
     "path": "src/components/layout/console-layout/console-layout.vue",
-    "limit": "109.75 KB",
+    "limit": "109.8 KB",
     "entryOnly": true
   },
   {
@@ -23,13 +23,13 @@
   {
     "name": "site-layout",
     "path": "src/components/layout/site-layout/site-layout.vue",
-    "limit": "102.45 KB",
+    "limit": "102.5 KB",
     "entryOnly": true
   },
   {
     "name": "doc-layout",
     "path": "src/components/docs/doc-layout/doc-layout.vue",
-    "limit": "93.2 KB",
+    "limit": "93.25 KB",
     "entryOnly": true
   },
   {
@@ -600,7 +600,7 @@
   {
     "name": "site-header-section",
     "path": "src/components/section/site-header-section/site-header-section.vue",
-    "limit": "71.05 KB",
+    "limit": "71.1 KB",
     "entryOnly": true
   },
   {
@@ -1220,17 +1220,17 @@
   {
     "name": "config-provider",
     "path": "src/components/layout/config-provider/config-provider.vue",
-    "limit": "17.75 KB"
+    "limit": "17.8 KB"
   },
   {
     "name": "locales-pt-BR",
     "path": "src/locales/pt-BR.ts",
-    "limit": "16.15 KB"
+    "limit": "16.2 KB"
   },
   {
     "name": "locales-es",
     "path": "src/locales/es.ts",
-    "limit": "16.25 KB"
+    "limit": "16.3 KB"
   },
   {
     "name": "locales-console-mockup-pt-BR",
@@ -2354,7 +2354,7 @@
   {
     "name": "console-layout",
     "path": "src/components/layout/console-layout/index.ts",
-    "limit": "110.35 KB",
+    "limit": "110.4 KB",
     "entryOnly": true
   },
   {
@@ -2538,12 +2538,12 @@
   {
     "name": "sidebar-menu",
     "path": "src/components/navigation/sidebar-menu/index.ts",
-    "limit": "24.95 KB"
+    "limit": "25 KB"
   },
   {
     "name": "sidebar-menu-root",
     "path": "src/components/navigation/sidebar-menu/sidebar-menu.vue",
-    "limit": "23.4 KB"
+    "limit": "23.45 KB"
   },
   {
     "name": "sidebar-menu-group",
@@ -2558,7 +2558,7 @@
   {
     "name": "sidebar-menu-sub-trigger",
     "path": "src/components/navigation/sidebar-menu/sidebar-menu-sub-trigger/sidebar-menu-sub-trigger.vue",
-    "limit": "16.85 KB"
+    "limit": "16.9 KB"
   },
   {
     "name": "sidebar-menu-sub-content",
@@ -2568,13 +2568,13 @@
   {
     "name": "sidebar-menu-back",
     "path": "src/components/navigation/sidebar-menu/sidebar-menu-back/sidebar-menu-back.vue",
-    "limit": "14.35 KB"
+    "limit": "14.45 KB"
   },
   {
     "name": "sidebar-menu-filter",
     "path": "src/components/navigation/sidebar-menu/sidebar-menu-filter/sidebar-menu-filter.vue",
     "entryOnly": true,
-    "limit": "39.7 KB"
+    "limit": "44.6 KB"
   },
   {
     "name": "sidebar-menu-item",

@@ -44,23 +44,25 @@ const tree: SidebarMenuGroupNode[] = [
   }
 ]
 
-describe('searchSidebarMenuTree', () => {
-  it('finds leaf rows at every depth, grouped by the path to them', () => {
-    expect(searchSidebarMenuTree(tree, 'button')).toEqual([
-      { label: 'Product UI / Components / Actions', items: [row('Button'), row('Icon Button')] },
-      { items: [row('Brand Buttons'), row('Bútton guide')] }
-    ])
-  })
+describe('menuFilter', () => {
+  describe('searchSidebarMenuTree', () => {
+    it('finds leaf rows at every depth, grouped by the path to them', () => {
+      expect(searchSidebarMenuTree(tree, 'button')).toEqual([
+        { label: 'Product UI / Components / Actions', items: [row('Button'), row('Icon Button')] },
+        { items: [row('Brand Buttons'), row('Bútton guide')] }
+      ])
+    })
 
-  it('titles a drill level without groups by its own path', () => {
-    expect(searchSidebarMenuTree(tree, 'tab')).toEqual([
-      { label: 'Product UI / Components / Data', items: [row('Table')] },
-      { label: 'Product UI / Patterns', items: [row('Tables')] }
-    ])
-  })
+    it('titles a drill level without groups by its own path', () => {
+      expect(searchSidebarMenuTree(tree, 'tab')).toEqual([
+        { label: 'Product UI / Components / Data', items: [row('Table')] },
+        { label: 'Product UI / Patterns', items: [row('Tables')] }
+      ])
+    })
 
-  it('never returns a level and returns nothing for an empty query', () => {
-    expect(searchSidebarMenuTree(tree, 'components')).toEqual([])
-    expect(searchSidebarMenuTree(tree, '  ')).toEqual([])
+    it('never returns a level and returns nothing for an empty query', () => {
+      expect(searchSidebarMenuTree(tree, 'components')).toEqual([])
+      expect(searchSidebarMenuTree(tree, '  ')).toEqual([])
+    })
   })
 })
