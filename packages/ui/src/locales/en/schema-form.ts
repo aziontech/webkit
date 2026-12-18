@@ -32,5 +32,7 @@ export const schemaForm = {
   advanced: 'Advanced settings',
   mapKey: 'Key',
   mapValue: 'Value',
-  duplicateKey: 'Each key must be unique.'
+  duplicateKey: 'Each key must be unique.',
+  summaryOn: 'On',
+  summaryOff: 'Off'
 } as const
