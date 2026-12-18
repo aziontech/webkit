@@ -31,9 +31,9 @@ The view-table controls row (`view/view-table`): one `CollectionControls` bound 
 
 `TableCellActions` named after the team: Edit and Duplicate, then Delete in its own group. Edit and Duplicate emit `row-action` for the page to open the team or copy it. Delete asks in a `ConfirmDialog` that says how many members lose what the team grants, then removes the row and emits `delete`.
 
-### E. No match and empty — `EmptyState` (required)
+### E. No match and empty — `ListState`, `EmptyState` (required)
 
-`No matching teams` with Clear filters in the table's `#empty` slot; `No teams yet` with Create team in a flush `Card` when the account has none.
+A medium `ListState`, `No matching teams` with Clear filters, in the table's `#empty` slot; `No teams yet` with Create team in a flush `Card` when the account has none.
 
 ### F. Load failure — `Alert` (conditional)
 
@@ -55,7 +55,7 @@ Variant CreateTeam only; it adds `AppHeader`, `Brand` and `Breadcrumb`.
 
 Creating a team is a full page in the creation frame of `create/create-page`, not a page body in `ConsoleLayout`: a `AppHeader` with no rail, a small outlined `IconButton` named `Back to Teams and permissions` that returns to the list, the `Brand` linking home, a `Breadcrumb` (`Teams and permissions` › `Create team`) and nothing on the right: the frame is for one task, so it carries no account control that does nothing. The form scrolls in the `main` under it, and its `SaveBar variant="centered"` floats at the bottom of that scroll region. Edit team is not a flow but a resource page: it renders in the default slot of `ConsoleLayout` (rail and header from the layout, no `main` of its own), sets the trail `Teams and permissions` › the team name with `ConsoleLayout.Breadcrumb`, and saves like a settings page: a floating `SaveBar` (You have unsaved changes., Discard, Save with ⌘ S) slides in once the team differs from what was saved, and leaves after a save or a Discard.
 
-### J. Permission matrix — `EmptyState` (CreateTeam, EditTeam)
+### J. Permission matrix — `ListState` (CreateTeam, EditTeam)
 
 The matrix is the `Table` compound composed by hand, `bordered`: `aria-label="Permissions granted by this team"` names it, `Table.Header` holds Resource, View and Edit as `Table.HeadCell`s, and each area is one `Table.Body` whose first `Table.Row` carries the area's group `Checkbox` and whose next rows are the resources, with a `Checkbox` per action in a centred `Table.Cell` (a dash for an action the resource does not have). When the filter matches nothing, a small `EmptyState` (`No matching permissions`) with Clear filter takes the table's place.
 

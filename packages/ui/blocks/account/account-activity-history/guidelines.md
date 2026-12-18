@@ -39,9 +39,9 @@ One `useCollection` over the events in the period, sorted by Date descending, `D
 
 `view="timeline"` reads the same matching events as a `Timeline` grouped by day, newest first, for a reader who follows a sequence rather than sorting columns. Each item shows the event as its title, the user as the actor, the time of day, the category icon as the marker, and a line with the category and the IP address with `Copy IP address`. The timeline sits on the page, not in a card, and fills the height left under the controls: the page root carries `data-layout-fill`, so `ConsoleLayout` gives it the main's height, and a `ScrollArea` with `fade` scrolls the events, fading the top and bottom edges only while there is more to scroll. The first 20 events show; while more match, an outlined Load more at the end of the list adds the next 20. The filter and the period still apply, Download CSV still exports every matching event, and `CollectionPreferences` goes, since a timeline has no columns or page size.
 
-### F. No match and empty period — `EmptyState` (required)
+### F. No match and empty period — `ListState`, `EmptyState` (required)
 
-Filters that hide every event fill the table's `#empty` slot with `No matching events` and Clear filters. A period with no events at all replaces the table with `No activity in this period` and a button that widens it to the next longer preset (`Show the last hour`, … `Show the last 90 days`). At 90 days, the retention limit, the button goes and the description says events are kept for 90 days.
+Filters that hide every event fill the table's `#empty` slot with a `ListState` (`size="medium"`): `No matching events` and Clear filters. A period with no events at all replaces the table with `No activity in this period` and a button that widens it to the next longer preset (`Show the last hour`, … `Show the last 90 days`). At 90 days, the retention limit, the button goes and the description says events are kept for 90 days.
 
 ### G. Load failure — `Alert` (conditional)
 

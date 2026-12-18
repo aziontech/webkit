@@ -53,9 +53,9 @@ describe('the no-match state of the account blocks', () => {
     async (_name, variant, title) => {
       const view = render(variant)
       const status = await waitFor(() => {
-        const found = Array.from(view.container.querySelectorAll('[role="status"]')).find((node) =>
-          node.textContent?.includes(title)
-        )
+        const found = Array.from(
+          view.container.querySelectorAll('[role="status"], [data-slot="list-state"]')
+        ).find((node) => node.textContent?.includes(title))
         expect(found).toBeTruthy()
         return found as HTMLElement
       })

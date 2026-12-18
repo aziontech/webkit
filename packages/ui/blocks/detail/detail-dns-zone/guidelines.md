@@ -51,9 +51,9 @@ One `CollectionControls` above the table, bound with `:property-filter-props` an
 
 `Card :padded="false"` around `DataTable :bordered="false"` bound to `useCollection`'s `tableProps` (row key, sorting, pages of 10 and the column visibility) and `:loading`. Name is `principal`. Type is plain text (A, AAAA, CNAME, MX, TXT), as DNS consoles show it, never a `TableCellCategory`. ID is `TableCellId` ("Copy record ID") and Value is `TableCellLink` with `copyable`, so their copy buttons stay pinned at the cell end while the text truncates; row actions are `TableCellActions` named after the record. Weight and Description stay blank when they do not apply; no dash, no "None".
 
-### I. Empty and no-match — `EmptyState`, `Button` (required)
+### I. Empty and no-match — `EmptyState`, `ListState`, `Button` (required)
 
-The table's `#empty` slot tells the two cases apart through `useCollection`'s `status`. A filter that matches nothing shows "No matching records" with Clear filters; a zone with no records shows "No records yet" with Add record and Import zone file.
+The table's `#empty` slot tells the two cases apart through `useCollection`'s `status`. A filter that matches nothing shows a medium `ListState` ("No matching records") with Clear filters in its `no-match-actions` slot; a zone with no records shows "No records yet" with Add record and Import zone file.
 
 ### J. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 

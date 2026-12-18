@@ -9,6 +9,7 @@
   import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
   import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import PageHeader from '@aziontech/ui/page-header'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellId from '@aziontech/ui/table-cell-id'
@@ -218,23 +219,24 @@
                     </TableCellActions>
                   </template>
                   <template #empty>
-                    <EmptyState
+                    <ListState
                       key="empty-state-1"
                       v-if="status === 'no-match'"
                       size="medium"
-                      icon="az az-filter-off"
-                      :title="copy.noMatchTitle"
-                      :description="copy.noMatchDescription"
+                      :count="tableProps.data.length"
+                      filtered
+                      :no-match="copy.noMatchTitle"
+                      :no-match-description="copy.noMatchDescription"
                     >
-                      <template #actions>
+                      <template #no-match-actions>
                         <Button
                           :label="copy.clearFilters"
-                          variant="outline"
+                          variant="secondary"
                           size="small"
                           @click="clearFilters"
                         />
                       </template>
-                    </EmptyState>
+                    </ListState>
                     <EmptyState
                       key="empty-state-2"
                       v-else

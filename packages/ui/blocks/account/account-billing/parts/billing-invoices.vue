@@ -7,6 +7,7 @@
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
+  import ListState from '@aziontech/ui/list-state'
   import PaymentBrand from '@aziontech/ui/payment-brand'
   import Subheader from '@aziontech/ui/subheader'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
@@ -126,7 +127,8 @@
     preferencesProps,
     status,
     matchingItems,
-    clearFilters
+    clearFilters,
+    filtersActive
   } = useCollection({
     items: invoiceRows,
     columns,
@@ -284,22 +286,22 @@
               </Tooltip>
             </template>
             <template #empty>
-              <EmptyState
-                :heading-level="3"
-                size="small"
-                icon="az az-search"
-                :title="copy.noMatchTitle"
-                :description="copy.noMatchDescription"
+              <ListState
+                size="medium"
+                :count="tableProps.data.length"
+                :filtered="filtersActive"
+                :no-match="copy.noMatchTitle"
+                :no-match-description="copy.noMatchDescription"
               >
-                <template #actions>
+                <template #no-match-actions>
                   <Button
                     :label="copy.clearFilters"
-                    variant="outline"
+                    variant="secondary"
                     size="small"
                     @click="clearFilters"
                   />
                 </template>
-              </EmptyState>
+              </ListState>
             </template>
             <template
               v-if="matchingItems.length > 0"

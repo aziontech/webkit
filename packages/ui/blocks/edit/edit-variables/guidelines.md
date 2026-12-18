@@ -57,9 +57,9 @@ The JSON view replaces the rows with one `Textarea` labeled Variables JSON over 
 
 `PanelFooter` holds an outlined medium Cancel `Button`, which closes the drawer and is disabled while saving, then the primary medium Save `Button` at the end (OD-1129-9), which submits the form and shows its loading state while saving. Save emits `save` with the pairs. When the save fails (`saveError` set), the drawer stays open with every row kept and a danger `Alert` at the top of `PanelBody` says why ("Variables not saved. You are offline; check your connection and save again."); pressing Save again retries.
 
-### K. List states — `EmptyState`, `Alert`, `Button` (required)
+### K. List states — `EmptyState`, `ListState`, `Alert`, `Button` (required)
 
-With no variables at all, the card holds a state-first-use `EmptyState` (`No variables yet`) with Create variable and Documentation (when `docsHref` is set). When the filter matches nothing, the table's `#empty` slot holds a no-match `EmptyState` (`No matching variables`) with an outlined Clear filters `Button`.
+With no variables at all, the card holds a state-first-use `EmptyState` (`No variables yet`) with Create variable and Documentation (when `docsHref` is set). When the filter matches nothing, the table's `#empty` slot holds a medium `ListState` (`filtered` from `filtersActive`, `No matching variables`) with a secondary Clear filters `Button` in its `no-match-actions` slot.
 
 ### L. Delete confirmation — `ConfirmDialog`, `Alert`, `Input`, `Button` (required)
 
@@ -195,7 +195,7 @@ Then delete the sample variables from `sample.ts` and their import. With no `sav
 - List: the variables list page with the controls row and table, from `variables` (the sample when left out); the drawer is closed. `loading` spins Refresh; the table draws skeleton rows only on a first load and keeps its rows during a refresh.
 - Load failed: `error` is set; a danger `Alert` with Retry replaces the controls row and table.
 - First use: `variables` is `[]`; the card holds the state-first-use `EmptyState` with Create variable.
-- No match: the filter matches nothing; the table shows the no-match `EmptyState` with Clear filters.
+- No match: the filter matches nothing; the table shows the no-match `ListState` with Clear filters.
 - Edit: a row's Edit opens the drawer on that variable; Save emits `save` with the variable and raises "<KEY> updated." once `saving` ends with no error.
 - Save failed: `saveError` is set when the save ends; the drawer stays open with its rows and a danger `Alert` above the sections.
 - Delete: a row's Delete opens the typed confirmation; confirming emits `delete` and raises "<KEY> deleted." once `deleting` ends with no error; a `deleteError` keeps the dialog open with a danger `Alert`.

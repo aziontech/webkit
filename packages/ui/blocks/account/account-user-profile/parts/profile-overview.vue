@@ -2,7 +2,7 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ContributionGraph from '@aziontech/ui/contribution-graph'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import Select from '@aziontech/ui/select'
   import Skeleton from '@aziontech/ui/skeleton'
   import StatTile from '@aziontech/ui/stat-tile'
@@ -117,7 +117,6 @@
   }
 
   const emptyTitle = computed(() => {
-    if (!filtered.value) return copy.value.historyEmptyTitle
     if (selectedDate.value && category.value === 'all')
       return copy.value.historyNothingOn(formatDay(selectedDate.value))
     return copy.value.historyNoMatchTitle
@@ -252,31 +251,30 @@
           />
         </div>
 
-        <EmptyState
-          :heading-level="3"
-          v-if="!loading && history.length === 0"
-          :title="emptyTitle"
-          :description="filtered ? copy.historyNoMatchDescription : copy.historyEmptyDescription"
-          icon="az az-history"
-          size="small"
+        <ListState
+          v-if="!loading && filtered && history.length === 0"
+          size="medium"
+          :count="0"
+          filtered
+          :no-match="emptyTitle"
+          :no-match-description="copy.historyNoMatchDescription"
         >
-          <template
-            v-if="filtered"
-            #actions
-          >
+          <template #no-match-actions>
             <Button
               type="button"
               :label="copy.resetFilters"
-              variant="outline"
+              variant="secondary"
               size="small"
               @click="resetFilters"
             />
           </template>
-        </EmptyState>
+        </ListState>
         <Timeline
           v-else
           :loading="loading"
           :loading-count="5"
+          :empty-title="copy.historyEmptyTitle"
+          :empty-description="copy.historyEmptyDescription"
           time-format="utc"
           :aria-label="copy.historyTitle"
           :heading-level="3"

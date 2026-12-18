@@ -41,9 +41,9 @@ The year `ToggleGroup` opens Overview, above everything it changes: the metrics,
 
 A year of daily contributions. A category `ToggleGroup` (All, Deploys, Functions, Security) in the card header filters the graph and the history below it; the metrics above stay the whole year. Days are squares; there is no shape switch. Picking a day filters the history below to it.
 
-### E. Contribution history — `Card`, `Timeline`, `Tag`, `Button`, `EmptyState` (required)
+### E. Contribution history — `Card`, `Timeline`, `Tag`, `Button`, `ListState` (required)
 
-The year's contributions grouped by month in a `Timeline`, newest first. With a day picked, a `Tag` names the day and Show all days clears it. No match shows an `EmptyState` with Reset filters; a user with no contributions sees one that says what will appear.
+The year's contributions grouped by month in a `Timeline`, newest first. With a day picked, a `Tag` names the day and Show all days clears it. No match shows a `ListState` (`size="medium"`) with Reset filters; a user with no contributions sees the `Timeline`'s own empty state, which says what will appear.
 
 ### F. Settings tabs — `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Input`, `Textarea`, `Select`, `PhoneInput`, `LanguageSelect`, `Switch`, `PasswordInput`, `PasswordRequirements`, `Alert`, `ThemePicker` (required)
 
@@ -117,7 +117,7 @@ Events: `save` (profile, notifications and preferences), `change-password` (`eve
 - SecuritySso: the same tab with `securityPolicy.ssoManaged` and `mfaEnforced` on; the controls are locked and say why.
 - Notifications: the Notifications tab (`active-tab` is `notifications`).
 - Preferences: the Preferences tab (`active-tab` is `preferences`).
-- Empty: a new user (`years` holds one year with no contributions); zero metrics, an empty graph and an EmptyState for the history.
+- Empty: a new user (`years` holds one year with no contributions); zero metrics, an empty graph and the Timeline's empty state for the history.
 - Loading: the first load (`loading`); skeletons in the header, the metrics, the graph and the history.
 - Error: the profile did not load (`error` is set); a danger Alert with Retry replaces the page.
 

@@ -40,9 +40,9 @@ One `useCollection` over the responses, `DataTable` bound with `v-bind="tablePro
 
 `TableCellActions` named after the response: Edit and Duplicate, then Delete in its own group. Duplicate emits `duplicate` right away; the server makes the copy (named `Copy of <title>`, so the unique-title rule holds) and the page refreshes the list. Delete, from the menu or the Delete key on a focused row, opens the confirmation.
 
-### G. No match — `EmptyState`, `Button` (required)
+### G. No match — `ListState`, `Button` (required)
 
-The table's `#empty` slot: `No matching responses` with Clear filters, which empties the search and the filter tokens.
+The table's `#empty` slot: a medium `ListState` (`filtered` from `filtersActive`), `No matching responses` with Clear filters, which empties the search and the filter tokens.
 
 ### H. Editor drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `PanelFooter` (required)
 

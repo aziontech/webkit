@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Checkbox from '@aziontech/ui/checkbox'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
+  import ListState from '@aziontech/ui/list-state'
   import OverflowCount from '@aziontech/ui/overflow-count'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
@@ -146,22 +146,23 @@
             </div>
           </div>
 
-          <EmptyState
+          <ListState
             v-if="!visibleGroups.length"
-            size="small"
-            icon="az az-search"
-            :title="copy.noSettingsMatch"
-            :description="copy.noMatchDescription(search)"
+            size="medium"
+            :count="visibleGroups.length"
+            :filtered="search.trim() !== ''"
+            :no-match="copy.noSettingsMatch"
+            :no-match-description="copy.noMatchDescription(search)"
           >
-            <template #actions>
+            <template #no-match-actions>
               <Button
                 :label="copy.clearSearch"
-                variant="outline"
+                variant="secondary"
                 size="small"
                 @click="search = ''"
               />
             </template>
-          </EmptyState>
+          </ListState>
 
           <div
             v-else
