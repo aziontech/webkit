@@ -108,7 +108,7 @@
     return hasRenderedContent([slots.default()] as VNodeArrayChildren) ? 1 : 0
   }
 
-  const listEmpty = () => !showOptions.value || !hasOptions() || rowCount() === 0
+  const listEmpty = computed(() => !showOptions.value || !hasOptions() || rowCount() === 0)
 
   const listState = () => {
     const count = rowCount()
@@ -124,7 +124,7 @@
       noMatch: props.noMatch,
       count,
       filtered: Boolean(slots.search) && count === 0,
-      'data-alone': listEmpty() || undefined,
+      'data-alone': listEmpty.value || undefined,
       class:
         'px-(--spacing-2xs) pb-(--spacing-2xs) data-[alone]:pt-(--spacing-2xs) data-[type=load-more]:px-0 data-[type=load-more]:pb-0',
       'data-testid': `${testId.value}__list-state`,
@@ -173,7 +173,7 @@
         },
         listAttrs: {
           'aria-busy': props.loading || props.loadingMore || undefined,
-          'data-empty': listEmpty() || undefined,
+          'data-empty': listEmpty.value || undefined,
           class: 'data-[empty]:py-0'
         },
         'data-slot': 'select-content',

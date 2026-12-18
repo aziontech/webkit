@@ -36,6 +36,6 @@ export const FADE_CLASS =
 
 export const FOOTER_CLASS =
   'm-0 flex min-w-0 flex-nowrap items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) border-0 overflow-x-auto overflow-y-hidden ' +
-  '-mx-(--spacing-2xs) -my-(--spacing-2xs) px-(--spacing-2xs) py-(--spacing-2xs) [scrollbar-width:none] [&>*]:shrink-0 ' +
-  '@max-2xl/prompt-input:col-start-2 @max-2xl/prompt-input:row-start-4 @max-2xl/prompt-input:-my-(--spacing-xs) @max-2xl/prompt-input:py-(--spacing-xs) ' +
+  '-my-(--spacing-2xs) px-(--spacing-2xs) py-(--spacing-2xs) [scrollbar-width:none] [&>*]:shrink-0 ' +
+  '@max-2xl/prompt-input:col-start-2 @max-2xl/prompt-input:row-start-4 @max-2xl/prompt-input:-mx-(--spacing-2xs) @max-2xl/prompt-input:-my-(--spacing-xs) @max-2xl/prompt-input:py-(--spacing-xs) ' +
   FADE_CLASS

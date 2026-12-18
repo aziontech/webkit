@@ -112,7 +112,7 @@
   const listLabel = computed<string>(() => t('fileTokenGroup.label'))
 
   const LIST_CLASS =
-    'm-0 flex w-full min-w-0 list-none flex-nowrap items-center gap-(--spacing-xs) overflow-x-auto overflow-y-hidden p-0 ' +
+    'relative m-0 flex w-full min-w-0 list-none flex-nowrap items-center gap-(--spacing-xs) overflow-x-auto overflow-y-hidden p-0 ' +
     '-my-(--spacing-2xs) py-(--spacing-2xs) [scrollbar-width:none] ' +
     FADE_CLASS
 

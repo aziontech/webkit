@@ -4,7 +4,6 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 
-import Chips from '../../examples/multi-select/chips.vue'
 import MultiSelect from '../components/input/multi-select'
 
 const tags = ['certificates', 'domains', 'firewall', 'functions']
@@ -51,7 +50,7 @@ describe('MultiSelect trigger layout (styled)', () => {
   })
 
   it('pads a wrapped chips field so no chip sits closer than 4px to the outline (A8-V-Input-2-6)', async () => {
-    const { container, getByTestId } = render(Chips)
+    const { container, getByTestId } = render(TagsField('200px', tags))
     const field = getByTestId('multi-select-trigger')
     await vi.waitFor(() => expect(field.hasAttribute('data-wrapped')).toBe(true))
     const outline = rect(field)

@@ -46,12 +46,12 @@ import SourcesDefault from '../../examples/sources/default.vue'
 import SplitButtonSizes from '../../examples/split-button/sizes.vue'
 import SwitchDefault from '../../examples/switch/default.vue'
 import TabsDefault from '../../examples/tabs/default.vue'
-import ThemeSwitcherDefault from '../../examples/theme-switcher/default.vue'
 import ToggleGroupSizes from '../../examples/toggle-group/sizes.vue'
 import TraceZoom from '../../examples/trace/zoom.vue'
 import TreeDefault from '../../examples/tree/default.vue'
 import ConversationHistory from '../components/ai/conversation-history/conversation-history.vue'
 import TableCellLink from '../components/data/table/table-cell-link/table-cell-link.vue'
+import ThemeSwitcher from '../components/input/theme-switcher/theme-switcher.vue'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
 
@@ -251,7 +251,7 @@ describe('tap targets on a coarse pointer (styled)', () => {
 
     it('ThemeSwitcher segments answer a tap across 44 x 44', async () => {
       await touch()
-      const view = await mount(ThemeSwitcherDefault)
+      const view = await mount(ThemeSwitcher)
       const segment = view.container.querySelector<HTMLElement>('[role="radio"]')!
       expect(segment.getBoundingClientRect().height).toBeLessThan(40)
       expect(hitSpan(segment, 'y')).toBeGreaterThanOrEqual(44)
@@ -267,7 +267,7 @@ describe('tap targets on a coarse pointer (styled)', () => {
 
     it('ThemeSwitcher segments are wide enough to tap and never cover a neighbour', async () => {
       await touch()
-      const view = await mount(ThemeSwitcherDefault)
+      const view = await mount(ThemeSwitcher)
       const segments = Array.from(view.container.querySelectorAll<HTMLElement>('[role="radio"]'))
       expect(segments).toHaveLength(3)
       for (const segment of segments) {

@@ -17,7 +17,7 @@
           :delay="50"
           :close-delay="300"
           aria-label="Acme"
-          class="w-full min-w-0"
+          class="@container/navigation w-full min-w-0"
         >
           <div class="flex min-w-0 items-center">
             <NavigationMenu.List>
@@ -177,7 +177,7 @@
               </NavigationMenu.Item>
             </NavigationMenu.List>
 
-            <div class="ms-auto hidden items-center sm:flex">
+            <div class="ms-auto hidden items-center @lg/navigation:flex">
               <NavigationMenu.Trigger href="https://example.com/contact/">
                 Contact
               </NavigationMenu.Trigger>
