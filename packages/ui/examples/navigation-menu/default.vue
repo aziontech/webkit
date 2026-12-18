@@ -17,9 +17,9 @@
           :delay="50"
           :close-delay="300"
           aria-label="Acme"
-          class="@container/navigation w-full min-w-0"
+          class="w-full min-w-0"
         >
-          <div class="flex min-w-0 items-center">
+          <div class="@container/navigation flex w-full min-w-0 items-center">
             <NavigationMenu.List>
               <NavigationMenu.Item value="solutions">
                 <NavigationMenu.Trigger> Solutions </NavigationMenu.Trigger>
