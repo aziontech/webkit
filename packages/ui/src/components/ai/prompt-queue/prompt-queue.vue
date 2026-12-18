@@ -192,7 +192,7 @@
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:text-(--text-default) focus-ring'
 
   const CHEVRON_CLASS =
-    'az az-chevron-right text-body-xs transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'az az-chevron-right text-body-xs transition-[rotate] duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90'
 </script>
 

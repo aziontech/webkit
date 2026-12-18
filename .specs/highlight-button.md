@@ -3,8 +3,8 @@ name: highlight-button
 category: action
 structure: monolithic
 status: implemented
-checksum: b7fff1421595d8f3400e77b06111d6c5951b9b5e83aa8186581035f429da240a
-spec_version: 15
+checksum: 90a97034399a791d0a46210314fd852663d6d3e552320da02f15b8fe1abff18b
+spec_version: 16
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4313-20621
@@ -100,7 +100,7 @@ Visually emphasized action trigger built on a violet gradient with a multicolor 
 | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------- |
 | hover / focus state change (border, text)                                                  | `transition-colors duration-fast-02 ease-productive-entrance`                                   | semantic (110ms · productive-entrance)                          | `motion-reduce:transition-none` |
 | press (the `--bg-hover` layer fades in)                                                    | `transition-opacity duration-fast-02 ease-productive-entrance` | semantic (fast-02 · productive-entrance) | `motion-reduce:transition-none` |
-| hover sweep (a gradient band crosses the surface start to end)                             | `transition-transform duration-slow-02 ease-productive-entrance` while hovered, from `-translate-x-full` to `translate-x-full` | semantic (slow-02 · productive entrance) | `motion-reduce:hidden` on the band; the scrim fades instead (`transition-opacity duration-moderate-02`, `motion-reduce:transition-none`) |
+| hover sweep (a gradient band crosses the surface start to end)                             | `transition-[translate] duration-slow-02 ease-productive-entrance` while hovered, from `-translate-x-full` to `translate-x-full` | semantic (slow-02 · productive entrance) | `motion-reduce:hidden` on the band; the scrim fades instead (`transition-opacity duration-moderate-02`, `motion-reduce:transition-none`) |
 | ambient glow behind the surface (decorative), on mount                                     | `animate-spin-settle` on a blurred multicolor gradient layer behind the surface: one eased turn | catalog `spin-settle` (4.2s, one run, rests on the static glow) | `motion-reduce:animate-none`    |
 
 ## Tokens

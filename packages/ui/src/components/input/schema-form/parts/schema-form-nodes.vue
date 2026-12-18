@@ -151,18 +151,12 @@
         >{{ summaryOf(node) }}</FieldDescription
       >
       <Transition
-        enter-active-class="
-          transition-all duration-fast-02 ease-productive-entrance motion-reduce:transition-none *:transition-opacity *:duration-fast-02
-          *:ease-productive-entrance *:motion-reduce:transition-none
-        "
-        enter-from-class="grid-rows-[0fr] *:opacity-0"
-        enter-to-class="grid-rows-[1fr] *:opacity-100"
-        leave-active-class="
-          transition-all duration-fast-02 ease-productive-exit motion-reduce:transition-none *:transition-opacity *:duration-fast-02
-          *:ease-productive-exit *:motion-reduce:transition-none
-        "
-        leave-from-class="grid-rows-[1fr] *:opacity-100"
-        leave-to-class="grid-rows-[0fr] *:opacity-0"
+        enter-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none"
+        enter-from-class="grid-rows-[0fr] opacity-0"
+        enter-to-class="grid-rows-[1fr] opacity-100"
+        leave-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+        leave-from-class="grid-rows-[1fr] opacity-100"
+        leave-to-class="grid-rows-[0fr] opacity-0"
       >
         <div
           v-if="openSections.has(node.path)"

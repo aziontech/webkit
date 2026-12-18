@@ -3,8 +3,8 @@ name: field
 category: input
 structure: composition
 status: implemented
-spec_version: 15
-checksum: 2267738ec5f0802cec4e1e811c524b1822d3a99a62b50885a4d56b6cf31dabc0
+spec_version: 16
+checksum: aa38ef610130ee0ffbf119c1d05f63092fdee6f7f2059406765bf0a295849c5c
 created: 2026-11-10
 last_updated: 2026-12-18
 ---
@@ -211,7 +211,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 | ----------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | choice card hover/focus | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 | collapsible set chevron | `transition-[rotate,color] duration-fast-02 ease-productive-entrance`, the chevron turns 90° (`rtl:` -90°) | `fast-02` | `motion-reduce:transition-none` |
-| collapsible set open / close | Vue `<Transition>` on the `v-show` group: `transition-all` from `grid-rows-[0fr]` to `grid-rows-[1fr]` with the content fading, `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none` |
+| collapsible set open / close | Vue `<Transition>` on the `v-show` group: `transition-[grid-template-rows,opacity]` from `grid-rows-[0fr] opacity-0` to `grid-rows-[1fr] opacity-100`, `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none` |
 
 ## Tokens
 

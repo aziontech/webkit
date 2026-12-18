@@ -4,8 +4,8 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 9
-checksum: 710334caec1e0f78b1811f2775508bc350bb66af7311f5498a763fd1d64b574b
+spec_version: 10
+checksum: 39d9fbc2830c59705ab7fb3182c738eab5eb3fd22c1e9fbbb443c20ce63890f1
 template: 2
 created: 2026-11-11
 last_updated: 2026-12-18
@@ -120,8 +120,8 @@ _No slots._
 | Trigger              | Animation / Transition                                                                                                                                                                                                              | Token                                               | Reduced-motion fallback         |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
 | toggle and row hover | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                                       | `fast-02`                                           | `motion-reduce:transition-none` |
-| list open/close      | Vue `Transition` on the list: `grid-rows-[0fr]` ↔ `grid-rows-[1fr]`, its content `*:opacity-0` ↔ `*:opacity-100`; enter `transition-all duration-fast-02 ease-productive-entrance` with `*:transition-opacity *:duration-fast-02 *:ease-productive-entrance`, leave the same with `ease-productive-exit` (the `Reasoning` disclosure) | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none`, `*:motion-reduce:transition-none` |
-| chevron              | `transition-transform duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`                                                                                                  | `fast-02`                                           | `motion-reduce:transition-none` |
+| list open/close      | Vue `Transition` on the list: `grid-rows-[0fr] opacity-0` ↔ `grid-rows-[1fr] opacity-100`; enter `transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-entrance`, leave the same with `ease-productive-exit` (one class string per state, the shared disclosure form) | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none` |
+| chevron              | `transition-[rotate] duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`                                                                                                  | `fast-02`                                           | `motion-reduce:transition-none` |
 
 ## Tokens
 

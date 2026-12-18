@@ -3,9 +3,9 @@ name: tool-call
 category: ai
 structure: monolithic
 status: implemented
-checksum: 9afe02af517ff70c26785d2f75540d6ece70c40fd42ea92b7597c460a84e615b
+checksum: 6644382a87382363cc08fdb1e495048b83371e923e9ac5f13552901768bc3b16
 stability: preview
-spec_version: 11
+spec_version: 12
 template: 2
 created: 2026-11-11
 last_updated: 2026-12-18
@@ -112,8 +112,8 @@ _No events._
 
 | Trigger                     | Animation / Transition                                                                                                                                                                                                                                                                                                                                        | Token                                               | Reduced-motion fallback         |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
-| details open/close          | Vue `Transition` on the details panel: `grid-rows-[0fr]` ↔ `grid-rows-[1fr]`, its content `*:opacity-0` ↔ `*:opacity-100`; enter `transition-all duration-fast-02 ease-productive-entrance` with `*:transition-opacity *:duration-fast-02 *:ease-productive-entrance`, leave the same with `ease-productive-exit` (the `Reasoning` disclosure); the gap above the panel is its own `var(--spacing-2xs)` margin inside the clipping wrapper, so it grows with it | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none`, `*:motion-reduce:transition-none` |
-| chevron open/close          | `transition-transform duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`                                                                                                                                                                                                                            | `fast-02`                                           | `motion-reduce:transition-none` |
+| details open/close          | Vue `Transition` on the details panel: `grid-rows-[0fr] opacity-0` ↔ `grid-rows-[1fr] opacity-100`; enter `transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-entrance`, leave the same with `ease-productive-exit` (one class string per state, the shared disclosure form); the gap above the panel is its own `var(--spacing-2xs)` margin inside the clipping wrapper, so it grows with it | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none` |
+| chevron open/close          | `transition-[rotate] duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`                                                                                                                                                                                                                            | `fast-02`                                           | `motion-reduce:transition-none` |
 | title hover                 | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                                                                                                                                                                 | `fast-02`                                           | `motion-reduce:transition-none` |
 | running / streaming spinner | `Spinner` inside `StatusIndicator`                                                                                                                                                                                                                                                                                                                            | component                                           | handled by `Spinner`            |
 

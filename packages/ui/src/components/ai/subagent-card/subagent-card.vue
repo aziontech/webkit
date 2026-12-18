@@ -180,7 +180,7 @@
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none group-hover/subagent-header:text-(--text-default)'
 
   const CHEVRON_CLASS =
-    'az az-chevron-right text-body-xs transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'az az-chevron-right text-body-xs transition-[rotate] duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90'
 </script>
 
@@ -288,58 +288,42 @@
       </p>
     </div>
     <Transition
-      enter-active-class="
-        transition-[grid-template-rows] duration-fast-02 ease-productive-entrance motion-reduce:transition-none *:transition-opacity *:duration-fast-02
-        *:ease-productive-entrance *:motion-reduce:transition-none
-      "
-      enter-from-class="grid-rows-[0fr] *:opacity-0"
-      enter-to-class="grid-rows-[1fr] *:opacity-100"
-      leave-active-class="
-        transition-[grid-template-rows] duration-fast-02 ease-productive-exit motion-reduce:transition-none *:transition-opacity *:duration-fast-02
-        *:ease-productive-exit *:motion-reduce:transition-none
-      "
-      leave-from-class="grid-rows-[1fr] *:opacity-100"
-      leave-to-class="grid-rows-[0fr] *:opacity-0"
+      enter-active-class="animate-fade-in motion-reduce:animate-none"
+      leave-active-class="animate-fade-out motion-reduce:animate-none"
     >
       <div
         v-if="expandable()"
         v-show="isOpen"
         :id="panelId"
         :data-testid="`${testId}__content`"
-        class="grid"
+        class="mt-(--spacing-2xs) flex flex-col gap-(--spacing-sm) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) pb-(--spacing-xs)"
       >
-        <div class="min-h-0 overflow-hidden">
-          <div
-            class="mt-(--spacing-2xs) flex flex-col gap-(--spacing-sm) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) pb-(--spacing-xs)"
+        <section
+          v-if="slots.input"
+          :aria-labelledby="`${uid}-input`"
+          class="flex flex-col gap-(--spacing-xs)"
+        >
+          <h4
+            :id="`${uid}-input`"
+            class="m-0 text-label-sm text-(--text-muted)"
           >
-            <section
-              v-if="slots.input"
-              :aria-labelledby="`${uid}-input`"
-              class="flex flex-col gap-(--spacing-xs)"
-            >
-              <h4
-                :id="`${uid}-input`"
-                class="m-0 text-label-sm text-(--text-muted)"
-              >
-                {{ t('subagentCard.input') }}
-              </h4>
-              <slot name="input" />
-            </section>
-            <section
-              v-if="slots.default"
-              :aria-labelledby="`${uid}-activity`"
-              class="flex flex-col gap-(--spacing-sm)"
-            >
-              <h4
-                :id="`${uid}-activity`"
-                class="m-0 text-label-sm text-(--text-muted)"
-              >
-                {{ t('subagentCard.activity') }}
-              </h4>
-              <slot />
-            </section>
-          </div>
-        </div>
+            {{ t('subagentCard.input') }}
+          </h4>
+          <slot name="input" />
+        </section>
+        <section
+          v-if="slots.default"
+          :aria-labelledby="`${uid}-activity`"
+          class="flex flex-col gap-(--spacing-sm)"
+        >
+          <h4
+            :id="`${uid}-activity`"
+            class="m-0 text-label-sm text-(--text-muted)"
+          >
+            {{ t('subagentCard.activity') }}
+          </h4>
+          <slot />
+        </section>
       </div>
     </Transition>
   </div>

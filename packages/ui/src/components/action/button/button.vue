@@ -138,7 +138,7 @@
 
   const ICON_CLASS =
     'shrink-0 text-[length:inherit] leading-none ' +
-    'transition-transform duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none ' +
+    'transition-[translate] duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none ' +
     'group-hover/button:data-animated:translate-x-0.5 rtl:group-hover/button:data-animated:-translate-x-0.5 ' +
     'group-data-[icon-position=trailing]/button:order-last'
 </script>
