@@ -28,6 +28,12 @@ export interface NetworkMapScene {
   pairs: readonly [NetworkMapCity, NetworkMapCity][]
 }
 
+function canvasColor(context: CanvasRenderingContext2D, color: string): string {
+  context.fillStyle = 'transparent'
+  context.fillStyle = color
+  return String(context.fillStyle)
+}
+
 function painter(
   surface: NetworkMapSurface,
   scene: NetworkMapScene,
@@ -42,9 +48,12 @@ function painter(
     ...motion,
     context: surface.context,
     flat: scene.flat,
-    ink: style.color,
-    accent: getComputedStyle(surface.canvas).color,
-    muted: style.getPropertyValue('--text-muted').trim() || style.color,
+    ink: canvasColor(surface.context, style.color),
+    accent: canvasColor(surface.context, getComputedStyle(surface.canvas).color),
+    muted: canvasColor(
+      surface.context,
+      style.getPropertyValue('--text-muted').trim() || style.color
+    ),
     font: `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
     opacity: scene.opacity
   }
