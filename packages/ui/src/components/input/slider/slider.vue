@@ -1,17 +1,49 @@
-<script setup lang="ts">
-  import { computed, type StyleValue, useAttrs } from 'vue'
+<script setup lang="ts" generic="TValue extends number | [number, number] = number">
+  import { computed, ref, type StyleValue, useAttrs, useId } from 'vue'
 
-  import { eventDirection } from '../../../composables/use-direction'
+  import { resolveDirection } from '../../../composables/use-direction'
   import { useFieldControl } from '../../../composables/use-field-control'
   import { intlLocale, useTranslate } from '../../../composables/use-translate'
-  import { roundToDecimals } from '../../../utils/step-math'
+  import * as en from '../../../locales/en'
+  import { useSliderPointer } from './composables/use-slider-pointer'
+  import { inputAttrsOf } from './lib/slider-attrs'
+  import {
+    CONTROL_CLASS,
+    FILL_CLASS,
+    INPUT_CLASS,
+    MARKS_CLASS,
+    REFERENCE_CLASS,
+    REFERENCES_CLASS,
+    ROOT_CLASS,
+    THUMB_CLASS,
+    TICK_CLASS,
+    TICKS_CLASS,
+    TRACK_CLASS
+  } from './lib/slider-classes'
+  import {
+    fillStyleOf,
+    fractionIn,
+    keyTargetOf,
+    NAVIGATION_KEYS,
+    referenceLabelsOf,
+    referencesIn,
+    snapTo,
+    stepValuesOf,
+    thumbStyleOf,
+    tickMarksOf
+  } from './lib/slider-scale'
 
-  defineOptions({ name: 'Slider', inheritAttrs: false })
+  /** Direction of the track. */
+  export type SliderOrientation = 'horizontal' | 'vertical'
+  /** The start and end values of a range. */
+  export type SliderRange = [number, number]
+  /** One value, or a range of two. */
+  export type SliderValue = number | SliderRange
 
   export interface SliderProps {
-    /** Lowest selectable value; the start end of the track (left in LTR, right in RTL). */
+    /** Lowest selectable value; the start end of the track (left in LTR, right in RTL, bottom when vertical). */
     min?: number
-    /** Highest selectable value; the end of the track (right in LTR, left in RTL). */
+    /** Highest selectable value; the end of the track (right in LTR, left in RTL, top when vertical). */
     max?: number
     /** Increment between selectable values, used by dragging and the arrow keys. */
     step?: number
@@ -25,11 +57,20 @@
     ariaLabel?: string
     /** Shows a tick mark at every step when the range has at most 21 positions. */
     ticks?: boolean
-    /** Values marked and labelled under the track; entries outside min and max are ignored. */
+    /** Values marked and labelled beside the track; entries outside min and max are ignored. */
     referenceValues?: number[]
     /** Text appended verbatim to the reference labels and to the announced value. */
     unit?: string
+    /** Direction of the track: horizontal, or vertical with the minimum at the bottom. */
+    orientation?: SliderOrientation
+    /** Accessible name of the start thumb of a range; defaults to the slider name plus Minimum. */
+    startAriaLabel?: string
+    /** Accessible name of the end thumb of a range; defaults to the slider name plus Maximum. */
+    endAriaLabel?: string
   }
+
+  defineOptions({ name: 'Slider', inheritAttrs: false })
+
   const props = withDefaults(defineProps<SliderProps>(), {
     min: 0,
     max: 100,
@@ -40,258 +81,288 @@
     ariaLabel: '',
     ticks: false,
     referenceValues: () => [],
-    unit: ''
+    unit: '',
+    orientation: 'horizontal',
+    startAriaLabel: '',
+    endAriaLabel: ''
   })
 
   const emit = defineEmits<{
     /** Committed value, once per pointer release or keyboard step. */
-    change: [value: number]
+    change: [value: TValue]
   }>()
 
-  /** Current value. */
-  const model = defineModel<number>({ default: 0 })
+  /** Current value: a number for one thumb, a start and end tuple for a range. */
+  const model = defineModel<TValue>({ default: undefined as never })
 
   const attrs = useAttrs()
+  const attrText = (key: string) => {
+    const value = attrs[key]
+    return typeof value === 'string' ? value : undefined
+  }
 
   const {
+    field,
     controlId,
     describedBy,
     invalid: isInvalid,
     disabled: isDisabled
   } = useFieldControl({
-    id: () => attrs['id'] as string | undefined,
-    describedBy: () => attrs['aria-describedby'] as string | undefined,
+    id: () => attrText('id'),
+    describedBy: () => attrText('aria-describedby'),
     invalid: () => props.invalid,
     disabled: () => props.disabled
   })
 
-  const MAX_TICK_POSITIONS = 21
-  const NAVIGATION_KEYS = new Set([
-    'ArrowLeft',
-    'ArrowRight',
-    'ArrowUp',
-    'ArrowDown',
-    'PageUp',
-    'PageDown',
-    'Home',
-    'End'
-  ])
+  const { t, locale } = useTranslate({ slider: en.slider })
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'slider')
+  const uid = useId()
+  const nameId = `${uid}-name`
+  const thumbNameIds = [`${uid}-start`, `${uid}-end`]
 
-  const inputAttrs = computed(() => {
-    const rest: Record<string, unknown> = { ...attrs }
-    delete rest['class']
-    delete rest['style']
-    delete rest['data-testid']
-    return rest
+  const controlEl = ref<HTMLElement | null>(null)
+
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'slider'
   })
 
-  const span = computed(() => props.max - props.min)
+  const isRange = computed(() => Array.isArray(model.value))
+  const isVertical = computed(() => props.orientation === 'vertical')
+  const scale = computed(() => ({ min: props.min, max: props.max, step: props.step }))
 
-  const fractionOf = (value: number): number => {
-    if (span.value <= 0) return 0
-    return Math.min(1, Math.max(0, (value - props.min) / span.value))
-  }
+  const values = computed<number[]>(() => {
+    const current: SliderValue = model.value ?? 0
+    return Array.isArray(current) ? [current[0], current[1]] : [current]
+  })
 
-  const fill = computed(() => `${fractionOf(model.value) * 100}%`)
-  const rootStyle = computed<StyleValue>(() => [{ '--slider-fill': fill.value }, attrs['style']])
+  const inputAttrs = computed(() => inputAttrsOf(attrs))
 
-  const { locale } = useTranslate()
+  const fractionOf = (value: number) => fractionIn(scale.value, value)
+  const fractions = computed(() => values.value.map(fractionOf))
+
+  const fillStyle = computed(() => fillStyleOf(fractions.value, isRange.value, isVertical.value))
+  const thumbStyle = (index: number) => thumbStyleOf(fractions.value[index] ?? 0, isVertical.value)
+
+  const rootStyle = computed(() => attrs['style'] as StyleValue)
+
   const numberFormat = computed(() => new Intl.NumberFormat(intlLocale(locale.value)))
   const withUnit = (value: number) => `${numberFormat.value.format(value)}${props.unit}`
 
-  const valueText = computed(() => (props.unit ? withUnit(model.value) : undefined))
-
-  const references = computed(() =>
-    [...new Set(props.referenceValues)]
-      .filter((value) => value >= props.min && value <= props.max)
-      .sort((a, b) => a - b)
-  )
-
-  const stepValues = computed(() => {
-    if (!props.ticks || span.value <= 0 || props.step <= 0) return []
-    const positions = Math.floor(span.value / props.step) + 1
-    if (positions > MAX_TICK_POSITIONS) return []
-    return Array.from({ length: positions }, (_, index) => props.min + index * props.step)
+  const baseLabelledBy = computed(() => {
+    if (props.ariaLabel) return nameId
+    return attrText('aria-labelledby') || field?.labelId.value
   })
 
+  const thumbs = computed(() =>
+    values.value.map((value, index) => {
+      const own = index === 0 ? props.startAriaLabel : props.endAriaLabel
+      const single = !isRange.value
+      const id = index === 0 ? controlId.value : controlId.value && `${controlId.value}-end`
+      const labelledBy = single
+        ? attrText('aria-labelledby')
+        : own
+          ? undefined
+          : [baseLabelledBy.value, thumbNameIds[index]].filter(Boolean).join(' ')
+      return {
+        index,
+        value,
+        id,
+        ariaLabel: single ? props.ariaLabel || undefined : own || undefined,
+        labelledBy: labelledBy || undefined,
+        valueText: props.unit ? withUnit(value) : undefined,
+        bounds: boundsOf(index),
+        style: thumbStyle(index)
+      }
+    })
+  )
+
+  const references = computed(() => referencesIn(scale.value, props.referenceValues))
   const tickMarks = computed(() =>
-    [...new Set([...stepValues.value, ...references.value])]
-      .sort((a, b) => a - b)
-      .map((value) => ({ value, fraction: fractionOf(value) }))
+    tickMarksOf(scale.value, [...stepValuesOf(scale.value, props.ticks), ...references.value])
   )
+  const referenceLabels = computed(() => referenceLabelsOf(scale.value, references.value, withUnit))
 
-  const referenceLabels = computed(() => {
-    const last = references.value.length - 1
-    return references.value.map((value, index) => ({
-      value,
-      fraction: fractionOf(value),
-      label: withUnit(value),
-      align: last === 0 ? 'center' : index === 0 ? 'start' : index === last ? 'end' : 'center'
-    }))
+  const interactive = computed(() => !isDisabled.value && !props.readonly)
+
+  function boundsOf(index: number): [number, number] {
+    if (!isRange.value) return [props.min, props.max]
+    const [start = props.min, end = props.max] = values.value
+    return index === 0 ? [props.min, end] : [start, props.max]
+  }
+
+  const toModel = (value: SliderValue) => value as TValue
+
+  function setThumb(index: number, value: number): TValue | null {
+    const [low, high] = boundsOf(index)
+    const next = Math.min(high, Math.max(low, snapTo(scale.value, value)))
+    if (next === values.value[index]) return null
+    let updated: SliderValue = next
+    if (isRange.value) {
+      const pair: SliderRange = [values.value[0] ?? props.min, values.value[1] ?? props.max]
+      pair[index] = next
+      updated = pair
+    }
+    const result = toModel(updated)
+    model.value = result
+    return result
+  }
+
+  function onKeydown(event: KeyboardEvent, index: number) {
+    if (!NAVIGATION_KEYS.has(event.key) || event.altKey || event.ctrlKey || event.metaKey) return
+    event.preventDefault()
+    if (!interactive.value) return
+    const rtl = resolveDirection(controlEl.value) === 'rtl'
+    const current = values.value[index] ?? props.min
+    const target = keyTargetOf(event, current, boundsOf(index), props.step, rtl)
+    if (target === undefined) return
+    const next = setThumb(index, target)
+    if (next !== null) emit('change', next)
+  }
+
+  function onInput(event: Event, index: number) {
+    const input = event.target
+    if (!(input instanceof HTMLInputElement)) return
+    if (interactive.value) setThumb(index, input.valueAsNumber)
+    input.value = String(values.value[index])
+  }
+
+  function onChange(event: Event, index: number) {
+    const input = event.target
+    if (!(input instanceof HTMLInputElement)) return
+    input.value = String(values.value[index])
+  }
+
+  const { dragging, onPointerdown, onPointermove, onPointerup } = useSliderPointer({
+    controlEl,
+    scale,
+    values,
+    vertical: isVertical,
+    range: isRange,
+    disabled: isDisabled,
+    readonly: () => props.readonly,
+    setThumb,
+    commit: (value) => emit('change', value)
   })
-
-  const restore = (event: Event) => {
-    const target = event.target as globalThis.HTMLInputElement
-    target.value = String(model.value)
-  }
-
-  function onInput(event: Event) {
-    if (isDisabled.value) return
-    if (props.readonly) {
-      restore(event)
-      return
-    }
-    model.value = (event.target as globalThis.HTMLInputElement).valueAsNumber
-  }
-
-  function onChange(event: Event) {
-    if (isDisabled.value) return
-    if (props.readonly) {
-      restore(event)
-      return
-    }
-    emit('change', (event.target as globalThis.HTMLInputElement).valueAsNumber)
-  }
-
-  const LARGE_STEP = 10
-
-  function snap(value: number): number {
-    const steps = Math.round((value - props.min) / props.step)
-    const onGrid = roundToDecimals(props.min + steps * props.step, props.min, props.step)
-    return Math.min(props.max, Math.max(props.min, onGrid))
-  }
-
-  function keyDelta(event: globalThis.KeyboardEvent): number | undefined {
-    const large = props.step * LARGE_STEP
-    if (event.key === 'PageUp') return large
-    if (event.key === 'PageDown') return -large
-    const rtl = eventDirection(event) === 'rtl'
-    const signs: Partial<Record<string, number>> = {
-      ArrowUp: 1,
-      ArrowDown: -1,
-      ArrowRight: rtl ? -1 : 1,
-      ArrowLeft: rtl ? 1 : -1
-    }
-    const sign = signs[event.key]
-    if (sign === undefined) return undefined
-    if (event.shiftKey) return sign * large
-    const horizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight'
-    return rtl && horizontal ? sign * props.step : undefined
-  }
-
-  function onKeydown(event: globalThis.KeyboardEvent) {
-    if (props.readonly && NAVIGATION_KEYS.has(event.key)) {
-      event.preventDefault()
-      return
-    }
-    if (isDisabled.value || event.altKey || event.ctrlKey || event.metaKey) return
-    const delta = keyDelta(event)
-    if (delta === undefined) return
-    event.preventDefault()
-    const next = snap(model.value + delta)
-    if (next === model.value) return
-    model.value = next
-    emit('change', next)
-  }
-
-  function onPointerdown(event: globalThis.PointerEvent) {
-    if (!props.readonly) return
-    event.preventDefault()
-    const target = event.currentTarget as globalThis.HTMLInputElement
-    target.focus()
-  }
-
-  const ROOT_CLASS =
-    'group flex w-full min-w-0 flex-col gap-(--spacing-2xs) [--slider-accent:var(--accent)] [--slider-track:var(--bg-surface)] [--slider-track-border:var(--border-default)] ' +
-    '[--slider-tick:var(--border-strong)] [--slider-label:var(--text-muted)] ' +
-    'data-[readonly]:not-data-[disabled]:[--slider-accent:var(--text-muted)] ' +
-    'data-[invalid]:not-data-[disabled]:[--slider-accent:var(--danger-mark)] data-[invalid]:not-data-[disabled]:[--slider-track-border:var(--danger-border)] ' +
-    'data-[disabled]:[--slider-accent:var(--text-disabled)] data-[disabled]:[--slider-track:var(--bg-disabled)] data-[disabled]:[--slider-tick:var(--text-disabled)] ' +
-    'data-[disabled]:[--slider-label:var(--text-disabled)]'
-
-  const INPUT_CLASS =
-    'block h-10 w-full min-w-0 cursor-pointer appearance-none bg-transparent ' +
-    'focus-visible:outline-none ' +
-    'group-data-[readonly]:cursor-default ' +
-    'disabled:cursor-not-allowed [&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:rounded-(--shape-control) ' +
-    '[&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--slider-accent)_var(--slider-fill),var(--slider-track)_var(--slider-fill))] ' +
-    'rtl:[&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_left,var(--slider-accent)_var(--slider-fill),var(--slider-track)_var(--slider-fill))] ' +
-    '[&::-webkit-slider-runnable-track]:inset-ring [&::-webkit-slider-runnable-track]:inset-ring-(--slider-track-border) [&::-webkit-slider-thumb]:-mt-1.5 ' +
-    '[&::-webkit-slider-thumb]:box-border [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-(--shape-control) ' +
-    '[&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-(--slider-accent) [&::-webkit-slider-thumb]:bg-(--bg-surface) [&::-webkit-slider-thumb]:transition-colors ' +
-    '[&::-webkit-slider-thumb]:duration-fast-02 [&::-webkit-slider-thumb]:ease-productive-entrance motion-reduce:[&::-webkit-slider-thumb]:transition-none ' +
-    'enabled:hover:[&::-webkit-slider-thumb]:bg-[linear-gradient(var(--bg-hover),var(--bg-hover))] focus-visible:[&::-webkit-slider-thumb]:ring-2 ' +
-    'focus-visible:[&::-webkit-slider-thumb]:ring-(--ring-color) focus-visible:[&::-webkit-slider-thumb]:ring-offset-2 focus-visible:[&::-webkit-slider-thumb]:ring-offset-(--bg-canvas) ' +
-    '[&::-moz-range-track]:h-1 [&::-moz-range-track]:rounded-(--shape-control) [&::-moz-range-track]:bg-(--slider-track) [&::-moz-range-track]:inset-ring ' +
-    '[&::-moz-range-track]:inset-ring-(--slider-track-border) [&::-moz-range-progress]:h-1 [&::-moz-range-progress]:rounded-(--shape-control) ' +
-    '[&::-moz-range-progress]:bg-(--slider-accent) [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-(--shape-control) ' +
-    '[&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-(--slider-accent) [&::-moz-range-thumb]:bg-(--bg-surface) [&::-moz-range-thumb]:transition-colors ' +
-    '[&::-moz-range-thumb]:duration-fast-02 [&::-moz-range-thumb]:ease-productive-entrance motion-reduce:[&::-moz-range-thumb]:transition-none ' +
-    'enabled:hover:[&::-moz-range-thumb]:bg-[linear-gradient(var(--bg-hover),var(--bg-hover))] focus-visible:[&::-moz-range-thumb]:ring-2 ' +
-    'focus-visible:[&::-moz-range-thumb]:ring-(--ring-color) focus-visible:[&::-moz-range-thumb]:ring-offset-2 focus-visible:[&::-moz-range-thumb]:ring-offset-(--bg-canvas)'
-
-  const REFERENCE_CLASS =
-    'relative col-start-1 row-start-1 w-max whitespace-nowrap text-label-sm text-(--slider-label) start-[calc(var(--spacing)*2_+_(100%_-_var(--spacing)*4)*var(--slider-mark))] ' +
-    'data-[align=center]:-translate-x-1/2 data-[align=end]:-translate-x-full ' +
-    'rtl:data-[align=center]:translate-x-1/2 rtl:data-[align=end]:translate-x-full'
 </script>
 
 <template>
   <div
     data-slot="slider"
     :data-testid="testId"
+    :data-orientation="orientation"
+    :data-range="isRange || null"
     :data-disabled="isDisabled || null"
     :data-readonly="readonly || null"
     :data-invalid="isInvalid || null"
     :style="rootStyle"
     :class="[ROOT_CLASS, attrs['class']]"
   >
-    <input
-      type="range"
-      :value="model"
-      :min="min"
-      :max="max"
-      :step="step"
-      :disabled="isDisabled"
-      :aria-label="ariaLabel || undefined"
-      :aria-valuetext="valueText"
-      :aria-readonly="readonly || undefined"
-      :aria-invalid="isInvalid || undefined"
-      :data-testid="`${testId}__input`"
-      v-bind="inputAttrs"
-      :id="controlId"
-      :aria-describedby="describedBy"
-      :class="INPUT_CLASS"
-      @input="onInput"
-      @change="onChange"
-      @keydown="onKeydown"
+    <div
+      ref="controlEl"
+      :data-testid="`${testId}__control`"
+      :data-orientation="orientation"
+      :class="CONTROL_CLASS"
       @pointerdown="onPointerdown"
-    />
+      @mousedown.prevent
+      @pointermove="onPointermove"
+      @pointerup="onPointerup"
+      @pointercancel="onPointerup"
+      @lostpointercapture="onPointerup"
+    >
+      <div
+        :data-testid="`${testId}__track`"
+        :data-orientation="orientation"
+        :class="TRACK_CLASS"
+      >
+        <div
+          :data-testid="`${testId}__fill`"
+          :data-orientation="orientation"
+          :style="fillStyle"
+          :class="FILL_CLASS"
+        />
+      </div>
+      <span
+        v-for="thumb in thumbs"
+        :key="thumb.index"
+        :data-testid="`${testId}__thumb`"
+        :data-thumb-index="thumb.index"
+        :data-orientation="orientation"
+        :data-interactive="interactive || null"
+        :data-dragging="dragging === thumb.index || null"
+        :style="thumb.style"
+        :class="THUMB_CLASS"
+      >
+        <input
+          type="range"
+          :value="thumb.value"
+          :min="thumb.bounds[0]"
+          :max="thumb.bounds[1]"
+          :step="step"
+          :disabled="isDisabled"
+          :aria-label="thumb.ariaLabel"
+          :aria-labelledby="thumb.labelledBy"
+          :aria-valuetext="thumb.valueText"
+          :aria-orientation="orientation === 'vertical' ? 'vertical' : undefined"
+          :data-orientation="orientation"
+          :aria-readonly="readonly || undefined"
+          :aria-invalid="isInvalid || undefined"
+          :data-testid="`${testId}__input`"
+          v-bind="inputAttrs"
+          :id="thumb.id"
+          :aria-describedby="describedBy"
+          :class="INPUT_CLASS"
+          @input="onInput($event, thumb.index)"
+          @change="onChange($event, thumb.index)"
+          @keydown="onKeydown($event, thumb.index)"
+        />
+      </span>
+    </div>
+    <span
+      v-if="isRange && ariaLabel"
+      :id="nameId"
+      hidden
+      >{{ ariaLabel }}</span
+    >
+    <template v-if="isRange">
+      <span
+        v-for="(id, index) in thumbNameIds"
+        :id="id"
+        :key="id"
+        hidden
+        >{{ index === 0 ? t('slider.start') : t('slider.end') }}</span
+      >
+    </template>
     <div
       v-if="tickMarks.length"
       aria-hidden="true"
-      class="flex w-full flex-col gap-(--spacing-2xs)"
+      :data-orientation="orientation"
+      :class="MARKS_CLASS"
     >
-      <div class="relative h-1.5 w-full">
+      <div
+        :data-orientation="orientation"
+        :class="TICKS_CLASS"
+      >
         <span
           v-for="mark in tickMarks"
           :key="mark.value"
           :data-testid="`${testId}__tick`"
+          :data-orientation="orientation"
           :style="{ '--slider-mark': mark.fraction }"
-          class="absolute top-0 h-full w-px -translate-x-1/2 bg-(--slider-tick) rtl:translate-x-1/2 start-[calc(var(--spacing)*2_+_(100%_-_var(--spacing)*4)*var(--slider-mark))]"
+          :class="TICK_CLASS"
         />
       </div>
       <div
         v-if="referenceLabels.length"
-        class="grid w-full"
+        :data-orientation="orientation"
+        :class="REFERENCES_CLASS"
       >
         <span
           v-for="reference in referenceLabels"
           :key="reference.value"
           :data-testid="`${testId}__reference`"
           :data-align="reference.align"
+          :data-orientation="orientation"
           :style="{ '--slider-mark': reference.fraction }"
           :class="REFERENCE_CLASS"
         >
