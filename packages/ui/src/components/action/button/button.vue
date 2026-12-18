@@ -99,17 +99,18 @@
     "after:content-[''] after:transition-opacity after:duration-fast-02 after:ease-productive-entrance hover:before:opacity-100 active:after:opacity-100 " +
     'motion-reduce:before:transition-none motion-reduce:after:transition-none ' +
     'not-data-[inert]:data-[variant=primary]:bg-(--primary) not-data-[inert]:data-[variant=primary]:text-(--primary-foreground) ' +
-    'not-data-[inert]:data-[variant=primary]:before:bg-(--bg-hover) not-data-[inert]:data-[variant=primary]:after:bg-(--bg-active) ' +
+    'not-data-[inert]:data-[variant=primary]:before:bg-(--bg-hover) not-data-[inert]:data-[variant=primary]:after:bg-(--bg-hover) ' +
     'not-data-[inert]:data-[variant=secondary]:bg-(--secondary) not-data-[inert]:data-[variant=secondary]:text-(--secondary-foreground) ' +
-    'not-data-[inert]:data-[variant=secondary]:before:bg-(--bg-hover) not-data-[inert]:data-[variant=secondary]:after:bg-(--bg-active) ' +
+    'not-data-[inert]:data-[variant=secondary]:before:bg-(--secondary-foreground) not-data-[inert]:data-[variant=secondary]:after:bg-(--secondary-foreground) ' +
+    'not-data-[inert]:data-[variant=secondary]:hover:before:opacity-12 not-data-[inert]:data-[variant=secondary]:active:after:opacity-12 ' +
     'not-data-[inert]:data-[variant=outline]:border not-data-[inert]:data-[variant=outline]:border-(--border-default) ' +
     'not-data-[inert]:data-[variant=outline]:bg-(--bg-surface) not-data-[inert]:data-[variant=outline]:text-(--text-default) ' +
-    'not-data-[inert]:data-[variant=outline]:before:bg-(--bg-mask) not-data-[inert]:data-[variant=outline]:after:bg-(--bg-active) ' +
+    'not-data-[inert]:data-[variant=outline]:before:bg-(--bg-mask) not-data-[inert]:data-[variant=outline]:after:bg-(--bg-hover) ' +
     'not-data-[inert]:data-[variant=ghost]:bg-transparent not-data-[inert]:data-[variant=ghost]:text-(--text-default) ' +
-    'not-data-[inert]:data-[variant=ghost]:before:bg-(--bg-mask) not-data-[inert]:data-[variant=ghost]:after:bg-(--bg-active) ' +
+    'not-data-[inert]:data-[variant=ghost]:before:bg-(--bg-mask) not-data-[inert]:data-[variant=ghost]:after:bg-(--bg-hover) ' +
     'not-data-[inert]:data-[variant=danger]:border not-data-[inert]:data-[variant=danger]:border-(--danger-border) ' +
     'not-data-[inert]:data-[variant=danger]:bg-(--danger) not-data-[inert]:data-[variant=danger]:text-(--danger-foreground) ' +
-    'not-data-[inert]:data-[variant=danger]:before:bg-(--bg-hover) not-data-[inert]:data-[variant=danger]:after:bg-(--bg-active) ' +
+    'not-data-[inert]:data-[variant=danger]:before:bg-(--bg-hover) not-data-[inert]:data-[variant=danger]:after:bg-(--bg-hover) ' +
     'not-data-[inert]:data-[variant=link]:bg-transparent not-data-[inert]:data-[variant=link]:text-(--text-link) ' +
     'not-data-[inert]:data-[variant=link]:underline-offset-2 not-data-[inert]:data-[variant=link]:transition-colors ' +
     'not-data-[inert]:data-[variant=link]:duration-fast-02 not-data-[inert]:data-[variant=link]:ease-productive-entrance ' +
@@ -137,7 +138,7 @@
 
   const ICON_CLASS =
     'shrink-0 text-[length:inherit] leading-none ' +
-    'transition-[translate] duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none ' +
+    'transition-transform duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none ' +
     'group-hover/button:data-animated:translate-x-0.5 rtl:group-hover/button:data-animated:-translate-x-0.5 ' +
     'group-data-[icon-position=trailing]/button:order-last'
 </script>

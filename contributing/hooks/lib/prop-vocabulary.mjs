@@ -341,6 +341,7 @@ const VARIANT_EXTRAS = {
   backdrop: ['globe', 'map', 'network'],
   'bento-grid': ['surface', 'canvas', 'none'],
   brand: ['default', 'reduced', 'extended', 'tagline'],
+  'button-group': ['contained'],
   'call-to-action': ['panel', 'split', 'lead', 'announcement'],
   card: ['default', 'integration'],
   'card-grid': ['gap', 'divider', 'frame', 'surface', 'canvas', 'none'],

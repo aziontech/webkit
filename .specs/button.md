@@ -3,11 +3,12 @@ name: button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 13
+spec_version: 16
 template: 2
-checksum: 9035e9d876d5c6a1c59488e1688b16552ce924242b1a3557cdb680664dd39e68
+checksum: ca6ee0a8a39dca971d624414b81a51e23d8ed207df09df4a633f20b15333176f
 created: 2026-05-22
-last_updated: 2026-12-09
+last_updated: 2026-12-18
+checksum: 8ff4b84027f56d07a545e44aa6067b764c03060879a03ef347bd79150c26af80
 ---
 
 # Button — Component Spec
@@ -37,7 +38,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 
 ## Related
 
-- `icon-button`: icon-only counterpart with the same sizes and a required `ariaLabel`; its `ghost` variant matches this one.
+- `icon-button`: icon-only counterpart with the same sizes and a required accessible name (`aria-label`); its `ghost` variant matches this one.
 - `split-button`: joins a Button to a chevron menu of related actions.
 - `highlight-button`: the same prop surface without `variant`, drawn with the brand gradient and a rotating glow rim.
 - `link`: a text link that navigates to a page, resource or URL.
@@ -86,7 +87,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 | ---------------- | ------------------------------------------------------------------------ | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `label`          | `string`                                                                 | `''`        | false    | Visible label text, the fallback of the default slot (pass one or the other). Use `IconButton` for icon-only controls.                               |
 | `variant`        | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger' \| 'link'` | `'primary'` | false    | Visual variant. `link` draws an inline text action in the link colour, with no box.                                                                  |
-| `size`           | `'small' \| 'medium' \| 'large'`                                         | `'large'`   | false    | Size token; affects height, padding, and typography.                                                                                                 |
+| `size`           | `'small' \| 'medium' \| 'large'`                                         | `'large'`   | false    | Size token; affects height, padding, and typography. Does not apply to `variant="link"`.                                                             |
 | `disabled`       | `boolean`                                                                | `false`     | false    | Disables interaction and applies disabled tokens.                                                                                                    |
 | `loading`        | `boolean`                                                                | `false`     | false    | Shows loading state and disables activation.                                                                                                         |
 | `icon`           | `string`                                                                 | `''`        | false    | Azion icon class for the icon drawn beside the label.                                                                                                |
@@ -114,7 +115,8 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`, `hover`, `focus-visible`, `active` (pressed), `disabled`
+- Hover and pressed are two stacked state layers: hover fades in the `::before` layer, pressed (`:active`) adds the `::after` layer on top, one step darker than hover. `primary` and `danger` use `--bg-hover` for both; `outline` and `ghost` hover with `--bg-mask` and press with `--bg-hover`; `secondary` draws both layers in `--secondary-foreground` at 12 %, so its hover lightens the dark fill in the light theme and darkens the light fill in the dark theme.
 - `data-disabled` mirrors the `disabled` prop; `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
 - An inert link (an `href` while disabled or loading) renders `<a>` without its `href`, with `role="link"`, `aria-disabled="true"` and `tabindex="-1"`, so a middle click, the context menu, Copy link or a drag never follow it; the `href` comes back when it is active again.
 - Focusable disabled: an `aria-disabled="true"` attribute (with `disabled` false) keeps the button in the tab order but makes it inert (`data-disabled`, `data-inert`, the disabled look, no `click`), for a control whose availability changes while focus moves past it
@@ -132,21 +134,24 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 
 | Trigger                                            | Animation / Transition                                                                                                           | Token                                                  | Reduced-motion fallback                |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| hover / active (state layer fade)                  | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance`                                              | `@aziontech/theme` semantic duration + curve           | `motion-reduce:before:transition-none` |
-| hover, with `iconPosition="trailing"` + `animated` | the glyph nudges along its own axis — `transition-[translate] duration-moderate-02 ease-expressive-entrance` + `translate-x-0.5` | `--duration-moderate-02`, `--ease-expressive-entrance` | `motion-reduce:transition-none`        |
+| hover (state layer fade, `::before`)               | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance`                                              | `--duration-fast-02`, `--ease-productive-entrance`     | `motion-reduce:before:transition-none` |
+| active, pressed (state layer fade, `::after`)      | `after:transition-opacity after:duration-fast-02 after:ease-productive-entrance`                                                 | `--duration-fast-02`, `--ease-productive-entrance`     | `motion-reduce:after:transition-none`  |
+| hover, with `iconPosition="trailing"` + `animated` | the glyph nudges along its own axis — `transition-transform duration-moderate-02 ease-expressive-entrance` + `translate-x-0.5` | `--duration-moderate-02`, `--ease-expressive-entrance` | `motion-reduce:transition-none`        |
 | hover, `variant="link"` (colour change)            | `transition-colors duration-fast-02 ease-productive-entrance`                                                                    | `--duration-fast-02`, `--ease-productive-entrance`     | `motion-reduce:transition-none`        |
 
 ## Tokens
 
 | Region       | Token (TOKENS.md)                                             |
 | ------------ | ------------------------------------------------------------- |
-| typography   | .text-button-lg                                               |
+| typography   | `.text-button-lg` (large); `.text-button-md` (medium and small) |
 | link variant | `.text-body-sm`, `var(--text-link)`, `var(--text-link-hover)` |
 | surface      | `var(--bg-surface)`                                           |
 | text         | `var(--text-default)`                                         |
-| spacing      | `var(--spacing-3)`                                            |
-| shape        | `var(--shape-control)`                                        |
+| spacing      | `var(--spacing-xs)` gap; `var(--spacing-xs)`, `var(--spacing-sm)`, `var(--spacing-md)` inline padding (small, medium, large) |
+| shape        | `var(--shape-button)`                                         |
 | ring         | `var(--ring-color)`                                           |
+| hover layer  | `var(--bg-hover)`, `var(--bg-mask)` (outline, ghost), `var(--secondary-foreground)` (secondary) |
+| pressed layer | `var(--bg-hover)`, `var(--secondary-foreground)` (secondary) |
 
 ## Theme gaps
 
@@ -156,20 +161,23 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
-- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
-- ARIA: root uses appropriate roles (`button`, `dialog`, `status`, etc.) per sub-component.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
-- `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
-- Touch target ≥40×40 px where the control is interactive.
+- Pattern: the WAI-ARIA APG button pattern; with `href` set it is the link pattern (an `<a>`).
+- Role and name: a native `<button>` (or `<a>` with `href`), named by its visible label (`label` or the default slot). The icon is `aria-hidden`. `aria-busy` is set while `loading`; `aria-disabled` is set while inert (disabled with a reason, loading or an `aria-disabled="true"` attribute); an inert link takes `role="link"`.
+- Keyboard map: `Tab` focuses; `Enter` and `Space` activate a button, `Enter` follows a link; an inert button or link does not activate.
+- Visible focus: the theme utility `focus-ring-offset` (a 2 px `--ring-color` ring, 2 px clear of the button, on `--bg-canvas`); `inline` draws a 2px outline ring instead.
+- Contrast: text 4.5:1 and the focus ring 3:1 (non-text), on documented pairs only: `--primary-foreground` on `--primary` (accepted exception, Lc 46.6, WCAG 6.71:1), `--secondary-foreground` on `--secondary`, `--danger-foreground` on `--danger`, `--text-default` on `--bg-surface` (outline) and on the canvas (ghost), `--text-link` on the surface (link), `--text-disabled` on `--bg-disabled` for the inert state.
+- Motion: every transition pairs with `motion-reduce:*` (see Motion & Animations).
+- Touch target: 44 px minimum hit area on coarse pointers, through the `[data-slot=touch-target]` span (see States and Responsive).
 - Forced colors: the filled variants (primary, secondary, danger) have no border of their own, so under `forced-colors: active` every button draws a 1px `ButtonBorder` edge (`GrayText` when disabled); outside forced colors nothing changes.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): stays a native button (with `download`, `blob:` and `data:` are kept).
+- Extension points: the root carries `data-slot="button"` and `data-testid="button"` (the consumer's `data-testid` wins); its parts carry `data-slot` `content`, `icon`, `label` and `touch-target`. A consumer `class` is merged onto the root, and the typed surface is the exported `ButtonProps`, `ButtonVariant`, `ButtonSize`, `ButtonTarget`, `ButtonIconPosition` and `ButtonType`.
+- Not applicable: `readonly`, `invalid`, `empty` and `error` (a Button holds no value, no data and no validation); `loading` and `disabled` apply and are covered in States.
 
 ## Right-to-left
 
 - Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
 - Icons: a directional glyph passed to `icon` (chevrons, angles, arrows, carets, `sign-in`/`sign-out`, `reply`, `undo`: the list in `utils/directional-icons.ts`) gets `rtl:-scale-x-100`; external-link arrows, media and brand glyphs do not mirror.
-- Motion: the hover nudge of an `icon-position="right"` arrow moves toward the end (`rtl:` flips the `translate-x`).
+- Motion: the hover nudge of an `icon-position="trailing"` arrow moves toward the end (`rtl:` flips the `translate-x`).
 - Keyboard: no horizontal arrow-key logic.
 - User data: none.
 
@@ -180,12 +188,12 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 ## Responsive
 
 - The button never wraps its label (`whitespace-nowrap`); in a container narrower than the label the button shrinks and the `label` ends in an ellipsis (a default-slot label truncates only when it brings its own truncating element). Keep labels short, or let the layout stack buttons on narrow screens.
-- Touch: drawn heights are 28 / 32 / 40 px; a `[data-slot=touch-target]` span extends the hit area to 44 px on a coarse pointer.
+- Touch: drawn heights are 28 / 32 / 40 px; a `[data-slot=touch-target]` span extends the hit area to 44 px minimum on coarse pointers.
 - No hover-only affordance: every state reads without hover.
 
 ## Performance
 
-- Bundle budget: see `.size-limit.json` entry `button`.
+- Bundle budget: 3.6 KB gzip (`.size-limit.json` entry `button`).
 - Runtime: one element plus an optional Spinner; no observers.
 
 ## Examples
@@ -217,13 +225,14 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + per `variant` + per `size` + Disabled, unless the spec's "Examples" section explicitly justifies the addition.
+- Do not add examples beyond Default + Variants + Sizes + one example per state the component declares (`Loading`, `Disabled`, or another state its States section lists), unless the spec's "Examples" section explicitly justifies the addition. Do not split Variants/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
+- Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.
 - Do not change `structure` after `status: approved`. To change structure, bump `spec_version` and re-author the spec.
 - Do not create files outside the paths declared by your task (the orchestrator tells you exactly which files to write).
 - Do not run `git` commands, `pnpm install`, or any command that changes the lockfile.

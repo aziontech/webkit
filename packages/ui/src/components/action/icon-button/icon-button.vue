@@ -72,16 +72,17 @@
     "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0 after:content-[''] after:transition-opacity after:duration-fast-02 " +
     'after:ease-productive-entrance hover:before:opacity-100 active:after:opacity-100 motion-reduce:before:transition-none motion-reduce:after:transition-none ' +
     'not-data-[inert]:data-[variant=primary]:bg-(--primary) not-data-[inert]:data-[variant=primary]:text-(--primary-foreground) ' +
-    'not-data-[inert]:data-[variant=primary]:before:bg-(--bg-hover) not-data-[inert]:data-[variant=primary]:after:bg-(--bg-active) ' +
+    'not-data-[inert]:data-[variant=primary]:before:bg-(--bg-hover) not-data-[inert]:data-[variant=primary]:after:bg-(--bg-hover) ' +
     'not-data-[inert]:data-[variant=secondary]:bg-(--secondary) not-data-[inert]:data-[variant=secondary]:text-(--secondary-foreground) ' +
-    'not-data-[inert]:data-[variant=secondary]:before:bg-(--bg-hover) not-data-[inert]:data-[variant=secondary]:after:bg-(--bg-active) not-data-[inert]:data-[variant=outline]:border ' +
+    'not-data-[inert]:data-[variant=secondary]:before:bg-(--secondary-foreground) not-data-[inert]:data-[variant=secondary]:after:bg-(--secondary-foreground) ' +
+    'not-data-[inert]:data-[variant=secondary]:hover:before:opacity-12 not-data-[inert]:data-[variant=secondary]:active:after:opacity-12 not-data-[inert]:data-[variant=outline]:border ' +
     'not-data-[inert]:data-[variant=outline]:border-(--border-default) not-data-[inert]:data-[variant=outline]:bg-(--bg-surface) ' +
     'not-data-[inert]:data-[variant=outline]:text-(--text-default) not-data-[inert]:data-[variant=outline]:before:bg-(--bg-mask) ' +
-    'not-data-[inert]:data-[variant=outline]:after:bg-(--bg-active) not-data-[inert]:data-[variant=ghost]:bg-transparent not-data-[inert]:data-[variant=ghost]:text-(--text-default) ' +
-    'not-data-[inert]:data-[variant=ghost]:before:bg-(--bg-mask) not-data-[inert]:data-[variant=ghost]:after:bg-(--bg-active) not-data-[inert]:data-[variant=danger]:border ' +
+    'not-data-[inert]:data-[variant=outline]:after:bg-(--bg-hover) not-data-[inert]:data-[variant=ghost]:bg-transparent not-data-[inert]:data-[variant=ghost]:text-(--text-default) ' +
+    'not-data-[inert]:data-[variant=ghost]:before:bg-(--bg-mask) not-data-[inert]:data-[variant=ghost]:after:bg-(--bg-hover) not-data-[inert]:data-[variant=danger]:border ' +
     'not-data-[inert]:data-[variant=danger]:border-(--danger-border) not-data-[inert]:data-[variant=danger]:bg-(--danger) ' +
     'not-data-[inert]:data-[variant=danger]:text-(--danger-foreground) not-data-[inert]:data-[variant=danger]:before:bg-(--bg-hover) ' +
-    'not-data-[inert]:data-[variant=danger]:after:bg-(--bg-active) ' +
+    'not-data-[inert]:data-[variant=danger]:after:bg-(--bg-hover) ' +
     'data-[inert]:not-data-[variant=ghost]:not-data-[variant=outline]:bg-(--bg-disabled) ' +
     'data-[inert]:data-[variant=outline]:border data-[inert]:data-[variant=outline]:border-(--border-muted) data-[inert]:data-[variant=outline]:bg-(--bg-surface) ' +
     'data-[inert]:text-(--text-disabled) ' +
@@ -96,7 +97,11 @@
     'group-data-[size=large]/icon-button:data-[transition]:size-4'
 
   const ICON_ENTER_ACTIVE_CLASS =
-    'pointer-events-none absolute inset-0 inline-flex items-center justify-center transition-[scale,opacity] duration-moderate-01 ease-productive-entrance ' +
+    'pointer-events-none absolute inset-0 inline-flex items-center justify-center transition duration-moderate-02 ease-productive-entrance ' +
+    'motion-reduce:transition-none'
+
+  const ICON_LEAVE_ACTIVE_CLASS =
+    'pointer-events-none absolute inset-0 inline-flex items-center justify-center transition duration-moderate-01 ease-productive-exit ' +
     'motion-reduce:transition-none'
 </script>
 
@@ -121,13 +126,12 @@
       />
       <Transition
         v-else-if="iconTransition"
-        mode="out-in"
         :enter-active-class="ICON_ENTER_ACTIVE_CLASS"
-        enter-from-class="scale-0 opacity-0 motion-reduce:scale-100 motion-reduce:opacity-100"
-        enter-to-class="scale-100 opacity-100"
-        leave-active-class="pointer-events-none absolute inset-0 inline-flex items-center justify-center transition-opacity duration-fast-02 ease-productive-exit motion-reduce:transition-none"
-        leave-from-class="opacity-100"
-        leave-to-class="opacity-0"
+        enter-from-class="scale-50 opacity-0 blur-xs motion-reduce:scale-100 motion-reduce:opacity-100 motion-reduce:blur-none"
+        enter-to-class="scale-100 opacity-100 blur-none"
+        :leave-active-class="ICON_LEAVE_ACTIVE_CLASS"
+        leave-from-class="scale-100 opacity-100 blur-none"
+        leave-to-class="scale-50 opacity-0 blur-xs motion-reduce:scale-100 motion-reduce:blur-none"
       >
         <i
           :key="icon"

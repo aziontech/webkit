@@ -4,13 +4,19 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "The dark chip beside the primary action of a docs home: the label, then the marks of the agents the prompt works with. It stays dark in both themes, so it reads as the AI entry point next to `Get started`.",
+      "summary": "The outline chip beside the primary action of a docs home: the marks of the agents the prompt works with in small framed tiles, then the label. It follows the page theme, so it reads as the quieter second action next to `Get started`; the agent names reach screen readers as the description.",
       "file": "default.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "The whole scale side by side: `small` (28px) in a dense row, `medium` (32px) inside a console card or beside other 32px controls, and `large` (40px, the default) beside a large primary action in a hero; the steps of `Button`.",
+      "file": "sizes.vue"
     },
     {
       "name": "Disabled",
       "group": "States",
-      "summary": "The prompt cannot be copied yet: `disabled` greys out the chip and it copies nothing. When the person can fix the cause, give the reason with `disabled-reason` instead.",
+      "summary": "The prompt cannot be copied yet: `disabled` turns the frame and the label to the disabled tokens (the `az-color` marks keep their colours) and it copies nothing. When the person can fix the cause, give the reason with `disabled-reason` instead.",
       "file": "disabled.vue"
     },
     {
@@ -22,7 +28,7 @@
     {
       "name": "Agents",
       "group": "Content",
-      "summary": "Use when the prompt works with other agents than the default four: pass your own list in `agents`. The marks are single-colour and decorative; their names reach screen readers as the description.",
+      "summary": "Use when the prompt works with other agents than the default four: pass your own list in `agents`. An `az-color` glyph keeps its brand colours and a `logo` file is flattened to the label's ink; the marks are decorative and their names reach screen readers as the description.",
       "file": "agents.vue"
     },
     {
@@ -34,7 +40,7 @@
     {
       "name": "Closable",
       "group": "Behavior",
-      "summary": "Use on a page the person returns to, so they can put the chip away. `closable` puts a dismiss button beside the chip; activating it removes both from the layout, moves focus to the next stop and sets `v-model:open` to false; a Show again button sets it back. The agent marks are drawn from their asset files through `ThirdPartyLogo`, flattened to the chip's white.",
+      "summary": "Use on a page the person returns to, so they can put the chip away. `closable` puts a dismiss button inside the chip's end edge, shown on hover and focus; activating it removes the chip, moves focus to the next stop and sets `v-model:open` to false; a Show again button sets it back and focuses the chip. The agent marks are drawn from their asset files through `ThirdPartyLogo`, flattened to the label's ink.",
       "file": "closable.vue"
     }
   ]

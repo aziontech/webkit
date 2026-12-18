@@ -2,6 +2,7 @@ import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Contained from '../../../../examples/button-group/contained.vue'
 import Default from '../../../../examples/button-group/default.vue'
 import Outline from '../../../../examples/button-group/outline.vue'
 import Sizes from '../../../../examples/button-group/sizes.vue'
@@ -183,8 +184,24 @@ describe('ButtonGroup', () => {
     expect(buttons(root)[0]!.className).toContain('size-7')
   })
 
+  it('turns every button ghost when the variant is contained', () => {
+    const view = render(ButtonGroup, {
+      props: { items, ariaLabel: 'Actions', variant: 'contained' }
+    })
+    const root = view.getByRole('toolbar')
+    expect(root.getAttribute('data-variant')).toBe('contained')
+    const controls = buttons(root)
+    expect(controls).toHaveLength(items.length)
+    expect(controls.map((b) => b.getAttribute('data-variant'))).toEqual([
+      'ghost',
+      'ghost',
+      'ghost',
+      'ghost'
+    ])
+  })
+
   it('renders the examples without axe violations', async () => {
-    for (const example of [Default, Outline, Sizes, WithOverflow]) {
+    for (const example of [Default, Outline, Sizes, WithOverflow, Contained]) {
       const { container, unmount } = render(example)
       await expectNoA11yViolations(container)
       unmount()

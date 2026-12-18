@@ -544,7 +544,8 @@ Use semantic surface tokens from `theme/background.js`, never swap the root `bac
 | State             | Token          | How to apply                                           |
 | ----------------- | -------------- | ------------------------------------------------------ |
 | **hover**         | `--bg-hover`   | `::before` ghost layer                                 |
-| **active**        | `--bg-active`  | `::after` ghost layer                                  |
+| **active** (rows and items) | `--bg-active` | `::after` ghost layer on rows and items (not on the Button family, see pressed below) |
+| **pressed (Button family)** | `--bg-hover` | `::after` ghost layer over the hover layer, so the press reads one step darker; on `secondary`, `--secondary-foreground` at 12 % (`Button`, `IconButton`, `ButtonGroup`, `SplitButton`, `CopyPromptButton`, and `HighlightButton` over its gradient) |
 | **focus-visible** | `--ring-color` | a `focus-ring` utility on the interactive root (below) |
 
 **Ghost layers**: stack overlays with pseudo-elements so you do not add wrapper `<div>`s only for state fills. Root stays `relative`; both layers are `pointer-events-none`, `absolute`, `inset-0`, `rounded-[inherit]`, start at `opacity-0`, and fade in on state.
