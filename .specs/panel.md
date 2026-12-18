@@ -3,10 +3,10 @@ name: panel
 category: overlay
 structure: composition
 status: implemented
-spec_version: 10
-checksum: 5a343152acfee8b0b63865756238ab16a8405bbfd61b601a9c7d2c661fea244d
+spec_version: 11
+checksum: dd165240da3102db1a5898e0ca8eda9a6baa895afba09820dfb027d59c8f9367
 created: 2026-05-22
-last_updated: 2026-12-15
+last_updated: 2026-12-18
 ---
 
 # Panel — Component Spec
@@ -36,7 +36,7 @@ The shell inside an overlay: a sized surface with a header for the title and the
 ## Best practices
 
 - Inside a dialog or drawer, use only `PanelHeader`, `PanelBody` and `PanelFooter`. The overlay already renders the `Panel` root, so a second `Panel` inside it nests two shells.
-- Put long content in `PanelBody`. It is the only region that scrolls; the header and footer stay in place.
+- Put long content in `PanelBody`. It is the only region that scrolls; the header and footer stay in place, and the body fades its top and bottom edges while there is more to scroll to (the `ScrollArea` fade, sized by the distance left on each side).
 - Put the actions straight into `PanelFooter`. It end-aligns them by default (`justify-end`), so a footer needs no wrapper row to push them to the end, and the primary action goes last. A footer with an action at the start gives that action `me-auto`, or passes `class="justify-between"`.
 - `PanelBody` is the dominant block. Its copy defaults to `.text-body-sm` (14px) in `var(--text-default)`, its padding (`var(--spacing-lg)`) is larger than the header and footer block padding (`var(--spacing-md)`), and it is at least `min-h-24` tall, so a one-line body still reads taller than the header and footer bands. The extra height falls after the text. Children with their own text class keep it.
 - `size` caps the max width (`small`, `medium`, `large`, `xlarge` map to the `--container-sm` / `--container-xl` / `--container-2xl` / `--container-4xl` tokens; `xlarge` is the fourth step for a dialog that holds a table). `sizeAtMd` applies that cap from `md` up only and is meant for the dialog's mobile bottom sheet.

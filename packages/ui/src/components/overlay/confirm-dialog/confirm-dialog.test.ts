@@ -73,6 +73,17 @@ describe('ConfirmDialog', () => {
     expect(document.body.textContent).toContain('It stops answering.')
   })
 
+  it('puts the description in the header and renders no body without content', async () => {
+    render(ConfirmDialog, {
+      props: { open: true, title: 'Remove domain', description: 'It stops answering.' }
+    })
+    await settle()
+
+    const header = document.body.querySelector('[data-slot="panel-header"]')!
+    expect(header.contains(byTestId('confirm-dialog__description'))).toBe(true)
+    expect(document.body.querySelector('[data-slot="panel-body"]')).toBeNull()
+  })
+
   it('stacks the actions in DOM order on phones, the confirm button last', async () => {
     render(ConfirmDialog, { props: { open: true, title: 'Remove domain' } })
     await settle()

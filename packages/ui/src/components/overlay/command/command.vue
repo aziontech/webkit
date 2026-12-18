@@ -22,11 +22,9 @@
     type CommandItemValue,
     type CommandRegisteredItem
   } from './injection-key'
+  import CommandClearSearch from './parts/command-clear-search.vue'
 
-  defineOptions({
-    name: 'Command',
-    inheritAttrs: false
-  })
+  defineOptions({ name: 'Command', inheritAttrs: false })
 
   export interface CommandProps {
     /** Initial open state when uncontrolled. */
@@ -45,6 +43,8 @@
     moreRows?: boolean
     /** The next items are loading: a loading-more row replaces the Load more button. */
     loadingMore?: boolean
+    /** Items the next load brings. Above zero Load more reads Load N more. */
+    moreCount?: number
     /** Title shown when there are no items and no query narrows them. Empty uses the locale catalog. */
     emptyTitle?: string
     /** Supporting line under the empty title. */
@@ -62,6 +62,7 @@
     error: '',
     moreRows: false,
     loadingMore: false,
+    moreCount: 0,
     emptyTitle: '',
     emptyDescription: '',
     noMatch: ''
@@ -268,21 +269,29 @@
         <slot />
         <ListState
           v-show="!hideListStateNoMatch"
-          size="small"
+          size="medium"
+          :heading-level="3"
           :loading="loading"
           :error="error"
           :more-rows="moreRows"
           :loading-more="loadingMore"
+          :more-count="moreCount"
+          empty-icon="az az-inbox"
           :empty-title="emptyTitle"
           :empty-description="emptyDescription"
           :no-match="noMatchText"
+          :no-match-description="t('command.noMatchDescription')"
           :count="visibleCount"
           :filtered="ranking"
           :data-testid="`${testId}__list-state`"
-          class="px-(--spacing-2xs) pb-(--spacing-xs)"
+          class="px-(--spacing-2xs) pb-(--spacing-xs) data-[type=load-more]:px-0 data-[type=load-more]:pb-0"
           @retry="(event: MouseEvent) => emit('retry', event)"
           @load-more="(event: MouseEvent) => emit('load-more', event)"
-        />
+        >
+          <template #no-match-actions>
+            <CommandClearSearch />
+          </template>
+        </ListState>
       </div>
     </DialogContent>
   </Dialog>

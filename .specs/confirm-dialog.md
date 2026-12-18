@@ -3,10 +3,10 @@ name: confirm-dialog
 category: overlay
 structure: monolithic
 status: implemented
-checksum: 84bd361c1875b364d80927b58a29f7ce84485669190142890461ea26f8f20ccb
-spec_version: 12
+checksum: be44776a96248a842942486173ca7425f4a25215e514462c6c7bf25d65a19bd7
+spec_version: 13
 created: 2026-11-10
-last_updated: 2026-12-15
+last_updated: 2026-12-18
 ---
 
 # ConfirmDialog — Component Spec
@@ -105,7 +105,7 @@ A small confirmation dialog: a title, one sentence of description, and a Cancel 
 | Slot      | Scope                   | Notes                                                               |
 | --------- | ----------------------- | ------------------------------------------------------------------- |
 | `trigger` | —                       | The control that opens the dialog.                                  |
-| `default` | —                       | Body content under the description: a field, an alert.              |
+| `default` | —                       | Body content under the header: a field, an alert, a list of what the action affects. |
 | `actions` | `{ close: () => void }` | Replaces the Cancel and confirm buttons; receives a close function. |
 
 ## States
@@ -122,8 +122,8 @@ _none_: the open and close motion is owned by `dialog`.
 | Region      | Token (TOKENS.md)                                                          |
 | ----------- | -------------------------------------------------------------------------- |
 | actions gap | `var(--spacing-sm)`                                                        |
-| description | `.text-body-sm`, `var(--text-muted)` (`DialogDescription`)                 |
-| body        | `PanelBody`: `.text-body-sm`, `var(--spacing-lg)`, `min-h-24`              |
+| description | `.text-body-sm`, `var(--text-muted)` (`DialogDescription`), in the header under the title, `var(--spacing-xs)` apart |
+| body        | `PanelBody`: `.text-body-sm`, `var(--spacing-lg)`, `min-h-24`; rendered only with default slot content or `confirmationPhrase`, otherwise the header drops its bottom rule (the footer's top rule is the one divider) and pads `var(--spacing-lg)` above and below |
 | width       | `small`: `var(--container-sm)`; `medium`: `var(--container-xl)` (`Dialog`) |
 | phrase      | `CopyText` `size="small"`, gap `var(--spacing-2xs)`                        |
 
@@ -149,6 +149,7 @@ _none_
 - TypedConfirmation: `confirmation-phrase`: the confirm button enables once the resource name is typed.
 - DiscardChanges: the unsaved-changes guard.
 - SaveOrDiscard: the `actions` slot with three `medium` buttons in the `small` dialog; justified because the slot replaces the default footer.
+- ScrollContent: a long list in the default slot scrolls in the body with faded edges while the title and description stay in the header; justified because it is the only example whose body overflows.
 
 ## Constraints — DO NOT
 

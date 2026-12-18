@@ -39,6 +39,7 @@
     shortcut=""
     :items="items"
     :more-rows="shown < projects.length"
+    :more-count="projects.length - shown"
     @load-more="shown = projects.length"
   >
     <CommandInput placeholder="Search projects…" />

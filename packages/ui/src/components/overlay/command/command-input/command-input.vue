@@ -5,7 +5,6 @@
   import * as en from '../../../../locales/en'
   import Button from '../../../action/button/button.vue'
   import Kbd from '../../../content/kbd/kbd.vue'
-  import Input from '../../../input/input/input.vue'
   import { useCommandContext } from '../composables/use-command-context'
 
   defineOptions({
@@ -29,19 +28,32 @@
   const { t } = useTranslate({ command: en.command })
   const placeholderText = computed(() => props.placeholder || t('command.placeholder'))
   const ctx = useCommandContext()
-  const fieldEl = ref<InstanceType<typeof Input> | null>(null)
+  const fieldEl = ref<globalThis.HTMLInputElement | null>(null)
 
   const onPage = computed(() => ctx.page.value !== '')
   const backLabel = computed(() => t('command.back', { page: ctx.pageHeading.value }))
 
   function focusField() {
-    const root = fieldEl.value?.$el as HTMLElement | undefined
-    root?.querySelector('input')?.focus()
+    fieldEl.value?.focus()
   }
 
   function goBack() {
     ctx.popPage()
     nextTick(focusField)
+  }
+
+  const fieldAttrs = computed(() => {
+    const { 'onUpdate:modelValue': _listener, ...rest } = attrs
+    return rest
+  })
+
+  function onInput(event: Event) {
+    const value = (event.target as globalThis.HTMLInputElement).value
+    ctx.setQuery(value)
+    const listeners = attrs['onUpdate:modelValue']
+    for (const listener of [listeners].flat()) {
+      if (typeof listener === 'function') listener(value)
+    }
   }
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'command-input')
@@ -57,7 +69,7 @@
 
 <template>
   <div
-    class="flex w-full items-center gap-(--spacing-xs) border-b border-(--border-default) p-(--spacing-sm)"
+    class="flex min-h-12 w-full items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) pointer-coarse:min-h-14"
     :data-testid="testId"
     data-slot="command-input"
     :data-page="onPage ? ctx.page.value : undefined"
@@ -73,37 +85,36 @@
       class="max-w-[40%] shrink-0"
       @click="goBack"
     />
-    <Input
+    <span
+      v-else
+      class="flex size-4 shrink-0 items-center justify-center text-(--text-muted)"
+      aria-hidden="true"
+    >
+      <i class="az az-search text-label-md" />
+    </span>
+    <input
       ref="fieldEl"
-      v-bind="attrs"
-      :model-value="ctx.query.value"
+      v-bind="fieldAttrs"
+      :value="ctx.query.value"
       :placeholder="placeholderText"
       :aria-label="ariaLabel || placeholderText"
-      size="large"
-      class="min-w-0 flex-1"
+      type="text"
+      class="min-w-0 flex-1 self-stretch bg-transparent text-body-md text-(--text-default) outline-none placeholder:text-(--text-muted)"
       data-autofocus
       role="combobox"
       autocomplete="off"
+      spellcheck="false"
       :aria-expanded="ctx.isOpen.value"
       :aria-controls="ctx.listId"
       :aria-activedescendant="ctx.activeId.value"
-      @update:model-value="ctx.setQuery"
+      @input="onInput"
       @keydown="ctx.onInputKeydown"
-    >
-      <template #leading>
-        <span
-          class="az az-search"
-          aria-hidden="true"
-        />
-      </template>
-      <template #trailing>
-        <Kbd
-          size="small"
-          key-name="escape"
-          aria-hidden="true"
-          class="pointer-coarse:hidden!"
-        />
-      </template>
-    </Input>
+    />
+    <Kbd
+      size="small"
+      key-name="escape"
+      aria-hidden="true"
+      class="shrink-0 pointer-coarse:hidden!"
+    />
   </div>
 </template>

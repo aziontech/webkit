@@ -8,14 +8,12 @@
   import { usePopoverSides } from './composables/use-popover-sides'
   import type { PopoverAlign, PopoverSide, PopoverSize } from './injection-key'
   import { PopoverInjectionKey } from './injection-key'
+  import { FOCUSABLE_SELECTOR, tabbableAfterTrigger } from './lib/focus-order'
 
   defineOptions({
     name: 'Popover',
     inheritAttrs: false
   })
-
-  const FOCUSABLE_SELECTOR =
-    'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
   defineSlots<{
     default(): unknown
@@ -42,7 +40,7 @@
     size?: PopoverSize
     /** Initial open state when uncontrolled. */
     defaultOpen?: boolean
-    /** Light-dismiss: when true, the panel closes on outside-click and `Esc`. Set false to keep it open until the trigger or `PopoverClose` closes it. */
+    /** Light-dismiss: when true, the panel closes on outside-click, `Esc` and a scroll that moves the trigger. Set false to keep it open until the trigger or `PopoverClose` closes it. */
     dismissible?: boolean
   }
 
@@ -84,6 +82,13 @@
   const hasDescription = ref(false)
 
   const sides = usePopoverSides(() => props.side)
+
+  function dismissOnScroll() {
+    if (!props.dismissible) return
+    const focusInside = panelEl.value?.contains(globalThis.document?.activeElement ?? null)
+    setOpen(false)
+    if (focusInside) focusTrigger()
+  }
   const { resolvedSide, resolvedAlign, panelStyle } = useAnchoredPopover({
     triggerRef: triggerEl,
     panelRef: panelEl,
@@ -91,7 +96,8 @@
     side: sides.side,
     align: () => props.align,
     sideOffset: () => props.sideOffset,
-    autoSides: sides.autoSides
+    autoSides: sides.autoSides,
+    onDismiss: dismissOnScroll
   })
 
   const { isTop, isFocusTop, isChainTop, isInsideHigherLayer, lowerLayerElement } = useOverlayLayer(
@@ -122,22 +128,6 @@
     setOpen(false)
   }
 
-  function tabbableAfterTrigger(): globalThis.HTMLElement | null {
-    const trigger = triggerEl.value
-    const scope = lowerLayerElement() ?? globalThis.document?.body
-    if (!trigger || !scope) return null
-    const panel = panelEl.value
-    const all = Array.from(
-      scope.querySelectorAll<globalThis.HTMLElement>(FOCUSABLE_SELECTOR)
-    ).filter(
-      (el) => !panel?.contains(el) && !trigger.contains(el) && el.getClientRects().length > 0
-    )
-    const after = all.find((el) =>
-      Boolean(trigger.compareDocumentPosition(el) & globalThis.Node.DOCUMENT_POSITION_FOLLOWING)
-    )
-    return after ?? (scope === globalThis.document?.body ? null : (all[0] ?? null))
-  }
-
   function tabOutOfPanel(
     event: globalThis.KeyboardEvent,
     active: globalThis.HTMLElement,
@@ -151,7 +141,11 @@
 
     if (!event.shiftKey && (active === items[items.length - 1] || items.length === 0)) {
       event.preventDefault()
-      const next = tabbableAfterTrigger()
+      const next = tabbableAfterTrigger(
+        triggerEl.value,
+        panelEl.value,
+        lowerLayerElement() ?? globalThis.document?.body
+      )
       setOpen(false)
       if (next) next.focus({ preventScroll: true })
       else focusTrigger()
