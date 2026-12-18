@@ -123,11 +123,25 @@
    "file": "examples/generative-view/invalid.vue"
   },
   {
+   "name": "WithMedia",
+   "title": "With media",
+   "group": "States",
+   "summary": "Use it when a model's tree points at images or files on other hosts. A FilePreview from a path on this site and an ImageGallery from two other hosts: each is held behind an info notice that names its hosts until the reader selects Load media.",
+   "file": "examples/generative-view/with-media.vue"
+  },
+  {
    "name": "Actions",
    "title": "Actions",
    "group": "Behavior",
    "summary": "Use it when the tree holds buttons that ask the app to act. Button nodes carry actions; the page checks each action name against its allow-list, runs the known one, ignores the unknown one and shows what ran.",
    "file": "examples/generative-view/actions.vue"
+  },
+  {
+   "name": "WithCatalog",
+   "title": "With catalog",
+   "group": "Behavior",
+   "summary": "Use `catalog` to narrow what a model may draw for one task. A catalog narrowed to StatTileGroup, StatTile and Button: the tiles draw, and the Chart the model also wrote becomes a notice because this catalog does not list it.",
+   "file": "examples/generative-view/with-catalog.vue"
   }
  ],
  "docs": "components/generative-view.md"

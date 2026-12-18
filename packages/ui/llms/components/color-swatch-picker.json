@@ -109,11 +109,25 @@
    "file": "examples/color-swatch-picker/readonly.vue"
   },
   {
+   "name": "ThemeColors",
+   "title": "Theme colors",
+   "group": "Content",
+   "summary": "Use when the colour must follow the light and dark themes, such as the colour of a label. The values are the app's own tokens, not chart colours: each `color` is a theme variable (`var(--primary)`, `var(--info-mark)`, `var(--success-mark)`…), so the swatches follow the theme.",
+   "file": "examples/color-swatch-picker/theme-colors.vue"
+  },
+  {
    "name": "WithSettingsRow",
    "title": "With settings row",
    "group": "Compositions",
    "summary": "Use on a settings page: the picker in a `SettingsRow` titled Accent color on a `Card`, the way organization settings place it, with `aria-label` bound to the row title.",
    "file": "examples/color-swatch-picker/with-settings-row.vue"
+  },
+  {
+   "name": "WithFieldSet",
+   "title": "With field set",
+   "group": "Compositions",
+   "summary": "Use in a form beside other fields: a `Field.Set` titled Organization holds a display name `Field` and a nested `Field.Set` whose `Field.Legend type=\"label\"` captions the swatches, so the picker lines up with the other fields and their labels.",
+   "file": "examples/color-swatch-picker/with-field-set.vue"
   }
  ],
  "docs": "components/color-swatch-picker.md"

@@ -9375,7 +9375,7 @@ Some settings only take effect once the resource is deployed (cache settings of 
 
 rules engine; rule form; add rule; criteria and behaviors; if then rules; conditional rules; rule builder; motor de regras
 
-A drawer where the user writes one rule of a rules engine: when it runs (the phase), the conditions that decide whether it applies, and the ordered behaviors it performs when they match. The user composes groups of variable, operator and argument rows (every row in a group must match, any group is enough), picks behaviors that fit the phase, puts everything in order and saves, without leaving the resource's Rules tab.
+A drawer where the user writes one rule of a rules engine: when it runs (the phase), the conditions that decide whether it applies, and the ordered behaviors it performs when they match. The user composes groups of variable, operator and argument rows (each row joins the one before by and or or, any group is enough), picks behaviors that fit the phase, puts everything in order and saves, without leaving the resource's Rules tab.
 
 ## When to use
 
@@ -9419,7 +9419,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-rule-buil
 ## Do
 
 - Show the Name error only after a failed Save, never on first render, and move focus to the first field in error.
-- Read the logic aloud in the layout: and inside a group, or between groups, then the behaviors in order.
+- Read the logic aloud in the layout: each condition's and or or inside a group, or between groups, then the behaviors in order.
 - Make every argument field follow what was picked before it, so the user never types a value the operator or behavior cannot take.
 - Offer both drag and buttons to reorder behaviors and criteria; the buttons are the keyboard path.
 - Filter variables and behaviors by phase, and lock the phase on an existing rule.
@@ -16181,7 +16181,7 @@ Use it for the list of past chats on a chat page. The history sits in a resizabl
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `reasons` | `{ value: string; label: string }[]` | `[]` | false | Reasons offered, in order. Empty uses the catalog's five: inaccurate, not helpful, did not follow the request, unsafe or harmful, other. |
+| `reasons` | `FeedbackReasonDialogReason[]` | `[]` | false | Reasons offered, in order. Empty uses the catalog's five: inaccurate, not helpful, did not follow the request, unsafe or harmful, other. |
 | `loading` | `boolean` | `false` | false | The feedback is being sent: Send feedback shows a spinner and the form is locked. |
 | `title` | `string` | `''` | false | Dialog title. Empty uses the locale catalog (`What went wrong?`). |
 | `defaultOpen` | `boolean` | `false` | false | Initial open state when uncontrolled (`v-model:open` unbound). |
@@ -16205,6 +16205,8 @@ Use it for the list of past chats on a chat page. The history sits in a resizabl
 - Invalid: submitted without a reason; the fieldset is invalid and its error is announced.
 - Loading: Send feedback spinner, radios, details and Cancel disabled.
 - `data-state` on the dialog mirrors `open` / `closed` (from `Dialog`).
+- A failed send belongs to the app: the dialog stays open (the app keeps `open` true and sets `loading` back to `false`) and the app shows its own message or toast; the dialog has no error state of its own.
+- Not applicable: `disabled`, `readonly` and `empty` (an empty `reasons` falls back to the catalog's five, so the group is never empty; the dialog has no own `disabled` or `readonly`, and `loading` locks the form).
 
 ## Accessibility
 
@@ -16212,6 +16214,7 @@ Use it for the list of past chats on a chat page. The history sits in a resizabl
 - The reasons are a `fieldset` with a `legend` (`Reason`), a `RadioGroup` with one `RadioGroup.Item` per reason and its label; the details `Textarea` is labelled `Details (optional)`.
 - Submitting without a reason marks the fieldset invalid, shows the error text and focuses the first radio; nothing is sent.
 - Keyboard: `Tab` through radios (arrows within the group), details, Cancel, Send feedback; `Enter` in a radio submits; `⌘ Enter` (`Ctrl Enter` off Apple) submits from anywhere in the form, the details textarea included…
+- Extension points (`contributing/docs/CODE_QUALITY.md` § 3.5): the root carries `data-slot="feedback-reason-dialog"` and the `data-testid` fallback `feedback-reason-dialog` (a consumer `data-testid` wins; the panel, title, description, form and details add `__panel`, `__title`, `__description`, `__form`, `__details`), a consumer `class` reaches the root, and `FeedbackReasonDialogProps`, `FeedbackReasonDialogReason` and `FeedbackReasonDialogPayload` are exported.
 
 ## Examples
 
@@ -16267,6 +16270,8 @@ Use it to ask why a response was bad, right after the reader votes it down. A re
   </div>
 </template>
 ```
+
+1 more example(s) in [components/feedback-reason-dialog.md](components/feedback-reason-dialog.md).
 
 ---
 
@@ -16354,6 +16359,7 @@ Use it to ask why a response was bad, right after the reader votes it down. A re
 - Role: whenever the view has content or is streaming, the root is named.
 - Keyboard map: the view intercepts no key.
 - ARIA: `aria-busy="true"` while `streaming`, so screen readers wait for the finished view; the pending `Skeleton` is `aria-hidden`; a notice is an `Alert` with `role="status"` (polite), so an invalid node never interru…
+- Known gap (`CODE_QUALITY.md` § 3.8 prefers `useAnnouncer`): each notice and each held-media notice is its own `Alert` with `role="status"`, so a view with several holds several polite regions. It is not routed through `useAnnouncer` because the page's one region keeps a single message (a second `announce` replaces the first, so one view with three notices would speak only the last), the held notice carries an action the reader must reach in place, and the notice text is already in the DOM next to the node it replaces. Follow-up: when the announcer can queue messages, announce a view's notices once, as one summary line, and drop the per-notice `role`.
 - Headings: the view adds none; generated components keep their own heading levels.
 - Motion: none of its own; each component and `Skeleton` pair theirs with `motion-reduce`.
 
@@ -16429,7 +16435,7 @@ Use it to draw a tree of components a model wrote. A tree for acme-store: a Stat
 </template>
 ```
 
-3 more example(s) in [components/generative-view.md](components/generative-view.md).
+5 more example(s) in [components/generative-view.md](components/generative-view.md).
 
 ---
 
@@ -28706,7 +28712,7 @@ An upload into a bucket, the default `operation`. Use it while files transfer: t
 
 ## Related
 
-`tag-editor`, `field`, `input`, `button`, `icon-button`, `separator`, `edit/edit-rule-builder` (block).
+`tag-editor`, `field`, `input`, `button`, `icon-button`, `input-group`, `edit/edit-rule-builder` (block).
 
 ## Props
 
@@ -28727,6 +28733,7 @@ An upload into a bucket, the default `operation`. Use it while files transfer: t
 | `disabled` | `boolean` | `false` | false | Disables every control, Add and Remove. |
 | `addDisabled` | `boolean` | `false` | false | Disables Add only, for example until the last row is filled in. |
 | `reorderable` | `boolean` | `false` | false | Shows a grip and Move up / Move down on every row (and every group in grouped mode) when there is more than one; rows move by dragging the grip, with the buttons, with Arrow Up / Arrow Down on the grip or Alt+Arrow Up / Alt+Arrow Down anywhere in the row. The new order goes out through v-model. |
+| `joinKey` | `string` | `''` | false | Grouped mode: the row field that holds how the row joins the one before (`'and'` or `'or'`, the Rules Engine `conditional`). Set, every row after the first shows its own join as a button that switches it, the first row of each group keeps `null`, and each group's Add becomes an And and an Or button. Empty joins every row by and. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the list of rows. |
 | `items` | `TItem[]` | `() => []` | false | Two-way value (`v-model:items`). |
 | `groups` | `TItem[][] \| undefined` | `undefined` | false | Two-way value (`v-model:groups`). |
@@ -28754,7 +28761,7 @@ An upload into a bucket, the default `operation`. Use it while files transfer: t
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
 | `v-model:items` | `TItem[]` | `[]` | `update:items` | Rows in list mode, via `defineModel('items')`. A row added, removed, edited or moved goes out as the new array; unbound, the editor keeps its own rows. |
-| `v-model:groups` | `TItem[][] \| undefined` | `undefined` | `update:groups` | Rows in grouped mode, via `defineModel('groups')`: every inner array is an AND group, groups are joined by OR. Setting it (even to `[]`) switches the editor to grouped mode. |
+| `v-model:groups` | `TItem[][] \| undefined` | `undefined` | `update:groups` | Rows in grouped mode, via `defineModel('groups')`: every inner array is a group whose rows are joined by AND (or by each row's own join with `joinKey`), and the groups are joined by OR. Setting it (even to `[]`) switches the editor to grouped mode. |
 
 ## States
 
@@ -28762,6 +28769,9 @@ An upload into a bucket, the default `operation`. Use it while files transfer: t
 - `data-size` mirrors `size`; `data-disabled` mirrors `disabled`; `data-mode` is `list` or `grouped`; `data-fit` is the container width (`md`, `xl` or `3xl`) from which the row layout applies (see Responsive)
 - `disabled` drops the limit line (part `attribute-editor__limit` in list mode, the line beside each group's Add in grouped mode) and, with it, the `aria-describedby` of Add that points at it.
 - Each row carries `data-row` with its index (and `data-group` in grouped mode)
+- The cells of a row are joined into one control strip: each cell frame carries `data-join-start` when a cell sits before it and `data-join-end` when one follows it, so the strip shares one hairline between cells and ro…
+- In grouped mode the first default row of the first group shows `if` at its inline start (a `row` slot draws its own first row), every row after the first of its group a connector with its join (`and` without `joinKey`…
+- With `joinKey` the row connectors are buttons (the word and a `az-refresh` glyph, `data-join` with the word) that switch that row's join between `and` and `or`; a missing join reads `and`.
 - With `reorderable`: the row or group being dragged carries `data-dragging` (dimmed, dashed `var(--accent)` outline) and the one under the pointer carries `data-drop` (`before` or `after`, a 2 px `var(--accent)` line o…
 
 ## Accessibility
@@ -28838,7 +28848,7 @@ Use for a list of key and value pairs a person edits in a form, such as environm
 </template>
 ```
 
-6 more example(s) in [components/attribute-editor.md](components/attribute-editor.md).
+9 more example(s) in [components/attribute-editor.md](components/attribute-editor.md).
 
 ---
 
@@ -29024,6 +29034,7 @@ Use for one option the person turns on or off, such as a notification setting: a
 - The remove button (when `removable`) is always independently focusable and shows its own focus ring on `focus-visible`.
 - All three variants share the `--border-default` border at rest, so a row of chips reads as one family.
 - **Why `--bg-selected` and not `--bg-surface-raised`.** `filled` once specified `--bg-surface-raised`, which resolves to the _same value_ as `--bg-surface` in the light theme (the contrast existed only in dark), and the utility carried a stray space inside the paren shorthand, so it compiled to no CSS at all; for a while every chip then shared `--bg-surface` and `--shadow-sm` alone carried the state, which read as a white pill on white cards. The design sample's filter bar draws the applied chip on `--bg-selected`, which differs from `--bg-surface` in both themes; that is the fill.
+- Remove geometry: the button is a square hit box, 24px in `medium` and 16px in `small`, 4px from the top, bottom and end of the pill, so it is concentric with the end cap.
 - The remove control's glyph sits at `--text-muted` at rest and rises to `--text-default` on hover: at rest it is punctuation after a label, and on hover it is the thing being aimed at.
 
 ## Accessibility
@@ -29058,7 +29069,7 @@ Use for a value that is already applied, such as a filter on a list: `variant="f
 </template>
 ```
 
-7 more example(s) in [components/chip.md](components/chip.md).
+8 more example(s) in [components/chip.md](components/chip.md).
 
 ---
 
@@ -29164,7 +29175,7 @@ Use to pick one colour from a short fixed palette, such as an accent colour: eig
 </template>
 ```
 
-3 more example(s) in [components/color-swatch-picker.md](components/color-swatch-picker.md).
+5 more example(s) in [components/color-swatch-picker.md](components/color-swatch-picker.md).
 
 ---
 
@@ -29399,7 +29410,7 @@ Use when the person may pick a suggestion or type a value of their own, such as 
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `trigger` | { open, value, displayValue } | Replaces the default trigger button; scope exposes the open state, raw value, and formatted label. |
-| `footer` | — | Custom footer/action-bar content (e.g. `<DatePicker.Clear>`) alongside Apply. |
+| `footer` | — | Custom footer content (e.g. `<DatePicker.Clear>`), on the date field's row at its trailing end, bottom-aligned with the field; it wraps below when the row has no room (with `showTime`). |
 
 ## Sub-component imports
 
@@ -29407,9 +29418,9 @@ Use when the person may pick a suggestion or type a value of their own, such as 
 
 ## Sub-components
 
-- `date-picker-clear/date-picker-clear.vue`: context-aware button that clears the draft selection through injected context; disabled when there is no selection.
+- `date-picker-clear/date-picker-clear.vue`: context-aware ghost button, at the picker's `size`, that clears the draft selection through injected context; disabled when there is no selection.
 
-Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `parts/date-picker-grid.vue` (the month grid; its caption reads `‹ Month ⌄ Year ⌄ ›`: the previous and next month arrows, and between them two ghost `Select`s, Month (the twelve month names, a month fully outside `min`/`max` disabled) and Year (from `min`'s year to `max`'s year, or ten years either side of today when unbounded, always including the shown year); picking a month or a year moves the grid there and emits `month-change`, a year that would land outside `min`/`max` keeps the month inside them), `parts/date-picker-fields.vue` (the date and time fields, a Start/End pair for a range; each time field is a `Combobox` with `allow-custom` that lists the day in 30-minute steps under the field (plus the current time when it is between two steps, so the list opens on it) shows a clock icon and takes any typed time), `parts/date-picker-timezone.vue` (the time zone selector `date-range-picker` shows, a `Combobox` with `allow-custom` off that filters the zones by city, zone id or offset as the person types), and the trigger shell both pickers render: `parts/date-picker-control.vue` (the bordered control box), `parts/date-picker-trigger.vue` (the trigger button: icon, value, chevron), `parts/date-picker-control-button.vue` (a button inside the control box, such as the clear and split buttons here and the Previous and Next buttons of `date-range-picker`) and `parts/date-picker-popover.vue` (the panel: placement, backdrop on small screens, focus trap, Escape and outside click close it). No part renders a native `select`. A private part lives in `parts/`, so it is not mistaken for a public `date-picker-<part>`.
+Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `parts/date-picker-grid.vue` (the month grid; its caption reads `‹ Month ⌄ Year ⌄ ›`: the previous and next month arrows, and between them two ghost `Select`s, Month (the twelve month names, a month fully outside `min`/`max` disabled) and Year (from `min`'s year to `max`'s year, or ten years either side of today when unbounded, always including the shown year); picking a month or a year moves the grid there and emits `month-change`, a year that would land outside `min`/`max` keeps the month inside them), `parts/date-picker-fields.vue` (the date and time fields, a Start/End pair for a range; each time field is a `Combobox` with `allow-custom` that lists the day in 30-minute steps under the field (plus the current time when it is between two steps, so the list opens on it) shows a clock icon and takes any typed time), and the trigger shell both pickers render: `parts/date-picker-control.vue` (the bordered control box), `parts/date-picker-trigger.vue` (the trigger button: icon, value, chevron), `parts/date-picker-control-button.vue` (a button inside the control box, such as the clear and split buttons here and the Previous and Next buttons of `date-range-picker`) and `parts/date-picker-popover.vue` (the panel: placement, backdrop on small screens, focus trap, Escape and outside click close it). No part renders a native `select`. A private part lives in `parts/`, so it is not mistaken for a public `date-picker-<part>`.
 
 **Context export.** `./date-picker` also exports `useDatePickerContext` and the `DatePickerContext` type (`composables/use-date-picker-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<DatePicker>`.
 
@@ -31558,7 +31569,7 @@ Use for a required phone number in a form, inside a `Field`: the trigger shows t
 - Use `orientation="horizontal"` only for two or three short options; longer lists read better stacked.
 - Set `name` whenever the form posts natively; without it the radios share a generated name that is still submitted.
 - Do not compose radios by hand (a `Field.Label` choice card around a bare radio): every radio is a `RadioGroup.Item` inside a `RadioGroup`.
-- With `variant="card"`, give options a `description` rather than a longer label, and use the `tag` slot for a price or a "Recommended" tag. Use `orientation="horizontal"` for cards that share a row; they sit on equal columns at least 12rem wide, so every card has the same width and a short last row does not stretch.
+- With `variant="card"`, give options a `description` rather than a longer label, and use the `tag` slot for a price (a `CurrencyAmount`) or a "Recommended" tag; it sits at the foot of the card, so prices line up across a row. Use `orientation="horizontal"` for cards that share a row; they sit on equal columns at least 12rem wide, so every card has the same width and a short last row does not stretch.
 - Pass `options` when the list is data (a plan catalog, roles from an API); the `option` slot replaces an option's label, for a custom body such as an avatar.
 
 ## Don’t
@@ -31733,6 +31744,7 @@ Use to pick exactly one of a few short options, such as a billing cycle: a stack
 | `required` | `boolean` | `false` | false | Requires a score: sets `aria-required` on the group and `required` on the radios, so a native form blocks an empty submit. |
 | `invalid` | `boolean` | `false` | false | Marks the rating invalid: sets `aria-invalid` on the group and draws the empty stars in the danger mark colour. |
 | `clearable` | `boolean` | `false` | false | Shows a clear button after the stars that resets the score to 0 and moves focus to the first star. Not shown while `readonly`. |
+| `scoreLabels` | `string[]` | `[]` | false | Text for each score, in order from 1 star: shown after the stars for the picked or hovered score and read with each star (`Good` after `4 stars`). Not shown while `readonly`. |
 | `modelValue` | `number` | `0` | false | Two-way value (`v-model`). |
 
 ## Events
@@ -31756,43 +31768,43 @@ Use to pick exactly one of a few short options, such as a billing cycle: a stack
 - Picking the selected star again keeps the score (native radio) and fires `select` again; the score is cleared only by the clear button.
 - `select` versus `update:modelValue`: the arrow keys change the score (and `v-model`) one star at a time on the way to the one a person wants, so a score that is sent as soon as it is chosen listens to `select`, which…
 - While `readonly`, `required`, `invalid`, `name` and `clearable` have no effect: the display renders no inputs and no clear button, and sets no `aria-required` / `aria-invalid`; `disabled` only dims it.
+- Score labels: with `scoreLabels` (one text per score, index 0 for 1 star, written by the consumer), a `<span data-slot="rating-label">` after the stars shows the text of the shown score: the hovered star during the preview, else the picked score; nothing while the score is 0 or the score has no text. Every label is laid in one grid cell and only the shown one is visible, so the row keeps the width of the longest label and the clear button never moves while the pointer runs over the stars. Not rendered while `readonly`.
 - Not states of this component: `loading`, `empty` and `error` (the `Field.Error` carries the message).
 
 ## Accessibility
 
 - Keyboard map (APG radio group, native radios sharing one `name`): `Tab` enters on the checked star, or, when none is checked, on the first star (`Shift+Tab` enters on the last), and the next `Tab` moves to the clear b…
 - Clear affordance: a separate `IconButton` ("Clear rating"), chosen over "click the selected star again" because a native radio cannot be unchecked from the keyboard, a toggle on re-click is not announced to screen rea…
-- ARIA: root `role="radiogroup"` with `aria-labelledby` (the `Field` label ids) or the consumer's `aria-label`, `aria-describedby` (the `Field.Description` / `Field.Error` ids), `aria-required` and `aria-invalid`; each star is a native `type="radio"` input with `aria-label` "1 star" … "5 stars"; the glyphs are `aria-hidden`. While `readonly` the root is `role="img"`, renders no inputs, and is named by `aria-labelledby`: the `Field` label ids (when inside a `Field`) followed by a visually hidden summary, "Rated 4.5 out of 5" ("Not rated" at 0), whose `{value}` is the half-rounded value the stars show (4.37 reads "4.5"); a consumer `aria-label` is not used in this mode, put context in the text beside it.
+- ARIA: root `role="radiogroup"` with `aria-labelledby` (the `Field` label ids) or the consumer's `aria-label`, `aria-describedby` (the `Field.Description` / `Field.Error` ids), `aria-required` and `aria-invalid`; each star is a native `type="radio"` input with `aria-label` "1 star" … "5 stars" and, when `scoreLabels` gives it a text, `aria-describedby` pointing at that text, so the star reads "4 stars, Good"; the visible score label is `aria-hidden` (the radios already carry it); the glyphs are `aria-hidden`. While `readonly` the root is `role="img"`, renders no inputs, and is named by `aria-labelledby`: the `Field` label ids (when inside a `Field`) followed by a visually hidden summary, "Rated 4.5 out of 5" ("Not rated" at 0), whose `{value}` is the half-rounded value the stars show (4.37 reads "4.5"); a consumer `aria-label` is not used in this mode, put context in the text beside it.
 - WAI-ARIA patterns: `radio-group`.
 
 ## Examples
 
 ### Default
 
-Use to ask for a score, such as rating a conversation: an empty, `clearable` rating bound with `v-model`. One tab stop, the arrow keys move the score, the clear button resets it to 0.
+Use to ask for a score, such as rating a conversation: an empty, `clearable` rating bound with `v-model` inside a `Field`. `Field.Title` names the stars and `scoreLabels` gives each score its own text (Very poor … Excellent), shown after the stars for the hovered or picked score and read with each star. One tab stop, the arrow keys move the score, the clear button resets it to 0.
 
 ```vue
 <script setup>
+  import Field from '@aziontech/ui/field'
   import Rating from '@aziontech/ui/rating'
   import { ref } from 'vue'
 
   const score = ref(0)
+  const scoreLabels = ['Very poor', 'Poor', 'Okay', 'Good', 'Excellent']
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-(--spacing-sm)">
+  <Field class="max-w-(--container-sm)">
+    <Field.Title>Rate this conversation</Field.Title>
     <Rating
       v-model="score"
       name="satisfaction"
-      aria-label="Rate this conversation"
+      :score-labels="scoreLabels"
       clearable
     />
-    <span
-      class="whitespace-nowrap text-body-sm text-(--text-muted)"
-      aria-live="polite"
-      >{{ score ? `${score} of 5` : 'No score yet' }}</span
-    >
-  </div>
+    <Field.Description>Pick from 1 to 5 stars.</Field.Description>
+  </Field>
 </template>
 ```
 
@@ -32186,7 +32198,7 @@ Use to pick exactly one value from a list, such as a region: `variant="outline"`
 
 # Slider
 
-> Bare range control `Slider`: one thumb on a horizontal track that picks a single number between `min` and `max` in `step` increments, with the portion from `min` to the value filled.
+> Range control `Slider`: one thumb that picks a number between `min` and `max` in `step` increments, or two thumbs that pick a range (from–to), on a horizontal or vertical track. The fill runs from the track start to the thumb (one value) or between the two thumbs (a range).
 
 - Import: `import Slider from '@aziontech/ui/slider'`
 - Category: input · Surface: app · Structure: monolithic
@@ -32204,6 +32216,8 @@ Use to pick exactly one value from a list, such as a region: `variant="outline"`
 - Turn on `ticks` only when every step is meaningful and the range has at most 21 positions; above that the ticks are not rendered.
 - Use `referenceValues` for a few landmarks (`[0, 50, 100]`), not for every step: labels need horizontal room.
 - Set `unit` when the number alone is ambiguous; it is appended verbatim to the locale-formatted number in the reference labels and the announced value, so include a leading space for word units (`' GB'`) and none for symbols (`'%'`).
+- Bind a two-number tuple (`ref([20, 80])`) to get a range; the model shape picks the mode, so there is no `range` prop.
+- Use `orientation="vertical"` only where the value reads as a height (a level, a volume); give the root a height when 160 px does not fit.
 - Listen to `change` for expensive side effects (saving a limit to the API); `v-model` updates on every movement.
 - Use `readonly` to show a value the current user may not change but should still be able to focus and hear; use `disabled` when the control does not apply at all.
 
@@ -32213,7 +32227,7 @@ Use to pick exactly one value from a list, such as a region: `variant="outline"`
 - The choice is between a handful of named options (1h / 24h / 7d): use `toggle-group`.
 - An on/off setting: use `switch`.
 - Showing progress or a read-only quantity the user cannot change: use `progress`.
-- Selecting a range with two thumbs (from–to), not supported by this component.
+- A range whose two ends must be typed exactly (a date range, a port range): use two `number-input`s or `date-range-picker`.
 
 ## Related
 
@@ -32223,8 +32237,8 @@ Use to pick exactly one value from a list, such as a region: `variant="outline"`
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `min` | `number` | `0` | false | Lowest selectable value; the left end of the track. |
-| `max` | `number` | `100` | false | Highest selectable value; the right end of the track. |
+| `min` | `number` | `0` | false | Lowest selectable value; the start end of the track (left in LTR, right in RTL, bottom when vertical). |
+| `max` | `number` | `100` | false | Highest selectable value; the end of the track (right in LTR, left in RTL, top when vertical). |
 | `step` | `number` | `1` | false | Increment between selectable values, used by dragging and the arrow keys. |
 | `disabled` | `boolean` | `false` | false | Disables interaction, removes the control from the tab order and applies the disabled tokens. |
 | `readonly` | `boolean` | `false` | false | Keeps the control focusable but prevents the value from changing. |
@@ -32233,37 +32247,43 @@ Use to pick exactly one value from a list, such as a region: `variant="outline"`
 | `ticks` | `boolean` | `false` | false | Shows a tick mark at every step when the range has at most 21 positions. |
 | `referenceValues` | `number[]` | `[]` | false | Values marked and labelled under the track; entries outside min and max are ignored. |
 | `unit` | `string` | `''` | false | Text appended verbatim to the reference labels and to the announced value. |
-| `modelValue` | `number` | `0` | false | Two-way value (`v-model`). |
+| `orientation` | `SliderOrientation` | `'horizontal'` | false | Direction of the track: horizontal, or vertical with the minimum at the bottom. |
+| `startAriaLabel` | `string` | `''` | false | Accessible name of the start thumb of a range; defaults to the slider name plus Minimum. |
+| `endAriaLabel` | `string` | `''` | false | Accessible name of the end thumb of a range; defaults to the slider name plus Maximum. |
+| `modelValue` | `TValue` | `undefined` | false | Two-way value (`v-model`). |
 
 ## Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `change` | `number` | Commit signal: emitted from the native `change` event — on pointer release after a drag, and after each keyboard step — with the committed value. Lets the consumer persist once per interaction instead of once per drag frame (`update:modelValue` fires continuously). A value event, so no DOM event in the payload (see `contributing/rules/event-payloads.md`). Not emitted while `disabled` or `readonly`. |
+| `change` | `TValue` | Commit signal: emitted on pointer release after a drag or a track press that changed the value, and after each keyboard step, with the committed value (a tuple for a range). Lets the consumer persist once per interaction instead of once per drag frame (`update:modelValue` fires continuously). A value event, so no DOM event in the payload (see `contributing/rules/event-payloads.md`). Not emitted while `disabled` or `readonly`. |
 
 ## v-model
 
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
-| `v-model` | `number` | `0` | `update:modelValue` | Current value via `defineModel<number>({ default: 0 })`. Emitted on every native `input` event (drag frame or key press) as `valueAsNumber`. Never emitted while `disabled` or `readonly`. |
+| `v-model` | `TValue` (`number \| [number, number]`) | `0` | `update:modelValue` | Current value via `defineModel<TValue>({ default: 0 })`. A number gives one thumb; a `[start, end]` tuple gives a range with two thumbs, emitted as a new tuple. Emitted on every drag frame and key press. Never emitted while `disabled` or `readonly`. |
+
+**Generic.** The component is generic over `TValue extends number | [number, number]` (default `number`), inferred from the bound `v-model`: a `Ref<number>` gets numbers back and a `Ref<[number, number]>` gets tuples, with no cast. `SliderValue` (`number | SliderRange`), `SliderRange` (`[number, number]`) and `SliderOrientation` are exported. The two thumbs never cross: the start thumb stops at the end value and the end thumb at the start value. When both sit on one value, the first drag direction picks the thumb (down or toward the start moves the start thumb).
 
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `active` (dragging), `disabled`, `readonly`, `invalid`
-- `data-disabled` mirrors the `disabled` prop; the native input is also `disabled`, so it leaves the tab order and ignores pointer and keys.
+- `data-orientation` (`horizontal` | `vertical`) on the root, the control, the track, the fill, the thumbs and the marks; `data-range` on the root when the model is a tuple.
+- `data-disabled` mirrors the `disabled` prop; every native input is also `disabled`, so it leaves the tab order, and the control ignores the pointer.
 - `data-readonly` mirrors the `readonly` prop.
-- `data-invalid` mirrors the `invalid` prop: the fill and the thumb border switch to the danger tokens; `aria-invalid="true"` is set on the input.
-- Fill: the root sets the custom property `--slider-fill` (the clamped value as a percentage of `max - min`; `0%` when `max <= min`) through an inline `style` binding, the same way `tracker` and `chart` set their custom properties; a consumer `style` lands on the root with `class` and is merged with it, never on the native input. The Azion UI/Blink track paints the fill with a bracketed gradient (`[&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--accent)_var(--slider-fill),var(--bg-surface)_var(--slider-fill))]`); Firefox paints it natively with `[&::-moz-range-progress]:bg-(--accent)`. Expression values and custom-property declarations stay in brackets per `contributing/rules/styling.md`.
-- Track and thumb are styled only through arbitrary pseudo-element variants on the native input (`appearance-none`, `[&::-webkit-slider-runnable-track]:…`, `[&::-webkit-slider-thumb]:appearance-none …`, `[&::-moz-range-…
-- Geometry: the native input is 40 px tall (`h-10`, the hit area) and full width; the track is 4 px tall and centred; the thumb is 16×16 px.
-- Ticks (`ticks`) and reference marks (`referenceValues`) render in an `aria-hidden` row under the track.
-- Attribute routing (as in `number-input`): consumer `class` merges onto the root wrapper; every other attribute (`id`, `name`, `aria-labelledby`, `aria-describedby`, …) is forwarded to the native input so a `Label for` and a `FieldDescription` association reach the focusable element. `data-testid` is read from attrs and applied to the root.
-- `data-testid`: root fallback `slider`; native input `${testId}__input`; each reference label `${testId}__reference`.
+- `data-invalid` mirrors the `invalid` prop: the fill and the thumb border switch to the danger tokens and the track draws a danger outline; `aria-invalid="true"` is set on every input.
+- Anatomy: a control element (the hit area, which owns the pointer) holds the track, the fill inside the track, and one thumb per value. Each thumb holds a native `<input type="range">` that fills the thumb box, is transparent (`opacity-0`) and takes no pointer events: it carries the role, the value, the label, the form `name` and the keyboard focus. The fill and the thumbs are placed with inline styles on logical sides (`inset-inline-start` / `inset-inline-end`, or `bottom` / `top` when vertical), at the thumb-centre position `thumb/2 + (100% - thumb) × fraction`. One value fills from the track start to the thumb; a range fills between the thumbs. A consumer `style` lands on the root with `class`, never on an input.
+- Pointer: a press on the track moves the nearest thumb there (snapped to `step`) and keeps dragging it with pointer capture; a press on a thumb drags it from where it was grabbed.
+- Geometry: the control is 24 px across the track (`h-6`, or `w-6` when vertical), 44 px on a coarse pointer (`pointer-coarse:h-11`, the touch-target floor); horizontal fills the width, vertical is 160 px tall (`h-40`) unless the consumer sizes the root. The track is 4 px thick, borderless (`--bg-placeholder`); the thumb is 16×16 px with a 1 px accent border and `shadow-xs`. Hover and drag draw a 4 px halo (`ring-4 ring-(--bg-hover)`); keyboard focus replaces it with the focus ring. The halo and the ring fit inside the 24 px row.
+- Ticks (`ticks`) and reference marks (`referenceValues`) render in an `aria-hidden` row under the track, or a column beside it (on the end side) when vertical.
+- Attribute routing (as in `number-input`): consumer `class` and `style` land on the root; every other attribute (`name`, `aria-describedby`, …) is forwarded to the native input(s). `id` goes to the first input (so a `Field.Label` focuses it) and `{id}-end` to the second; `aria-labelledby` names a single slider, and is the base name of each thumb of a range.
+- `data-testid`: root fallback `slider`; `${testId}__control`, `${testId}__track`, `${testId}__fill`, one `${testId}__thumb` and one `${testId}__input` per value, `${testId}__tick`, `${testId}__reference`.
 
 ## Accessibility
 
-- Keyboard map (native): `Tab` focuses; `ArrowRight`/`ArrowUp` +`step`; `ArrowLeft`/`ArrowDown` −`step`; `PageUp`/`PageDown`, and `Shift` with an arrow, move ten steps (handled by the component, so every browser agrees)…
-- ARIA: the native `<input type="range">` provides `role="slider"` and the implicit `aria-valuemin` / `aria-valuemax` / `aria-valuenow` from `min` / `max` / the value.
+- Keyboard map, per thumb (handled by the component, so every browser agrees): `Tab` moves to each thumb in order; `ArrowUp` and the inline-next arrow (`ArrowRight` in LTR) +`step`; `ArrowDown` and the inline-previous a…
+- ARIA: each native `<input type="range">` provides `role="slider"` and `aria-valuemin` / `aria-valuemax` / `aria-valuenow` from `min` / `max` / its value (in a range each thumb's input takes the other thumb's value as its bound, per the WAI-ARIA multi-thumb slider: the start thumb runs from `min` to the end value, the end thumb from the start value to `max`, so the announced bounds are the values the thumb can reach; the thumb geometry still maps the full `min`–`max`). `aria-orientation="vertical"` when vertical, and the input takes `writing-mode: vertical-lr`, because Chromium reads a native range input's orientation from its writing mode, not from `aria-orientation`. A single slider is named by `ariaLabel` (omitted when empty, so an associated `Field.Label` wins). A range names each thumb with `startAriaLabel` / `endAriaLabel`, or else with `aria-labelledby` pointing at the slider name (`ariaLabel`, the consumer `aria-labelledby`, or the `Field.Label`) and a hidden word, `slider.start` / `slider.end` (Minimum / Maximum, translated). `aria-valuetext="{value}{unit}"` when `unit` is set; `aria-readonly`, `aria-invalid` on every input. The marks row is `aria-hidden="true"`.
 - WAI-ARIA patterns: `slider`.
 
 ## Examples
@@ -32303,7 +32323,7 @@ Use to set a number in a known range where the rough position matters more than 
 </template>
 ```
 
-5 more example(s) in [components/slider.md](components/slider.md).
+13 more example(s) in [components/slider.md](components/slider.md).
 
 ---
 
@@ -32408,7 +32428,7 @@ Use for a setting that takes effect as soon as it is turned on or off, such as e
 
 # Tag Editor
 
-> Key and value tags of one resource, after Cloudscape's tag editor, built on `AttributeEditor`. It adds what tags need on top of the rows: key and value suggestions while typing, a tag limit (50 by default) that ignores tags marked for removal, the built-in key checks (required when the row has a value, unique, length, allowed characters, no key starting with a `reservedPrefix` the product reserves), and a removal that only marks a saved tag, with Undo, until the form is saved.
+> Key and value tags of one resource, after Cloudscape's tag editor, built on `AttributeEditor` (see its Purpose): the same rows, with the tag rules built in. It adds what tags need on top of the rows: key and value suggestions while typing, a tag limit (50 by default) that ignores tags marked for removal, the built-in key checks (required when the row has a value, unique, length, allowed characters, no key starting with a `reservedPrefix` the product reserves), and a removal that only marks a saved tag, with Undo, until the form is saved.
 
 - Import: `import TagEditor from '@aziontech/ui/tag-editor'`
 - Category: input · Surface: app · Structure: monolithic
@@ -37811,7 +37831,7 @@ focus-visible:ring-offset-(--bg-canvas)`. The step heading is a programmatic foc
 
 ### Default
 
-Use it for a create flow of a few steps, here four steps that create a generic resource in a box with a set height: the page title in the header slot sits above the steps, in the same column as the fields and the bar, and Previous and Next live in the bar fixed at the bottom, never over the step. Next advances and Previous goes back, and the rail jumps to any step already reached, back or forward. On Review the primary action reads the submit label.
+Use it for a create flow of a few steps, here four steps that create a generic resource, in a box with a set height. The page title in the header slot sits above the steps, in the same column as the fields and the bar, and Previous and Next live in the bar fixed at the bottom, never over the step. Next advances and Previous goes back, and the rail jumps to any step already reached, back or forward. On Review the primary action reads the submit label.
 
 ```vue
 <script setup>

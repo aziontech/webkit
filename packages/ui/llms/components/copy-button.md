@@ -90,10 +90,10 @@
 | --------------- | -------------- | ------------- |
 | `common.copy`   | `Copy`         | `ariaLabel`   |
 | `common.copied` | `Copied`       | `copiedLabel` |
-| `copyButton.fallbackTitle` | `Copy manually` | — (provider messages) |
-| `copyButton.fallbackField` | `Value to copy` | — (provider messages) |
-| `copyButton.fallbackHint` | `Press Ctrl+C to copy.` (`Press ⌘C to copy.` on macOS) | — (provider messages) |
-| `copyButton.fallbackHintTouch` | `Touch and hold the text, then choose Copy.` | — (provider messages) |
+| `copyButton.fallbackTitle` | `Copy manually` | none (provider messages) |
+| `copyButton.fallbackField` | `Value to copy` | none (provider messages) |
+| `copyButton.fallbackHint` | `Press Ctrl+C to copy.` (`Press ⌘C to copy.` on macOS) | none (provider messages) |
+| `copyButton.fallbackHintTouch` | `Touch and hold the text, then choose Copy.` | none (provider messages) |
 
 ## Responsive
 

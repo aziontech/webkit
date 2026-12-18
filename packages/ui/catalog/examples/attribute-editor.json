@@ -31,14 +31,14 @@
    "name": "CustomCells",
    "title": "Custom cells",
    "group": "Content",
-   "summary": "Use when a column needs another control than a text input: a `Select` and a `Switch` replace the default inputs through the `cell-<key>` slots, and each control still sits inside the cell's `Field` with its label.",
+   "summary": "Use when a row needs its own layout, such as environment variables: the `row` slot draws a Key and a Value `InputGroup` with the label as an addon, Remove on the Key row, a Secret `Checkbox` and a show-value button on the Value row, as the edit-variables block draws them, and Add variable stays disabled until the last pair is filled.",
    "file": "examples/attribute-editor/custom-cells.vue"
   },
   {
    "name": "Groups",
    "title": "Groups",
    "group": "Layout",
-   "summary": "Use for rule criteria: conditions inside a group are joined by and, groups by or. Each group has its own Add condition; removing the last condition removes the group.",
+   "summary": "Use for conditions joined by and and or, such as a rule's criteria in the Azion Rules Engine: one control strip per condition (variable, operator, argument) with a `Select` through `cell-<key>`. With `join-key`, every condition after the first joins the one before by its own and or or, switched with its connector, and each group's And and Or buttons add a condition with that join; groups are joined by or. Removing the last condition removes the group.",
    "file": "examples/attribute-editor/groups.vue"
   },
   {
@@ -47,6 +47,27 @@
    "group": "Behavior",
    "summary": "Use when the order of the rows matters, such as request headers set top to bottom: drag a row by its grip, use Move up and Move down, or press Alt+Arrow Up and Alt+Arrow Down inside a row. Each move is announced and focus stays on the moved row.",
    "file": "examples/attribute-editor/reorderable.vue"
+  },
+  {
+   "name": "VariablesDrawer",
+   "title": "Variables drawer",
+   "group": "Compositions",
+   "summary": "Use when variables are created in bulk: Edit variables opens a large Drawer with the environment variables of acme-store in the Variables layout, a Key and a Value per row, Secret and show value on the Value row, Cancel and Save in the footer. Save shows each cell's error and moves focus to the first invalid cell; closing with unsaved edits asks first.",
+   "file": "examples/attribute-editor/variables-drawer.vue"
+  },
+  {
+   "name": "RulesDrawer",
+   "title": "Rules drawer",
+   "group": "Compositions",
+   "summary": "Use when a rule is edited over its rules list: Edit rule opens a large Drawer with the rule's name and its criteria in grouped mode, conditions joined by and or or inside a group, groups joined by or. Save flags the empty name and every empty argument and moves focus to the first one; closing with unsaved edits asks first.",
+   "file": "examples/attribute-editor/rules-drawer.vue"
+  },
+  {
+   "name": "Tags",
+   "title": "Tags",
+   "group": "Compositions",
+   "summary": "Use `TagEditor` for tags on a resource: it is the AttributeEditor with the tag rules built in, key and value suggestions, a tag limit, key checks and removal with Undo. Reach for it instead of rebuilding those rules on AttributeEditor.",
+   "file": "examples/attribute-editor/tags.vue"
   }
  ]
 }

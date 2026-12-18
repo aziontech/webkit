@@ -3816,6 +3816,7 @@
       "name": null,
       "readonly": null,
       "required": null,
+      "scoreLabels": null,
       "size": [
         "large",
         "medium",
@@ -3863,12 +3864,15 @@
     "slider": {
       "ariaLabel": null,
       "disabled": null,
+      "endAriaLabel": null,
       "invalid": null,
       "max": null,
       "min": null,
       "modelValue": null,
+      "orientation": null,
       "readonly": null,
       "referenceValues": null,
+      "startAriaLabel": null,
       "step": null,
       "ticks": null,
       "unit": null
@@ -5758,6 +5762,7 @@
       "groups": null,
       "itemRemovable": null,
       "items": null,
+      "joinKey": null,
       "limit": null,
       "minItems": null,
       "newItem": null,

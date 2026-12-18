@@ -144,6 +144,6 @@ File: `examples/drawer/scroll-content.vue`
 
 #### Nested
 
-Use it when a field needs a resource that does not exist yet, such as a certificate for a new domain: the `large` Add domain drawer's Certificate `Select` ends in a Create certificate item in its `#footer`, which opens a `medium` drawer over it with the certificate's create form. Saving the child adds the certificate, selects it in the parent and closes, leaving the parent as it was; the parent steps back while the child is open. One nested drawer at most, never a third.
+Use it when a field needs a resource that does not exist yet, such as a certificate for a new domain: the `large` Add domain drawer's Certificate `Select` ends in a Create certificate action row (`actionLabel` and `@action` on `Select.Content`), which opens a `medium` drawer over it with the certificate's create form. Saving the child adds the certificate, selects it in the parent and closes, leaving the parent as it was; the parent steps back while the child is open. One nested drawer at most, never a third.
 
 File: `examples/drawer/nested.vue`

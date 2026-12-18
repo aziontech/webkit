@@ -35,11 +35,67 @@
    "file": "examples/slider/ticks.vue"
   },
   {
+   "name": "Steps",
+   "title": "Steps",
+   "group": "Content",
+   "summary": "Use when the value is one of a few discrete stops, such as a replica count: a `step` of 1 over 1 to 5 with `ticks` and a label under every stop.",
+   "file": "examples/slider/steps.vue"
+  },
+  {
    "name": "ReferenceValues",
    "title": "Reference values",
    "group": "Content",
    "summary": "Use when a few landmarks help the person place the value: `reference-values` labels them under the track. `unit` is appended to each label and to the announced value.",
    "file": "examples/slider/reference-values.vue"
+  },
+  {
+   "name": "WithValueLabel",
+   "title": "With value label",
+   "group": "Content",
+   "summary": "Use when the number needs a word beside it: a live readout names the level, and the `change` event applies the value once, on release, instead of on every step.",
+   "file": "examples/slider/with-value-label.vue"
+  },
+  {
+   "name": "Vertical",
+   "title": "Vertical",
+   "group": "Layout",
+   "summary": "Use when the slider stands in a narrow column, such as a mixer: `orientation=\"vertical\"` puts the minimum at the bottom, Up and Down move the value, and the reference labels sit beside the track. Shows one value and a range.",
+   "file": "examples/slider/vertical.vue"
+  },
+  {
+   "name": "Range",
+   "title": "Range",
+   "group": "Behavior",
+   "summary": "Use to pick a band between two values, such as a response time filter: bind a `[start, end]` tuple to get two thumbs. The thumbs never cross and the track fills between them.",
+   "file": "examples/slider/range.vue"
+  },
+  {
+   "name": "RangeReferenceValues",
+   "title": "Range reference values",
+   "group": "Behavior",
+   "summary": "Use when each end of a range does its own job: `start-aria-label` and `end-aria-label` name the two thumbs, over labelled landmarks.",
+   "file": "examples/slider/range-reference-values.vue"
+  },
+  {
+   "name": "Controlled",
+   "title": "Controlled",
+   "group": "Behavior",
+   "summary": "Use when the person may want an exact number: one value bound to the slider and to a `NumberInput`, so they can drag or type.",
+   "file": "examples/slider/controlled.vue"
+  },
+  {
+   "name": "WithTooltip",
+   "title": "With tooltip",
+   "group": "Compositions",
+   "summary": "Use when the value must stay readable while the thumb moves: a value bubble composed in the example shows on hover, drag and focus and follows the thumb in both text directions.",
+   "file": "examples/slider/with-tooltip.vue"
+  },
+  {
+   "name": "RangeWithTooltip",
+   "title": "Range with tooltip",
+   "group": "Compositions",
+   "summary": "Use for a range whose two ends must stay readable while they move: one value bubble per thumb, from the same position formula as WithTooltip.",
+   "file": "examples/slider/range-with-tooltip.vue"
   }
  ]
 }

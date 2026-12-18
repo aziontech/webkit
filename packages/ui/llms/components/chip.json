@@ -150,6 +150,13 @@
    "file": "examples/chip/disabled.vue"
   },
   {
+   "name": "WithAvatar",
+   "title": "With avatar",
+   "group": "Content",
+   "summary": "Use for people, such as the members of a team: an `Avatar` before the name in the default slot, with `label` still set so the remove button reads Remove Jane Doe. The chip tightens its start padding around the avatar and draws it at 24px in a `medium` chip and 16px in a `small` one; an image avatar falls back to initials.",
+   "file": "examples/chip/with-avatar.vue"
+  },
+  {
    "name": "Removable",
    "title": "Removable",
    "group": "Behavior",

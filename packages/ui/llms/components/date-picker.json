@@ -178,7 +178,7 @@
   {
    "name": "footer",
    "scope": "—",
-   "notes": "Custom footer/action-bar content (e.g. `<DatePicker.Clear>`) alongside Apply."
+   "notes": "Custom footer content (e.g. `<DatePicker.Clear>`), on the date field's row at its trailing end, bottom-aligned with the field; it wraps below when the row has no room (with `showTime`)."
   }
  ],
  "styleSeam": false,
@@ -222,7 +222,7 @@
    "name": "ClearPart",
    "title": "Clear part",
    "group": "Content",
-   "summary": "Use when the panel itself needs a way to empty the draft: `DatePicker.Clear` in the `footer` slot empties the draft date inside the panel.",
+   "summary": "Use when the panel itself needs a way to empty the draft: `DatePicker.Clear` in the `footer` slot empties the draft date inside the panel. The slot sits on the date field's row, so Clear has the field's height and lines up with Apply below it.",
    "file": "examples/date-picker/clear-part.vue"
   },
   {

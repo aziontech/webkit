@@ -33,7 +33,7 @@
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `reasons` | `{ value: string; label: string }[]` | `[]` | false | Reasons offered, in order. Empty uses the catalog's five: inaccurate, not helpful, did not follow the request, unsafe or harmful, other. |
+| `reasons` | `FeedbackReasonDialogReason[]` | `[]` | false | Reasons offered, in order. Empty uses the catalog's five: inaccurate, not helpful, did not follow the request, unsafe or harmful, other. |
 | `loading` | `boolean` | `false` | false | The feedback is being sent: Send feedback shows a spinner and the form is locked. |
 | `title` | `string` | `''` | false | Dialog title. Empty uses the locale catalog (`What went wrong?`). |
 | `defaultOpen` | `boolean` | `false` | false | Initial open state when uncontrolled (`v-model:open` unbound). |
@@ -57,13 +57,18 @@
 - Invalid: submitted without a reason; the fieldset is invalid and its error is announced.
 - Loading: Send feedback spinner, radios, details and Cancel disabled.
 - `data-state` on the dialog mirrors `open` / `closed` (from `Dialog`).
+- A failed send belongs to the app: the dialog stays open (the app keeps `open` true and sets `loading` back to `false`) and the app shows its own message or toast; the dialog has no error state of its own.
+- Not applicable: `disabled`, `readonly` and `empty` (an empty `reasons` falls back to the catalog's five, so the group is never empty; the dialog has no own `disabled` or `readonly`, and `loading` locks the form).
 
 ## Accessibility
 
 - A modal `Dialog` named by its title and described by its one-line description; focus moves into it and returns to the Feedback button on close.
 - The reasons are a `fieldset` with a `legend` (`Reason`), a `RadioGroup` with one `RadioGroup.Item` per reason and its label; the details `Textarea` is labelled `Details (optional)`.
 - Submitting without a reason marks the fieldset invalid, shows the error text and focuses the first radio; nothing is sent.
+- Visible focus: radios, details, Cancel and Send feedback show the 2 px ring in `var(--ring-color)` that `RadioGroup.Item`, `Textarea` and `Button` draw (`Button` through the theme `focus-ring-offset` utility); the dialog adds no ring of its own.
 - Keyboard: `Tab` through radios (arrows within the group), details, Cancel, Send feedback; `Enter` in a radio submits; `⌘ Enter` (`Ctrl Enter` off Apple) submits from anywhere in the form, the details textarea included, and is listed in the `?` list under `chatMessage.feedback` (`Feedback`, translated); `Escape` closes. Send feedback carries `aria-keyshortcuts` and an `aria-hidden` `Kbd` keycap; both drop, and the key does nothing, while keyboard shortcuts are off (`ConfigProvider` `keyboard-shortcuts`) or the feedback is being sent.
+- Touch target: radios and the Cancel and Send feedback buttons have a 44 × 44 px invisible hit area on a coarse pointer (`pointer-coarse`, decision TT01), from `RadioGroup.Item` and `Button`.
+- Extension points (`contributing/docs/CODE_QUALITY.md` § 3.5): the root carries `data-slot="feedback-reason-dialog"` and the `data-testid` fallback `feedback-reason-dialog` (a consumer `data-testid` wins; the panel, title, description, form and details add `__panel`, `__title`, `__description`, `__form`, `__details`), a consumer `class` reaches the root, and `FeedbackReasonDialogProps`, `FeedbackReasonDialogReason` and `FeedbackReasonDialogPayload` are exported.
 
 ## Right-to-left
 
@@ -91,7 +96,7 @@
 
 - Container queries: the dialog body is the `@container/panel` from `PanelBody`.
 - Narrow: the dialog is the `small` size and becomes full width under `sm`; the footer buttons stretch (from `PanelFooter`).
-- Touch: radios and buttons keep their 40 px targets.
+- Touch: radios and buttons have a 44 × 44 px hit area on a coarse pointer (the radio's input and the `Button` `touch-target` span).
 - Reflow: no horizontal scroll at 320 px.
 
 ## Examples
@@ -103,3 +108,9 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 Use it to ask why a response was bad, right after the reader votes it down. A response with its Feedback menu: Bad response records the vote and opens the dialog; a reason is required, details are optional, Send feedback stays open with a spinner while the request runs and then closes, returning focus to the Feedback button.
 
 File: `examples/feedback-reason-dialog/default.vue`
+
+### Custom reasons
+
+Use it when the default reasons do not fit the answer being rated. Reasons and a `title` for a coding agent's fix: click Report a problem with this fix to open the dialog; `submit` returns the reason value and the optional details and closes it.
+
+File: `examples/feedback-reason-dialog/custom-reasons.vue`

@@ -260,7 +260,7 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 ### Default
 
-Use it for a create flow of a few steps, here four steps that create a generic resource in a box with a set height: the page title in the header slot sits above the steps, in the same column as the fields and the bar, and Previous and Next live in the bar fixed at the bottom, never over the step. Next advances and Previous goes back, and the rail jumps to any step already reached, back or forward. On Review the primary action reads the submit label.
+Use it for a create flow of a few steps, here four steps that create a generic resource, in a box with a set height. The page title in the header slot sits above the steps, in the same column as the fields and the bar, and Previous and Next live in the bar fixed at the bottom, never over the step. Next advances and Previous goes back, and the rail jumps to any step already reached, back or forward. On Review the primary action reads the submit label.
 
 File: `examples/wizard/default.vue`
 

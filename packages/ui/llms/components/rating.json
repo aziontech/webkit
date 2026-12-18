@@ -95,6 +95,13 @@
    "doc": "Shows a clear button after the stars that resets the score to 0 and moves focus to the first star. Not shown while `readonly`."
   },
   {
+   "name": "scoreLabels",
+   "type": "string[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Text for each score, in order from 1 star: shown after the stars for the picked or hovered score and read with each star (`Good` after `4 stars`). Not shown while `readonly`."
+  },
+  {
    "name": "modelValue",
    "type": "number",
    "default": "0",
@@ -117,7 +124,7 @@
   {
    "name": "Default",
    "title": "Default",
-   "summary": "Use to ask for a score, such as rating a conversation: an empty, `clearable` rating bound with `v-model`. One tab stop, the arrow keys move the score, the clear button resets it to 0.",
+   "summary": "Use to ask for a score, such as rating a conversation: an empty, `clearable` rating bound with `v-model` inside a `Field`. `Field.Title` names the stars and `scoreLabels` gives each score its own text (Very poor … Excellent), shown after the stars for the hovered or picked score and read with each star. One tab stop, the arrow keys move the score, the clear button resets it to 0.",
    "file": "examples/rating/default.vue"
   },
   {

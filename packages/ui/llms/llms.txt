@@ -382,9 +382,9 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Rating](components/rating.md): Preview. Rating is a row of stars that picks a whole score from 1 to `max` (5 by default), the way a customer rates a support conversation (CSAT) or a product review.
 - [SchemaForm](components/schema-form.md): A form rendered from a JSON schema: each property of an object schema becomes a `Field` with its label, description, Required marker and control, and a nested object becomes a fieldset with its own legend.
 - [Select](components/select.md): Select control for choosing exactly one option from a list; several values are `multi-select`.
-- [Slider](components/slider.md): Bare range control `Slider`: one thumb on a horizontal track that picks a single number between `min` and `max` in `step` increments, with the portion from `min` to the value filled.
+- [Slider](components/slider.md): Range control `Slider`: one thumb that picks a number between `min` and `max` in `step` increments, or two thumbs that pick a range (from–to), on a horizontal or vertical track.
 - [Switch](components/switch.md): Control-only pill toggle `Switch` (36×20 px).
-- [TagEditor](components/tag-editor.md): Key and value tags of one resource, after Cloudscape's tag editor, built on `AttributeEditor`.
+- [TagEditor](components/tag-editor.md): Key and value tags of one resource, after Cloudscape's tag editor, built on `AttributeEditor` (see its Purpose): the same rows, with the tag rules built in.
 - [Textarea](components/textarea.md): Collects multi-line free-form text from the user.
 - [ThemePicker](components/theme-picker.md): Preview. ThemePicker is the appearance choice of a settings page: three cards, Light, Dark and System, each showing a small drawing of the console in that theme, so the person sees what they pick before they pick it (GitHub's…
 - [ThemeSwitcher](components/theme-switcher.md): A compact segmented control drawn like `toggle-group` (same radius, surface and 28 / 32 / 40 heights, with the header outline `--border-default`, so it sits in a row of header controls beside an `IconButton`, `Select`…

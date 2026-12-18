@@ -82,6 +82,7 @@
 - The remove button (when `removable`) is always independently focusable and shows its own focus ring on `focus-visible`. It carries a **`tooltip`** naming what it removes, shown on hover and on keyboard focus: in a row of chips four identical `×` controls sit side by side, and the field name is what tells them apart.
 - All three variants share the `--border-default` border at rest, so a row of chips reads as one family. `filled` fills with `--bg-selected` (grey: `#E5E5E5` on the light theme's white surface, `#1A1A1A` on the dark theme's `#0A0A0A`) and adds `--shadow-sm`; `outline` and `dashed` fill with `--bg-surface` and carry no shadow, so an applied value is louder than an available one in both themes. `dashed` is `outline` with a dashed border. When `clickable`, hover raises the border to `--border-strong`: the same rest > hover pair `input` and `select-trigger` use. That pair is what makes the outline read as interactive at all: `--border-default` is 8% black, the _same value_ as `--border-muted` in the light theme, so a static border of either token is indistinguishable.
 - **Why `--bg-selected` and not `--bg-surface-raised`.** `filled` once specified `--bg-surface-raised`, which resolves to the _same value_ as `--bg-surface` in the light theme (the contrast existed only in dark), and the utility carried a stray space inside the paren shorthand, so it compiled to no CSS at all; for a while every chip then shared `--bg-surface` and `--shadow-sm` alone carried the state, which read as a white pill on white cards. The design sample's filter bar draws the applied chip on `--bg-selected`, which differs from `--bg-surface` in both themes; that is the fill.
+- Remove geometry: the button is a square hit box, 24px in `medium` and 16px in `small`, 4px from the top, bottom and end of the pill, so it is concentric with the end cap. The `×` glyph sits in a 12px box centred in the button, scaled to about 10px (`scale-83`) in `medium` and 8px (`scale-67`) in `small`.
 - The remove control's glyph sits at `--text-muted` at rest and rises to `--text-default` on hover: at rest it is punctuation after a label, and on hover it is the thing being aimed at. It stays above the 3:1 non-text contrast minimum in both themes (3.95:1 light, 5.02:1 dark).
 
 ## Accessibility
@@ -132,6 +133,14 @@ File: `examples/chip/sizes.vue`
 Use when a chip cannot change right now: the remove button and the clickable body do not respond and read as unavailable.
 
 File: `examples/chip/disabled.vue`
+
+### Content
+
+#### With avatar
+
+Use for people, such as the members of a team: an `Avatar` before the name in the default slot, with `label` still set so the remove button reads Remove Jane Doe. The chip tightens its start padding around the avatar and draws it at 24px in a `medium` chip and 16px in a `small` one; an image avatar falls back to initials.
+
+File: `examples/chip/with-avatar.vue`
 
 ### Behavior
 

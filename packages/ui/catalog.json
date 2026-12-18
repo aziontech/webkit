@@ -116,7 +116,7 @@
     "value": "contentEnter 240ms cubic-bezier(0.39, 0.57, 0.56, 1) var(--content-enter-delay, 0s) backwards",
     "useWhen": "Content settling INSIDE a page that is already on screen: loading resolving to content, a wire resolving to a result, a tab or step switching, a filtered list swapping, a row being added. Never on first paint: wrap the swap in a Transition WITHOUT appear (mode=\"out-in\", enter-active-class=\"animate-content-enter motion-reduce:animate-none\"), so only later swaps move. Also the scroll-into-view entrance of a marketing scene. Stagger a follower with --content-enter-delay.",
     "usedBy": {
-     "components": ["CliTerminalSection","ConsoleApplicationScene","ConsoleMockup","HeroSection","SelectionBar","Tabs","Wizard"],
+     "components": ["AttributeEditor","CliTerminalSection","ConsoleApplicationScene","ConsoleMockup","HeroSection","SelectionBar","Tabs","Wizard"],
      "blocks": ["account/account-billing","account/account-usage","account/account-user-profile","auth/auth-sign-in","create/create-deploy-drawer","create/create-deploy-success","create/create-deploy-template","create/create-ticket","dashboard/dashboard-home","detail/detail-dns-zone","detail/detail-resource","detail/detail-version","edit/edit-function","edit/edit-resource","settings/settings-form","settings/settings-general","state/state-first-use","state/state-form-validation","view/view-marketplace","view/view-query-editor","view/view-template-browser"]
     }
    },
@@ -140,7 +140,7 @@
     "value": "contentExit 240ms cubic-bezier(0.55, 0.09, 0.68, 0.53) forwards",
     "useWhen": "The exit of content-enter, on the same element (leave-active-class): the content sinks back the same distance and fades out over the same duration, so a row or block removed from a page already on screen leaves the way it came. Not for a backdrop or banner (fade-out) or an anchored popup (popup-scale-out).",
     "usedBy": {
-     "components": [],
+     "components": ["AttributeEditor"],
      "blocks": []
     }
    },
@@ -148,7 +148,7 @@
     "value": "fadeIn 220ms ease-in-out",
     "useWhen": "Something appearing in place with no direction: a backdrop, an in-page Alert or banner, a disclosure body opening, a skeleton swapping to its content in place, an overlay that covers the page. Not for an anchored popup (popup-scale-in), a side panel (slide-in-*) or content settling into a page (content-enter).",
     "usedBy": {
-     "components": ["ClosingCallToActionSection","ConsoleApplicationScene","DatePicker","DocFrame","FileDropzone","NetworkSection","PricingCard","Sidebar","StreamingResponse","Tabs","UploadProgress"],
+     "components": ["ClosingCallToActionSection","ConsoleApplicationScene","DatePicker","DocFrame","FileDropzone","NetworkSection","PricingCard","Sidebar","StreamingResponse","SubagentCard","Tabs","UploadProgress"],
      "blocks": ["dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-resource","state/state-async-submit","state/state-page-skeleton","state/state-project-intake"]
     }
    },
@@ -156,7 +156,7 @@
     "value": "fadeOut 220ms ease-in-out",
     "useWhen": "The exit of fade-in: a backdrop, banner or overlay leaving in place. Use it as the leave-active-class of the same Transition.",
     "usedBy": {
-     "components": ["DatePicker","DocFrame","FileDropzone","NetworkSection","PricingCard","Sidebar","Tabs"],
+     "components": ["DatePicker","DocFrame","FileDropzone","NetworkSection","PricingCard","Sidebar","SubagentCard","Tabs"],
      "blocks": ["dashboard/dashboard-home","detail/detail-resource","state/state-async-submit","state/state-project-intake"]
     }
    },
@@ -11477,14 +11477,14 @@
    "title": "Blocks/Edit/EditRuleBuilder",
    "source": "blocks/edit/edit-rule-builder/edit-rule-builder.vue",
    "surface": "app",
-   "summary": "A rule builder drawer, the richest form pattern: a large right-side drawer with General, Phase, Criteria, Behaviors and Status sections over a single Save in the footer. Name shows the Required marker from the start and turns invalid only after Save is pressed with it empty. Criteria are an `AttributeEditor` in grouped mode: AND groups of variable, operator and argument rows joined by OR, the variable a `Combobox` of the phase's variables, with Add condition, Add OR group, limits and announcements from the editor, and conditions and groups that reorder by grip, Move up and Move down, or Alt+Arrow keys (`reorderable`); behaviors are a second `AttributeEditor` (list mode, `reorderable`, up to 10) labelled Then, whose argument cell follows the behavior picked from a searchable list filtered by phase; Add behavior waits while the last behavior ends the rule. Every form resets when the drawer opens, so its content stays in place while it closes. A resource’s Rules tab opens it as Add rule or Edit rule. A save that fails keeps the drawer open with a danger `Alert`. `v-model:open` lets a list drive the drawer, and closing it with unsaved changes asks Keep editing or Discard changes through the app-wide leave guard (`useLeaveGuard`). `phases` sets the phases a rule can run in (one is shown locked), `sources` plugs in the select options, variables and network lists (an is-in-list operator picks a network list), `readonly` locks the form with Close as the only button, `trigger` drops the trigger, and Delete rule emits `delete`. Every string reads from `lib/rule-builder-copy.ts`, replaced key by key through `labels`. Built from `SettingsGroup`, `SettingsRow`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `FieldDescription`, `Select`, `AttributeEditor`, `Combobox`, `RadioGroup` choice cards (`variant=\"card\"`), `Card`, `Item`, `Switch`, `Alert`, `ConfirmDialog` and `Button`.",
+   "summary": "A rule builder drawer, the richest form pattern: a large right-side drawer with General, Phase, Criteria, Behaviors and Status sections over a single Save in the footer. Name shows the Required marker from the start and turns invalid only after Save is pressed with it empty. Criteria are an `AttributeEditor` in grouped mode with `join-key`, as the Azion Rules Engine: groups of variable, operator and argument rows joined by OR, where every condition after the first joins the one before by its own and or or (switched on its connector, set by the group's And and Or buttons), the variable a `Combobox` of the phase's variables, with Add OR group, limits and announcements from the editor, and conditions and groups that reorder by grip, Move up and Move down, or Alt+Arrow keys (`reorderable`); behaviors are a second `AttributeEditor` (list mode, `reorderable`, up to 10) labelled Then, whose argument cell follows the behavior picked from a searchable list filtered by phase; Add behavior waits while the last behavior ends the rule. Every form resets when the drawer opens, so its content stays in place while it closes. A resource’s Rules tab opens it as Add rule or Edit rule. A save that fails keeps the drawer open with a danger `Alert`. `v-model:open` lets a list drive the drawer, and closing it with unsaved changes asks Keep editing or Discard changes through the app-wide leave guard (`useLeaveGuard`). `phases` sets the phases a rule can run in (one is shown locked), `sources` plugs in the select options, variables and network lists (an is-in-list operator picks a network list), `readonly` locks the form with Close as the only button, `trigger` drops the trigger, and Delete rule emits `delete`. Every string reads from `lib/rule-builder-copy.ts`, replaced key by key through `labels`. Built from `SettingsGroup`, `SettingsRow`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Input`, `FieldDescription`, `Select`, `AttributeEditor`, `Combobox`, `RadioGroup` choice cards (`variant=\"card\"`), `Card`, `Item`, `Switch`, `Alert`, `ConfirmDialog` and `Button`.",
    "intents": ["rules engine","rule form","add rule","criteria and behaviors","if then rules","conditional rules","rule builder","motor de regras","criar regra","regras condicionais"],
    "products": ["Applications","Firewall"],
    "skills": ["azion-ui-form","azion-ui-errors","azion-ui-create-surface"],
    "components": ["Alert","AttributeEditor","Button","Card","Combobox","ConfirmDialog","DrawerContent","Drawer","DrawerTitle","DrawerTrigger","Field","FieldDescription","Input","Item","Kbd","PanelBody","PanelFooter","PanelHeader","RadioGroup","Select","SettingsGroup","SettingsRow","Switch","use-leave-guard","use-shortcuts"],
    "imports": ["@aziontech/ui/alert","@aziontech/ui/attribute-editor","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/combobox","@aziontech/ui/confirm-dialog","@aziontech/ui/drawer-content","@aziontech/ui/drawer-root","@aziontech/ui/drawer-title","@aziontech/ui/drawer-trigger","@aziontech/ui/field","@aziontech/ui/field-description","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/kbd","@aziontech/ui/panel-body","@aziontech/ui/panel-footer","@aziontech/ui/panel-header","@aziontech/ui/radio-group","@aziontech/ui/select","@aziontech/ui/settings-group","@aziontech/ui/settings-row","@aziontech/ui/switch","@aziontech/ui/use-leave-guard","@aziontech/ui/use-shortcuts"],
    "primary": "Default",
-   "guidelinesSummary": "A drawer where the user writes one rule of a rules engine: when it runs (the phase), the conditions that decide whether it applies, and the ordered behaviors it performs when they match. The user composes groups of variable, operator and argument rows (every row in a group must match, any group is enough), picks behaviors that fit the phase, puts everything in order and saves, without leaving the resource's Rules tab.",
+   "guidelinesSummary": "A drawer where the user writes one rule of a rules engine: when it runs (the phase), the conditions that decide whether it applies, and the ordered behaviors it performs when they match. The user composes groups of variable, operator and argument rows (each row joins the one before by and or or, any group is enough), picks behaviors that fit the phase, puts everything in order and saves, without leaving the resource's Rules tab.",
    "variants": [
     {
      "name": "Composed"

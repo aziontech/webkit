@@ -116,6 +116,14 @@ Use when the person may see the colour but not change it: `readonly` keeps the c
 
 File: `examples/color-swatch-picker/readonly.vue`
 
+### Content
+
+#### Theme colors
+
+Use when the colour must follow the light and dark themes, such as the colour of a label. The values are the app's own tokens, not chart colours: each `color` is a theme variable (`var(--primary)`, `var(--info-mark)`, `var(--success-mark)`…), so the swatches follow the theme.
+
+File: `examples/color-swatch-picker/theme-colors.vue`
+
 ### Compositions
 
 #### With settings row
@@ -123,3 +131,9 @@ File: `examples/color-swatch-picker/readonly.vue`
 Use on a settings page: the picker in a `SettingsRow` titled Accent color on a `Card`, the way organization settings place it, with `aria-label` bound to the row title.
 
 File: `examples/color-swatch-picker/with-settings-row.vue`
+
+#### With field set
+
+Use in a form beside other fields: a `Field.Set` titled Organization holds a display name `Field` and a nested `Field.Set` whose `Field.Legend type="label"` captions the swatches, so the picker lines up with the other fields and their labels.
+
+File: `examples/color-swatch-picker/with-field-set.vue`

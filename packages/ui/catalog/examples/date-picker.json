@@ -38,7 +38,7 @@
    "name": "ClearPart",
    "title": "Clear part",
    "group": "Content",
-   "summary": "Use when the panel itself needs a way to empty the draft: `DatePicker.Clear` in the `footer` slot empties the draft date inside the panel.",
+   "summary": "Use when the panel itself needs a way to empty the draft: `DatePicker.Clear` in the `footer` slot empties the draft date inside the panel. The slot sits on the date field's row, so Clear has the field's height and lines up with Apply below it.",
    "file": "examples/date-picker/clear-part.vue"
   },
   {

@@ -68,7 +68,7 @@
 
 - **Root**: a `div` with `v-bind="$attrs"`, the consumer `class` merged with `cn`, `data-slot="generative-view"` and the `data-testid` fallback `generative-view`; notices and placeholders carry their own `data-slot` and `${testId}__<part>` ids.
 - **Valid**: a node renders as its catalog component with its props, its string children as text and its node children in its default slot, recursively and without wrappers. It keys on a unique `key`, otherwise on its index.
-- **Pending** (`streaming` true): the engine runs with `{ partial: true }`. A node that passes the partial check but not the full one, and the last node in reading order whatever its issue, render a `Skeleton` sized per component in the view's `lib/` (2.5rem full width by default; `data-slot="generative-view-pending"`, `${testId}__pending`). The root carries `data-streaming` and `aria-busy="true"`. Any other issue shows its notice. When `streaming` turns false every node is valid or a notice.
+- **Pending** (`streaming` true): the engine runs with `{ partial: true }`. A node that passes the partial check but not the full one, and the last node in reading order whatever its issue, render a `Skeleton` sized per component in the view's `lib/` (2.5rem full width by default; `data-slot="generative-view-pending"`, `${testId}__pending`). A Skeleton fits here because the node names its component, so the shape that will render is known; a frame whose content is unknown until it loads (`mcp-app-frame`) shows a Spinner instead. The root carries `data-streaming` and `aria-busy="true"`. Any other issue shows its notice. When `streaming` turns false every node is valid or a notice.
 - **Loading the catalog**, without `catalog`, every top-level node is pending until the shipped catalog loads, once per page.
 - **Catalog load failure**: one notice for the view (`generativeView.catalogErrorTitle`, `generativeView.catalogErrorIssue`), no node drawn; not cached, so the next mount or `tree` change retries.
 - **Invalid node**: an `Alert` in its place (`severity="warning"`, `size="small"`, `role="status"`, `data-slot="generative-view-issue"`, `${testId}__issue`) titled `{component} can't be shown`, with `generativeView.invalidIssue` (`Check {path}.`, the last prop segment of the issue's path; no text when there is none). The engine's English message goes on `data-issue` and, in development, to the console. Its children are not drawn; siblings render.
@@ -87,6 +87,7 @@
 - Keyboard map: the view intercepts no key. `Tab` moves through the generated components in reading order (a `Button` is a native button, so `Enter` and `Space` activate it and emit `action`); every other key belongs to the component that has focus.
 - Visible focus: each component draws its own ring token; the view adds no focusable element.
 - ARIA: `aria-busy="true"` while `streaming`, so screen readers wait for the finished view; the pending `Skeleton` is `aria-hidden`; a notice is an `Alert` with `role="status"` (polite), so an invalid node never interrupts. Announcing the finished answer is the `Conversation`'s job, as for `streaming-response`; the view announces nothing itself.
+- Known gap (`CODE_QUALITY.md` § 3.8 prefers `useAnnouncer`): each notice and each held-media notice is its own `Alert` with `role="status"`, so a view with several holds several polite regions. It is not routed through `useAnnouncer` because the page's one region keeps a single message (a second `announce` replaces the first, so one view with three notices would speak only the last), the held notice carries an action the reader must reach in place, and the notice text is already in the DOM next to the node it replaces. Follow-up: when the announcer can queue messages, announce a view's notices once, as one summary line, and drop the per-notice `role`.
 - Headings: the view adds none; generated components keep their own heading levels.
 - Contrast: only the components' own token pairs; the notice keeps the `Alert` warning pair.
 - Motion: none of its own; each component and `Skeleton` pair theirs with `motion-reduce`.
@@ -154,6 +155,12 @@ Use it to see what the reader gets when a model writes a bad node. A valid tile 
 
 File: `examples/generative-view/invalid.vue`
 
+#### With media
+
+Use it when a model's tree points at images or files on other hosts. A FilePreview from a path on this site and an ImageGallery from two other hosts: each is held behind an info notice that names its hosts until the reader selects Load media.
+
+File: `examples/generative-view/with-media.vue`
+
 ### Behavior
 
 #### Actions
@@ -161,3 +168,9 @@ File: `examples/generative-view/invalid.vue`
 Use it when the tree holds buttons that ask the app to act. Button nodes carry actions; the page checks each action name against its allow-list, runs the known one, ignores the unknown one and shows what ran.
 
 File: `examples/generative-view/actions.vue`
+
+#### With catalog
+
+Use `catalog` to narrow what a model may draw for one task. A catalog narrowed to StatTileGroup, StatTile and Button: the tiles draw, and the Chart the model also wrote becomes a notice because this catalog does not list it.
+
+File: `examples/generative-view/with-catalog.vue`
