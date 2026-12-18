@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 
 import { appLayout, srcLabel } from '../app-layout.js'
@@ -130,7 +130,7 @@ function checkGitHooks(projectDir, pkg, git, add) {
 export function gitHooksCheck({ projectDir, pkg, add }) {
   const git = gitState(projectDir)
   if (wantsGitHooks(projectDir, git) || pkg?.scripts?.prepare === 'husky') {
-    checkGitHooks(projectDir, pkg, git, add)
+    checkGitHooks(realpathSync(projectDir), pkg, git, add)
     return
   }
   add(

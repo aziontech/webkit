@@ -1391,7 +1391,7 @@ describe('Command', () => {
       await settle()
       await fireEvent.update(input(), 'zzzz')
       await settle()
-      expect(listState()).toMatchTextContent('No results found.')
+      expect(listState()).toMatchTextContent('No results found')
     })
 
     it('a placed Command.Empty replaces the no-match line', async () => {

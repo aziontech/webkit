@@ -26,6 +26,8 @@ export interface UseSelectSearchOptions {
   locked?: MaybeRefOrGetter<boolean>
   onPick: (key: string) => void
   onCommit?: () => void
+  /** Where the selected option lands when the list opens out of view: centred, or at the top with no scroll when it is already visible. */
+  revealSelected?: MaybeRefOrGetter<'center' | 'start'>
 }
 
 export interface UseSelectSearchReturn {
@@ -63,11 +65,26 @@ const focusById = (id: string) => document.getElementById(id)?.focus()
 const optionElement = (key: string | undefined, id: (key: string) => string) =>
   key ? document.getElementById(id(key)) : null
 
+function offsetInList(option: HTMLElement, list: HTMLElement): number {
+  const listBox = list.getBoundingClientRect()
+  const scale = list.offsetHeight > 0 ? listBox.height / list.offsetHeight : 1
+  return (option.getBoundingClientRect().top - listBox.top) / (scale || 1)
+}
+
 function centerInList(option: HTMLElement | null): void {
   const list = option?.closest('[role="listbox"]')
   if (!option || !(list instanceof HTMLElement)) return
-  const offset = option.getBoundingClientRect().top - list.getBoundingClientRect().top
+  const offset = offsetInList(option, list)
   list.scrollTop += offset - (list.clientHeight - option.offsetHeight) / 2
+}
+
+function revealAtTop(option: HTMLElement | null): void {
+  const list = option?.closest('[role="listbox"]')
+  if (!option || !(list instanceof HTMLElement)) return
+  const offset = offsetInList(option, list)
+  if (offset >= 0 && offset + option.offsetHeight <= list.clientHeight) return
+  const padding = Number.parseFloat(getComputedStyle(list).scrollPaddingTop) || 0
+  list.scrollTop += offset - padding
 }
 
 function nextEnabled(items: SelectSearchItem[], from: number, step: 1 | -1): number {
@@ -153,6 +170,18 @@ function searchKeydown(
   handle()
 }
 
+async function revealOnOpen(
+  searchId: string,
+  revealSelected: 'center' | 'start' | undefined,
+  activeOption: () => HTMLElement | null
+): Promise<void> {
+  await nextTick()
+  focusById(searchId)
+  await nextTick()
+  const reveal = revealSelected === 'start' ? revealAtTop : centerInList
+  reveal(activeOption())
+}
+
 export function useSelectSearch(options: UseSelectSearchOptions): UseSelectSearchReturn {
   const open = ref(false)
   const query = ref('')
@@ -200,10 +229,7 @@ export function useSelectSearch(options: UseSelectSearchOptions): UseSelectSearc
       return
     }
     activeIndex.value = openIndex(filtered.value, toValue(options.selectedKeys), query.value)
-    await nextTick()
-    focusById(searchId)
-    await nextTick()
-    centerInList(activeOption())
+    await revealOnOpen(searchId, toValue(options.revealSelected), activeOption)
   })
 
   return {
