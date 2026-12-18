@@ -3,7 +3,7 @@ name: split-button
 category: action
 structure: monolithic
 status: implemented
-checksum: b80d17c73c041f2462d9dde0848bbbd9fe7938d6d7cd55ab04d7de6313424fee
+checksum: cac841ed56d1110f815bd8e32ea62e88fdea5b0d0d3402dccaa12be01eccae7d
 spec_version: 12
 template: 2
 figma:
@@ -140,7 +140,7 @@ A primary command button visually joined to a chevron toggle that opens an overl
 | neutral text                | `var(--text-default)`                                    |
 | segment divider / border    | `var(--border-default)`                                  |
 | hover overlay               | `var(--bg-hover)` (`var(--secondary-foreground)` at 12 % on `secondary`) |
-| active overlay              | `var(--bg-hover)` (`var(--secondary-foreground)` at 12 % on `secondary`), stacked over the hover layer (decision CR-ACT-1) |
+| active overlay              | `var(--bg-hover)` (`var(--secondary-foreground)` at 12 % on `secondary`), stacked over the hover layer (decision CR-ACT-1, F15-SP-5) |
 | segment divider (disabled)  | `var(--border-muted)`                                    |
 | outlined hover overlay      | `var(--bg-mask)`                                         |
 | spacing                     | `var(--spacing-xs)` gap and `var(--spacing-xs)`, `var(--spacing-sm)`, `var(--spacing-md)` inline padding (small, medium, large) |

@@ -4,7 +4,7 @@ category: navigation
 structure: composition
 status: implemented
 spec_version: 8
-checksum: 5e048a84dc4c8d730e5346f91f349f0d913fb9fdf8c1c5ae71988eec938a1dd6
+checksum: 7a5faf60bd01af48b0aed3e026309ab2bb83cf22d49f56195049e761c7d3203d
 created: 2026-09-22
 last_updated: 2026-12-18
 ---
@@ -178,7 +178,7 @@ above the next dot.
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | step becomes `success`         | connector fill `scale-y` 0 → 1 from `origin-top`, `transition-[scale]`                                                                                | inline · `duration-moderate-02` · `ease-productive-entrance`                                                           | `motion-reduce:transition-none`        |
 | step becomes active            | inner disc `scale` 0 → 1, `transition-[scale]`                                                                                                        | inline · `duration-fast-02` · `ease-productive-entrance`                                                               | `motion-reduce:transition-none`        |
-| step becomes active            | a `--primary` ring radiates out of the dot and fades (`box-shadow` spread 0 → 6px, alpha 45% → 0 by 70% of the cycle), one slow pulse every 2.4s while the step is active (owner exception CR-NAV-6) | `animate-ring-pulse` (`primitives/animations/animate.js`, keyframe `ringPulse`)                                  | `motion-reduce:animate-none`           |
+| step becomes active            | a `--primary` ring radiates out of the dot and fades (`box-shadow` spread 0 → 6px, alpha 45% → 0 by 70% of the cycle), one slow pulse every 2.4s while the step is active (exception CR-NAV-6, pending owner: F15-SP-4) | `animate-ring-pulse` (`primitives/animations/animate.js`, keyframe `ringPulse`)                                  | `motion-reduce:animate-none`           |
 | any dot state change           | `transition-colors` on the dot, the title and the connector track                                                                                     | inline · `duration-fast-02` · `ease-productive-entrance`                                                               | `motion-reduce:transition-none`        |
 | step is `running`              | `Spinner` component                                                                                                                                   | component                                                                                                              | `aria-hidden="true"` on the glyph slot |
 | `description` appears / leaves | `<Transition>` on a single-row grid: `grid-template-rows` `0fr` → `1fr` with `opacity` `0` → `1`, the text clipped by the inner `overflow-hidden` row | inline · enter `duration-moderate-01` · `ease-productive-entrance` / leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none`        |

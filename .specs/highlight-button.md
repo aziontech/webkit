@@ -3,7 +3,7 @@ name: highlight-button
 category: action
 structure: monolithic
 status: implemented
-checksum: 16b59fbbb5418d56a268919f115f1d72c1e68e07e5fceb20f2d0ef0d28282d51
+checksum: b7fff1421595d8f3400e77b06111d6c5951b9b5e83aa8186581035f429da240a
 spec_version: 15
 template: 2
 figma:
@@ -85,7 +85,7 @@ Visually emphasized action trigger built on a violet gradient with a multicolor 
 ## States
 
 - Visual states: `default`, `hover`, `pressed`, `focus-visible`, `disabled`, `loading`
-- Pressed: a `--bg-hover` layer over the surface fades in while the pointer is down, so the press reads one step darker, like the rest of the Button family (decision CR-ACT-4).
+- Pressed: a `--bg-hover` layer over the surface fades in while the pointer is down, so the press reads one step darker, like the rest of the Button family (decision CR-ACT-4, F15-SP-7).
 - Hover: a soft band of `--chart-series-3` (20 % in light mode, 45 % in dark mode) sweeps once across the surface, from the start edge to the end edge (left to right; right to left under `dir="rtl"`); leaving resets it at once. Under reduced motion there is no sweep: the scrim goes from full to 75 % opacity, so more of the violet shows through (see Contrast).
 - The glow shows through the surface: the violet base is at 50 % and the `--bg-surface` scrim at 70 %, so the blurred glow tints the background and moves with it while it turns. The border is only the `--secondary-mask` hairline; the glow draws no rim of its own.
 - `data-disabled` mirrors the `disabled` prop

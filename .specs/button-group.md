@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 13
 template: 2
-checksum: 481d94a7402ce39b286d110382c68be08cd17eee3b683b5d975f9c3a8e72b4dd
+checksum: 70b60d8db47344df5760610840c51e6479063a4924d46d9b484fc7ec7c3588ff
 created: 2026-11-11
 last_updated: 2026-12-18
 ---
@@ -107,7 +107,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 | `visibleCount`  | `number`                         | `undefined` | false    | Items shown as buttons; the rest go into the More actions menu. Unset shows every item.                                                                   |
 | `overflowLabel` | `string`                         | `''`        | false    | Label of the overflow button. Empty uses the locale catalog (`More actions`).                                                                             |
 
-`contained` is a public value of `variant` (decision CR-ACT-3), added in a minor release: no existing value changes, and a consumer that passes `ghost` or `outline` is unaffected.
+`contained` is a public value of `variant` (decision CR-ACT-3, F15-SP-6), added in a minor release: no existing value changes, and a consumer that passes `ghost` or `outline` is unaffected.
 
 Item shapes: `{ id, label, icon, disabled?, loading? }` (action, `type` omitted or `'icon-button'`), `{ type: 'toggle', id, label, icon, pressedIcon?, pressed?, disabled? }`, `{ type: 'menu', id, label, icon, options: { id, label, disabled? }[], disabled? }`.
 
