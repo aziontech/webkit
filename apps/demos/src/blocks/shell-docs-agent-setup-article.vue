@@ -44,9 +44,9 @@
     />
     <DocProse>
       <DocHeading
-        anchor="pick-your-agent"
+        anchor="select-your-agent"
         :level="2"
-        >Pick your agent</DocHeading
+        >Select your agent</DocHeading
       >
       <p>Select an agent to get step-by-step setup instructions.</p>
       <Tabs

@@ -431,7 +431,7 @@
             "../deployment-policies": "./account-deployment-settings.deployment-policies",
             "../deployment-settings-copy": "./account-deployment-settings.deployment-settings-copy"
           },
-          "checksum": "sha256:c751262d349442a4c23fbfc8d8d6837a7d42038ed85ebf88875c244358e0e608"
+          "checksum": "sha256:115104249294a1cf45c9388552602bd618720f44d5eaf89c5be7d0df0ea50e16"
         },
         {
           "path": "src/blocks/account-deployment-settings-deployment-setting-drawer.vue",
@@ -575,7 +575,7 @@
             "../hierarchy-model": "./account-hierarchy.hierarchy-model",
             "./hierarchy-resources-table.vue": "./account-hierarchy-hierarchy-resources-table.vue"
           },
-          "checksum": "sha256:cae115a6cd53b65ab9b7f4f3d3b57520d24346500312229e602a3f277154fc62"
+          "checksum": "sha256:1ae86a85fd29662a58d5fbb1b52f6732c0340139393270f42e15559d3c44e144"
         },
         {
           "path": "src/blocks/account-hierarchy-hierarchy-toolbar.vue",
@@ -6685,7 +6685,7 @@
             "../agent-setup-data": "./shell-docs.agent-setup-data",
             "../composables/use-shell-docs-page": "./shell-docs.use-shell-docs-page"
           },
-          "checksum": "sha256:a4b240ca5224ea291ec6ad53a5ea6ac93e00ba52c1f654821e185000d5df71fa"
+          "checksum": "sha256:3847ca90d6fff17db6b3a1f2a389ebf62d30f02b1ba3cf34ecd0c0f7493658fd"
         },
         {
           "path": "src/blocks/shell-docs-agent-setup.vue",
@@ -8168,7 +8168,7 @@
             "./sample": "./view-marketplace.sample",
             "./use-view-marketplace": "./view-marketplace.use-view-marketplace"
           },
-          "checksum": "sha256:cf6b9f4723f48c656011bfc2475509a93774a3a875e8cfd68d68935d8ebfd20a"
+          "checksum": "sha256:462bd61b72e444e97161e760c4444e8a7c84418a731d214632e99e44f4c609fc"
         }
       ]
     },
@@ -9113,7 +9113,7 @@
             "./parts/template-section.vue": "./view-template-browser-template-section.vue",
             "./sample": "./view-template-browser.sample"
           },
-          "checksum": "sha256:a44f93250f5195126f9aafe8d23d9931e698520486bbc77f4a029980c9d342d8"
+          "checksum": "sha256:a114e94f23bbb4453c4c98ee79c8c23a20fc090ca5ade3dade7d13cba23ff51f"
         }
       ]
     },
@@ -9229,7 +9229,7 @@
             "./sample": "./view-waf-tuning.sample",
             "./waf-tuning-copy": "./view-waf-tuning.waf-tuning-copy"
           },
-          "checksum": "sha256:7e1332d3f1a71f6a62e8b80d2d082c8a21aed5ff8691b54273221aff75767d6a"
+          "checksum": "sha256:284897688820dcb36e416a7baf726f4708133338117096f06f6ae11139936699"
         },
         {
           "path": "src/blocks/view-waf-tuning.waf-tuning-copy.ts",
