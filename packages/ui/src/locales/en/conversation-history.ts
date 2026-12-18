@@ -46,5 +46,20 @@ export const conversationHistory = {
   unpinProject: 'Unpin project',
   projectSettings: 'Project settings',
   removeProject: 'Delete project',
-  newChatIn: 'New chat in {title}'
+  newChatIn: 'New chat in {title}',
+  more: 'More actions',
+  branch: 'Branch',
+  pullRequestCount: {
+    one: '{count} pull request',
+    other: '{count} pull requests'
+  },
+  pullRequestCountOf: {
+    one: '{count} pull request in {title}',
+    other: '{count} pull requests in {title}'
+  },
+  pullRequestsOf: 'Pull requests of {title}',
+  pullRequestOpen: 'Open',
+  pullRequestMerged: 'Merged',
+  pullRequestClosed: 'Closed',
+  diffStat: '{additions} lines added, {deletions} lines removed'
 } as const

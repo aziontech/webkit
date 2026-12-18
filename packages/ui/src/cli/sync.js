@@ -115,7 +115,7 @@ export function resolveBundleRoot(projectDir, { templatesDir = AI_TEMPLATES } = 
   const own = { dir: projectDir, kind: 'own' }
   if (hasBundle(projectDir)) return own
   const ancestors = []
-  let dir = canonical(projectDir)
+  let dir = projectDir
   while (!existsSync(join(dir, '.git'))) {
     const parent = dirname(dir)
     if (parent === dir) return own
@@ -124,7 +124,7 @@ export function resolveBundleRoot(projectDir, { templatesDir = AI_TEMPLATES } = 
   }
   const source = canonical(templatesDir)
   for (const ancestor of ancestors) {
-    if (ancestor === source) return { dir: ancestor, kind: 'source' }
+    if (canonical(ancestor) === source) return { dir: ancestor, kind: 'source' }
     if (hasBundle(ancestor)) return { dir: ancestor, kind: 'ancestor' }
   }
   return own

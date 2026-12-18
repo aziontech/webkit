@@ -23,6 +23,10 @@ export const keyframes = {
     '0%': 'opacity: 0; translate: 0 var(--spacing-xs)',
     '100%': 'opacity: 1; translate: 0 0'
   },
+  contentExit: {
+    '0%': 'opacity: 1; translate: 0 0',
+    '100%': 'opacity: 0; translate: 0 var(--spacing-xs)'
+  },
   contentEnterFromEnd: {
     '0%': 'opacity: 0; translate: calc(var(--spacing-md) * var(--direction-sign, 1)) 0',
     '100%': 'opacity: 1; translate: 0 0'
@@ -68,6 +72,10 @@ export const keyframes = {
   autoplayProgress: {
     '0%': 'scale: 0 1',
     '100%': 'scale: 1 1'
+  },
+  ringPulse: {
+    '0%': 'box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent)',
+    '70%, 100%': 'box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 0%, transparent)'
   },
   flowDash: {
     '0%': 'stroke-dashoffset: 24',
