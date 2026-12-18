@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { spawn } from 'node:child_process'
-import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { globSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { totalmem } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -18,7 +18,9 @@ export function testFiles(pkg = PKG) {
   const exclude = (config.exclude ?? []).map((pattern) => `${pattern}/**`)
   const files = new Set()
   for (const pattern of config.include) {
-    for (const file of globSync(pattern, { cwd: pkg, exclude })) files.add(file)
+    for (const file of globSync(pattern, { cwd: pkg, exclude })) {
+      if (statSync(join(pkg, file)).isFile()) files.add(file)
+    }
   }
   return [...files].sort()
 }
