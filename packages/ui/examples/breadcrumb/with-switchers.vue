@@ -2,7 +2,7 @@
   import Breadcrumb from '@aziontech/ui/breadcrumb'
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
-  import Tag from '@aziontech/ui/tag'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import { computed, ref } from 'vue'
 
   const ADD_ENVIRONMENT = '__add-environment'
@@ -168,10 +168,9 @@
               >
                 {{ entry.name }}
                 <template #tag>
-                  <Tag
+                  <StatusIndicator
                     :label="entry.status"
                     :severity="entry.status === 'Live' ? 'success' : 'neutral'"
-                    size="small"
                   />
                 </template>
               </Select.Item>

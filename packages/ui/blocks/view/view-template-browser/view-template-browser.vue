@@ -181,35 +181,38 @@
           mode="out-in"
           enter-active-class="animate-content-enter motion-reduce:animate-none"
         >
-          <ListState
+          <div
             v-if="loading || (!error && status === 'no-match')"
-            size="medium"
-            class="flex-1 justify-center"
-            :loading="loading"
-            :loading-label="copy.loadingAriaLabel"
-            :count="items.length"
-            :filtered="filtersActive"
-            :no-match="copy.noMatchTitle"
-            :no-match-description="copy.noMatchDescription"
+            class="flex flex-1 flex-col justify-center"
           >
-            <template #loading>
-              <div class="flex min-w-0 flex-col gap-(--layout-section-gap)">
-                <TemplateLoadingSection
-                  v-for="section in loadingSections"
-                  :key="section.id"
-                  :tiles="section.tiles"
+            <ListState
+              size="medium"
+              :loading="loading"
+              :loading-label="copy.loadingAriaLabel"
+              :count="items.length"
+              :filtered="filtersActive"
+              :no-match="copy.noMatchTitle"
+              :no-match-description="copy.noMatchDescription"
+            >
+              <template #loading>
+                <div class="flex min-w-0 flex-col gap-(--layout-section-gap)">
+                  <TemplateLoadingSection
+                    v-for="section in loadingSections"
+                    :key="section.id"
+                    :tiles="section.tiles"
+                  />
+                </div>
+              </template>
+              <template #no-match-actions>
+                <Button
+                  :label="copy.clearFilters"
+                  variant="secondary"
+                  size="small"
+                  @click="clearFilters"
                 />
-              </div>
-            </template>
-            <template #no-match-actions>
-              <Button
-                :label="copy.clearFilters"
-                variant="secondary"
-                size="small"
-                @click="clearFilters"
-              />
-            </template>
-          </ListState>
+              </template>
+            </ListState>
+          </div>
 
           <div
             v-else-if="error"

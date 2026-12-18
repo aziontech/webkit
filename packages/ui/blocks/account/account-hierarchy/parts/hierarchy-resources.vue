@@ -177,24 +177,25 @@
         class="flex-1"
       >
         <template #default>
-          <ListState
-            :heading-level="3"
-            class="flex-1 justify-center"
-            size="medium"
-            :count="visibleTree.length"
-            :filtered="filtered"
-            :no-match="copy.noMatchTitle"
-            :no-match-description="copy.noMatchDescription"
-          >
-            <template #no-match-actions>
-              <Button
-                :label="copy.clearFilters"
-                variant="secondary"
-                size="small"
-                @click="clearQuery"
-              />
-            </template>
-          </ListState>
+          <div class="flex flex-1 flex-col justify-center">
+            <ListState
+              :heading-level="3"
+              size="medium"
+              :count="visibleTree.length"
+              :filtered="filtered"
+              :no-match="copy.noMatchTitle"
+              :no-match-description="copy.noMatchDescription"
+            >
+              <template #no-match-actions>
+                <Button
+                  :label="copy.clearFilters"
+                  variant="secondary"
+                  size="small"
+                  @click="clearQuery"
+                />
+              </template>
+            </ListState>
+          </div>
         </template>
       </Card>
 

@@ -340,27 +340,30 @@
             class="flex-1"
           >
             <template #default>
-              <ListState
+              <div
                 v-if="noMatches"
-                size="medium"
-                class="flex-1 justify-center"
-                :count="0"
-                filtered
-                :no-match="copy.noMatchesTitle(rangeNoun(range))"
-                :no-match-description="copy.noMatchesDescription(rangeNoun(range))"
+                class="flex flex-1 flex-col justify-center"
               >
-                <template
-                  v-if="range !== WIDEST_RANGE"
-                  #no-match-actions
+                <ListState
+                  size="medium"
+                  :count="0"
+                  filtered
+                  :no-match="copy.noMatchesTitle(rangeNoun(range))"
+                  :no-match-description="copy.noMatchesDescription(rangeNoun(range))"
                 >
-                  <Button
-                    :label="copy.showRange(rangeNoun(WIDEST_RANGE))"
-                    variant="secondary"
-                    size="small"
-                    @click="range = WIDEST_RANGE"
-                  />
-                </template>
-              </ListState>
+                  <template
+                    v-if="range !== WIDEST_RANGE"
+                    #no-match-actions
+                  >
+                    <Button
+                      :label="copy.showRange(rangeNoun(WIDEST_RANGE))"
+                      variant="secondary"
+                      size="small"
+                      @click="range = WIDEST_RANGE"
+                    />
+                  </template>
+                </ListState>
+              </div>
               <DataTable
                 v-else
                 ref="tuningTableEl"

@@ -3,7 +3,7 @@ name: file-dropzone
 category: input
 structure: monolithic
 status: implemented
-checksum: 13af34ed5cbeabc637fb837b5ce900e63b698d09ba6d93d694d05926f96edb53
+checksum: 6e7a099eaa2ef29c04e3041b7828609de74ef47e0f48182d108ba71c5c913c63
 spec_version: 12
 created: 2026-11-10
 last_updated: 2026-12-18
@@ -236,7 +236,6 @@ Canonical layout, with two justified deviations: there is no `size` prop (no Siz
 - Accept: `variant="inline"`, `accept="image/*"`, with a Browse images button (through `useFilePicker` with the same `accept`) in the default slot, the keyboard and touch path; picked files are sorted into the same accepted and rejected lists, rendered under the dropzone from the `drop` and `reject` payloads. Justified because `reject` is half of the event contract and needs a visible demonstration.
 - Disabled: `disabled: true` on the Default composition, with the slotted Button also disabled.
 - Invalid: a required certificate upload inside a `Field` with `invalid` and a `Field.Error` until a file arrives (the state example for `invalid`).
-- Folders: `directories` with a Browse folder button through `useFilePicker({ directory: true })`, listing the picked and dropped files in a `FileTokenGroup` by their relative paths. Justified because folder walking is behavior no other example shows.
 
 ## Open questions
 

@@ -129,34 +129,39 @@
 </script>
 
 <template>
-  <Card
+  <section
     v-if="firstLoad || !serviceList.length"
     key="state"
-    :padded="false"
     :data-empty="!firstLoad || undefined"
-    class="data-[empty]:flex-1"
+    class="flex min-h-0 flex-col data-[empty]:flex-1"
   >
-    <ListState
-      size="medium"
-      class="flex-1 justify-center"
-      :heading-level="2"
-      :loading="firstLoad"
-      :count="serviceList.length"
-      empty-icon="az az-server"
-      :empty-title="copy.noServicesTitle"
-      :empty-description="copy.noServicesDescription"
+    <Card
+      :padded="false"
+      class="flex-1"
     >
-      <template #loading>
-        <div class="flex flex-col gap-(--spacing-sm) p-(--spacing-md)">
-          <Skeleton
-            width="40%"
-            height="1.25rem"
-          />
-          <Skeleton height="2.5rem" />
-        </div>
-      </template>
-    </ListState>
-  </Card>
+      <div class="flex flex-1 flex-col justify-center">
+        <ListState
+          size="medium"
+          :heading-level="2"
+          :loading="firstLoad"
+          :count="serviceList.length"
+          empty-icon="az az-server"
+          :empty-title="copy.noServicesTitle"
+          :empty-description="copy.noServicesDescription"
+        >
+          <template #loading>
+            <div class="flex flex-col gap-(--spacing-sm) p-(--spacing-md)">
+              <Skeleton
+                width="40%"
+                height="1.25rem"
+              />
+              <Skeleton height="2.5rem" />
+            </div>
+          </template>
+        </ListState>
+      </div>
+    </Card>
+  </section>
   <div
     v-else
     :data-empty="!matchingServiceCount || undefined"
@@ -189,25 +194,28 @@
       :padded="false"
       class="flex-1"
     >
-      <ListState
+      <div
         v-if="!matchingServiceCount"
-        size="medium"
-        class="flex-1 justify-center"
-        :heading-level="2"
-        :count="matchingServiceCount"
-        filtered
-        :no-match="copy.noMatchingServices"
-        :no-match-description="copy.noMatchingServicesDescription"
+        class="flex flex-1 flex-col justify-center"
       >
-        <template #no-match-actions>
-          <Button
-            :label="copy.clearFilters"
-            variant="secondary"
-            size="small"
-            @click="clearServiceSearch"
-          />
-        </template>
-      </ListState>
+        <ListState
+          size="medium"
+          :heading-level="2"
+          :count="matchingServiceCount"
+          filtered
+          :no-match="copy.noMatchingServices"
+          :no-match-description="copy.noMatchingServicesDescription"
+        >
+          <template #no-match-actions>
+            <Button
+              :label="copy.clearFilters"
+              variant="secondary"
+              size="small"
+              @click="clearServiceSearch"
+            />
+          </template>
+        </ListState>
+      </div>
       <ul
         v-else
         class="m-0 flex list-none flex-col p-0"

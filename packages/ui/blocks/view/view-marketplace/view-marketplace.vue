@@ -309,25 +309,28 @@
                 :aria-label="copy.searchAriaLabel"
               />
 
-              <ListState
+              <div
                 v-if="status === 'no-match'"
-                size="medium"
-                :heading-level="3"
-                class="flex-1 justify-center"
-                :count="gridItems.length"
-                :filtered="filtersActive"
-                :no-match="copy.noMatchTitle"
-                :no-match-description="copy.noMatchDescription"
+                class="flex flex-1 flex-col justify-center"
               >
-                <template #no-match-actions>
-                  <Button
-                    :label="copy.clearFilters"
-                    variant="secondary"
-                    size="small"
-                    @click="clearFilters"
-                  />
-                </template>
-              </ListState>
+                <ListState
+                  size="medium"
+                  :heading-level="3"
+                  :count="gridItems.length"
+                  :filtered="filtersActive"
+                  :no-match="copy.noMatchTitle"
+                  :no-match-description="copy.noMatchDescription"
+                >
+                  <template #no-match-actions>
+                    <Button
+                      :label="copy.clearFilters"
+                      variant="secondary"
+                      size="small"
+                      @click="clearFilters"
+                    />
+                  </template>
+                </ListState>
+              </div>
 
               <ul
                 v-else
