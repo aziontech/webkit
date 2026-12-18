@@ -41,7 +41,7 @@ The year `ToggleGroup` opens Overview, above everything it changes: the metrics,
 
 A year of daily contributions. A category `ToggleGroup` (All, Deploys, Functions, Security) in the card header filters the graph and the history below it; the metrics above stay the whole year. Days are squares; there is no shape switch. Picking a day filters the history below to it.
 
-### E. Contribution history — `Card`, `Timeline`, `Tag`, `Button`, `ListState` (required)
+### E. Contribution history — `Card`, `Timeline`, `Tag`, `Button`, `ListState`, `EmptyState` (required)
 
 The year's contributions grouped by month in a `Timeline`, newest first. With a day picked, a `Tag` names the day and Show all days clears it. No match shows a `ListState` (`size="medium"`) with Reset filters; a user with no contributions sees the `Timeline`'s own empty state, which says what will appear.
 
