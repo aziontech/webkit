@@ -5,7 +5,7 @@
   import { computed } from 'vue'
 
   import type { VersionDetailEnvironment, VersionDetailVersion } from '../detail-version.vue'
-  import { ADD_VERSION, tagFor } from '../detail-version-states'
+  import { tagFor } from '../detail-version-states'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface VersionSwitcherProps {
@@ -51,7 +51,12 @@
     "
   >
     <Select.Trigger :aria-label="copy.switchVersion" />
-    <Select.Content :no-match="copy.noVersionsMatch(query)">
+    <Select.Content
+      :no-match="copy.noVersionsMatch(query)"
+      :action-label="copy.newVersion"
+      action-icon="az az-circle-plus"
+      @action="(event: MouseEvent | KeyboardEvent) => emit('add', event)"
+    >
       <template #search>
         <Input
           v-model="query"
@@ -93,22 +98,6 @@
           </template>
         </Select.Item>
       </Select.Group>
-      <template #footer>
-        <Select.Item
-          :value="ADD_VERSION"
-          class="w-full"
-          @click="(event: MouseEvent) => emit('add', event)"
-          @keydown.enter="(event: KeyboardEvent) => emit('add', event)"
-        >
-          <span class="flex items-center gap-(--spacing-xs)">
-            <i
-              class="az az-circle-plus"
-              aria-hidden="true"
-            />
-            {{ copy.newVersion }}
-          </span>
-        </Select.Item>
-      </template>
     </Select.Content>
   </Select>
 </template>

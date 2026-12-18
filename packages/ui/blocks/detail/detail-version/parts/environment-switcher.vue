@@ -5,7 +5,6 @@
   import { computed } from 'vue'
 
   import type { VersionDetailEnvironment } from '../detail-version.vue'
-  import { ADD_ENVIRONMENT } from '../detail-version-states'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface EnvironmentSwitcherProps {
@@ -47,7 +46,12 @@
     "
   >
     <Select.Trigger :aria-label="copy.switchEnvironment" />
-    <Select.Content :no-match="copy.noEnvironmentsMatch(environmentQuery)">
+    <Select.Content
+      :no-match="copy.noEnvironmentsMatch(environmentQuery)"
+      :action-label="copy.addEnvironment"
+      action-icon="az az-circle-plus"
+      @action="(event: MouseEvent | KeyboardEvent) => emit('add', event)"
+    >
       <template #search>
         <Input
           v-model="environmentQuery"
@@ -84,22 +88,6 @@
           </template>
         </Select.Item>
       </Select.Group>
-      <template #footer>
-        <Select.Item
-          :value="ADD_ENVIRONMENT"
-          class="w-full"
-          @click="(event: MouseEvent) => emit('add', event)"
-          @keydown.enter="(event: KeyboardEvent) => emit('add', event)"
-        >
-          <span class="flex items-center gap-(--spacing-xs)">
-            <i
-              class="az az-circle-plus"
-              aria-hidden="true"
-            />
-            {{ copy.addEnvironment }}
-          </span>
-        </Select.Item>
-      </template>
     </Select.Content>
   </Select>
 </template>

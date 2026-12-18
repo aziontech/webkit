@@ -11,7 +11,7 @@ import {
   type VersionState
 } from '../../../../blocks/detail/detail-version/lib/version-actions'
 import ListControls from '../../../../blocks/detail/detail-version/parts/list-controls.vue'
-import { sampleResource } from '../../../../blocks/detail/detail-version/sample'
+import { sampleEnvironments, sampleResource } from '../../../../blocks/detail/detail-version/sample'
 import Deployed from '../../../../blocks/detail/detail-version/variants/deployed.vue'
 import DeviceGroups from '../../../../blocks/detail/detail-version/variants/device-groups.vue'
 import EnvironmentCrumb from '../../../../blocks/detail/detail-version/variants/environment-crumb.vue'
@@ -354,6 +354,18 @@ describe('detail-version data', () => {
     expect(archived.queryByRole('textbox', { name: 'Name' })).toBeNull()
     await fireEvent.click(archived.getByTestId('version-detail-bar__actions__primary'))
     expect(archived.emitted('add-version')).toHaveLength(1)
+  })
+
+  it('reports New version and Add environment from the switchers action rows', async () => {
+    const view = render(DetailVersion)
+    await fireEvent.click(view.getAllByRole('combobox', { name: 'Switch version' })[0]!)
+    await fireEvent.click(await screen.findByTestId('select-content__action'))
+    expect(view.emitted('add-version')).toHaveLength(1)
+    view.unmount()
+    const crumb = render(DetailVersion, { props: { environments: sampleEnvironments } })
+    await fireEvent.click(crumb.getAllByRole('combobox', { name: 'Switch environment' })[0]!)
+    await fireEvent.click(await screen.findByTestId('select-content__action'))
+    expect(crumb.emitted('add-environment')).toHaveLength(1)
   })
 
   it('forwards Refresh and Columns of a list tab with the list', async () => {

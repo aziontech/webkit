@@ -39,7 +39,7 @@
   const environmentLabel = (value: string) => value
 
   const pickEnvironment = (value: string) => {
-    if (value !== '__create-environment__') environment.value = value
+    environment.value = value
   }
 
   const onEnvironmentOpen = (open: boolean) => {
@@ -58,7 +58,11 @@
       @update:open="onEnvironmentOpen"
     >
       <Select.Trigger :aria-label="copy.switchEnvironment" />
-      <Select.Content :no-match="copy.noEnvironments(environmentQuery)">
+      <Select.Content
+        :no-match="copy.noEnvironments(environmentQuery)"
+        :action-label="copy.addEnvironment"
+        action-icon="az az-circle-plus"
+      >
         <template #search>
           <Input
             v-model="environmentQuery"
@@ -95,20 +99,6 @@
             </template>
           </Select.Item>
         </Select.Group>
-        <template #footer>
-          <Select.Item
-            value="__create-environment__"
-            class="w-full"
-          >
-            <span class="flex items-center gap-(--spacing-xs)">
-              <i
-                class="az az-circle-plus"
-                aria-hidden="true"
-              />
-              {{ copy.addEnvironment }}
-            </span>
-          </Select.Item>
-        </template>
       </Select.Content>
     </Select>
   </ConsoleLayout.Breadcrumb>

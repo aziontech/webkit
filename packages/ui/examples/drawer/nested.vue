@@ -15,8 +15,6 @@
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { nextTick, reactive, ref, watch } from 'vue'
 
-  const CREATE_CERTIFICATE = '__create-certificate__'
-
   const certificates = ref([{ value: 'cert-www', label: 'www.example.com' }])
   const certificateLabel = (value) =>
     certificates.value.find((certificate) => certificate.value === value)?.label ?? ''
@@ -46,12 +44,11 @@
     Object.assign(certificateErrors, { name: '', pem: '', privateKey: '' })
   })
 
+  const onCreateCertificate = () => {
+    certificateOpen.value = true
+  }
+
   const onCertificateModel = (value) => {
-    if (value === CREATE_CERTIFICATE) {
-      certificateSelectOpen.value = false
-      certificateOpen.value = true
-      return
-    }
     domain.certificate = value
     domainErrors.certificate = ''
   }
@@ -187,7 +184,11 @@
                   @update:model-value="onCertificateModel"
                 >
                   <Select.Trigger />
-                  <Select.Content>
+                  <Select.Content
+                    action-label="Create certificate"
+                    action-icon="az az-circle-plus"
+                    @action="onCreateCertificate"
+                  >
                     <Select.Item
                       v-for="option in certificates"
                       :key="option.value"
@@ -195,15 +196,6 @@
                     >
                       {{ option.label }}
                     </Select.Item>
-                    <template #footer>
-                      <Select.Item
-                        :value="CREATE_CERTIFICATE"
-                        icon="az az-circle-plus"
-                        class="w-full"
-                      >
-                        Create certificate
-                      </Select.Item>
-                    </template>
                   </Select.Content>
                 </Select>
                 <Field.Description>

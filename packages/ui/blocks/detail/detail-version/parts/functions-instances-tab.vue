@@ -63,7 +63,6 @@
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
-  const CREATE_FUNCTION = '__create-function__'
   const functionOptions = computed(() => props.functions ?? sampleFunctionOptions)
   const functionLabel = (value: unknown) =>
     functionOptions.value.find((option) => option.value === value)?.label ?? ''
@@ -124,12 +123,11 @@
     openRecord(instance)
   }
 
+  const onCreateFunction = () => {
+    toast.info(copy.value.createFunction, { description: copy.value.createFunctionNote })
+  }
+
   const onFunction = (value: string) => {
-    if (value === CREATE_FUNCTION) {
-      functionSelectOpen.value = false
-      toast.info(copy.value.createFunction, { description: copy.value.createFunctionNote })
-      return
-    }
     form.functionId = value
     form.args = {}
     form.argsJson = '{}'
@@ -357,7 +355,11 @@
                 @update:model-value="onFunction"
               >
                 <Select.Trigger />
-                <Select.Content>
+                <Select.Content
+                  :action-label="copy.createFunction"
+                  action-icon="az az-circle-plus"
+                  @action="onCreateFunction"
+                >
                   <Select.Item
                     v-for="option in functionOptions"
                     :key="option.value"
@@ -365,20 +367,6 @@
                   >
                     {{ option.label }}
                   </Select.Item>
-                  <template #footer>
-                    <Select.Item
-                      :value="CREATE_FUNCTION"
-                      class="w-full"
-                    >
-                      <span class="flex items-center gap-(--spacing-xs)">
-                        <i
-                          class="az az-circle-plus"
-                          aria-hidden="true"
-                        />
-                        {{ copy.createFunction }}
-                      </span>
-                    </Select.Item>
-                  </template>
                 </Select.Content>
               </Select>
               <Field.Description>

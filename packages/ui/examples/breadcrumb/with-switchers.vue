@@ -5,9 +5,6 @@
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import { computed, ref } from 'vue'
 
-  const ADD_ENVIRONMENT = '__add-environment'
-  const ADD_VERSION = '__add-version'
-
   const environments = ref(['production', 'staging', 'preview'])
   const environment = ref('production')
   const environmentQuery = ref('')
@@ -34,23 +31,23 @@
       : versions.value
   })
 
+  const addEnvironment = () => {
+    const name = `environment-${environments.value.length + 1}`
+    environments.value = [...environments.value, name]
+    environment.value = name
+  }
+
   const pickEnvironment = (value) => {
-    if (value === ADD_ENVIRONMENT) {
-      const name = `environment-${environments.value.length + 1}`
-      environments.value = [...environments.value, name]
-      environment.value = name
-      return
-    }
     environment.value = value
   }
 
+  const addVersion = () => {
+    const name = `v${versions.value.length + 12}`
+    versions.value = [{ id: name, name, status: 'Draft' }, ...versions.value]
+    version.value = name
+  }
+
   const pickVersion = (value) => {
-    if (value === ADD_VERSION) {
-      const name = `v${versions.value.length + 12}`
-      versions.value = [{ id: name, name, status: 'Draft' }, ...versions.value]
-      version.value = name
-      return
-    }
     version.value = value
   }
 </script>
@@ -82,7 +79,12 @@
           @update:open="(open) => !open && (environmentQuery = '')"
         >
           <Select.Trigger aria-label="Switch environment" />
-          <Select.Content no-match="No environment matches your search.">
+          <Select.Content
+            no-match="No environment matches your search."
+            action-label="Add environment"
+            action-icon="az az-circle-plus"
+            @action="addEnvironment"
+          >
             <template #search>
               <Input
                 v-model="environmentQuery"
@@ -111,20 +113,6 @@
                 >{{ name }}</Select.Item
               >
             </Select.Group>
-            <template #footer>
-              <Select.Item
-                :value="ADD_ENVIRONMENT"
-                class="w-full"
-              >
-                <span class="flex items-center gap-(--spacing-xs)">
-                  <i
-                    class="az az-circle-plus"
-                    aria-hidden="true"
-                  />
-                  Add environment
-                </span>
-              </Select.Item>
-            </template>
           </Select.Content>
         </Select>
       </li>
@@ -139,7 +127,12 @@
           @update:open="(open) => !open && (versionQuery = '')"
         >
           <Select.Trigger aria-label="Switch version" />
-          <Select.Content no-match="No version matches your search.">
+          <Select.Content
+            no-match="No version matches your search."
+            action-label="Add version"
+            action-icon="az az-circle-plus"
+            @action="addVersion"
+          >
             <template #search>
               <Input
                 v-model="versionQuery"
@@ -175,20 +168,6 @@
                 </template>
               </Select.Item>
             </Select.Group>
-            <template #footer>
-              <Select.Item
-                :value="ADD_VERSION"
-                class="w-full"
-              >
-                <span class="flex items-center gap-(--spacing-xs)">
-                  <i
-                    class="az az-circle-plus"
-                    aria-hidden="true"
-                  />
-                  Add version
-                </span>
-              </Select.Item>
-            </template>
           </Select.Content>
         </Select>
       </li>

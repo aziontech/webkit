@@ -3,8 +3,8 @@ name: drawer
 category: overlay
 structure: composition
 status: implemented
-spec_version: 13
-checksum: f1b1a1bbf5c61e90aebb1936dec923e563083b683de325d97bf1420e681d885d
+spec_version: 14
+checksum: 6702aedb84ac2673b1a6eb732e02c7a7825ffb2beb974ebe6d02fdcbdf29e9d7
 created: 2026-05-22
 last_updated: 2026-12-18
 ---
@@ -195,7 +195,7 @@ No element sets an inline `transition` or `animation`, so the `motion-reduce:` c
 
 - Default
 - Sizes
-- Nested: a `large` Add domain drawer whose Certificate `Select` offers Create certificate in its `#footer`; a `medium` drawer opens over it with its own overlay while the one underneath shifts back, and saving selects the new certificate in the parent.
+- Nested: a `large` Add domain drawer whose Certificate `Select` offers Create certificate in its action row (`actionLabel` and `@action` on `Select.Content`); a `medium` drawer opens over it with its own overlay while the one underneath shifts back, and saving selects the new certificate in the parent.
 - Bottom: `side="bottom"`, a short choice in a sheet that rises from the foot of the screen.
 - ScrollContent: long `PanelBody` scrolls inside `ScrollArea`; header and footer stay in the panel flex layout (not sticky).
 

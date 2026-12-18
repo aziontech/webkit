@@ -45,10 +45,6 @@
       : trustedCas.value
   })
   const pickCa = (value: string) => {
-    if (value === '__upload__') {
-      emit('upload')
-      return
-    }
     choose(value)
   }
 </script>
@@ -126,7 +122,12 @@
                   :aria-label="copy.trustedCaTitle"
                   :aria-describedby="errors.trustedCa ? 'protocols-trustedCa-message' : undefined"
                 />
-                <Select.Content :no-match="copy.trustedCaNoMatch(caQuery)">
+                <Select.Content
+                  :no-match="copy.trustedCaNoMatch(caQuery)"
+                  :action-label="copy.uploadCertificate"
+                  action-icon="az az-upload"
+                  @action="emit('upload')"
+                >
                   <template #search>
                     <Input
                       v-model="caQuery"
@@ -157,20 +158,6 @@
                       </template>
                     </Select.Item>
                   </Select.Group>
-                  <template #footer>
-                    <Select.Item
-                      value="__upload__"
-                      class="w-full"
-                    >
-                      <span class="flex items-center gap-(--spacing-xs)">
-                        <i
-                          class="az az-upload"
-                          aria-hidden="true"
-                        />
-                        {{ copy.uploadCertificate }}
-                      </span>
-                    </Select.Item>
-                  </template>
                 </Select.Content>
               </Select>
               <FieldError

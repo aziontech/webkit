@@ -4,8 +4,6 @@
   import Select from '@aziontech/ui/select'
   import { computed, ref } from 'vue'
 
-  const ADD_ENVIRONMENT = '__add-environment'
-
   const environments = ref(['production', 'staging', 'preview'])
   const environment = ref('production')
   const query = ref('')
@@ -17,13 +15,13 @@
       : environments.value
   })
 
+  const addEnvironment = () => {
+    const name = `environment-${environments.value.length + 1}`
+    environments.value = [...environments.value, name]
+    environment.value = name
+  }
+
   const pick = (value) => {
-    if (value === ADD_ENVIRONMENT) {
-      const name = `environment-${environments.value.length + 1}`
-      environments.value = [...environments.value, name]
-      environment.value = name
-      return
-    }
     environment.value = value
   }
 
@@ -59,7 +57,12 @@
           @update:open="onOpenChange"
         >
           <Select.Trigger aria-label="Switch environment" />
-          <Select.Content no-match="No environment matches your search.">
+          <Select.Content
+            no-match="No environment matches your search."
+            action-label="Add environment"
+            action-icon="az az-circle-plus"
+            @action="addEnvironment"
+          >
             <template #search>
               <Input
                 v-model="query"
@@ -88,20 +91,6 @@
                 >{{ name }}</Select.Item
               >
             </Select.Group>
-            <template #footer>
-              <Select.Item
-                :value="ADD_ENVIRONMENT"
-                class="w-full"
-              >
-                <span class="flex items-center gap-(--spacing-xs)">
-                  <i
-                    class="az az-circle-plus"
-                    aria-hidden="true"
-                  />
-                  Add environment
-                </span>
-              </Select.Item>
-            </template>
           </Select.Content>
         </Select>
       </li>

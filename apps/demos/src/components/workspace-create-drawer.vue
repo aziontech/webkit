@@ -37,8 +37,6 @@
     workspaceCreateParentId
   } from '../lib/workspaces'
 
-  const CREATE_GROUP = '__create-group__'
-
   const router = useRouter()
   const uid = useId()
   const nameId = `${uid}-name`
@@ -100,16 +98,15 @@
     errors.groupId = ''
   }
 
+  const onCreateGroup = () => {
+    openGroupCreate(form.organizationId, (group) => {
+      form.organizationId = group.parentId ?? form.organizationId
+      form.groupId = group.id
+      errors.groupId = ''
+    })
+  }
+
   const onGroupModel = (value: string) => {
-    if (value === CREATE_GROUP) {
-      groupSelectOpen.value = false
-      openGroupCreate(form.organizationId, (group) => {
-        form.organizationId = group.parentId ?? form.organizationId
-        form.groupId = group.id
-        errors.groupId = ''
-      })
-      return
-    }
     form.groupId = value
     errors.groupId = ''
   }
@@ -261,21 +258,17 @@
                       :id="groupFieldId"
                       class="w-full"
                     />
-                    <Select.Content>
+                    <Select.Content
+                      action-label="Create group"
+                      action-icon="az az-circle-plus"
+                      @action="onCreateGroup"
+                    >
                       <Select.Item
                         v-for="option in groupOptions"
                         :key="option.value"
                         :value="option.value"
                         >{{ option.label }}</Select.Item
                       >
-                      <template #footer>
-                        <Select.Item
-                          :value="CREATE_GROUP"
-                          icon="az az-circle-plus"
-                          class="w-full"
-                          >Create group</Select.Item
-                        >
-                      </template>
                     </Select.Content>
                   </Select>
                   <Field.Error v-if="errors.groupId">{{ errors.groupId }}</Field.Error>
