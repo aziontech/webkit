@@ -10,14 +10,19 @@ export interface ListboxLazy {
 }
 
 const OPTION_SELECTOR = '[role="option"]:not([data-disabled])'
+const STOP_SELECTOR = `${OPTION_SELECTOR}, [data-listbox-action]:not([data-disabled])`
 
 export const activeElement = (): globalThis.HTMLElement | null =>
   document.activeElement instanceof HTMLElement ? document.activeElement : null
 
-export const enabledOptions = (root: globalThis.HTMLElement | null): globalThis.HTMLElement[] =>
-  Array.from(root?.querySelectorAll<globalThis.HTMLElement>(OPTION_SELECTOR) ?? []).filter(
-    (option) => option.style.display !== 'none'
-  )
+export const enabledOptions = (
+  root: globalThis.HTMLElement | null,
+  withActions = false
+): globalThis.HTMLElement[] =>
+  Array.from(
+    root?.querySelectorAll<globalThis.HTMLElement>(withActions ? STOP_SELECTOR : OPTION_SELECTOR) ??
+      []
+  ).filter((option) => option.style.display !== 'none')
 
 export function stepIndex(key: string, currentIndex: number, length: number): number {
   if (key === 'ArrowDown') return currentIndex < length - 1 ? currentIndex + 1 : 0

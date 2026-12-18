@@ -4,6 +4,7 @@ export const listState = {
   errorTitle: 'Could not load the list',
   retry: 'Try again',
   loadMore: 'Load more',
+  loadMoreCount: 'Load {count} more',
   emptyTitle: 'No items',
   noMatch: 'No matches',
   count: {

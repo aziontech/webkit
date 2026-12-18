@@ -75,5 +75,7 @@ export const dateRangePicker = {
   order: 'The end must be after the start.',
   outOfBounds: 'Choose a range inside the allowed dates.',
   tooLong: 'Choose a range of {duration} or less.',
-  invalidAmount: 'Enter a whole number greater than 0.'
+  invalidAmount: 'Enter a whole number greater than 0.',
+  timeZoneSearch: 'Search time zones',
+  timeZoneNoMatch: 'No time zone found.'
 } as const
