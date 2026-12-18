@@ -34,7 +34,7 @@
     {
       "name": "TimeZone",
       "group": "Content",
-      "summary": "Use when people read the range in their own zone: `v-model:time-zone` and `show-time-zone` with a short list of zones. The panel shows the zone selector, the absolute range is typed and shown in the chosen zone, and the stored `v-model` value stays the same ISO instants (`{ type: 'absolute', start: '2026-11-10T11:00:00.000Z', end: … }`). Without `show-time-zone` the panel says nothing about the zone; the page shows it beside the picker.",
+      "summary": "Use when people read the range in their own zone: `v-model:time-zone` and `show-time-zone` show the zone selector with every zone `Intl` supports, your own zone first and the rest ordered by offset, each labelled offset first (`(UTC−05:00) New York`). A search field at the top of the list filters by city, zone name (`Eastern`), abbreviation (`EST`) or offset (`-5`), and only a listed zone can be picked; the current zone is scrolled into view when the list opens. Pass `time-zones` to offer a shorter list. The absolute range is typed and shown in the chosen zone, and the stored `v-model` value stays the same ISO instants (`{ type: 'absolute', start: '2026-11-10T11:00:00.000Z', end: … }`). Without `show-time-zone` the panel says nothing about the zone; the page shows it beside the picker.",
       "file": "time-zone.vue"
     },
     {

@@ -61,6 +61,7 @@
         "src/components/ai/prompt-queue/prompt-queue.vue": "PromptQueue: the Show more toggle of a clamped message, a native button so the entry stays small (A5P3-050).",
         "src/components/ai/prompt-input/prompt-input-model-picker": "PromptInput.ModelPicker: the provider rail tabs and the model and mode rows of its picker panel (rows with an icon, a trailing check and a shortcut or description).",
         "src/components/content/console-mockup/parts/mockup-filter-menu.vue": "MockupFilterMenu: draws FilterMenu's open panel inert inside a product visual and repeats FilterMenu's own clear row, which is a native button there too (ASSET-10).",
+        "src/components/input/attribute-editor/parts/attribute-editor-connector.vue": "AttributeEditor connector: the inline And / Or word between two rows that toggles the join, a word-sized chip that sits in the rule, not an action button.",
         "src/components/input/date-range-picker/parts/date-range-relative.vue": "DateRangePicker: the Custom range and Quick ranges rows that switch the panel view, drawn as full-width popover option rows beside the quick range list.",
         "src/components/input/field/field-legend/field-legend.vue": "Field.Legend: the disclosure button (aria-expanded) of a collapsible Field.Set, the legend text with its chevron, the job of Accordion.Trigger.",
         "src/components/input/schema-form/parts/schema-form-nodes.vue": "SchemaForm section: the disclosure button (aria-expanded) of a collapsible section legend, the job of Accordion.Trigger.",

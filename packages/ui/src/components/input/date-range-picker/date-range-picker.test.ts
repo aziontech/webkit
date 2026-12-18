@@ -493,6 +493,41 @@ describe('DateRangePicker', () => {
     expect(within(popover).getByLabelText('Timezone')).toBeTruthy()
   })
 
+  it('searches the zone list from the keyboard and labels each zone offset first', async () => {
+    const view = render(DateRangePicker, {
+      props: { now: NOW, timeZone: 'UTC', showTimeZone: true, rangeSelectorMode: 'absolute-only' }
+    })
+    const popover = await open(view.getByTestId)
+    const zone = within(popover).getByLabelText('Timezone')
+    expect(zone.textContent).toContain('(UTC+00:00)')
+    zone.focus()
+    await userEvent.keyboard('{Enter}')
+    const search = await waitFor(() => {
+      const field = document.querySelector<HTMLInputElement>(
+        '[data-testid="date-range-picker__timezone-search"] input, input[data-testid="date-range-picker__timezone-search"]'
+      )
+      expect(field).toBeTruthy()
+      return field as HTMLInputElement
+    })
+    await waitFor(() => expect(document.activeElement).toBe(search))
+    const zones = document.querySelector(
+      '[data-testid="date-range-picker__timezone-list"]'
+    ) as HTMLElement
+    const selected = within(zones).getByRole('option', { selected: true })
+    expect(selected.textContent).toContain('(UTC+00:00)')
+    await userEvent.keyboard('tokyo')
+    await waitFor(() =>
+      expect(
+        within(zones)
+          .getAllByRole('option')
+          .map((option) => option.textContent?.trim())
+      ).toEqual(['(UTC+09:00) Tokyo'])
+    )
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(zone.textContent).toContain('(UTC+09:00) Tokyo'))
+    expect(document.activeElement).toBe(zone)
+  })
+
   it('keeps the instants when the zone changes in the panel and emits the zone on Apply', async () => {
     const view = render(DateRangePicker, {
       props: {
@@ -510,9 +545,12 @@ describe('DateRangePicker', () => {
     const popover = await open(view.getByTestId)
     await showFields(popover)
     const zone = within(popover).getByLabelText('Timezone')
-    await userEvent.clear(zone)
-    await userEvent.type(zone, 'Tokyo')
-    const zones = await listbox('date-range-picker__timezone-field__listbox')
+    expect(zone.tagName).toBe('BUTTON')
+    expect(
+      within(popover).getByTestId('date-range-picker__timezone').querySelector('input')
+    ).toBeNull()
+    await userEvent.click(zone)
+    const zones = await listbox('date-range-picker__timezone-list')
     await userEvent.click(await within(zones).findByRole('option', { name: /Tokyo/ }))
     await waitFor(() =>
       expect((within(popover).getByLabelText('Start time') as HTMLInputElement).value).toBe('21:00')
@@ -902,7 +940,7 @@ describe('DateRangePicker', () => {
     await fireEvent.click(within(popover).getByRole('button', { name: 'Back to quick ranges' }))
     const row = await waitFor(() => within(popover).getByTestId(`${TEST_ID}__custom-range`))
     expect(row.hasAttribute('data-selected')).toBe(true)
-    expect(within(popover).getByTestId(`${TEST_ID}__custom-value`).textContent).toBe('Last 2 days')
+    expect(within(popover).getByTestId(`${TEST_ID}__custom-value`).textContent).toBe('2 days')
     await fireEvent.click(within(popover).getByRole('button', { name: 'Apply' }))
     expect(lastValue(view.emitted())).toEqual({ type: 'relative', amount: 2, unit: 'day' })
   })
@@ -1294,6 +1332,22 @@ describe('DateRangePicker', () => {
       await fireEvent.click(within(popover).getByRole('button', { name: 'Apply' }))
       expect(lastValue(view.emitted())).toEqual({ type: 'since', start: NOVEMBER.start })
       await expectNoA11yViolations(document.body)
+    })
+
+    it('marks the selected quick range with a check and reserves its space on every row', async () => {
+      const view = render(DateRangePicker, { props: { now: NOW, timeZone: 'UTC' } })
+      const popover = await openRelative(view.getByTestId)
+      const options = within(popover).getAllByTestId(`${TEST_ID}__option`)
+      const selected = options.filter((option) => option.hasAttribute('data-selected'))
+      expect(selected).toHaveLength(1)
+      for (const option of options) {
+        const check = option.querySelector('.az-check') as HTMLElement
+        expect(check).toBeTruthy()
+        expect(check.getAttribute('aria-hidden')).toBe('true')
+      }
+      expect(selected[0]?.querySelector('.az-check')?.className).toContain(
+        'group-data-[selected]/option:visible'
+      )
     })
 
     it('shows Custom range as a link right under the quick ranges, with no divider', async () => {

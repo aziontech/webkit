@@ -120,6 +120,8 @@
 
   const ROOT_CLASS =
     'group relative inline-flex size-[1.125rem] shrink-0 items-center justify-center align-middle rounded-(--shape-button) border border-(--border-input) bg-(--bg-surface) ' +
+    'transition-[background-color,border-color,color] duration-fast-01 ease-productive-exit data-[checked]:duration-fast-02 data-[checked]:ease-productive-entrance ' +
+    'data-[indeterminate]:duration-fast-02 data-[indeterminate]:ease-productive-entrance motion-reduce:transition-none ' +
     "text-transparent before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-(--bg-hover) before:opacity-0 before:content-[''] " +
     'before:transition-opacity before:duration-fast-02 before:ease-productive-entrance after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] ' +
     "after:bg-(--bg-active) after:opacity-0 after:content-[''] after:transition-opacity after:duration-fast-02 after:ease-productive-entrance hover:before:opacity-100 " +
@@ -130,12 +132,24 @@
     'data-[checked]:border-(--primary) data-[checked]:bg-(--primary) data-[checked]:text-(--primary-foreground) data-[checked]:before:hidden data-[checked]:after:hidden ' +
     'data-[indeterminate]:border-(--primary) data-[indeterminate]:bg-(--primary) data-[indeterminate]:text-(--primary-foreground) data-[indeterminate]:before:hidden ' +
     'data-[indeterminate]:after:hidden ' +
-    'data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:border-(--border-input) data-[disabled]:bg-(--bg-disabled) ' +
+    'data-[disabled]:cursor-not-allowed data-[disabled]:border-(--border-input) data-[disabled]:bg-(--bg-disabled) ' +
     'data-[disabled]:not-data-[checked]:not-data-[indeterminate]:opacity-50 data-[disabled]:data-[checked]:border-(--border-input) ' +
     'data-[disabled]:data-[checked]:bg-(--bg-disabled) data-[disabled]:data-[checked]:text-(--text-muted) data-[disabled]:data-[indeterminate]:border-(--border-input) ' +
     'data-[disabled]:data-[indeterminate]:bg-(--bg-disabled) data-[disabled]:data-[indeterminate]:text-(--text-muted) ' +
     'data-[disabled]:before:hidden data-[disabled]:after:hidden ' +
     'data-[readonly]:cursor-default data-[readonly]:before:hidden data-[readonly]:after:hidden'
+
+  const CHECK_ICON_CLASS =
+    'pointer-events-none absolute inset-0 m-auto size-2.5 shrink-0 scale-50 stroke-[1.5] opacity-0 transition-[scale,opacity] ' +
+    'duration-fast-01 ease-productive-exit motion-reduce:transition-none group-data-[disabled]:stroke-(--text-muted) ' +
+    'group-data-[state=checked]:scale-100 group-data-[state=checked]:opacity-100 group-data-[state=checked]:duration-fast-02 ' +
+    'group-data-[state=checked]:ease-productive-entrance'
+
+  const INDETERMINATE_ICON_CLASS =
+    'pointer-events-none absolute inset-0 m-auto size-2.5 shrink-0 scale-50 stroke-[1.5] opacity-0 transition-[scale,opacity] ' +
+    'duration-fast-01 ease-productive-exit motion-reduce:transition-none group-data-[disabled]:stroke-(--text-muted) ' +
+    'group-data-[state=indeterminate]:scale-100 group-data-[state=indeterminate]:opacity-100 ' +
+    'group-data-[state=indeterminate]:duration-fast-02 group-data-[state=indeterminate]:ease-productive-entrance'
 </script>
 
 <template>
@@ -170,12 +184,11 @@
       @change="onChange"
     />
     <svg
-      v-if="indeterminate"
-      class="size-2.5 shrink-0 stroke-[1.5] group-data-[disabled]:stroke-(--text-muted)"
+      :class="INDETERMINATE_ICON_CLASS"
       viewBox="0 0 12 12"
       fill="none"
       aria-hidden="true"
-      :data-testid="`${testId}__icon`"
+      :data-testid="dataState === 'indeterminate' ? `${testId}__icon` : undefined"
     >
       <path
         d="M2.5 6h7"
@@ -185,12 +198,11 @@
       />
     </svg>
     <svg
-      v-else-if="isChecked"
-      class="size-2.5 shrink-0 stroke-[1.5] group-data-[disabled]:stroke-(--text-muted)"
+      :class="CHECK_ICON_CLASS"
       viewBox="0 0 12 12"
       fill="none"
       aria-hidden="true"
-      :data-testid="`${testId}__icon`"
+      :data-testid="dataState === 'checked' ? `${testId}__icon` : undefined"
     >
       <path
         d="M2.5 6l2.5 2.5 4.5-4.5"

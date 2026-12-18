@@ -485,6 +485,144 @@ describe('AttributeEditor', () => {
     })
   })
 
+  describe('joinKey', () => {
+    type Condition = { key: string; value: string; join: 'and' | 'or' | null }
+    const criteria = (): Condition[][] => [
+      [
+        { key: 'a', value: '1', join: null },
+        { key: 'b', value: '2', join: 'and' },
+        { key: 'c', value: '3', join: 'or' }
+      ],
+      [{ key: 'd', value: '4', join: null }]
+    ]
+
+    const JoinHarness = (extra: Record<string, unknown> = {}) =>
+      defineComponent({
+        setup() {
+          const groups = ref(criteria())
+          return () =>
+            h('div', [
+              h(AttributeEditor, {
+                groups: groups.value,
+                'onUpdate:groups': (next: Condition[][]) => (groups.value = next),
+                definition,
+                joinKey: 'join',
+                reorderable: true,
+                addButtonLabel: 'Add condition',
+                ariaLabel: 'Criteria',
+                ...extra
+              }),
+              h(
+                'output',
+                { 'data-testid': 'joins' },
+                groups.value.map((group) => group.map((row) => row.join ?? '-').join(',')).join('|')
+              )
+            ])
+        }
+      })
+
+    const joins = (view: ReturnType<typeof render>) => view.getByTestId('joins').textContent
+
+    it('shows if on the first row, each row its own join and or between groups', () => {
+      const view = render(JoinHarness())
+      expect(view.getAllByTestId('attribute-editor__if')).toHaveLength(1)
+      expect(
+        view.getAllByTestId('attribute-editor__join').map((el) => el.getAttribute('data-join'))
+      ).toEqual(['and', 'or'])
+      expect(
+        view.getAllByTestId('attribute-editor__connector').map((el) => el.getAttribute('data-join'))
+      ).toEqual(['or'])
+    })
+
+    it('switches only the row it belongs to and announces it', async () => {
+      const view = render(JoinHarness())
+      await userEvent.click(view.getByRole('button', { name: 'or, change combinator' }))
+      expect(joins(view)).toBe('-,and,and|-')
+      await userEvent.click(view.getAllByRole('button', { name: 'and, change combinator' })[0]!)
+      expect(joins(view)).toBe('-,or,and|-')
+      expect(document.body.textContent).toContain('Item 2 now joined by or.')
+    })
+
+    it('switches with the keyboard and keeps focus on the button', async () => {
+      const view = render(JoinHarness())
+      const toggle = view.getByRole('button', { name: 'or, change combinator' })
+      toggle.focus()
+      await userEvent.keyboard('{Enter}')
+      expect(joins(view)).toBe('-,and,and|-')
+      expect(document.activeElement?.getAttribute('data-testid')).toBe('attribute-editor__join')
+    })
+
+    it('adds a row with the join of the And or Or button', async () => {
+      const view = render(JoinHarness())
+      const group = view.getAllByTestId('attribute-editor__group')[1]!
+      const or = group.querySelector<HTMLButtonElement>(
+        '[data-testid="attribute-editor__add"][data-join="or"]'
+      )!
+      expect(or.getAttribute('aria-label')).toBe('Add condition joined by or')
+      await userEvent.click(or)
+      expect(joins(view)).toBe('-,and,or|-,or')
+      const and = group.querySelector<HTMLButtonElement>(
+        '[data-testid="attribute-editor__add"][data-join="and"]'
+      )!
+      await userEvent.click(and)
+      expect(joins(view)).toBe('-,and,or|-,or,and')
+    })
+
+    it('clears the join of the row that becomes first after a move or a remove', async () => {
+      const view = render(JoinHarness())
+      await userEvent.click(view.getAllByTestId('attribute-editor__move-up')[1]!)
+      expect(joins(view)).toBe('-,-,or|-')
+      await userEvent.click(view.getAllByTestId('attribute-editor__remove')[0]!)
+      expect(joins(view)).toBe('-,or|-')
+    })
+
+    it('draws every connector as text and one Add per group without joinKey', () => {
+      const view = render(JoinHarness({ joinKey: '' }))
+      expect(view.queryAllByTestId('attribute-editor__join')).toHaveLength(0)
+      expect(
+        view.getAllByTestId('attribute-editor__connector').map((el) => el.getAttribute('data-join'))
+      ).toEqual(['and', 'and', 'or'])
+      expect(view.getAllByTestId('attribute-editor__add')).toHaveLength(2)
+    })
+
+    it('draws every join as text when disabled', async () => {
+      const view = render(JoinHarness({ disabled: true }))
+      expect(view.queryAllByTestId('attribute-editor__join')).toHaveLength(0)
+      expect(view.getAllByTestId('attribute-editor__connector')).toHaveLength(3)
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('keeps the addGroupLabel on the Add group button', () => {
+      const view = render(JoinHarness({ addGroupLabel: 'Add criteria' }))
+      expect(view.getByTestId('attribute-editor__add-group').textContent).toContain('Add criteria')
+    })
+
+    it('marks the joined cells of a strip and the lead of a grouped row', () => {
+      const view = render(JoinHarness())
+      const frames = view.getAllByTestId('attribute-editor__cell-frame').slice(0, 2)
+      expect(frames[0]!.getAttribute('data-join-end')).toBe('true')
+      expect(frames[0]!.hasAttribute('data-join-start')).toBe(false)
+      expect(frames[1]!.getAttribute('data-join-start')).toBe('true')
+      expect(frames[1]!.hasAttribute('data-join-end')).toBe(false)
+      const row = view.getAllByTestId('attribute-editor__row')[0]!
+      expect(row.querySelector('[data-lead]')).not.toBeNull()
+    })
+
+    it('ignores joinKey in list mode', () => {
+      const view = render(
+        Harness(
+          [
+            { key: 'A', value: '1', join: null },
+            { key: 'B', value: '2', join: 'or' }
+          ],
+          { joinKey: 'join' }
+        )
+      )
+      expect(view.queryAllByTestId('attribute-editor__join')).toHaveLength(0)
+      expect(view.queryAllByTestId('attribute-editor__if')).toHaveLength(0)
+    })
+  })
+
   describe('state and scale examples', () => {
     it('Empty shows the empty text and an enabled Add', async () => {
       const view = render(Empty)

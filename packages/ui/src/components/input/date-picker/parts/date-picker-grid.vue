@@ -194,7 +194,7 @@
   const DAY_CLASS =
     'flex items-center justify-center text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-surface-raised) ' +
-    'data-[size=small]:size-8 data-[size=small]:text-body-xs data-[size=medium]:size-9 data-[size=medium]:text-body-sm data-[size=large]:size-10 data-[size=large]:text-body-md ' +
+    'w-full data-[size=small]:h-8 data-[size=small]:text-body-xs data-[size=medium]:h-9 data-[size=medium]:text-body-sm data-[size=large]:h-10 data-[size=large]:text-body-md ' +
     'data-[band=none]:rounded-(--shape-control) data-[band=none]:hover:bg-(--bg-hover) data-[band=single]:rounded-(--shape-control) data-[band=single]:bg-(--secondary-selected) ' +
     'data-[band=single]:text-(--secondary-foreground) data-[band=start]:rounded-s-(--shape-control) data-[band=start]:bg-(--secondary-selected) ' +
     'data-[band=start]:text-(--secondary-foreground) data-[band=end]:rounded-e-(--shape-control) data-[band=end]:bg-(--secondary-selected) data-[band=end]:text-(--secondary-foreground) ' +
@@ -208,7 +208,7 @@
   <div
     ref="gridEl"
     :data-testid="`${testId}__grid`"
-    class="flex flex-col items-start gap-(--spacing-md)"
+    class="flex flex-col items-stretch gap-(--spacing-md)"
   >
     <div
       class="flex w-full items-center justify-between gap-(--spacing-2xs)"
@@ -300,26 +300,26 @@
           >
             <div
               role="row"
-              class="flex items-start"
+              class="flex"
             >
               <span
                 v-for="(weekday, index) in weekdayLabels"
                 :key="`weekday-${index}`"
                 role="columnheader"
                 :data-size="size"
-                class="text-label-sm flex items-start justify-center text-(--text-muted) data-[size=small]:w-8 data-[size=medium]:w-9 data-[size=large]:w-10"
+                class="text-label-sm flex flex-1 items-start justify-center text-(--text-muted) data-[size=small]:min-w-8 data-[size=medium]:min-w-9 data-[size=large]:min-w-10"
               >
                 <span aria-hidden="true">{{ weekday.narrow }}</span>
                 <span class="sr-only">{{ weekday.long }}</span>
               </span>
             </div>
 
-            <div class="flex flex-col items-start gap-(--spacing-2xs)">
+            <div class="flex flex-col gap-(--spacing-2xs)">
               <div
                 v-for="(week, weekIndex) in monthGrid.weeks"
                 :key="`week-${weekIndex}`"
                 role="row"
-                class="flex items-start"
+                class="flex"
               >
                 <div
                   v-for="day in week"
@@ -327,7 +327,8 @@
                   role="gridcell"
                   :aria-selected="day.selected || undefined"
                   :aria-current="day.today ? 'date' : undefined"
-                  class="leading-none"
+                  :data-size="size"
+                  class="flex-1 leading-none data-[size=small]:min-w-8 data-[size=medium]:min-w-9 data-[size=large]:min-w-10"
                 >
                   <button
                     type="button"

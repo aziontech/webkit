@@ -33,6 +33,12 @@
       "file": "disabled.vue"
     },
     {
+      "name": "WithAvatar",
+      "group": "Content",
+      "summary": "Use for people, such as the members of a team: an `Avatar` before the name in the default slot, with `label` still set so the remove button reads Remove Jane Doe. The chip tightens its start padding around the avatar and draws it at 24px in a `medium` chip and 16px in a `small` one; an image avatar falls back to initials.",
+      "file": "with-avatar.vue"
+    },
+    {
       "name": "Removable",
       "group": "Behavior",
       "summary": "Use when the person can take an applied value away: the × button emits `remove` immediately. The chip does not hide itself; the consumer decides whether it disappears, stays, or becomes an `outline` offer.",

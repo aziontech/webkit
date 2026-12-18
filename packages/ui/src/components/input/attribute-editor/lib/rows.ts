@@ -59,11 +59,12 @@ export const positionIn = (
 export const fitOf = (
   columns: number,
   actions: number,
-  size: AttributeEditorSize
+  size: AttributeEditorSize,
+  lead = 0
 ): AttributeEditorFit => {
   const control = size === 'small' ? 28 : size === 'medium' ? 32 : 40
   const cell = size === 'large' ? 168 : 140
-  const row = columns * cell + actions * control + (actions - 1) * 4
+  const row = lead + columns * cell + actions * control + (actions - 1) * 4
   if (row <= 472) return 'md'
   return row <= 644 ? 'xl' : '3xl'
 }
@@ -127,4 +128,10 @@ export const rowItemAt = <T extends object>(
   const at = rowAt(event, root, grouped)
   const item = at && groups[at.groupIndex ?? 0]?.[at.index]
   return at && item ? { ...at, key: keyOf(item) } : null
+}
+
+export const hideLeavingRow = (el: Element): void => {
+  el.setAttribute('inert', '')
+  for (const name of ['data-row', 'data-group', 'data-group-index', 'data-testid'])
+    el.removeAttribute(name)
 }

@@ -26,7 +26,6 @@
   "artifact-preview::prop:icon",
   "artifact-preview::slot:actions",
   "artifact-preview::state:data-openable",
-  "attribute-editor::prop:addDisabled",
   "attribute-editor::prop:itemRemovable",
   "attribute-editor::slot:actions",
   "attribute-editor::slot:empty",
