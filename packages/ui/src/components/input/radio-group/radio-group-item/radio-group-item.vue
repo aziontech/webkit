@@ -104,11 +104,12 @@
     '[&:not([data-checked])]:hover:border-(--primary) ' +
     'data-[invalid]:not-data-[checked]:border-(--danger-border) ' +
     'data-[checked]:border-(--primary) data-[checked]:bg-(--primary) data-[checked]:after:hidden ' +
-    'data-[disabled]:pointer-events-none data-[disabled]:border-(--border-input) data-[disabled]:bg-(--bg-disabled) data-[disabled]:opacity-50 data-[disabled]:before:hidden ' +
+    'data-[disabled]:cursor-not-allowed data-[disabled]:border-(--border-input) data-[disabled]:bg-(--bg-disabled) data-[disabled]:opacity-50 data-[disabled]:before:hidden ' +
     'data-[disabled]:after:hidden data-[readonly]:before:hidden data-[readonly]:after:hidden ' +
-    'has-[input:disabled]:pointer-events-none has-[input:disabled]:border-(--border-input) has-[input:disabled]:bg-(--bg-disabled) has-[input:disabled]:opacity-50 ' +
+    'has-[input:disabled]:cursor-not-allowed has-[input:disabled]:border-(--border-input) has-[input:disabled]:bg-(--bg-disabled) has-[input:disabled]:opacity-50 ' +
     'has-[input:disabled]:before:hidden has-[input:disabled]:after:hidden ' +
-    'data-[readonly]:[&:not([data-checked])]:hover:border-(--border-input)'
+    'data-[readonly]:[&:not([data-checked])]:hover:border-(--border-input) data-[disabled]:[&:not([data-checked])]:hover:border-(--border-input) ' +
+    'has-[input:disabled]:[&:not([data-checked])]:hover:border-(--border-input)'
 
   const CONTROL_CLASS =
     'absolute inset-[min(0rem,calc(50%-12px))] cursor-pointer opacity-0 pointer-coarse:inset-[min(0rem,calc(50%-22px))] ' +
@@ -182,7 +183,9 @@
         :data-testid="`${testId}__indicator`"
       />
     </span>
-    <span class="flex min-w-0 flex-col items-start gap-(--spacing-2xs)">
+    <span
+      class="flex min-w-0 flex-col items-start gap-(--spacing-2xs) group-data-[variant=card]/radio-item:self-stretch"
+    >
       <span
         class="flex min-w-0 items-center gap-(--spacing-2xs) group-data-[variant=card]/radio-item:text-body-sm"
       >
@@ -207,7 +210,12 @@
         :data-testid="`${testId}__description`"
         >{{ description }}</span
       >
-      <slot name="tag" />
+      <span
+        data-slot="radio-group-item-tag"
+        class="flex empty:hidden group-data-[variant=card]/radio-item:mt-auto group-data-[variant=card]/radio-item:pt-(--spacing-xs)"
+      >
+        <slot name="tag" />
+      </span>
     </span>
   </label>
 </template>

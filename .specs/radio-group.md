@@ -3,11 +3,11 @@ name: radio-group
 category: input
 structure: composition
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: 99e948b833917450fbd1b52dbc18d67ffe03d20e755caf8f3cd097ac31dd8ade
+checksum: 691f90fd43a77157a9c3a37423e6aaf043ed687e8b14d3659e73fcfe1193f43d
 created: 2026-11-14
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # Radio Group — Component Spec
@@ -45,7 +45,7 @@ RadioGroup is the one "pick one of a few" component: it picks exactly one value 
 - Use `orientation="horizontal"` only for two or three short options; longer lists read better stacked.
 - Set `name` whenever the form posts natively; without it the radios share a generated name that is still submitted.
 - Do not compose radios by hand (a `Field.Label` choice card around a bare radio): every radio is a `RadioGroup.Item` inside a `RadioGroup`.
-- With `variant="card"`, give options a `description` rather than a longer label, and use the `tag` slot for a price or a "Recommended" tag. Use `orientation="horizontal"` for cards that share a row; they sit on equal columns at least 12rem wide, so every card has the same width and a short last row does not stretch.
+- With `variant="card"`, give options a `description` rather than a longer label, and use the `tag` slot for a price (a `CurrencyAmount`) or a "Recommended" tag; it sits at the foot of the card, so prices line up across a row. Use `orientation="horizontal"` for cards that share a row; they sit on equal columns at least 12rem wide, so every card has the same width and a short last row does not stretch.
 - Pass `options` when the list is data (a plan catalog, roles from an API); the `option` slot replaces an option's label, for a custom body such as an avatar.
 
 ## Usage
@@ -112,7 +112,7 @@ Tree-shaking alternative: the standalone root and the item from their own entrie
 
 ## Sub-components
 
-- `radio-group-item/radio-group-item.vue`: one option: a `label` that wraps a native radio and the option text from its default slot. With the default `variant` the radio is drawn as a circle at the inline start; with `variant="card"` the whole label is a bordered card and the native radio covers it, invisible. It reads the group's value, `name`, `variant`, `disabled`, `required` and `invalid` from the injected context, so it takes no `v-model` and no `name` of its own; selecting it writes its `value` to the group. Props: `value: string` (required, no default), the value written to the group when this option is selected; `disabled?: boolean` (default `false`): disables this option only; `description?: string` (default `''`): one-line explanation under the label, also the radio's `aria-describedby`; `icon?: string` (default `''`): Azion icon class of a glyph before the label; `ariaLabel?: string` (default `''`): accessible name of the radio when the label alone is ambiguous or is not text. An `aria-labelledby` attribute on the item is forwarded to its radio (it does not land on the `label`), so a radio with no label text can be named by a heading elsewhere, such as a card header; `ariaLabel` wins over it. Slots: `default`, the option label; clicking it selects the option; `tag`: trailing content under the label and description. Test id: `<root testid>__item`, its radio `<root testid>__item__control`, label `__item__label`, description `__item__description`, icon `__item__icon`. It throws when rendered outside a `RadioGroup`. Use RadioGroup.Item only inside RadioGroup; do not compose radios by hand.
+- `radio-group-item/radio-group-item.vue`: one option: a `label` that wraps a native radio and the option text from its default slot. With the default `variant` the radio is drawn as a circle at the inline start; with `variant="card"` the whole label is a bordered card and the native radio covers it, invisible. It reads the group's value, `name`, `variant`, `disabled`, `required` and `invalid` from the injected context, so it takes no `v-model` and no `name` of its own; selecting it writes its `value` to the group. Props: `value: string` (required, no default), the value written to the group when this option is selected; `disabled?: boolean` (default `false`): disables this option only; `description?: string` (default `''`): one-line explanation under the label, also the radio's `aria-describedby`; `icon?: string` (default `''`): Azion icon class of a glyph before the label; `ariaLabel?: string` (default `''`): accessible name of the radio when the label alone is ambiguous or is not text. An `aria-labelledby` attribute on the item is forwarded to its radio (it does not land on the `label`), so a radio with no label text can be named by a heading elsewhere, such as a card header; `ariaLabel` wins over it. Slots: `default`, the option label; clicking it selects the option; `tag`: trailing content under the label and description; with `variant="card"` it sits at the foot of the card (the card's text column fills the card height), so the tags of cards that share a row line up whatever their description length. Test id: `<root testid>__item`, its radio `<root testid>__item__control`, label `__item__label`, description `__item__description`, icon `__item__icon`. It throws when rendered outside a `RadioGroup`. Use RadioGroup.Item only inside RadioGroup; do not compose radios by hand.
 
 Layout:
 
@@ -244,7 +244,7 @@ No built-in strings: every visible text comes from the item slots, the `options`
 - Disabled: the whole group disabled.
 - Readonly: the whole group `readonly`, its selection kept and focusable.
 - Invalid: the group inside a `Field` with `invalid` and a `Field.Error`.
-- Card: `variant="card"` with `options` (description, icon) and the `tag` slot. Justified: the card look is the second `variant` and replaces RadioCards.
+- Card: `variant="card"` with `options` (description) and a `CurrencyAmount` price in the `tag` slot, aligned across the row. Justified: the card look is the second `variant` and replaces RadioCards.
 - InField: the group inside `Field.Set` with a `Field.Legend`, a description and `required`. Justified: shows the Field wiring (group name, description, required) that is the reason the component exists.
 
 ## Constraints — DO NOT

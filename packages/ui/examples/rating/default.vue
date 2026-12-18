@@ -1,22 +1,21 @@
 <script setup>
+  import Field from '@aziontech/ui/field'
   import Rating from '@aziontech/ui/rating'
   import { ref } from 'vue'
 
   const score = ref(0)
+  const scoreLabels = ['Very poor', 'Poor', 'Okay', 'Good', 'Excellent']
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-(--spacing-sm)">
+  <Field class="max-w-(--container-sm)">
+    <Field.Title>Rate this conversation</Field.Title>
     <Rating
       v-model="score"
       name="satisfaction"
-      aria-label="Rate this conversation"
+      :score-labels="scoreLabels"
       clearable
     />
-    <span
-      class="whitespace-nowrap text-body-sm text-(--text-muted)"
-      aria-live="polite"
-      >{{ score ? `${score} of 5` : 'No score yet' }}</span
-    >
-  </div>
+    <Field.Description>Pick from 1 to 5 stars.</Field.Description>
+  </Field>
 </template>

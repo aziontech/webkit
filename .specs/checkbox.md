@@ -3,10 +3,10 @@ name: checkbox
 category: input
 structure: monolithic
 status: implemented
-spec_version: 9
-checksum: 0876a8d4a6749e8620304f76f7edea316818bceb95799886c5bc8197946e28c5
+spec_version: 10
+checksum: 211ddb1bf8ea474dcad5cf2c93cac347138025754dccbf2f0ff1f67928dd1d47
 created: 2026-05-22
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # Checkbox — Component Spec
@@ -105,7 +105,12 @@ The checkbox is a leaf primitive: no slots. Label/description live in the enclos
 
 | Trigger                            | Animation / Transition                                            | Token                    | Reduced-motion fallback         |
 | ---------------------------------- | ----------------------------------------------------------------- | ------------------------ | ------------------------------- |
-| state change (border / bg / color) | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog) | `motion-reduce:transition-none` |
+| check / indeterminate on (fill, border, mark colour) | `transition-[background-color,border-color,color] duration-fast-02 ease-productive-entrance` on the root | `duration-fast-02`, `ease-productive-entrance` | `motion-reduce:transition-none` |
+| check / indeterminate off (fill, border, mark colour) | same transition, `duration-fast-01 ease-productive-exit` | `duration-fast-01`, `ease-productive-exit` | `motion-reduce:transition-none` |
+| mark appears (check or bar) | `transition-[scale,opacity]` from `scale-50 opacity-0` to `scale-100 opacity-100`, `duration-fast-02 ease-productive-entrance` | `duration-fast-02`, `ease-productive-entrance` | `motion-reduce:transition-none` |
+| mark disappears (check or bar) | same transition back to `scale-50 opacity-0`, `duration-fast-01 ease-productive-exit` | `duration-fast-01`, `ease-productive-exit` | `motion-reduce:transition-none` |
+
+Both marks stay in the DOM, stacked in the box, and switch on `data-state`, so a toggle that is interrupted reverses from where it is. Only the visible mark carries the `__icon` test id.
 
 ## Tokens
 
