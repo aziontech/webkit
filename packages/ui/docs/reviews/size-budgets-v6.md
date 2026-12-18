@@ -8456,4 +8456,56 @@ Budget-raise: rating 6.2 KB → 6.45 KB (measured 6.44 KB): it bundles the stand
 
 Budget-raise: radio-group-item 2.8 KB → 2.85 KB (measured 2.84 KB): it bundles the standard pass refinements of `RadioGroup` (F15-SP-1).
 
-Left over budget for the owner (more than 5 %, not raised): field-group 0.45 KB → measured 0.92 KB (+104.4 %); field-legend 0.9 KB → measured 1.46 KB (+62.2 %); table-root 4 KB → measured 6.48 KB (+62.0 %); slider 4.15 KB → measured 6.21 KB (+49.6 %); timeline-root 3.1 KB → measured 4.59 KB (+48.1 %); field-set 0.7 KB → measured 0.98 KB (+40.0 %); tabs-list 12.8 KB → measured 16.88 KB (+31.9 %); command-empty 0.61 KB → measured 0.78 KB (+27.9 %); page-tabs 15.2 KB → measured 18.82 KB (+23.8 %); field 4.7 KB → measured 5.75 KB (+22.3 %); response-loading 2.8 KB → measured 3.34 KB (+19.3 %); audio-player 11.25 KB → measured 13.40 KB (+19.1 %); prompt-queue 5.55 KB → measured 6.45 KB (+16.2 %); agent-question 20.85 KB → measured 24.14 KB (+15.8 %); video-player 13.4 KB → measured 15.23 KB (+13.7 %); multi-select-trigger 6.95 KB → measured 7.89 KB (+13.5 %); tabs 18.5 KB → measured 20.73 KB (+12.1 %); table 12.2 KB → measured 13.49 KB (+10.6 %); input-group-root 1.75 KB → measured 1.89 KB (+8.0 %); tool-approval 12.95 KB → measured 13.80 KB (+6.6 %); multi-select-item 3.75 KB → measured 3.97 KB (+5.9 %); checkbox 2.35 KB → measured 2.48 KB (+5.5 %); multi-select 42.35 KB → measured 44.67 KB (+5.5 %); timeline 24.1 KB → measured 25.38 KB (+5.3 %); input-group 2.65 KB → measured 2.79 KB (+5.3 %); list-state 6.15 KB → measured 6.46 KB (+5.0 %).
+The owner approved every raise over 5 % of the standard pass on 2026-12-18 (F15-SP-10). Each entry below is measured after batch B and names the refinement that grew it; the limit is the measurement rounded up to the next 0.05 KB.
+
+Budget-raise: table-root 4 KB → 6.5 KB (measured 6.48 KB): Table draws its states through the static lazy ListState part (`list-state-lazy`) with the list-state messages, instead of an async import (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: timeline 24.1 KB → 25.4 KB (measured 25.38 KB): Timeline draws its loading, failed and empty states with ListState (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: timeline-root 3.1 KB → 4.6 KB (measured 4.59 KB): Timeline draws its loading, failed and empty states with ListState (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: slider 4.15 KB → 6.25 KB (measured 6.21 KB): Slider gains ranges (two thumbs), the vertical orientation and the generic value type (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: field 4.7 KB → 5.8 KB (measured 5.75 KB): it bundles the collapsible Field.Set, Field.Legend and Field.Group of the standard pass (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: field-group 0.45 KB → 0.95 KB (measured 0.92 KB): Field.Group draws the folding panel of a collapsible Field.Set (the disclosure transition and its panel ids) (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: field-set 0.7 KB → 1 KB (measured 0.98 KB): Field.Set becomes collapsible (`collapsible`, `defaultOpen`, `v-model:open`) and provides its panel context (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: field-legend 0.9 KB → 1.5 KB (measured 1.46 KB): Field.Legend draws the disclosure button and chevron of a collapsible Field.Set (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: page-tabs 15.2 KB → 18.85 KB (measured 18.82 KB): it bundles Tabs.List, which scrolls its triggers with previous and next buttons (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: multi-select 42.35 KB → 44.7 KB (measured 44.67 KB): MultiSelect fits its chips to the trigger and gains the footer action row (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: tool-approval 12.95 KB → 13.85 KB (measured 13.80 KB): ToolApproval opens its details while pending, folds them with the disclosure transition and announces its outcome (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: agent-question 20.85 KB → 24.15 KB (measured 24.14 KB): AgentQuestion gains the review, submit and outcome steps (its outcome part and composables) (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: response-loading 2.8 KB → 3.35 KB (measured 3.34 KB): ResponseLoading draws a spinner and the thin bar and announces once through the page announcer (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: prompt-queue 5.55 KB → 6.5 KB (measured 6.45 KB): PromptQueue settles removed items and announces its changes through the page announcer (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: audio-player 11.3 KB → 13.45 KB (measured 13.40 KB): it bundles the refined Slider (ranges, vertical orientation, generic value) (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: video-player 13.4 KB → 15.25 KB (measured 15.23 KB): it bundles the refined Slider (ranges, vertical orientation, generic value) (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: table 12.2 KB → 13.5 KB (measured 13.49 KB): Table draws its states through the static lazy ListState part (`list-state-lazy`) with the list-state messages (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: list-state 6.15 KB → 6.5 KB (measured 6.46 KB): ListState takes `errorTitle`, `emptyIcon`, `headingLevel` and `moreCount` (Load N more), with its messages composable (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: input-group 2.65 KB → 2.8 KB (measured 2.79 KB): InputGroup draws square icon cells with their own inset focus ring (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: input-group-root 1.75 KB → 1.9 KB (measured 1.89 KB): InputGroup draws square icon cells with their own inset focus ring (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: checkbox 2.35 KB → 2.5 KB (measured 2.48 KB): Checkbox animates its check and indeterminate marks (scale and opacity, motion-reduce safe) (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: multi-select-trigger 6.95 KB → 7.9 KB (measured 7.89 KB): MultiSelect.Trigger fits its chips to the width and shows avatars (`chip-fit`) (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: multi-select-item 3.8 KB → 4 KB (measured 3.97 KB): it bundles the refined select item row and the Field pieces (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: tabs 18.5 KB → 20.75 KB (measured 20.73 KB): it bundles Tabs.List, which scrolls its triggers with previous and next buttons (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: tabs-list 12.8 KB → 16.9 KB (measured 16.88 KB): Tabs.List scrolls its triggers with previous and next buttons (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: command-empty 0.61 KB → 0.8 KB (measured 0.78 KB): Command.Empty renders the lazy no-match part by default (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
