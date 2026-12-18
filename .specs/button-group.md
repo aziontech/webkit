@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 13
 template: 2
-checksum: 70b60d8db47344df5760610840c51e6479063a4924d46d9b484fc7ec7c3588ff
+checksum: 3d4ac7d9a02713684d2ed3cc562b4f3e87a55a57e4547db5c084fe4cc42c54d9
 created: 2026-11-11
 last_updated: 2026-12-18
 ---
@@ -102,8 +102,8 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 | --------------- | -------------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `items`         | `ButtonGroupItem[]`              | `[]`        | false    | Actions, toggles and menus, in reading order.                                                                                                             |
 | `ariaLabel`     | `string`                         | `''`        | false    | Accessible name of the toolbar, written as the `aria-label` attribute. Empty only when `aria-labelledby` names the toolbar; then no `aria-label` renders. |
-| `variant`       | `ButtonGroupVariant` | `'ghost'`   | false    | Visual variant: `ghost` or `outline` buttons, or `contained`, one framed box with dividers between the buttons.                                         |
-| `size`          | `ButtonGroupSize` | `'large'`   | false    | Size token of every button.                                                                                                                               |
+| `variant`       | `'ghost' \| 'outline' \| 'contained'` | `'ghost'`   | false    | Visual variant: `ghost` or `outline` buttons, or `contained`, one framed box with dividers between the buttons.                                         |
+| `size`          | `'small' \| 'medium' \| 'large'` | `'large'`   | false    | Size token of every button.                                                                                                                               |
 | `visibleCount`  | `number`                         | `undefined` | false    | Items shown as buttons; the rest go into the More actions menu. Unset shows every item.                                                                   |
 | `overflowLabel` | `string`                         | `''`        | false    | Label of the overflow button. Empty uses the locale catalog (`More actions`).                                                                             |
 
@@ -115,8 +115,8 @@ Item shapes: `{ id, label, icon, disabled?, loading? }` (action, `type` omitted 
 
 | Event    | Payload                                                                          | Notes                                                                 |
 | -------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `click`  | `(event: UIEvent, id: string)`                               | An action or a menu option was chosen (from the bar or the overflow). |
-| `toggle` | `(event: UIEvent, detail: { id: string; pressed: boolean })` | A toggle was activated; `pressed` is the new state to store.          |
+| `click`  | `(event: MouseEvent \| KeyboardEvent, id: string)`                               | An action or a menu option was chosen (from the bar or the overflow). |
+| `toggle` | `(event: MouseEvent \| KeyboardEvent, detail: { id: string; pressed: boolean })` | A toggle was activated; `pressed` is the new state to store.          |
 
 ## Slots
 
