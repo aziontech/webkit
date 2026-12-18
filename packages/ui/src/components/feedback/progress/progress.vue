@@ -6,7 +6,7 @@
   import type { Severity } from '../../../utils/severity'
 
   export type ProgressVariant = 'rounded' | 'flat'
-  export type ProgressSize = 'small' | 'medium' | 'large'
+  export type ProgressSize = 'tiny' | 'small' | 'medium' | 'large'
   /** Status colour of the fill: the shared severity scale. */
   export type ProgressSeverity = Severity
 
@@ -55,7 +55,7 @@
 
   const ROOT_CLASS =
     'relative block w-full overflow-hidden bg-(--bg-placeholder) ' +
-    'data-[size=small]:h-2 data-[size=medium]:h-3 data-[size=large]:h-4 ' +
+    'data-[size=tiny]:h-1 data-[size=small]:h-2 data-[size=medium]:h-3 data-[size=large]:h-4 ' +
     'data-[variant=rounded]:rounded-(--shape-control) data-[variant=flat]:rounded-(--shape-flat)'
 
   const INDICATOR_CLASS =

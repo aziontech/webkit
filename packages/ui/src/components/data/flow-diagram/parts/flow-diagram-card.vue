@@ -93,7 +93,8 @@
     'transition-[border-color,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:border-(--border-strong) not-data-[movable]:not-data-[disabled]:cursor-pointer ' +
     'data-[severity=danger]:border-(--danger-mark) data-[severity=warning]:border-(--warning-mark) data-[dashed]:border-dashed ' +
     'data-[selected]:outline-2 data-[selected]:outline-offset-2 data-[selected]:outline-(--accent) ' +
-    'group/node data-[faded]:border-(--border-muted) data-[faded]:shadow-none data-[faded]:[&_i]:opacity-50 data-[disabled]:opacity-50 ' +
+    'group/node data-[faded]:border-(--border-muted) data-[faded]:shadow-none data-[faded]:[&_i]:opacity-50 data-[disabled]:cursor-not-allowed ' +
+    'data-[disabled]:opacity-50 data-[disabled]:hover:border-(--border-default) ' +
     'group-data-[row]/flow-diagram:w-(--size-56) group-data-[uniform]/flow-diagram:h-full ' +
     'focus-within:z-3 data-[selected]:z-3 has-[[data-pending]]:z-3 data-[movable]:cursor-grab data-[moving]:z-4 data-[moving]:cursor-grabbing ' +
     'data-[moving]:select-none data-[moving]:shadow-(--shadow-md)'
