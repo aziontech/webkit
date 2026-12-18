@@ -3,7 +3,7 @@ name: azion-ui-usage
 description: Entry point for building UI on @aziontech/ui. Use when adding or reviewing UI in a project that depends on @aziontech/ui — start the app from the demos (create --template, or init + shell/shell-console), compose the app layout once (ConsoleLayout, SiteLayout, DocLayout), build each screen from a demo flow, then a block, then existing components, find the right component, import it with the flat path, style with @aziontech/theme tokens, keep bundles small, and pick the focused skill for each task (forms, tables, lists, errors, states, layout, copy, polish, verification).
 scope: general
 status: active
-last_updated: 2026-12-16
+last_updated: 2026-12-18
 enforced_by:
   [
     azion-ui-imports,
@@ -172,7 +172,7 @@ props, so it imports the primary instead of copying it. A marketing band is a pa
   binds the shortcut. `ConsoleLayout`, `SiteLayout` and `DocLayout` already carry it, wired to
   their palette (rule `azion-ui-header-search`, lint `azion-ui/require-header-search`).
 - **A docs home is `shell/shell-docs --variant Landing`.** It opens on `DocHero` (display
-  title with air above it, deck, `Get started` then `CopyPromptButton`: the dark "Copy prompt"
+  title with air above it, deck, `Get started` then `CopyPromptButton`: the outline "Copy prompt"
   chip carrying the Claude, ChatGPT, Gemini and Cursor marks, and a note), then the first section
   opens on `DocAgentCard` ("Your AI agent, fluent in Azion" with the inline Copy prompt; "Prefer the
   guided route?" with the orange Agent setup over a halftone) above the Console, CLI and API

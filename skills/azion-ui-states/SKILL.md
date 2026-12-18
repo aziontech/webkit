@@ -2,7 +2,7 @@
 name: azion-ui-states
 description: Every data-backed view in a @aziontech/ui app declares its full state surface — loading, empty, partial, error, success — not just the happy path, AND behaves correctly while an async action is in flight and when it fails. Use when building or reviewing any screen that fetches, filters, submits, or paginates. Maps each state to the shipped component (Skeleton, EmptyState, Alert), locks the scope off one flag while an action runs (trigger :loading + every field :disabled, released in finally), and reports request errors via toast.
 status: active
-last_updated: 2026-12-11
+last_updated: 2026-12-18
 scope: general
 enforced_by: [azion-ui-component-states, azion-ui-prefer-over-custom, ui-verify]
 ---
@@ -64,7 +64,7 @@ missing any is not done.
 | **Loading** (inline / a control is busy) | a button/section is working, the rest is usable | `Spinner` inside the control (or the button's own `loading` prop)                         |
 | **Empty** (no data at all)               | the collection is genuinely empty (first run)   | `EmptyState` — a one-line reason + one clear next action, filling the space the rows would |
 | **Empty** (no results for a filter)      | data exists, the current filter matches nothing | `EmptyState` with a "clear filters" action — distinct copy from first-run empty           |
-| **Partial**                              | some rows loaded, more paging in                | render what arrived + an inline `Spinner`/"load more"; never blank the list               |
+| **Partial**                              | some rows loaded, more paging in                | render what arrived + `ListState` `more-rows` (Load more, below); never blank the list    |
 | **Error** (request failed)               | network / 5xx / 4xx not tied to one field       | a `Alert` in the view (or a `toast` for a transient action) with what failed + a retry    |
 | **Missing** (the page's own subject)     | unknown route, record 404, 403, a failed page   | a whole-page state, not an `Alert` with Retry (Whole-page states, below)                  |
 | **Success** (transient)                  | a mutation completed                            | optional toast; don't leave the user guessing whether it worked                           |
@@ -276,6 +276,71 @@ The state-matrix render: Skeleton (data in), then Alert / EmptyState / data:
   </ul>
 </template>
 ```
+
+### Load more — a divider, then one full-width button
+
+A list that loads in pages ends in the Load more row of `ListState`: a divider across the panel
+under the last row, then one full-width ghost button that names the next page, `Load 10 more`. Pass
+`more-rows` while rows remain, `more-count` with the size of the next page (the smaller of the
+batch and what is left), and `loading-more` while the page is on its way; answer `load-more` by
+fetching it. The button keeps focus and stays in its loading state while `loading-more` is on, then
+the row leaves when the last page arrives. The pickers (`Select.Content`, `MultiSelect.Content`,
+`Command`) take the same `more-rows`, `loading-more` and `load-more` and draw the same row; `Combobox`
+takes them on `ComboboxLoadMore` in its `load-more` slot.
+
+```vue
+<script setup lang="ts">
+  import ListState from '@aziontech/ui/list-state'
+  import { computed, ref } from 'vue'
+
+  const PAGE_SIZE = 10
+  const props = defineProps<{
+    fetchPage: (offset: number) => Promise<{ items: { id: string; name: string }[]; total: number }>
+  }>()
+
+  const rows = ref<{ id: string; name: string }[]>([])
+  const total = ref(0)
+  const loadingMore = ref(false)
+  const nextCount = computed(() => Math.min(PAGE_SIZE, total.value - rows.value.length))
+
+  async function loadMore() {
+    loadingMore.value = true
+    try {
+      const page = await props.fetchPage(rows.value.length)
+      rows.value = [...rows.value, ...page.items]
+      total.value = page.total
+    } finally {
+      loadingMore.value = false
+    }
+  }
+</script>
+
+<template>
+  <ul>
+    <li
+      v-for="row in rows"
+      :key="row.id"
+    >
+      {{ row.name }}
+    </li>
+  </ul>
+  <ListState
+    :count="rows.length"
+    :more-rows="nextCount > 0"
+    :more-count="nextCount"
+    :loading-more="loadingMore"
+    @load-more="loadMore"
+  />
+</template>
+```
+
+- **Do:** lay the row edge to edge at the bottom of its panel or card, so the divider spans it and
+  the button sits the same distance from the divider and from the bottom edge.
+- **Do:** name the next page in the label (`Load 10 more`); the last page names what is left (`Load 3 more`).
+- **Don't:** hand-roll a Load more button in a footer slot, a text link, or a second divider over
+  the row: `ListState` draws the divider and the button.
+- **Don't:** replace the rows with a spinner while the next page loads; the rows stay and the button
+  shows the loading state.
 
 The trigger for each state comes from the **consuming app** (its data layer / async state). The
 design system ships the _rendering_ of each state; it never fetches. Keep the state flags where the
@@ -513,6 +578,7 @@ End with: `states + async sound` or `N gaps — fix before polish`.
 ## How to check it works
 
 - Every data-backed view renders loading, empty, and error, plus partial where it paginates.
+- A paged list ends in the `ListState` Load more row: a divider across the panel, one full-width `Load N more` button, the same space above and below it.
 - Skeleton reserves the arriving layout; controls show their own loading; no blank async panels.
 - First-run empty ≠ no-results empty (distinct copy + action).
 - An unknown address and a detail route with a deleted record each render `state/state-error-page` inside the shell, with the rail still usable and no tabs or actions of the missing record.
