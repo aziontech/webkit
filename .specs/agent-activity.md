@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 6
 template: 2
-checksum: 8f662d50fdfb74de237938d3da5be69681ada5d8e2849a4dcfa4f9b67861a119
+checksum: a1d9fd820c04ea82267dcefaadbb382aca4ea534273a284e289dfbc88f8f5d4e
 created: 2026-11-19
-last_updated: 2026-12-15
+last_updated: 2026-12-18
 ---
 
 # AgentActivity — Component Spec

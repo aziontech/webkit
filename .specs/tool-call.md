@@ -3,12 +3,12 @@ name: tool-call
 category: ai
 structure: monolithic
 status: implemented
-checksum: ef1eae672b44c2b988f4d04a620578f47c652c853851773cd5dc12a66eba5a68
+checksum: 9afe02af517ff70c26785d2f75540d6ece70c40fd42ea92b7597c460a84e615b
 stability: preview
 spec_version: 11
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-15
+last_updated: 2026-12-18
 ---
 
 # ToolCall — Component Spec

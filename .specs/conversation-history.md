@@ -3,11 +3,11 @@ name: conversation-history
 category: ai
 structure: monolithic
 status: implemented
-checksum: ab82b89bd0aec719d8d1de09a28f9324358fc2512d4155d0b11468b91f703557
+checksum: 587b1f458548b14a36983d214767c97af43ec72d33cf0c13e3526d27c57dce86
 spec_version: 21
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-15
+last_updated: 2026-12-18
 ---
 
 # ConversationHistory — Component Spec

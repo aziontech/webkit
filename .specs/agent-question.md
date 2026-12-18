@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 7
 template: 2
-checksum: 7eefb1e4d216a3e76872274a6a43d834e42d6acce51c0c6a001c55dbfe4282e6
+checksum: f84543543e5a804646d7e649241f465d5e39bd4fd8825ecf4587888f621494d9
 created: 2026-11-19
-last_updated: 2026-12-15
+last_updated: 2026-12-18
 ---
 
 # AgentQuestion — Component Spec

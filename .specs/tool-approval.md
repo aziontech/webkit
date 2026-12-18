@@ -3,12 +3,12 @@ name: tool-approval
 category: ai
 structure: monolithic
 status: implemented
-checksum: 30662d8e4138851b0c35920ee675a10b9af21d882d2feff1899d2f298c462e30
+checksum: 582ccc224915b747594af6cad864736a97ebc913f1a17d5d860bc0d042a9aaa7
 stability: preview
 spec_version: 14
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-15
+last_updated: 2026-12-18
 ---
 
 # ToolApproval — Component Spec

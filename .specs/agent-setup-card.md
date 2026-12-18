@@ -3,12 +3,12 @@ name: agent-setup-card
 category: ai
 structure: monolithic
 status: implemented
-checksum: a79cfefdae91781b2357686d00ace023d6bdd5e57cec3fc578ae6ca89efc303c
+checksum: 497fb7293c8e4afceaed292924ade40959498facc08645c849f6dd80d7284ac2
 stability: preview
 spec_version: 5
 template: 2
 created: 2026-12-09
-last_updated: 2026-12-15
+last_updated: 2026-12-18
 ---
 
 # AgentSetupCard — Component Spec

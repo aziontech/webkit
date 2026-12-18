@@ -3,12 +3,12 @@ name: subagent-card
 category: ai
 structure: monolithic
 status: implemented
-checksum: ec2dea49801119bda8cd4d46baa41d1d470113513ad5a6752caaa5d665fc484f
+checksum: 7b49179a141755bd26579acb885fb4b3e41e9d42ac48738c569907d6280dd750
 stability: preview
 spec_version: 6
 template: 2
 created: 2026-11-19
-last_updated: 2026-12-15
+last_updated: 2026-12-18
 ---
 
 # SubagentCard — Component Spec
