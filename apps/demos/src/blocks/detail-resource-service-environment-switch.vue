@@ -43,7 +43,7 @@
       size="small"
       @update:model-value="
         (value) => {
-          if (value !== '__add-environment__') environment = String(value)
+          environment = String(value)
         }
       "
       @update:open="
@@ -53,7 +53,11 @@
       "
     >
       <Select.Trigger :aria-label="copy.switchEnvironment" />
-      <Select.Content :no-match="copy.environmentNoMatch(environmentQuery)">
+      <Select.Content
+        :no-match="copy.environmentNoMatch(environmentQuery)"
+        :action-label="copy.addEnvironment"
+        action-icon="az az-circle-plus"
+      >
         <template #search>
           <Input
             v-model="environmentQuery"
@@ -90,20 +94,6 @@
             </template>
           </Select.Item>
         </Select.Group>
-        <template #footer>
-          <Select.Item
-            value="__add-environment__"
-            class="w-full"
-          >
-            <span class="flex items-center gap-(--spacing-xs)">
-              <i
-                class="az az-circle-plus"
-                aria-hidden="true"
-              />
-              {{ copy.addEnvironment }}
-            </span>
-          </Select.Item>
-        </template>
       </Select.Content>
     </Select>
   </ConsoleLayout.Breadcrumb>

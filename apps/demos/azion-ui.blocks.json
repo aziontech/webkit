@@ -4745,7 +4745,7 @@
             "../resource-copy": "./detail-resource.resource-copy",
             "../sample": "./detail-resource.sample"
           },
-          "checksum": "sha256:5ae869bb3ce99d2c9571fe58af8be5bb1968a7e126e626ef469b4b2260b5423f"
+          "checksum": "sha256:6ff45065beedd26a9573c560ed2a7cb070f9079b5e51e4d27f9e1d45506becc8"
         },
         {
           "path": "src/blocks/detail-resource-service-overview-tab.vue",
@@ -5419,7 +5419,7 @@
             "../lib/resource-copy": "./edit-resource.resource-copy",
             "../sample": "./edit-resource.sample"
           },
-          "checksum": "sha256:0bcb94cf745252cd374440f80b67e283d6daf939dacdd48054fd75f3a72a140d"
+          "checksum": "sha256:b57044e5bb24d6b1760d1cdfb694c850070b2200fabca3edadb5b5d9af21a777"
         },
         {
           "path": "src/blocks/edit-resource-deployable-mtls-group.vue",
@@ -5503,7 +5503,7 @@
             "../sample": "./edit-resource.sample",
             "../use-protocols-settings": "./edit-resource.use-protocols-settings"
           },
-          "checksum": "sha256:b09ccedd9b445d834f62c7f22b36eca751532cf94046d752f006ea8926c7ccb1"
+          "checksum": "sha256:00ffe9fcb47d3cfd5425f14dc622b16a988cbe2b14ec411dae0512b23c57f064"
         },
         {
           "path": "src/blocks/edit-resource-protocols-page.vue",
@@ -5728,7 +5728,7 @@
             "../lib/rule-catalog": "./edit-rule-builder.rule-catalog",
             "../lib/rule-form": "./edit-rule-builder.rule-form"
           },
-          "checksum": "sha256:e8718577bc31b66ced7b6caf909bb1e3aa3b5b45b423d3c13c1fef9aad572a00"
+          "checksum": "sha256:a2a1950dd1b27d1aafae759a198a9cfac9c5e385aa257ab5e15680c11f17a693"
         },
         {
           "path": "src/blocks/edit-rule-builder-rule-general.vue",
@@ -5753,7 +5753,7 @@
           "imports": {
             "./rule-builder-copy": "./edit-rule-builder.rule-builder-copy"
           },
-          "checksum": "sha256:046c8d7296886234d5aef5504076a22b9addd6cce82e3eb754875d1f4c7b40a5"
+          "checksum": "sha256:8a4ffad7be7a2992bc57ea47f66b4d78bebd178baf9426e1199f810aeac43c05"
         },
         {
           "path": "src/blocks/edit-rule-builder.rule-builder-copy.ts",
@@ -5783,13 +5783,13 @@
             "./rule-builder-copy": "./edit-rule-builder.rule-builder-copy",
             "./rule-catalog": "./edit-rule-builder.rule-catalog"
           },
-          "checksum": "sha256:0c47dbf2ac204f42cf326c1f69d1f58b1f6be5bbfb7314caaaa2be2455853d41"
+          "checksum": "sha256:b043f484640e624c2460a3322a7e214864aef225395db019b93bde7d480e370d"
         },
         {
           "path": "src/blocks/edit-rule-builder.sample.ts",
           "source": "blocks/edit/edit-rule-builder/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:d4d1453e8279ac398da000a398938b59115da9f45c46acae342ea41a79c9279d"
+          "checksum": "sha256:9ad00440ae6dbc2f0ca1e6879f9f43cb7670ea85dde967e79b2e7ab7cc8f1852"
         },
         {
           "path": "src/blocks/edit-rule-builder.vue",
@@ -5804,7 +5804,7 @@
             "./parts/rule-general.vue": "./edit-rule-builder-rule-general.vue",
             "./parts/rule-leave-dialog.vue": "./edit-rule-builder-rule-leave-dialog.vue"
           },
-          "checksum": "sha256:56d5643f994b0cd462e152b3831de63a4e63b54cce89adab1ec8e7a5ad14feae"
+          "checksum": "sha256:4f83b88d552e360d2e291806aefd965160fe9fe952e119c0e815d59e4e6883cf"
         }
       ]
     },

@@ -15,7 +15,13 @@ type BehaviorDefinition = {
   phases: string[]
   argument: BehaviorArgument | null
 }
-export type Condition = { variable: string; id: string; operator: string; argument: string }
+export type Condition = {
+  join?: 'and' | 'or' | null
+  variable: string
+  id: string
+  operator: string
+  argument: string
+}
 export type RuleBehavior = { type: string; id: string; [field: string]: string }
 
 export const PHASES: {

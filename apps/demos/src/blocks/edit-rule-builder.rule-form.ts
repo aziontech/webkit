@@ -27,6 +27,7 @@ export const createIds = () => {
   let nextId = 0
   const uid = () => String((nextId += 1))
   const newCondition = (): Condition => ({
+    join: null,
     variable: '',
     id: uid(),
     operator: 'is-equal',
@@ -49,7 +50,11 @@ export const createIds = () => {
           description: seed.description,
           phase: seed.phase,
           criteria: seed.criteria.map((group) =>
-            group.map((condition) => ({ ...condition, id: uid() }))
+            group.map((condition, index) => ({
+              ...condition,
+              join: index ? (condition.join ?? 'and') : null,
+              id: uid()
+            }))
           ),
           behaviors: seed.behaviors.map((behavior) => ({ ...behavior, id: uid() })),
           active: seed.active
@@ -62,7 +67,12 @@ export const valuesOf = (form: RuleForm): RuleBuilderRule => ({
   description: form.description,
   phase: form.phase,
   criteria: form.criteria.map((group) =>
-    group.map(({ variable, operator, argument }) => ({ variable, operator, argument }))
+    group.map(({ join, variable, operator, argument }, index) => ({
+      join: index ? (join ?? 'and') : null,
+      variable,
+      operator,
+      argument
+    }))
   ),
   behaviors: form.behaviors.map(({ id: _id, ...behavior }) => behavior),
   active: form.active
