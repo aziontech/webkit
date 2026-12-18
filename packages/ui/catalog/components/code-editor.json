@@ -27,7 +27,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Locks the editor; it leaves the tab order."
+   "doc": "Locks the editor; the text box leaves the tab order and the scroll area keeps one stop."
   },
   {
    "name": "invalid",

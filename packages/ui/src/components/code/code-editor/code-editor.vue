@@ -170,6 +170,8 @@
 
   const plainLabel = computed(() => props.ariaLabel || (field ? undefined : t('codeEditor.label')))
 
+  const fieldLabelId = computed(() => field?.labelId.value)
+
   const changes = computed(() => changesBySide(props.diff, props.original, model.value))
 
   const panes = computed(() =>
@@ -308,6 +310,7 @@
           :changes="diff ? changes[pane.main ? 'modified' : 'original'] : null"
           :control-id="pane.main ? controlId : undefined"
           :plain-label="plainLabel"
+          :field-label-id="fieldLabelId"
           :key-shortcuts="keyShortcuts"
           :described-by="describedBy"
           :invalid="isInvalid"

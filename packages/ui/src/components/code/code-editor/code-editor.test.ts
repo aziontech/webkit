@@ -6,6 +6,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import Borderless from '../../../../examples/code-editor/borderless.vue'
 import Default from '../../../../examples/code-editor/default.vue'
 import Diff from '../../../../examples/code-editor/diff.vue'
+import DisabledExample from '../../../../examples/code-editor/disabled.vue'
 import InvalidExample from '../../../../examples/code-editor/invalid.vue'
 import ReadonlyExample from '../../../../examples/code-editor/readonly.vue'
 import WithToolbar from '../../../../examples/code-editor/with-toolbar.vue'
@@ -852,6 +853,27 @@ describe('CodeEditor', () => {
     expect(textarea(view.container).disabled).toBe(true)
   })
 
+  it('keeps the scroll area of a disabled editor reachable and named', async () => {
+    const view = render(DisabledExample)
+    await nextTick()
+    expect(view.getByTestId('code-editor').hasAttribute('data-disabled')).toBe(true)
+    expect(textarea(view.container).disabled).toBe(true)
+    const scroller = view.getByRole('group', { name: 'Function code' })
+    expect(scroller.getAttribute('tabindex')).toBe('0')
+    expect(scroller.dataset['testid']).toBe('code-editor__scroller')
+    scroller.focus()
+    expect(document.activeElement).toBe(scroller)
+  })
+
+  it('gives the scroll area no tab stop while the editor is enabled', () => {
+    const view = render(CodeEditor, {
+      props: { modelValue: 'export default {}', ariaLabel: 'Function code' }
+    })
+    const scroller = view.getByTestId('code-editor__scroller')
+    expect(scroller.hasAttribute('tabindex')).toBe(false)
+    expect(scroller.hasAttribute('role')).toBe(false)
+  })
+
   it('paints the Invalid example invalid, with its marker and the Field error', async () => {
     const view = render(InvalidExample)
     await nextTick()
@@ -866,6 +888,7 @@ describe('CodeEditor', () => {
     ['Borderless', Borderless],
     ['Default', Default],
     ['Diff', Diff],
+    ['Disabled', DisabledExample],
     ['Invalid', InvalidExample],
     ['Readonly', ReadonlyExample],
     ['WithToolbar', WithToolbar]

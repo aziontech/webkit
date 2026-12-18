@@ -72,7 +72,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Locks the editor; it leaves the tab order."
+   "doc": "Locks the editor; the text box leaves the tab order and the scroll area keeps one stop."
   },
   {
    "name": "invalid",
@@ -217,6 +217,13 @@
    "group": "States",
    "summary": "Code that cannot be saved as it is: `invalid` on the `Field` paints the danger border, an error-severity marker points at the line, and `Field.Error` says what to fix.",
    "file": "examples/code-editor/invalid.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Code a person cannot change while the whole form is locked, such as during a deployment: `disabled` on the `Field` greys the editor and takes the text box out of the tab order. The code stays readable: its scroll area keeps one tab stop, named by the field label, so the arrow keys scroll long lines and rows.",
+   "file": "examples/code-editor/disabled.vue"
   },
   {
    "name": "Borderless",

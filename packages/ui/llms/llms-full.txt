@@ -20039,7 +20039,7 @@ Code a reader runs or reads, in more than one language, such as one function in 
 | `language` | `string` | `'plaintext'` | false | Monaco language id (`javascript`, `typescript`, `json`, `sql`, `lua`, `yaml`…). The fallback ignores it. |
 | `loader` | `() => Promise<CodeEditorMonaco>` | `undefined` | false | Loads Monaco lazily; without it the plain editor is the editor. Read once, at mount. |
 | `readonly` | `boolean` | `false` | false | The code can be read, selected and copied but not changed. |
-| `disabled` | `boolean` | `false` | false | Locks the editor; it leaves the tab order. |
+| `disabled` | `boolean` | `false` | false | Locks the editor; the text box leaves the tab order and the scroll area keeps one stop. |
 | `invalid` | `boolean` | `false` | false | Paints the danger border; also set by a surrounding `Field`. |
 | `diff` | `boolean` | `false` | false | Shows `original` beside the value as a side-by-side diff. A change remounts Monaco. |
 | `original` | `string` | `''` | false | The left side of the diff. |
@@ -20136,7 +20136,7 @@ A code field in a form, inside a `Field`: line numbers, two-space Tab indentatio
 </template>
 ```
 
-7 more example(s) in [components/code-editor.md](components/code-editor.md).
+8 more example(s) in [components/code-editor.md](components/code-editor.md).
 
 ---
 

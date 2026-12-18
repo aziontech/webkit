@@ -37,6 +37,8 @@
     controlId: string | undefined
     /** Accessible name of the text area outside a diff. */
     plainLabel: string | undefined
+    /** Id of the owning Field label, which names the scroll area of a disabled editor. */
+    fieldLabelId: string | undefined
     /** Shortcuts the main text area announces; empty announces none. */
     keyShortcuts: string
     /** Ids that describe the main text area. */
@@ -140,7 +142,14 @@
     <div
       ref="scrollerEl"
       dir="ltr"
-      class="min-h-0 flex-1 overflow-auto overscroll-contain"
+      :role="disabled ? 'group' : undefined"
+      :tabindex="disabled ? 0 : undefined"
+      :aria-label="disabled && !diff && plainLabel ? plainLabel : undefined"
+      :aria-labelledby="
+        disabled ? (diff ? labelId : plainLabel ? undefined : fieldLabelId) : undefined
+      "
+      :data-testid="`${testId}__scroller`"
+      class="min-h-0 flex-1 overflow-auto overscroll-contain outline-none"
     >
       <div class="flex min-h-full w-max min-w-full">
         <ol

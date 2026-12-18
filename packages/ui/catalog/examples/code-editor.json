@@ -21,6 +21,13 @@
    "file": "examples/code-editor/invalid.vue"
   },
   {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Code a person cannot change while the whole form is locked, such as during a deployment: `disabled` on the `Field` greys the editor and takes the text box out of the tab order. The code stays readable: its scroll area keeps one tab stop, named by the field label, so the arrow keys scroll long lines and rows.",
+   "file": "examples/code-editor/disabled.vue"
+  },
+  {
    "name": "Borderless",
    "title": "Borderless",
    "group": "Layout",

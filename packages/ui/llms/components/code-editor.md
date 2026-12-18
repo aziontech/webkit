@@ -53,7 +53,7 @@
 | `language` | `string` | `'plaintext'` | false | Monaco language id (`javascript`, `typescript`, `json`, `sql`, `lua`, `yaml`…). The fallback ignores it. |
 | `loader` | `() => Promise<CodeEditorMonaco>` | `undefined` | false | Loads Monaco lazily; without it the plain editor is the editor. Read once, at mount. |
 | `readonly` | `boolean` | `false` | false | The code can be read, selected and copied but not changed. |
-| `disabled` | `boolean` | `false` | false | Locks the editor; it leaves the tab order. |
+| `disabled` | `boolean` | `false` | false | Locks the editor; the text box leaves the tab order and the scroll area keeps one stop. |
 | `invalid` | `boolean` | `false` | false | Paints the danger border; also set by a surrounding `Field`. |
 | `diff` | `boolean` | `false` | false | Shows `original` beside the value as a side-by-side diff. A change remounts Monaco. |
 | `original` | `string` | `''` | false | The left side of the diff. |
@@ -107,7 +107,7 @@ _none_: monolithic. The gutter, the fallback textarea, the Monaco host, the tool
 
 - Visible focus: the frame shows `focus-within:ring-2 ring-(--ring-color)` for both editors; a borderless editor draws the same ring inset.
 - Keyboard map (plain editor): typing edits; `Tab` inserts two spaces and `Shift+Tab` removes them at the line start; `Escape` releases the trap so the next `Tab` / `Shift+Tab` leaves the editor (WCAG 2.1.2); the problems list buttons move the caret to the marker's line; `⌘ Enter` (`Ctrl Enter` off Apple) is the submit shortcut in both editors (see `submit`), and the editing text box (the plain textarea, and Monaco's input once it loads) carries `aria-keyshortcuts="Meta+Enter Control+Enter"` only while shortcuts are on and the editor is not disabled (rule `azion-ui-keyboard`: `Enter` is a new line, `⌘ Enter` submits). Monaco runs in tab-focus mode by default, so `Tab` moves focus out unless the user toggles it with `Ctrl+M`.
-- ARIA: the textarea is a native multi-line text box named by the `Field` label or `ariaLabel`; `aria-invalid`, `aria-readonly` and `aria-describedby` (the field's description plus the problems summary); the gutter is `aria-hidden`; the problems list is a named list; the problem count is a polite `status`. Monaco's input carries the same wiring once it loads: the `Field` id (so the label still names it), `aria-describedby` and `aria-invalid`, updated when the field changes; disabled, it gets `tabindex="-1"` and leaves the tab order as the textarea does.
+- ARIA: the textarea is a native multi-line text box named by the `Field` label or `ariaLabel`; `aria-invalid`, `aria-readonly` and `aria-describedby` (the field's description plus the problems summary); the gutter is `aria-hidden`; the problems list is a named list; the problem count is a polite `status`. Monaco's input carries the same wiring once it loads: the `Field` id (so the label still names it), `aria-describedby` and `aria-invalid`, updated when the field changes; disabled, it gets `tabindex="-1"` and leaves the tab order as the textarea does. A disabled plain editor's scroll area (`${testId}__scroller`) takes the one tab stop instead (`tabindex="0"`, `role="group"`, named by `ariaLabel` or the `Field` label, by the side's label in a diff), so long code stays reachable and scrolls with the arrow keys (axe `scrollable-region-focusable`); the frame draws its focus ring.
 - Focus and caret survive a remount: when Monaco takes over from a focused plain editor, and when a change to `diff` or `path` remounts Monaco (the editor kind and the model URI are fixed at creation), the new editor gets the caret, the scroll position and the focus back. `loader` is read once, at mount: an inline arrow in a parent template is a new function on every render and would otherwise remount Monaco on each one.
 - Diagnostics are never colour only: each one is a list item with its line and severity in text. A problem message wraps onto as many lines as it needs (never truncated), so the full fix text reads on a phone. Schema problems reach the user through Monaco's own hover and, when the app shows them, through `markers-change` in the `Field` (a warning in its description, an error in `Field.Error`).
 - Contrast ≥4.5:1: code and line numbers use the code syntax tokens tuned for both themes.
@@ -169,6 +169,12 @@ File: `examples/code-editor/readonly.vue`
 Code that cannot be saved as it is: `invalid` on the `Field` paints the danger border, an error-severity marker points at the line, and `Field.Error` says what to fix.
 
 File: `examples/code-editor/invalid.vue`
+
+#### Disabled
+
+Code a person cannot change while the whole form is locked, such as during a deployment: `disabled` on the `Field` greys the editor and takes the text box out of the tab order. The code stays readable: its scroll area keeps one tab stop, named by the field label, so the arrow keys scroll long lines and rows.
+
+File: `examples/code-editor/disabled.vue`
 
 ### Layout
 

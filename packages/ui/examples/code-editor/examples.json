@@ -20,6 +20,12 @@
       "file": "invalid.vue"
     },
     {
+      "name": "Disabled",
+      "group": "States",
+      "summary": "Code a person cannot change while the whole form is locked, such as during a deployment: `disabled` on the `Field` greys the editor and takes the text box out of the tab order. The code stays readable: its scroll area keeps one tab stop, named by the field label, so the arrow keys scroll long lines and rows.",
+      "file": "disabled.vue"
+    },
+    {
       "name": "Borderless",
       "group": "Layout",
       "summary": "An editor that fills a pane which already frames it, as a full-page function editor does: `:bordered=\"false\"` drops its own border and radius, the focus ring is drawn inset, `fill` takes the pane’s height and the `toolbar` band stays.",
