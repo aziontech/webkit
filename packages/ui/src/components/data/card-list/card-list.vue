@@ -265,7 +265,7 @@
       v-else
       size="medium"
       :data-testid="`${testId}__state`"
-      :class="!loading && 'min-h-(--card-list-state-height) justify-center'"
+      class="not-data-[type=loading]:min-h-(--card-list-state-height) not-data-[type=loading]:justify-center"
       :loading="loading"
       :error="error"
       :error-title="t('cardList.errorTitle')"
