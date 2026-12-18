@@ -1343,7 +1343,7 @@ describe('Select', () => {
   })
 
   describe('search and footer', () => {
-    it('names the search field and lets Tab reach the footer before closing', async () => {
+    it('names the search field and adds the searched region from the footer row', async () => {
       const { getByTestId } = render(WithSearchAndFooter)
       await userEvent.click(getByTestId('select-trigger'))
       const panel = await vi.waitFor(() => {
@@ -1352,15 +1352,111 @@ describe('Select', () => {
         return found as HTMLElement
       })
       const search = within(panel).getByRole('textbox', { name: 'Search regions' })
-      search.focus()
-      const footer = within(panel).getByRole('button', { name: 'Add region' })
-      for (let press = 0; press < 3 && document.activeElement !== footer; press += 1) {
-        await userEvent.keyboard('{Tab}')
-        expect(panel.contains(document.activeElement)).toBe(true)
-      }
+      const footer = within(
+        panel.querySelector<HTMLElement>('[data-testid="select-content__footer"]')!
+      ).getByRole('button', { name: 'Add region' })
+      expect(footer.getAttribute('aria-disabled')).toBe('true')
+      await userEvent.type(search, 'Asia Pacific')
+      await vi.waitFor(() => expect(footer.getAttribute('aria-disabled')).toBeNull())
+      await userEvent.keyboard('{ArrowDown}')
       expect(document.activeElement).toBe(footer)
-      await userEvent.keyboard('{Tab}')
+      await userEvent.keyboard('{Enter}')
       await vi.waitFor(() => expect(panel.isConnected).toBe(false))
+      expect(getByTestId('select-trigger').textContent).toContain('Asia Pacific')
+    })
+
+    const ActionHost = defineComponent({
+      props: { reason: { type: String, default: '' } },
+      emits: ['action'],
+      setup(props, { emit }) {
+        return () =>
+          h('div', [
+            h('div', { style: 'height: 200px' }),
+            h(
+              Select,
+              { modelValue: '', defaultOpen: true, 'aria-label': 'Region' },
+              {
+                default: () => [
+                  h(SelectTrigger),
+                  h(
+                    SelectContent,
+                    {
+                      actionLabel: 'Add region',
+                      actionDisabledReason: props.reason,
+                      onAction: (event: Event) => emit('action', event)
+                    },
+                    { default: () => [h(SelectItem, { value: 'us' }, () => 'US East')] }
+                  )
+                ]
+              }
+            ),
+            h('div', { style: 'height: 3000px' })
+          ])
+      }
+    })
+
+    const action = () =>
+      document.body.querySelector<HTMLElement>('[data-testid="select-content__action"]')
+
+    it('emits action from the footer row on ArrowDown and Enter, closes the panel and returns focus', async () => {
+      const { emitted, getByTestId } = render(ActionHost)
+      await vi.waitFor(() => expect(action()).not.toBeNull())
+      expect(action()!.tagName).toBe('BUTTON')
+      expect(action()!.getAttribute('type')).toBe('button')
+      expect(action()!.getAttribute('role')).toBeNull()
+      expect(action()!.closest('[role="listbox"]')).toBeNull()
+      expect(action()!.getAttribute('data-column')).toBe('leading')
+      expect(
+        document.body.querySelector<HTMLElement>('[data-testid="select-item__leading"]')!.className
+      ).not.toContain('data-column')
+      expect(action()!.closest('[data-testid="select-content__footer"]')).not.toBeNull()
+      await expectNoA11yViolations(
+        document.body.querySelector<HTMLElement>('[data-testid="select-content"]')!
+      )
+      const option = document.body.querySelector<HTMLElement>('[data-slot="select-item"]')!
+      option.focus()
+      await userEvent.keyboard('{ArrowDown}')
+      expect(document.activeElement).toBe(action())
+      await userEvent.keyboard('{ArrowDown}')
+      expect(document.activeElement).toBe(option)
+      await userEvent.keyboard('{ArrowUp}')
+      expect(document.activeElement).toBe(action())
+      await userEvent.keyboard('{ArrowUp}')
+      expect(document.activeElement).toBe(option)
+      await userEvent.keyboard('{ArrowDown}')
+      expect(document.activeElement).toBe(action())
+      await userEvent.keyboard('{Enter}')
+      await vi.waitFor(() => expect(action()).toBeNull())
+      expect(emitted('action')).toHaveLength(1)
+      expect(emitted<[Event]>('action')![0]![0]).toBeInstanceOf(KeyboardEvent)
+      expect(document.activeElement).toBe(getByTestId('select-trigger'))
+    })
+
+    it('keeps a disabled action focusable by pointer, with its reason, and emits nothing', async () => {
+      const { emitted } = render(ActionHost, {
+        props: { reason: 'Type a name in the search first.' }
+      })
+      await vi.waitFor(() => expect(action()).not.toBeNull())
+      expect(action()!.getAttribute('aria-disabled')).toBe('true')
+      expect(action()!.title).toBe('Type a name in the search first.')
+      await fireEvent.click(action()!)
+      expect(emitted('action')).toBeUndefined()
+      expect(action()).not.toBeNull()
+      document.body.querySelectorAll('[data-testid="select-content"]').forEach((el) => el.remove())
+    })
+
+    it('closes, as Popover does, when a page scroll moves the trigger, and stays open on a scroll inside the list', async () => {
+      render(ActionHost)
+      await vi.waitFor(() => expect(action()).not.toBeNull())
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      const list = document.body.querySelector<HTMLElement>('[data-testid="select-content__list"]')!
+      list.dispatchEvent(new Event('scroll'))
+      await nextTick()
+      expect(action()).not.toBeNull()
+      window.scrollTo(0, 120)
+      document.dispatchEvent(new Event('scroll'))
+      await vi.waitFor(() => expect(action()).toBeNull())
+      window.scrollTo(0, 0)
     })
   })
 
@@ -1376,6 +1472,7 @@ describe('Select', () => {
         error: { type: String, default: '' },
         moreRows: { type: Boolean, default: false },
         loadingMore: { type: Boolean, default: false },
+        moreCount: { type: Number, default: 0 },
         emptyTitle: { type: String, default: '' },
         emptyDescription: { type: String, default: '' },
         noMatch: { type: String, default: '' },
@@ -1397,6 +1494,7 @@ describe('Select', () => {
                   error: this.error,
                   moreRows: this.moreRows,
                   loadingMore: this.loadingMore,
+                  moreCount: this.moreCount,
                   emptyTitle: this.emptyTitle,
                   emptyDescription: this.emptyDescription,
                   noMatch: this.noMatch,
@@ -1523,16 +1621,87 @@ describe('Select', () => {
       )
       await nextTick()
       await nextTick()
-      expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(1)
+      expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(0)
       expect(state()?.getAttribute('data-type')).toBe('no-match')
       expect(state()?.textContent).toContain('No environments match “qa”.')
       cleanup()
     })
 
+    it('renders an item placed in the footer as a button outside the listbox, reachable by arrows', async () => {
+      const picked: unknown[] = []
+      render(
+        defineComponent({
+          render: () =>
+            h(
+              Select,
+              {
+                modelValue: '',
+                defaultOpen: true,
+                'aria-label': 'Environment',
+                'onUpdate:modelValue': (value: unknown) => picked.push(value)
+              },
+              {
+                default: () => [
+                  h(SelectTrigger),
+                  h(SelectContent, null, {
+                    default: () => [h(SelectItem, { value: 'production' }, () => 'Production')],
+                    footer: () => h(SelectItem, { value: '__add__' }, () => 'Add environment')
+                  })
+                ]
+              }
+            )
+        })
+      )
+      await nextTick()
+      await nextTick()
+      const footerItem = document.body.querySelector<HTMLElement>(
+        '[data-testid="select-content__footer"] [data-slot="select-item"]'
+      )!
+      expect(footerItem.tagName).toBe('BUTTON')
+      expect(footerItem.getAttribute('type')).toBe('button')
+      expect(footerItem.getAttribute('role')).toBeNull()
+      expect(footerItem.hasAttribute('aria-selected')).toBe(false)
+      expect(footerItem.closest('[role="listbox"]')).toBeNull()
+      await expectNoA11yViolations(
+        document.body.querySelector<HTMLElement>('[data-testid="select-content"]')!
+      )
+      const option = document.body.querySelector<HTMLElement>('[role="option"]')!
+      option.focus()
+      await userEvent.keyboard('{ArrowDown}')
+      expect(document.activeElement).toBe(footerItem)
+      await userEvent.keyboard('{ArrowDown}')
+      expect(document.activeElement).toBe(option)
+      await userEvent.keyboard('{ArrowUp}')
+      expect(document.activeElement).toBe(footerItem)
+      await userEvent.keyboard('{Enter}')
+      expect(picked).toEqual(['__add__'])
+      cleanup()
+    })
+
+    it('marks the list empty while a state stands alone, and lays Load more edge to edge after it', async () => {
+      const list = () => document.body.querySelector('[role="listbox"]')
+      const { rerender } = render(StateHost, { props: { loading: true } })
+      await nextTick()
+      expect(list()?.hasAttribute('data-empty')).toBe(true)
+      expect(state()?.hasAttribute('data-alone')).toBe(true)
+      await rerender({ loading: false, moreRows: true })
+      await nextTick()
+      expect(list()?.hasAttribute('data-empty')).toBe(false)
+      expect(state()?.hasAttribute('data-alone')).toBe(false)
+      expect(state()?.getAttribute('data-type')).toBe('load-more')
+      expect(state()?.classList.contains('data-[type=load-more]:px-0')).toBe(true)
+      expect(state()?.classList.contains('data-[type=load-more]:pb-0')).toBe(true)
+      cleanup()
+    })
+
     it('offers Load more after the options and emits load-more', async () => {
-      const { emitted, rerender } = render(StateHost, { props: { moreRows: true } })
+      const { emitted, rerender } = render(StateHost, { props: { moreRows: true, moreCount: 20 } })
       await nextTick()
       expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(3)
+      expect(
+        document.body.querySelector('[data-testid="select-content__list-state__load-more"]')
+          ?.textContent
+      ).toContain('Load 20 more')
       await fireEvent.click(
         document.body.querySelector('[data-testid="select-content__list-state__load-more"]')!
       )

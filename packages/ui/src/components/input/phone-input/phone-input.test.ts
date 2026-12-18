@@ -334,7 +334,7 @@ describe('PhoneInput', () => {
       )
     })
 
-    it('scrolls the selected country to the middle of the list when it opens', async () => {
+    it('scrolls a selected country out of view to the top of the list when it opens', async () => {
       const { getByTestId } = render(PhoneInput, { props: { country: 'MX' } })
       await fireEvent.click(getByTestId('select-trigger'))
       await nextTick()
@@ -343,11 +343,20 @@ describe('PhoneInput', () => {
       const list = getContent()!.querySelector<HTMLElement>('[role="listbox"]')!
       const listBox = list.getBoundingClientRect()
       const optionBox = getOption('Mexico').getBoundingClientRect()
-      const listMiddle = listBox.top + listBox.height / 2
-      const optionMiddle = optionBox.top + optionBox.height / 2
+      const padding = Number.parseFloat(getComputedStyle(list).scrollPaddingTop) || 0
 
       expect(list.scrollTop).toBeGreaterThan(0)
-      expect(Math.abs(optionMiddle - listMiddle)).toBeLessThanOrEqual(optionBox.height)
+      expect(Math.abs(optionBox.top - (listBox.top + padding))).toBeLessThanOrEqual(1)
+    })
+
+    it('does not scroll the list when the selected country is already in view', async () => {
+      const { getByTestId } = render(PhoneInput, { props: { country: 'AL' } })
+      await fireEvent.click(getByTestId('select-trigger'))
+      await nextTick()
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+
+      const list = getContent()!.querySelector<HTMLElement>('[role="listbox"]')!
+      expect(list.scrollTop).toBe(0)
     })
 
     it('keeps the check on the selected country, after the dial code', async () => {

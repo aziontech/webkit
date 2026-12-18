@@ -42,6 +42,16 @@ export interface FieldSetContext {
   describedBy: ComputedRef<string | undefined>
   /** Registers a legend, description or error id; returns the function that unregisters it. */
   register: (kind: FieldSetPartType, id: string) => () => void
+  /** Whether the set folds its FieldGroup behind a disclosure button in its FieldLegend. */
+  collapsible: ComputedRef<boolean>
+  /** Whether a collapsible set shows its FieldGroup. */
+  open: ComputedRef<boolean>
+  /** Opens or closes a collapsible set. */
+  toggle: () => void
+  /** Id of the folded FieldGroup, which the legend button controls. */
+  panelId: string
+  /** Claims the folded panel for the first FieldGroup of the set; returns whether this group is it. */
+  claimPanel: () => boolean
 }
 
 export const FieldSetInjectionKey: InjectionKey<FieldSetContext | null> = Symbol('FieldSet')

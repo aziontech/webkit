@@ -128,10 +128,11 @@ The three functions exist because the checks run on a submit the parent owns and
 - Layout, in the order a card is read (Stripe Payment Element, Shopify Checkout, Adyen Card): card number; expiration date and security code side by side; name on card; country or region (unless `showCountry` is `false`). Each field is a `Field` with its label, its description slot and the lone `*` of a required field (REQ-1); country is optional and has no `*`.
 - Root: `fieldset` with `data-slot="payment-card-form"`, `data-size`, `data-disabled` mirroring `disabled`, `data-brand` (the detected network id, `unknown` while none), and `data-complete` when every shown field passes.
 - Fields: `data-field` `number`, `expiry`, `code`, `holder`, `country` on each `Field` (each `Field` keeps its own `data-slot="field"`); `data-invalid` on a field whose message shows.
-- Number: digits only (pasted spaces, dashes and dots are dropped); grouped as the brand groups it (4-4-4-4, up to 19 digits; American Express 4-6-5, 15 digits; Diners Club 4-6-4, 14 digits); the caret keeps its place among the digits while the grouping changes, and `Backspace` just after a group space deletes the digit before it (the helpers `PhoneInput` uses, imported from `phone-input/lib/phone-mask.ts`). The brand plate (`PaymentBrand`, `size="small"`, decorative) sits in the input's `#trailing` slot; it shows the generic card glyph until a known prefix appears (Visa, Mastercard, American Express, Diners Club, Discover, JCB, UnionPay, Elo, Hipercard; ranges in `lib/card-brand.ts`).
+- Number: digits only (pasted spaces, dashes and dots are dropped); grouped as the brand groups it (4-4-4-4, up to 19 digits; American Express 4-6-5, 15 digits; Diners Club 4-6-4, 14 digits); the caret keeps its place among the digits while the grouping changes, and `Backspace` just after a group space deletes the digit before it (the helpers `PhoneInput` uses, imported from `phone-input/lib/phone-mask.ts`). The number field is an `InputGroup` of the `Input` and an `InputGroup.Addon` at its inline end; the addon holds the brand mark (`PaymentBrand`, `size="small"`, decorative) without the plate's own border and fill, so the addon is the only box around it; it shows the generic card glyph until a known prefix appears (Visa, Mastercard, American Express, Diners Club, Discover, JCB, UnionPay, Elo, Hipercard; ranges in `lib/card-brand.ts`).
 - Expiration date: digits only, shown as `MM / YY`; a first digit from 2 to 9 becomes `0X / `. Checked as a month from 01 to 12 that is not before the current month.
 - Security code: digits only, at most 4 (3 for brands other than American Express); its description says where the code is (back of the card, or front for American Express) and changes with the brand.
 - Number check: a length the brand allows and a valid Luhn checksum.
+- Country list: opening it keeps the selected region where it is when it is in view; otherwise the list scrolls so the region sits at the top, under its scroll padding, as in `PhoneInput`.
 - Name on card: checked as not empty after trimming.
 - Invalid: a field's message is its `Field.Error`, under the field's hint (the date and the code keep their hint, as every Azion UI form does, rule `azion-ui-form`). A field shows its message after it loses focus with a value that fails its check, or after `validate()`; an empty field shows "This field is required." only after `validate()`. Editing a field clears its own message until it loses focus again. A message in `errors` wins over the field's own and stays until the parent removes it.
 - Disabled: the fieldset is `disabled`, so every field, the country list and its search are disabled together.
@@ -198,14 +199,14 @@ _none_: motion is owned by `Input` (colour transitions) and `Select` (the list o
 ## Right-to-left
 
 - Layout: logical utilities only (`gap`, `grid`, `text-start`); the date and code pair keeps its order (date first, at the inline start).
-- Icons: the `PaymentBrand` plate is a logo and does not mirror; it sits at the inline end of the number field through `Input`'s `#trailing` slot.
+- Icons: the `PaymentBrand` plate is a logo and does not mirror; it sits at the inline end of the number field, in the `InputGroup.Addon`.
 - Keyboard: no arrow key moves between fields; arrows edit the text inside each input as the browser does.
 - User data: the number, the date and the code are numerals read left to right: their inputs are `dir="ltr"`, aligned to the inline start of the page (`rtl:text-end`, as `PhoneInput` does); the name input takes `dir="auto"` only while it holds text (`:dir="holder ? 'auto' : undefined"`, rule `field-direction`), so an empty field keeps its placeholder at the page's inline start; the country is a `Select` trigger, which follows the page direction.
 
 ## Responsive
 
 - Container queries: an inner wrapper of the root `fieldset` is the size container (`@container/payment-card-form`), so the fieldset's anonymous content box never holds the grid; from 24rem (384 px) the expiration date and the security code share a row of two columns, below it each takes the full width.
-- Narrow (≤ 640 px or a narrow container): every field is full width, stacked in the order above; the brand plate stays inside the number field.
+- Narrow (≤ 640 px or a narrow container): every field is full width, stacked in the order above; the brand addon stays inside the number field.
 - Touch: the fields keep `Input`'s and `Select`'s coarse-pointer targets (44 px) and their 16 px typed text on a coarse pointer, so iOS does not zoom; the numeric fields open the number keyboard (`inputmode="numeric"`); no hover-only affordance.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; a 19-digit grouped number fits a 320 px field at the large size.
 
@@ -218,6 +219,7 @@ _none_: motion is owned by `Input` (colour transitions) and `Select` (the list o
 ## Examples
 
 - Default: the form inside a `Card` with a Cancel and an Update button below it, the submit calling `validate()`; file `default.vue`.
+- Filled: a card already typed, so the addon shows the detected network's mark (Mastercard); file `filled.vue`.
 - Sizes: the three sizes stacked, one form per size.
 - Disabled: the form with `disabled` set, as while a card is saved.
 - Error: the invalid state on a half-filled card, its messages passed in `errors` (a declined number from the payment partner, a missing date, a short code), so the example does not move focus on load as `validate()` would; file `error.vue`.

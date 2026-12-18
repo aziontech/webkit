@@ -272,4 +272,4 @@ describe('ThemeSwitcher', () => {
   })
 })
 
-describeRadioGroupPattern(Default)
+describeRadioGroupPattern(Default, { open: '[aria-haspopup="menu"]' })

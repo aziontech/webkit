@@ -84,7 +84,7 @@ Live checklist of password rules shown under a `PasswordInput`: a caption follow
 
 - Each chip carries `data-validated` when its rule passes.
 - `DEFAULT_PASSWORD_REQUIREMENTS` lists its rules in the order people expect to read them: length, lowercase, uppercase, number, special character.
-- The row reflows as chips wrap; nothing animates a layout property (height, width, margin).
+- The row reflows as chips wrap. A chip widens to make room for its check through a `0fr → 1fr` grid track (the sanctioned width recipe), so no height, width or margin is animated.
 
 ## Motion & Animations
 
@@ -92,6 +92,7 @@ Live checklist of password rules shown under a `PasswordInput`: a caption follow
 | ----------------- | -------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | chip validated    | `transition-colors duration-fast-02 ease-productive-entrance`              | semantic (`fast-02` · `productive-entrance`)           | `motion-reduce:transition-none` |
 | check icon reveal | `transition-[translate,opacity] duration-fast-02 ease-productive-entrance` | semantic (`fast-02` · `productive-entrance`)           | `motion-reduce:transition-none` |
+| check track opens | `transition-[grid-template-columns] duration-fast-02 ease-productive-entrance` | semantic (`fast-02` · `productive-entrance`)       | `motion-reduce:transition-none` |
 
 ## Tokens
 

@@ -1511,6 +1511,12 @@
     "entryOnly": true
   },
   {
+    "name": "combobox-load-more",
+    "path": "src/components/input/combobox/combobox-load-more/combobox-load-more.vue",
+    "limit": "6.8 KB",
+    "entryOnly": true
+  },
+  {
     "name": "tag-editor",
     "path": "src/components/input/tag-editor/tag-editor.vue",
     "limit": "26.8 KB",

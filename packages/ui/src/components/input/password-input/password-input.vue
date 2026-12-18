@@ -98,7 +98,8 @@
     focus: (): void => inputEl.value?.focus()
   })
 
-  const ROOT_CLASS = 'group gap-(--spacing-xs) ps-(--spacing-md) pe-(--spacing-xs)'
+  const ROOT_CLASS =
+    'group gap-(--spacing-xs) ps-(--spacing-md) pe-(--spacing-xs) [[data-slot=input-group]>&]:border-0'
 
   const INPUT_CLASS =
     'relative z-(--z-control) w-full min-w-0 border-0 bg-transparent p-0 ' +

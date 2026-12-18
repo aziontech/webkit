@@ -8,6 +8,7 @@
   import Chip from '../../chip/chip.vue'
   import SelectTriggerButton from '../../select/parts/select-trigger-button.vue'
   import { MultiSelectInjectionKey } from '../injection-key'
+  import { countFittingChips, naturalChipWidth } from '../lib/chip-fit'
   import { valueKey } from '../lib/value-key'
 
   defineOptions({
@@ -23,6 +24,8 @@
   defineSlots<{
     /** Leading adornment before the value (an icon). */
     leading(): unknown
+    /** Content of each selected-value chip in variant chips, such as an avatar before the label; receives the value and its label. */
+    chip(props: { value: unknown; label: string }): unknown
   }>()
 
   const attrs = useAttrs()
@@ -49,25 +52,85 @@
 
   const flowEl = ref<globalThis.HTMLElement | null>(null)
   const wrapped = ref(false)
-  let flowObserver: globalThis.ResizeObserver | null = null
+  const fit = ref(Number.POSITIVE_INFINITY)
+
+  const selection = computed(() => ctx.modelValue.value ?? [])
+  const collapsed = computed(() => ctx.variant.value === 'chips' && ctx.chipLimit.value > 0)
+  const candidateChips = computed(() =>
+    collapsed.value ? selection.value.slice(0, ctx.chipLimit.value) : selection.value
+  )
+  const shownCount = computed(() => Math.min(candidateChips.value.length, fit.value))
+  const hiddenChips = computed(() => selection.value.length - shownCount.value)
+
   const measureWrap = () => {
     const line = ctx.controlEl.value?.offsetHeight ?? 0
-    wrapped.value = line > 0 && (flowEl.value?.offsetHeight ?? 0) > line * 1.5
+    const flow = flowEl.value
+    if (!flow || line === 0) {
+      wrapped.value = false
+      return
+    }
+    const style = globalThis.getComputedStyle(flow)
+    const content =
+      flow.scrollHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+    wrapped.value = content > line * 1.5
   }
+
+  const measureFit = () => {
+    const flow = flowEl.value
+    if (!collapsed.value || !flow) {
+      fit.value = Number.POSITIVE_INFINITY
+      return
+    }
+    const style = globalThis.getComputedStyle(flow)
+    const gap = parseFloat(style.columnGap) || 0
+    const available =
+      flow.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+    const control = ctx.controlEl.value
+    const reserve = control ? parseFloat(globalThis.getComputedStyle(control).minWidth) || 0 : 0
+    const chipEls = Array.from(flow.querySelectorAll<globalThis.HTMLElement>('[data-chip-index]'))
+    const moreEl = flow.querySelector<globalThis.HTMLElement>('[data-chip-more]')
+    const moreWidth = (moreEl?.offsetWidth ?? 0) + gap
+    fit.value = countFittingChips({
+      chipWidths: chipEls.map(naturalChipWidth),
+      gap,
+      available,
+      reserve,
+      moreWidth,
+      overflow: selection.value.length > chipEls.length
+    })
+  }
+
+  const measure = () => {
+    measureFit()
+    measureWrap()
+  }
+
+  let flowObserver: globalThis.ResizeObserver | null = null
   watch(flowEl, (el) => {
     flowObserver?.disconnect()
-    flowObserver =
-      el && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measureWrap) : null
+    flowObserver = el && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
     if (el) flowObserver?.observe(el)
   })
   onScopeDispose(() => flowObserver?.disconnect())
 
-  const selection = computed(() => ctx.modelValue.value ?? [])
-  const shownChips = computed(() => {
-    const limit = ctx.chipLimit.value
-    return limit > 0 ? selection.value.slice(0, limit) : selection.value
-  })
-  const hiddenChips = computed(() => selection.value.length - shownChips.value.length)
+  watch(
+    () => [
+      selection.value.length,
+      collapsed.value,
+      ctx.chipLimit.value,
+      selection.value.map(ctx.labelOf).join('\n')
+    ],
+    async ([length], previous) => {
+      await nextTick()
+      measure()
+      await nextTick()
+      measureFit()
+      const flow = flowEl.value
+      if (flow && !collapsed.value && previous && Number(length) > Number(previous[0])) {
+        flow.scrollTop = flow.scrollHeight
+      }
+    }
+  )
 
   const inputPlaceholder = computed(() => {
     if (ctx.variant.value === 'summary' && ctx.filled.value) return ctx.displayValue.value
@@ -159,6 +222,10 @@
     'group-data-[disabled]:text-(--text-disabled) ' +
     'transition-[rotate] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[state=open]:rotate-180'
+
+  const FLOW_CLASS =
+    'relative -m-1 flex max-h-22 min-w-0 flex-1 flex-wrap items-center gap-(--spacing-2xs) overflow-y-auto overscroll-contain ' +
+    'p-1 [scrollbar-width:thin] data-[chip-limit]:flex-nowrap data-[chip-limit]:overflow-hidden'
 </script>
 
 <template>
@@ -191,27 +258,50 @@
     <slot name="leading" />
     <div
       ref="flowEl"
-      class="flex min-w-0 flex-1 flex-wrap items-center gap-(--spacing-2xs)"
+      data-slot="multi-select-trigger-flow"
+      :data-chip-limit="collapsed || null"
+      :class="FLOW_CLASS"
     >
       <template v-if="ctx.variant.value === 'chips'">
         <Chip
-          v-for="value in shownChips"
+          v-for="(value, index) in candidateChips"
           :key="valueKey(value)"
           :label="ctx.labelOf(value)"
           :removable="!ctx.locked()"
           :disabled="ctx.disabled.value"
-          :data-testid="`${testId}__chip`"
+          :data-testid="index < shownCount ? `${testId}__chip` : `${testId}__chip-overflow`"
+          :data-chip-index="index"
+          :data-overflow="index >= shownCount || null"
+          :inert="index >= shownCount || undefined"
+          :aria-hidden="index >= shownCount || undefined"
           variant="filled"
           size="small"
-          class="max-w-full"
+          class="min-w-0 max-w-full shrink-0 first:shrink data-[overflow]:invisible data-[overflow]:absolute"
           @remove="removeChip(value)"
-        />
+        >
+          <slot
+            name="chip"
+            :value="value"
+            :label="ctx.labelOf(value)"
+          >
+            <span
+              :data-testid="`${testId}__chip-label`"
+              class="truncate"
+              >{{ ctx.labelOf(value) }}</span
+            >
+          </slot>
+        </Chip>
         <Chip
-          v-if="hiddenChips > 0"
-          :label="t('multiSelect.more', { count: hiddenChips })"
-          :data-testid="`${testId}__more`"
+          v-if="collapsed"
+          :label="t('multiSelect.more', { count: hiddenChips || candidateChips.length })"
+          :data-testid="hiddenChips > 0 ? `${testId}__more` : `${testId}__more-measure`"
+          data-chip-more
+          :data-overflow="hiddenChips === 0 || null"
+          :inert="hiddenChips === 0 || undefined"
+          :aria-hidden="hiddenChips === 0 || undefined"
           variant="outline"
           size="small"
+          class="shrink-0 data-[overflow]:invisible data-[overflow]:absolute"
         />
       </template>
       <input
@@ -250,11 +340,16 @@
         <template v-if="!ctx.filled.value">{{ ctx.placeholder.value }}</template>
       </button>
     </div>
-    <i
-      :class="FIELD_CHEVRON_CLASS"
-      :data-state="ctx.open.value ? 'open' : 'closed'"
+    <span
       aria-hidden="true"
-      :data-testid="`${testId}__chevron`"
-    />
+      class="flex h-6 shrink-0 items-center group-data-[wrapped]:self-start"
+    >
+      <i
+        :class="FIELD_CHEVRON_CLASS"
+        :data-state="ctx.open.value ? 'open' : 'closed'"
+        aria-hidden="true"
+        :data-testid="`${testId}__chevron`"
+      />
+    </span>
   </div>
 </template>

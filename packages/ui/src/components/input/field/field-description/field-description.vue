@@ -37,7 +37,7 @@
   else if (fieldSet) onBeforeUnmount(fieldSet.register('description', id.value))
 
   const ROOT_CLASS =
-    'inline-flex items-center text-label-sm ' +
+    'inline-flex items-start text-label-sm ' +
     'data-[type=helper]:text-(--text-muted) data-[type=disabled]:text-(--text-muted) data-[type=readonly]:text-(--text-muted) data-[type=invalid]:text-(--text-danger) ' +
     'data-[type=readonly]:gap-(--spacing-2xs)'
 </script>
@@ -51,12 +51,17 @@
     :data-testid="testId"
     :class="ROOT_CLASS"
   >
-    <i
+    <span
       v-if="type === 'readonly'"
-      class="az az-lock flex shrink-0 items-center"
+      class="flex h-lh shrink-0 items-center"
       aria-hidden="true"
-      :data-testid="`${testId}__icon`"
-    />
+    >
+      <i
+        class="az az-lock"
+        aria-hidden="true"
+        :data-testid="`${testId}__icon`"
+      />
+    </span>
     <span :data-testid="`${testId}__text`"><slot /></span>
   </p>
 </template>

@@ -50,6 +50,12 @@
       "file": "with-button.vue"
     },
     {
+      "name": "WithCopyButton",
+      "group": "Content",
+      "summary": "Use a `CopyButton` after a read-only value the person copies, such as a token or an ID. The group draws the copy button as a square as tall as the group, borders included (28, 32 or 40px for `small`, `medium` and `large`), whatever `size` the CopyButton itself takes; the seam and the group's own border are its edges.",
+      "file": "with-copy-button.vue"
+    },
+    {
       "name": "WithSelect",
       "group": "Content",
       "summary": "Use a `Select` before the input for a unit the person picks, such as a currency: a direct child at the inline start, inside a `Field` whose label names the amount input. The Select composition (`Trigger` + `Content` + `Item`) is unchanged, with its own `aria-label` and id; the group only joins the border and the seam.",

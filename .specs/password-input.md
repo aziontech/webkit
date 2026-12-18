@@ -118,6 +118,7 @@ _none_
 - `data-monospace` mirrors the `monospace` prop: the value (masked or revealed) and the placeholder render in `.text-label-code-sm` instead of `.text-label-sm`.
 - `data-revealed` on the root mirrors the internal visibility state (`true` when the password is revealed as plain text)
 - `filled` is detected via the native `:not(:placeholder-shown)` selector: no JS state
+- Inside an `InputGroup` (a direct child of `[data-slot=input-group]`) the frame drops its own border, so the group draws the one outline and the seam to the next child (a `CopyButton`, an addon)
 
 ## Motion & Animations
 
@@ -182,7 +183,8 @@ _none_
 - Filled: justification: pre-populated `modelValue` shows the filled visual state and the masked rendering; not visible from the Default story.
 - Invalid: justification: documents the `invalid` visual treatment, which is a top-level prop with distinct token bindings.
 - MaxLength: justification: documents `maxLength` as a hard character cap; behavior is invisible from props alone and only observable while typing.
-- Monospace: justification: the code face is only visible once the value is revealed; shows an API token field (`monospace`, `autocomplete="off"`) whose toggle reveals the token.
+- Monospace: justification: the code face is only visible once the value is revealed; shows an API token field (`monospace`, `autocomplete="off"`, a `key` icon in `leading`) in an `InputGroup` with a `CopyButton` joined at its end, whose toggle reveals the token.
+- WithRequirements: justification: the new-password pattern, `PasswordRequirements` under the field in the same `Field`, checked live as the value is typed.
 - Sizes: justification: per `size`; a `medium` field beside a `medium` `Input` in one row, and the default `large`.
 - Disabled
 - WithoutToggle: justification: documents `toggleable=false`, the plain password field with no toggle that frees the `trailing` slot; the built-in toggle (`toggleable=true`, the default) is the defining feature of this component vs `Input` and shows in Default.

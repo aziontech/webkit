@@ -3,10 +3,6 @@
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
-  import Accordion from '../../../content/accordion/accordion.vue'
-  import AccordionContent from '../../../content/accordion/accordion-content/accordion-content.vue'
-  import AccordionItem from '../../../content/accordion/accordion-item/accordion-item.vue'
-  import AccordionTrigger from '../../../content/accordion/accordion-trigger/accordion-trigger.vue'
   import FieldDescription from '../../field/field-description/field-description.vue'
   import FieldGroup from '../../field/field-group/field-group.vue'
   import FieldLegend from '../../field/field-legend/field-legend.vue'
@@ -23,17 +19,53 @@
 
   const ctx = inject(SchemaFormInjectionKey)
   if (!ctx) throw new Error('SchemaFormNodes must be used inside SchemaForm.')
-  const { testId, openSections } = ctx
+  const { testId, openSections, valueAt } = ctx
   const { t } = useTranslate({ schemaForm: en.schemaForm })
 
   const baseId = `schema-form-nodes-${useId()}`
   const descriptionId = (node: SchemaFormNode) =>
     node.description ? `${baseId}-${node.path}-description` : undefined
 
-  const toggleSection = (node: SchemaFormNode, next: unknown) => {
-    if (next === node.path) openSections.add(node.path)
-    else openSections.delete(node.path)
+  const panelId = (node: SchemaFormNode) => `${baseId}-${node.path}-panel`
+  const summaryId = (node: SchemaFormNode) => `${baseId}-${node.path}-summary`
+
+  const toggleSection = (node: SchemaFormNode) => {
+    if (openSections.has(node.path)) openSections.delete(node.path)
+    else openSections.add(node.path)
   }
+
+  const SUMMARY_SKIP = new Set([
+    'fieldset',
+    'section',
+    'repeat',
+    'map',
+    'json',
+    'list',
+    'multiselect'
+  ])
+
+  const plainFields = (nodes: SchemaFormNode[]): SchemaFormNode[] =>
+    nodes.flatMap((node) => (node.widget === 'row' ? plainFields(node.children) : [node]))
+
+  const summaryOf = (node: SchemaFormNode): string =>
+    plainFields(node.children)
+      .filter((field) => !SUMMARY_SKIP.has(field.widget) && !field.writeOnly)
+      .flatMap((field) => {
+        const value = valueAt(field.path)
+        if (typeof value === 'boolean')
+          return [`${field.label}: ${t(value ? 'schemaForm.summaryOn' : 'schemaForm.summaryOff')}`]
+        if (typeof value === 'number' || (typeof value === 'string' && value !== ''))
+          return [`${field.label}: ${field.optionLabels[String(value)] ?? value}`]
+        return []
+      })
+      .join(', ')
+
+  const TRIGGER_CLASS =
+    'group relative inline-flex min-h-6 items-center gap-(--spacing-2xs) rounded-(--shape-control) text-start focus-ring'
+
+  const CHEVRON_CLASS =
+    'az az-chevron-right text-body-xs text-(--text-muted) transition-[rotate,color] duration-fast-02 ease-productive-entrance ' +
+    'group-hover:text-(--text-default) data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90 motion-reduce:transition-none'
 </script>
 
 <template>
@@ -76,34 +108,88 @@
         <SchemaFormNodes :nodes="node.children" />
       </FieldGroup>
     </FieldSet>
-    <Accordion
+    <FieldSet
+      key="disclosure"
       v-else-if="node.widget === 'section'"
-      :model-value="openSections.has(node.path) ? node.path : null"
       :data-path="node.path"
       data-widget="section"
+      :data-state="openSections.has(node.path) ? 'open' : 'closed'"
       :data-testid="`${testId}__section`"
-      class="[--accordion-inset:0]"
-      @update:model-value="toggleSection(node, $event)"
+      :aria-describedby="openSections.has(node.path) ? descriptionId(node) : undefined"
     >
-      <AccordionItem :value="node.path">
-        <AccordionTrigger>{{ node.label || t('schemaForm.advanced') }}</AccordionTrigger>
-        <AccordionContent :padded="false">
-          <div
-            class="flex min-w-0 flex-col gap-(--spacing-md) pb-(--spacing-md) text-(--text-default)"
+      <FieldLegend>
+        <button
+          type="button"
+          :aria-expanded="openSections.has(node.path) ? 'true' : 'false'"
+          :aria-controls="panelId(node)"
+          :aria-describedby="summaryOf(node) ? summaryId(node) : undefined"
+          :data-testid="`${testId}__section-trigger`"
+          :class="TRIGGER_CLASS"
+          @click="toggleSection(node)"
+        >
+          <span
+            class="flex size-4 shrink-0 items-center justify-center"
+            aria-hidden="true"
           >
-            <p
-              v-if="node.description"
-              class="m-0 text-body-sm text-(--text-muted)"
+            <i
+              :data-state="openSections.has(node.path) ? 'open' : 'closed'"
+              :class="CHEVRON_CLASS"
+            />
+          </span>
+          <span>{{ node.label || t('schemaForm.advanced') }}</span>
+          <span
+            aria-hidden="true"
+            data-slot="touch-target"
+            class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
+          />
+        </button>
+      </FieldLegend>
+      <FieldDescription
+        v-if="summaryOf(node)"
+        :id="summaryId(node)"
+        :data-testid="`${testId}__section-summary`"
+        >{{ summaryOf(node) }}</FieldDescription
+      >
+      <Transition
+        enter-active-class="
+          transition-all duration-fast-02 ease-productive-entrance motion-reduce:transition-none *:transition-opacity *:duration-fast-02
+          *:ease-productive-entrance *:motion-reduce:transition-none
+        "
+        enter-from-class="grid-rows-[0fr] *:opacity-0"
+        enter-to-class="grid-rows-[1fr] *:opacity-100"
+        leave-active-class="
+          transition-all duration-fast-02 ease-productive-exit motion-reduce:transition-none *:transition-opacity *:duration-fast-02
+          *:ease-productive-exit *:motion-reduce:transition-none
+        "
+        leave-from-class="grid-rows-[1fr] *:opacity-100"
+        leave-to-class="grid-rows-[0fr] *:opacity-0"
+      >
+        <div
+          v-if="openSections.has(node.path)"
+          :id="panelId(node)"
+          :data-testid="`${testId}__section-content`"
+          :data-summary="summaryOf(node) ? '' : null"
+          class="group/panel -mt-(--spacing-md) grid data-[summary]:-mt-(--spacing-sm)"
+        >
+          <div class="min-h-0 overflow-hidden">
+            <div
+              class="flex min-w-0 flex-col gap-(--spacing-md) group-data-[summary]/panel:pt-(--spacing-sm)"
             >
-              {{ node.description }}
-            </p>
-            <FieldGroup>
-              <SchemaFormNodes :nodes="node.children" />
-            </FieldGroup>
+              <p
+                v-if="node.description"
+                :id="descriptionId(node)"
+                class="m-0 text-label-sm text-(--text-muted)"
+              >
+                {{ node.description }}
+              </p>
+              <FieldGroup>
+                <SchemaFormNodes :nodes="node.children" />
+              </FieldGroup>
+            </div>
           </div>
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
+        </div>
+      </Transition>
+    </FieldSet>
     <div
       key="row"
       v-else-if="node.widget === 'row'"
