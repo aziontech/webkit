@@ -1,22 +1,22 @@
 # Rule: content channels — one component, three content channels
 
-A content component (a diagram, a table, a callout, a card, stats, a quote, logos, code, a chart)
-is written once and used in three places where a person writes content. Each place has its own
-way in, and a content component is usable through all three unless the Azion UI channel registry
-records why not. A fourth channel, `chat`, is Generative UI (below). A channel is what the
-[Surfaces](https://github.com/aziontech/webkit/blob/main/packages/ui/docs/SURFACES.md) page calls
-a surface.
+A content component (a diagram, a table, a callout, a card, stats, a quote, logos, code, a chart) is
+written once and used in three places where a person writes content. Each place is a channel the
+component is available in, and a content component is available in all three unless the Azion UI
+channel registry records why not. A fourth channel, `chat`, is Generative UI (below). A channel is
+what the [Surfaces](https://github.com/aziontech/webkit/blob/main/packages/ui/docs/SURFACES.md) page
+calls a surface.
 
-| Channel | Who writes it                     | Way in                                                                                |
+| Channel | Who writes it                     | What you write                                                                        |
 | ------- | --------------------------------- | ------------------------------------------------------------------------------------- |
 | `app`   | a developer, in an app or block   | `import FlowDiagram from '@aziontech/ui/flow-diagram'`                                |
 | `docs`  | a docs author, in a Markdown page | a tag `DocMarkdown` renders: `<FlowDiagram nodes={[…]} edges={[…]} />`                |
 | `site`  | the marketing site's page JSON    | an entry `SitePage` renders: a page section by `_id`, or a scene a band draws by name |
 
-The catalog lists the channels a component is wired for (`channels` on its entry, and the
-`channels` legend at the top), so `get_component` tells you which ways in exist before you write.
-The separate `surface` field, and the `surface` filter of the MCP tools, say which product a
-component is built for (`app`, `site`, `docs`, `edge`), not where it renders.
+The catalog lists the channels a component is wired for (`channels` on its entry, and the `channels`
+legend at the top), so `get_component` tells you which channels a component is available in before
+you write. The separate `surface` field, and the `surface` filter of the MCP tools, say which
+product a component is built for (`app`, `site`, `docs`, `edge`), not where it renders.
 
 ## Generative UI
 
