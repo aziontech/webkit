@@ -3,6 +3,5 @@ export const timeline = {
   loading: 'Loading activity',
   emptyTitle: 'No activity yet',
   emptyDescription: 'Events show up here as they happen.',
-  errorTitle: "Couldn't load the activity",
-  retry: 'Try again'
+  errorTitle: "Couldn't load the activity"
 } as const

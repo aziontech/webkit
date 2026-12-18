@@ -195,7 +195,6 @@
   "dashboard-grid::state:data-item-id",
   "data-grid::prop:maxHeight",
   "data-grid::prop:rowKey",
-  "data-grid::slot:empty",
   "data-grid::state:data-editing",
   "data-grid::state:data-overflow-end",
   "data-grid::state:data-overflow-start",

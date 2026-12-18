@@ -168,10 +168,10 @@ describe('CardList', () => {
     expect((single.getByRole('radio', { name: 'Pro' }) as HTMLInputElement).checked).toBe(true)
   })
 
-  it('marks the list busy and draws placeholder cards in the Loading example', () => {
+  it('marks the list busy and draws placeholder cards in the Loading example', async () => {
     const view = render(LoadingExample)
     expect(view.getByTestId('card-list').getAttribute('aria-busy')).toBe('true')
-    expect(view.getAllByTestId('card-list__loading').length).toBeGreaterThan(0)
+    expect((await view.findAllByTestId('card-list__loading')).length).toBeGreaterThan(0)
   })
 
   it.each([

@@ -262,6 +262,7 @@
     </component>
 
     <ListState
+      v-else
       size="medium"
       :data-testid="`${testId}__state`"
       :class="!loading && 'min-h-(--card-list-state-height) justify-center'"

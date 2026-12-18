@@ -7,7 +7,6 @@ export const logViewer = {
   empty: 'No log lines match the current filters.',
   noLines: 'No log lines yet.',
   errorTitle: "Couldn't load the logs",
-  retry: 'Try again',
   noMatch: 'No line matches “{query}”.',
   clearSearch: 'Clear search',
   copy: 'Copy logs',

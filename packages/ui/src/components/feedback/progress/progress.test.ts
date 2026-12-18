@@ -226,7 +226,12 @@ describe('Progress', () => {
 
   it('renders the whole height scale in the Sizes example', () => {
     const bars = render(Sizes).getAllByRole('progressbar')
-    expect(bars.map((bar) => bar.getAttribute('data-size'))).toEqual(['small', 'medium', 'large'])
+    expect(bars.map((bar) => bar.getAttribute('data-size'))).toEqual([
+      'tiny',
+      'small',
+      'medium',
+      'large'
+    ])
   })
 
   describe('indeterminate under reduced motion', () => {

@@ -372,8 +372,7 @@ export const ptBR: Messages = {
     selectAll: 'Selecionar tudo nesta página',
     emptyTitle: 'Nenhum item ainda',
     emptyDescription: 'Os itens que você criar aparecem aqui.',
-    errorTitle: 'Não foi possível carregar os itens',
-    retry: 'Tentar novamente'
+    errorTitle: 'Não foi possível carregar os itens'
   },
   carousel: {
     next: 'Próximo slide',
@@ -1076,7 +1075,6 @@ export const ptBR: Messages = {
     empty: 'Nenhuma linha de log corresponde aos filtros atuais.',
     noLines: 'Ainda não há linhas de log.',
     errorTitle: 'Não foi possível carregar os logs',
-    retry: 'Tentar novamente',
     noMatch: 'Nenhuma linha corresponde a “{query}”.',
     clearSearch: 'Limpar busca',
     copy: 'Copiar logs',
@@ -1578,8 +1576,7 @@ export const ptBR: Messages = {
     loading: 'Carregando atividade',
     emptyTitle: 'Nenhuma atividade ainda',
     emptyDescription: 'Os eventos aparecem aqui conforme acontecem.',
-    errorTitle: 'Não foi possível carregar a atividade',
-    retry: 'Tentar novamente'
+    errorTitle: 'Não foi possível carregar a atividade'
   },
 
   countdown: {
@@ -1620,7 +1617,6 @@ export const ptBR: Messages = {
     emptyTitle: 'Nenhum span neste rastreamento.',
     loading: 'Carregando spans',
     errorTitle: 'Não foi possível carregar o rastreamento',
-    retry: 'Tentar novamente',
     details: 'Detalhes de {name}',
     close: 'Fechar',
     copyName: 'Copiar nome do span',
