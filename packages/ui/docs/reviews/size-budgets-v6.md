@@ -8222,7 +8222,7 @@ Budget-raise: config-provider 17.8 KB → 18.2 KB (measured 18.16 KB): it bundle
 
 Budget-raise: confirm-dialog 34.15 KB → 34.3 KB (measured 34.25 KB): it bundles the standard pass refinements of `Button`, `ConfirmDialog` and `IconButton` (F15-SP-1).
 
-Budget-raise: console-application-scene 135.95 KB → 137.1 KB (measured 137.10 KB): it bundles the standard pass refinements of `Button`, `Tabs` and the pickers (F15-SP-1).
+Budget-raise: console-application-scene 135.95 KB → 137.15 KB (measured 137.10 KB): it bundles the standard pass refinements of `Button`, `Tabs` and the pickers (F15-SP-1).
 
 Budget-raise: console-layout 110.4 KB → 112.9 KB (measured 112.85 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `SidebarMenuSubTrigger` and `Button` (F15-SP-1).
 

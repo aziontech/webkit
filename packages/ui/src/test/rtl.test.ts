@@ -114,8 +114,12 @@ describe('arrow keys follow the reading direction', () => {
         return () =>
           h(Slider, {
             modelValue: value.value,
-            'onUpdate:modelValue': (next: number) => (value.value = next),
-            onChange: (next: number) => changes.push(next),
+            'onUpdate:modelValue': (next: unknown) => {
+              if (typeof next === 'number') value.value = next
+            },
+            onChange: (next: unknown) => {
+              if (typeof next === 'number') changes.push(next)
+            },
             step: 5,
             ariaLabel: 'Volume'
           })
