@@ -107,8 +107,8 @@ export function useListboxContent(options: UseListboxContentOptions): UseListbox
 
   useOverlayLayer(() => isOpen(), { element: root })
 
-  const moveFocus = (key: string) => {
-    const list = enabledOptions(root.value)
+  const moveFocus = (key: string, withActions = true) => {
+    const list = enabledOptions(root.value, withActions)
     if (list.length === 0) return
     const active = activeElement()
     list[stepIndex(key, active ? list.indexOf(active) : -1, list.length)]?.focus()
@@ -145,7 +145,7 @@ export function useListboxContent(options: UseListboxContentOptions): UseListbox
           pendingFocus,
           toValue(options.keepFocusOnOpen),
           lazy.value,
-          moveFocus,
+          (key) => moveFocus(key, false),
           typeahead,
           toValue(options.filled)
         )
