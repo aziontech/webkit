@@ -15,7 +15,9 @@
     "^packages/ui/scripts/check-old-name\\.mjs$",
     "^scripts/test-engines\\.mjs$",
     "^packages/ui/test/standards/test-engines\\.test\\.mjs$",
-    "^scripts/release-notes\\.mjs$"
+    "^scripts/release-notes\\.mjs$",
+    "^apps\\/docs\\/content\\/releases\\/",
+    "^packages/ui/test/standards/release-notes\\.test\\.mjs$"
   ],
   "patterns": [
     "::?-webkit-[\\w-]*",
