@@ -205,7 +205,7 @@
 
   const CONTENT_CLASS =
     'mx-auto flex min-h-full w-full max-w-[calc(var(--container-2xl)+2*var(--spacing-md))] flex-col gap-(--spacing-lg) px-(--spacing-md) pt-(--spacing-md) ' +
-    'pb-[calc(var(--conversation-composer-height,0rem)+var(--spacing-md)+var(--conversation-runway,0rem))]'
+    'pb-[calc(var(--conversation-runway,0rem)+var(--conversation-composer-height,var(--spacing-md)))]'
 
   const COMPOSER_CLASS =
     'pointer-events-none absolute inset-x-0 bottom-0 z-1 bg-[linear-gradient(to_top,var(--conversation-composer-fade,var(--bg-canvas))_60%,transparent)] pt-(--spacing-lg)'
@@ -229,7 +229,7 @@
     :style="
       slots.composer ? { '--conversation-composer-height': `${composerHeight}px` } : undefined
     "
-    class="relative flex min-h-0 w-full flex-1 flex-col"
+    class="relative isolate flex min-h-0 w-full flex-1 flex-col"
   >
     <div
       ref="viewportEl"
@@ -264,15 +264,25 @@
         <slot />
       </div>
     </div>
+    <div
+      v-if="slots.composer"
+      ref="composerEl"
+      :data-testid="`${testId}__composer`"
+      :class="COMPOSER_CLASS"
+    >
+      <div :class="COMPOSER_INNER_CLASS">
+        <slot name="composer" />
+      </div>
+    </div>
     <Transition
-      enter-active-class="transition-[opacity,translate,scale] duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none"
+      enter-active-class="transition duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none"
       enter-from-class="translate-y-2 scale-96 opacity-0"
-      leave-active-class="transition-[opacity,translate,scale] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+      leave-active-class="transition duration-fast-02 ease-productive-exit motion-reduce:transition-none"
       leave-to-class="translate-y-2 scale-96 opacity-0"
     >
       <div
         v-if="!pinned && !atEnd"
-        class="pointer-events-none absolute inset-x-0 bottom-[calc(var(--conversation-composer-height,0rem)+var(--spacing-sm))] z-2 flex justify-center"
+        class="pointer-events-none absolute inset-x-0 bottom-[calc(var(--conversation-composer-height,0rem)+var(--spacing-sm))] z-1 flex justify-center"
       >
         <Button
           icon="az az-arrow-down"
@@ -285,15 +295,5 @@
         />
       </div>
     </Transition>
-    <div
-      v-if="slots.composer"
-      ref="composerEl"
-      :data-testid="`${testId}__composer`"
-      :class="COMPOSER_CLASS"
-    >
-      <div :class="COMPOSER_INNER_CLASS">
-        <slot name="composer" />
-      </div>
-    </div>
   </div>
 </template>

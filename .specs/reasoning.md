@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 4
+spec_version: 6
+checksum: 0c1c209ae42d5b2fe7840ea4b32b0dacbd71991fddc239ccff2c43453c83b50c
 template: 2
-checksum: 400ed57896d7c2f072f89ce724616dfa7009b0e8dd7b47c02e12583021b5e8ff
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-18
 ---
 
 # Reasoning — Component Spec
@@ -96,27 +96,25 @@ for the response now.
 | Trigger            | Animation / Transition                                                          | Token                 | Reduced-motion fallback         |
 | ------------------ | ------------------------------------------------------------------------------- | --------------------- | ------------------------------- |
 | streaming label    | `animate-shimmer` on a `text-muted` to `text-default` gradient clipped to the label, under `motion-safe:` | `shimmer` | `motion-reduce:animate-none`; the label stays in `--text-muted` |
-| chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance` on the trailing chevron, which turns 90° (mirrored in right-to-left) | `fast-02` | `motion-reduce:transition-none` |
-| body open / close  | Vue `<Transition>` on the `v-show` body: `transition-[grid-template-rows]` from `0fr` to `1fr` with the content fading, `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none` |
+| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` on the trailing chevron, which turns 90° (mirrored in right-to-left) | `fast-02` | `motion-reduce:transition-none` |
+| body open / close  | Vue `<Transition>` on the `v-show` body: `transition-all` from `0fr` to `1fr` with the content fading, `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none` |
 | label color hover  | `transition-colors`                                                             | `fast-02`             | `motion-reduce:transition-none` |
 
 ## Tokens
 
 | Region | Token                                                                                                                                                |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| label  | `.text-body-sm`, `var(--text-muted)` → hover `var(--text-default)`; at least 32 px tall, 40 px on coarse pointers; `var(--shape-control)` focus ring |
+| label  | `.text-body-sm`, `var(--text-muted)` → hover `var(--text-default)`; at least 32 px tall, 44 px on coarse pointers; `var(--shape-control)` focus ring |
 | trace  | `.text-body-md`, `var(--text-muted)`, a 1 px `border-s var(--border-default)` rule, `var(--spacing-md)`                                              |
 | gaps   | `var(--spacing-xs)`, `var(--spacing-sm)`                                                                                                             |
 
 ## Theme gaps
 
-| Figma variable         | Temporary primitive                       | Follow-up          |
-| ---------------------- | ----------------------------------------- | ------------------ |
-| status-pulse animation | added to primitives/animations/animate.js | done (this change) |
+_None._
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the trigger.
+- Visible focus: the `focus-ring` utility on the trigger.
 - Keyboard map: `Tab` to the trigger, `Enter` / `Space` toggles; `Tab` to Skip thinking.
 - ARIA: a `button` with `aria-expanded` and `aria-controls` the trace; glyphs `aria-hidden`; the completed label (`Thought for 14 seconds`) is announced through the page's one polite live region (`useAnnouncer`) when thinking ends. The trace is not live.
 - Contrast ≥4.5:1 on the muted label and trace.
@@ -144,7 +142,7 @@ for the response now.
 
 - Container queries: none.
 - Narrow: the trigger and Skip wrap.
-- Touch: the trigger is at least 24 px tall, 44 px on coarse pointers; Skip is a small `Button` (44 px on coarse pointers).
+- Touch: the trigger is at least 32 px tall, 44 px on coarse pointers; Skip is a small `Button` (44 px on coarse pointers).
 - Reflow: no horizontal scroll.
 
 ## Performance
@@ -155,7 +153,7 @@ for the response now.
 
 ## Examples
 
-_Examples in `packages/ui/examples/reasoning/`: Default (done, collapsed), Streaming (with skip)._
+_Examples in `packages/ui/examples/reasoning/`: Default (done, collapsed, `duration`), Streaming (with skip and the measured time), Open (two traces bound with `v-model:open`, one with no `duration` reading `Thought for a few seconds`)._
 
 ## Constraints — DO NOT
 

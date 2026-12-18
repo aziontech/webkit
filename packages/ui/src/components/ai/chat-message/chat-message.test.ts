@@ -105,6 +105,11 @@ describe('ChatMessage', () => {
     expect(getByTestId('chat-message__actions')).toMatchTextContent('Copy')
   })
 
+  it('has no open or closed state of its own, so the root carries no data-state', () => {
+    const { getByTestId } = render(ChatMessage, { slots: { default: () => 'Hi' } })
+    expect(getByTestId('chat-message')).not.toHaveAttribute('data-state')
+  })
+
   it('shows the error line and emits retry', async () => {
     const { getByTestId, getByRole, emitted } = render(ChatMessage, {
       props: { status: 'error', errorMessage: 'Connection lost.' },
@@ -639,17 +644,21 @@ describe('ChatMessage', () => {
     })
 
     it('opens the bubble as a field, sends the trimmed text and returns focus to Edit', async () => {
-      const { getByRole, getByTestId, edits, queryByTestId } = renderPrompt()
+      const { getByRole, getByTestId, findByRole, edits, queryByTestId } = renderPrompt()
       const editButton = getByRole('button', { name: 'Edit message' })
       await userEvent.click(editButton)
-      const field = getByRole('textbox', { name: 'Edit your message' }) as HTMLTextAreaElement
+      const field = (await findByRole('textbox', {
+        name: 'Edit your message'
+      })) as HTMLTextAreaElement
       expect(field.value).toBe('How do I purge one URL?')
       await vi.waitFor(() => expect(document.activeElement).toBe(field))
       expect(getByTestId('chat-message__actions')).not.toBeVisible()
+      expect(getByTestId('chat-message__field')).toHaveAttribute('data-slot', 'prompt-input')
+      expect(getByRole('button', { name: 'Cancel' })).toBeTruthy()
       await userEvent.clear(field)
-      expect(getByRole('button', { name: 'Send' })).toBeDisabled()
+      expect(getByRole('button', { name: 'Submit' })).toBeDisabled()
       await userEvent.type(field, '  Purge a wildcard  ')
-      await userEvent.click(getByRole('button', { name: 'Send' }))
+      await userEvent.click(getByRole('button', { name: 'Submit' }))
       expect(edits).toHaveLength(1)
       expect(edits[0]?.[0]).toBeInstanceOf(MouseEvent)
       expect(edits[0]?.[1]).toBe('Purge a wildcard')
@@ -659,23 +668,29 @@ describe('ChatMessage', () => {
       )
     })
 
-    it('cancels on Escape and sends on Ctrl+Enter', async () => {
-      const { getByRole, queryByTestId, edits } = renderPrompt()
+    it('cancels on Escape or Cancel and sends on Enter', async () => {
+      const { getByRole, findByRole, queryByTestId, edits } = renderPrompt()
       await userEvent.click(getByRole('button', { name: 'Edit message' }))
+      await findByRole('textbox', { name: 'Edit your message' })
       await userEvent.keyboard('{Escape}')
       expect(queryByTestId('chat-message__editor')).toBeNull()
       expect(edits).toHaveLength(0)
       await userEvent.click(getByRole('button', { name: 'Edit message' }))
-      const field = getByRole('textbox', { name: 'Edit your message' })
+      await userEvent.click(await findByRole('button', { name: 'Cancel' }))
+      expect(queryByTestId('chat-message__editor')).toBeNull()
+      expect(edits).toHaveLength(0)
+      await userEvent.click(getByRole('button', { name: 'Edit message' }))
+      const field = await findByRole('textbox', { name: 'Edit your message' })
       await userEvent.type(field, ' now')
-      await userEvent.keyboard('{Control>}{Enter}{/Control}')
+      await userEvent.keyboard('{Enter}')
       expect(edits[0]?.[0]).toBeInstanceOf(KeyboardEvent)
       expect(edits[0]?.[1]).toBe('How do I purge one URL? now')
     })
 
     it('has no axe violations while editing', async () => {
-      const { container, getByRole } = renderPrompt()
+      const { container, getByRole, findByRole } = renderPrompt()
       await userEvent.click(getByRole('button', { name: 'Edit message' }))
+      await findByRole('textbox', { name: 'Edit your message' })
       await expectNoA11yViolations(container)
     })
   })

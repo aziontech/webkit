@@ -265,7 +265,9 @@ describe('McpAppFrame', () => {
       }
     })
     expect(getByTestId('mcp-app-frame')).toHaveAttribute('data-loading')
-    expect(getByTestId('mcp-app-frame__loading')).toBeTruthy()
+    expect(getByTestId('mcp-app-frame__loading')).toHaveTextContent('Loading app')
+    expect(getByTestId('mcp-app-frame__spinner')).toHaveAttribute('aria-hidden', 'true')
+    expect(container.querySelector('[data-slot="skeleton"]')).toBeNull()
     expect(container.querySelector('iframe')).toBeNull()
   })
 

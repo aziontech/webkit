@@ -96,6 +96,10 @@ function parseFence(line: string): boolean {
     }
     body.push(current)
   }
+  if (!closed) {
+    const last = (body[body.length - 1] ?? '').trim()
+    if (last === '' || (marker.startsWith(last) && /^[`~]+$/.test(last))) body.pop()
+  }
   blocks.push({ type: 'code', language: fence[2] || 'text', value: body.join('\n'), closed })
   return true
 }

@@ -218,14 +218,14 @@ describe('StreamingResponse', () => {
     expect(table).toHaveAttribute('data-doc-chrome')
   })
 
-  it('draws a closed fence as a filled card with the language and copy in its header', async () => {
+  it('draws a closed fence as the standard bordered CodeBlock with the language and copy in its header', async () => {
     const { findByTestId, getByTestId } = render(StreamingResponse, {
       props: { content: '```bash\nazion deploy\n```' }
     })
     const block = await findByTestId('code-block')
-    expect(block.hasAttribute('data-bordered')).toBe(false)
+    expect(block).toHaveAttribute('data-bordered')
     expect(block).toHaveAttribute('data-size', 'medium')
-    expect(block.classList.contains('rounded-(--shape-card)')).toBe(true)
+    expect(block).toHaveAttribute('data-doc-chrome')
     expect(getByTestId('code-block__label-text')).toMatchTextContent('Shell')
     expect(getByTestId('code-block__label').querySelector('button')).toBeTruthy()
   })
@@ -307,6 +307,16 @@ describe('StreamingResponse', () => {
     expect(scroller?.classList.contains('focus-ring-inset')).toBe(true)
     await rerender({ content: '```bash\nazion purge\n```', streaming: false })
     expect(queryByTestId('streaming-response__pending-code')).toBeNull()
+  })
+
+  it('hides a half-typed closing fence while the code streams', () => {
+    const { getByTestId } = render(StreamingResponse, {
+      props: { content: '```bash\nazion purge\n``', streaming: true }
+    })
+    const code = getByTestId('streaming-response__pending-code')
+    expect(code).toHaveAttribute('data-doc-chrome')
+    expect(code.querySelector('pre')?.textContent).not.toContain('`')
+    expect(code.querySelectorAll('pre > span')).toHaveLength(1)
   })
 
   it('does not re-render a closed code block while later tokens stream in', async () => {

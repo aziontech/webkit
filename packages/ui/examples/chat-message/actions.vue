@@ -15,6 +15,7 @@
   const feedback = ref(null)
   const versions = ref(['first'])
   const version = ref(0)
+  const notice = ref('')
 
   function retry() {
     versions.value = [...versions.value, 'next']
@@ -23,7 +24,7 @@
 </script>
 
 <template>
-  <div class="w-full max-w-(--container-3xl)">
+  <div class="flex w-full max-w-(--container-3xl) flex-col gap-(--spacing-sm)">
     <ChatMessage timestamp="10:44">
       <StreamingResponse
         :content="answer"
@@ -40,6 +41,8 @@
           retryable
           branchable
           @retry="retry"
+          @share="notice = 'Link to the response copied.'"
+          @branch="notice = 'New chat opened from this response.'"
         >
           <template
             v-if="versions.length > 1"
@@ -53,5 +56,11 @@
         </ChatMessage.Actions>
       </template>
     </ChatMessage>
+    <p
+      role="status"
+      class="text-body-sm text-(--text-muted)"
+    >
+      {{ notice }}
+    </p>
   </div>
 </template>

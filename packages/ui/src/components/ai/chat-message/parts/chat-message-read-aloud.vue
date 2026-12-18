@@ -78,7 +78,7 @@
   >
     <IconButton
       v-bind="$attrs"
-      :icon="speaking ? 'az az-circle-stop' : 'az az-volume-up'"
+      :icon="speaking ? 'az az-stop-fill' : 'az az-volume-up'"
       :aria-label="label"
       :data-testid="testId"
       :data-speaking="speaking || null"

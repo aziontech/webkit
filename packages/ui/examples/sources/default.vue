@@ -16,27 +16,35 @@
       href: 'https://github.com/aziontech/azion',
       description: 'Purge URLs, wildcards and cache keys from a terminal.',
       site: 'GitHub',
-      icon: 'az az-github',
+      icon: 'az-color az-github',
       publisher: 'aziontech'
     },
     {
-      title: 'HTTP Caching (RFC 9111)',
+      title: 'HTTP caching',
       href: 'https://www.w3.org/Protocols/',
-      description: 'How caches store responses and when they must ask the origin again.',
+      description:
+        'How browsers and shared caches store a response and when they ask the origin again.',
+      site: 'W3C',
       publisher: 'World Wide Web Consortium',
       publishedAt: '2022-06-01'
     },
     {
-      title: 'Cache-Control',
-      href: 'https://www.npmjs.com/package/cache-control',
-      description: 'A package that writes Cache-Control headers.',
+      title: '@aziontech/ui',
+      href: 'https://www.npmjs.com/package/@aziontech/ui',
+      description: 'The Vue components of the Azion design system.',
+      site: 'npm',
+      icon: 'az-color az-npm',
       cited: false
     }
   ]
 </script>
 
 <template>
-  <div class="w-full max-w-(--container-md)">
+  <div class="flex w-full max-w-(--container-md) flex-col gap-(--spacing-sm)">
+    <p class="m-0 text-body-md text-(--text-default)">
+      Run a purge from Real-Time Purge or the Azion CLI. It reaches every data center in a few
+      seconds, and the next request fetches the object from the origin again.
+    </p>
     <Sources :items="items" />
   </div>
 </template>

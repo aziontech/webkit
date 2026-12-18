@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 6
+spec_version: 9
+checksum: 710334caec1e0f78b1811f2775508bc350bb66af7311f5498a763fd1d64b574b
 template: 2
-checksum: 349f72ec11af1847c6d31b2797466a617bc28dbbd160740884a81887c1640498
 created: 2026-11-11
-last_updated: 2026-12-15
+last_updated: 2026-12-18
 ---
 
 # Sources — Component Spec
@@ -76,15 +76,6 @@ or its first letter on a colour of its own, so three sources never look alike.
 </template>
 ```
 
-## Sub-components
-
-_None. Data-driven: a source list is a record set the response already holds, like table rows.
-Exports: `"./sources"`; exported type `SourcesItem` (`title`, `href?`, `description?`, `site?`,
-`image?`, `icon?`, `publisher?`, `publishedAt?`, `cited?`) from `sources/types.ts`, shared with
-`StreamingResponse` and `Citation`. Private parts: `parts/sources-mark.vue` draws one round mark
-(stacked in the toggle and leading each row), `parts/sources-link.vue` one row of the list, and `parts/sources-item.vue` the `Citation` card row.
-Composed DS components: none._
-
 ## Props
 
 | Prop          | Type            | Default | Required | JSDoc                                                                                                             |
@@ -92,6 +83,13 @@ Composed DS components: none._
 | `items`       | `SourcesItem[]` | `[]`    | false    | The sources behind the response, in citation order; item `n` is what `[n]` points at.                             |
 | `title`       | `string`        | `''`    | false    | Label of the toggle that opens the list. Empty shows `Sources` and names the toggle with the count (`3 sources`). |
 | `defaultOpen` | `boolean`       | `false` | false    | Initial open state when uncontrolled.                                                                             |
+
+Data-driven: a source list is a record set the response already holds, like table rows.
+Exports: `"./sources"`; exported type `SourcesItem` (`title`, `href?`, `description?`, `site?`,
+`image?`, `icon?`, `publisher?`, `publishedAt?`, `cited?`) from `sources/types.ts`, shared with
+`StreamingResponse` and `Citation`. Private parts: `parts/sources-mark.vue` draws one round mark
+(stacked in the toggle and leading each row), and `parts/sources-link.vue` one row of the list, the same row the `Citation` card draws.
+Composed DS components: none.
 
 ## v-model
 
@@ -110,8 +108,9 @@ _No slots._
 ## States
 
 - `data-state="open|closed"` on the root, the toggle and its chevron; renders nothing when `items` is empty.
+- Not applicable: `disabled`, `readonly`, `invalid`, `loading`, `error` (the list is data the response already holds) and `empty` (it renders nothing).
 - The root is a full-width column: the toggle, then the list.
-- Toggle: the marks of the first three cited items (all items when none is cited), overlapping by 8 px; `+N` (`sources.extra`) when more items follow; `title` or `Sources`; a chevron that points to the inline end and turns down when open. The marks stay in place while the list is open. A mark is the site's favicon (`image`), else its logo (`icon`; the Azion glyph takes `text-(--primary)`), else its first letter on a colour of its own.
+- Toggle: the marks of the first three cited items (all items when none is cited), overlapping by 8 px; `+N` (`sources.extra`) when more items follow; `title` or `Sources`; a chevron in a 16 px box that points to the inline end and turns down when open. The marks stay in place while the list is open. A mark is the site's favicon (`image`), else its logo (`icon`; the Azion glyph takes `text-(--primary)`), else its first letter on a colour of its own.
 - List: the cited group, then More (`cited: false`) with a label over each when both exist; otherwise one unlabelled list. One `li` per source.
 - Row: a link to `href` (a safe URL; `target="_blank"` for an external URL) holding the 20 px mark on the title's first line, the title on one line and one muted line under it: the `description` snippet, else `site · publisher · date` (medium date in the reader's locale; parts it lacks are left out; none, a one-line row). Both lines cut with an ellipsis. Hover fills the row; the fill is inset 1 px top and bottom so two filled rows never touch. An unsafe `href` draws the row as plain text with no hover.
 - Mark: favicon (`image`, a safe URL), else `icon`, else the first letter of the site on one of seven `--chart-series-*` colours picked by a stable hash of the host; a favicon that fails to load falls back to the letter.
@@ -121,8 +120,8 @@ _No slots._
 | Trigger              | Animation / Transition                                                                                                                                                                                                              | Token                                               | Reduced-motion fallback         |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
 | toggle and row hover | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                                       | `fast-02`                                           | `motion-reduce:transition-none` |
-| list open/close      | Vue `Transition` on the list: `grid-rows-[0fr] opacity-0` ↔ `grid-rows-[1fr] opacity-100`; enter `transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-entrance`, leave `duration-fast-02 ease-productive-exit` | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none` |
-| chevron              | `transition-[rotate] duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`                                                                                                                                      | `fast-02`                                           | `motion-reduce:transition-none` |
+| list open/close      | Vue `Transition` on the list: `grid-rows-[0fr]` ↔ `grid-rows-[1fr]`, its content `*:opacity-0` ↔ `*:opacity-100`; enter `transition-all duration-fast-02 ease-productive-entrance` with `*:transition-opacity *:duration-fast-02 *:ease-productive-entrance`, leave the same with `ease-productive-exit` (the `Reasoning` disclosure) | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none`, `*:motion-reduce:transition-none` |
+| chevron              | `transition-transform duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`                                                                                                  | `fast-02`                                           | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -130,7 +129,7 @@ _No slots._
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | toggle      | `.text-body-sm`, `var(--text-muted)`, hover `var(--text-default)`, `var(--shape-control)`, at least 32 px tall; `var(--spacing-xs)` between marks, count, label and chevron                                                            |
 | mark        | 20 px circles; favicon or icon on `var(--bg-surface-raised)` with `var(--border-default)`; a letter on `var(--chart-series-n)` mixed 30% into `var(--bg-surface-raised)`, ringed in the series colour; overlap ring `var(--bg-canvas)` |
-| row         | `var(--spacing-2xs)` / `var(--spacing-xs)` padding, `var(--spacing-xs)` gap, `var(--shape-control)`, hover `var(--bg-hover)`; title `.text-label-md` `var(--text-default)`; line `.text-body-xs` `var(--text-muted)`                   |
+| row         | `var(--spacing-2xs)` inline and `var(--spacing-xs)` block padding, `var(--spacing-xs)` gap, `var(--shape-control)`, hover `var(--bg-hover)`; title `.text-label-md` `var(--text-default)`; line `.text-body-xs` `var(--text-muted)`                   |
 | group label | `.text-label-sm`, `var(--text-muted)`                                                                                                                                                                                                  |
 
 ## Theme gaps
@@ -139,14 +138,15 @@ _None._
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: the toggle shows `focus-visible:ring-2 focus-visible:ring-(--ring-color)`; rows show an inset ring.
+- Visible focus: the toggle shows the `focus-ring` theme utility; the rows show `focus-ring-inset`, so the ring is not clipped by the list's `overflow-hidden` reveal. Both draw the ring token `--ring-color`.
 - Keyboard map: `Tab` reaches the toggle, `Enter` / `Space` opens or closes the list; `Tab` then walks the links in order.
 - ARIA: the toggle is a `button` with `aria-expanded` and `aria-controls` on the list, named `3 sources` (it holds the visible `Sources`, WCAG 2.5.3) or by `title`; the marks and `+N` are `aria-hidden`, and `+N` is drawn as generated content (`data-extra`, like a letter mark's `data-letter`), so the toggle's visible text stays the word inside its name (axe `label-content-name-mismatch`); each group is a `ul`, labelled Citations or More when both exist; each source is a link named by its title and its line.
 - WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 - Touch: the toggle grows to 44 px on coarse pointers.
 - External links open in a new tab (`target="_blank"`, `rel`, and the `common.newTab` hint for screen readers).
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): a plain row; an unsafe `image` is dropped.
-- Contrast: the letter is `--text-default` on a 30% tint; the series ring is a solid mark (Lc 30).
+- Contrast, documented pairs only: the toggle is `--text-muted` on the message surface (`--text-default` on hover); the title is `--text-default` and the line `--text-muted` on `--bg-surface` or `--bg-canvas`, with the row's `--bg-hover` fill; the letter is `--text-default` on a 30% tint; the series ring is a solid mark (Lc 30).
+- Extension points (`CODE_QUALITY.md` § 3.5): the root carries `data-slot="sources"` and the `data-testid` fallback `sources` (a consumer `data-testid` wins; the toggle is `__trigger`); a consumer `class` and every attribute reach the root through `$attrs`. `SourcesProps` and `SourcesItem` are exported from `./sources`.
 
 ## Internationalization
 
@@ -157,7 +157,9 @@ _None._
 | `sources.extra` | `+{count}`                   | —             |
 | `sources.label` | `Sources`                    | `title`       |
 | `sources.more`  | `More`                       | —             |
+| `common.newTab` | `(opens in a new tab)`       | —             |
 
+- `common.newTab` is the one shared string: it is read (visually hidden) after the title of a row that opens in a new tab; there is no override prop.
 - Formatting: `Intl.PluralRules` and `Intl.NumberFormat` through `t()`; `publishedAt` with `Intl.DateTimeFormat` (`dateStyle: 'medium'`), a date-only string kept on its day.
 
 ## Right-to-left
@@ -182,7 +184,7 @@ _None._
 
 ## Examples
 
-_Examples in `packages/ui/examples/sources/`: Default (the toggle, closed, with `+N`; one source under More), Open (the list open)._
+_Examples in `packages/ui/examples/sources/`: Default (the toggle, closed, with `+N`, under an answer; a site icon, a colour favicon from the icon set and letter marks; one source under More), Open (the list open with `default-open`), WithTitle (justified: the only render of the `title` prop, which replaces the count name `Sources` and its `3 sources` accessible name, and of `v-model:open` bound to the parent)._
 
 ## Constraints — DO NOT
 

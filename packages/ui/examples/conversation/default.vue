@@ -18,7 +18,7 @@
   <div
     class="flex h-[32rem] w-full max-w-(--container-3xl) flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default)"
   >
-    <Conversation>
+    <Conversation aria-label="Chat with the AI assistant">
       <ChatMessageRoot
         from="user"
         timestamp="10:41"

@@ -22,7 +22,7 @@
       title="cache-rules.json"
       description="Cache settings for storefront"
       meta="1 KB, JSON"
-      icon="az az-code"
+      icon="az az-json"
       :copy-value="rules"
       openable
       @open="opened = true"

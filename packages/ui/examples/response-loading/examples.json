@@ -5,7 +5,7 @@
     {
       "name": "Default",
       "group": "Variants",
-      "summary": "Use while a text response is being generated: `variant=\"inline\"`, the default, pulses three dots beside `Generating a response`, shown only after the default one-second delay so a fast response never flickers.",
+      "summary": "Use while a text response is being generated: `variant=\"inline\"`, the default, shows a spinner beside the shimmering text `Generating a response`, shown only after the default one-second delay so a fast response never flickers.",
       "file": "default.vue"
     },
     {

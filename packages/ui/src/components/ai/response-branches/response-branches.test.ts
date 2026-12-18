@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render } from '@testing-library/vue'
+import userEvent from '@testing-library/user-event'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
@@ -111,7 +112,16 @@ describe('ResponseBranches', () => {
     const view = render(Default)
     expect(view.getByTestId('response-branches__status')).toMatchTextContent('Version 3 of 3')
     await expectNoA11yViolations(view.container)
-    await fireEvent.click(view.getByRole('button', { name: 'Regenerate response' }))
+    const retry =
+      view.queryByRole('button', { name: 'Try again' }) ??
+      (await (async () => {
+        await waitFor(() =>
+          expect(view.getByRole('button', { name: 'More actions' })).toBeEnabled()
+        )
+        await userEvent.click(view.getByRole('button', { name: 'More actions' }))
+        return view.findByRole('menuitem', { name: 'Try again' })
+      })())
+    await userEvent.click(retry)
     await new Promise((resolve) => setTimeout(resolve, 900))
     await nextTick()
     expect(view.getByTestId('response-branches__status')).toMatchTextContent('Version 4 of 4')

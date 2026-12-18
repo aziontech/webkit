@@ -113,13 +113,12 @@
           :code="block.value"
           :language="block.language"
           :show-line-numbers="false"
-          :bordered="false"
           size="medium"
           show-label
           dir="ltr"
           data-doc-chrome
           :class="BLOCK_CLASS"
-          class="rounded-(--shape-card) bg-(--bg-surface-raised) [--code-block-max-height:none]"
+          class="[--code-block-max-height:none]"
         />
         <StreamingResponsePendingCode
           v-else-if="block.type === 'code'"

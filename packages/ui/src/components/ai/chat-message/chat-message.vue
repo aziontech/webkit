@@ -1,12 +1,22 @@
 <script setup lang="ts">
-  import { computed, inject, nextTick, onMounted, provide, ref, useAttrs, watch } from 'vue'
+  import { useEventListener } from '@vueuse/core'
+  import {
+    computed,
+    defineAsyncComponent,
+    inject,
+    nextTick,
+    onMounted,
+    provide,
+    ref,
+    useAttrs,
+    watch
+  } from 'vue'
 
-  import { useShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
-  import Textarea from '../../input/textarea/textarea.vue'
   import { ConversationInjectionKey } from '../conversation/injection-key'
+  import type { PromptInputFile, PromptInputReference } from '../prompt-input/types'
   import ResponseLoading from '../response-loading/response-loading.vue'
   import type { ChatMessageFrom, ChatMessageStatus } from './injection-key'
   import { ChatMessageInjectionKey } from './injection-key'
@@ -53,7 +63,7 @@
     edit: [event: MouseEvent | KeyboardEvent, text: string]
   }>()
 
-  /** A user message is open for editing: the bubble turns into a field with Cancel and Send. Supports v-model:editing. */
+  /** A user message is open for editing: the bubble turns into a field with Cancel and Submit. Supports v-model:editing. */
   const editing = defineModel<boolean>('editing', { default: false })
 
   const slots = defineSlots<{
@@ -63,9 +73,10 @@
     actions?(): unknown
   }>()
 
+  const PromptInput = defineAsyncComponent(() => import('../prompt-input/prompt-input.vue'))
+
   const attrs = useAttrs()
   const { t } = useTranslate({ chatMessage: en.chatMessage })
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const conversation = inject(ConversationInjectionKey, null)
 
   const testId = computed<string>(
@@ -83,7 +94,8 @@
   const showActions = () => props.status === 'success' && (Boolean(slots.actions) || showTime())
 
   const bodyEl = ref<HTMLElement | null>(null)
-  const editorEl = ref<InstanceType<typeof Textarea> | null>(null)
+  const editorEl = ref<{ focus?: () => void } | null>(null)
+  const editorWrapEl = ref<HTMLElement | null>(null)
   const draft = ref<string>('')
   const isEditing = computed<boolean>(() => editing.value && props.from === 'user')
   let returnFocus: HTMLElement | null = null
@@ -118,9 +130,17 @@
       const active = globalThis.document?.activeElement
       returnFocus = active instanceof HTMLElement ? active : null
       await nextTick()
-      editorEl.value?.focus()
+      editorEl.value?.focus?.()
     },
     { flush: 'pre' }
+  )
+
+  watch(
+    editorEl,
+    (editor) => {
+      if (isEditing.value) editor?.focus?.()
+    },
+    { flush: 'post' }
   )
 
   async function closeEditor(): Promise<void> {
@@ -137,19 +157,21 @@
     void closeEditor()
   }
 
-  function onEditorKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      void closeEditor()
-    } else if (
-      shortcutsEnabled.value &&
-      event.key === 'Enter' &&
-      (event.metaKey || event.ctrlKey)
-    ) {
-      event.preventDefault()
-      send(event)
-    }
+  function onEditorSubmit(
+    event: MouseEvent | KeyboardEvent,
+    payload: { value: string; references: PromptInputReference[]; files: PromptInputFile[] }
+  ): void {
+    draft.value = payload.value
+    send(event)
   }
+
+  function onEditorKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || event.defaultPrevented) return
+    event.preventDefault()
+    void closeEditor()
+  }
+
+  useEventListener(editorWrapEl, 'keydown', onEditorKeydown)
 
   provide(ChatMessageInjectionKey, {
     from: computed(() => props.from),
@@ -174,7 +196,8 @@
 
   const CONTENT_CLASS =
     'flex min-w-0 flex-col gap-(--spacing-sm) text-body-prose-md text-(--text-default) break-words ' +
-    'data-[from=user]:rounded-(--shape-card) data-[from=user]:rounded-ee-none data-[from=user]:bg-(--bg-surface-raised) ' +
+    'data-[from=user]:rounded-(--shape-card) data-[from=user]:rounded-ee-none data-[from=user]:border data-[from=user]:border-(--border-muted) ' +
+    'data-[from=user]:bg-(--bg-surface-raised) ' +
     'data-[from=user]:px-(--spacing-md) data-[from=user]:py-(--spacing-sm) ' +
     'data-[from=system]:text-body-sm data-[from=system]:text-(--text-muted) data-[from=system]:text-center'
 </script>
@@ -213,36 +236,28 @@
       />
       <div
         v-else-if="isEditing"
+        ref="editorWrapEl"
         :data-testid="`${testId}__editor`"
-        class="flex w-full min-w-0 flex-col gap-(--spacing-sm) rounded-(--shape-card) bg-(--bg-selected) p-(--spacing-sm)"
+        class="flex w-full min-w-0 flex-col"
       >
-        <Textarea
+        <PromptInput
           ref="editorEl"
           v-model="draft"
-          auto-resize
-          :min-rows="1"
           :max-rows="12"
           :aria-label="t('chatMessage.editField')"
           :data-testid="`${testId}__field`"
-          @keydown="onEditorKeydown"
-        />
-        <div class="flex items-center justify-end gap-(--spacing-xs)">
-          <Button
-            :label="t('chatMessage.cancel')"
-            variant="outline"
-            size="medium"
-            :data-testid="`${testId}__cancel`"
-            @click="closeEditor"
-          />
-          <Button
-            :label="t('chatMessage.send')"
-            variant="primary"
-            size="medium"
-            :disabled="!draft.trim()"
-            :data-testid="`${testId}__send`"
-            @click="send"
-          />
-        </div>
+          @submit="onEditorSubmit"
+        >
+          <template #end>
+            <Button
+              :label="t('chatMessage.cancel')"
+              variant="ghost"
+              size="medium"
+              :data-testid="`${testId}__cancel`"
+              @click="closeEditor"
+            />
+          </template>
+        </PromptInput>
       </div>
       <div
         v-else

@@ -63,12 +63,10 @@ describe('Citation', () => {
     expect(chip).toHaveAttribute('aria-expanded', 'true')
     const panel = card()!
     expect(panel).toMatchTextContent('Azion')
-    expect(panel.querySelector('[data-testid="citation__item__meta"]')).toMatchTextContent(
+    expect(panel.querySelector('[data-testid="citation__item__line"]')).toMatchTextContent(
       'Azion · Acme Inc. · Jun 16, 2019'
     )
-    expect(
-      panel.querySelector('[data-testid="citation__item"] [data-size="medium"]')
-    ).not.toBeNull()
+    expect(panel.querySelector('[data-testid="citation__item"] [data-size="small"]')).not.toBeNull()
     expect(panel).not.toMatchTextContent('Removes cached objects')
     const link = panel.querySelector('a')!
     expect(link).toHaveAttribute('href', 'https://www.azion.com/en/documentation/')
@@ -104,7 +102,9 @@ describe('Citation', () => {
     expect(getByTestId('citation__more')).toMatchTextContent('+2')
     await fireEvent.click(chip)
     const panel = card()!
-    const items = panel.querySelectorAll('li [data-testid="citation__item"]')
+    const items = panel.querySelectorAll(
+      '[data-testid="citation__row"] [data-testid="citation__item"]'
+    )
     expect(items).toHaveLength(3)
     expect(items[0]).toMatchTextContent('Real-Time Purge')
     expect(items[1]).toMatchTextContent('github.com')
@@ -117,22 +117,23 @@ describe('Citation', () => {
   it('leaves out the publisher or the date the source does not have', async () => {
     const { getByRole } = render(Citation, { props: { indexes: [2, 3], sources } })
     await fireEvent.click(getByRole('button'))
-    const metas = card()!.querySelectorAll('[data-testid="citation__item__meta"]')
+    const metas = card()!.querySelectorAll('[data-testid="citation__item__line"]')
     expect(metas).toHaveLength(2)
     expect(metas[0]).toMatchTextContent(/^github\.com · Acme Inc\.$/)
     expect(metas[1]).toMatchTextContent(/^w3\.org$/)
   })
 
-  it('draws the rows with the menu row type and no hover fill or underline', async () => {
+  it('draws the rows as the Sources rows, with the hover fill and a divider between them', async () => {
     const { getByRole } = render(Citation, { props: { indexes: [1, 2], sources } })
     await fireEvent.click(getByRole('button'))
     const panel = card()!
-    const link = panel.querySelector<HTMLElement>('[data-testid="citation__item__link"]')!
-    expect(link.className).toContain('text-label-sm')
+    const link = panel.querySelector<HTMLElement>('a[data-testid="citation__item"]')!
+    expect(link).toHaveAttribute('data-link', '')
+    expect(link.className).toContain('data-[link]:hover:bg-(--bg-hover)')
     expect(link.className).toContain('no-underline')
     expect(panel.innerHTML).not.toContain('hover:underline')
-    expect(panel.innerHTML).not.toContain('hover:bg-')
     expect(panel.querySelector('ol')).toHaveClass('divide-y')
+    expect(panel.querySelectorAll('[data-testid="citation__row"]')).toHaveLength(2)
   })
 
   it('moves Tab from the chip through every link in the card', async () => {

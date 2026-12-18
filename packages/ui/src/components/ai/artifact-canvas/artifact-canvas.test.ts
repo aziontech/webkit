@@ -8,7 +8,7 @@ import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
-import ArtifactCanvas from './artifact-canvas.vue'
+import ArtifactCanvas, { type ArtifactCanvasType } from './artifact-canvas.vue'
 
 afterEach(() => cleanup())
 
@@ -128,6 +128,18 @@ describe('ArtifactCanvas', () => {
     expect(icon.hasAttribute('data-streaming')).toBe(true)
     expect(icon.classList.contains('data-[streaming]:animate-status-pulse')).toBe(true)
     expect(icon.classList.contains('motion-reduce:animate-none')).toBe(true)
+  })
+
+  it.each<[string, ArtifactCanvasType, string]>([
+    ['top-orders.sql', 'code', 'az-sql'],
+    ['cache-rules.json', 'code', 'az-json'],
+    ['cache-migration-plan.md', 'document', 'az-markdown'],
+    ['cache-hits.csv', 'table', 'az-table'],
+    ['worker.ts', 'code', 'az-code'],
+    ['Launch checklist', 'document', 'az-file']
+  ])('marks %s (%s) with %s', (title, type, glyph) => {
+    const { container } = render(ArtifactCanvas, { props: { title, type } })
+    expect(container.querySelector('header i')!.classList.contains(glyph)).toBe(true)
   })
 
   it('focus() moves focus to the title', async () => {

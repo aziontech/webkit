@@ -3,6 +3,7 @@
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
+  import { languageIcon } from '../../../code/code-block/lib/file-icon'
   import { languageName } from '../../../code/code-block/lib/language-name'
 
   defineOptions({ name: 'StreamingResponsePendingCode', inheritAttrs: false })
@@ -14,35 +15,39 @@
     language?: string
   }
 
-  withDefaults(defineProps<StreamingResponsePendingCodeProps>(), {
+  const props = withDefaults(defineProps<StreamingResponsePendingCodeProps>(), {
     code: '',
     language: ''
   })
 
   const attrs = useAttrs()
+  const icon = computed<string>(() => languageIcon(props.language) ?? 'az az-code')
   const { t } = useTranslate({ codeBlock: en.codeBlock })
   const testId = computed<string | undefined>(() => {
     const id = attrs['data-testid']
     return typeof id === 'string' ? id : undefined
   })
 
+  const lines = computed<string[]>(() => props.code.split('\n'))
+
   const CODE_CLASS =
-    'm-0 overflow-x-auto px-(--spacing-lg) pb-(--spacing-sm) text-label-code-md text-(--text-default) ' +
+    'm-0 overflow-x-auto py-(--spacing-sm) text-label-code-md text-(--text-default) ' +
     'outline-none focus-ring-inset'
 </script>
 
 <template>
   <div
+    v-bind="$attrs"
     dir="ltr"
     :data-testid="testId"
-    class="flex flex-col overflow-clip rounded-(--shape-card) bg-(--bg-surface-raised)"
+    class="@container flex flex-col overflow-clip rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface)"
   >
     <div
-      class="flex h-10 shrink-0 items-center gap-(--spacing-xs) ps-(--spacing-lg) pe-(--spacing-sm) text-(--text-muted)"
+      class="flex h-10 shrink-0 items-center gap-(--spacing-xs) border-b border-(--border-default) ps-(--spacing-lg) pe-(--spacing-sm) text-(--text-muted)"
     >
       <span class="text-label-code-sm flex size-4 shrink-0 items-center justify-center">
         <i
-          class="az az-code"
+          :class="icon"
           aria-hidden="true"
         />
       </span>
@@ -53,6 +58,10 @@
     <pre
       tabindex="0"
       :class="CODE_CLASS"
-      >{{ code }}</pre>
+    ><span
+      v-for="(line, index) in lines"
+      :key="index"
+      class="block px-(--spacing-sm) py-(--spacing-2xs) @sm:px-(--spacing-lg)"
+    >{{ line || ' ' }}</span></pre>
   </div>
 </template>

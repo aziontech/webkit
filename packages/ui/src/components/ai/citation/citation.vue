@@ -1,15 +1,16 @@
 <script setup lang="ts">
-  import { computed, onScopeDispose, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, inject, onScopeDispose, ref, useAttrs, useId, watch } from 'vue'
 
-  import { useTranslate } from '../../../composables/use-translate'
+  import { LocaleInjectionKey, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import { safeHref } from '../../../utils/safe-href'
   import HoverCard from '../../overlay/hover-card/hover-card.vue'
   import HoverCardContent from '../../overlay/hover-card/hover-card-content/hover-card-content.vue'
   import HoverCardTrigger from '../../overlay/hover-card/hover-card-trigger/hover-card-trigger.vue'
-  import SourcesItemPart from '../sources/parts/sources-item.vue'
+  import SourcesLink from '../sources/parts/sources-link.vue'
   import SourcesMark from '../sources/parts/sources-mark.vue'
   import type { SourcesItem } from '../sources/types'
-  import { sourceName, sourceSite } from '../sources/types'
+  import { sourceMeta, sourceName, sourceSite } from '../sources/types'
 
   defineOptions({
     name: 'Citation',
@@ -30,10 +31,14 @@
   interface CitedSource {
     index: number
     item: SourcesItem
+    href: string
+    external: boolean
+    meta: string
   }
 
   const attrs = useAttrs()
-  const { t } = useTranslate({ citation: en.citation })
+  const { t, locale } = useTranslate({ citation: en.citation })
+  const context = inject(LocaleInjectionKey, null)
   const cardId = `${useId()}-card`
 
   const open = ref<boolean>(false)
@@ -43,7 +48,17 @@
   const cited = computed<CitedSource[]>(() =>
     props.indexes.flatMap((index) => {
       const item = props.sources[index - 1]
-      return item ? [{ index, item }] : []
+      if (!item) return []
+      const href = safeHref(item.href) ?? ''
+      return [
+        {
+          index,
+          item,
+          href,
+          external: /^https?:\/\//i.test(href),
+          meta: sourceMeta(item, locale.value, context?.timeZone?.value)
+        }
+      ]
     })
   )
   const first = computed<CitedSource | undefined>(() => cited.value[0])
@@ -145,16 +160,20 @@
       <ol
         :id="cardId"
         :data-testid="`${testId}__list`"
-        class="m-0 flex list-none flex-col divide-y divide-(--border-default) p-0"
+        class="-m-(--spacing-md) flex list-none flex-col divide-y divide-(--border-default) p-0"
       >
         <li
           v-for="(source, i) in cited"
           :key="`${i}-${source.index}`"
-          class="py-(--spacing-sm) first:pt-0 last:pb-0"
+          :data-testid="`${testId}__row`"
+          class="min-w-0 p-(--spacing-2xs)"
         >
-          <SourcesItemPart
+          <SourcesLink
+            :test-id="`${testId}__item`"
             :item="source.item"
-            :data-testid="`${testId}__item`"
+            :href="source.href"
+            :target="source.external ? '_blank' : ''"
+            :line="source.meta"
           />
         </li>
       </ol>
