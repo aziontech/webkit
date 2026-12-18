@@ -51,3 +51,31 @@ export function filterSidebarMenuGroups(
     }))
     .filter((group) => group.items.length > 0)
 }
+
+export function searchSidebarMenuTree(
+  groups: SidebarMenuGroupNode[],
+  query: string
+): SidebarMenuGroupNode[] {
+  const folded = fold(query.trim())
+  if (!folded) return []
+  const places = new Map<string, SidebarMenuNode[]>()
+  const visit = (level: SidebarMenuGroupNode[], trail: string[]) => {
+    for (const group of level) {
+      const place = (group.label ? [...trail, group.label] : trail).join(' / ')
+      const walk = (node: SidebarMenuNode) => {
+        if (node.type === 'drill') {
+          visit(levelGroupsOf(node), [...trail, node.label])
+        } else if (node.children?.length) {
+          node.children.forEach(walk)
+        } else if (fold(node.label).includes(folded)) {
+          const rows = places.get(place) ?? []
+          rows.push(node)
+          places.set(place, rows)
+        }
+      }
+      group.items.forEach(walk)
+    }
+  }
+  visit(groups, [])
+  return [...places].map(([label, items]) => (label ? { label, items } : { items }))
+}

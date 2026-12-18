@@ -34,9 +34,7 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'sidebar-menu-back')
 
-  const isVisible = computed(
-    () => (ctx.backHost.value !== null || props.href !== '') && !ctx.filterShown.value
-  )
+  const isVisible = computed(() => ctx.backHost.value !== null || props.href !== '')
 
   const destination = computed(() => {
     const levels = ctx.levels.value
@@ -140,6 +138,7 @@
   const onCrumbClick = (depth: number) => ctx.popTo(depth)
 
   const registerElement = (el: globalThis.Element | ComponentPublicInstance | null) => {
+    if (ctx.filterShown.value) return
     ctx.setBackElement(el as globalThis.HTMLElement | null)
   }
 </script>

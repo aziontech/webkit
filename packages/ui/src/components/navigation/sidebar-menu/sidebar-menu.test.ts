@@ -1286,24 +1286,49 @@ describe('SidebarMenu', () => {
       await expectNoA11yViolations(container)
     })
 
-    it('takes the place of the Back trail while it shows', async () => {
+    it('keeps the Back trail above it, also while it holds a query', async () => {
       const { container } = render(WithFilter)
-      await field()
-      expect(container.querySelector('[data-slot="sidebar-menu-back"]')).toBeNull()
-      await userEvent.click(
-        document.querySelector<HTMLElement>('[data-testid="sidebar-menu-filter__picker"]')!
-      )
-      const blocks = await waitFor(() => {
-        const item = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')].find(
-          (row) => row.textContent?.includes('Blocks')
+      const input = await field()
+      const trail = () => container.querySelector('[data-slot="sidebar-menu-back"]')
+      expect(trail()?.textContent).toContain('Components')
+      await userEvent.type(input, 'tab')
+      expect(trail()).not.toBeNull()
+      const crumb = container.querySelector<HTMLElement>(
+        '[data-testid="sidebar-menu-back__crumb"]'
+      )!
+      await userEvent.click(crumb)
+      await waitFor(() => expect(current(container)).toBeUndefined())
+    })
+
+    it('searches the whole tree when the scope is Everywhere', async () => {
+      const { container } = render(WithFilter)
+      const input = await field()
+      await userEvent.type(input, 'tab')
+      const scope = await waitFor(() => {
+        const group = container.querySelector<HTMLElement>(
+          '[data-testid="sidebar-menu-filter__scope"]'
         )
-        if (!item) throw new Error('no picker row yet')
-        return item
+        if (!group) throw new Error('no scope switch yet')
+        return group
       })
-      await userEvent.click(blocks)
+      expect(scope.getAttribute('aria-label')).toBe('Search scope')
+      const options = [...scope.querySelectorAll<HTMLElement>('button')]
+      expect(
+        options.map((option) => option.textContent?.replace(/[\u2068\u2069]/g, '').trim())
+      ).toEqual(['In Components · 2', 'Everywhere · 4'])
+      await userEvent.click(options[1])
       await waitFor(() =>
-        expect(container.querySelector('[data-slot="sidebar-menu-back"]')).not.toBeNull()
+        expect(rows(container)).toEqual(['Table', 'Tabs', 'View Table', 'Tables'])
       )
+      const open = container.querySelector(
+        '[data-slot="sidebar-menu-sub-content"][data-state="open"]'
+      )
+      expect(open?.textContent).toContain('Blocks')
+      expect(open?.textContent).toContain('Patterns')
+      await expectNoA11yViolations(container)
+      await userEvent.clear(input)
+      await userEvent.type(input, 'zzz')
+      await waitFor(() => expect(rows(container)).toEqual([]))
     })
 
     it('narrows the rows as you type and says when nothing matches', async () => {

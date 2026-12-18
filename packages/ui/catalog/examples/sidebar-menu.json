@@ -45,7 +45,7 @@
    "name": "WithFilter",
    "title": "With filter",
    "group": "Behavior",
-   "summary": "Use `SidebarMenuFilter` when a drill level can hold a long list, such as every component of a design system. It shows on a level with more than 20 rows (`threshold`): the field narrows the level's rows as you type, `Escape` clears it, `ArrowDown` moves to the first row and `Enter` opens the first match. When nothing matches, the list says so. The grid button lists the other levels of the parent, so the reader can jump from Components to Blocks without the trail. It is a companion part: import it on its own, beside `SidebarMenu.Back`, and it renders nothing on a short level or in the icon rail.",
+   "summary": "Use `SidebarMenuFilter` when a drill level can hold a long list, such as every component of a design system. It shows on a level with more than 20 rows (`threshold`): the field narrows the level's rows as you type under the Back trail, which stays so every level above is one tap away. While you type, the scope switch picks `In Components` or `Everywhere`, with the match count of each: `Everywhere` searches the whole tree and groups the results by their path. `Escape` clears the field, `ArrowDown` moves to the first row and `Enter` opens the first match. When nothing matches, the list says so. The grid button lists the other levels of the parent, so the reader can jump from Components to Blocks without the trail. It is a companion part: import it on its own, beside `SidebarMenu.Back`, and it renders nothing on a short level or in the icon rail.",
    "file": "examples/sidebar-menu/with-filter.vue"
   }
  ]

@@ -11,5 +11,8 @@ export const sidebarMenu = {
   expandNamed: 'Expand {label}',
   filterPlaceholder: 'Filter…',
   filterNamed: 'Filter {label}',
-  switchLevel: 'Go to another section'
+  switchLevel: 'Go to another section',
+  filterScope: 'Search scope',
+  filterScopeLevel: 'In {label} · {count}',
+  filterScopeAll: 'Everywhere · {count}'
 } as const

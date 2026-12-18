@@ -1072,7 +1072,10 @@ export const es: Messages = {
     expandNamed: 'Expandir {label}',
     filterPlaceholder: 'Filtrar…',
     filterNamed: 'Filtrar {label}',
-    switchLevel: 'Ir a otra sección'
+    switchLevel: 'Ir a otra sección',
+    filterScope: 'Alcance de la búsqueda',
+    filterScopeLevel: 'En {label} · {count}',
+    filterScopeAll: 'En todo · {count}'
   },
   messageThread: {
     label: 'Conversación',

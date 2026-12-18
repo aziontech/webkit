@@ -2,9 +2,10 @@
   import { computed, onScopeDispose, ref, useAttrs, watch } from 'vue'
 
   import { useElementListener } from '../../../../composables/use-element-listener'
-  import { useTranslate } from '../../../../composables/use-translate'
+  import { useLocale } from '../../../../composables/use-locale/use-locale'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
+  import ToggleGroup from '../../../action/toggle-group/toggle-group.vue'
   import ListState from '../../../feedback/list-state/list-state.vue'
   import Input from '../../../input/input/input.vue'
   import DropdownMenuRoot from '../../dropdown-menu/dropdown-menu.vue'
@@ -16,6 +17,7 @@
   import {
     countSidebarMenuRows,
     filterSidebarMenuGroups,
+    searchSidebarMenuTree,
     sidebarMenuLevelGroups
   } from '../lib/menu-filter'
 
@@ -38,10 +40,16 @@
 
   const ctx = useSidebarMenuContext()
   const attrs = useAttrs()
-  const { t } = useTranslate({ sidebarMenu: en.sidebarMenu })
+  const { t, formatNumber } = useLocale({ sidebarMenu: en.sidebarMenu })
   const { rail } = useSidebarMenuTip('')
 
-  ctx.setRowFilter(filterSidebarMenuGroups)
+  const scope = ref<'level' | 'all'>('level')
+
+  ctx.setRowFilter((groups, query) =>
+    scope.value === 'all'
+      ? searchSidebarMenuTree(ctx.groups.value, query)
+      : filterSidebarMenuGroups(groups, query)
+  )
   onScopeDispose(() => ctx.setRowFilter(null))
 
   const testId = computed(() => {
@@ -63,13 +71,41 @@
       countSidebarMenuRows(levelGroups.value) > props.threshold
   )
 
-  const matches = computed(() =>
+  const levelMatches = computed(() =>
     levelGroups.value
       ? countSidebarMenuRows(filterSidebarMenuGroups(levelGroups.value, ctx.query.value))
       : 0
   )
 
+  const treeMatches = computed(() =>
+    ctx.query.value
+      ? countSidebarMenuRows(searchSidebarMenuTree(ctx.groups.value, ctx.query.value))
+      : 0
+  )
+
+  const matches = computed(() => (scope.value === 'all' ? treeMatches.value : levelMatches.value))
+
   const currentLevel = computed(() => ctx.levels.value[ctx.levels.value.length - 1])
+
+  watch(path, () => (scope.value = 'level'))
+
+  const scopeOptions = computed(() => [
+    {
+      value: 'level',
+      label: t('sidebarMenu.filterScopeLevel', {
+        label: `\u2068${currentLevel.value?.label ?? ''}\u2069`,
+        count: formatNumber(levelMatches.value)
+      })
+    },
+    {
+      value: 'all',
+      label: t('sidebarMenu.filterScopeAll', { count: formatNumber(treeMatches.value) })
+    }
+  ])
+
+  const onScope = (value: string | undefined) => {
+    scope.value = value === 'all' ? 'all' : 'level'
+  }
 
   const parentLabel = computed(() => ctx.levels.value[ctx.levels.value.length - 2]?.label ?? '')
 
@@ -189,6 +225,16 @@
           </DropdownMenuGroup>
         </DropdownMenuRoot>
       </div>
+      <ToggleGroup
+        v-if="ctx.query.value"
+        :model-value="scope"
+        :options="scopeOptions"
+        size="small"
+        fluid
+        :aria-label="t('sidebarMenu.filterScope')"
+        :data-testid="`${testId}__scope`"
+        @update:model-value="onScope"
+      />
       <ListState
         v-if="ctx.query.value"
         size="small"

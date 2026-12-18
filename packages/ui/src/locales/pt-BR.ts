@@ -1071,7 +1071,10 @@ export const ptBR: Messages = {
     expandNamed: 'Expandir {label}',
     filterPlaceholder: 'Filtrar…',
     filterNamed: 'Filtrar {label}',
-    switchLevel: 'Ir para outra seção'
+    switchLevel: 'Ir para outra seção',
+    filterScope: 'Escopo da busca',
+    filterScopeLevel: 'Em {label} · {count}',
+    filterScopeAll: 'Em tudo · {count}'
   },
   messageThread: {
     label: 'Conversa',
