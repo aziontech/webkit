@@ -211,6 +211,7 @@ const DOMAIN_PARTS = {
   'console-layout': ['breadcrumb'],
   'console-mockup': ['shell'],
   'context-menu': ['sub'],
+  combobox: ['more'],
   command: ['empty', 'input', 'page'],
   'data-table': [
     'cell',

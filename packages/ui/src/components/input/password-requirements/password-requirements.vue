@@ -78,12 +78,14 @@
     'ease-productive-entrance motion-reduce:transition-none bg-(--bg-surface-raised) text-(--text-muted) ring-1 ring-inset ring-(--border-default) ' +
     'data-[validated]:bg-(--success) data-[validated]:text-(--success-foreground) data-[validated]:ring-0'
 
+  const CHIP_CHECK_TRACK_CLASS =
+    'grid grid-cols-[0fr] transition-[grid-template-columns] duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'data-[validated]:grid-cols-[1fr]'
+
   const CHIP_CHECK_CLASS =
-    'az az-check flex h-3.5 w-0 shrink-0 -translate-x-1 rtl:translate-x-1 ' +
-    'items-center justify-center overflow-hidden opacity-0 transition-[translate,opacity] duration-fast-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none ' +
-    'data-[validated]:me-(--spacing-2xs) data-[validated]:w-3.5 data-[validated]:translate-x-0 ' +
-    'rtl:data-[validated]:translate-x-0 ' +
+    'az az-check flex h-3.5 w-3.5 shrink-0 -translate-x-1 rtl:translate-x-1 ' +
+    'items-center justify-center opacity-0 transition-[translate,opacity] duration-fast-02 ease-productive-entrance ' +
+    'motion-reduce:transition-none data-[validated]:translate-x-0 rtl:data-[validated]:translate-x-0 ' +
     'data-[validated]:opacity-100'
 </script>
 
@@ -114,11 +116,20 @@
         :data-testid="`${testId}__chip`"
         :class="CHIP_CLASS"
       >
-        <i
+        <span
           :data-validated="requirement.met || null"
-          :class="CHIP_CHECK_CLASS"
+          :class="CHIP_CHECK_TRACK_CLASS"
           aria-hidden="true"
-        />
+        >
+          <span class="min-w-0 overflow-hidden">
+            <span class="flex pe-(--spacing-2xs)">
+              <i
+                :data-validated="requirement.met || null"
+                :class="CHIP_CHECK_CLASS"
+              />
+            </span>
+          </span>
+        </span>
         {{ requirement.label
         }}<span
           class="sr-only"

@@ -1,5 +1,4 @@
 <script setup>
-  import Button from '@aziontech/ui/button'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
@@ -26,7 +25,6 @@
     options.value = [...options.value, next]
     value.value = next.value
     search.value = ''
-    open.value = false
   }
 </script>
 
@@ -40,7 +38,13 @@
         placeholder="Select a region"
       >
         <Select.Trigger />
-        <Select.Content>
+        <Select.Content
+          action-label="Add region"
+          :action-disabled-reason="
+            search.trim() ? '' : 'Type the new region’s name in the search first.'
+          "
+          @action="onCreate"
+        >
           <template #search>
             <Input
               v-model="search"
@@ -62,18 +66,6 @@
             :value="o.value"
             >{{ o.label }}</Select.Item
           >
-          <template #footer>
-            <Button
-              label="Add region"
-              icon="az az-circle-plus"
-              variant="ghost"
-              size="small"
-              class="w-full"
-              :disabled="!search.trim()"
-              disabled-reason="Type the new region's name in the search first."
-              @click="onCreate"
-            />
-          </template>
         </Select.Content>
       </Select>
     </Field>

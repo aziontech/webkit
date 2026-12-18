@@ -10,7 +10,7 @@
     {
       "name": "Disabled",
       "group": "States",
-      "summary": "Use when the theme cannot be changed here: `disabled` dims the three cards and keeps the choice visible; no card can be chosen.",
+      "summary": "Use when the theme cannot be changed here, such as when the organization sets it: `disabled` in a settings row dims the three cards, keeps the choice visible, and the row description says why.",
       "file": "disabled.vue"
     },
     {

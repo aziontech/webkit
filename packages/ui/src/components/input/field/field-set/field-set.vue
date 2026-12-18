@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, provide, ref, useAttrs } from 'vue'
+  import { computed, provide, ref, useAttrs, useId } from 'vue'
 
   import { FieldSetInjectionKey, type FieldSetPartType } from '../injection-key'
 
@@ -8,7 +8,23 @@
     inheritAttrs: false
   })
 
+  export interface FieldSetProps {
+    /** Folds the FieldGroup of the set behind a disclosure button in its FieldLegend; a FieldDescription stays visible as the summary of the values in effect. */
+    collapsible?: boolean
+    /** Initial open state of a collapsible set when `v-model:open` is unbound. */
+    defaultOpen?: boolean
+  }
+
+  const props = withDefaults(defineProps<FieldSetProps>(), {
+    collapsible: false,
+    defaultOpen: false
+  })
+
+  /** Controlled open state of a collapsible set. Use with `v-model:open`; while unbound it follows `defaultOpen` and toggles locally. */
+  const open = defineModel<boolean>('open', { default: undefined as never })
+
   defineSlots<{
+    /** FieldLegend, an optional FieldDescription and the FieldGroup of fields (the part a collapsible set folds). */
     default(): unknown
   }>()
 
@@ -18,6 +34,14 @@
     const id = attrs['data-testid']
     return typeof id === 'string' ? id : 'field-set'
   })
+
+  const isOpen = computed<boolean>(() => !props.collapsible || (open.value ?? props.defaultOpen))
+  const dataState = computed(() => {
+    if (props.collapsible) return isOpen.value ? 'open' : 'closed'
+    return typeof attrs['data-state'] === 'string' ? attrs['data-state'] : undefined
+  })
+  const panelId = `field-set-panel-${useId()}`
+  let panelClaimed = false
 
   const parts = ref<{ kind: FieldSetPartType; id: string }[]>([])
   const idsOf = (...kinds: FieldSetPartType[]) =>
@@ -39,8 +63,23 @@
       return () => {
         parts.value = parts.value.filter((part) => part.id !== id)
       }
+    },
+    collapsible: computed(() => props.collapsible),
+    open: isOpen,
+    toggle: () => {
+      open.value = !isOpen.value
+    },
+    panelId,
+    claimPanel: () => {
+      if (panelClaimed) return false
+      panelClaimed = true
+      return true
     }
   })
+
+  const ROOT_CLASS =
+    'm-0 flex min-w-0 flex-col gap-(--field-set-gap) border-0 p-0 [--field-set-gap:var(--spacing-md)] ' +
+    'has-[>[data-slot=field-legend]+[data-slot=field-description]]:[--field-set-gap:var(--spacing-sm)]'
 </script>
 
 <template>
@@ -49,7 +88,9 @@
     :aria-labelledby="ariaLabelledBy"
     data-slot="field-set"
     :data-testid="testId"
-    class="m-0 flex min-w-0 flex-col gap-(--spacing-md) border-0 p-0 has-[>[data-slot=field-legend]+[data-slot=field-description]]:gap-(--spacing-sm)"
+    :data-collapsible="collapsible || null"
+    :data-state="dataState"
+    :class="ROOT_CLASS"
   >
     <slot />
   </fieldset>

@@ -59,7 +59,8 @@ export function usePaymentCardFormCountries(
     idPrefix: options.idPrefix,
     triggerId: options.triggerId,
     locked: () => toValue(options.locked),
-    onPick: options.onPick
+    onPick: options.onPick,
+    revealSelected: 'start'
   })
 
   const visibleCountries = computed(() => {

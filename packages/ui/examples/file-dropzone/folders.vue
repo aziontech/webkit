@@ -37,7 +37,7 @@
         <span class="contents pointer-coarse:hidden">
           <Button
             label="Browse folder"
-            variant="secondary"
+            variant="outline"
             size="medium"
             icon="az az-folder-open"
             @click="browseFolder"

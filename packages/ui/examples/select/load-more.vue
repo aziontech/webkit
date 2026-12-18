@@ -30,6 +30,7 @@
       <Select.Trigger />
       <Select.Content
         :more-rows="moreRows"
+        :more-count="3"
         @load-more="onLoadMore"
       />
     </Select>

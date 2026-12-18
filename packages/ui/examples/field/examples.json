@@ -56,6 +56,12 @@
       "file": "fieldset.vue"
     },
     {
+      "name": "CollapsibleFieldSet",
+      "group": "Compositions",
+      "summary": "Use it to fold rarely changed settings under Advanced settings. `<Field.Set collapsible v-model:open>` turns the `Field.Legend` into the disclosure button (a chevron that turns 90°, `aria-expanded` and `aria-controls`), and the `Field.Group` grows from a `0fr` grid row. The `Field.Description` under the legend stays visible and states the values in effect, so a reader who never opens it still knows what will happen.",
+      "file": "collapsible-field-set.vue"
+    },
+    {
       "name": "InputGroup",
       "group": "Compositions",
       "summary": "Use it for a value with a fixed prefix or suffix, such as a domain. An `InputGroup` inside a `Field`: `InputGroup.Input` picks up the field's id, description and state like any other control.",

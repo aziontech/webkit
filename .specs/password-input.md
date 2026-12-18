@@ -3,13 +3,13 @@ name: password-input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10788&m=dev
   node_id: 3714:10788
-checksum: 2edeac4a11174675b95f4b59e19ed91879e08ddbe89a27ab3e849ba14935020d
+checksum: d3157564472d00b207ec250aa173b2f1d59a818a15f1b3f542ecebf50375bb07
 created: 2026-06-16
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # Input Password — Component Spec
@@ -118,6 +118,7 @@ _none_
 - `data-monospace` mirrors the `monospace` prop: the value (masked or revealed) and the placeholder render in `.text-label-code-sm` instead of `.text-label-sm`.
 - `data-revealed` on the root mirrors the internal visibility state (`true` when the password is revealed as plain text)
 - `filled` is detected via the native `:not(:placeholder-shown)` selector: no JS state
+- Inside an `InputGroup` (a direct child of `[data-slot=input-group]`) the frame drops its own border, so the group draws the one outline and the seam to the next child (a `CopyButton`, an addon)
 
 ## Motion & Animations
 
@@ -182,7 +183,8 @@ _none_
 - Filled: justification: pre-populated `modelValue` shows the filled visual state and the masked rendering; not visible from the Default story.
 - Invalid: justification: documents the `invalid` visual treatment, which is a top-level prop with distinct token bindings.
 - MaxLength: justification: documents `maxLength` as a hard character cap; behavior is invisible from props alone and only observable while typing.
-- Monospace: justification: the code face is only visible once the value is revealed; shows an API token field (`monospace`, `autocomplete="off"`) whose toggle reveals the token.
+- Monospace: justification: the code face is only visible once the value is revealed; shows an API token field (`monospace`, `autocomplete="off"`, a `key` icon in `leading`) in an `InputGroup` with a `CopyButton` joined at its end, whose toggle reveals the token.
+- WithRequirements: justification: the new-password pattern, `PasswordRequirements` under the field in the same `Field`, checked live as the value is typed.
 - Sizes: justification: per `size`; a `medium` field beside a `medium` `Input` in one row, and the default `large`.
 - Disabled
 - WithoutToggle: justification: documents `toggleable=false`, the plain password field with no toggle that frees the `trailing` slot; the built-in toggle (`toggleable=true`, the default) is the defining feature of this component vs `Input` and shows in Default.

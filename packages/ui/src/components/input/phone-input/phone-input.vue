@@ -179,6 +179,7 @@
     triggerId,
     locked: () => isDisabled.value || props.readonly,
     onPick: onCountryChange,
+    revealSelected: 'start',
     onCommit: () => document.getElementById(resolvedInputId.value)?.focus()
   })
 

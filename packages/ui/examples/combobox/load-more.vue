@@ -1,5 +1,6 @@
 <script setup>
   import Combobox from '@aziontech/ui/combobox'
+  import ComboboxLoadMore from '@aziontech/ui/combobox-load-more'
   import Field from '@aziontech/ui/field'
   import { onBeforeUnmount, ref } from 'vue'
 
@@ -35,12 +36,18 @@
     <Combobox
       v-model="origin"
       :options="options"
-      :more-rows="options.length < regions.length"
-      :loading-more="loadingMore"
       :allow-custom="false"
       placeholder="Search regions"
-      @load-more="loadMore"
-    />
+    >
+      <template #load-more>
+        <ComboboxLoadMore
+          :more-rows="options.length < regions.length"
+          :loading-more="loadingMore"
+          :more-count="Math.min(pageSize, regions.length - options.length)"
+          @load-more="loadMore"
+        />
+      </template>
+    </Combobox>
     <Field.Description>Load more appends the next page of regions.</Field.Description>
   </Field>
 </template>

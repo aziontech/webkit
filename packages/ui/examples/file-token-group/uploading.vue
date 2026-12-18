@@ -14,7 +14,7 @@
     { file: { name: 'styles.css', size: 52_100, type: 'text/css' }, loading: true },
     {
       file: { name: 'archive.zip', size: 512_000_000, type: 'application/zip' },
-      error: 'Larger than 300 MB'
+      error: 'This file is larger than 300 MB. Compress it and add it again.'
     }
   ]
 </script>

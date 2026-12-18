@@ -11,8 +11,14 @@
     {
       "name": "Chips",
       "group": "Variants",
-      "summary": "Use `variant=\"chips\"` when people need to see and remove each picked value from the trigger. Each value shows as a removable chip, and `chip-limit` caps them with a `+N more` chip.",
+      "summary": "Use `variant=\"chips\"` when people need to see and remove each picked value from the trigger. Each value shows as a removable chip. With `chip-limit` the chips stay on one line and the ones that do not fit fold into a `+N more` chip, for a field in a dense row.",
       "file": "chips.vue"
+    },
+    {
+      "name": "WithAvatars",
+      "group": "Variants",
+      "summary": "Use it for a chips field of people: each option leads with an `Avatar`, and the trigger's `chip` slot puts the same `Avatar` before each chip's label.",
+      "file": "with-avatars.vue"
     },
     {
       "name": "Sizes",
@@ -59,7 +65,7 @@
     {
       "name": "LoadMore",
       "group": "States",
-      "summary": "Use `more-rows` on `MultiSelect.Content` when the list loads page by page. Load more emits `load-more`, and the example appends the next domains.",
+      "summary": "Use `more-rows` on `MultiSelect.Content` when the list loads page by page. Load more emits `load-more`, and the example appends the next domains; `more-count` makes the button read Load 3 more.",
       "file": "load-more.vue"
     },
     {
@@ -93,6 +99,12 @@
       "file": "with-options.vue"
     },
     {
+      "name": "WrappedChips",
+      "group": "Layout",
+      "summary": "Use chips without `chip-limit` in a form, where every picked value stays visible and removable. The chips wrap onto new lines, and past three lines they scroll inside the field.",
+      "file": "wrapped-chips.vue"
+    },
+    {
       "name": "Searchable",
       "group": "Behavior",
       "summary": "Use `searchable` for a list of labels people type rather than scroll. Typing in the trigger filters the options, Backspace removes the last chip, and `allow-custom` offers an Add row that emits `create`.",
@@ -107,8 +119,20 @@
     {
       "name": "WithSearchAndFooter",
       "group": "Compositions",
-      "summary": "Use the `search` and `footer` slots on `MultiSelect.Content` for a filterable list with an action below it. The footer button appends the typed text as a new option and picks it.",
+      "summary": "Use the `search` slot and the footer action of `MultiSelect.Content` when people may need to create a missing option. Inside a drawer, the Create domain row (`action-label`, `@action`, its icon in the checkbox column) opens a nested drawer, and the domain it creates is added to the list and selected.",
       "file": "with-search-and-footer.vue"
+    },
+    {
+      "name": "SelectAll",
+      "group": "Compositions",
+      "summary": "Use a Select all checkbox composed in the `search` slot of `MultiSelect.Content` when people often pick every option: it shows the indeterminate bar while some options are selected, and selects or clears them all.",
+      "file": "select-all.vue"
+    },
+    {
+      "name": "FooterItem",
+      "group": "Compositions",
+      "summary": "Use a `MultiSelect.Item` in the `#footer` slot for a filter the person toggles apart from the options: it stays pinned under the scrolling list, above the Add region action row, reads as a button with `aria-pressed`, and is reached with the arrow keys after the last option.",
+      "file": "footer-item.vue"
     }
   ]
 }

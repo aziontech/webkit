@@ -6,6 +6,7 @@ import { userEvent } from 'vitest/browser'
 import { defineComponent, nextTick, ref } from 'vue'
 
 import ChoiceCard from '../../../../examples/field/choice-card.vue'
+import CollapsibleFieldSet from '../../../../examples/field/collapsible-field-set.vue'
 import Default from '../../../../examples/field/default.vue'
 import DisabledExample from '../../../../examples/field/disabled.vue'
 import Fieldset from '../../../../examples/field/fieldset.vue'
@@ -296,7 +297,9 @@ describe('Field', () => {
     const lineHeight = parseFloat(getComputedStyle(text).lineHeight)
     const textBox = text.getBoundingClientRect()
     expect(textBox.height).toBeGreaterThan(lineHeight * 1.5)
-    expect(Math.abs(icon.top - textBox.top)).toBeLessThanOrEqual(1)
+    expect(
+      Math.abs(icon.top + icon.height / 2 - (textBox.top + lineHeight / 2))
+    ).toBeLessThanOrEqual(1)
     expect(icon.height).toBeLessThanOrEqual(lineHeight + 1)
   })
 
@@ -372,6 +375,67 @@ describe('Field', () => {
     expect(view.getByTestId('field-legend').hasAttribute('id')).toBe(false)
   })
 
+  describe('a collapsible FieldSet', () => {
+    const template =
+      '<FieldSet collapsible :default-open="defaultOpen" v-model:open="open"><FieldLegend>Advanced settings</FieldLegend><FieldDescription>Timeout 3000 ms</FieldDescription><FieldGroup><FieldGroup><Field><FieldLabel>Timeout</FieldLabel><Input /></Field></FieldGroup></FieldGroup></FieldSet>'
+
+    it('folds its FieldGroup behind a legend button that controls it', async () => {
+      const open = ref<boolean | undefined>(undefined)
+      const view = mount(template, () => ({ open, defaultOpen: false }))
+      await nextTick()
+      const set = view.getByTestId('field-set')
+      expect(set.hasAttribute('data-collapsible')).toBe(true)
+      expect(set.getAttribute('data-state')).toBe('closed')
+      const button = view.getByRole('button', { name: 'Advanced settings' })
+      expect(button.getAttribute('aria-expanded')).toBe('false')
+      const panel = document.getElementById(button.getAttribute('aria-controls') ?? '')
+      expect(panel?.getAttribute('data-slot')).toBe('field-set-panel')
+      expect(panel?.style.display).toBe('none')
+      expect(view.container.querySelectorAll('[data-slot=field-set-panel]').length).toBe(1)
+      expect(button.getAttribute('aria-describedby')).toBe(view.getByTestId('field-description').id)
+      expect(view.getByRole('group', { name: 'Advanced settings' }).tagName).toBe('FIELDSET')
+
+      await userEvent.click(button)
+      expect(open.value).toBe(true)
+      expect(button.getAttribute('aria-expanded')).toBe('true')
+      expect(set.getAttribute('data-state')).toBe('open')
+      expect(view.getByTestId('field-legend__chevron').getAttribute('data-state')).toBe('open')
+
+      button.focus()
+      await userEvent.keyboard('{Enter}')
+      expect(open.value).toBe(false)
+    })
+
+    it('starts open from defaultOpen and follows v-model:open', async () => {
+      const open = ref<boolean | undefined>(undefined)
+      const view = mount(template, () => ({ open, defaultOpen: true }))
+      const button = view.getByRole('button', { name: 'Advanced settings' })
+      expect(button.getAttribute('aria-expanded')).toBe('true')
+      open.value = false
+      await nextTick()
+      expect(button.getAttribute('aria-expanded')).toBe('false')
+    })
+
+    it('renders a plain set with no button and no panel when not collapsible', () => {
+      const view = mount(
+        '<FieldSet><FieldLegend>Deployment</FieldLegend><FieldGroup><Field><FieldLabel>Name</FieldLabel><Input /></Field></FieldGroup></FieldSet>'
+      )
+      expect(view.queryByRole('button')).toBeNull()
+      expect(view.container.querySelector('[data-slot=field-set-panel]')).toBeNull()
+      expect(view.getByTestId('field-set').hasAttribute('data-state')).toBe(false)
+      expect(view.getByTestId('field-set').hasAttribute('data-collapsible')).toBe(false)
+    })
+
+    it('opens the CollapsibleFieldSet example and has no axe violations either way', async () => {
+      const { container, getByRole } = render(CollapsibleFieldSet)
+      await expectNoA11yViolations(container)
+      await userEvent.click(getByRole('button', { name: 'Advanced settings' }))
+      await nextTick()
+      expect(getByRole('spinbutton')).toBeTruthy()
+      await expectNoA11yViolations(container)
+    })
+  })
+
   describe('a11y', () => {
     it.each([
       ['Default', Default],
@@ -382,7 +446,7 @@ describe('Field', () => {
       ['Horizontal', Horizontal],
       ['Responsive', Responsive],
       ['ChoiceCard', ChoiceCard],
-      ['Fieldset', Fieldset],
+      ['FieldSet', Fieldset],
       ['InputGroup', InputGroupExample]
     ])('%s example has no axe violations', async (_, example) => {
       const { container } = render(example)

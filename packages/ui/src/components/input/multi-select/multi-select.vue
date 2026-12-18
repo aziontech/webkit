@@ -39,7 +39,11 @@
       name?: string
       /** How the trigger shows the selection: joined labels, or one removable chip per value. */
       variant?: MultiSelectVariant
-      /** With variant chips, the most chips shown before a +N more chip; 0 shows every chip. */
+      /**
+       * With variant chips, the most chips shown on one line before a +N more chip, fewer when the width
+       * does not fit them (a ceiling with a width fit, as Ant Design maxTagCount number and responsive); 0
+       * shows every chip and wraps.
+       */
       chipLimit?: number
       /** Types in the trigger: the text filters the options, Backspace in an empty field removes the last value. */
       searchable?: boolean

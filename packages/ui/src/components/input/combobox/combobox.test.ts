@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, reactive, ref } from 'vue'
 
 import Default from '../../../../examples/combobox/default.vue'
 import Disabled from '../../../../examples/combobox/disabled.vue'
@@ -17,6 +17,7 @@ import { expectNoA11yViolations } from '../../../test/axe'
 import { describeComboboxPattern } from '../../../test/patterns'
 import Field from '../field'
 import Combobox from './combobox.vue'
+import ComboboxLoadMore from './combobox-load-more/combobox-load-more.vue'
 
 const describedText = (control: Element) =>
   (control.getAttribute('aria-describedby') ?? '')
@@ -30,6 +31,16 @@ const options = [
   { value: 'NODE_ENV', disabled: true },
   { value: 'LOG_LEVEL', label: 'Log level' }
 ]
+
+const pageDefaults = {
+  options: options as { value: string; label?: string; disabled?: boolean }[],
+  loading: false,
+  error: '',
+  moreRows: true,
+  loadingMore: false,
+  moreCount: 0,
+  testId: ''
+}
 
 const optionEls = () =>
   Array.from(document.body.querySelectorAll<HTMLElement>('[role="option"]')).filter(
@@ -469,20 +480,115 @@ describe('Combobox', () => {
       view.unmount()
     })
 
-    it('emits load-more and marks the listbox busy while more rows load', async () => {
-      const view = render(Combobox, { props: { options, ariaLabel: 'Variable', moreRows: true } })
-      const input = view.getByRole('combobox')
-      await fireEvent.focus(input)
-      const listbox = view.getByTestId('combobox__listbox')
-      expect(listbox.hasAttribute('aria-busy')).toBe(false)
-      await fireEvent.click(view.getByTestId('list-state__load-more'))
-      const emitted = view.emitted()['load-more'] as [Event][]
-      expect(emitted).toHaveLength(1)
-      expect(emitted[0]![0]).toBeInstanceOf(MouseEvent)
-      await view.rerender({ loadingMore: true })
-      expect(listbox.getAttribute('aria-busy')).toBe('true')
-      expect(optionEls()).toHaveLength(4)
-      view.unmount()
+    describe('ComboboxLoadMore', () => {
+      const paged = (overrides: Partial<typeof pageDefaults> = {}) => {
+        const state = reactive({ ...pageDefaults, ...overrides })
+        const onLoadMore = vi.fn()
+        const Host = defineComponent({
+          setup: () => () =>
+            h(
+              Combobox,
+              {
+                options: state.options,
+                ariaLabel: 'Variable',
+                loading: state.loading,
+                error: state.error
+              },
+              {
+                'load-more': () =>
+                  h(ComboboxLoadMore, {
+                    moreRows: state.moreRows,
+                    loadingMore: state.loadingMore,
+                    moreCount: state.moreCount,
+                    ...(state.testId ? { 'data-testid': state.testId } : {}),
+                    onLoadMore
+                  })
+              }
+            )
+        })
+        const view = render(Host)
+        return { state, onLoadMore, view }
+      }
+
+      it('renders in the panel, outside the listbox, and emits load-more with the click', async () => {
+        const { view, onLoadMore } = paged()
+        const input = view.getByRole('combobox')
+        await userEvent.click(input)
+        const part = view.getByTestId('combobox-load-more')
+        expect(part.getAttribute('data-slot')).toBe('combobox-load-more')
+        expect(part.closest('[role="listbox"]')).toBeNull()
+        expect(view.getByTestId('combobox__panel').contains(part)).toBe(true)
+        const button = view.getByTestId('combobox-load-more__state__load-more')
+        expect(button.textContent?.trim()).toBe('Load more')
+        const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+        button.dispatchEvent(down)
+        expect(down.defaultPrevented).toBe(true)
+        await userEvent.click(button)
+        expect(onLoadMore).toHaveBeenCalledTimes(1)
+        expect(onLoadMore.mock.calls[0]![0]).toBeInstanceOf(MouseEvent)
+        expect(document.activeElement).toBe(input)
+        expect(input.getAttribute('aria-expanded')).toBe('true')
+        view.unmount()
+      })
+
+      it('lets the consumer data-testid win and reads Load N more from moreCount', async () => {
+        const { view } = paged({ testId: 'region-pages', moreCount: 3 })
+        await fireEvent.focus(view.getByRole('combobox'))
+        expect(view.queryByTestId('combobox-load-more')).toBeNull()
+        expect(view.getByTestId('region-pages__state__load-more').textContent?.trim()).toBe(
+          'Load 3 more'
+        )
+        view.unmount()
+      })
+
+      it('marks the listbox busy while loadingMore and does not emit again', async () => {
+        const { view, state, onLoadMore } = paged()
+        await fireEvent.focus(view.getByRole('combobox'))
+        const listbox = view.getByTestId('combobox__listbox')
+        expect(listbox.hasAttribute('aria-busy')).toBe(false)
+        state.loadingMore = true
+        await nextTick()
+        expect(listbox.getAttribute('aria-busy')).toBe('true')
+        await fireEvent.click(view.getByTestId('combobox-load-more__state__load-more'))
+        expect(onLoadMore).not.toHaveBeenCalled()
+        expect(optionEls()).toHaveLength(4)
+        state.options = [...options, { value: 'REGION' }]
+        state.loadingMore = false
+        await nextTick()
+        await nextTick()
+        expect(listbox.hasAttribute('aria-busy')).toBe(false)
+        expect(announced()).toContain('5')
+        view.unmount()
+      })
+
+      it('hides while the list is loading, failed or empty', async () => {
+        const { view, state } = paged({ loading: true })
+        await fireEvent.focus(view.getByRole('combobox'))
+        expect(view.queryByTestId('combobox-load-more')).toBeNull()
+        state.loading = false
+        state.error = 'Could not load the variables.'
+        await nextTick()
+        expect(view.queryByTestId('combobox-load-more')).toBeNull()
+        state.error = ''
+        state.options = []
+        await nextTick()
+        expect(view.queryByTestId('combobox-load-more')).toBeNull()
+        state.options = options
+        await nextTick()
+        expect(view.getByTestId('combobox-load-more')).toBeTruthy()
+        state.moreRows = false
+        await nextTick()
+        expect(view.queryByTestId('combobox-load-more__state__load-more')).toBeNull()
+        view.unmount()
+      })
+
+      it('throws a clear error outside Combobox', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        expect(() => render(ComboboxLoadMore)).toThrow(
+          'useComboboxContext must be used within <Combobox>.'
+        )
+        warn.mockRestore()
+      })
     })
 
     it('renders the Error example and loads again on retry', async () => {
@@ -502,11 +608,15 @@ describe('Combobox', () => {
       const view = render(LoadMore)
       await fireEvent.focus(view.getByRole('combobox', { name: 'Origin region' }))
       await waitFor(() => expect(optionEls()).toHaveLength(3))
-      await fireEvent.click(
-        document.body.querySelector<HTMLElement>('[data-testid="list-state__load-more"]')!
-      )
+      const loadMore = document.body.querySelector<HTMLElement>(
+        '[data-testid="combobox-load-more__state__load-more"]'
+      )!
+      expect(loadMore.textContent?.trim()).toBe('Load 3 more')
+      await fireEvent.click(loadMore)
       await waitFor(() => expect(optionEls()).toHaveLength(6), { timeout: 2000 })
-      expect(document.body.querySelector('[data-testid="list-state__load-more"]')).toBeNull()
+      expect(
+        document.body.querySelector('[data-testid="combobox-load-more__state__load-more"]')
+      ).toBeNull()
       view.unmount()
     })
   })

@@ -99,15 +99,19 @@
     <PopoverContent :data-testid="`${testId}__panel`">
       <div class="flex flex-col gap-(--spacing-xs) p-(--spacing-sm) text-start">
         <p class="text-body-sm text-(--text-default)">{{ content }}</p>
-        <Link
+        <p
           v-if="href"
-          :data-testid="`${testId}__link`"
-          :href="href"
-          :label="linkLabel"
-          :target="target"
-          size="small"
-          class="self-start"
-        />
+          class="text-body-sm"
+        >
+          <Link
+            :data-testid="`${testId}__link`"
+            :href="href"
+            :label="linkLabel"
+            :target="target"
+            size="small"
+            class="-my-(--spacing-xs) align-baseline"
+          />
+        </p>
       </div>
     </PopoverContent>
   </Popover>

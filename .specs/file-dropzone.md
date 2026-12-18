@@ -3,10 +3,10 @@ name: file-dropzone
 category: input
 structure: monolithic
 status: implemented
-checksum: 5f458ff7141c2acd966f9f690fbdfcbd289349d59ccce6c8c0cc54d6ff4566a9
-spec_version: 11
+checksum: 13af34ed5cbeabc637fb837b5ce900e63b698d09ba6d93d694d05926f96edb53
+spec_version: 12
 created: 2026-11-10
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # FileDropzone — Component Spec
@@ -17,7 +17,7 @@ A FileDropzone is the target a user drags files from the operating system onto. 
 
 `variant` covers the two places a drop target lives:
 
-- **`inline`**: a dashed region that is always visible (icon, title, description, plus a default slot for the "Browse files" action the consumer composes). It switches to the active look while files are dragged over it. This is the Cloudscape FileDropzone / Cloudflare Pages "Upload assets" shape.
+- **`inline`**: a dashed region that is always visible (icon, title, description, plus a default slot for the "Browse files" action the consumer composes). While files are dragged over it, the same drop layer as the overlay fades in over the region. This is the Cloudscape FileDropzone / Cloudflare Pages "Upload assets" shape.
 - **`overlay`**: invisible at rest. When files are dragged into the window it fades in over its nearest positioned ancestor (`absolute inset-0`), and it fades out on window drag-leave, drop or `Escape`. This is the Vercel "drag and drop a folder to deploy" shape, and it replaces the sample app's page-level `ProjectDropZone` and the drop target in the project intake block (`Blocks/State/StateProjectIntake`).
 
 The drop target itself is pointer-only. It is never a keyboard control. The keyboard (and screen-reader) path to the same outcome is a real button the consumer puts in the default slot (`inline`), or elsewhere on the page (`overlay`).
@@ -116,7 +116,7 @@ The drop target itself is pointer-only. It is never a keyboard control. The keyb
 | Prop          | Type                    | Default    | Required | JSDoc                                                                                                                                                                                           |
 | ------------- | ----------------------- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `variant`     | `'inline' \| 'overlay'` | `'inline'` | false    | Placement. Inline is an always-visible dashed region; overlay stays hidden until files are dragged over the window, then covers its nearest positioned ancestor.                                |
-| `title`       | `string`                | `''`       | false    | Instruction shown under the icon. Empty uses the locale catalog: `Drop files to upload`, or `Choose files to upload` inline on a coarse pointer.                                                |
+| `title`       | `string`                | `''`       | false    | Instruction shown under the icon, at rest and on the drop layer in both variants. Empty uses the locale catalog: `Drop files to upload`, or `Choose files to upload` inline at rest on a coarse pointer.|
 | `description` | `string`                | `''`       | false    | Secondary line under the title, typically the accepted types and limits. Not rendered when empty.                                                                                               |
 | `accept`      | `string`                | `''`       | false    | Comma-separated file filter using the native input accept syntax (extensions, MIME types, type wildcards). Files that do not match are rejected. Empty accepts every file.                      |
 | `multiple`    | `boolean`               | `true`     | false    | When false, only the first accepted file of a drop is accepted and the rest are rejected. `true` by default (recorded exception to the default-false rule; inverting it would break consumers). |
@@ -151,10 +151,11 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 - `data-invalid` is present when the `invalid` prop is true.
 - **Inline / invalid**: the dashed border turns `--danger-border` while idle; the active state still wins while files are dragged over it. Overlay ignores `invalid`.
 - **Inline / idle**: dashed `--border-input` border (the field outline, so it reads like the other inputs and never glares) on a `--bg-surface` fill; on hover the dashes step up to `--border-strong`, as an input outline does. Icon, title, description and slot are centered on both axes: when the region is taller than its content (a fluid height, such as a full-page drop target), the content sits in its vertical middle.
-- **Inline / active**: the border turns `--border-selected` and the fill `--bg-selected`. Layout does not move (same border width in both states).
+- **Drop layer** (`data-slot="file-dropzone-drop"`, test id `<testId>__drop`): the one drag-over look for both variants: the same layer, the same centered content column and the same title rule (`title`, else the catalog drop title). A 2px dashed `--border-selected` border on a `--bg-canvas` fill, `--shape-card` radius, with the icon, the drop title and the `description` centered. It is `pointer-events-none`, so drag events keep landing on the root.
+- **Inline / active**: the drop layer renders (`v-if`) over the region at `-inset-px` and `z-(--z-control)` (above the slotted Button's `z-1` label), so its 2px border lies on the region's 1px border and no second line shows. Its title is the consumer's `title`, or the catalog drop title (`Drop files to upload`) when `title` is empty, the same rule as the overlay, so a custom title reads the same at rest and during a drag. It is `aria-hidden`: the group keeps its own label. Layout does not move.
 - **Inline / disabled**: `--border-default` dashed border, `--bg-disabled` fill, icon, title and description in `--text-disabled`, `cursor-not-allowed`. The slot still renders, and the consumer disables its own Browse button.
 - **Overlay / idle**: not displayed (`v-show`). The root stays in the DOM so `data-testid` and `$attrs` are always present.
-- **Overlay / active**: `absolute inset-0` over the nearest positioned ancestor. 2px dashed `--border-selected` border on a `--bg-canvas` fill, `--shape-card` radius. The content column sits in a `sticky top-0` wrapper capped at the viewport height (`h-dvh max-h-full`), so the prompt stays centered in the viewport even when the ancestor is taller than the screen (the page-level case). It receives pointer events while active so the drop lands on it, and `data-[state=idle]:pointer-events-none` keeps the fade-out from swallowing clicks.
+- **Overlay / active**: the root is `absolute inset-0` over the nearest positioned ancestor at `z-(--z-control)`, so it paints above the ancestor's own `z-1` content (a Button label) while staying in the ancestor's stacking context, and draws the drop layer at `inset-0`, titled with `title` or the catalog drop title. The content column sits in a `sticky top-0` wrapper capped at the viewport height (`h-dvh max-h-full`), so the prompt stays centered in the viewport even when the ancestor is taller than the screen (the page-level case). It receives pointer events while active so the drop lands on it, and `data-[state=idle]:pointer-events-none` keeps the fade-out from swallowing clicks.
 - No `loading`, `empty` or `error` state: the dropzone does not upload, validate or list anything. `invalid` only paints the border; the message and the file list belong to the consumer (compose it inside a `Field`).
 
 ## Behavior
@@ -177,7 +178,8 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 | ------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
 | overlay shows (files enter the window)      | `animate-fade-in` on the Vue `Transition` enter phase of the overlay root              | semantic (220ms · ease-in-out)                         | `motion-reduce:animate-none` (instant) |
 | overlay hides (drag leave / drop / Escape)  | `animate-fade-out` on the Vue `Transition` leave phase of the overlay root             | semantic (220ms · ease-in-out)                         | `motion-reduce:animate-none` (instant) |
-| inline idle ↔ active (border + fill colour) | `transition-[background-color,border-color] duration-fast-02 ease-productive-entrance` | TOKENS.md § Interactive states                         | `motion-reduce:transition-none`        |
+| inline drop layer shows / hides             | `animate-fade-in` / `animate-fade-out` on the Vue `Transition` of the drop layer       | semantic (220ms · ease-in-out)                         | `motion-reduce:animate-none` (instant) |
+| inline idle ↔ hover (border colour)         | `transition-[border-color] duration-fast-02 ease-productive-entrance`                  | TOKENS.md § Interactive states                         | `motion-reduce:transition-none`        |
 
 ## Tokens
 
@@ -189,9 +191,9 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 | inline border (disabled)         | `var(--border-default)`                                                                        |
 | inline border (invalid)          | `var(--danger-border)`                                                                         |
 | inline surface (idle)            | `var(--bg-surface)`                                                                            |
-| inline surface (active)          | `var(--bg-selected)`                                                                           |
 | inline surface (disabled)        | `var(--bg-disabled)`                                                                           |
-| overlay surface                  | `var(--bg-canvas)`                                                                             |
+| drop layer surface (both)        | `var(--bg-canvas)`                                                                             |
+| overlay stacking                 | `z-(--z-control)`                                                                              |
 | padding                          | `var(--spacing-lg)`                                                                            |
 | gap (icon > text > slot)         | `var(--spacing-md)`                                                                            |
 | gap (title > description)        | `var(--spacing-2xs)`                                                                           |
@@ -207,7 +209,7 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 
 | Figma variable                                               | Temporary primitive                                                                                                                                                          | Follow-up                                                                                                                                                                |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| (no Figma frame) overlay stacking layer inside its container | none: no z-index. The overlay relies on paint order (a positioned element placed as the container's last child). The sample's `z-40` is a raw value and is not carried over. | `TODO: tokenizar` a semantic in-container overlay layer in `z-index.js` + TOKENS.md (the theme has only `z-control` / `z-control-overlay`, none documented in TOKENS.md) |
+| (no Figma frame) overlay stacking layer inside its container | `z-(--z-control)` (1): enough to paint above a Button's `z-1` label when the overlay is the container's last child. The sample's `z-40` is a raw value and is not carried over. | `TODO: tokenizar` a semantic in-container overlay layer in `z-index.js` + TOKENS.md (the theme has only `z-control` / `z-control-overlay`, none documented in TOKENS.md) |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -220,7 +222,7 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 - No `aria-live` in the component. Announcing every drag that crosses the window is noise, and the outcome that matters (files accepted or skipped) is the consumer's to announce from `drop` / `reject` (a `toast`, or a live region on its file list). `aria-dropeffect` / `aria-grabbed` are deprecated in WAI-ARIA 1.1 and are not used.
 - The icon is decorative: `aria-hidden="true"`.
 - `data-disabled` has no ARIA mirror because the root is not a control. The slotted button carries its own `disabled` / `aria-disabled`.
-- Contrast ≥4.5:1 for the title and description in both themes, including `--text-muted` on `--bg-selected` (inline active) and on `--bg-canvas` (overlay). The `azion-ui-verifier` must confirm the active state in both themes, since the unit suite has no CSS. The dashed border (`--border-strong` idle, `--border-selected` active) must meet 3:1 non-text contrast against the surrounding surface.
+- Contrast ≥4.5:1 for the title and description in both themes, including `--text-muted` on `--bg-canvas` (the drop layer of both variants). The `azion-ui-verifier` must confirm the active state in both themes, since the unit suite has no CSS. The dashed border (`--border-strong` idle, `--border-selected` active) must meet 3:1 non-text contrast against the surrounding surface.
 - `motion-reduce:animate-none` on both overlay fades, `motion-reduce:transition-none` on the inline colour transition.
 - Touch target: not applicable. The region is not a control (touch devices cannot drag OS files into a page), and the slotted Button carries its own ≥40×40 px target.
 
@@ -229,7 +231,8 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 Canonical layout, with two justified deviations: there is no `size` prop (no Sizes story), and there is no Types composite because an `overlay` is invisible at rest, so a side-by-side frame would show one empty box. Each variant gets its own story instead.
 
 - Default: `variant="inline"` with a "Browse files" `Button` in the default slot that opens the system file picker through `useFilePicker({ multiple: true })`. `drop` and `reject` are logged through `argTypes` actions (`onDrop` / `onReject`).
-- Overlay: `variant="overlay"` inside a positioned `Card` (`class="relative"`) with a min height, and placeholder card content under it. The copy offers an Upload button (through `useFilePicker`) first and drag second, since a touch screen cannot drag; the file names from Upload and `drop` are listed in the card. Justified because the overlay's placement and window-level behavior cannot be shown in Default.
+- Overlay: `variant="overlay"` with a description, over a `Card` (Site assets) in a positioned wrapper. The card lists its files in a `FileTokenGroup` and offers Upload files (through `useFilePicker`), since a touch screen cannot drag; uploaded and dropped files join the list. The card is as tall as its content, so the overlay covers no empty space.
+- Folders: `directories`, with Browse files (`secondary`, the path that works everywhere, touch included) and Browse folder (`outline`, the extra path, hidden on touch). Justified because the overlay's placement and window-level behavior cannot be shown in Default.
 - Accept: `variant="inline"`, `accept="image/*"`, with a Browse images button (through `useFilePicker` with the same `accept`) in the default slot, the keyboard and touch path; picked files are sorted into the same accepted and rejected lists, rendered under the dropzone from the `drop` and `reject` payloads. Justified because `reject` is half of the event contract and needs a visible demonstration.
 - Disabled: `disabled: true` on the Default composition, with the slotted Button also disabled.
 - Invalid: a required certificate upload inside a `Field` with `invalid` and a `Field.Error` until a file arrives (the state example for `invalid`).

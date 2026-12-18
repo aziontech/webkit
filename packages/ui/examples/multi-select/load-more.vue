@@ -31,6 +31,7 @@
       <MultiSelect.Trigger />
       <MultiSelect.Content
         :more-rows="moreRows"
+        :more-count="3"
         @load-more="onLoadMore"
       />
     </MultiSelect>

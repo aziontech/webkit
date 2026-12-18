@@ -64,6 +64,7 @@
         "src/components/input/date-range-picker/parts/date-range-relative.vue": "DateRangePicker: the Custom range and Quick ranges rows that switch the panel view, drawn as full-width popover option rows beside the quick range list.",
         "src/components/input/field/field-legend/field-legend.vue": "Field.Legend: the disclosure button (aria-expanded) of a collapsible Field.Set, the legend text with its chevron, the job of Accordion.Trigger.",
         "src/components/input/schema-form/parts/schema-form-nodes.vue": "SchemaForm section: the disclosure button (aria-expanded) of a collapsible section legend, the job of Accordion.Trigger.",
+        "src/components/input/select/parts/select-action-row.vue": "Select and MultiSelect footer action row: a listbox-sized row (Create domain) under the options, focused by the listbox keyboard, not an action button.",
         "src/components/input/select/parts/select-item-row.vue": "Select and MultiSelect footer item: an option-sized row rendered as a button when it sits in the footer, focused by the listbox keyboard."
       }
     },

@@ -6,19 +6,21 @@
   import { ref } from 'vue'
 
   const LIMIT = 300 * 1024 * 1024
+  const TOO_LARGE = 'This file is larger than 300 MB. Compress it and add it again.'
+  const EMPTY = 'This file is empty.'
 
   const picker = useFilePicker({ multiple: true })
   const items = ref([
     { file: { name: 'logo.svg', size: 4210, type: 'image/svg+xml' } },
     { file: { name: 'index.html', size: 18432, type: 'text/html' } },
-    { file: { name: 'site-backup.tar', size: 412_000_000 }, error: 'Larger than 300 MB' },
-    { file: { name: 'notes.txt', size: 0, type: 'text/plain' }, warning: 'This file is empty' }
+    { file: { name: 'site-backup.tar', size: 412_000_000 }, error: TOO_LARGE },
+    { file: { name: 'notes.txt', size: 0, type: 'text/plain' }, warning: EMPTY }
   ])
 
   const toItem = (file) => ({
     file,
-    error: file.size > LIMIT ? 'Larger than 300 MB' : undefined,
-    warning: file.size === 0 ? 'This file is empty' : undefined
+    error: file.size > LIMIT ? TOO_LARGE : undefined,
+    warning: file.size === 0 ? EMPTY : undefined
   })
 
   const add = (files) => {

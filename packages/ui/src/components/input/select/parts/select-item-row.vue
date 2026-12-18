@@ -50,10 +50,11 @@
   const labelEl = ref<globalThis.HTMLElement | null>(null)
   const label = shallowRef('')
   const id = Symbol('SelectItemRow')
+  const inFooter = inject(SelectFooterInjectionKey, false)
   props.ctx.rows.register(id, {
     value: props.value,
     label,
-    footer: inject(SelectFooterInjectionKey, false)
+    footer: inFooter
   })
   const recordLabel = () => {
     const text = labelEl.value?.textContent?.trim() ?? ''
@@ -85,12 +86,16 @@
 </script>
 
 <template>
-  <div
+  <component
+    :is="inFooter ? 'button' : 'div'"
     v-bind="$attrs"
-    role="option"
+    :type="inFooter ? 'button' : undefined"
+    :role="inFooter ? undefined : 'option'"
     tabindex="-1"
-    :aria-selected="selected"
+    :aria-selected="inFooter ? undefined : selected"
+    :aria-pressed="inFooter && $slots['indicator'] ? selected : undefined"
     :aria-disabled="disabled || undefined"
+    :data-listbox-action="inFooter ? '' : undefined"
     :data-testid="testId"
     :data-selected="selected || null"
     :data-disabled="disabled || null"
@@ -131,5 +136,5 @@
       aria-hidden="true"
       :data-testid="`${testId}__check`"
     />
-  </div>
+  </component>
 </template>
