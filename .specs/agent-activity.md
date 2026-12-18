@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 7959079dd3aac4f7992314c38068ef1c9eb0af0ccabb4b72844663c73d392490
+checksum: 8f662d50fdfb74de237938d3da5be69681ada5d8e2849a4dcfa4f9b67861a119
 created: 2026-11-19
 last_updated: 2026-12-11
 ---
@@ -182,9 +182,9 @@ _None._
 
 ## Examples
 
-_Examples in `packages/ui/examples/agent-activity/`: Default (a step running, two done, one pending, collapsed), Statuses (every status in the open list), Streaming (steps tick over on a timer the reader starts, ending done)._
+_Examples in `packages/ui/examples/agent-activity/`: Default (a step running, two done, one pending, collapsed), Pending (a queued run open on its list, every step pending), Success (every step done, one skipped), Error (the failed step and its reason, the rest canceled), Canceled (a run the person stopped), Streaming (steps tick over on a timer the reader starts, ending done)._
 
-The Statuses example is justified because the component has a closed `status` set and no `variant`; Streaming shows the live behaviour (the announcement and the current-step swap) that a static render cannot.
+The outcome examples are justified because the component has a closed `status` set and no `variant`, one file per value; Streaming shows the live behaviour (the announcement and the current-step swap) that a static render cannot.
 
 ## Constraints — DO NOT
 

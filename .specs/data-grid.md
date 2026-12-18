@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: e9f7c93d5921971484be8790a3cb82fc2159ffb84e1aa9247119a1584f6a72ee
+checksum: 1a00025f51035adb80fb0b4607e60b477075f307c68df02755bec1a42a787bda
 created: 2026-11-15
 last_updated: 2026-12-11
 ---
@@ -268,9 +268,9 @@ Fixed sizes (no token exists for them): cell and header height `min-h-10` (40 px
 This component has no `variant`/`size`, so the canonical Types/Sizes examples do not apply.
 
 - Default: a customers grid with text, select, number and boolean columns, the first column frozen, where a range is copied with Ctrl+C and pasted elsewhere with Ctrl+V (or a block pasted from a spreadsheet); justified as the baseline.
-- Row Selection: `selectable` with the toolbar's Add row and Delete rows wired to `row-add` / `row-remove`; justified because the add and delete hooks and the checkbox column are distinct behaviours.
 - Readonly: `readonly` while a save runs: the cursor and copy work, no editor opens; justified because `readonly` is a state the grid owns.
-- Empty, no rows: the header stays and the `empty` slot shows under it; justified because empty is a state the grid owns (roadmap 1.11).
+- Empty: when there are no rows yet: the header stays and the `empty` slot (a small empty state by default) shows under it, outside the grid's rows, so `aria-rowcount` stays exact.
+- Row Selection: `selectable` with the toolbar's Add row and Delete rows wired to `row-add` / `row-remove`; justified because the add and delete hooks and the checkbox column are distinct behaviours.
 
 ## Constraints — DO NOT
 

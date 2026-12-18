@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 260fb375e169c89f3954d5bc96cf76a1f30c67a44d798f7985b835d80a86dc5c
+checksum: c00d163233e0b902366bc4986580002b4080bfacb5898bb183fd796a51afe691
 created: 2026-12-05
 last_updated: 2026-12-16
 ---
@@ -167,8 +167,9 @@ No built-in strings: every visible and announced text is a prop from the page JS
 ## Examples
 
 - Default: four stages with a header and no scene.
-- Variants: the `card` variant, four Marketplace publishing stages with a header button, the use case of the 5.x `step-grid` band.
-- Site JSON `site-careers.json` / `site-careers.vue`: the careers hiring process with the registered `BrandGlobeScene` beside the list (page entry rendered by `SitePage`, `scenes.scene`). The sample's `GridLightsScene` is not in the scene registry and is not ported here.
+- Card: use `card` when a few stages read best side by side: four publishing stages as numbered cards, joined by a rule that fills in as the band scrolls into view, with a button beside the header.
+- SiteJson: use page JSON when the marketing site builds the band with no code, like the Careers entry rendered by `SitePage`: `_id` picks the band, `props` bind onto it and `scenes.scene` names the registered `BrandGlobeScene` drawn beside the list.
+- Site JSON `site-careers.json` / `site-careers.vue` holds the careers hiring process with the registered `BrandGlobeScene` beside the list (page entry rendered by `SitePage`, `scenes.scene`). The sample's `GridLightsScene` is not in the scene registry and is not ported here.
 
 ## Constraints — DO NOT
 

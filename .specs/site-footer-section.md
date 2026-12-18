@@ -7,7 +7,7 @@ spec_version: 11
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: 6ebe0213e1d6e7373c0f0802879455685422f029034c26fe589c02c1fc1d25d9
+checksum: 4e7204c433671dc30eb669a6df98873056766d21920cb714d396c01cd7755ec6
 ---
 
 # SiteFooterSection — Component Spec
@@ -168,6 +168,7 @@ The footer under every marketing page: the link columns, then the social row bes
 ## Examples
 
 - Default: four link columns, one of them with an external link.
+- Content: use `content` when the footer sits inside the page's content frame instead of spanning the page: the bands run full bleed under a hairline, and the footer draws no top rule of its own.
 - Language: justification: `v-model:language` is behaviour no other example shows; the page reads the chosen language and names it under the footer.
 
 ## Constraints — DO NOT

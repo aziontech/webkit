@@ -1863,6 +1863,7 @@ Use it to render a docs page from its Markdown source: frontmatter, headings, a 
 - Let `lastUpdated` come from the page's own frontmatter. It is the author's claim that the content changed, not the file's mtime.
 - Put the current page last in `breadcrumbs`; it is marked `active` for you.
 - Use `title` and `details` for a page ABOUT something (a tool, a product): its mark and maker are a title, and its facts belong between the deck and the meta line.
+- Put a page's status (a Preview `Tag`) in the `title-trailing` slot, never inside the `title` slot: inside the title it scrolls away with a long name on a phone, outside it stays in view.
 - Put the title's line controls (a `DocPager`, one icon button) in the `actions` slot and keep them compact: they never shrink, so every pixel they take is a pixel the title scrolls under on a phone.
 - Fill the `description` slot only when the deck needs markup: a command the reader copies (`npx @aziontech/ui add <id>`) sits in `code`, a reference is a link. A plain sentence stays the `description` prop.
 
@@ -1899,6 +1900,7 @@ Use it to render a docs page from its Markdown source: frontmatter, headings, a 
 | `breadcrumbs` | — | The trail; replaces the built-in `Breadcrumb` fed by the `breadcrumbs` prop. |
 | `title` | — | The page's name; replaces the built-in `h1`, for a title that is more than a string. |
 | `description` | — | Rich deck content (a link, an inline command in `code`); the `description` prop is its plain-text fallback. |
+| `title-trailing` | — | A short fact beside the name, such as a Preview `Tag`. It sits outside the title scroller, so it never scrolls away: right after the name while the name fits, pinned at the strip's end before the `actions` once the name scrolls. |
 | `actions` | — | A control on the title's line (a `DocPager`); filled, the title keeps one line beside it at every width. Empty by default; the meta line carries the page's actions. |
 | `details` | — | Rows between the deck and the meta line — a page's own facts, tags or references. |
 
@@ -1909,6 +1911,7 @@ Use it to render a docs page from its Markdown source: frontmatter, headings, a 
 - `data-undated` on the meta line when there is no date: the line then starts with a `text` button, whose label sits one spacing step inside its own box, so the row is pulled left by exactly that padding to keep the ink…
 - The rules between entries render from `md` up only.
 - Without the `actions` slot the title region is as before: the `h1` (or the `title` slot) takes the line and wraps.
+- `title-trailing` renders in its own wrapper (`${testId}__title-trailing`, `shrink-0`) outside the title scroller, so it is never scrolled, clipped or faded.
 - With the `actions` slot filled, the title region and the actions share ONE line at every width, phone included (decision OD-1217-9).
 - The scroller is a private part (`parts/`, not exported) that the root renders only while the `actions` slot is filled.
 - `data-overflow-end` on the scroller while text is hidden past its inline end edge; `data-overflow-start` while it is scrolled away from its inline start.
@@ -1969,7 +1972,7 @@ Use the full masthead at the top of a docs page: trail, title, deck and the meta
 </template>
 ```
 
-6 more example(s) in [components/doc-page-header.md](components/doc-page-header.md).
+7 more example(s) in [components/doc-page-header.md](components/doc-page-header.md).
 
 ---
 
@@ -7882,7 +7885,7 @@ Use `variant="console"` (the default) to show a product in its console: a Consol
 </template>
 ```
 
-1 more example(s) in [components/console-showcase-section.md](components/console-showcase-section.md).
+2 more example(s) in [components/console-showcase-section.md](components/console-showcase-section.md).
 
 ---
 
@@ -10044,7 +10047,7 @@ Use the band when a page makes one point beside one picture, like the Careers va
 </template>
 ```
 
-3 more example(s) in [components/media-split-section.md](components/media-split-section.md).
+4 more example(s) in [components/media-split-section.md](components/media-split-section.md).
 
 ---
 
@@ -11935,6 +11938,8 @@ Use the band to back a claim with a few headline figures, as the reach section o
   />
 </template>
 ```
+
+1 more example(s) in [components/stats-section.md](components/stats-section.md).
 
 ---
 

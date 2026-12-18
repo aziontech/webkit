@@ -3,7 +3,7 @@ name: chart
 category: chart
 structure: composition
 status: implemented
-checksum: 3ec9f4e696e45a53009a43f3629106598d9f3abc4196b1b0f7647211bd4f5b8a
+checksum: 484574075023cf73f2a278f55fb28daf70d89cdf0e2bab157c98ec28a031b06e
 spec_version: 18
 template: 2
 created: 2026-10-20
@@ -381,7 +381,7 @@ The stories share one WAF fixture so every canvas tells the same story.
 - Loading: `loading`.
 - Empty: nothing in the range, with its own copy.
 - NoMatch: filters that match nothing, with a Clear filters action.
-- Error: `error` set; Try again shows because the example listens to `retry`.
+- ErrorState: `error` set; Try again shows because the example listens to `retry`.
 - Refetching: `refetching`, the previous render held.
 - TableView: `tableView`, the accessible twin made visible.
 

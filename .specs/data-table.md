@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 57a9e55e898d3b650588ad8fe2c9219f483e0f6f489c43ca6476c0e95e4329ce
+checksum: 8c918e4b94f697a96a406082782fd037f2f2ba3adfcef53592faaf77e2640ea3
 created: 2026-11-15
 last_updated: 2026-12-17
 ---
@@ -416,33 +416,33 @@ This component has no `variant`/`type`/`size`, so the canonical Variants/Types e
 Every example passes `data` + `columns` with per-column `cell-<id>` slots and a shared row-action menu (the hand-composed form and the cell presets are documented under `table`).
 
 - Default: a bordered, sortable data-driven table paged by `DataTablePagination` with status tags, row actions and a linked principal column (the keyboard path that `row-click` duplicates); justified as the baseline every other example varies.
-- With Checkboxes: selection scenario; `selectable` adds the leading checkbox column with a select-all header (all / none / indeterminate) and per-row selection via `v-model:selected-keys`; justified because the selection surface (`type="checkbox"` cell + select-all) is a distinct behavior.
 - Densities: the whole `density` scale side by side (`comfortable`, then `compact`), one bordered table each (`densities.vue`); `compact` reduces the header-row and body-row height while the inline padding stays on the column's text, and combines with frozen start/end columns with no further change; justified because density is the one ordered scale of the table, shown as one comparison card.
+- Loading: `:loading="true"` rendering skeleton rows aligned to the columns, plus the empty-vs-loading precedence; justified because the dynamic / server-side loading state is a distinct presentation.
+- Loading Row Count: `DataTableSkeleton :rows="3"` in the `loading` slot of a domain list that holds a few rows, so its first load draws three skeleton rows instead of ten; justified because the first-load row count is set by its own companion part.
+- Empty: use it when the list has no data yet.
+- No Match: a `TableSearch` whose text matches no row: `DataTableEmpty` in the `empty` slot names both blocks (`no-match="No workloads match your search"`) and keeps the Clear filters button, distinct from the empty state; justified because no match is one of the five load states (roadmap 1.11).
+- Error: `error` set after a failed load: the default danger state with the message and a Try again button bound to `@retry`, which clears the error and shows the loading rows; justified because a failed load is a state the data table owns and is never shown as empty (component-states, roadmap 1.11).
 - Selected Row: a pre-selected row (the `var(--bg-selected)` surface + `aria-selected`) seeded through `v-model:selected-keys`, with `select-on-row-click` toggling selection on inert row clicks; justified because the selected-row state and row-click selection are distinct behaviors.
 - Fixed Layout with Column Sizes: every column declares an explicit pixel `width` (fixed layout, columns keep their declared size and scroll horizontally past the surface); justified because explicit column sizing is distinct from the grow-to-fill default.
 - Column Width Floors: the short-content columns declare a `minWidth` floor instead of a fixed `width`: the table measures each one (its header, sort affordance included, and every rendered cell) and prefers the larger of the two, so `Status` settles on its header while `Protocol` grows past the floor to fit `HTTP & HTTPS`, and in a narrower box each shrinks back to its floor and truncates; justified because the measured floor is the counterpart to explicit `width` and is the only sizing that is right in both directions for a chip column.
-- Resizable Columns: every column resizes by default; dragging a header divider resizes only that column (the others freeze) and the table grows, and `@column-resize` saves the dragged width to localStorage, passed back as the column's `width`, so a reload keeps it; justified because the resize affordance and its persistence are a distinct behavior.
-- Movable Columns: every column but the frozen name sets `movable`, and `@column-move` hands back the new order, shown under the table and passed back through `columns`; justified because moving a column by drag or keyboard is a distinct behavior with its own grip, keys and announcements.
 - Column Lines: every column sets `divided`, so a line rules each column from the header to the last row; justified because a ruled grid is the Column lines preference of a list page's View settings (`useCollection` `columnLines`).
 - Sticky Column: freeze scenario; a frozen start column (Name) and a frozen actions (end) column inside a horizontally scrollable container, with the CSS-only edge fade; justified because the freeze system is the primary differentiator of this component.
-- Empty, no rows: the default `empty` slot block; justified because `empty` is a state the table owns.
-- No Match: a `TableSearch` whose text matches no row: `DataTableEmpty` in the `empty` slot names both blocks (`no-match="No workloads match your search"`) and keeps the Clear filters button, distinct from the empty state; justified because no match is one of the five load states (roadmap 1.11).
+- Stacked Rows: `stackable` in a narrow box: each row becomes label and value lines; justified because the opt-in stacked layout is a distinct rendered state.
+- With Checkboxes: selection scenario; `selectable` adds the leading checkbox column with a select-all header (all / none / indeterminate) and per-row selection via `v-model:selected-keys`; justified because the selection surface (`type="checkbox"` cell + select-all) is a distinct behavior.
+- Resizable Columns: every column resizes by default; dragging a header divider resizes only that column (the others freeze) and the table grows, and `@column-resize` saves the dragged width to localStorage, passed back as the column's `width`, so a reload keeps it; justified because the resize affordance and its persistence are a distinct behavior.
+- Movable Columns: every column but the frozen name sets `movable`, and `@column-move` hands back the new order, shown under the table and passed back through `columns`; justified because moving a column by drag or keyboard is a distinct behavior with its own grip, keys and announcements.
+- Reorderable Rows: `reorderable` with `v-model:data` over a list of rules; justified because drag-and-keyboard reordering is a distinct behavior with its own announcements.
+- Reorderable Frozen: `reorderable` with frozen columns, so the grip column freezes at the start edge; justified because the grip and the freeze system interact.
+- Tree Rows: `get-sub-rows` with `v-model:open-keys` and row selection over a small account hierarchy; justified because hierarchical rows bring their own treegrid roles, keyboard map and expand state.
 - Virtual Rows: `virtual` over thousands of rows inside `max-height`; justified because windowed rendering is a distinct mode.
+- Infinite Loading: `DataTableLoadMore` with `more-rows` and `@load-more` appending a page of requests after a short simulated delay and `loading` while it runs, inside a `virtual` table with a fixed height, until the last page shows `No more rows`; justified because infinite loading is a distinct behavior with its own loading and end states.
+- Live Tail: `TableLiveButton` in the toolbar with `v-model`: while live, new requests are prepended on a timer (stopped on unmount) and the boundary marks where live started; justified because the live tail is a distinct mode with its own control and boundary marker.
+- Refresh: `TableRefreshButton` with `loading` while the data reloads; justified because the refresh flow pairs a control with the loading state.
+- Export: `TableExportButton` downloading the visible / ordered / filtered rows as CSV; justified because CSV export is a distinct new capability and documents the `filename` / `scope` / `rows` surface of `TableExportButton`.
+- Serializable State: round-trips `getSnapshot()` → `setSnapshot()` to demonstrate save / restore without a router; justified because the state-snapshot API is the mechanism the app uses for URL / localStorage persistence and needs a worked example.
 - With Collection: bound to `useCollection` through `tableProps`; justified because the collection binding is the main data-driven use.
 - Property Filter: `TableFilter type="property"` hosting a `PropertyFilter` over the table's filter fields, one filter applied as a token; justified because typed conditions are the second of the two table filters.
 - Filter Menu: `TableFilter` (menu type) over status (`select`), region (`multi-select`) and last-modified (`date`) filter fields with `FilterMenu.ChipGroup` in the `filters` slot, one filter applied, beside `CollectionPreferences` with only its columns section; justified because faceted picks are the default console filter and the chips and the column chooser read the table with no wiring.
-- Export: `TableExportButton` downloading the visible / ordered / filtered rows as CSV; justified because CSV export is a distinct new capability and documents the `filename` / `scope` / `rows` surface of `TableExportButton`.
-- Loading: `:loading="true"` rendering skeleton rows aligned to the columns, plus the empty-vs-loading precedence; justified because the dynamic / server-side loading state is a distinct presentation.
-- Loading Row Count: `DataTableSkeleton :rows="3"` in the `loading` slot of a domain list that holds a few rows, so its first load draws three skeleton rows instead of ten; justified because the first-load row count is set by its own companion part.
-- Error: `error` set after a failed load: the default danger state with the message and a Try again button bound to `@retry`, which clears the error and shows the loading rows; justified because a failed load is a state the data table owns and is never shown as empty (component-states, roadmap 1.11).
-- Refresh: `TableRefreshButton` with `loading` while the data reloads; justified because the refresh flow pairs a control with the loading state.
-- Serializable State: round-trips `getSnapshot()` → `setSnapshot()` to demonstrate save / restore without a router; justified because the state-snapshot API is the mechanism the app uses for URL / localStorage persistence and needs a worked example.
-- Reorderable Rows: `reorderable` with `v-model:data` over a list of rules; justified because drag-and-keyboard reordering is a distinct behavior with its own announcements.
-- Reorderable Frozen: `reorderable` with frozen columns, so the grip column freezes at the start edge; justified because the grip and the freeze system interact.
-- Stacked Rows: `stackable` in a narrow box: each row becomes label and value lines; justified because the opt-in stacked layout is a distinct rendered state.
-- Tree Rows: `get-sub-rows` with `v-model:open-keys` and row selection over a small account hierarchy; justified because hierarchical rows bring their own treegrid roles, keyboard map and expand state.
-- Infinite Loading: `DataTableLoadMore` with `more-rows` and `@load-more` appending a page of requests after a short simulated delay and `loading` while it runs, inside a `virtual` table with a fixed height, until the last page shows `No more rows`; justified because infinite loading is a distinct behavior with its own loading and end states.
-- Live Tail: `TableLiveButton` in the toolbar with `v-model`: while live, new requests are prepended on a timer (stopped on unmount) and the boundary marks where live started; justified because the live tail is a distinct mode with its own control and boundary marker.
 
 ## Constraints — DO NOT
 

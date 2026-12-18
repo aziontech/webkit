@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=477-882
   node_id: 477:882
-checksum: 3d4d78be98506e1f98a953bf8d62871ba7e6db959b7c223f7ded14eca757acb2
+checksum: 16b060dd57b454ed1eecb90c53ae7be0d6daf41ecf425518504b457bd8ab258a
 created: 2026-05-22
 last_updated: 2026-12-07
 ---
@@ -182,12 +182,16 @@ _none_
 ## Examples
 
 - Default
-- Types: every `variant` side by side.
+- Circle: `variant="circle"` for a round avatar.
+- Online: `presence="online"` when the person can be reached now.
+- Away: `presence="away"` when the person is idle; the accessible name reads "John Smith, away".
+- Busy: `presence="busy"` when the person should not be disturbed.
+- Offline: `presence="offline"` when the person cannot be reached now.
 - Sizes: every `size` side by side.
-- Fallbacks: the content precedence: photo, initials, icon.
-- VariantGrid: shapes and sizes across the content modes.
+- WithIcon: the fallback icon, for an avatar with neither `src` nor `label`.
+- WithImage: a photo when `src` is set; it takes precedence over the initials from `label` and over the fallback icon, and `alt` names it.
 - Pattern: generated marble marks for organizations with no logo, one per name and palette; justified because `pattern` replaces the initials with a different content mode.
-- Presence: each `presence` value on a photo, initials and a square avatar, at every size; justified because `presence` adds a mark and changes the accessible name.
+- PatternColors: the marble mark in a palette passed through `colors`, so the marks match a product's colors.
 
 ## Constraints — DO NOT
 

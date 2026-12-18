@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 8
 template: 2
-checksum: 9663c10ebc683130c17398616fdb68be30d5ea33fb618c3bbfe01965e40a7dfd
+checksum: 684125859ca333669771559c6b711dfd0628df106cfb276da188c4780c6a83e9
 created: 2026-11-14
 last_updated: 2026-12-16
 ---
@@ -187,8 +187,6 @@ No built-in strings: the card shows only consumer content.
 - Heavy parts: none.
 
 ## Examples
-
-Canonical layout: composite examples (`types.vue`, `sizes.vue`) render every variant of one axis side-by-side in a single frame; state examples (`loading.vue`, `disabled.vue`) change only the prop they demonstrate.
 
 - Default: a user link in a sentence; the card shows an avatar, name, role and a fact. Opens on hover or focus.
 - ResourcePreview: a card on a resource name, opened by the reader's hover or focus, showing status, region and last deploy. Required because table rows are the main use. A floating card never starts open on page load.

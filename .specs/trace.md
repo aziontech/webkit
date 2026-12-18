@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 13
 template: 2
-checksum: c0a0ca39fed9bc8569817c62717d3ac3a415f0328b064abbf87f9c831cd493cb
+checksum: cdfcd78807d539e4211945f375d01ce8e8d94c3ceee741629da7a14bc7bebf0c
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -238,13 +238,15 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 - Default: a successful run, every span expanded.
 - WithError: a failed run with the error bubbling to its parents.
 - Selected: a selected span with its details and attributes.
-- Empty: a trace with no spans, and the no-match state with Clear search; justified because both states use EmptyState.
 - Loading: placeholder rows while the spans load; justified because `loading` is a state the consumer triggers.
+- Empty: a trace with no spans, and the no-match state with Clear search; justified because both states use EmptyState.
 - Error: a failed load with its message and Try again; justified because a failed load must read as a failure, never as empty (roadmap 1.11).
-- Zoom: `zoomable` with `v-model:range`: a long run zoomed into its first steps, with Reset zoom; justified because zooming needs its own canvas (a zoomed window).
+- SpanEvents: spans with `events` drawn as markers and `highlightSlowest` flagging the longest step, the slowest span selected so its events show in the details; justified because markers and the slowest flag need their own canvas.
+- Slowest: to point at the step to optimize first: `highlight-slowest` flags the span that took longest, other than the root, with a clock in its row and a Slowest tag in its details.
 - CriticalPath: `highlightCriticalPath` on a run whose work fans out in parallel, with a span on the path selected so its self time and time on the path show; justified because the path only reads on a run with parallel branches, which no other example has.
 - Views: `v-model:view` bound by the page and opened on the timeline, so the choice outlives the trace; justified because the view model is the one prop no other example binds.
-- SpanEvents: spans with `events` drawn as markers and `highlightSlowest` flagging the longest step, the slowest span selected so its events show in the details; justified because markers and the slowest flag need their own canvas.
+- Tree: to read the nesting as text: `view="tree"` lists the spans with start and duration as text, with no bars; the `zoomable` minimap does not show in this view.
+- Zoom: `zoomable` with `v-model:range`: a long run zoomed into its first steps, with Reset zoom; justified because zooming needs its own canvas (a zoomed window).
 
 ## Constraints — DO NOT
 

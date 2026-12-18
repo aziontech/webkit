@@ -7,7 +7,7 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=480-876
   node_id: '480:876'
-checksum: 1759d54b26c24c72f408ce7fccc3612f610c3edf745bff01305e556c8f4d95db
+checksum: 247a305bd0ffa42e4cd33663db2ac8179d5199f40f3328cf971591132ce085a5
 created: 2026-06-26
 last_updated: 2026-12-03
 ---
@@ -221,9 +221,10 @@ Props below belong to the root `Accordion`. Sub-component props are documented i
 
 - **Default**: a single-mode accordion with a few items, one open via `default-value`; each answer starts on its question's left edge.
 - **Sizes**: composite story rendering `medium` and `large` side by side.
-- **IconPosition**: composite story rendering `trailing` and `leading` chevron placement side by side. _Justification:_ `iconPosition` is a visual variant axis taken straight from the Figma variant matrix, exactly like `size`; the canonical one-composite-story-per-axis pattern applies.
 - **Disabled**: an accordion whose middle item carries the per-item `disabled` prop, demonstrating the non-toggling state.
+- LeadingChevron: `icon-position="leading"` puts the chevron before the title of every item.
 - **Multiple**: an accordion with `type="multiple"` and two items open at once. _Justification:_ single-vs-multiple is the component's core behavioral contract (called out in the Figma component description) and is the one mode the single-mode Default story cannot show.
+- WithLogViewer: a list of runs, each opening onto its own detail: the `Accordion.Content` slot takes any component.
 - Page JSON: the three Default questions as an `Accordion` scene with nested `children` in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
 
 ## Constraints — DO NOT

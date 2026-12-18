@@ -6,7 +6,7 @@ status: implemented
 spec_version: 12
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: 53106e86ea93f22b09296e95938e4cac164c710044c41306fd76e6a40f7abdda
+checksum: f6265bc6916bf29294218a2a58247f0b66b0da9f7612d80da55cfa03319be1fb
 ---
 
 # PlanComparisonSection — Component Spec
@@ -163,7 +163,9 @@ _none_
 ## Examples
 
 - Default
+- BandLinks: add a plan `description` under each name to say who the plan is for, and a band `action` to close a product band with its own rates page.
 - Hints and marks: rows with a `hint` note, included and not-included marks with their tooltips, and a table that ends without a closing link, so the last row draws the closing rule.
+- SupportTiers: use the same matrix for any tiered offer, like the Support page: Developer, Business, Enterprise and Mission-Critical as the columns, across the Support and the Professional Services bands, each closing on its pricing link.
 
 ## Constraints — DO NOT
 

@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 18
 template: 2
-checksum: e64f108ce75ec6f3aec2ff2505740c3900aa7d62927a7fa6d6d3d9eca732eb01
+checksum: 8bc775fd6596e8d1b424569c50f2b07dfd3ce9ac313a515e712dc1d2428e7c3a
 created: 2026-06-25
 last_updated: 2026-12-09
 ---
@@ -260,17 +260,19 @@ The bind events live on the `flow-diagram-bind` companion.
 ## Examples
 
 - Default: the rich data-driven default (all fields, labelled edges, parallel column).
-- Architecture: a whole architecture with groups, types, the Azion tile and the controls. Justified: the architecture-map use (AM-8).
-- Edit the architecture: + and remove buttons in the `actions` and `group-actions` slots, a `badge` and a dashed outline on what is new. Justified: the product screens add and remove resources on the diagram.
-- Arrange: `movable` and `v-model:positions` saved in `localStorage`, with Reset the layout. Justified: people arrange their own architecture and find it the same on the next visit.
-- Highlight: `highlightedKeys`, `badge`, `severity`, `dashed` and `step` side by side. Justified: the ways to point at something.
-- Attack path, Multi cloud: a lit path, and closed groups through `openKeys`. Justified: the two map behaviours.
-- Origin behind Azion, Azion native, Hybrid, Migration, API platform, AI application, IoT and stores, Observability: the architecture shapes the pattern starts from. Justified: the pattern skill copies them.
+- Loading: use `loading` while the data loads: it draws a row of placeholder steps in the box the empty and failed states share, so nothing moves when the diagram lands.
+- Empty: use the empty state when there are no nodes and no composed steps: the small empty state (Nothing is connected yet.) in the same box as loading and error.
+- Error: a diagram that failed to load, with its message and Try again, in the box of the loading and empty states. Justified: a failed load must read as a failure, never as empty (roadmap 1.11).
 - Node types: every `type` and its icon. Justified: the icon reference.
 - Composed: the naked root composed by hand. Justified: the composition is the second half of the API.
 - Request path: `uniform` and the responsive rail. Justified: the edge error page's request path, the old Uniform example.
+- Arrange: `movable` and `v-model:positions` saved in `localStorage`, with Reset the layout. Justified: people arrange their own architecture and find it the same on the next visit.
+- Highlight: `highlightedKeys`, `badge`, `severity`, `dashed` and `step` side by side. Justified: the ways to point at something.
+- Attack path, Multi cloud: a lit path, and closed groups through `openKeys`. Justified: the two map behaviours.
+- EditArchitecture: use the `actions` and `group-actions` slots to put a + and a remove button on nodes and groups.
+- Architecture: a whole architecture with groups, types, the Azion tile and the controls. Justified: the architecture-map use (AM-8).
 - Topology: the bind companion. Justified: replaces the removed TopologyDiagram's Default and Binding examples.
-- Error: a diagram that failed to load, with its message and Try again, in the box of the loading and empty states. Justified: a failed load must read as a failure, never as empty (roadmap 1.11).
+- Origin behind Azion, Azion native, Hybrid, Migration, API platform, AI application, IoT and stores, Observability: the architecture shapes the pattern starts from. Justified: the pattern skill copies them.
 - Markdown: the same data as a `<FlowDiagram>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-F2-1).
 - Page JSON: the same data as a `FlowDiagram` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-F2-1).
 

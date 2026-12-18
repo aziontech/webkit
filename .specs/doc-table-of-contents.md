@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 6
-checksum: 1104c15e685628ac130439029351b9ca590f777e4af695c3d9a239dc9e0738bb
+checksum: 2808e5367d9e3d3be7e1dc5759126960743e51778103e0c2131940d622c78e5a
 created: 2026-08-22
 last_updated: 2026-12-11
 ---
@@ -136,7 +136,7 @@ The "On this page" rail: the page's own headings, the active one lit, nested hea
 ## Examples
 
 - Default: a two-level outline with an active heading and one complementary group.
-- Nesting and groups: composite story with a deeper outline and two groups, which is the only way to see the rail bend between levels and the groups render as peers rather than entries. Justified in writing here because the bend and the peer treatment are the component's two central decisions and neither is visible in a flat single-group story.
+- Nesting: use it for an outline with sub-sections, and add `groups` for links that sit beside the outline.
 
 ## Constraints — DO NOT
 

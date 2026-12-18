@@ -4,7 +4,7 @@ category: layout
 structure: monolithic
 status: implemented
 spec_version: 2
-checksum: 38d1d8efc45df12e09ab5e9cf15090b24a47a6eb2f5682b7ec229591f36d81a2
+checksum: 6b4bf55975305395a64b4acc2791a4bde4536a0f6b31d9f64ab1be63637473a6
 style_seam: true
 created: 2026-09-23
 last_updated: 2026-11-15
@@ -122,6 +122,7 @@ _none_
 - Widths: composite story rendering the width keys side-by-side (justified: a cap is only legible when two are compared in one view)
 - Bordered: the column with its rules off (mutually-exclusive boolean state of the `bordered` prop)
 - Padded: the column padding its own content (mutually-exclusive boolean state of the `padded` prop)
+- WithModules: use for a marketing page: a stack of `Module` bands, with `Spacer` for the deliberate pauses between them.
 
 ## Constraints — DO NOT
 

@@ -7,7 +7,7 @@ spec_version: 4
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=476-909
   node_id: 476:909
-checksum: 237175fae3be1ecd75955fa7adeded8f13b95ceecb60d75166db4452f8161aef
+checksum: 6b5c5f1f5d151985851c8577be9b97f5caa1934c74a834ad526a2a12b8fb4649
 created: 2026-06-23
 last_updated: 2026-12-11
 ---
@@ -129,7 +129,12 @@ _none_
 ## Examples
 
 - Default
-- Types: composite story rendering every `variant` and `severity` side-by-side.
+- Secondary: `variant="secondary"` for a count that sits beside the primary one, such as drafts.
+- Neutral: `severity="neutral"` for a count with no outcome, such as archived items.
+- Info: `severity="info"` for a count of things to read, such as updates.
+- Success: `severity="success"` for a count of good outcomes, such as passed checks.
+- Warning: `severity="warning"` for a count that needs attention, such as warnings.
+- Danger: `severity="danger"` for a count of failures, such as errors.
 - Sizes: composite story rendering every `size` label side-by-side.
 
 <!-- Loading/Disabled stories are omitted: Badge declares neither prop and is non-interactive, so there are no such states to demonstrate (consistent with the canonical layout, which gates those stories on the props existing). -->

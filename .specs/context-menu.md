@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 6
 template: 2
-checksum: bbdec23be568d3397cd87740bc07369197266754c843942d0fe5585fdd738d58
+checksum: e460c6dc509b5051c6beaf22023b11bfd53129e42b479ba0a1ea97ab652eb245
 created: 2026-11-14
 last_updated: 2026-12-16
 ---
@@ -215,8 +215,6 @@ No built-in strings: item labels and the panel's `aria-label` come from the cons
 - Heavy parts: none.
 
 ## Examples
-
-Canonical layout: composite examples (`types.vue`, `sizes.vue`) render every variant of one axis side-by-side in a single frame; state examples (`loading.vue`, `disabled.vue`) change only the prop they demonstrate.
 
 - Default: a list of resources inside `ContextMenu.Trigger`; right-click, `Shift+F10` or long-press a row to open the menu.
 - WithSubMenu: a panel the reader opens with a right-click or `Shift+F10`, showing groups, a `command` hint, checkbox items and a sub-menu that opens with it (`default-open`). Required because the shared sub-menu and checkable parts need coverage inside this root. A floating panel never starts open on page load.

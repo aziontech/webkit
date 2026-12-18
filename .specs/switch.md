@@ -7,7 +7,7 @@ spec_version: 20
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2027-1247
   node_id: 2027:1247
-checksum: 27b169adf82cec01a974b719fa045a49449bcc539315d7905e9130e1dfc2473a
+checksum: c2c75c76b2d653bab15ad9a21d2a9687b81d7cf33756bb4bba4460bb4b17b640
 created: 2026-05-22
 last_updated: 2026-12-04
 ---
@@ -151,8 +151,10 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 ## Examples
 
 - Default
-- Types: composite story rendering `type='default'` and `type='privacy'` side-by-side, each in both off and on states.
+- Privacy: use for a toggle that opens access, shown off and on: `variant="privacy"` adds a lock (off) or lock-open (on) icon inside the handle.
 - Disabled: the mutually-exclusive `disabled` state, rendered in both the off and on positions (locked on keeps a muted accent track, so on and off stay apart).
+- Readonly: use when a setting is locked rather than unavailable: `readonly` keeps the on look and the tab stop, a click changes nothing, and the description says why (Always on for this plan).
+- Invalid: use when a setting must be on for the rest of the configuration to work: the enclosing `Field`'s `invalid` sets `aria-invalid` and the danger border, drawn while the switch is off, and `Field.Error` says how to fix it.
 
 <!-- Sizes is omitted: the component has no `size` prop (Figma documents a single 36×20 size). -->
 <!-- `disabled` was added in spec_version 9. It was previously omitted on the grounds that "the v5 field wrapper owns the disabled visual", but a switch is also used bare wherever the label lives outside it (an ItemGroup row, where `Item.Title` is the label) — there the consumer had no wrapper to own the visual, so `:disabled` blocked interaction natively while the control still looked live. Owning `disabled` here is what makes the lock visible at every call site instead of only inside a wrapper. -->

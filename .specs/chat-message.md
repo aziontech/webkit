@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 8
 template: 2
-checksum: 046b35045f73f491e5123e92b21c5093f3792e7adf5f81420153bd06d7a3395c
+checksum: 4b1d39b3f9c702b9443b74191b3c00365b398da90a006522f79ed14b4fbdfded
 created: 2026-11-11
 last_updated: 2026-12-15
 ---
@@ -272,7 +272,7 @@ _None._
 
 ## Examples
 
-_Examples in `packages/ui/examples/chat-message/`: Default (user bubble and plain assistant text), Actions (the built-in row, versions in `#leading` and the Sources list under the answer), Edit (a prompt's Copy and Edit, the editor and its versions), Pending, Streaming, Error with retry, Thread (grouped and system), Lifecycle (pending, streaming and success in turn, with Replay)._
+_Examples in `packages/ui/examples/chat-message/`: Default (user bubble and plain assistant text), Actions (the built-in row, versions in `#leading` and the Sources list under the answer), Edit (a prompt's Copy and Edit, the editor and its versions), Pending, Streaming, Error (with retry), Thread (grouped and system), Lifecycle (pending, streaming and success in turn, with Replay)._
 
 ## Constraints — DO NOT
 

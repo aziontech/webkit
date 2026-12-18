@@ -7,7 +7,7 @@ spec_version: 11
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: 537f9fa4eb46e54500aa578ad042d975a15bdcd2c23e02b43da1c2377a5b9cc1
+checksum: 3c01dea5322b6213195f0c3f4baeb3f268b4811c75fe8cea78d5ded8cf1bbc97
 ---
 
 # ListingIndexSection — Component Spec
@@ -217,6 +217,7 @@ The full, browsable listing of a page such as the Careers jobs list: a headline 
 ## Examples
 
 - Default
+- NoResults: set `emptyTitle`, `emptyDescription` and `emptyActionLabel` for the no-match state, shown here by a `defaultQuery` that matches no position: the list gives way to the empty state, whose button clears the search and every facet.
 
 ## Constraints — DO NOT
 

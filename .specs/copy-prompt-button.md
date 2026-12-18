@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 11
 template: 2
-checksum: b167d4c1187e244a35a44362f54f0d2c16d16aeccbae9558e094c9a43e92f8af
+checksum: 7d5663fadfcd48adde0b5be921473a89f7bc37581dd011d81d9b2ec0b646d366
 created: 2026-11-12
 last_updated: 2026-12-11
 ---
@@ -178,8 +178,10 @@ _none_
 ## Examples
 
 - Default: the chip with the default agents, beside a primary `Get started`.
-- Agents: a custom agent list, and the label alone with `:agents="[]"`.
 - Disabled: `disabled`.
+- DisabledReason: `disabled-reason` says why the prompt is unavailable: the chip stays focusable, carries the reason as its title and copies nothing, and the reason is also shown beside it so keyboard and touch users can read it.
+- Agents: a custom agent list, and the label alone with `:agents="[]"`.
+- LabelOnly: use where agent marks would crowd the row: `:agents="[]"` leaves the label alone, with no description.
 - Closable: `closable` with the agent marks drawn from their asset files through `ThirdPartyLogo`; the dismiss button removes the chip.
 
 ## Constraints — DO NOT

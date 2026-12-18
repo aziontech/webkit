@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 5cc671842dc62a187c03b31056e5be4c69903a5629bba6cd53a4181088e4bb8d
+checksum: b292c5c64df2dc4af8bd08a2a99808994c2742c4a86c58d9b0f36dcfa833e74a
 created: 2026-11-11
 last_updated: 2026-12-09
 ---
@@ -150,6 +150,9 @@ _none_
 ## Examples
 
 - Default: the four severities.
+- Danger: `severity="danger"` for something that failed: a cross, named Failed by the locale catalog.
+- Warning: `severity="warning"` for something that finished but needs attention: an exclamation, named Needs attention by the locale catalog.
+- Neutral: `severity="neutral"` for something off, missing or not run yet: a dash, named Not set by the locale catalog.
 - Sizes: small, medium and large in context.
 - Animated: justified: the mark turns from neutral to an outcome on a button press, which is the only way to show the replay.
 - WithLabel: justified: the on or off and set or missing pattern beside a label, as deployment settings and certificates use it, with the accessible name rule.

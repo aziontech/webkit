@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 4dbe5289e7e560884b0d3a06484b56ac407ed1c07f0b87d7570e66b12d777611
+checksum: c36a61ac3ae7ad3b53b1211f289f463b2d16473ee5a981c0dc9ecc428b05a82f
 created: 2026-11-27
 last_updated: 2026-12-13
 ---
@@ -256,7 +256,7 @@ _None._
   `noMatchDescription` and Clear search in `no-match-actions`.
 - Loading: `loading.vue`: `loading` on.
 - Error: `error.vue`: a failed load with Try again; justified because the failed state is the part's own state with its own event.
-- Load more: `with-load-more.vue`: rows above with Load more, and the loading-more row after a click; justified because `load-more` and `loadingMore` are shown nowhere else.
+- WithLoadMore: `with-load-more.vue`: rows above with Load more, and the loading-more row after a click; justified because `load-more` and `loadingMore` are shown nowhere else.
 
 ## Constraints — DO NOT
 

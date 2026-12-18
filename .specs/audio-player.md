@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 5722629e6191e6694ac937d884ee72f7e815dee7608e3f215db4b9025b1db50d
+checksum: 89d410b9931298ac12a140077f5b829cd10f28f6c89b733b57d6914609a08585
 created: 2026-11-19
 last_updated: 2026-12-04
 ---
@@ -207,10 +207,11 @@ _none_
 The component has no `variant` or `size`; the examples show the states an AI reply goes through and the optional controls.
 
 - Default: a clip with a title, its duration and the transcript.
-- Playback rates: the speed control with the Download link (`playbackRates`, `downloadable`, `fileName`), file `playback-rates.vue`.
 - Loading: the player while the speech is still being generated.
 - Error: the player when the audio cannot play, with the app's message and Try again.
 - Disabled: every control disabled.
+- Playback rates: the speed control with the Download link (`playbackRates`, `downloadable`, `fileName`), file `playback-rates.vue`.
+- Downloadable: when a listener may keep the clip: `downloadable` adds a Download link that saves as `file-name`.
 
 ## Constraints — DO NOT
 

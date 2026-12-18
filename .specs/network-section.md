@@ -7,7 +7,7 @@ status: implemented
 spec_version: 8
 created: 2026-11-04
 last_updated: 2026-12-07
-checksum: bb62be6bc2ec666032c8494ea9957f90f9c4f0dba7bde9aeda6cb045802b751b
+checksum: 74b3136560aec3f4f51631178a88ea8f6e165897b994e9989db7a8f7e214981a
 ---
 
 # NetworkSection — Component Spec
@@ -216,7 +216,8 @@ The infrastructure band of a marketing page: a tall framed panel with the world 
 ## Examples
 
 - Default
-- Variants: composite story rendering the four `variant` values stacked.
+- Benefits: use `benefits` when the band closes on what the network does for the reader rather than on client figures: three benefit topics in one row, each with its icon, under the same map, title, lead and claims.
+- Stats: use `stats` to close the band with four headline figures.
 - Globe (site): the reach layout as the site places it, a centered title and description over the turning globe with three benefits, between two hatched spacers; its outcomes site example closes it with four client results and their marks under the stage.
 - Columns: two, three and four entries on each floor; one column per entry.
 

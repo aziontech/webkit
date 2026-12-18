@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: 973c51f381eb9ac4b167fc073f8e7e66ae7122fa27d2e9c2bb2c9e5746f3a4b4
+checksum: 846c69d7306b7d3d42dd598e937763ee2c0deb3abaf0d33ccc660b7c06b1183d
 created: 2026-06-26
 last_updated: 2026-12-17
 ---
@@ -365,8 +365,6 @@ Labels come from the consumer (`label` props, `items` and slots); the one built-
 - Heavy parts: none.
 
 ## Examples
-
-Canonical layout: composite examples (`types.vue`, `sizes.vue`) render every variant of one axis side-by-side in a single frame; state examples (`loading.vue`, `disabled.vue`) change only the prop they demonstrate.
 
 - Default: one trigger, one group, six options, no leading/trailing affordances.
 - Groups: composite story rendering two `<DropdownMenu.Group>` with labels and a divider between them; required because grouping is the central anatomy of this component and is not covered by `Default`.

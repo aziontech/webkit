@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2904-5892
   node_id: 2904:5892
-checksum: d97244e78f83563fff564b0b09951c68b07ca6170d85a2393ae1213b64e4a081
+checksum: c18a75cd90f965a060460d4af2c839cce2e88a8d19c96d4f2c60e4f3fee3b60b
 created: 2026-11-09
 last_updated: 2026-12-17
 ---
@@ -195,9 +195,12 @@ ToggleGroup is a connected group of buttons that picks exactly one value out of 
 ## Examples
 
 - Default
-- WithDisabledOption: a group with one disabled option, showing the lock affordance and that arrow navigation skips it. Justified: disabled is per option; the root `disabled` prop disables the whole group the same way.
 - Sizes: composite story rendering every `size` value side-by-side.
+- Disabled: the whole choice is unavailable: `disabled` disables every option: the selected one keeps its fill, so the current choice still shows, and every label dims.
+- WithDisabledOption: a group with one disabled option, showing the lock affordance and that arrow navigation skips it. Justified: disabled is per option; the root `disabled` prop disables the whole group the same way.
+- WithLockedOption: a choice that a plan or a permission blocks: set `locked: true` beside `disabled: true` on that option: it draws the trailing lock and adds Locked to the option's name for screen readers.
 - Icons: options with an `icon`: one group shows icon and label, one is icon-only (`showLabels` false). Justified: the icon-only form changes how each option is named and cannot be shown in the Default frame.
+- IconOnly: use where the glyphs are well known, such as a List and Grid view switch.
 - Fluid: the group with `fluid` inside a wider container. Justified: `fluid` changes the layout of the whole group and cannot be shown in the Default frame.
 
 ## Constraints — DO NOT

@@ -7,7 +7,7 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=587-3946
   node_id: 587:3946
-checksum: dcb37b19240c3ab1c4a05608c31ad41bcdcfc2fec6c21f5334f03529dafad64b
+checksum: e445978ecb9cc1886e6582c14b0d5b3a53a7759e568c882f3416cabe05bacb86
 created: 2026-07-13
 last_updated: 2026-11-30
 ---
@@ -117,9 +117,12 @@ _none_
 ## Examples
 
 - Default
-- Types: composite story rendering every `variant` value (`default`, `reduced`, `extended`, `tagline`) side-by-side.
+- Reduced: `variant="reduced"`, the "A" glyph alone, for tight spaces.
+- Extended: `variant="extended"`, the wordmark over "technologies".
+- Tagline: `variant="tagline"`, the wordmark beside the tagline, where the line has room for both.
+- Monochrome: `treatment="monochrome"` inks the mark in one color, black on light and white on dark, for a surface where the orange mark does not fit.
+- Knockout: `treatment="knockout"` inks the mark in the label color of an orange fill, for a logo set on `--primary`.
 - Sizes: composite story rendering every `size` value (`small`, `medium`, `large`) side-by-side.
-- Treatments: composite story rendering every `treatment` value (`color`, `monochrome`, `knockout`), each on its background; justified because the treatment changes the color of the mark, which Types and Sizes do not show.
 
 ## Constraints — DO NOT
 

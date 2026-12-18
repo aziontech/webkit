@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: 5ad6fffa76a361bd6428a1575a2edfc0d0e1505f6e25dd6909e05c9791b9016e
+checksum: 075a9f1574469c32a36496470e2b97b987033640e3649ac9e7161df66cf9a3d7
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -183,6 +183,8 @@ _none_: tooltips, menus and the loading spinner bring their own motion with `mot
 ## Examples
 
 - Default: an editor toolbar: two actions, a toggle and a menu.
+- Outline: `variant="outline"` for a toolbar that sits beside other outlined controls, such as the actions above a table.
+- Sizes: the whole scale side by side: `small` (28px) in a card header or a dense row, `medium` (32px) beside medium fields, `large` (40px, the default) above a panel.
 - WithOverflow: `visibleCount` with the rest in More actions, including a disabled action and a pressed toggle.
 
 Justification: `variant` and `size` are shown through Default's controls; the overflow is a distinct anatomy the consumer must see.

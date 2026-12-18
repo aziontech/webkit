@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3950-34695
   node_id: 3950:34695
-checksum: 65afb6b6c202dc625ef7782a896be7dcb5332eb95f6f7ab3ec6db6f31c0cfe16
+checksum: 2622d7dc99a90defb4b5566df4eb8431a3720dff6cc58f77bde84860ae1d802c
 created: 2026-05-26
 last_updated: 2026-12-11
 ---
@@ -320,13 +320,14 @@ the height of a single row the moment the root stopped stretching.
 ## Examples
 
 - Default: composed `LogViewer.Header` + `LogViewer.Content` over a realistic deploy log; search filters lines and highlights matches.
-- Borderless: `:bordered="false"` inside a surface that already frames the log (the same name `code-block` uses).
 - Loading: LogViewer with `loading` set; LogViewerContent shows the centered spinner + label.
-- Levels: a function's test-run log with `level` on each line, run offsets in `time` and `levels` on the root: the header's level toggles with counts filter the lines, and `warn` / `error` rows are tinted. Justified: levels are a distinct log shape (run output), not a variant of the build log.
 - Empty: no lines: the package empty state; justified because `empty` is a state the component owns.
+- NoMatch: a search that matches nothing shows "No line matches …" with a Clear search action, instead of the empty state.
 - Error: a log that failed to load: the danger state with its message and Try again, in the same box as Loading and Empty; justified because a failed load must read as a failure, never as empty (roadmap 1.11).
 - Disabled: `disabled` locks the search, level toggles and copy.
+- Borderless: `:bordered="false"` inside a surface that already frames the log (the same name `code-block` uses).
 - WithFooter: `LogViewer.Footer` with a summary and an action; justified because the footer is public anatomy no other example shows.
+- Levels: a function's test-run log with `level` on each line, run offsets in `time` and `levels` on the root: the header's level toggles with counts filter the lines, and `warn` / `error` rows are tinted. Justified: levels are a distinct log shape (run output), not a variant of the build log.
 - StepLogs: `LogViewer.Steps` over a finished deploy: each step's log in Phased, every line in Complete; justified because the steps part is public anatomy. Named for what it shows (a log split by step), so it does not read as a separate steps component.
 - StepLogsRunning: the same step logs mid-run: done steps, a running step with its spinner, pending steps waiting, and the flush progress bar.
 - StepLogsError: the same step logs after a failure: the failed step open with its reason, the remaining steps skipped, and a `step-meta` Tag.

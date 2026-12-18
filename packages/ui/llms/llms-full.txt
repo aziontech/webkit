@@ -38116,7 +38116,7 @@ Use it before an action that removes something: a title, one sentence of what ha
 </template>
 ```
 
-4 more example(s) in [components/confirm-dialog.md](components/confirm-dialog.md).
+5 more example(s) in [components/confirm-dialog.md](components/confirm-dialog.md).
 
 ---
 
@@ -38751,6 +38751,8 @@ Use it to draw the shell a dialog or drawer renders around its content on a stat
   </Panel>
 </template>
 ```
+
+1 more example(s) in [components/panel.md](components/panel.md).
 
 ---
 

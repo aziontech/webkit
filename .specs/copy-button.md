@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 10
 template: 2
-checksum: 2a7e5cd1c050fe9e1a2bfcab7e713c1acb491bfea588c70951a637a86da840bc
+checksum: 8161fed022d2558f7f4e0e7ad67c8b2a1bfca98e35677ec747930835020ca687
 created: 2026-06-02
 last_updated: 2026-12-11
 ---
@@ -151,7 +151,12 @@ Icon-only control that copies a string to the clipboard and briefly confirms suc
 ## Examples
 
 - Default
+- Outline: beside outlined controls in a toolbar or next to a CLI command, where a ghost button would read as plain text.
+- Sizes: the whole scale side by side: `small` (28px) in dense rows such as key-value lists and tables, `medium` (32px) beside medium fields, `large` (40px, the default) on its own.
 - Disabled
+- DisabledReason: `disabled-reason` says why copying is unavailable: the button stays focusable, carries the reason as its title, and the reason is also shown beside it so keyboard and touch users can read it.
+- WithLinkIcon: use when the value is a link to a section, such as a heading anchor: `icon="az az-link"` replaces the copy glyph.
+- BesideValue: a value with its copy action in a key-value row or a table cell: the value in the code body style, then a `small` CopyButton named after what it copies.
 
 ## Constraints — DO NOT
 

@@ -7,7 +7,7 @@ spec_version: 4
 template: 2
 created: 2026-11-19
 last_updated: 2026-12-11
-checksum: fa448f19300cb1b4573c1455dee9bef3dfd5cb21379b68c5fe9de0b913aca30c
+checksum: 23ef182cfd25dc704c5ac07e7b1b8a6acee3dc890f9376292231610628c43cef
 ---
 
 # ImageGallery — Component Spec
@@ -197,11 +197,11 @@ _No slots: the images come from `items`._
 The component has no `variant` or `size`; its axes are the number of images and the generation states.
 
 - Default: four images from URLs in a grid, opening the viewer.
-- Single: one image, capped width.
 - Loading: generating: one image arrived, placeholders up to `expectedCount` 4.
 - Error: the generation failed, with the app's message and Try again.
-- Empty, no images: the empty state in place of the grid.
+- Empty: use when there are no images.
 - Base64: images from base64 data with their media type (the shape of a model's image part).
+- Single: one image, capped width.
 
 ## Constraints — DO NOT
 

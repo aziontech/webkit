@@ -4,7 +4,7 @@ category: docs
 structure: composition
 status: implemented
 spec_version: 6
-checksum: dbab9f51cd36aaabf0b0b24a14d4688acfbc3bf3f1171e2c5b5ea251b5092acc
+checksum: 07e1ea07b63ee3ecbccdf78891b7ac82be651ffb16ad0f5527fff386b0089792
 created: 2026-08-22
 last_updated: 2026-12-11
 ---
@@ -113,7 +113,7 @@ _none_
 ## Examples
 
 - Default: five titled steps, the shape the docs frame specifies. Composite by necessity: the public API is slots-only, so there is nothing for an arg-driven story to drive.
-- With step content (`WithBody`): steps carrying prose bodies of different heights, so the rail visibly stretches to cover them. Justified in writing here because the body is a slot-shaped axis no control can reach, and the connector behaviour only reads against bodies of unequal height.
+- WithBody: use a step body when a step needs more than its title.
 
 ## Constraints — DO NOT
 

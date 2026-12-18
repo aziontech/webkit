@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: 4adbbb6938700f44552c33fa06c9ca20532706e99f3ee2bbf66567d2a1066f97
+checksum: 06c99b4ea7d32a3540b05a9265c679872d9ea49a8e305eed5c89cca480fcd7cb
 created: 2026-11-12
 last_updated: 2026-12-11
 ---
@@ -159,8 +159,9 @@ _none_
 ## Examples
 
 - Default: the field with its `⌘K` / `Ctrl K` keycap.
-- Collapsible: the same trigger in a narrow and a wide `@container`, folded (tooltip on hover and focus) and unfolded.
 - Disabled: `disabled`.
+- DisabledReason: `disabled-reason` says why search is unavailable: the button stays in the tab order, carries the reason as its title and does not open, and the reason is also shown beside it so keyboard and touch users can read it.
+- Collapsible: the same trigger in a narrow and a wide `@container`, folded (tooltip on hover and focus) and unfolded.
 
 The Collapsible example is justified: `collapsible` is the prop whose output depends on the container, and only a side-by-side frame shows both forms.
 

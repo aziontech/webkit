@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 12
 template: 2
-checksum: 142b89921c74792b4694d27b8e28872aaf563ea94704ca61af43a8ab3ff9d263
+checksum: e0cb50eb9d9621e6db86341d5818a0d997a0efa351cb855ddb395e0f7b045ffa
 created: 2026-11-11
 last_updated: 2026-12-09
 ---
@@ -248,10 +248,11 @@ The only events are the `update:*` of the models above.
 ## Examples
 
 - Default: navigation, header, content and closed tools.
-- FullHeightPage: breadcrumbs over a full-height page body (`min-h-full`) with a centred empty state. Justified: the body fills the height left under the breadcrumbs without overflowing.
-- Help open: tools open with a `HelpPanel`. Justified: the tools region is the component's main optional region.
-- Split panel: a table with the split panel open at the bottom and at the side. Justified: the split panel and its position are the component's other region.
 - Notifications: flash `Alert`s in the notifications region. Justified: the region exists only for them.
+- FullHeightPage: breadcrumbs over a full-height page body (`min-h-full`) with a centred empty state. Justified: the body fills the height left under the breadcrumbs without overflowing.
+- SplitPanelSide: use for a list whose selected row opens its details beside it: the split panel sits at the side.
+- Compact: use when the frame sits in a narrow host, such as a phone or a side frame: the layout measures its own width, so the navigation and the help turn into drawers opened from the header, and the split panel stays at the bottom.
+- Help open: tools open with a `HelpPanel`. Justified: the tools region is the component's main optional region.
 
 ## Constraints — DO NOT
 

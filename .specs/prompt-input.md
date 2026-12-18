@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 15
 template: 2
-checksum: 07f7b73a1470831a78473109aee2c945b50d0f2f5260038c306870148dee68ed
+checksum: 98822164e6cd01b3069482d7ddc8664abd306db8c3b8eb364cb401cca185a1c8
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -615,12 +615,12 @@ passed.
 
 ## Examples
 
-_Examples in `packages/ui/examples/prompt-input/`: Default (the full composer), Streaming (Stop), Disabled (with `disabledReason`), With attachments and actions, Character limit, Shortcut menus (`/` commands and `@` references), Queue (`queueable` with a `PromptQueue` above the composer)._
+_Examples in `packages/ui/examples/prompt-input/`: Default (the full composer), Streaming (Stop), Disabled (with `disabledReason`), Attachments and actions, Character limit, Shortcut menus (`/` commands and `@` references), Queue (`queueable` with a `PromptQueue` above the composer)._
 
 Default also stars two models and fills the model picker's `footer` with a speed `ToggleGroup`, an
 Ultracode toggle `Button` and `PromptInput.AccessPicker`.
 
-Default composes every part like the reference composer. With attachments and actions is justified
+Default composes every part like the reference composer. Attachments and actions is justified
 beyond the states: it shows `v-model:files` with upload state and the limits, which Default only
 starts empty. Queue is justified by the `queueable` prop: it is the only example where Submit and
 Stop show together and a prompt sent while busy lands in the queue.

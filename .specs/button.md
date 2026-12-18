@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 13
 template: 2
-checksum: ca79d333d26f92839b46b3de8ea13828b275eca03f8eb7f14347ec131ff4cdd6
+checksum: 9035e9d876d5c6a1c59488e1688b16552ce924242b1a3557cdb680664dd39e68
 created: 2026-05-22
 last_updated: 2026-12-09
 ---
@@ -191,13 +191,20 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 ## Examples
 
 - Default
-- Variants: composite story rendering every `variant` value side by side: primary, secondary, outline, ghost, danger and link.
+- Secondary: a second action beside the primary one, such as a preview.
+- Outline: a neutral action in a toolbar or a card footer, beside other outlined controls.
+- Ghost: a low-emphasis action, such as Cancel beside a primary button.
+- Danger: an action that destroys data, such as deleting a domain; pair it with a confirmation.
+- Link: an inline text action with no box, for a cell or a summary line that opens a drawer or a flow; `size` does not apply to it.
 - Sizes: composite story rendering every `size` value side by side.
-- Icon
 - Loading
 - Disabled
 - Disabled reason (`disabledReason`)
-- Inline link action (`inline`): `variant="link" inline` inside a sentence next to an inline `Link`, so the two read the same. Justified: the inline form is a prop of its own, not a `variant` value.
+- WithIcon: an icon and a label: `icon` takes an Azion icon class, and `icon-position` defaults to `leading`, where the icon names the action.
+- WithTrailingIcon: `icon-position="trailing"` puts the icon after the label, where it points at where the action goes.
+- AnimatedIcon: `animated` nudges a trailing glyph along its axis on hover, here on two marketing calls to action.
+- WithLeadingMark: the `leading` slot draws a mark before the label that stays first when the icon trails, so a brand mark and a chevron can share one control.
+- Inline: `variant="link" inline`: an action in a sentence that looks exactly like an inline `Link` and stays a native button.
 - Form submit (`type`): `type` only acts inside a form, so this story renders one with a field, a reset and a submit Button
 
 ## Constraints — DO NOT

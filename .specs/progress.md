@@ -4,7 +4,7 @@ category: feedback
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 1d47390a21497e13eb437d3b020a1a2f501454fdb2d05b03e892b8595fa054a2
+checksum: 1cc44396da36157ceea345982b2eb5f6fbfba0cc8fa8e6eee05dbf9671f71628
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=479-870
   node_id: 479:870
@@ -127,7 +127,12 @@ Composite stories render every variant of an axis side-by-side in a single frame
 the `Indeterminate` story is the state story for the `indeterminate` boolean.
 
 - Default
-- Shapes: composite story rendering `rounded` and `flat` side-by-side (the component's variant axis; stands in for `Types`).
+- Rounded: `variant="rounded"` rounds the track and the fill.
+- Neutral: `severity="neutral"` for a measure that is neither good nor bad, such as storage used.
+- Info: `severity="info"` for a task the person only needs to know about, such as a migration running in the background.
+- Success: `severity="success"` for a goal that is on track, so the fill agrees with the status tag next to it.
+- Warning: `severity="warning"` for a goal or a quota that is at risk.
+- Danger: `severity="danger"` for a goal that is off track or a quota that is nearly used up.
 - Sizes: composite story rendering `small`, `medium`, `large` side-by-side.
 - Indeterminate: state story for the `indeterminate` prop.
 - Simulation: interactive story: a button advances `value` in steps so the reviewer can see the fill slide on each `value` change. Justified because this motion (the determinate `transition-[translate]`) only manifests on a live value change and cannot be shown by a static frame.

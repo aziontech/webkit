@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=477-957&m=dev
   node_id: 477:957
-checksum: b300971c53716a5c443faf9c2530761fd9f546b871a7e73c8b9311765c096943
+checksum: 2a2146fd823c5b0f753a9088b75e3d376c61dfb56ebf941c72b0bc16a84c16e9
 created: 2026-06-30
 last_updated: 2026-12-11
 ---
@@ -190,15 +190,14 @@ A primary command button visually joined to a chevron toggle that opens an overl
 
 ## Examples
 
-Canonical layout: composite examples (`types.vue`, `sizes.vue`) render every variant of one axis side-by-side in a single frame; state examples (`loading.vue`, `disabled.vue`) change only the prop they demonstrate.
-
 - Default
-- Types: composite story rendering every `variant` value side-by-side.
+- Secondary: a second action beside the primary one that has alternatives of its own, such as Preview on mobile or on desktop.
+- Outline: a neutral action in a toolbar or a page header, beside other outlined controls, such as Export with a choice of formats.
 - Sizes: composite story rendering every `size` value side-by-side.
 - Loading: `loading` prop demonstrated: the whole control takes the disabled status (spinner on the primary segment, toggle disabled, menu blocked).
 - Disabled: `disabled` prop demonstrated.
-- UpdateLabelOnSelect: `updateLabelOnSelect` prop demonstrated: selecting a menu action swaps the primary button's label/icon and marks the row selected. Justified as a distinct interactive behavior not covered by the default story.
 - DisabledReason: `disabledReason` on a disabled control, with the reason also written beside it.
+- UpdateLabelOnSelect: `updateLabelOnSelect` prop demonstrated: selecting a menu action swaps the primary button's label/icon and marks the row selected. Justified as a distinct interactive behavior not covered by the default story.
 - WithShortcut: the `trailing` slot holds the `Kbd` hint of the primary action's shortcut, and `aria-keyshortcuts` names it on the primary button.
 
 ## Constraints — DO NOT

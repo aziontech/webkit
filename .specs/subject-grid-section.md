@@ -7,7 +7,7 @@ status: implemented
 spec_version: 7
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: 8ee0bbab0f2c3d12a8dd7dd719a5bf21cbc6b5aef1a82a094bfcc4fca47b276d
+checksum: b57c1bd5410a79c9a84016a402abf5bf27fdf018f77cbb0330c1b24be9c615c2
 ---
 
 # SubjectGridSection — Component Spec
@@ -147,7 +147,10 @@ A library of learning subjects in a divider grid: each subject is one framed car
 - Bundle budget: 9.05 KB for `./subject-grid-section` gzip in `.size-limit.json`.
 - Renders static cards and links; no state, timers or observers.
 
-- Default
+## Examples
+
+- Default: a library of subjects, each with its articles, as the Learning Center lays it out.
+- Site JSON `site-default.json` / `site-default.vue` holds the same band as a page JSON entry rendered by `SitePage`.
 
 ## Constraints — DO NOT
 

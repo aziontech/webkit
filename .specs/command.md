@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 16
 template: 2
-checksum: f7d1b98b511067b3c5e5418f64a178f8b6292586503292546453779736fcfe68
+checksum: df6f2358d0ff71854e4a4f11d81e619335e644db45eb53acd48cff831f732abf
 created: 2026-07-23
 last_updated: 2026-12-11
 ---
@@ -321,13 +321,16 @@ _none_
 Composition component with no `variant`/`size` axis. Every story starts **closed** and ships its own opening affordance, matching the `dialog` story pattern: the panel teleports to `document.body`, so a story that forced `open` would stack its panel on top of every other story's panel on the Docs page (leaving each story canvas empty). Only `Default` keeps the global `shortcut`; the remaining stories pass `shortcut=""` so the Docs page has a single ⌘K owner.
 
 - Default: the intended entry point: a large read-only search `Input` carrying a ⌘K `Kbd` hint that opens the palette via `v-model:open` (the global `meta+k` shortcut opens it too), containing one input, two groups, a separator, and items with and without `shortcut` hints. Covers the "Best practices" controlled `v-model:open` pattern alongside the default composition.
+- Loading: use `loading` while the items load: a loading row shows below the list, and the list carries `aria-busy`.
+- Error: use `error` when the items fail to load: the message shows below the list with a Try again button that emits `retry`.
+- Empty: the palette with no matching items, showing the `<Command.Empty>` state. Required because the empty state is a distinct visual state (the `empty` state in the States table) with no other coverage.
+- NoMatch: use `no-match` to word the line shown when the query leaves no item; left empty, it reads `command.noMatch` from the locale catalog.
+- LoadMore: use `more-rows` when more items exist after the last one: a Load more button below the list emits `load-more`.
+- Disabled: a group containing a disabled item alongside enabled ones. Required because `disabled` is public Item API and the disabled row is a distinct state.
 - Groups: composite story with three `<Command.Group>`, only the first pair separated by a `<Command.Separator>`, and half the items carrying a `leading` icon. Required because grouping + separators are central anatomy not covered by `Default`; the three-group shape shows both spacings (around a separator and between two bare groups) in one frame, and the mixed icons are the only coverage of the `leading` slot and of the fact that an icon-less row renders no box.
 - WithShortcuts: items carrying `shortcut` hints rendered via `Kbd`. Required because the `shortcut` prop and its `Kbd` rendering are public Item API with no other coverage.
-- Empty: the palette with no matching items, showing the `<Command.Empty>` state. Required because the empty state is a distinct visual state (the `empty` state in the States table) with no other coverage.
-- Disabled: a group containing a disabled item alongside enabled ones. Required because `disabled` is public Item API and the disabled row is a distinct state.
-- Ranking: items with `keywords` and labels that match the same query at different strengths, so typing (`set`, `dpl`, `team`) shows the ranked order, the regrouped sections and the highlighted characters. Required because ranking, `keywords` and the highlight are public behavior with no other coverage.
 - WithItems: the palette built from the root `items` data prop (grouped by `group`, one entry with `shortcut`, one disabled with a `disabledReason`) inside a bare `Command.List`. Required because `items`, `CommandItemData` and `disabledReason` are public API with no other coverage.
-- ListStates: buttons that switch the palette between loading, failed (Try again), no data and load more, answering `retry` and `load-more`. Required because the list state props and the two events are public API with no other coverage.
+- Ranking: items with `keywords` and labels that match the same query at different strengths, so typing (`set`, `dpl`, `team`) shows the ranked order, the regrouped sections and the highlighted characters. Required because ranking, `keywords` and the highlight are public behavior with no other coverage.
 - Pages: an item with `page` opening a "Switch project" `<Command.Page>`, with the back control in the search bar. Required because `Page`, the item `page` prop and `v-model:pageKey` have no other coverage.
 
 ## Constraints — DO NOT

@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761
   node_id: 4567:33761
-checksum: 311bc1b2dfc91b3b97f61e314f767da710f5ce9ab865d53325b6e04feac5a65b
+checksum: 75d32b58226069ef1d2c132a3272a1f7ab060cffa0259bfe949a87ae6498bb8a
 created: 2026-05-28
 last_updated: 2026-12-11
 ---
@@ -344,20 +344,23 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 ## Examples
 
 - Default: language switcher: two tabs, `fileName` on each tab, JavaScript sample, copy affordance (Figma: Language Switcher).
-- WithoutLineNumbers: same Default sample with `show-line-numbers` off.
-- WithoutCopy: same Default sample with `copyable={false}`; the copy control is not rendered and lines reserve only `--spacing-sm` on their right.
+- Output: what a command prints, on its own: `type="output"` draws the block flat and muted under an "Output" label, with no copy control unless `copyable` turns it on.
+- Sizes: one snippet at `small` and `medium`.
+- WithTabIcons: one tab per coding agent, each opening its own config file with the agent mark beside its name.
 - WithFileName: single tab with `fileName` and no tab header (Figma: Show filename).
 - WithDiff: single tab with `lineChanges` for added/removed rows (Figma: Diff).
 - ComputedDiff: composite: one cache configuration before and after, passed as `original` and `code`, shown unified and split (`diffView`); justified because the computed diff and the split view are rendered surfaces no other example shows.
+- SplitDiff: the same computed diff with `diff-view="split"`, for a wide review pane: the original and the modified file side by side, each change paired line for line.
 - WithHighlightedLine: single tab with `highlightedLine={6}` (Figma: Highlighted).
-- WithAnimatedLines: single tab with `animateLines={true}` for staggered website entrance.
 - Shell: single tab with `language: 'bash'`; justified because the command tokeniser is a distinct rendered surface from the expression one (program, flags, operator hand-off, expansion, trailing comment) that no JavaScript sample exercises.
-- UnevenTabs: two tabs whose snippets have different line counts; the only geometry where the shell's height changes on a swap, so it is what exercises the height change and the per-line entrance together.
-- SingleLine: one `bash` line passed as `code` + `language` (the single-snippet API), `show-line-numbers` off, no tabs and no filename bar: the minimal shell, and the one geometry where the copy control centres on its row instead of hanging from the top inset.
+- WithoutLineNumbers: same Default sample with `show-line-numbers` off.
 - Borderless: Default sample with `bordered={false}`; the outer card border is dropped so the block sits flush inside a surface that already frames it.
-- CommandAndOutput: a `$ `-prompted `curl -I` command with `show-label` ("Shell" header) and, under it, a second block with `type="output"` holding `HTTP/2 200`; justified because the label header and the output type are two rendered surfaces no other example shows, and they are the docs pattern for a command and what it prints.
-- Sizes: one snippet at `small` and `medium`.
+- SingleLine: one `bash` line passed as `code` + `language` (the single-snippet API), `show-line-numbers` off, no tabs and no filename bar: the minimal shell, and the one geometry where the copy control centres on its row instead of hanging from the top inset.
 - Fill: a CSS file with `fill` and `bordered={false}` in a fixed-height pane; justified because `fill` is a distinct geometry (no height cap, the block takes the column) and the stylesheet grammar is a distinct tokeniser no other example exercises.
+- WithoutCopy: same Default sample with `copyable={false}`; the copy control is not rendered and lines reserve only `--spacing-sm` on their right.
+- WithAnimatedLines: single tab with `animateLines={true}` for staggered website entrance.
+- UnevenTabs: two tabs whose snippets have different line counts; the only geometry where the shell's height changes on a swap, so it is what exercises the height change and the per-line entrance together.
+- CommandAndOutput: a `$ `-prompted `curl -I` command with `show-label` ("Shell" header) and, under it, a second block with `type="output"` holding `HTTP/2 200`; justified because the label header and the output type are two rendered surfaces no other example shows, and they are the docs pattern for a command and what it prints.
 - Page JSON: a `CodeBlock` scene with a function in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
 
 ## Constraints — DO NOT

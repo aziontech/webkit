@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 6
-checksum: baf7d8fd54714d1ffda126435db2cf105d347f6bb4fcf27897ccc5ad2717773c
+checksum: b41e7e140479a308ca7ac3f5ee11fb668906ae939a6c421a9ab4e001b8017763
 created: 2026-10-21
 last_updated: 2026-12-11
 ---
@@ -189,10 +189,10 @@ _None: every node is drawn from `spec`._
 ## Examples
 
 - Default: a named diagram from the library (`name`), with Controls to switch between every registered name.
-- Spec: a one-off request path passed as `spec`, from a client through an application to the lit product and its outcomes, with labelled, active edges. Justified addition: `spec` is the second way in, for a diagram the library does not have, and Default shows only `name`.
 - Nodes: composite story drawing one node of each type (`pill`, `card`, `item`, `tile`, `app`) in one diagram. Justified addition: the node type is the component's one visual axis, carried in the data rather than a `type` prop, so no Types story covers it.
+- Spec: a one-off request path passed as `spec`, from a client through an application to the lit product and its outcomes, with labelled, active edges. Justified addition: `spec` is the second way in, for a diagram the library does not have, and Default shows only `name`.
 - Groups: a framed group with a grid of tiles and a dashed, tinted group, connected to the nodes beside them. Justified addition: groups and grids are the layout primitives a Default row does not show.
-- FlowDiagram: a five-node vertical flow in a docs column (`--container-xl`, centred) (terminal > project folder > CLI > API > account resources) with a labelled `azion deploy` edge. Justified addition: it is the centred stacked geometry (connectors through each node's centre, the chip centred on its line) that the docs use and no other example reaches (Spec stacks as a tree).
+- Flow: use it for a vertical flow in a docs column: one `row` that stacks below the wide breakpoint.
 - Markdown: a `<Diagram name="…" />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 <!-- Types/Sizes omitted: Diagram has no `type` or `size` prop. Loading/Disabled omitted: it declares neither prop. -->

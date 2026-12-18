@@ -7,7 +7,7 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4281-4543
   node_id: 4281:4543
-checksum: abfde1b3b11fc4fef100d4b64e905046e1509a3fc5f726e71f5b191a6a848eff
+checksum: c3c5a4f941e1f975a250beaa5ad8dafd9c4d3e37944bad9a00648308d4dd7e52
 created: 2026-06-02
 last_updated: 2026-12-16
 ---
@@ -158,9 +158,9 @@ The panel is positioned with the standalone **`translate`** property, never `top
 ## Examples
 
 - Default: tooltip rendered **closed**; viewer hovers/focuses the trigger to see it open.
+- Disabled: trigger present, tooltip activation no-op.
 - Placements: composite story with all four sides (top/end/bottom/start) side-by-side; each instance defaults to **closed**.
 - AutoPlacement: a scrolling list of rows, each with an icon button whose tooltip uses `side="auto"`; the first row has no room above, so its tooltip opens below, and the others open above (reflected in `data-side`).
-- Disabled: trigger present, tooltip activation no-op.
 
 ## Constraints — DO NOT
 

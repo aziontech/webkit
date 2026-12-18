@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 8
 template: 2
-checksum: 4adc2a180dcf77f4b1a65b80e20c4352252c10f1ea729d423e98a229cdf0dbad
+checksum: 87ae2f0d8431cd5a5ba936fb737f5b8fe0dbb93fa65bc676eb4339497bffdcf6
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -222,7 +222,7 @@ _None._
 
 ## Examples
 
-_Examples in `packages/ui/examples/conversation/`: Default (a short thread with the composer in `composer`), Drawer layout (`start`), Long thread (scroll to latest above the floating composer), Earlier messages (`more-messages` + `@load-more` prepending three turns after a simulated delay; justified: a distinct behavior with its own loading state)._
+_Examples in `packages/ui/examples/conversation/`: Default (a short thread with the composer in `composer`), Start alignment (`layout="start"`, in a drawer), Long thread (scroll to latest above the floating composer), Earlier messages (`more-messages` + `@load-more` prepending three turns after a simulated delay; justified: a distinct behavior with its own loading state)._
 
 ## Constraints — DO NOT
 

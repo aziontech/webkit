@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4722-6730
   node_id: 4722:6730
-checksum: 17baaac86b863f1ed4c70ee41715e8cae1c2bbc806fbe98672a425301f9c8970
+checksum: f45ded75db69d8d1cf6be74ffbb7faa323c3a8a5492588349ad30e1d631e2fd1
 created: 2026-06-23
 last_updated: 2026-12-11
 ---
@@ -202,12 +202,14 @@ No built-in strings: the placeholder comes from the `placeholder` prop.
 
 - Default
 - Disabled
-- Invalid: justified: `invalid` is a distinct visual state coming from the Figma spec that consumers need to verify in isolation.
-- Required: justified: shows a required textarea inside a `Field`, where the label carries the Required marker and the border stays neutral until the field is invalid.
 - Readonly: justified: the `readonly` look (filled, non-editable, no hover border) is a top-level prop and not visible from the other examples; shown as a generated certificate (`monospace`) inside a `Field` whose description says why it cannot change.
+- Required: justified: shows a required textarea inside a `Field`, where the label carries the Required marker and the border stays neutral until the field is invalid.
+- Invalid: justified: `invalid` is a distinct visual state coming from the Figma spec that consumers need to verify in isolation.
 - Monospace: justification: the code face is a top-level prop not visible in the other examples; shows a zone-file paste box.
 - AutoResize: justified: `autoResize` with `minRows` and `maxRows` is a distinct sizing mode none of the other examples shows; a prompt box that starts at one line and grows to six before it scrolls.
-- Resizable: justified: `resizable` exposes four discrete axis modes (`vertical`, `horizontal`, `both`, `none`); the composite story renders each side by side so the drag-handle affordance and the resulting `resize-*` CSS behavior are verifiable in a single frame.
+- ResizeNone: use when the field must keep its size in a tight layout: `resize="none"` removes the drag handle.
+- ResizeBoth: use when the person may need more room on either axis, such as long notes: `resize="both"` lets them drag the width and the height.
+- ResizeHorizontal: use when lines run long but the height should stay fixed: `resize="horizontal"` lets the person drag the width only.
 
 ## Constraints — DO NOT
 

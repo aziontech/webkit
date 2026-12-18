@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 10
 template: 2
-checksum: b78b1cca85208320faf75e3c21a785a034afb86aa7f7d9c4c196ec415cbb569d
+checksum: bc3594e74dc83add44118df0c74fa2d1ed80a603894b561a41fd0e3e254f7c3b
 created: 2026-11-11
 last_updated: 2026-12-16
 ---
@@ -190,6 +190,9 @@ _none_
 
 - Default: saved and new tags with key and value suggestions.
 - Validation: reserved prefix, duplicated key and a tag marked for removal, with `validate()` on Save; justified because the built-in checks are the component's reason to exist.
+- ServerErrors: use when the server rejects a tag on save: pass its messages through `errors`, one entry per row aligned with `tags`, and each shows on its cell in place of the built-in checks.
+- AtLimit: use when a resource takes a fixed number of tags: at the `limit`, Add is disabled and the line under the list says the limit is reached.
+- Empty: use for a resource with no tags yet: the empty line says so above Add, and Add stays available.
 - Disabled: saved tags locked until a deployment finishes, in a disabled `Field` whose description says why: every field disabled, no Remove, Add disabled.
 
 ## Decisions and open questions

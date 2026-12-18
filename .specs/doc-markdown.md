@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 4460c98c6a6dceae3a2d3d56c0f7e9189bfa04b49b774d13bd138c1f3eaf820d
+checksum: 51c263e6847e185e0779a85326f337745500fff6d447bc4254522dec5ecc2fb6
 created: 2026-11-14
 last_updated: 2026-12-11
 ---
@@ -170,6 +170,7 @@ You need an Acme account. Run \`acme login\` first.
 ## Examples
 
 - Default: a page source with frontmatter, headings, a paragraph with inline code and a link, a list, a callout, steps, a code group, a card group and a table, rendered inside `DocProse`.
+- Term: use it for a term in running text that needs a definition, written as `<Tooltip title tip href linkLabel>term</Tooltip>`: it keeps a dotted underline, and resting the pointer on it or tabbing to it opens a HoverCard with the definition and one Learn more link.
 - Maths: an inline formula, a display block and a price that stays text. Justified: the Markdown channel of maths (content channels).
 - Components: a source whose `<Card>` tag is mounted by a component passed in `components`, with the outline built from `parseDocMarkdown`. Justified here because `components` is the one prop that changes what renders, and the Default example cannot show it.
 

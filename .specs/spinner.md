@@ -4,7 +4,7 @@ category: feedback
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: 025289ff84d2504d1db9c6143abd6344f5f8d3c9135b46b5c8c90e4ffe1845d7
+checksum: 93da17b40159659f7b254ef34ea239a063c2c64dd69263fc83e92a41a682811c
 style_seam: true
 created: 2026-05-22
 last_updated: 2026-11-15
@@ -113,6 +113,7 @@ A small rotating mark that says work is in progress, for a row, a log line or a 
 ## Examples
 
 - Default
+- Sizes: the spinner scales with the theme `size-*` utilities applied through `class`, and its colour inherits from the parent.
 
 ## Constraints — DO NOT
 

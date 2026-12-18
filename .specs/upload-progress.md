@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: db51e4a2057a9ad220c72e3b222ca7bb25012a3c615e5cc1d08cc097384f0f30
+checksum: 8b7fe67bc731315bf3692cf59aeeecd3a33a7992a478473f2958b37dd8b80975
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -183,8 +183,10 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 ## Examples
 
 - Default: an upload in progress: one done, one running, one waiting.
-- Finished: justified: the failed outcome with Retry failed and an `actions` slot button.
 - Move: justified: a move operation rendered in the flow (`floating=false`), collapsed.
+- Delete: `operation="delete"` for files being deleted: the header says Deleting and the glyph is a trash can.
+- Finished: justified: the failed outcome with Retry failed and an `actions` slot button.
+- Collapsed: `v-model:open` set to `false` hides the file list so only the header and the overall bar show.
 
 ## Constraints — DO NOT
 

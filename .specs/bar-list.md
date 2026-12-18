@@ -6,7 +6,7 @@ status: implemented
 spec_version: 7
 created: 2026-11-10
 last_updated: 2026-12-18
-checksum: eb79993cbfcba806fc019cdc56023a845ec1e264300cb02758453acf9bdf5dcf
+checksum: cc0aaf56ae09e176ced977b2abf47ca6796cc9a546c614e7ffc70bf47ebf497a
 ---
 
 # BarList — Component Spec
@@ -159,11 +159,12 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 ## Examples
 
 - Default: five ranked paths.
-- Interactive: rows with `href` and a `clickable` list emitting `item-click`; justified because link and button rows render different elements.
 - Loading: `loading`.
 - Empty: `items` empty.
 - Error: `error` set after a failed load, with Try again through `retry`; justified because `error` is a state the component owns.
 - Refetching: `refetching` over rows already drawn, only the bars dim; justified because `refetching` is a state the component owns.
+- WithLinks: use when each row leads somewhere: items carry an `href`, so each row is a link to that path filtered in analytics.
+- Interactive: rows with `href` and a `clickable` list emitting `item-click`; justified because link and button rows render different elements.
 - Markdown: the same data as a `<BarList>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
 - Page JSON: the same data as a `BarList` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 

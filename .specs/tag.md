@@ -7,7 +7,7 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=476-940&vars=1
   node_id: 476:940
-checksum: 7bb5a314c1a74c55a7f3683aa17eae86bfa74491344b1e6aaffc029d1cb5f9a0
+checksum: e1e5678080f09d5093c9685e5aa04de8bf53a8f62eaf7d48f2bda93df2657256
 created: 2026-05-22
 last_updated: 2026-12-09
 ---
@@ -141,8 +141,13 @@ _none_
 ## Examples
 
 - Default
-- Severities: the five status colours.
-- Variants: the three emphasis looks.
+- Accent: `variant="accent"`, the emphasis look for an entity type.
+- Contrast: `variant="contrast"`, the strongest neutral label.
+- Neutral: `severity="neutral"` for a plain category.
+- Info: `severity="info"` for a second category beside neutral ones.
+- Success: `severity="success"` for a good outcome, such as an allowed request.
+- Warning: `severity="warning"` for an outcome that needs attention, such as a rate-limited request.
+- Danger: `severity="danger"` for a bad outcome, such as a blocked request.
 - Sizes
 - WithIcon
 - Link: a version tag (`az az-tag`, neutral) beside a resource name that opens the resource at that version; justified because a version is the one tag that is itself a record to open (LNK-2).

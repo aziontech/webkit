@@ -4,7 +4,7 @@ category: layout
 structure: composition
 status: implemented
 spec_version: 4
-checksum: 831eef42394064f6e693cd5787a35419f3256da8c57d4f0b4453dced6285d409
+checksum: 84efef22eef58856e657523cccf8938648299e3b91a1112d6d3d01b264ecf076
 style_seam: true
 created: 2026-09-23
 last_updated: 2026-11-18
@@ -177,11 +177,12 @@ _none_
 ## Examples
 
 - Default
-- Variants: composite story rendering all three registers side-by-side (justified: gutters, hairline rules and framed cells are the same layout drawn three ways, legible only in comparison)
-- Columns: composite story rendering the column counts side-by-side (justified: a column count is only legible against another)
-- Balanced: composite rendering two, four, five and seven framed cells under `columns: 3` (justified: the default row rule only reads across item counts, and it is the behaviour an author most needs to see)
+- Gap: use to lay out self-contained cards that draw their own frame: `variant="gap"`, the default, leaves gutters between them and draws no rules.
+- Divider: use for plain cells separated by hairlines: in `divider` the seams are the grid's own 1px gaps, so every cell must fill its own background.
 - DividerColor: the muted hairline weight (mutually-exclusive state of the `dividerColor` prop)
 - Frame: a framed grid whose cells carry a fill and an unpadded one (justified: `CardGrid.Cell`'s `variant` and `padded` only read as a set, on the register the sub-component exists for; one story shows the whole possibility space instead of three near-identical ones)
+- Columns: composite story rendering the column counts side-by-side (justified: a column count is only legible against another)
+- Balanced: composite rendering two, four, five and seven framed cells under `columns: 3` (justified: the default row rule only reads across item counts, and it is the behaviour an author most needs to see)
 
 ## Constraints — DO NOT
 

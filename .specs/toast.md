@@ -9,7 +9,7 @@ setup: "One-time app-level wiring before the first toast() call — service (rec
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-938
   node_id: 478:938
-checksum: e7dae4f0c37bc7fd684c4f9d58b684f5f7916b1fda4dbf70b748f4173a81753b
+checksum: 253208208fe35ba52246269bd3579fce6af9576d4b9badee6df7e3848ef0abee
 created: 2026-06-23
 last_updated: 2026-12-15
 ---
@@ -337,12 +337,16 @@ Toast motion reads its **speeds and curves only from the foundation** (`duration
 This component has no `variant`/`size` on its root, and it is driven imperatively rather than by props, so the canonical Types/Sizes/state stories do not apply to the root. Each story renders `<Toast />` once plus button(s) that call `toast(…)`, so the docs "Show code" is copy-paste runnable. Every story justifies its existence below.
 
 - Default: a single `<Toast />` plus a button calling `toast('…')`; justified because it documents the minimal mount-once + imperative-call usage that is the component's whole point.
-- Types: buttons triggering each `type` (`toast.success` / `toast.info` / `toast.warning` / `toast.error` / `toast.loading` / default); justified because the severity icons are a distinct axis (the equivalent of a composite Types story for an imperative API).
+- Info: `toast.info` for news the person should know about but need not act on, such as planned maintenance.
+- Success: `toast.success` for an operation that finished well, such as a deployment.
+- Warning: `toast.warning` for something that needs attention soon, such as a request limit close to its cap.
+- Danger: `toast.error` raises a `danger` toast for an operation that failed, such as a deploy.
+- Loading: `toast.loading` for an operation whose end is not known yet: a spinner replaces the icon and the toast stays until you dismiss or update it.
+- Progress: a button starting a simulated upload followed with `toast.progress` and a Cancel action, finished with `toast.success` on the same id; justified because the progress row and the in-place update are a distinct layout and behavior the API exposes.
 - WithDescription: a button raising a toast with the `description` option; justified because the two-line body (title + description) is a distinct layout the API explicitly supports.
 - WithAction: a button raising a toast with the `action` option (label + `onClick`); justified because the inline action affordance (`ToastAction`) is a distinct behavior the API explicitly supports.
-- Progress: a button starting a simulated upload followed with `toast.progress` and a Cancel action, finished with `toast.success` on the same id; justified because the progress row and the in-place update are a distinct layout and behavior the API exposes.
-- Closable: a button raising a toast with the `closable` option; justified because the always-visible dismiss control (`ToastClose`) is a distinct affordance the API exposes (off by default).
 - Positions: buttons that mount the stack at each of the six `position` values; justified because the anchoring is a distinct presentation axis (six mutually-exclusive corners) that the `position` prop exposes.
+- Closable: a button raising a toast with the `closable` option; justified because the always-visible dismiss control (`ToastClose`) is a distinct affordance the API exposes (off by default).
 
 ## Constraints — DO NOT
 

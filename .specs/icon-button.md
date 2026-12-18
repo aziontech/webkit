@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 8
 template: 2
-checksum: 96d5e7a158ebff9ac9059ea129995f92ee5a7960c2cc50f44e2c9bc77c2cedd8
+checksum: e119b4d1119a96f6560a23e080570322af86f6b2ac2b6d070e23fcf3121fb224
 created: 2026-05-22
 last_updated: 2026-12-11
 ---
@@ -169,12 +169,15 @@ A square control that triggers an action with a glyph and no visible text: close
 ## Examples
 
 - Default
-- Variants: composite story rendering every `variant` value side by side: primary, secondary, outline, ghost and danger.
+- Secondary: a second icon action beside the primary one, such as Edit.
+- Outline: a neutral icon action in a toolbar or a card header, beside other outlined controls, such as Refresh.
+- Ghost: a low-emphasis icon action inside a row or a panel, such as a More actions menu trigger.
+- Danger: an icon action that destroys data, such as Delete; pair it with a confirmation.
 - Sizes: composite story rendering every `size` value side by side.
-- Icon transition (`iconTransition`): a show and hide toggle that swaps its icon in place.
 - Loading
 - Disabled
 - DisabledReason: `disabledReason` on a disabled control, with the reason also written beside it.
+- Icon transition (`iconTransition`): a show and hide toggle that swaps its icon in place.
 
 ## Constraints — DO NOT
 

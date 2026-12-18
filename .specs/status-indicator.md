@@ -4,7 +4,7 @@ category: feedback
 structure: monolithic
 status: implemented
 spec_version: 10
-checksum: d1b29e830b13bfe4287443623c67b20d4864787de500ab8ca8479e386ba5910a
+checksum: e67f4af738fddc8b05fb42da9b79b5127e8797ccb368be39ed220aa7f9fd8225
 created: 2026-05-22
 last_updated: 2026-12-09
 ---
@@ -120,7 +120,10 @@ Shows the settled or transitional state of one resource as a colored dot (or a s
 ## Examples
 
 - Default
-- Status
+- Neutral: `severity="neutral"` for a resource that is off on purpose, such as Stopped.
+- Info: `severity="info"` for a resource that is changing but needs no action, such as Updating.
+- Warning: `severity="warning"` for a resource that works but needs attention, such as Degraded.
+- Danger: `severity="danger"` for a resource that is down, such as Failed.
 - Loading
 - Live (justified: the pulsing dot is a distinct state from `loading`, and the docs page is where its difference is seen)
 

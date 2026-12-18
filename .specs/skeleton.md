@@ -7,7 +7,7 @@ spec_version: 6
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=479-881
   node_id: 479:881
-checksum: 0e73cbed99435d7151bde3798c2e704da61fe72fa7327b23a68332784228af7d
+checksum: 81232c9e30e14d0b6a8da8f802de4577fc2ac5abda227296496eb54818655fbe
 created: 2026-06-23
 last_updated: 2026-12-11
 ---
@@ -120,8 +120,9 @@ A loading placeholder that reserves the space of content while it loads, gently 
 This component has no `size` axis, so the canonical Sizes story does not apply.
 
 - Default
-- Types: composite story rendering both `variant` values (`rectangle`, `circle`) side-by-side.
+- Circle: `variant="circle"` for a round element while it loads, such as an avatar.
 - Static: `animated: false`; demonstrates the non-shimmering placeholder. Justified because `animated` is a distinct state of the component and the shimmer cannot be seen in a static screenshot.
+- OnSurfaces: use any surface behind a skeleton: here the same placeholder sits on the canvas, a surface and a raised surface.
 
 ## Constraints — DO NOT
 
