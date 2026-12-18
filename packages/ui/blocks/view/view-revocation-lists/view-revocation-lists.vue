@@ -192,15 +192,9 @@
     copy,
     defaultText: props.defaultText
   })
-  const { paginationProps, tableProps, propertyFilterProps, preferencesProps, status } = collection
-  const {
-    matchingItems,
-    filtersActive,
-    clearFilters,
-    refresh,
-    error: fetchError,
-    loading: fetching
-  } = collection
+  const { paginationProps, tableProps, propertyFilterProps, preferencesProps } = collection
+  const { status, matchingItems, filtersActive, clearFilters, refresh } = collection
+  const { error: fetchError, loading: fetching } = collection
 
   const failure = computed(() =>
     props.error || fetchError.value ? props.error || copy.value.loadError : ''

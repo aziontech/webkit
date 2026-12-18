@@ -75,7 +75,7 @@ describe('dashboard/dashboard-scan-results', () => {
 
   it('opens with the default search as a free-text token and shows no match', async () => {
     const view = render(ScanResults, { props: { defaultSearch: 'kubernetes' } })
-    expect(view.container.textContent).toContain('No matching items')
+    await waitFor(() => expect(view.container.textContent).toContain('No matching items'))
     await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
     await waitFor(() => expect(view.container.textContent).toContain('quarterly-report.pdf'))
   })
