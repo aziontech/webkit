@@ -3,9 +3,9 @@
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
+  import ListState from '@aziontech/ui/list-state'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelHeader from '@aziontech/ui/panel-header'
   import { computed, ref, watch } from 'vue'
@@ -116,22 +116,23 @@
             </Item>
           </div>
 
-          <EmptyState
+          <ListState
             v-else
-            size="small"
-            icon="az az-search"
-            :title="copy.noTemplatesMatch(templateQuery)"
-            :description="copy.noTemplatesDescription"
+            size="medium"
+            :count="filteredTemplates.length"
+            :filtered="templateQuery.trim() !== ''"
+            :no-match="copy.noTemplatesMatch(templateQuery)"
+            :no-match-description="copy.noTemplatesDescription"
           >
-            <template #actions>
+            <template #no-match-actions>
               <Button
                 :label="copy.clearSearch"
-                variant="outline"
+                variant="secondary"
                 size="small"
                 @click="templateQuery = ''"
               />
             </template>
-          </EmptyState>
+          </ListState>
         </div>
       </PanelBody>
     </DrawerContent>

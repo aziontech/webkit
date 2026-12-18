@@ -2,7 +2,7 @@
   import Button from '@aziontech/ui/button'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import PropertyFilter, {
     type FilteringProperty,
     type PropertyFilterQuery
@@ -95,34 +95,28 @@
         :loading="loading"
       >
         <template #empty>
-          <EmptyState
-            key="empty-state-1"
-            v-if="emptyTitle && !rows.length"
-            size="small"
-            icon="az az-chart-line"
-            :title="emptyTitle"
-            :description="emptyDescription"
-          />
-          <EmptyState
-            key="empty-state-2"
-            v-else
-            size="small"
-            icon="az az-search"
-            :title="copy.noMatchingRows"
-            :description="copy.noMatchFilters"
+          <ListState
+            size="medium"
+            :count="matchingRows.length"
+            :filtered="!(emptyTitle && !rows.length)"
+            empty-icon="az az-chart-line"
+            :empty-title="emptyTitle"
+            :empty-description="emptyDescription"
+            :no-match="copy.noMatchingRows"
+            :no-match-description="copy.noMatchFilters"
           >
             <template
               v-if="filtering"
-              #actions
+              #no-match-actions
             >
               <Button
                 :label="copy.clearFilters"
-                variant="outline"
+                variant="secondary"
                 size="small"
                 @click="clearFilters"
               />
             </template>
-          </EmptyState>
+          </ListState>
         </template>
 
         <template #cell-requests="{ row }">

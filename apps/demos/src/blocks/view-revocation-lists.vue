@@ -8,7 +8,7 @@
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import PageHeader from '@aziontech/ui/page-header'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
@@ -192,8 +192,9 @@
     copy,
     defaultText: props.defaultText
   })
-  const { paginationProps, tableProps, propertyFilterProps, preferencesProps, status } = collection
-  const { matchingItems, clearFilters, refresh, error: fetchError, loading: fetching } = collection
+  const { paginationProps, tableProps, propertyFilterProps, preferencesProps } = collection
+  const { status, matchingItems, filtersActive, clearFilters, refresh } = collection
+  const { error: fetchError, loading: fetching } = collection
 
   const failure = computed(() =>
     props.error || fetchError.value ? props.error || copy.value.loadError : ''
@@ -410,21 +411,22 @@
                   />
                 </template>
                 <template #empty>
-                  <EmptyState
+                  <ListState
                     size="medium"
-                    icon="az az-filter-off"
-                    :title="copy.noMatchTitle"
-                    :description="copy.noMatchDescription"
+                    :count="tableProps.data.length"
+                    :filtered="filtersActive"
+                    :no-match="copy.noMatchTitle"
+                    :no-match-description="copy.noMatchDescription"
                   >
-                    <template #actions>
+                    <template #no-match-actions>
                       <Button
                         :label="copy.clearFilters"
-                        variant="outline"
+                        variant="secondary"
                         size="small"
                         @click="clearFilters"
                       />
                     </template>
-                  </EmptyState>
+                  </ListState>
                 </template>
                 <template #pagination>
                   <DataTablePagination

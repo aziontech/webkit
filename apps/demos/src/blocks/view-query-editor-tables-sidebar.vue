@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
-  import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item-root'
+  import ListState from '@aziontech/ui/list-state'
   import Sidebar from '@aziontech/ui/sidebar-root'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tooltip from '@aziontech/ui/tooltip'
@@ -122,46 +122,48 @@
         </div>
       </template>
       <div>
-        <div
-          v-if="loading"
-          class="flex flex-col gap-(--spacing-xs) px-(--spacing-xs) py-(--spacing-sm)"
-          role="status"
-          aria-busy="true"
-          :aria-label="copy.loadingTables"
-        >
-          <Skeleton
-            v-for="line in 4"
-            :key="line"
-            height="1.5rem"
-          />
-        </div>
         <p
-          v-else-if="unavailable"
+          v-if="unavailable && !loading"
           class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
         >
           {{ copy.tablesUnavailableTitle }}
         </p>
-        <p
-          v-else-if="!tables.length"
-          class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
+        <ListState
+          v-else-if="loading || !filteredTables.length"
+          size="medium"
+          :loading="loading"
+          :loading-label="copy.loadingTables"
+          :count="filteredTables.length"
+          :filtered="tables.length > 0 && tableSearch.trim() !== ''"
+          :empty-title="copy.noTablesCreated"
+          :no-match="copy.noTablesMatch(tableSearch)"
         >
-          {{ copy.noTablesCreated }}
-        </p>
-        <EmptyState
-          v-else-if="!filteredTables.length"
-          size="small"
-          icon="az az-search"
-          :title="copy.noTablesMatch(tableSearch)"
-        >
-          <template #actions>
+          <template #loading>
+            <div
+              class="flex flex-col gap-(--spacing-xs) px-(--spacing-xs) py-(--spacing-sm)"
+              aria-busy="true"
+            >
+              <Skeleton
+                v-for="line in 4"
+                :key="line"
+                height="1.5rem"
+              />
+            </div>
+          </template>
+          <template #empty>
+            <p class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)">
+              {{ copy.noTablesCreated }}
+            </p>
+          </template>
+          <template #no-match-actions>
             <Button
               :label="copy.clearSearch"
-              variant="outline"
+              variant="secondary"
               size="small"
               @click="tableSearch = ''"
             />
           </template>
-        </EmptyState>
+        </ListState>
         <div
           v-else
           class="flex flex-col gap-(--spacing-2xs)"

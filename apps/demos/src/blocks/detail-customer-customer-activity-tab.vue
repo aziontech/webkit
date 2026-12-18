@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import EmptyState from '@aziontech/ui/empty-state'
   import Timeline, { type TimelineItemSeverity } from '@aziontech/ui/timeline'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, onMounted, ref } from 'vue'
@@ -57,17 +56,11 @@
 </script>
 
 <template>
-  <EmptyState
-    :heading-level="3"
-    v-if="!loading && !activity.length"
-    size="small"
-    icon="az az-history"
-    :title="copy.activityEmptyTitle"
-    :description="copy.activityEmptyDescription"
-  />
   <Timeline
-    v-else
     :loading="loading"
+    :empty-title="copy.activityEmptyTitle"
+    :empty-description="copy.activityEmptyDescription"
+    :heading-level="3"
     time-format="relative"
     :aria-label="copy.activityOf(name)"
   >

@@ -2,6 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import PageHeader from '@aziontech/ui/page-header'
   import PropertyFilter from '@aziontech/ui/property-filter'
   import { useCollection } from '@aziontech/ui/use-collection'
@@ -104,7 +105,7 @@
     }
   ])
 
-  const { items, propertyFilterProps, status, clearFilters } = useCollection({
+  const { items, propertyFilterProps, status, filtersActive, clearFilters } = useCollection({
     items: templates,
     filtering: { fields: ['title', 'description'] },
     propertyFiltering: {
@@ -180,16 +181,35 @@
           mode="out-in"
           enter-active-class="animate-content-enter motion-reduce:animate-none"
         >
-          <div
-            v-if="loading"
-            class="flex min-w-0 flex-col gap-(--layout-section-gap)"
+          <ListState
+            v-if="loading || (!error && status === 'no-match')"
+            size="medium"
+            class="flex-1 justify-center"
+            :loading="loading"
+            :loading-label="copy.loadingAriaLabel"
+            :count="items.length"
+            :filtered="filtersActive"
+            :no-match="copy.noMatchTitle"
+            :no-match-description="copy.noMatchDescription"
           >
-            <TemplateLoadingSection
-              v-for="section in loadingSections"
-              :key="section.id"
-              :tiles="section.tiles"
-            />
-          </div>
+            <template #loading>
+              <div class="flex min-w-0 flex-col gap-(--layout-section-gap)">
+                <TemplateLoadingSection
+                  v-for="section in loadingSections"
+                  :key="section.id"
+                  :tiles="section.tiles"
+                />
+              </div>
+            </template>
+            <template #no-match-actions>
+              <Button
+                :label="copy.clearFilters"
+                variant="secondary"
+                size="small"
+                @click="clearFilters"
+              />
+            </template>
+          </ListState>
 
           <div
             v-else-if="error"
@@ -219,24 +239,6 @@
               </template>
             </EmptyState>
           </div>
-
-          <EmptyState
-            v-else-if="status === 'no-match'"
-            size="medium"
-            class="flex-1"
-            icon="az az-filter-off"
-            :title="copy.noMatchTitle"
-            :description="copy.noMatchDescription"
-          >
-            <template #actions>
-              <Button
-                :label="copy.clearFilters"
-                variant="outline"
-                size="small"
-                @click="clearFilters"
-              />
-            </template>
-          </EmptyState>
 
           <div
             v-else

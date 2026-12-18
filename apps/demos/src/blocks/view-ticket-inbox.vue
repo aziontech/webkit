@@ -8,6 +8,7 @@
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import PageHeader from '@aziontech/ui/page-header'
   import PriorityTag, { type PriorityTagPriority } from '@aziontech/ui/priority-tag'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
@@ -205,6 +206,7 @@
     totalCount,
     selectAllMatching,
     clearSelection,
+    filtersActive,
     clearFilters
   } = useCollection({
     items,
@@ -386,21 +388,22 @@
                     <TableCellTime :value="row.updatedAt" />
                   </template>
                   <template #empty>
-                    <EmptyState
+                    <ListState
                       size="medium"
-                      icon="az az-filter-off"
-                      :title="copy.noMatchTitle"
-                      :description="copy.noMatchDescription"
+                      :count="tableProps.data.length"
+                      :filtered="filtersActive"
+                      :no-match="copy.noMatchTitle"
+                      :no-match-description="copy.noMatchDescription"
                     >
-                      <template #actions>
+                      <template #no-match-actions>
                         <Button
                           :label="copy.clearFilters"
-                          variant="outline"
+                          variant="secondary"
                           size="small"
                           @click="clearFilters"
                         />
                       </template>
-                    </EmptyState>
+                    </ListState>
                   </template>
                   <template #pagination>
                     <DataTablePagination

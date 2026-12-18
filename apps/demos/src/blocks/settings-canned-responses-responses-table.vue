@@ -4,7 +4,7 @@
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import { type TableColumn } from '@aziontech/ui/table'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellTime from '@aziontech/ui/table-cell-time'
@@ -31,10 +31,12 @@
       paginationProps: CollectionPaginationProps
       loading: boolean
       visibilityLabels: Record<CannedResponsesVisibility, string>
+      /** A search or filter narrows the rows, so an empty table reads as no match. */
+      filtered?: boolean
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<CannedResponsesCopy>
     }>(),
-    { labels: () => ({}) }
+    { filtered: false, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -202,21 +204,22 @@
           </TableCellActions>
         </template>
         <template #empty>
-          <EmptyState
-            size="small"
-            icon="az az-filter-off"
-            :title="copy.noMatchTitle"
-            :description="copy.noMatchDescription"
+          <ListState
+            size="medium"
+            :count="tableProps.data.length"
+            :filtered="filtered"
+            :no-match="copy.noMatchTitle"
+            :no-match-description="copy.noMatchDescription"
           >
-            <template #actions>
+            <template #no-match-actions>
               <Button
                 :label="copy.clearFilters"
-                variant="outline"
+                variant="secondary"
                 size="small"
                 @click="emit('clear')"
               />
             </template>
-          </EmptyState>
+          </ListState>
         </template>
         <template #pagination>
           <DataTablePagination

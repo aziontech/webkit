@@ -8,6 +8,7 @@
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import PageHeader from '@aziontech/ui/page-header'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
@@ -127,7 +128,8 @@
     propertyFilterProps,
     preferencesProps,
     status,
-    clearFilters
+    clearFilters,
+    filtersActive
   } = useCollection({
     items: rows,
     columns,
@@ -347,21 +349,22 @@
                   </TableCellActions>
                 </template>
                 <template #empty>
-                  <EmptyState
-                    size="small"
-                    icon="az az-search"
-                    :title="copy.noMatchTitle"
-                    :description="copy.noMatchDescription"
+                  <ListState
+                    size="medium"
+                    :count="tableProps.data.length"
+                    :filtered="filtersActive"
+                    :no-match="copy.noMatchTitle"
+                    :no-match-description="copy.noMatchDescription"
                   >
-                    <template #actions>
+                    <template #no-match-actions>
                       <Button
                         :label="copy.clearFilters"
-                        variant="outline"
+                        variant="secondary"
                         size="small"
                         @click="clearFilters"
                       />
                     </template>
-                  </EmptyState>
+                  </ListState>
                 </template>
                 <template #pagination>
                   <DataTablePagination

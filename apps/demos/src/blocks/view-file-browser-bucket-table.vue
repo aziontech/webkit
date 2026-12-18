@@ -8,8 +8,8 @@
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
   import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
-  import EmptyState from '@aziontech/ui/empty-state'
   import FileSize from '@aziontech/ui/file-size'
+  import ListState from '@aziontech/ui/list-state'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
@@ -29,10 +29,12 @@
       loading: boolean
       /** The address of the bucket list; each bucket name links to it plus the name. */
       bucketsHref: string
+      /** A search or filter narrows the rows, so an empty table reads as no match. */
+      filtered?: boolean
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<BucketListCopy>
     }>(),
-    { labels: () => ({}) }
+    { filtered: false, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -109,21 +111,22 @@
       </TableCellActions>
     </template>
     <template #empty>
-      <EmptyState
+      <ListState
         size="medium"
-        icon="az az-filter-off"
-        :title="copy.noMatchTitle"
-        :description="copy.noMatchDescription"
+        :count="tableProps.data.length"
+        :filtered="filtered"
+        :no-match="copy.noMatchTitle"
+        :no-match-description="copy.noMatchDescription"
       >
-        <template #actions>
+        <template #no-match-actions>
           <Button
             :label="copy.clearFilters"
-            variant="outline"
+            variant="secondary"
             size="small"
             @click="(event: MouseEvent) => emit('clear-filters', event)"
           />
         </template>
-      </EmptyState>
+      </ListState>
     </template>
     <template #pagination>
       <DataTablePagination

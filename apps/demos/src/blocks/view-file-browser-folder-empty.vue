@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import SplitButton, { type SplitButtonItem } from '@aziontech/ui/split-button'
   import { computed } from 'vue'
 
@@ -26,23 +27,24 @@
 </script>
 
 <template>
-  <EmptyState
+  <ListState
     key="empty-state-1"
     v-if="filtered"
     size="medium"
-    icon="az az-filter-off"
-    :title="copy.noMatchTitle"
-    :description="copy.noMatchDescription"
+    :count="0"
+    filtered
+    :no-match="copy.noMatchTitle"
+    :no-match-description="copy.noMatchDescription"
   >
-    <template #actions>
+    <template #no-match-actions>
       <Button
         :label="copy.clearFilters"
-        variant="outline"
+        variant="secondary"
         size="small"
         @click="(event: MouseEvent) => emit('clear-filters', event)"
       />
     </template>
-  </EmptyState>
+  </ListState>
   <EmptyState
     key="empty-state-2"
     v-else

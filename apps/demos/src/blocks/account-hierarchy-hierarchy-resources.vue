@@ -5,6 +5,7 @@
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
   import Link from '@aziontech/ui/link'
+  import ListState from '@aziontech/ui/list-state'
   import PropertyFilter from '@aziontech/ui/property-filter'
   import type { FilteringProperty, PropertyFilterQuery } from '@aziontech/ui/use-collection'
   import {
@@ -176,23 +177,24 @@
         class="flex-1"
       >
         <template #default>
-          <EmptyState
+          <ListState
             :heading-level="3"
-            class="flex-1"
-            size="small"
-            icon="az az-filter-off"
-            :title="copy.noMatchTitle"
-            :description="copy.noMatchDescription"
+            class="flex-1 justify-center"
+            size="medium"
+            :count="visibleTree.length"
+            :filtered="filtered"
+            :no-match="copy.noMatchTitle"
+            :no-match-description="copy.noMatchDescription"
           >
-            <template #actions>
+            <template #no-match-actions>
               <Button
                 :label="copy.clearFilters"
-                variant="outline"
+                variant="secondary"
                 size="small"
                 @click="clearQuery"
               />
             </template>
-          </EmptyState>
+          </ListState>
         </template>
       </Card>
 

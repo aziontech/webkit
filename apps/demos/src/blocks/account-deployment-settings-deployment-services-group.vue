@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import Pagination from '@aziontech/ui/pagination-root'
   import PropertyFilter from '@aziontech/ui/property-filter'
   import Select from '@aziontech/ui/select'
@@ -130,32 +130,32 @@
 
 <template>
   <Card
-    v-if="firstLoad"
-    key="loading"
+    v-if="firstLoad || !serviceList.length"
+    key="state"
     :padded="false"
+    :data-empty="!firstLoad || undefined"
+    class="data-[empty]:flex-1"
   >
-    <div class="flex flex-col gap-(--spacing-sm) p-(--spacing-md)">
-      <Skeleton
-        width="40%"
-        height="1.25rem"
-      />
-      <Skeleton height="2.5rem" />
-    </div>
-  </Card>
-  <Card
-    v-else-if="!serviceList.length"
-    key="empty"
-    :padded="false"
-    class="flex-1"
-  >
-    <EmptyState
+    <ListState
+      size="medium"
+      class="flex-1 justify-center"
       :heading-level="2"
-      size="small"
-      class="flex-1"
-      icon="az az-server"
-      :title="copy.noServicesTitle"
-      :description="copy.noServicesDescription"
-    />
+      :loading="firstLoad"
+      :count="serviceList.length"
+      empty-icon="az az-server"
+      :empty-title="copy.noServicesTitle"
+      :empty-description="copy.noServicesDescription"
+    >
+      <template #loading>
+        <div class="flex flex-col gap-(--spacing-sm) p-(--spacing-md)">
+          <Skeleton
+            width="40%"
+            height="1.25rem"
+          />
+          <Skeleton height="2.5rem" />
+        </div>
+      </template>
+    </ListState>
   </Card>
   <div
     v-else
@@ -189,29 +189,25 @@
       :padded="false"
       class="flex-1"
     >
-      <div
+      <ListState
         v-if="!matchingServiceCount"
-        role="status"
-        class="flex flex-1 flex-col"
+        size="medium"
+        class="flex-1 justify-center"
+        :heading-level="2"
+        :count="matchingServiceCount"
+        filtered
+        :no-match="copy.noMatchingServices"
+        :no-match-description="copy.noMatchingServicesDescription"
       >
-        <EmptyState
-          :heading-level="2"
-          size="small"
-          class="flex-1"
-          icon="az az-search"
-          :title="copy.noMatchingServices"
-          :description="copy.noMatchingServicesDescription"
-        >
-          <template #actions>
-            <Button
-              :label="copy.clearFilters"
-              variant="outline"
-              size="small"
-              @click="clearServiceSearch"
-            />
-          </template>
-        </EmptyState>
-      </div>
+        <template #no-match-actions>
+          <Button
+            :label="copy.clearFilters"
+            variant="secondary"
+            size="small"
+            @click="clearServiceSearch"
+          />
+        </template>
+      </ListState>
       <ul
         v-else
         class="m-0 flex list-none flex-col p-0"

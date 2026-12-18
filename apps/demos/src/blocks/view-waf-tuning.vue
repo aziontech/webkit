@@ -3,9 +3,9 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import DataTable, { type TableColumn, type TableExposed } from '@aziontech/ui/data-table'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Field from '@aziontech/ui/field'
   import IconButton from '@aziontech/ui/icon-button'
+  import ListState from '@aziontech/ui/list-state'
   import NumberInput from '@aziontech/ui/number-input'
   import PageHeader from '@aziontech/ui/page-header'
   import PropertyFilter from '@aziontech/ui/property-filter'
@@ -340,25 +340,27 @@
             class="flex-1"
           >
             <template #default>
-              <EmptyState
+              <ListState
                 v-if="noMatches"
-                class="flex-1"
-                icon="az az-shield"
-                :title="copy.noMatchesTitle(rangeNoun(range))"
-                :description="copy.noMatchesDescription(rangeNoun(range))"
+                size="medium"
+                class="flex-1 justify-center"
+                :count="0"
+                filtered
+                :no-match="copy.noMatchesTitle(rangeNoun(range))"
+                :no-match-description="copy.noMatchesDescription(rangeNoun(range))"
               >
                 <template
                   v-if="range !== WIDEST_RANGE"
-                  #actions
+                  #no-match-actions
                 >
                   <Button
                     :label="copy.showRange(rangeNoun(WIDEST_RANGE))"
-                    variant="outline"
+                    variant="secondary"
                     size="small"
                     @click="range = WIDEST_RANGE"
                   />
                 </template>
-              </EmptyState>
+              </ListState>
               <DataTable
                 v-else
                 ref="tuningTableEl"
@@ -398,32 +400,29 @@
                   />
                 </template>
                 <template #empty>
-                  <EmptyState
-                    key="empty-state-1"
-                    v-if="filtered"
-                    size="small"
-                    icon="az az-filter-off"
-                    :title="copy.noMatchingRulesTitle"
-                    :description="copy.noMatchingRulesDescription"
+                  <ListState
+                    size="medium"
+                    :count="matchingRows.length"
+                    filtered
+                    :no-match="filtered ? copy.noMatchingRulesTitle : copy.belowMinimumTitle"
+                    :no-match-description="
+                      filtered
+                        ? copy.noMatchingRulesDescription
+                        : copy.belowMinimumDescription(formatHits(minimumHits), rangeNoun(range))
+                    "
                   >
-                    <template #actions>
+                    <template
+                      v-if="filtered"
+                      #no-match-actions
+                    >
                       <Button
                         :label="copy.clearFilters"
-                        variant="outline"
+                        variant="secondary"
                         size="small"
                         @click="clearFilters"
                       />
                     </template>
-                  </EmptyState>
-                  <EmptyState
-                    key="empty-state-2"
-                    v-else
-                    size="small"
-                    :title="copy.belowMinimumTitle"
-                    :description="
-                      copy.belowMinimumDescription(formatHits(minimumHits), rangeNoun(range))
-                    "
-                  />
+                  </ListState>
                 </template>
               </DataTable>
             </template>
