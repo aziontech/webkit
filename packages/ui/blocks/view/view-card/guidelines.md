@@ -56,9 +56,9 @@ Every row and card names the application with the same part (`parts/application-
 
 `Pagination` bound with `v-bind="paginationProps"` sits below the cards and carries the page, the total and the page size from the preferences. It hides when nothing matches.
 
-### I. No matching applications — `EmptyState`, `Button` (required)
+### I. No matching applications — `ListState`, `Button` (required)
 
-When `status` is `no-match`, the `#empty` slot of the `DataTable` or the `CardList` holds (`parts/applications-no-match.vue`) a medium `EmptyState` with the filter-slash glyph, "No matching applications", one sentence, and an outlined small Clear filters `Button` bound to `clearFilters`. The heading and the filter tokens stay, so the user can see and undo what hid the cards.
+When `status` is `no-match`, the `#empty` slot of the `DataTable` or the `CardList` holds (`parts/applications-no-match.vue`) a medium no-match `ListState` with "No matching applications", one sentence, and a secondary small Clear filters `Button` bound to `clearFilters` in its `no-match-actions` slot. The heading and the filter tokens stay, so the user can see and undo what hid the cards.
 
 ### J. Empty listing and load failure — `Card`, `EmptyState`, `Alert`, `Button` (required)
 

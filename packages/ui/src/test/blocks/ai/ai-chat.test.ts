@@ -227,7 +227,7 @@ describe('ai/ai-chat', () => {
   it('emits send with the text and clears the composer', async () => {
     const view = render(AiChat)
     await userEvent.type(view.getByRole('textbox', { name: 'Prompt' }), 'Purge styles.css')
-    await userEvent.click(view.getByRole('button', { name: 'Submit' }))
+    await userEvent.click(view.getByRole('button', { name: 'Send' }))
     const [[event, text]] = view.emitted('send') as [[Event, string]]
     expect(event).toBeInstanceOf(Event)
     expect(text).toBe('Purge styles.css')
@@ -466,7 +466,7 @@ describe('ai/ai-chat', () => {
       const view = render(AiChat, { props: { messages: thread } })
       const panel = await historyPanel(view)
       expect(panel).toHaveAttribute('data-state', 'open')
-      expect(panel.classList.contains('transition-[width]')).toBe(true)
+      expect(panel.classList.contains('transition-all')).toBe(true)
       await userEvent.click(view.getByRole('button', { name: 'Hide conversation history' }))
       expect(panel).toHaveAttribute('data-state', 'closed')
       expect(panel.inert).toBe(true)
@@ -596,9 +596,10 @@ describe('ai/ai-chat', () => {
       const view = render(AiChat, { props: { messages: thread } })
       const [promptRow] = await actionRows(view)
       await userEvent.click(within(promptRow!).getByRole('button', { name: 'Edit message' }))
-      const field = view.getByRole('textbox', { name: 'Edit your message' })
+      const field = await view.findByRole('textbox', { name: 'Edit your message' })
       await userEvent.fill(field, 'Which plan is Acme on?')
-      await userEvent.click(view.getByRole('button', { name: 'Send' }))
+      const editor = field.closest<HTMLElement>('[data-slot="prompt-input"]')!
+      await userEvent.click(within(editor).getByRole('button', { name: 'Send' }))
       const [[, edited, text]] = view.emitted('edit') as [[Event, AiChatMessage, string]]
       expect(edited.id).toBe('u1')
       expect(text).toBe('Which plan is Acme on?')
@@ -930,7 +931,7 @@ describe('ai/ai-chat', () => {
     expect(view.getByRole('group', { name: 'Which environment?' })).toBeTruthy()
     const card = within(view.getByRole('group', { name: 'Which environment?' }))
     await userEvent.click(card.getByRole('radio', { name: 'Production' }))
-    await userEvent.click(card.getByRole('button', { name: 'Submit' }))
+    await userEvent.click(card.getByRole('button', { name: 'Send' }))
     expect(answers).toEqual(['prod'])
     await view.rerender({ messages: thread, interrupts: [] })
     expect(view.container.querySelector('[data-testid="agent-question"]')).toHaveAttribute(
@@ -972,7 +973,7 @@ describe('ai/ai-chat', () => {
     )
     const card = within(view.getByRole('group', { name: 'How should I fix checkout?' }))
     await userEvent.click(card.getByRole('radio', { name: 'Roll back to build 1041' }))
-    await userEvent.click(card.getByRole('button', { name: 'Submit' }))
+    await userEvent.click(card.getByRole('button', { name: 'Send' }))
     await waitFor(() =>
       expect(view.container.querySelector('[data-testid="agent-question"]')).toHaveAttribute(
         'data-status',
@@ -1047,7 +1048,7 @@ describe('ai/ai-chat', () => {
     expect(list.textContent).toContain('Then purge the cache')
     expect(list.textContent).toContain('Read this log')
     await userEvent.type(view.getByRole('textbox', { name: 'Prompt' }), 'And the logs')
-    await userEvent.click(view.getByRole('button', { name: 'Submit' }))
+    await userEvent.click(view.getByRole('button', { name: 'Send' }))
     expect((view.emitted('send') as [[Event, string]])[0]![1]).toBe('And the logs')
     const [remove] = view.getAllByRole('button', { name: /^Remove/ })
     await userEvent.click(remove!)
@@ -1145,7 +1146,7 @@ describe('ai/ai-chat', () => {
     input.dispatchEvent(new Event('change', { bubbles: true }))
     await nextTick()
     await userEvent.type(view.getByRole('textbox', { name: 'Prompt' }), 'Read these')
-    await userEvent.click(view.getByRole('button', { name: 'Submit' }))
+    await userEvent.click(view.getByRole('button', { name: 'Send' }))
     await waitFor(() => expect(view.emitted('send')).toHaveLength(1))
     const [[event, content]] = view.emitted('send') as [[Event, AiChatContent]]
     expect(event).toBeInstanceOf(Event)
@@ -1185,7 +1186,7 @@ describe('ai/ai-chat', () => {
     const view = render(AiChat, { props: { attachable: false, voice: false } })
     expect(view.queryByRole('button', { name: 'Attach files' })).toBeNull()
     expect(view.queryByRole('button', { name: 'Start voice conversation' })).toBeNull()
-    expect(view.getByRole('button', { name: 'Submit' })).toBeDisabled()
+    expect(view.getByRole('button', { name: 'Send' })).toBeDisabled()
   })
 
   it('draws the image and document a reader attached to a message', () => {
@@ -1333,7 +1334,7 @@ describe('ai/ai-chat', () => {
     const card = within(view.getByRole('group', { name: 'Approve the purchase order?' }))
     expect(card.queryByRole('button', { name: 'Skip' })).toBeNull()
     await userEvent.click(card.getByRole('radio', { name: 'Approve' }))
-    await userEvent.click(card.getByRole('button', { name: 'Submit' }))
+    await userEvent.click(card.getByRole('button', { name: 'Send' }))
     const [[event, interrupt, value]] = view.emitted('answer-interrupt') as [
       [Event, AiChatInterrupt, string]
     ]
@@ -1389,7 +1390,7 @@ describe('ai/ai-chat', () => {
     })
     const card = within(view.getByRole('group', { name: 'Which region should serve storefront?' }))
     await userEvent.click(card.getByRole('radio', { name: 'EU West' }))
-    await userEvent.click(card.getByRole('button', { name: 'Submit' }))
+    await userEvent.click(card.getByRole('button', { name: 'Send' }))
     const [[event, result]] = view.emitted('answer-tool') as [[Event, unknown]]
     expect(event).toBeInstanceOf(Event)
     expect(result).toEqual({ toolCallId: 'call-7', tool: 'pick_region', output: 'eu-west' })

@@ -35,9 +35,9 @@ Name is a `TableCellLink` to `/connectors/:id`. Type prints the definition's lab
 
 `parts/connector-row-actions.vue` draws the definition's `rowActions` (Edit and Clone, then Delete alone in the last group, in danger). Delete opens a `ConfirmDialog` with the warning `Alert`, the definition's sentence of consequence and the connector name as the confirmation phrase; while `deleting` the dialog stays open, and a `deleteError` replaces the warning.
 
-### F. List states — `Alert`, `Card`, `EmptyState`, `Button` (required)
+### F. List states — `Alert`, `Card`, `EmptyState`, `ListState`, `Button` (required)
 
-Loading keeps the heading and shows skeleton rows with the controls disabled. A failed load swaps the table for a danger `Alert` with Retry. No match fills the table's empty slot with No matching connectors and Clear filters. No connectors at all shows a flush `Card` with one medium `EmptyState` (the connectors glyph) and Create connector.
+Loading keeps the heading and shows skeleton rows with the controls disabled. A failed load swaps the table for a danger `Alert` with Retry. No match fills the table's empty slot with a no-match `ListState` (No matching connectors) and Clear filters. No connectors at all shows a flush `Card` with one medium `EmptyState` (the connectors glyph) and Create connector.
 
 ### G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `Card`, `SaveBar` (required)
 

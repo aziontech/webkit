@@ -35,9 +35,9 @@ Under the "More integrations" `h2` ("All integrations" while a filter is set, wh
 
 A `ul` grid, one to three tiles a row by width, of `IntegrationCard`: the logo, the name (the stretched target that emits `select`), "by" the publisher, two lines of description, the category as a secondary badge, the Installed tag from `installed`, and in the `action` slot an outlined small `Button`, Install for an available integration and Configure for an installed one, named with the integration (`Install Rate Guard`). Both the tile and its action open the drawer.
 
-### E. No matching integrations — `EmptyState`, `Button` (required)
+### E. No matching integrations — `ListState`, `Button` (required)
 
-When `status` is `no-match`, the grid gives way to a medium `EmptyState` with the filter-slash glyph, "No matching integrations", one sentence, and an outlined small Clear filters `Button` bound to `clearFilters`.
+When `status` is `no-match`, the grid gives way to a medium `ListState` (`filtered` from `filtersActive`) with "No matching integrations", one sentence, and a secondary small Clear filters `Button` bound to `clearFilters` in its `no-match-actions` slot.
 
 ### F. Integration drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody` (required)
 

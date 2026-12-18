@@ -89,7 +89,7 @@ Paginated: name, verdict, category, score, type, size, source, first submitter a
 size and dates in tabular figures. The table sets `stackable`: on a phone each submission becomes a
 card of label and value lines, so the verdict is never cut off.
 
-### N. Empty regions — `EmptyState` (required)
+### N. Empty regions — `EmptyState`, `ListState` (required)
 
 `No verdict yet` / `Verdicts appear once the first item finishes its analysis.` in the donut,
 `No items yet` in sources, and `No matching items` / `Change or clear the filters.` in the table.
@@ -185,7 +185,7 @@ Then delete `sample.ts` and its import.
 - Loading: `loading`; tiles, donut and bar list render their own `Skeleton`, the summary card holds Skeleton lines and the table shows Skeleton rows.
 - Empty: nothing submitted yet (a zero `summary`, `[]` splits and `submissions`); tiles read zero, verdicts and sources keep their box with an `EmptyState`, and the Submissions card drops the filters and the table for one `EmptyState`.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions filter token that matches no item; the figures and charts stay and the table says No matching items.
+- SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions filter token that matches no item; the figures and charts stay and the table's `ListState` says No matching items.
 
 ## Related
 

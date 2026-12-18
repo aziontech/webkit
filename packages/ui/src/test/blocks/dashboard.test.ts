@@ -124,7 +124,7 @@ describe('dashboard/dashboard-analytics data', () => {
 
   it('disables Download CSV on a card with no data and keeps the sample out while loading', async () => {
     const empty = render(Analytics, { props: { hosts: [] } })
-    expect(empty.container.textContent).toContain('No traffic yet')
+    await waitFor(() => expect(empty.container.textContent).toContain('No traffic yet'))
     empty.unmount()
     const loading = render(Analytics, { props: { loading: true } })
     expect(loading.container.textContent).not.toContain('www.example.com')
@@ -294,7 +294,7 @@ describe('dashboard/dashboard-analytics data shapes', () => {
 
 describe('the load states of the dashboard blocks', () => {
   const statusWith = (root: Element, title: string) =>
-    Array.from(root.querySelectorAll('[role="status"]')).find((node) =>
+    Array.from(root.querySelectorAll('[role="status"], [data-slot="list-state"]')).find((node) =>
       node.textContent?.includes(title)
     )
 

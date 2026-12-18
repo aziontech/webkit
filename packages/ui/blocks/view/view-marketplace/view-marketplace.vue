@@ -3,6 +3,7 @@
   import Button from '@aziontech/ui/button'
   import EmptyState from '@aziontech/ui/empty-state'
   import IntegrationCard from '@aziontech/ui/integration-card'
+  import ListState from '@aziontech/ui/list-state'
   import PageHeader from '@aziontech/ui/page-header'
   import PropertyFilter from '@aziontech/ui/property-filter'
   import { useCollection } from '@aziontech/ui/use-collection'
@@ -308,24 +309,24 @@
                 :aria-label="copy.searchAriaLabel"
               />
 
-              <EmptyState
+              <ListState
                 v-if="status === 'no-match'"
-                :heading-level="3"
                 size="medium"
                 class="flex-1"
-                icon="az az-filter-off"
-                :title="copy.noMatchTitle"
-                :description="copy.noMatchDescription"
+                :count="gridItems.length"
+                :filtered="filtersActive"
+                :no-match="copy.noMatchTitle"
+                :no-match-description="copy.noMatchDescription"
               >
-                <template #actions>
+                <template #no-match-actions>
                   <Button
                     :label="copy.clearFilters"
-                    variant="outline"
+                    variant="secondary"
                     size="small"
                     @click="clearFilters"
                   />
                 </template>
-              </EmptyState>
+              </ListState>
 
               <ul
                 v-else

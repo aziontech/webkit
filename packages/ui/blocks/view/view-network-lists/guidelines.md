@@ -33,9 +33,9 @@ When `error` is set, a danger `Alert` with the message and Retry takes the table
 
 `parts/network-lists-empty.vue`, for no list at all: a flush `Card` holding a medium `EmptyState` with the network lists glyph, "No network lists yet", one sentence on what a list does and the primary Create network list.
 
-### E. Lists table — `DataTable`, `DataTablePagination` (required)
+### E. Lists table — `DataTable`, `DataTablePagination`, `ListState` (required)
 
-`DataTable :bordered="false"` inside a flush `Card`, bound with `v-bind="tableProps"` from one `useCollection` call that holds the filter, the sort (Last modified, newest first), the page and the saved preferences (`storageKey: 'network-lists-table'`). Columns: Name (principal), Status, ID, Type, Entries and Last modified. `<DataTablePagination v-bind="paginationProps" manual />` is the footer, and a no-match `EmptyState` with Clear filters fills the table when the filter matches nothing.
+`DataTable :bordered="false"` inside a flush `Card`, bound with `v-bind="tableProps"` from one `useCollection` call that holds the filter, the sort (Last modified, newest first), the page and the saved preferences (`storageKey: 'network-lists-table'`). Columns: Name (principal), Status, ID, Type, Entries and Last modified. `<DataTablePagination v-bind="paginationProps" manual />` is the footer, and a no-match `ListState` with Clear filters fills the table when the filter matches nothing.
 
 ### F. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellId`, `TableCellTags`, `TableCellTime` (required)
 

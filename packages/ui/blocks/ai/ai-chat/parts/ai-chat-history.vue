@@ -188,7 +188,7 @@
 
   const PANEL_CLASS =
     'w-(--container-2xs) shrink-0 overflow-hidden border-e border-(--border-default) bg-(--bg-surface) max-md:hidden ' +
-    'transition-[width] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
+    'transition-all duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[state=closed]:w-0 data-[state=closed]:border-e-0'
 
   const PANEL_INNER_CLASS =
