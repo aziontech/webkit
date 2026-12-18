@@ -780,7 +780,7 @@
   {
     "name": "site-footer-section",
     "path": "src/components/section/site-footer-section/site-footer-section.vue",
-    "limit": "55.55 KB",
+    "limit": "55.6 KB",
     "entryOnly": true
   },
   {
@@ -1247,7 +1247,7 @@
   {
     "name": "payment-card-form",
     "path": "src/components/input/payment-card-form/payment-card-form.vue",
-    "limit": "56.35 KB",
+    "limit": "56.4 KB",
     "entryOnly": true
   },
   {
@@ -1516,7 +1516,7 @@
   {
     "name": "combobox-load-more",
     "path": "src/components/input/combobox/combobox-load-more/combobox-load-more.vue",
-    "limit": "6.8 KB",
+    "limit": "6.85 KB",
     "entryOnly": true
   },
   {
@@ -2301,7 +2301,7 @@
   {
     "name": "multi-select-content",
     "path": "src/components/input/multi-select/multi-select-content/multi-select-content.vue",
-    "limit": "36.65 KB",
+    "limit": "36.7 KB",
     "entryOnly": true
   },
   {
@@ -2583,7 +2583,7 @@
     "name": "sidebar-menu-filter",
     "path": "src/components/navigation/sidebar-menu/sidebar-menu-filter/sidebar-menu-filter.vue",
     "entryOnly": true,
-    "limit": "45.05 KB"
+    "limit": "45.1 KB"
   },
   {
     "name": "sidebar-menu-item",

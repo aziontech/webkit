@@ -8515,3 +8515,13 @@ Budget-raise: css-button 11.95 KB → 12.05 KB (measured 12.04 KB gzip): the sty
 Budget-raise: css-icons 16.55 KB → 16.65 KB (measured 16.63 KB gzip): it holds the same Button press layer and theme animations as css-button, beside the icon font (F15-SP-1).
 
 Budget-raise: css-console 28.1 KB → 29.25 KB (measured 29.23 KB gzip): a console screen's stylesheet gains the classes of the refined Button and IconButton press layers, the collapsible Field.Set, the Select footer action row, the scrolling Tabs list, the ListState states of DataTable and the DropdownMenu header and footer padding (F15-SP-1).
+
+Budget-raise: site-footer-section 55.55 KB → 55.6 KB (measured 55.56 KB): it bundles ListState, whose medium failed, empty and no-match states now grow with a host that stretches them (F15-SP-1).
+
+Budget-raise: payment-card-form 56.35 KB → 56.4 KB (measured 56.36 KB): it bundles ListState, whose medium failed, empty and no-match states now grow with a host that stretches them (F15-SP-1).
+
+Budget-raise: combobox-load-more 6.8 KB → 6.85 KB (measured 6.81 KB): it bundles ListState, whose medium failed, empty and no-match states now grow with a host that stretches them (F15-SP-1).
+
+Budget-raise: multi-select-content 36.65 KB → 36.7 KB (measured 36.66 KB): it bundles ListState, whose medium failed, empty and no-match states now grow with a host that stretches them (F15-SP-1).
+
+Budget-raise: sidebar-menu-filter 45.05 KB → 45.1 KB (measured 45.06 KB): it bundles ListState, whose medium failed, empty and no-match states now grow with a host that stretches them (F15-SP-1).
