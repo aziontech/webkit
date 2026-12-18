@@ -8168,7 +8168,7 @@
             "./sample": "./view-marketplace.sample",
             "./use-view-marketplace": "./view-marketplace.use-view-marketplace"
           },
-          "checksum": "sha256:462bd61b72e444e97161e760c4444e8a7c84418a731d214632e99e44f4c609fc"
+          "checksum": "sha256:6c9899df5c4c35ba1e9bdcb7b2d3f890455a37a9dac8413c6d027368a66123d7"
         }
       ]
     },
@@ -9113,7 +9113,7 @@
             "./parts/template-section.vue": "./view-template-browser-template-section.vue",
             "./sample": "./view-template-browser.sample"
           },
-          "checksum": "sha256:a114e94f23bbb4453c4c98ee79c8c23a20fc090ca5ade3dade7d13cba23ff51f"
+          "checksum": "sha256:bb374a1d25a976ef45dd5e697d98e017c1fec74614129e8cfeb0c4d8a4d466d7"
         }
       ]
     },

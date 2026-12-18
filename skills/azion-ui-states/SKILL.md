@@ -335,12 +335,11 @@ takes them on `ComboboxLoadMore` in its `load-more` slot.
 ```
 
 - **Do:** lay the row edge to edge at the bottom of its panel or card, so the divider spans it and
-  the button sits the same distance from the divider and from the bottom edge.
-- **Do:** name the next page in the label (`Load 10 more`); the last page names what is left (`Load 3 more`).
+  the button sits the same distance from the divider and from the bottom edge, and name the next
+  page in the label (`Load 10 more`); the last page names what is left (`Load 3 more`).
 - **Don't:** hand-roll a Load more button in a footer slot, a text link, or a second divider over
-  the row: `ListState` draws the divider and the button.
-- **Don't:** replace the rows with a spinner while the next page loads; the rows stay and the button
-  shows the loading state.
+  the row (`ListState` draws the divider and the button), or replace the rows with a spinner while
+  the next page loads; the rows stay and the button shows the loading state.
 
 The trigger for each state comes from the **consuming app** (its data layer / async state). The
 design system ships the _rendering_ of each state; it never fetches. Keep the state flags where the

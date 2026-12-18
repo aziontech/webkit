@@ -3,7 +3,7 @@ name: list-state
 category: feedback
 structure: monolithic
 status: implemented
-checksum: 490a2adb2f8bdb871d33069e7cc07b4915120fadc92127895edc4fd46bf623ff
+checksum: 8a28acb9e856acefe2dafe11b1371e358e5095ec0451e94def33e4cfd3555f67
 stability: preview
 spec_version: 3
 template: 2
@@ -261,7 +261,9 @@ _None._
 ## Responsive
 
 - Container queries: none. The small rows are one line that wraps its text; the medium block is
-  `EmptyState` centred in the width it is given.
+  `EmptyState` centred in the width it is given. Stretched by its host (`class="flex-1"` in a
+  column that fills the page or a card), the medium failed, empty and no-match states grow with it
+  and stay centred, so a no-match state fills the space the rows would.
 - Touch: the buttons keep the 44 px hit area on `pointer: coarse`; nothing appears only on hover.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; long error messages wrap.
 

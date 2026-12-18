@@ -195,6 +195,7 @@
       v-else-if="shown === 'error'"
       :data-testid="`${testId}__error`"
       data-slot="list-state-error"
+      class="flex flex-1 flex-col"
     >
       <slot
         name="error"
@@ -223,6 +224,7 @@
         <EmptyState
           v-else
           role="none"
+          class="flex-1"
           :heading-level="headingLevel"
           severity="danger"
           size="small"
@@ -250,6 +252,7 @@
       v-else-if="shown === 'empty'"
       :data-testid="`${testId}__empty`"
       data-slot="list-state-empty"
+      class="flex flex-1 flex-col"
     >
       <slot name="empty">
         <div
@@ -263,6 +266,7 @@
         <EmptyState
           v-else
           role="none"
+          class="flex-1"
           :heading-level="headingLevel"
           size="small"
           :icon="emptyIcon"
@@ -275,6 +279,7 @@
       v-else-if="shown === 'no-match'"
       :data-testid="`${testId}__no-match`"
       data-slot="list-state-no-match"
+      class="flex flex-1 flex-col"
     >
       <div
         v-if="size === 'small'"
@@ -288,6 +293,7 @@
       <EmptyState
         v-else
         role="none"
+        class="flex-1"
         :heading-level="headingLevel"
         size="small"
         :title="noMatchText"

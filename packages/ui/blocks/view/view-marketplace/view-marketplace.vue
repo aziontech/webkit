@@ -314,6 +314,7 @@
                 class="flex flex-1 flex-col justify-center"
               >
                 <ListState
+                  class="flex-1"
                   size="medium"
                   :heading-level="3"
                   :count="gridItems.length"

@@ -151,7 +151,9 @@
 ## Responsive
 
 - Container queries: none. The small rows are one line that wraps its text; the medium block is
-  `EmptyState` centred in the width it is given.
+  `EmptyState` centred in the width it is given. Stretched by its host (`class="flex-1"` in a
+  column that fills the page or a card), the medium failed, empty and no-match states grow with it
+  and stay centred, so a no-match state fills the space the rows would.
 - Touch: the buttons keep the 44 px hit area on `pointer: coarse`; nothing appears only on hover.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; long error messages wrap.
 
