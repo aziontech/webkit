@@ -2570,7 +2570,7 @@
             "./nested-form-drawer.vue": "./create-drawer-nested-form-drawer.vue",
             "./unsaved-changes-dialog.vue": "./create-drawer-unsaved-changes-dialog.vue"
           },
-          "checksum": "sha256:480c55c4f2c8cedaf6571ecd1e0c0dbc218d73390d41e878bb28d82d73e17979"
+          "checksum": "sha256:9096f73f3c4c78c69b5ee4a6eae94ab43088146811440b0900a799f6f357f8bc"
         },
         {
           "path": "src/blocks/create-drawer-form-drawer.vue",
@@ -2651,7 +2651,7 @@
             "./parts/unsaved-changes-dialog.vue": "./create-drawer-unsaved-changes-dialog.vue",
             "./sample": "./create-drawer.sample"
           },
-          "checksum": "sha256:258babb79fcbc9b47411ca2a9ffab5bd0898f00d05725c98a6d6b7052e4e4885"
+          "checksum": "sha256:28490fcf3d658a9c0622c287d990c132b6faa43c704e5927fcdd33803bbf4e00"
         }
       ]
     },

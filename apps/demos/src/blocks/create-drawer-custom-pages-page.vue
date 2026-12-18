@@ -30,7 +30,6 @@
 
   let nextId = 0
   const STATUS_CODES = ['400', '403', '404', '500', '502', '503', '504']
-  const CREATE_CONNECTOR = '__create-connector__'
 
   const connectors = ref([...sampleConnectors])
   const connectorLabel = (value: string) =>
@@ -65,12 +64,11 @@
     if (open) Object.assign(connectorErrors, { name: '', address: '' })
   })
 
+  const onCreateConnector = () => {
+    connectorOpen.value = true
+  }
+
   const onConnectorModel = (value: string) => {
-    if (value === CREATE_CONNECTOR) {
-      connectorSelectOpen.value = false
-      connectorOpen.value = true
-      return
-    }
     form.connectorId = value
     errors.connectorId = ''
   }
@@ -202,21 +200,16 @@
                       :aria-label="copy.connector"
                       :aria-describedby="errors.connectorId ? 'page-connector-error' : undefined"
                     />
-                    <Select.Content>
+                    <Select.Content
+                      :action-label="copy.createConnector"
+                      @action="onCreateConnector"
+                    >
                       <Select.Item
                         v-for="connector in connectors"
                         :key="connector.value"
                         :value="connector.value"
                         >{{ connector.label }}</Select.Item
                       >
-                      <template #footer>
-                        <Select.Item
-                          :value="CREATE_CONNECTOR"
-                          icon="az az-circle-plus"
-                          class="w-full"
-                          >{{ copy.createConnector }}</Select.Item
-                        >
-                      </template>
                     </Select.Content>
                   </Select>
                   <FieldError
