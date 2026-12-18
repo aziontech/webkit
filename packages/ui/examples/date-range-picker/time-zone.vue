@@ -2,7 +2,6 @@
   import DateRangePicker from '@aziontech/ui/date-range-picker'
   import { ref } from 'vue'
 
-  const zones = ['UTC', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Asia/Tokyo']
   const timeZone = ref('UTC')
   const range = ref({
     type: 'absolute',
@@ -16,7 +15,6 @@
   <DateRangePicker
     v-model="range"
     v-model:time-zone="timeZone"
-    :time-zones="zones"
     show-time-zone
     aria-label="Log window"
     @refresh="runQuery"

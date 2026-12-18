@@ -41,7 +41,7 @@ const REFRESH_KEYS = {
 
 const UNIT_SECONDS: Record<DateRangeRefreshUnit, number> = { second: 1, minute: 60, hour: 3600 }
 
-export const relativeText = (
+const relativeText = (
   t: DateRangeTranslate,
   amount: number,
   unit: DateRangeUnit,
@@ -56,11 +56,15 @@ export const optionText = (t: DateRangeTranslate, option: RelativeOption): strin
 
 export const unitText = (t: DateRangeTranslate, unit: DateRangeUnit): string => t(UNIT_KEYS[unit])
 
-export const durationText = (locale: string, duration: DateRangeDuration): string =>
+export const durationText = (
+  locale: string,
+  duration: DateRangeDuration,
+  unitDisplay: 'long' | 'short' = 'long'
+): string =>
   new Intl.NumberFormat(locale, {
     style: 'unit',
     unit: duration.unit,
-    unitDisplay: 'long'
+    unitDisplay
   }).format(duration.amount)
 
 const intervalUnit = (seconds: number): DateRangeRefreshUnit =>

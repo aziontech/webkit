@@ -21,6 +21,8 @@
     return typeof id === 'string' ? id : 'date-picker-clear'
   })
 
+  const size = computed(() => ctx?.size.value ?? 'medium')
+
   const disabled = computed<boolean>(
     () => (ctx?.disabled.value ?? false) || !(ctx?.hasSelection.value ?? false)
   )
@@ -39,7 +41,7 @@
     data-slot="date-picker-clear"
     v-bind="$attrs"
     variant="ghost"
-    size="small"
+    :size="size"
     :disabled="disabled"
     :data-testid="testId"
     @click="onClick"

@@ -7,6 +7,7 @@
   import { useOverlayLayer } from '../../../../composables/use-overlay-layer'
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
+  import { useKeyboardInset } from '../composables/use-keyboard-inset'
 
   defineOptions({
     name: 'DatePickerPopover',
@@ -48,6 +49,7 @@
     onDismiss: () => emit('close', null)
   })
 
+  useKeyboardInset(panelEl, isOpen)
   useFocusTrap(panelEl, isOpen)
   const { isInsideHigherLayer } = useOverlayLayer(isOpen, { element: panelEl })
 
@@ -83,7 +85,8 @@
 
   const POPOVER_CLASS =
     'flex flex-col rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised) shadow-(--shadow-sm) outline-none [transform-origin:var(--popup-origin,top_left)] ' +
-    'max-sm:inset-x-0! max-sm:top-auto! max-sm:bottom-0! max-sm:w-full! max-sm:max-w-none! max-sm:max-h-[85dvh]! max-sm:translate-none! max-sm:rounded-b-none ' +
+    'max-sm:inset-x-0! max-sm:top-auto! max-sm:bottom-[var(--date-picker-keyboard-inset,0)]! max-sm:w-full! max-sm:max-w-none! ' +
+    'max-sm:max-h-[calc(var(--date-picker-viewport-height,100dvh)*0.85)]! max-sm:translate-none! max-sm:rounded-b-none ' +
     'max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)] max-sm:[transform-origin:bottom_center] ' +
     'max-sm:m-0! max-sm:[position-area:none]! max-sm:[position-try-fallbacks:none]! max-sm:[position-visibility:always]!'
 
