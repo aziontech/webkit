@@ -19,7 +19,7 @@ import './reflow.css'
 import { render } from '@testing-library/vue'
 import axe from 'axe-core'
 import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFinished } from 'vitest'
-import { commands } from 'vitest/browser'
+import { commands, userEvent } from 'vitest/browser'
 import type { Component, ComponentInternalInstance, VNode } from 'vue'
 import { defineComponent, getCurrentInstance, h, nextTick } from 'vue'
 
@@ -115,10 +115,25 @@ function describeViolations(violations: axe.Result[]): string {
 
 const REAL_TRANSITIONS = { global: { stubs: { 'transition-group': false } } }
 
+// The pointer stays where the previous suite or case left it, so a linked card mounted under it
+// was checked in its hover colours on one machine and not on another. It rests on a small layer in
+// a corner instead, above every case, for the whole suite.
+async function parkPointer(): Promise<() => void> {
+  const park = document.createElement('div')
+  park.setAttribute('aria-hidden', 'true')
+  park.dataset['a11yPointerPark'] = ''
+  park.style.cssText = 'position:fixed;right:0;bottom:0;width:4px;height:4px;z-index:2147483647'
+  document.body.appendChild(park)
+  await userEvent.hover(park)
+  return () => park.remove()
+}
+
 export function runA11ySuite(scope: A11yScope, pass: A11yPass): void {
   const files = Object.keys(modules[scope]).sort()
 
   describe(`a11y · ${scope} · ${pass}`, () => {
+    let unparkPointer = () => {}
+
     beforeAll(async () => {
       await commands.emulateMedia(
         pass === 'media'
@@ -134,9 +149,11 @@ export function runA11ySuite(scope: A11yScope, pass: A11yPass): void {
         style.textContent = SETTLED_MOTION
         document.head.appendChild(style)
       }
+      unparkPointer = await parkPointer()
     })
 
     afterAll(async () => {
+      unparkPointer()
       await commands.emulateMedia({ colorScheme: null, forcedColors: null, reducedMotion: null })
       delete document.documentElement.dataset['theme']
       document.body.removeAttribute('style')
@@ -247,6 +264,7 @@ export function runA11yOpenSuite(scope: A11yScope, theme: 'light' | 'dark'): voi
   describe(`a11y · ${scope} · open overlays · ${theme}`, () => {
     let ran = 0
     let opened = 0
+    let unparkPointer = () => {}
 
     beforeAll(async () => {
       await commands.emulateMedia({
@@ -261,9 +279,11 @@ export function runA11yOpenSuite(scope: A11yScope, theme: 'light' | 'dark'): voi
       style.dataset['a11yHarness'] = ''
       style.textContent = SETTLED_MOTION
       document.head.appendChild(style)
+      unparkPointer = await parkPointer()
     })
 
     afterAll(async () => {
+      unparkPointer()
       await commands.emulateMedia({ colorScheme: null, forcedColors: null, reducedMotion: null })
       delete document.documentElement.dataset['theme']
       document.body.removeAttribute('style')
