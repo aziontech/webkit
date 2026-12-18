@@ -3,13 +3,13 @@ name: breadcrumb-item
 category: navigation
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6288
   node_id: 3374:6288
-checksum: 201c6bd48e3200c298fe9d024dcb59a6caac30a1c5726e36f907c807aafbdadd
+checksum: b3ef90d50a7c97b3b4eba615c557aab516dd7af7d9739200c684da900adbbde4
 created: 2026-05-25
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # Breadcrumb Item — Component Spec
@@ -136,6 +136,7 @@ Single segment in a breadcrumb trail. Ancestor segments use muted label text and
 - Active
 - WithIcon
 - Disabled
+- WithSwitcher — justification: a crumb slot holds a ghost small Select that opens a searchable picker with an add action; no prop of the item shows it.
 
 ## Constraints — DO NOT
 

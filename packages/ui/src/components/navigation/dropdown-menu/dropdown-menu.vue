@@ -60,6 +60,8 @@
     moreRows?: boolean
     /** The next actions are loading: a loading-more row replaces the Load more button. */
     loadingMore?: boolean
+    /** Actions the next load brings. Above zero Load more reads Load N more. */
+    moreCount?: number
     /** Text shown when the menu has no items; empty uses the locale catalog. */
     emptyTitle?: string
     /** Supporting line under the empty title. */
@@ -79,6 +81,7 @@
     error: '',
     moreRows: false,
     loadingMore: false,
+    moreCount: 0,
     emptyTitle: '',
     emptyDescription: '',
     noMatch: ''
@@ -197,10 +200,12 @@
       >
         <ListState
           size="small"
+          class="px-(--spacing-xs) data-[type=load-more]:-mb-(--spacing-xs) data-[type=load-more]:px-0 in-data-footer:data-[type=load-more]:mb-0 [&_bdi]:my-(--spacing-2xs)"
           :loading="loading"
           :error="error"
           :more-rows="moreRows"
           :loading-more="loadingMore"
+          :more-count="moreCount"
           :empty-title="emptyTitle"
           :empty-description="emptyDescription"
           :no-match="noMatch"

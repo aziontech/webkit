@@ -51,7 +51,7 @@
   const isOpen = computed(() => (isDrill.value ? ctx.isCurrentLevel(id) : ctx.isExpanded(id)))
 
   const rootClass = computed(() =>
-    cn('relative flex w-full shrink-0 flex-col', attrs.class as string | undefined)
+    cn('relative flex w-full shrink-0 list-none flex-col', attrs.class as string | undefined)
   )
 
   const setOpen = (value: boolean) => {

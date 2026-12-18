@@ -16,7 +16,7 @@
     {
       "name": "Scrollable",
       "group": "Layout",
-      "summary": "Use it when there are more tabs than fit the container: on narrow (mobile) widths the tab bar scrolls sideways instead of overflowing or wrapping, its scrollbar is hidden, and the active indicator stays aligned while it scrolls.",
+      "summary": "Use it when there are more tabs than fit the container: on narrow (mobile) widths the tab bar scrolls sideways instead of overflowing or wrapping, its scrollbar is hidden, and the active indicator stays aligned while it scrolls. While the row overflows, a previous button at its start and a next button at its end scroll it by a page; each is enabled only while there is more to see on its side.",
       "file": "scrollable.vue"
     }
   ]

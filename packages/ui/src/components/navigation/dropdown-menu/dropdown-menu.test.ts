@@ -1554,10 +1554,14 @@ describe('DropdownMenu', () => {
       renderState({
         items: [{ value: 'a', label: 'Alpha' }],
         moreRows: true,
+        moreCount: 8,
         onLoadMore
       })
       await waitForOpen(1)
       await waitFor(() => expect(state()?.getAttribute('data-type')).toBe('load-more'))
+      expect(
+        document.body.querySelector('[data-testid="dropdown-menu__state__load-more"]')?.textContent
+      ).toContain('Load 8 more')
       await userEvent.click(
         document.body.querySelector(
           '[data-testid="dropdown-menu__state__load-more"]'

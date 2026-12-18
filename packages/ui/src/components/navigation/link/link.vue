@@ -85,11 +85,11 @@
     'motion-reduce:transition-none focus-ring-offset ' +
     'data-[size=large]:h-10 data-[size=large]:min-h-10 data-[size=large]:text-button-lg data-[size=medium]:h-8 data-[size=medium]:min-h-8 data-[size=medium]:text-button-md ' +
     'data-[size=small]:h-7 data-[size=small]:min-h-7 data-[size=small]:text-button-md ' +
-    'data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)!'
+    'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)!'
 
   const INLINE_CLASS =
     'text-link motion-reduce:transition-none ' +
-    'data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)!'
+    'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)!'
 </script>
 
 <template>
@@ -135,7 +135,7 @@
       :data-testid="`${testId}__content`"
     >
       <span
-        class="inline leading-none underline-offset-4 group-hover:underline group-focus-visible:underline"
+        class="inline leading-none underline-offset-4 group-[:hover:not([data-disabled])]:underline group-focus-visible:underline"
         :data-testid="`${testId}__label`"
       >
         <slot>{{ label || t('link.label') }}</slot

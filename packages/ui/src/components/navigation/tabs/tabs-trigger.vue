@@ -84,7 +84,8 @@
     'not-data-[disabled]:data-[mode=tab]:data-[state=active]:text-(--text-default) not-data-[disabled]:data-[mode=tab]:data-[state=active]:hover:bg-transparent ' +
     'not-data-[disabled]:data-[mode=toggle]:data-[state=active]:border-(length:--border-width-default) not-data-[disabled]:data-[mode=toggle]:data-[state=active]:border-(--border-muted) ' +
     'not-data-[disabled]:data-[mode=toggle]:data-[state=active]:bg-(--secondary-mask) not-data-[disabled]:data-[mode=toggle]:data-[state=active]:text-(--text-default) ' +
-    'not-data-[disabled]:data-[mode=toggle]:data-[state=active]:shadow-(--shadow-xs) data-[disabled]:pointer-events-none data-[disabled]:bg-(--bg-disabled) ' +
+    'not-data-[disabled]:data-[mode=toggle]:data-[state=active]:shadow-(--shadow-xs) data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) ' +
+    'data-[disabled]:hover:bg-(--bg-disabled) data-[disabled]:hover:text-(--text-disabled) ' +
     'data-[disabled]:text-(--text-disabled) data-[disabled]:opacity-60'
 
   const activate = (event: globalThis.MouseEvent) => {

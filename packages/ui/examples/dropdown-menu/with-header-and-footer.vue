@@ -19,12 +19,18 @@
     </DropdownMenuTrigger>
 
     <template #header>
-      <div class="p-(--spacing-2xs)">
-        <Input
-          placeholder="Search options…"
-          size="small"
-        />
-      </div>
+      <Input
+        size="small"
+        placeholder="Search"
+        aria-label="Search options"
+      >
+        <template #leading>
+          <i
+            class="az az-search"
+            aria-hidden="true"
+          />
+        </template>
+      </Input>
     </template>
 
     <DropdownMenuGroup label="Suggestions">
@@ -43,13 +49,12 @@
     </DropdownMenuGroup>
 
     <template #footer>
-      <div class="flex justify-end p-(--spacing-2xs)">
-        <Button
-          variant="ghost"
-          size="small"
-          label="View all"
-        />
-      </div>
+      <Button
+        variant="ghost"
+        size="small"
+        label="View all"
+        class="w-full"
+      />
     </template>
   </DropdownMenuRoot>
 </template>

@@ -3,10 +3,10 @@ name: stepper
 category: navigation
 structure: composition
 status: implemented
-spec_version: 7
-checksum: f3d1fe74ba3e5c9016b075aa230ef41cd23c512f63567066b6fc8a1456c4e697
+spec_version: 8
+checksum: 5e048a84dc4c8d730e5346f91f349f0d913fb9fdf8c1c5ae71988eec938a1dd6
 created: 2026-09-22
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # Stepper — Component Spec
@@ -156,16 +156,16 @@ The five dot looks, and what each one renders:
 | Look                    | When                                | Dot                                                         | Connector below      |
 | ----------------------- | ----------------------------------- | ----------------------------------------------------------- | -------------------- |
 | `data-status="pending"` | not reached, nothing known          | outlined, muted, shows its number                           | muted track          |
-| `data-active`           | `value` equals the root's `v-model` | outlined in `--secondary` with a filled inner disc          | muted track          |
+| `data-active`           | `value` equals the root's `v-model` | outlined in `--secondary` with a filled inner disc and a soft `--primary` ring that radiates out and fades, one pulse every 2.4s | muted track          |
 | `data-completed`        | the owner set `status="success"`    | filled `--secondary`, `az az-check` glyph                   | filled `--secondary` |
-| `data-status="error"`   | the owner set `status="error"`      | filled `--danger`, `az az-triangle-alert` glyph             | muted track          |
-| `data-status="running"` | the owner set `status="running"`    | outlined in `--secondary`, `Spinner` in place of the number | muted track          |
+| `data-status="error"`   | the owner set `status="error"`      | filled `--danger`, `az az-x` glyph                          | muted track          |
+| `data-status="running"` | the owner set `status="running"`    | outlined in `--border-default`, `Spinner` in place of the number | muted track          |
 
 `error` and `running` outrank active: a step that is both on screen and wrong must say it is wrong.
 Active outranks `success`, so returning to an answered step shows where the reader is rather than
 what they already did.
 
-Two fixed measures hold the rail together. The title sits in a band the height of the dot, so a step
+The dot is 28px (`size-7`) and every glyph in it is 16px (`text-label-lg`, the `Spinner` `size-4`), so the glyph keeps 6px of air on every side. Two fixed measures hold the rail together. The title sits in a band the height of the dot, so a step
 with no description reads as centred against its dot rather than hanging above it; and the connector
 keeps a minimum segment the height of a dot, so the fill a completed step draws is always visible
 even when the row carries nothing but its title. The connector stops `--spacing-xs` short of both
@@ -178,6 +178,7 @@ above the next dot.
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | step becomes `success`         | connector fill `scale-y` 0 → 1 from `origin-top`, `transition-[scale]`                                                                                | inline · `duration-moderate-02` · `ease-productive-entrance`                                                           | `motion-reduce:transition-none`        |
 | step becomes active            | inner disc `scale` 0 → 1, `transition-[scale]`                                                                                                        | inline · `duration-fast-02` · `ease-productive-entrance`                                                               | `motion-reduce:transition-none`        |
+| step becomes active            | a `--primary` ring radiates out of the dot and fades (`box-shadow` spread 0 → 6px, alpha 45% → 0 by 70% of the cycle), one slow pulse every 2.4s while the step is active (owner exception CR-NAV-6) | `animate-ring-pulse` (`primitives/animations/animate.js`, keyframe `ringPulse`)                                  | `motion-reduce:animate-none`           |
 | any dot state change           | `transition-colors` on the dot, the title and the connector track                                                                                     | inline · `duration-fast-02` · `ease-productive-entrance`                                                               | `motion-reduce:transition-none`        |
 | step is `running`              | `Spinner` component                                                                                                                                   | component                                                                                                              | `aria-hidden="true"` on the glyph slot |
 | `description` appears / leaves | `<Transition>` on a single-row grid: `grid-template-rows` `0fr` → `1fr` with `opacity` `0` → `1`, the text clipped by the inner `overflow-hidden` row | inline · enter `duration-moderate-01` · `ease-productive-entrance` / leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none`        |
@@ -196,7 +197,9 @@ above the next dot.
 | dot ink (error)                       | `var(--danger-foreground)`    |
 | dot border (error)                    | `var(--danger-border)`        |
 | dot border (pending)                  | `var(--border-default)`       |
-| dot border (active, success, running) | `var(--secondary)`            |
+| dot border (active, success)          | `var(--secondary)`            |
+| dot border (running)                  | `var(--border-default)`       |
+| active ring pulse                     | `var(--primary)` at 45% alpha, fading to 0 |
 | connector track                       | `var(--border-default)`       |
 | connector fill                        | `var(--secondary)`            |
 | title ink (active, success)           | `var(--text-default)`         |
@@ -215,6 +218,7 @@ above the next dot.
 
 | Figma variable                         | Temporary primitive                                                                                        | Follow-up                                                                                          |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| ring-pulse animation | added to primitives/animations/animate.js + keyframes.js | done (this change) |
 | — (documentation gap, not a token gap) | `var(--radius-full)` — ships in the theme as `9999px` and is what `DocSteps.Step` already uses for its dot | `TODO: document --radius-full in TOKENS.md § Shape; there is no --shape-* alias for a full circle` |
 
 ## Accessibility (WCAG 2.1 AA)

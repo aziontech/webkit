@@ -199,8 +199,8 @@
   const ROOT_CLASS =
     'flex h-8 min-h-8 pointer-coarse:min-h-11 cursor-pointer select-none items-center gap-(--spacing-xs) rounded-(--shape-button) border-y border-transparent bg-clip-padding ' +
     'forced-colors:border-y-0 px-(--spacing-sm) py-(--spacing-2xs) text-label-sm text-(--text-default) no-underline outline-none transition-colors duration-moderate-01 ease-productive-entrance ' +
-    'motion-reduce:transition-none hover:bg-(--bg-hover) focus-visible:bg-(--bg-hover) focus-ring-inset ' +
-    'data-[highlighted]:bg-(--bg-hover) data-[type=default]:data-[selected]:bg-(--bg-selected) ' +
+    'motion-reduce:transition-none not-data-[disabled]:hover:bg-(--bg-hover) not-data-[disabled]:focus-visible:bg-(--bg-hover) focus-ring-inset ' +
+    'not-data-[disabled]:data-[highlighted]:bg-(--bg-hover) data-[type=default]:data-[selected]:bg-(--bg-selected) ' +
     'data-[severity=danger]:text-(--text-danger) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled) ' +
     'data-[ungrouped]:mx-(--spacing-2xs) ' +
@@ -257,7 +257,7 @@
         v-if="hasIndicator"
         aria-hidden="true"
         :data-testid="`${testId}__indicator`"
-        class="flex size-4 shrink-0 items-center justify-center"
+        class="flex size-4 shrink-0 items-center justify-center in-data-[description]:h-lh"
       >
         <i
           aria-hidden="true"
@@ -273,7 +273,7 @@
       <span
         v-if="hasLeading()"
         :data-testid="`${testId}__leading`"
-        class="flex shrink-0 items-center"
+        class="flex shrink-0 items-center in-data-[description]:h-lh"
       >
         <slot name="leading" />
       </span>
@@ -309,7 +309,7 @@
       <span
         v-if="hasTrailing() && !hasCommand"
         :data-testid="`${testId}__trailing`"
-        class="flex shrink-0 items-center"
+        class="flex shrink-0 items-center in-data-[description]:h-lh"
       >
         <slot name="trailing" />
       </span>
@@ -330,7 +330,7 @@
       <i
         v-else-if="newTab"
         :data-testid="`${testId}__external`"
-        class="az az-external-link shrink-0 text-body-xs text-(--text-muted)"
+        class="az az-external-link flex shrink-0 items-center text-body-xs text-(--text-muted) in-data-[description]:h-lh"
         aria-hidden="true"
       />
 
@@ -348,7 +348,7 @@
       <i
         v-if="selected && !checkable"
         :data-testid="`${testId}__check`"
-        class="az az-check shrink-0 text-body-xs text-(--text-default)"
+        class="az az-check flex shrink-0 items-center text-body-xs text-(--text-default) in-data-[description]:h-lh"
         aria-hidden="true"
       />
     </component>

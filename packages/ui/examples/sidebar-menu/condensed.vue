@@ -9,12 +9,18 @@
 
 <template>
   <div class="w-[264px] overflow-hidden p-(--spacing-2xs)">
-    <SidebarMenuRoot aria-label="Docs">
-      <SidebarMenuGroup label="Build">
+    <SidebarMenuRoot aria-label="Documentation navigation">
+      <SidebarMenuGroup label="Get started">
         <SidebarMenuItem
           label="Overview"
-          href="/build"
+          href="/docs"
         />
+        <SidebarMenuItem
+          label="Quick start"
+          href="/docs/quick-start"
+        />
+      </SidebarMenuGroup>
+      <SidebarMenuGroup label="Build">
         <SidebarMenuSub default-open>
           <SidebarMenuSubTrigger
             label="Applications"
@@ -23,11 +29,16 @@
           <SidebarMenuSubContent>
             <SidebarMenuItem
               label="Rules Engine"
-              href="/build/rules-engine"
+              href="/docs/applications/rules-engine"
+              active
             />
             <SidebarMenuItem
               label="Cache Settings"
-              href="/build/cache-settings"
+              href="/docs/applications/cache-settings"
+            />
+            <SidebarMenuItem
+              label="Origins"
+              href="/docs/applications/origins"
             />
           </SidebarMenuSubContent>
         </SidebarMenuSub>
@@ -39,7 +50,27 @@
           <SidebarMenuSubContent>
             <SidebarMenuItem
               label="Runtime APIs"
-              href="/build/runtime-apis"
+              href="/docs/functions/runtime-apis"
+            />
+            <SidebarMenuItem
+              label="Triggers"
+              href="/docs/functions/triggers"
+            />
+          </SidebarMenuSubContent>
+        </SidebarMenuSub>
+        <SidebarMenuSub>
+          <SidebarMenuSubTrigger
+            label="Object Storage"
+            type="inline"
+          />
+          <SidebarMenuSubContent>
+            <SidebarMenuItem
+              label="Buckets"
+              href="/docs/object-storage/buckets"
+            />
+            <SidebarMenuItem
+              label="Access keys"
+              href="/docs/object-storage/access-keys"
             />
           </SidebarMenuSubContent>
         </SidebarMenuSub>

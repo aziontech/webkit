@@ -6,6 +6,7 @@
   import { useNavigationMenuContext } from '../composables/use-navigation-menu-context'
   import { createChangeEventDetails } from '../composables/use-navigation-menu-root'
   import { resolveHostElement } from '../lib/host-element'
+  import { isHoverPointer } from '../lib/hover-pointer'
 
   defineOptions({ name: 'NavigationMenuPopover', inheritAttrs: false })
 
@@ -67,19 +68,36 @@
     { immediate: true }
   )
 
-  onClickOutside(popupHostEl, (event) => {
-    if (!root.menuOpen.value) {
+  onClickOutside(
+    popupHostEl,
+    (event) => {
+      if (!root.menuOpen.value) {
+        return
+      }
+
+      const target = event.target
+      if (target instanceof Node && root.activeTriggerEl.value?.contains(target)) {
+        return
+      }
+
+      root.setValue(null, createChangeEventDetails('outside-press', event, undefined))
+    },
+    { ignore: [root.activeTriggerEl] }
+  )
+
+  const onPointerenter = (event: globalThis.PointerEvent) => {
+    if (!isHoverPointer(event)) {
       return
     }
 
-    root.setValue(null, createChangeEventDetails('outside-press', event, undefined))
-  })
-
-  const onPointerenter = () => {
     root.cancelTimers()
   }
 
   const onPointerleave = (event: globalThis.PointerEvent) => {
+    if (!isHoverPointer(event)) {
+      return
+    }
+
     root.scheduleClose(createChangeEventDetails('trigger-hover', event, undefined))
   }
 </script>
