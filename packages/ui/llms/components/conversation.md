@@ -1,6 +1,6 @@
 # Conversation
 
-> The scrolling message log of a generative AI chat. It holds the thread (`ChatMessage` items, then whatever follows the last response: suggestions, an approval card). When the reader sends a prompt, the log glides that prompt to the top of the view and the answer grows below it, as ChatGPT does: the log does not follow the end while the answer streams, and a "Jump to latest" button appears once the answer runs past the bottom (OD-1129-15). It follows the end only when the reader is there by their own scrolling or through that button, and stops the moment they scroll up to read or copy an older message. It is a `role="log"` whose own live behavior is off, so streamed tokens are never read one by one; instead each `ChatMessage` that finishes (or fails) hands its text to the conversation, which announces it once through the page's one polite live region (`useAnnouncer`). With `moreMessages`, a Load earlier messages button opens the thread and the log also emits `load-more` as the reader scrolls near the top; prepended messages never move what the reader sees. It also sets where messages sit for the whole thread (`layout`): `split` for a full chat page, `start` for a dense side panel or drawer (Cloudscape's rule for embedded surfaces). The thread is a centred reading column 752 px wide (`--container-2xl`, closest to ChatGPT's 48 rem) inside a 16 px gutter, with one even gap between messages: 24 px from `sm`, 16 px on a phone. The `composer` slot floats the composer over the bottom of the column: the thread scrolls under it behind a fade and is padded by its height; the Scroll to latest button floats just above it.
+> The scrolling message log of a generative AI chat. It holds the thread (`ChatMessage` items, then whatever follows the last response: suggestions, an approval card). When the reader sends a prompt, the log glides that prompt to the top of the view and the answer grows below it, as ChatGPT does: the log does not follow the end while the answer streams, and a "Jump to latest" button appears once the answer runs past the bottom (OD-1129-15). It follows the end only when the reader is there by their own scrolling or through that button, and stops the moment they scroll up to read or copy an older message. It is a `role="log"` whose own live behavior is off, so streamed tokens are never read one by one; instead each `ChatMessage` that finishes (or fails) hands its text to the conversation, which announces it once through the page's one polite live region (`useAnnouncer`). With `moreMessages`, a Load earlier messages button opens the thread and the log also emits `load-more` as the reader scrolls near the top; prepended messages never move what the reader sees. It also sets where messages sit for the whole thread (`layout`): `split` for a full chat page, `start` for a dense side panel or drawer (Cloudscape's rule for embedded surfaces). The thread is a centred reading column 752 px wide (`--container-2xl`, closest to ChatGPT's 48 rem) inside a 16 px gutter, with one even gap between messages: 24 px from `sm`, 16 px on a phone. The `composer` slot floats the composer over the bottom of the column: the thread scrolls under it behind a fade and is padded by its height, so at the end of the scroll the last message sits one message gap (`--spacing-lg`) above the composer, with no blank space under it; the Scroll to latest button floats just above it.
 
 - Import: `import Conversation from '@aziontech/ui/conversation'`
 - Category: ai · Surface: app · Structure: monolithic
@@ -60,20 +60,6 @@
 | `default` | — | The thread: `ChatMessage` items in order, oldest first, plus anything that follows the last response (suggestions, an approval card), or the empty state before the first message. |
 | `composer` | — | The composer floating over the bottom of the thread, in the reading column: `PromptInput`, with any status, alert or queue above it. Rendered outside the log, after it in the reading order. |
 
-## Sub-components
-
-_None: a single root. Messages reach it through `provide`/`inject` (`injection-key.ts`): the
-conversation provides its layout (context member `alignment`), a `ready` flag (true after mount, so only messages added later are
-announced) and `announce(author, text)`._
-
-Exports: `"./conversation": "./src/components/ai/conversation/conversation.vue"`. Exported type:
-`ConversationLayout = 'split' | 'start'`. Composed DS components: `icon-button` (scroll to latest),
-`button` (load earlier messages: ghost, small, `az-arrow-up`, centered first row; its `loading` state).
-
-Announcing: a message announces on mount only while the context's `ready` is true. `ready` is false
-from a request (or `loadingMore`) until the render that ends the load, so prepended messages are
-never read as new.
-
 ## States
 
 - `data-pinned` on the root while the log follows the newest message; absent once the reader scrolled up, and during a turn. Only the reader's own scrolling unpins it (wheel, touch, pointer on the scrollbar, keys): a scroll the browser causes (a host moving the log in the DOM, a drawer opening) is corrected back to the end while pinned.
@@ -84,16 +70,18 @@ never read as new.
 - With `moreMessages` or `loadingMore` the first row (`__older`, observed by an `IntersectionObserver`) holds the button (`__load-more`).
 - Scroll anchoring: while not pinned, the first message in view (or the button, while it has focus) is the anchor; growth above it is offset in the scroll position. Native `overflow-anchor` is off.
 - Load failure: `loadingMore` returns to `false` with nothing prepended; the idle button is the retry path, nothing is announced, the error is the app's (an `Alert`).
-- No `disabled`, `readonly`, `invalid`, `empty` or `error` state of its own.
+- Not applicable: `disabled`, `readonly`, `invalid`, `empty` and `error` (the empty state is the app's `EmptyState` in the default slot; a failed load is the app's `Alert`); `loading` is `loadingMore`.
 - No `data-state`: nothing opens or closes.
+- Stacking: the root is its own stacking context (`isolate`, `z-index` auto), so its layers never compete with the page around it. Inside it, the composer area and the Scroll to latest pill are the only raised layers, both `z-1`; the pill follows the composer in the DOM so it paints over the fade. A sticky page header, a drawer or any layer placed after or above the conversation with `z-index` 1 or more stays on top of the composer and the pill.
 
 ## Accessibility
 
-- Visible focus: the log is focusable (`tabindex="0"`) so keyboard users can scroll it; it shows an inset `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
+- Visible focus: the log is focusable (`tabindex="0"`) so keyboard users can scroll it; it shows the `focus-ring-inset` theme utility (the ring token `--ring-color`, drawn inside the log's own edge).
 - Keyboard map: `Tab` reaches the log, arrows / Page Up / Page Down scroll it; `Tab` continues into the messages' controls (the Load earlier messages button first); the Scroll to latest button is a normal button.
 - Focus: the button stays focusable while loading (`aria-disabled`); if it leaves while focused, the log takes focus.
 - ARIA: `role="log"` with `aria-live="off"` (streaming chunks are not read) and `aria-label`; the page's one polite live region (`useAnnouncer`) receives `"<author>: <text>"` when an assistant or system message completes or fails. User messages are not announced (the reader just typed them). It also says `Loading earlier messages`, then `Earlier messages loaded` once older messages were prepended.
-- Contrast ≥4.5:1 (text) / ≥3:1 (icons) on both buttons, idle and loading (`Button`'s own colors).
+- Contrast, documented pairs only (`rules/azion-ui-tokens.md`): Scroll to latest is `Button`'s outline pair, `--text-default` on `--bg-surface-raised` (mixed 88 % with the thread behind it) with a `--border-default` edge; Load earlier messages is `Button`'s ghost pair on the thread's surface; both hold 4.5:1 for text and 3:1 for the glyph, idle and loading. The log itself paints no text.
+- Extension points (`CODE_QUALITY.md` § 3.5): the root carries `data-slot="conversation"` and the `data-testid` fallback `conversation` (a consumer `data-testid` wins); a consumer `class` and every attribute reach the root through `$attrs`, and a host styles the log from outside with `--conversation-scroll-top` and `--conversation-composer-fade`. `ConversationProps` and `ConversationLayout` are exported, and the root exposes `scrollToBottom()`. The context (`injection-key.ts`) is internal: only `ChatMessage` reads it.
 - Reduced motion: smooth scrolling (Scroll to latest, the glide of a sent prompt) is replaced by a jump.
 - Focus: a send never moves focus; the glide only scrolls the log, so focus stays in the composer.
 - Touch target: the scroll button is a small `Button` (28 px, 44 px on coarse pointers through the `Button` touch-target layer).

@@ -48,7 +48,7 @@
 
 - Visual states: `default`, `hover` (the chevron travels outward), `focus-visible`
 - One side absent renders an empty placeholder so the other stays edge-anchored; there is no `data-*` state, because the component holds none
-- Below `sm` the two links stack full width (Previous first, Next under it, aligned to the end), so each title keeps a whole line; the Next title aligns to the end under its eyebrow.
+- At every width the two links share one row in two equal columns, Previous on the start edge and Next on the end edge; a long title wraps inside its column. Each eyebrow lines up with its chevron on the outer edge, and the chevrons sit on the page's content edges.
 
 ## Accessibility
 

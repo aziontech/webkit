@@ -38,10 +38,6 @@
     "assets/akamai-symbol-reversed.svg",
     "assets/alpargatas-extended-color.svg",
     "assets/alpargatas-extended-mono.svg",
-    "assets/america-movil-extended-color.svg",
-    "assets/americanas-extended-color.svg",
-    "assets/americanas-extended-mono.svg",
-    "assets/americanas-extended-reversed.svg",
     "assets/angeloni-extended-color.svg",
     "assets/angular-symbol-mono.svg",
     "assets/anthropic-extended-mono.svg",
@@ -59,6 +55,7 @@
     "assets/ayko-extended-mono.svg",
     "assets/azion-highlight.svg",
     "assets/azion-rest-api.svg",
+    "assets/azure-symbol-color.svg",
     "assets/azure-symbol-mono.svg",
     "assets/b2w-extended-color.svg",
     "assets/b2w-extended-mono.svg",
@@ -83,9 +80,6 @@
     "assets/cloudflare-symbol-mono.svg",
     "assets/cloudflare-symbol-reversed.svg",
     "assets/cobasi-extended-color.svg",
-    "assets/coca-cola-extended-color.svg",
-    "assets/coca-cola-extended-mono.svg",
-    "assets/coca-cola-extended-reversed.svg",
     "assets/codex-symbol-mono.svg",
     "assets/combine-data-and-vector-search.svg",
     "assets/competitor-registry",
@@ -97,8 +91,6 @@
     "assets/contabilizei-symbol-color.png",
     "assets/copilot-symbol-color.svg",
     "assets/cpra-symbol-color.svg",
-    "assets/crate-and-barrel-extended-mono.svg",
-    "assets/crate-and-barrel-extended-reversed.svg",
     "assets/crefisa-extended-color.svg",
     "assets/crefisa-extended-mono.svg",
     "assets/crefisa-extended-reversed.svg",
@@ -151,6 +143,7 @@
     "assets/gartner-extended-mono.svg",
     "assets/gartner-extended-reversed.svg",
     "assets/gatsby-symbol-mono.svg",
+    "assets/gcp-symbol-color.svg",
     "assets/gcp-symbol-mono.svg",
     "assets/gdpr-symbol-color.svg",
     "assets/gemini-symbol-color.svg",
@@ -192,7 +185,6 @@
     "assets/ifood-extended-color.svg",
     "assets/ifood-extended-reversed.svg",
     "assets/ifood-symbol-color.svg",
-    "assets/incognia-extended-color.png",
     "assets/infoblox-extended-mono.svg",
     "assets/ipiranga-extended-color.svg",
     "assets/ipiranga-extended-mono.svg",
@@ -236,9 +228,6 @@
     "assets/monashees-extended-mono.svg",
     "assets/monashees-extended-reversed.svg",
     "assets/mongodb-symbol-color.svg",
-    "assets/motorola-extended-color.svg",
-    "assets/motorola-extended-mono.svg",
-    "assets/motorola-extended-reversed.svg",
     "assets/mysql-symbol-reversed.svg",
     "assets/neogrid-extended-color.svg",
     "assets/neon-extended-color.svg",
@@ -247,9 +236,6 @@
     "assets/netshoes-extended-color.svg",
     "assets/netshoes-extended-reversed.svg",
     "assets/netshoes-photo.webp",
-    "assets/new-balance-extended-color.svg",
-    "assets/new-balance-extended-mono.svg",
-    "assets/new-balance-extended-reversed.svg",
     "assets/nextjs-symbol-mono.svg",
     "assets/nodejs-symbol-color.svg",
     "assets/nuxt-extended-mono.svg",
@@ -264,9 +250,6 @@
     "assets/onnx-symbol-mono.svg",
     "assets/openai-symbol-mono.svg",
     "assets/opencode-symbol-mono.svg",
-    "assets/panasonic-extended-color.svg",
-    "assets/panasonic-extended-mono.svg",
-    "assets/panasonic-extended-reversed.svg",
     "assets/panvel-extended-color.svg",
     "assets/panvel-extended-mono.svg",
     "assets/panvel-extended-reversed.svg",
@@ -344,9 +327,6 @@
     "assets/samsung-extended-color.svg",
     "assets/samsung-extended-mono.svg",
     "assets/samsung-extended-reversed.svg",
-    "assets/saraiva-extended-color.svg",
-    "assets/saraiva-extended-mono.svg",
-    "assets/saraiva-extended-reversed.svg",
     "assets/serverless-symbol-color.svg",
     "assets/shoptime-extended-color.svg",
     "assets/shoptime-extended-mono.svg",
@@ -359,9 +339,6 @@
     "assets/stone-extended-color.svg",
     "assets/stripe-extended-color.svg",
     "assets/stripe-extended-reversed.svg",
-    "assets/submarino-extended-color.svg",
-    "assets/submarino-extended-mono.svg",
-    "assets/submarino-extended-reversed.svg",
     "assets/supabase-symbol-color.svg",
     "assets/svelte-symbol-mono.svg",
     "assets/tc39-symbol-mono.svg",
@@ -480,6 +457,7 @@
     "collection-preferences",
     "color-swatch-picker",
     "combobox",
+    "combobox-load-more",
     "command",
     "command-empty",
     "command-group",
@@ -493,6 +471,7 @@
     "compliance-logos-section",
     "config-provider",
     "confirm-dialog",
+    "connectors-section",
     "console-layout",
     "console-layout-breadcrumb",
     "console-layout-root",
@@ -554,6 +533,7 @@
     "doc-layout",
     "doc-markdown",
     "doc-page-header",
+    "doc-pager",
     "doc-previous-next",
     "doc-prompt",
     "doc-prose",
@@ -817,6 +797,7 @@
     "sidebar-header",
     "sidebar-menu",
     "sidebar-menu-back",
+    "sidebar-menu-filter",
     "sidebar-menu-group",
     "sidebar-menu-item",
     "sidebar-menu-root",
@@ -1536,6 +1517,7 @@
       "disabledReason": null,
       "label": null,
       "open": null,
+      "size": null,
       "value": null
     },
     "toggle-group": {
@@ -2895,6 +2877,7 @@
       "validate": null
     },
     "collection-controls": {
+      "columnGroups": null,
       "disabled": null,
       "downloadScope": [
         "filtered",
@@ -3138,6 +3121,7 @@
       "alt": null,
       "autoplay": null,
       "caption": null,
+      "fetchPriority": null,
       "height": null,
       "hint": null,
       "src": null,
@@ -3181,6 +3165,13 @@
       "lastUpdated": null,
       "metaActions": null,
       "title": null
+    },
+    "doc-pager": {
+      "ariaLabel": null,
+      "next": null,
+      "nextAriaLabel": null,
+      "previous": null,
+      "previousAriaLabel": null
     },
     "doc-previous-next": {
       "next": null,
@@ -3305,12 +3296,16 @@
     "list-state": {
       "count": null,
       "emptyDescription": null,
+      "emptyIcon": null,
       "emptyTitle": null,
       "error": null,
+      "errorTitle": null,
       "filtered": null,
+      "headingLevel": null,
       "loading": null,
       "loadingLabel": null,
       "loadingMore": null,
+      "moreCount": null,
       "moreRows": null,
       "noMatch": null,
       "noMatchDescription": null,
@@ -3410,7 +3405,8 @@
       "size": [
         "large",
         "medium",
-        "small"
+        "small",
+        "tiny"
       ],
       "value": null,
       "variant": null
@@ -3593,6 +3589,11 @@
     "field-label": {
       "hint": null,
       "required": null
+    },
+    "field-set": {
+      "collapsible": null,
+      "defaultOpen": null,
+      "open": null
     },
     "field-legend": {
       "hint": null,
@@ -3934,6 +3935,7 @@
       "items": null,
       "loading": null,
       "loadingMore": null,
+      "moreCount": null,
       "moreRows": null,
       "noMatch": null,
       "open": null,
@@ -3950,6 +3952,7 @@
       "items": null,
       "loading": null,
       "loadingMore": null,
+      "moreCount": null,
       "moreRows": null,
       "noMatch": null,
       "open": null,
@@ -4032,11 +4035,15 @@
       ]
     },
     "multi-select-content": {
+      "actionDisabledReason": null,
+      "actionIcon": null,
+      "actionLabel": null,
       "emptyDescription": null,
       "emptyTitle": null,
       "error": null,
       "loading": null,
       "loadingMore": null,
+      "moreCount": null,
       "moreRows": null,
       "noMatch": null
     },
@@ -4100,11 +4107,15 @@
       ]
     },
     "select-content": {
+      "actionDisabledReason": null,
+      "actionIcon": null,
+      "actionLabel": null,
       "emptyDescription": null,
       "emptyTitle": null,
       "error": null,
       "loading": null,
       "loadingMore": null,
+      "moreCount": null,
       "moreRows": null,
       "noMatch": null
     },
@@ -4409,6 +4420,7 @@
       "description": null,
       "divided": null,
       "eyebrow": null,
+      "fetchPriority": null,
       "fill": null,
       "framed": null,
       "headingLevel": null,
@@ -4714,6 +4726,10 @@
       "href": null,
       "label": null
     },
+    "sidebar-menu-filter": {
+      "placeholder": null,
+      "threshold": null
+    },
     "sidebar-menu-item": {
       "active": null,
       "disabled": null,
@@ -4896,6 +4912,7 @@
       "items": null,
       "loading": null,
       "loadingMore": null,
+      "moreCount": null,
       "moreRows": null,
       "noMatch": null,
       "open": null,
@@ -4911,6 +4928,7 @@
       "items": null,
       "loading": null,
       "loadingMore": null,
+      "moreCount": null,
       "moreRows": null,
       "noMatch": null,
       "open": null,
@@ -5218,6 +5236,14 @@
       "primaryAction": null,
       "title": null
     },
+    "connectors-section": {
+      "anchor": null,
+      "description": null,
+      "eyebrow": null,
+      "marks": null,
+      "primaryAction": null,
+      "title": null
+    },
     "contact-hub-section": {
       "anchor": null,
       "channels": null,
@@ -5507,11 +5533,14 @@
     },
     "stats-section": {
       "anchor": null,
+      "description": null,
       "eyebrow": null,
       "items": null,
       "primaryAction": null,
       "secondaryAction": null,
-      "title": null
+      "size": null,
+      "title": null,
+      "titleAlign": null
     },
     "story-index-section": {
       "anchor": null,
@@ -5536,9 +5565,11 @@
       "ariaLabel": null,
       "description": null,
       "eyebrow": null,
+      "primaryAction": null,
       "steps": null,
       "title": null,
-      "titleAlign": null
+      "titleAlign": null,
+      "variant": null
     },
     "subject-grid-section": {
       "anchor": null,
@@ -5640,6 +5671,7 @@
     "media-tile": {
       "alt": null,
       "description": null,
+      "fetchPriority": null,
       "fluid": null,
       "mediaScale": null,
       "padded": null,
@@ -5747,6 +5779,7 @@
         "small"
       ],
       "variant": [
+        "contained",
         "ghost",
         "outline"
       ],
@@ -5774,9 +5807,7 @@
       "icon": null,
       "invalid": null,
       "loading": null,
-      "loadingMore": null,
       "modelValue": null,
-      "moreRows": null,
       "noMatch": null,
       "open": null,
       "options": null,
@@ -5788,6 +5819,11 @@
         "medium",
         "small"
       ]
+    },
+    "combobox-load-more": {
+      "loadingMore": null,
+      "moreCount": null,
+      "moreRows": null
     },
     "code-editor": {
       "ariaLabel": null,
@@ -5859,9 +5895,11 @@
     "citation",
     "collection-controls",
     "color-swatch-picker",
+    "connectors-section",
     "contribution-graph",
     "conversation",
     "countdown",
+    "doc-pager",
     "feedback-reason-dialog",
     "file-size",
     "generative-view",

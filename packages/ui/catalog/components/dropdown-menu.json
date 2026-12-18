@@ -72,6 +72,13 @@
    "doc": "The next actions are loading: a loading-more row replaces the Load more button."
   },
   {
+   "name": "moreCount",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Actions the next load brings. Above zero Load more reads Load N more."
+  },
+  {
    "name": "emptyTitle",
    "type": "string",
    "default": "''",

@@ -9,8 +9,16 @@
   {
    "name": "Streaming",
    "title": "Streaming",
+   "group": "States",
    "summary": "Use `streaming` while the model is still reasoning: the label reads Thinking and pulses, the trace grows inside, and Skip thinking (`skippable`) ends it early so the label shows how long it took.",
    "file": "examples/reasoning/streaming.vue"
+  },
+  {
+   "name": "Open",
+   "title": "Open",
+   "group": "Behavior",
+   "summary": "Use `v-model:open` when the page opens or closes the traces itself. Two traces: Expand reasoning opens both and Collapse reasoning closes them, and each trigger still toggles its own. The second has no `duration` and no measured time, so it reads `Thought for a few seconds`.",
+   "file": "examples/reasoning/open.vue"
   }
  ]
 }

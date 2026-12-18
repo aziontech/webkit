@@ -120,6 +120,13 @@
    "doc": "The next actions are loading: a loading-more row replaces the Load more button."
   },
   {
+   "name": "moreCount",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Actions the next load brings. Above zero Load more reads Load N more."
+  },
+  {
    "name": "emptyTitle",
    "type": "string",
    "default": "''",
@@ -337,6 +344,13 @@
    "group": "Compositions",
    "summary": "Use it when the trigger is not a Button, such as row actions or an account avatar. `DropdownMenu.Trigger` is abstract: it wires `aria-haspopup`, `aria-expanded`, `aria-controls` and the open and close click onto whatever element you put inside its default slot; here it wraps an `IconButton` (row actions) and an `Avatar` (account menu).",
    "file": "examples/dropdown-menu/custom-triggers.vue"
+  },
+  {
+   "name": "Profile",
+   "title": "Profile",
+   "group": "Compositions",
+   "summary": "Use it for the account menu of a console: a header group with the name, email and current workspace, a Switch account action with its shortcut, personal pages, a Theme row holding a switcher, Docs and Log out with trailing glyphs, and an upgrade action above the system status.",
+   "file": "examples/dropdown-menu/profile.vue"
   }
  ],
  "docs": "components/dropdown-menu.md"

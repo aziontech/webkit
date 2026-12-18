@@ -10,14 +10,14 @@
    "name": "Sizes",
    "title": "Sizes",
    "group": "Sizes",
-   "summary": "The whole scale side by side: `large` (40px, the default), `medium` (32px) and `small` (28px), matching the Button heights so a link sits level with the buttons beside it. `size` does not apply to an inline link.",
+   "summary": "The whole scale side by side: `large` (40px, the default), `medium` (32px) and `small` (28px), matching the Button heights so a link sits level with the buttons beside it; each is an external link with its `az az-external-link` icon. `size` does not apply to an inline link.",
    "file": "examples/link/sizes.vue"
   },
   {
    "name": "Disabled",
    "title": "Disabled",
    "group": "States",
-   "summary": "Use `disabled` when the destination is not available yet: interaction is blocked and the disabled tokens apply.",
+   "summary": "Use `disabled` when the destination is not available yet: the link leaves the tab order, ignores clicks and uses the disabled text color; hovering it shows the not-allowed cursor.",
    "file": "examples/link/disabled.vue"
   },
   {

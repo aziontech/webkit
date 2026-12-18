@@ -74,8 +74,14 @@
   {
    "name": "Default",
    "title": "Default",
-   "summary": "Use when the reader may regenerate an assistant answer and compare the versions, here one regenerated twice: the message shows one version at a time with `‹ 3 of 3 ›` under it, Regenerate adds a version and moves to it, and the pager is locked while the new version is written.",
+   "summary": "Use when the reader may regenerate an assistant answer and compare the versions, here one regenerated twice: the message shows one version at a time with `‹ 3 of 3 ›` under it. Try again adds a version and moves to it, and the pager and Try again are locked while the new version is written.",
    "file": "examples/response-branches/default.vue"
+  },
+  {
+   "name": "ActionRow",
+   "title": "Action row",
+   "summary": "Use the pager alone, with no default slot, at the start of a message's action row: the reader's edited prompt pages between its two versions, and the group is named `Prompt versions` with `aria-label`.",
+   "file": "examples/response-branches/action-row.vue"
   }
  ],
  "docs": "components/response-branches.md"

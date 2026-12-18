@@ -27,6 +27,7 @@
   "Stack artifacts below the message text, one card each; do not nest them in the bubble.",
   "Keep artifact actions in the card and message actions in `ChatMessage.Actions`.",
   "Express sizes in KB, MB or GB in `meta`.",
+  "Pick the `icon` for what the file is, never a generic one when a specific glyph exists: `az az-sql` for a SQL query (`az az-sql-database` only when it means the Azion SQL Database product), `az az-json` for JSON, `az az-table` for a CSV export or table data, `az az-markdown` for a Markdown document, `az az-file` for any other written document, `az az-code` for source code, `az az-terminal` for a shell command, `az az-image` for an image and `az az-file-pdf` for a PDF.",
   "Long or editable content opens (canvas); the inline body stays a preview."
  ],
  "props": [
@@ -49,7 +50,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Facts that help recognize it: size, rows, language (`2.4 KB · JSON`)."
+   "doc": "Facts that help recognize it: size, rows, language (`2.4 KB, JSON`)."
   },
   {
    "name": "icon",
@@ -116,14 +117,29 @@
   {
    "name": "Default",
    "title": "Default",
-   "summary": "Use it in a message to show a generated file the reader can copy or open in full. A generated configuration file: file icon, name, size and format, a short code preview, Copy and Open; Open is where the owner shows the full file in a side panel.",
+   "summary": "Use it in a message to show a generated file the reader can copy or open in full. A generated configuration file: the JSON icon, name, description, size and format, a short code preview, Copy and Open; Open is where the owner shows the full file in a side panel.",
    "file": "examples/artifact-preview/default.vue"
   },
   {
    "name": "Table",
    "title": "Table",
-   "summary": "Use it for a generated export the reader downloads. A generated CSV export with its first rows as an inline table preview and a Download control.",
+   "group": "Types",
+   "summary": "Use it for a generated export the reader downloads. A generated CSV export with the table icon, its first rows as an inline table preview and a Download control.",
    "file": "examples/artifact-preview/table.vue"
+  },
+  {
+   "name": "FileFormats",
+   "title": "File formats",
+   "group": "Icons",
+   "summary": "Use `icon` to name a generated file's format at a glance. Header-only previews of seven generated files, each with the icon that matches its format: SQL, JSON, CSV table, Markdown document, TypeScript code, PNG image and PDF, and a Download control.",
+   "file": "examples/artifact-preview/file-formats.vue"
+  },
+  {
+   "name": "WithActions",
+   "title": "With actions",
+   "group": "Content",
+   "summary": "Use the `actions` slot for what the app can do with the file. A generated SQL query with a Run action before Copy; a status line shows the copy event and the action.",
+   "file": "examples/artifact-preview/with-actions.vue"
   }
  ],
  "docs": "components/artifact-preview.md"

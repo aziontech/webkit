@@ -24,7 +24,7 @@
    "name": "Empty",
    "title": "Empty",
    "group": "States",
-   "summary": "Use `empty-title` and `empty-description` when there is nothing to list yet and no query narrows the list. When a query leaves no visible item, a `CommandEmpty` part shows its own text in place of the no-match line. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
+   "summary": "Use `empty-title` and `empty-description` when there is nothing to list yet and no query narrows the list. When a query leaves no visible item, a `CommandEmpty` part shows the search empty state: a search icon, the no-match title, a line on how to widen the search and a Clear search action that empties the field and returns focus to it. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
    "file": "examples/command/empty.vue"
   },
   {

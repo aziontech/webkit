@@ -19,6 +19,7 @@
   "Messages already sent: `chat-message`."
  ],
  "related": [
+  "`timeline`: dated history of events; the queue is waiting work with no dates, so the rail here is drawn in the component and is not `Timeline`.",
   "`prompt-input`: the composer it sits above.",
   "`suggestion-group`: prompts to send, not prompts waiting."
  ],
@@ -58,13 +59,13 @@
   {
    "name": "Default",
    "title": "Default",
-   "summary": "Use above the prompt input for the messages the reader sent while a response is generating, here two, one with an attachment; removing one cancels it by id.",
+   "summary": "Use above the prompt input for the messages the reader sent while a response is generating, here two, one with an attachment, waiting on a rail; the outlined remove button cancels one by id.",
    "file": "examples/prompt-queue/default.vue"
   },
   {
    "name": "LongMessage",
    "title": "Long message",
-   "summary": "Shows how long messages fit: a long queued message is clamped to two lines, and a long unbroken URL wraps inside its row, next to a short one.",
+   "summary": "Shows how long messages fit: a long queued message is clamped to two lines with a chevron that unfolds it, a long unbroken URL wraps inside its row, and a short one sits beside them; the queue is named by `aria-label`.",
    "file": "examples/prompt-queue/long-message.vue"
   }
  ],

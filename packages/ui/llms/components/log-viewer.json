@@ -19,7 +19,7 @@
   "Showing build, deploy or CI output as timestamped lines the reader can search, filter to warnings, and copy.",
   "A log shell whose toolbar and footer vary by screen: compose `LogViewerHeader`, `LogViewerContent` and `LogViewerFooter` in the order you need, or drop the ones you don't.",
   "A run log with levels (`debug`, `info`, `warn`, `error`), such as what a function printed during a test run: set `level` on each line and `levels` on the root, and the header filters by level with a count per level.",
-  "A log that is still loading from the server: set `loading` to show a spinner and `loading-label` in place of the body.",
+  "A log that is still loading from the server: set `loading` to show the `ListState` loading row with `loading-label` in place of the body.",
   "A build or deploy run with known steps: `LogViewer.Steps` with one entry per step; every deploy-log block composes it instead of rebuilding the pipeline."
  ],
  "avoidWhen": [
@@ -35,6 +35,7 @@
   "`cli-terminal-section`: marketing band that plays a scripted terminal session.",
   "`stepper`: the steps of a wizard the person moves through; `LogViewer.Steps` is the steps of a run that a machine moves through, each with its log.",
   "`trace`: the spans of one request on a time axis, not log lines.",
+  "`list-state`: the shared loading, failed, empty and no-match states LogViewer.Content renders in place of the log body.",
   "`create/create-deploy-success`: the post-deploy screen that embeds `log-viewer` for the build log."
  ],
  "bestPractices": [
@@ -86,14 +87,14 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Replaces the LogViewerContent log body with a centered spinner and label."
+   "doc": "Replaces the LogViewerContent log body with the ListState loading row."
   },
   {
    "name": "loadingLabel",
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Label shown beneath the spinner while `loading`. Empty uses the locale catalog (`Loading…`)."
+   "doc": "Text of the ListState loading row while `loading`. Empty uses the locale catalog (`Loading…`)."
   },
   {
    "name": "levels",

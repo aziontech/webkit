@@ -28,7 +28,7 @@
   "The single AI or highlight entry point that must stand out from every other action: use `highlight-button`."
  ],
  "related": [
-  "`icon-button`: icon-only counterpart with the same sizes and a required `ariaLabel`; its `ghost` variant matches this one.",
+  "`icon-button`: icon-only counterpart with the same sizes and a required accessible name (`aria-label`); its `ghost` variant matches this one.",
   "`split-button`: joins a Button to a chevron menu of related actions.",
   "`highlight-button`: the same prop surface without `variant`, drawn with the brand gradient and a rotating glow rim.",
   "`link`: a text link that navigates to a page, resource or URL.",
@@ -64,7 +64,7 @@
    "type": "'small' | 'medium' | 'large'",
    "default": "'large'",
    "required": "false",
-   "doc": "Size token; affects height, padding, and typography."
+   "doc": "Size token; affects height, padding, and typography. Does not apply to `variant=\"link\"`."
   },
   {
    "name": "disabled",

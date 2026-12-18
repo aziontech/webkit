@@ -18,7 +18,7 @@
   "Footnotes in documentation: `doc-prose` conventions."
  ],
  "related": [
-  "`sources`: the pill and panel that list every source of the response.",
+  "`sources`: the toggle and in-place list of every source of the response.",
   "`streaming-response`: renders citations from `[n]` in Markdown.",
   "`hover-card`: the card a chip opens."
  ],
@@ -52,8 +52,14 @@
   {
    "name": "Default",
    "title": "Default",
-   "summary": "Use it inside an answer's sentence to show where a claim comes from. Two references in a sentence, each a small chip with the site's mark and name. The second cites two sources, so it shows `+1`. Hovering or pressing a chip opens one card that stacks every cited source: site, linked title, publisher and date.",
+   "summary": "Use it inside an answer's sentence to show where a claim comes from. Two references in a sentence, each a chip with the site's mark and name. The second cites three sources, so it shows `+2`. Hovering or pressing a chip opens one card that lists every cited source as a row that fills on hover, like the rows of `Sources`: the mark, the linked title, then the site, publisher and date, with a divider between rows that runs edge to edge.",
    "file": "examples/citation/default.vue"
+  },
+  {
+   "name": "WithoutSource",
+   "title": "Without source",
+   "summary": "Use it to see what a marker with no matching source draws. A marker whose number points at no source, here `[2]` in a response with one source, renders as a plain numbered note with no card.",
+   "file": "examples/citation/without-source.vue"
   }
  ],
  "docs": "components/citation.md"

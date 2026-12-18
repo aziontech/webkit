@@ -68,6 +68,7 @@
 - Visual states: `default`, `hover`, `focus-visible`, `disabled`
 - `hover` and `focus-visible` underline the label (`underline-offset-4`); there is no surface behind the link
 - `data-disabled` mirrors the `disabled` prop
+- `disabled`: the `not-allowed` cursor and no hover underline; the click stays blocked by the handler.
 - `inline`: the anchor carries the `text-link` style (link colour, underline at rest, stronger on hover, outline focus ring) and `data-inline`; no box height
 - Consumer attributes (`id`, `aria-*`, `download`, `rel`, `data-*`, listeners) land on the anchor through `v-bind="$attrs"`; a consumer `rel` overrides the computed one
 
@@ -104,7 +105,7 @@ File: `examples/link/default.vue`
 
 #### Sizes
 
-The whole scale side by side: `large` (40px, the default), `medium` (32px) and `small` (28px), matching the Button heights so a link sits level with the buttons beside it. `size` does not apply to an inline link.
+The whole scale side by side: `large` (40px, the default), `medium` (32px) and `small` (28px), matching the Button heights so a link sits level with the buttons beside it; each is an external link with its `az az-external-link` icon. `size` does not apply to an inline link.
 
 File: `examples/link/sizes.vue`
 
@@ -112,7 +113,7 @@ File: `examples/link/sizes.vue`
 
 #### Disabled
 
-Use `disabled` when the destination is not available yet: interaction is blocked and the disabled tokens apply.
+Use `disabled` when the destination is not available yet: the link leaves the tab order, ignores clicks and uses the disabled text color; hovering it shows the not-allowed cursor.
 
 File: `examples/link/disabled.vue`
 

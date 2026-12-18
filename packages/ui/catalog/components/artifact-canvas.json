@@ -20,7 +20,7 @@
    "type": "'code' | 'table' | 'document'",
    "default": "'document'",
    "required": "false",
-   "doc": "What the artifact is; picks the icon and `data-type`. The body is always the owner's slot."
+   "doc": "What the artifact is; sets `data-type` and the fallback icon, which a known file extension in `title` overrides. The body is always the owner's slot."
   },
   {
    "name": "versions",

@@ -135,7 +135,7 @@
   {
    "name": "default",
    "scope": "—",
-   "notes": "Body content under the description: a field, an alert."
+   "notes": "Body content under the header: a field, an alert, a list of what the action affects."
   },
   {
    "name": "actions",
@@ -166,6 +166,13 @@
    "group": "Sizes",
    "summary": "The whole `size` scale side by side: `small` (the default) for every plain confirmation, the unsaved-changes guard included, and `medium` for a delete that asks for the typed name or holds an alert, a form or code. Never widen a confirmation to fit its text.",
    "file": "examples/confirm-dialog/sizes.vue"
+  },
+  {
+   "name": "ScrollContent",
+   "title": "Scroll content",
+   "group": "Layout",
+   "summary": "Use it when the removal affects a long list, such as every domain of an application: the title and description stay in the header, the list scrolls in the body and its edges fade while there is more to scroll to.",
+   "file": "examples/confirm-dialog/scroll-content.vue"
   },
   {
    "name": "TypedConfirmation",

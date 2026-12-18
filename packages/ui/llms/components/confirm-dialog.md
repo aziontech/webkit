@@ -64,7 +64,7 @@
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `trigger` | — | The control that opens the dialog. |
-| `default` | — | Body content under the description: a field, an alert. |
+| `default` | — | Body content under the header: a field, an alert, a list of what the action affects. |
 | `actions` | { close: () => void } | Replaces the Cancel and confirm buttons; receives a close function. |
 
 ## v-model
@@ -111,6 +111,14 @@ File: `examples/confirm-dialog/run-again.vue`
 The whole `size` scale side by side: `small` (the default) for every plain confirmation, the unsaved-changes guard included, and `medium` for a delete that asks for the typed name or holds an alert, a form or code. Never widen a confirmation to fit its text.
 
 File: `examples/confirm-dialog/sizes.vue`
+
+### Layout
+
+#### Scroll content
+
+Use it when the removal affects a long list, such as every domain of an application: the title and description stay in the header, the list scrolls in the body and its edges fade while there is more to scroll to.
+
+File: `examples/confirm-dialog/scroll-content.vue`
 
 ### Behavior
 

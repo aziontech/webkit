@@ -94,7 +94,7 @@
    "type": "boolean",
    "default": "true",
    "required": "false",
-   "doc": "Light-dismiss: when `true`, the panel closes on outside-click and `Esc`. Set `false` to keep it open until the trigger or `PopoverClose` closes it."
+   "doc": "Light-dismiss: when `true`, the panel closes on outside-click, `Esc` and a scroll that moves the trigger. Set `false` to keep it open until the trigger or `PopoverClose` closes it."
   },
   {
    "name": "open",

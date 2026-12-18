@@ -12,7 +12,7 @@
   },
   {
    "name": "SourceIpNoMatch",
-   "summary": "A search of the source IP table that matches no address, network or attack: every other card keeps its figures, and the table keeps its header and search over No matching rows.",
+   "summary": "A search of the source IP table that matches no address, network or attack: every other card keeps its figures, and the table keeps its header and search over a ListState, No matching rows.",
    "file": "blocks/dashboard/dashboard-security/variants/source-ip-no-match.vue"
   },
   {

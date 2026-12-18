@@ -3,7 +3,7 @@
   {
    "name": "Default",
    "title": "Default",
-   "summary": "Use it on a console home to help a person connect a coding agent. The catalog card on Claude Code: pick an agent, a link to create the personal token, the Azion docs command that adds the `azion-docs` MCP server with `[TOKEN VALUE]` in its header, and Copy first prompt, whose prompt installs the CLI with the curl script and runs `azion login` before it builds and deploys. Dismiss hides it through `v-model:open`.",
+   "summary": "Use it on a console home to help a person connect a coding agent. The catalog card on Claude Code: select an agent, a link to create the personal token, the Azion docs command that adds the `azion-docs` MCP server with `[TOKEN VALUE]` in its header, and Copy first prompt, whose prompt installs the CLI with the curl script and runs `azion login` before it builds and deploys. Dismiss hides it through `v-model:open`.",
    "file": "examples/agent-setup-card/default.vue"
   },
   {
@@ -12,6 +12,13 @@
    "group": "States",
    "summary": "Use it once the agent made its first call. Cursor is picked: the card shows the `~/.cursor/mcp.json` snippet and the Connected status row, without the Dismiss button (`:closable=\"false\"`).",
    "file": "examples/agent-setup-card/connected.vue"
+  },
+  {
+   "name": "WithToken",
+   "title": "With token",
+   "group": "Content",
+   "summary": "Use it in an app that already holds the person's token and runs its own MCP gateway: a custom title and description, `mcp-url` and `token` written into every snippet (the create-token link gives way to a reminder), a custom first-task `prompt`, and `copy-command` and `copy-prompt` reported under the card. Switching agents grows or shrinks the card smoothly to the new snippet.",
+   "file": "examples/agent-setup-card/with-token.vue"
   },
   {
    "name": "Dismissible",

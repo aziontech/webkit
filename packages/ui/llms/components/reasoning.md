@@ -66,7 +66,7 @@
 
 ## Accessibility
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the trigger.
+- Visible focus: the `focus-ring` utility on the trigger.
 - Keyboard map: `Tab` to the trigger, `Enter` / `Space` toggles; `Tab` to Skip thinking.
 - ARIA: a `button` with `aria-expanded` and `aria-controls` the trace; glyphs `aria-hidden`; the completed label (`Thought for 14 seconds`) is announced through the page's one polite live region (`useAnnouncer`) when thinking ends. The trace is not live.
 - Contrast ≥4.5:1 on the muted label and trace.
@@ -94,7 +94,7 @@
 
 - Container queries: none.
 - Narrow: the trigger and Skip wrap.
-- Touch: the trigger is at least 24 px tall, 44 px on coarse pointers; Skip is a small `Button` (44 px on coarse pointers).
+- Touch: the trigger is at least 32 px tall, 44 px on coarse pointers; Skip is a small `Button` (44 px on coarse pointers).
 - Reflow: no horizontal scroll.
 
 ## Examples
@@ -107,8 +107,18 @@ Use for reasoning that is done: it stays collapsed under `Thought for 14 seconds
 
 File: `examples/reasoning/default.vue`
 
-### Streaming
+### States
+
+#### Streaming
 
 Use `streaming` while the model is still reasoning: the label reads Thinking and pulses, the trace grows inside, and Skip thinking (`skippable`) ends it early so the label shows how long it took.
 
 File: `examples/reasoning/streaming.vue`
+
+### Behavior
+
+#### Open
+
+Use `v-model:open` when the page opens or closes the traces itself. Two traces: Expand reasoning opens both and Collapse reasoning closes them, and each trigger still toggles its own. The second has no `duration` and no measured time, so it reads `Thought for a few seconds`.
+
+File: `examples/reasoning/open.vue`

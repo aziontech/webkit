@@ -3,7 +3,7 @@
   {
    "name": "Default",
    "title": "Default",
-   "summary": "Use it for a detail or an edit form beside the page: a large drawer from the end side (the right in left-to-right), opened from a trigger, with header, body and footer panel regions. `Drawer.Content` renders the overlay, and the header gets the close button on its own.",
+   "summary": "Use it for a detail or an edit form beside the page, here a `large` Cache settings drawer from the end side: title and description in `Drawer.Header`, one `Field.Set` with its `Field.Legend` and `Field.Description` over a `Field.Group` of `Field`s in `Drawer.Body`, and Cancel then Save in `Drawer.Footer`. The fieldset locks while saving and the form validates on submit. The header gets the close button on its own.",
    "file": "examples/drawer/default.vue"
   },
   {
@@ -26,6 +26,13 @@
    "group": "Layout",
    "summary": "Use it when the content is longer than the panel: `PanelBody` scrolls inside `ScrollArea`, while the header and the footer stay at the top and the bottom of the panel flex layout. Only the body scrolls.",
    "file": "examples/drawer/scroll-content.vue"
+  },
+  {
+   "name": "Nested",
+   "title": "Nested",
+   "group": "Compositions",
+   "summary": "Use it when a field needs a resource that does not exist yet, such as a certificate for a new domain: the `large` Add domain drawer's Certificate `Select` ends in a Create certificate item in its `#footer`, which opens a `medium` drawer over it with the certificate's create form. Saving the child adds the certificate, selects it in the parent and closes, leaving the parent as it was; the parent steps back while the child is open. One nested drawer at most, never a third.",
+   "file": "examples/drawer/nested.vue"
   }
  ]
 }

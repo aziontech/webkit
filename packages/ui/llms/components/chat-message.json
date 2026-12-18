@@ -11,7 +11,7 @@
   "@aziontech/ui/chat-message-actions",
   "@aziontech/ui/chat-message-feedback"
  ],
- "purpose": "One message in a generative AI conversation (Cloudscape's chat bubble, AI Elements' Message): the content and (once the response is complete) the action row a reader uses on it (copy, the a Feedback menu with good / bad response, read aloud, share, try again, branch in new chat, the sources), and on the reader's own prompt Copy and Edit. It owns the message lifecycle: `pending` (waiting for the first token: the loading text), `streaming` (content arriving, busy, no actions), `success` (actions shown; announced once to screen readers through the `Conversation`) and `error` (an error line with Try again). Assistant messages are plain text across the reading column at the prose reading size (`.text-body-prose-md`, 16 px on 26 px lines): no avatar, name, time or bubble. User messages are a filled bubble at the inline end, at most 70 % wide; system messages a muted centered line. A user message opens for editing (`v-model:editing`) and Send emits `edit` with the new text for the app's `setMessages` and `sendMessage`. Author and time live in the accessible name (the time also shows on hover, at the start of a user message's action row). Alignment comes from the enclosing `Conversation`.",
+ "purpose": "One message in a generative AI conversation (Cloudscape's chat bubble, AI Elements' Message): the content and (once the response is complete) the action row a reader uses on it (copy, a Feedback menu with good / bad response, read aloud, share, try again, branch in new chat; the sources sit above it, under the answer), and on the reader's own prompt Copy and Edit. It owns the message lifecycle: `pending` (waiting for the first token: the loading text), `streaming` (content arriving, busy, no actions), `success` (actions shown; announced once to screen readers through the `Conversation`) and `error` (an error line with Try again). Assistant messages are plain text across the reading column at the prose reading size (`.text-body-prose-md`, 16 px on 26 px lines): no avatar, name, time or bubble. User messages are a filled bubble with a muted border at the inline end, at most 70 % wide; system messages a muted centered line. A user message opens for editing (`v-model:editing`) in the same `PromptInput` the chat uses, text only, and Submit emits `edit` with the new text for the app's `setMessages` and `sendMessage`. Author and time live in the accessible name (the time also shows on hover over the user's bubble). Alignment comes from the enclosing `Conversation`.",
  "setup": null,
  "useWhen": [
   "Every turn of a chat with the generative AI assistant: the person's prompt, the assistant's response, a system note (\"Conversation restarted\").",
@@ -32,7 +32,8 @@
  "bestPractices": [
   "Pass `status` from your request: `pending` until the first token, `streaming` while tokens arrive, then `success` or `error`.",
   "Turn on the built-in actions with props instead of composing buttons: `copyable`, `show-feedback`, `show-read-aloud`, `shareable`, `retryable`, `branchable` on a response; `copyable`, `editable` on a prompt. The row keeps one order and moves Good response, Bad response and Try again into More when it is narrow.",
-  "Put the `Sources` pill in `#trailing` (it stays on the same line) and a `ResponseBranches` pager in `#leading` once a response or prompt has versions.",
+  "Put a `ResponseBranches` pager in `#leading` once a response or prompt has versions.",
+  "Put `Sources` in the message content, under the answer and above the action row, never in the row: opened, its list would stretch the row and squeeze beside the actions.",
   "Raise a toast after a rating, and open `FeedbackReasonDialog` after Bad response; the row itself shows no confirmation text.",
   "Use `grouped` for a second message by the same author so stacked messages read as one turn.",
   "Never put the feedback thumbs on non-AI content."
@@ -154,8 +155,15 @@
    "name": "Actions",
    "title": "Actions",
    "group": "Content",
-   "summary": "Use it for a complete response the reader can act on. The action row sits on one line: Copy, Feedback (one button whose menu holds Good response and Bad response; the trigger shows the chosen thumb, and choosing it again clears it), Read aloud, Share, Try again (each press adds a version paged by `ResponseBranches` at the start of the row) and More with Branch in new chat. The Sources list sits under the answer, above the row. In a row narrower than 480 px Good response, Bad response and Try again move into More.",
+   "summary": "Use it for a complete response the reader can act on. The action row sits on one line: Copy, Feedback (one button whose menu holds Good response and Bad response; the trigger shows the chosen thumb, and choosing it again clears it), Read aloud, Share (it says the link is copied), Try again (each press adds a version paged by `ResponseBranches` at the start of the row) and More with Branch in new chat (it says the new chat is open). The Sources list sits under the answer, above the row. In a row narrower than 480 px Good response, Bad response and Try again move into More.",
    "file": "examples/chat-message/actions.vue"
+  },
+  {
+   "name": "WithAppActions",
+   "title": "With app actions",
+   "group": "Content",
+   "summary": "Use the default slot of `ChatMessage.Actions` for the app's own controls. Copy and Read aloud (reading `read-aloud-text`), then the app's controls: a standalone `ChatMessage.Feedback` that shows its spinner while the choice is sent and a Save answer toggle. The Sources list sits under the answer, above the row. The group is named `Response actions`.",
+   "file": "examples/chat-message/with-app-actions.vue"
   },
   {
    "name": "Thread",
@@ -168,7 +176,7 @@
    "name": "Edit",
    "title": "Edit",
    "group": "Behavior",
-   "summary": "Use it when the reader may rewrite a prompt they sent. Copy and Edit sit under the bubble (shown on hover or focus, always on touch screens). Edit turns the bubble into a field with Cancel and Send; Send emits `edit` with the new text, and each sent edit is kept as a version paged by `ResponseBranches`.",
+   "summary": "Use it when the reader may rewrite a prompt they sent. Copy and Edit sit under the bubble (shown on hover or focus, always on touch screens). Edit reopens the prompt in the same `PromptInput` the chat uses, text only, with Cancel before Submit: Enter or Submit emits `edit` with the new text, Escape or Cancel closes it, and `v-model:editing` follows the state. Each sent edit is kept as a version paged by `ResponseBranches`, and the response under it regenerates (`Generating a new response`).",
    "file": "examples/chat-message/edit.vue"
   },
   {

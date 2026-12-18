@@ -119,3 +119,11 @@ File: `examples/breadcrumb/depths.vue`
 Check a trail whose segment is far wider than the row, such as a long resource name. It ellipsizes only once the row runs out of space, and the row stays a single line; widen the viewport and the label grows back. Collapsing cannot help here: there are no middle segments to hide.
 
 File: `examples/breadcrumb/long-label.vue`
+
+### Compositions
+
+#### With switchers
+
+Use it when the last crumbs switch a context, such as the environment and the version of an application: the trail is composed by hand and ends in two switchers, each a small ghost Select with a search field and an add action, at the height of the crumbs.
+
+File: `examples/breadcrumb/with-switchers.vue`

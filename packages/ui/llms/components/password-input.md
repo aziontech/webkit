@@ -77,6 +77,7 @@
 - `data-monospace` mirrors the `monospace` prop: the value (masked or revealed) and the placeholder render in `.text-label-code-sm` instead of `.text-label-sm`.
 - `data-revealed` on the root mirrors the internal visibility state (`true` when the password is revealed as plain text)
 - `filled` is detected via the native `:not(:placeholder-shown)` selector: no JS state
+- Inside an `InputGroup` (a direct child of `[data-slot=input-group]`) the frame drops its own border, so the group draws the one outline and the seam to the next child (a `CopyButton`, an addon)
 
 ## Accessibility
 
@@ -150,7 +151,7 @@ File: `examples/password-input/icon-leading.vue`
 
 #### Monospace
 
-Use `monospace` for a token shown once. `readonly` keeps the only copy from being edited, a `CopyButton` beside it copies it without revealing it, and `monospace` draws the revealed token in the code face so it reads character by character; `autocomplete="off"` keeps password managers away.
+Use `monospace` for a token shown once, in an `InputGroup`: a `key` icon in the `leading` slot, `readonly` keeps the only copy from being edited, and a `CopyButton` joined at the end copies it without revealing it. `monospace` draws the revealed token in the code face so it reads character by character; `autocomplete="off"` keeps password managers away.
 
 File: `examples/password-input/monospace.vue`
 
@@ -167,3 +168,11 @@ File: `examples/password-input/without-toggle.vue`
 Use `max-length` to cap a new password, here at 128 characters through the native `maxlength`, so passphrases fit; the rule is in `Field.Description`.
 
 File: `examples/password-input/max-length.vue`
+
+### Compositions
+
+#### With requirements
+
+Use it for a new password: `PasswordRequirements` under the field in the same `Field`, where each rule chip turns to the success tone and shows its check as the typed value meets it.
+
+File: `examples/password-input/with-requirements.vue`

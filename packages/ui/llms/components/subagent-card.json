@@ -153,6 +153,13 @@
    "group": "Content",
    "summary": "Use when the reader may follow what a helper does: a running helper opened to its task and its own messages, with Stop and a nested helper inside it, and a failed helper whose error is the summary line.",
    "file": "examples/subagent-card/with-messages.vue"
+  },
+  {
+   "name": "Controlled",
+   "title": "Controlled",
+   "group": "Behavior",
+   "summary": "Use `v-model:open` when the page owns the open state; with no `duration` the card counts its own running time. Stop freezes the clock and the status becomes Stopped; Run again sets the helper running again, and the clock goes on from where it stopped.",
+   "file": "examples/subagent-card/controlled.vue"
   }
  ],
  "docs": "components/subagent-card.md"

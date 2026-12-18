@@ -126,6 +126,13 @@
    "group": "States",
    "summary": "Use when the payment partner declines the card or a field fails: `errors` carries a declined number from the payment partner and the date and code messages, so each field shows its message in the danger tone and sets `aria-invalid`. On a submit, `validate()` shows the form's own messages the same way.",
    "file": "examples/payment-card-form/error.vue"
+  },
+  {
+   "name": "Filled",
+   "title": "Filled",
+   "group": "States",
+   "summary": "Use when the form opens on a card already typed: the network detected from the number draws its mark in the addon at the end of the card number field, here Mastercard. Type a number that starts with 4 for Visa or 34 for American Express to see the mark change.",
+   "file": "examples/payment-card-form/filled.vue"
   }
  ],
  "docs": "components/payment-card-form.md"

@@ -13,28 +13,28 @@
    "type": "PromptInputMenuOption[]",
    "default": "[]",
    "required": "false",
-   "doc": "Providers that title the groups of the More models sub-menu and the phone sheet."
+   "doc": "Providers shown as a filter rail at the inline start of the panel and as the sections of the phone dialog."
   },
   {
    "name": "modes",
    "type": "PromptInputMenuOption[]",
    "default": "[]",
    "required": "false",
-   "doc": "The modes of the chosen model, such as thinking level or reasoning effort. Empty hides the mode sub-menu."
+   "doc": "The modes of the chosen model, such as thinking level or reasoning effort. Empty hides the mode column."
   },
   {
    "name": "modeLabel",
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Label of the mode sub-menu, such as `Thinking Level` or `Effort`. Empty uses the locale catalog (`Mode`)."
+   "doc": "Label of the mode column, such as `Thinking Level` or `Effort`. Empty uses the locale catalog (`Mode`)."
   },
   {
    "name": "modeDescription",
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "A sentence at the top of the mode sub-menu that says what the modes trade off."
+   "doc": "A sentence at the top of the mode column that says what the modes trade off."
   },
   {
    "name": "toggles",

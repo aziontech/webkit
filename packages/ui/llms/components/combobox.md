@@ -1,6 +1,6 @@
 # Combobox
 
-> A text field with a list of suggestions under it: typing filters the options, picking one fills the field, and a value that is not in the list is accepted as typed. It holds one string value, after the design sample's `ComboboxInput` and the ARIA 1.2 combobox pattern. It differs from `Select`, whose value must be one of its options and whose trigger is a button, and from `Command`, which runs commands from a palette instead of filling a form field. Naming: this is the ARIA 1.2 combobox (an editable field with suggestions, free text by default). In shadcn, `Combobox` is a searchable select whose value must come from the list; get that here with `allow-custom="false"` (or `Select` with a search field). `allowCustom` and `filter` default to `true` and are recorded as exceptions to the default-false rule: inverting them would break every consumer. The list states follow the shared list state contract (`ListState`, `size="small"`): `loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription` and `noMatch`, with `retry` and `load-more`; `emptyTitle` is the no-data title and `noMatch` the text when the typed text matches nothing, the names every list uses.
+> A text field with a list of suggestions under it: typing filters the options, picking one fills the field, and a value that is not in the list is accepted as typed. It holds one string value, after the design sample's `ComboboxInput` and the ARIA 1.2 combobox pattern. It differs from `Select`, whose value must be one of its options and whose trigger is a button, and from `Command`, which runs commands from a palette instead of filling a form field. Naming: this is the ARIA 1.2 combobox (an editable field with suggestions, free text by default). In shadcn, `Combobox` is a searchable select whose value must come from the list; get that here with `allow-custom="false"` (or `Select` with a search field). `allowCustom` and `filter` default to `true` and are recorded as exceptions to the default-false rule: inverting them would break every consumer. The list states follow the shared list state contract (`ListState`, `size="small"`): `loading`, `error`, `emptyTitle`, `emptyDescription` and `noMatch` on the root, with `retry`; paging (`moreRows`, `loadingMore`, `moreCount`, `load-more`) is the companion part `ComboboxLoadMore` in the `load-more` slot, because the root is at the 20-prop limit (`CODE_QUALITY.md` § 3.4), as `DataTableLoadMore` is for `DataTable` (decision CQ-E11); `emptyTitle` is the no-data title and `noMatch` the text when the typed text matches nothing, the names every list uses.
 
 - Import: `import Combobox from '@aziontech/ui/combobox'`
 - Category: input · Surface: app · Structure: monolithic
@@ -19,7 +19,7 @@
 - Put the Combobox in a `Field` so it gets a visible label; use `ariaLabel` only where no label can be shown.
 - Keep `allowCustom` on only when a new value is genuinely valid; with it off, the field restores the last valid value when the typed text matches nothing.
 - Give options a `description` for what tells them apart (a scope, a count), not a second copy of the label.
-- For server data set `filter` to `false`, listen to `search` (debounce on your side), and drive `loading` from the request; on a failed request set `error` and repeat it on `retry`; for paged results set `moreRows` and append the next page on `load-more`.
+- For server data set `filter` to `false`, listen to `search` (debounce on your side), and drive `loading` from the request; on a failed request set `error` and repeat it on `retry`; for paged results place `ComboboxLoadMore` in the `load-more` slot, set its `more-rows` (and `more-count` when the next page size is known) and append the next page on its `load-more`.
 - Validate the committed value (`update:modelValue`) in the form, not each keystroke; `search` is for suggestions only.
 - Use `group` when options come from distinct sources; keep group titles one or two words.
 
@@ -54,8 +54,6 @@
 | `clearable` | `boolean` | `false` | false | Shows a clear button while the field has a value. |
 | `loading` | `boolean` | `false` | false | Shows a spinner in the field and the loading row of the list while options are fetched. |
 | `error` | `string` | `''` | false | Message of a failed load. Non-empty shows it in the list with a Try again button that emits `retry`. |
-| `moreRows` | `boolean` | `false` | false | More options exist after the last one: a Load more button under the list emits `load-more`. |
-| `loadingMore` | `boolean` | `false` | false | The next options are loading: the Load more button shows its loading state. |
 | `emptyTitle` | `string` | `''` | false | Title shown when there are no options and no typed text narrows them. Empty uses the locale catalog. Set it (or `emptyDescription`) to open the list on a field with no options. |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title. |
 | `noMatch` | `string` | `''` | false | Text shown when the typed text matches no option. Empty uses the locale catalog. |
@@ -74,33 +72,39 @@
 | `search` | `string` | The typed text, on each keystroke while the list is open (server filters). |
 | `create` | `(event: MouseEvent \| KeyboardEvent \| FocusEvent, value: string)` | A value that matches no option was committed (`allowCustom`). |
 | `retry` | `(event: MouseEvent)` | Try again was pressed in the failed state (`error`); repeat the request. |
-| `load-more` | `(event: MouseEvent)` | Load more was pressed (`moreRows`); append the next page to `options`. |
 
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `option` | { option: ComboboxOption, active: boolean, selected: boolean } | Replaces the content of one option row. |
+| `load-more` | — | After the list and its list state, inside the panel: `ComboboxLoadMore`. |
 
 ## Assets
 
 - Icons: every valid name is in [icons.md](../foundations/icons.md) (MCP `list_assets({ kind: "icons" })`). An unknown class renders nothing.
 
+## Sub-component imports
+
+- `@aziontech/ui/combobox-load-more`
+
 ## Sub-components
 
-_none_: one public `.vue` file. The list is rendered by the component itself (teleported to `body`, positioned with the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback); options are data, rendered through the optional `option` slot. The option rows live in a private part (`parts/combobox-sections.vue`), and the list states are the shared `ListState` part, placed in the panel after the listbox.
+The list is rendered by the component itself (teleported to `body`, positioned with the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback); options are data, rendered through the optional `option` slot. The option rows live in a private part (`parts/combobox-sections.vue`), and the list states are the shared `ListState` part, placed in the panel after the listbox. The root provides a context (`ComboboxInjectionKey`, read with `useComboboxContext`: the rows shown, whether the list is ready, and a setter for the loading-more flag) that its companion part reads.
+
+- `combobox-load-more/combobox-load-more.vue`: **companion part** (`@aziontech/ui/combobox-load-more`, not attached: Combobox is monolithic), placed in the `load-more` slot. Props `moreRows?: boolean` (default `false`; more options exist after the last one), `loadingMore?: boolean` (default `false`; the next options are loading) and `moreCount?: number` (default `0`; options the next load brings: above zero the button reads Load N more, zero reads Load more). Emits `load-more: [event: MouseEvent]` when Load more is pressed. It renders the shared `ListState` load-more row (`size="small"`, the same full-bleed row the root drew before) only while the list is ready (not `loading`, no `error`, at least one row), passes the root's row count, and reports `loadingMore` to the root, which sets `aria-busy` on the listbox. Its `ListState` speaks only the new row count once `loadingMore` turns false; the root's list state speaks every other change, so nothing is announced twice. Test id `combobox-load-more`.
 
 ## v-model
 
 | Model          | Type      | Default     | Emits               | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | -------------- | --------- | ----------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `v-model`      | `string`  | `''`        | `update:modelValue` | The committed value via `defineModel`. Changes on pick, Enter, Tab, blur and clear, not on each keystroke.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `v-model:open` | `boolean` | `undefined` | `update:open`       | Whether the list is open, via `defineModel('open')`: focus, typing, ArrowDown / ArrowUp, Alt+ArrowDown / ArrowUp, Escape, pick and blur update it. The list shows while it is open and has rows, is loading, has an error or more rows, has a no-match row, or has an `emptyTitle` / `emptyDescription` to show. Unbound, the field keeps it itself and starts at `defaultOpen`; bound, the parent can open or close it, and every open and close the combobox makes emits `update:open`. Opening is refused while `disabled` or `readonly`. |
+| `v-model:open` | `boolean` | `undefined` | `update:open`       | Whether the list is open, via `defineModel('open')`: focus, typing, ArrowDown / ArrowUp, Alt+ArrowDown / ArrowUp, Escape, pick and blur update it. The list shows while it is open and has rows, is loading, has an error, has a no-match row, or has an `emptyTitle` / `emptyDescription` to show. Unbound, the field keeps it itself and starts at `defaultOpen`; bound, the parent can open or close it, and every open and close the combobox makes emits `update:open`. Opening is refused while `disabled` or `readonly`. |
 
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `open`, `disabled`, `readonly`, `invalid`, `loading`, failed, no data, no match, more rows, loading more
-- List states (§ 3.7): rendered by `ListState` `size="small"` inside the panel, after the `role="listbox"` element and outside it, with `count` = the rows shown and `filtered` = typed text narrows them; it mounts while the list is open. `loadingLabel` defaults to `combobox.loading` and `noMatch` to `combobox.noMatch`. The listbox carries `aria-busy` while `loading` or `loadingMore`.
+- List states (§ 3.7): rendered by `ListState` `size="small"` inside the panel, after the `role="listbox"` element and outside it, with `count` = the rows shown and `filtered` = typed text narrows them; it mounts while the list is open. `loadingLabel` defaults to `combobox.loading` and `noMatch` to `combobox.noMatch`. The listbox carries `aria-busy` while `loading` or while `ComboboxLoadMore` is `loadingMore`. The load-more row (drawn by `ComboboxLoadMore`) cancels the panel's inline and bottom padding (negative `--spacing-2xs` margins), so its divider runs from one panel edge to the other and the full-width button sits `--spacing-2xs` below the divider and `--spacing-2xs` above the panel edge; with `moreCount` it reads Load N more.
 - `data-slot="combobox"` on the root; the panel carries `__panel`, the listbox keeps `__listbox`
 - `data-state` on the root: `open` | `closed`
 - `data-disabled`, `data-invalid` on the root mirror the resolved props (prop or `Field`)
@@ -202,7 +206,7 @@ File: `examples/combobox/error.vue`
 
 #### Load more
 
-Use for a paged list of options: `moreRows` shows Load more under the options, the page answers `load-more` by appending the next page, and `loadingMore` shows it loading.
+Use for a paged list of options: place `ComboboxLoadMore` in the `load-more` slot; `more-rows` shows Load more under the options, `more-count` makes it read Load N more, the page answers `load-more` by appending the next page, and `loading-more` shows the button's loading state meanwhile.
 
 File: `examples/combobox/load-more.vue`
 

@@ -39,7 +39,7 @@
 
 ## Related
 
-- [icon-button](icon-button.md): icon-only counterpart with the same sizes and a required `ariaLabel`; its `ghost` variant matches this one.
+- [icon-button](icon-button.md): icon-only counterpart with the same sizes and a required accessible name (`aria-label`); its `ghost` variant matches this one.
 - [split-button](split-button.md): joins a Button to a chevron menu of related actions.
 - [highlight-button](highlight-button.md): the same prop surface without `variant`, drawn with the brand gradient and a rotating glow rim.
 - [link](link.md): a text link that navigates to a page, resource or URL.
@@ -51,7 +51,7 @@
 | --- | --- | --- | --- | --- |
 | `label` | `string` | `''` | false | Visible label text, the fallback of the default slot (pass one or the other). Use `IconButton` for icon-only controls. |
 | `variant` | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger' \| 'link'` | `'primary'` | false | Visual variant. `link` draws an inline text action in the link colour, with no box. |
-| `size` | `'small' \| 'medium' \| 'large'` | `'large'` | false | Size token; affects height, padding, and typography. |
+| `size` | `'small' \| 'medium' \| 'large'` | `'large'` | false | Size token; affects height, padding, and typography. Does not apply to `variant="link"`. |
 | `disabled` | `boolean` | `false` | false | Disables interaction and applies disabled tokens. |
 | `loading` | `boolean` | `false` | false | Shows loading state and disables activation. |
 | `icon` | `string` | `''` | false | Azion icon class for the icon drawn beside the label. |
@@ -83,7 +83,8 @@
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`, `hover`, `focus-visible`, `active` (pressed), `disabled`
+- Hover and pressed are two stacked state layers: hover fades in the `::before` layer, pressed (`:active`) adds the `::after` layer on top, one step darker than hover. `primary` and `danger` use `--bg-hover` for both; `outline` and `ghost` hover with `--bg-mask` and press with `--bg-hover`; `secondary` draws both layers in `--secondary-foreground` at 12 %, so its hover lightens the dark fill in the light theme and darkens the light fill in the dark theme.
 - `data-disabled` mirrors the `disabled` prop; `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
 - An inert link (an `href` while disabled or loading) renders `<a>` without its `href`, with `role="link"`, `aria-disabled="true"` and `tabindex="-1"`, so a middle click, the context menu, Copy link or a drag never follow it; the `href` comes back when it is active again.
 - Focusable disabled: an `aria-disabled="true"` attribute (with `disabled` false) keeps the button in the tab order but makes it inert (`data-disabled`, `data-inert`, the disabled look, no `click`), for a control whose availability changes while focus moves past it
@@ -99,20 +100,23 @@
 
 ## Accessibility
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
-- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
-- ARIA: root uses appropriate roles (`button`, `dialog`, `status`, etc.) per sub-component.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
-- `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
-- Touch target ≥40×40 px where the control is interactive.
+- Pattern: the WAI-ARIA APG button pattern; with `href` set it is the link pattern (an `<a>`).
+- Role and name: a native `<button>` (or `<a>` with `href`), named by its visible label (`label` or the default slot). The icon is `aria-hidden`. `aria-busy` is set while `loading`; `aria-disabled` is set while inert (disabled with a reason, loading or an `aria-disabled="true"` attribute); an inert link takes `role="link"`.
+- Keyboard map: `Tab` focuses; `Enter` and `Space` activate a button, `Enter` follows a link; an inert button or link does not activate.
+- Visible focus: the theme utility `focus-ring-offset` (a 2 px `--ring-color` ring, 2 px clear of the button, on `--bg-canvas`); `inline` draws a 2px outline ring instead.
+- Contrast: text 4.5:1 and the focus ring 3:1 (non-text), on documented pairs only: `--primary-foreground` on `--primary` (accepted exception, Lc 46.6, WCAG 6.71:1), `--secondary-foreground` on `--secondary`, `--danger-foreground` on `--danger`, `--text-default` on `--bg-surface` (outline) and on the canvas (ghost), `--text-link` on the surface (link), `--text-disabled` on `--bg-disabled` for the inert state.
+- Motion: every transition pairs with `motion-reduce:*` (see Motion & Animations).
+- Touch target: 44 px minimum hit area on coarse pointers, through the `[data-slot=touch-target]` span (see States and Responsive).
 - Forced colors: the filled variants (primary, secondary, danger) have no border of their own, so under `forced-colors: active` every button draws a 1px `ButtonBorder` edge (`GrayText` when disabled); outside forced colors nothing changes.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): stays a native button (with `download`, `blob:` and `data:` are kept).
+- Extension points: the root carries `data-slot="button"` and `data-testid="button"` (the consumer's `data-testid` wins); its parts carry `data-slot` `content`, `icon`, `label` and `touch-target`. A consumer `class` is merged onto the root, and the typed surface is the exported `ButtonProps`, `ButtonVariant`, `ButtonSize`, `ButtonTarget`, `ButtonIconPosition` and `ButtonType`.
+- Not applicable: `readonly`, `invalid`, `empty` and `error` (a Button holds no value, no data and no validation); `loading` and `disabled` apply and are covered in States.
 
 ## Right-to-left
 
 - Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
 - Icons: a directional glyph passed to `icon` (chevrons, angles, arrows, carets, `sign-in`/`sign-out`, `reply`, `undo`: the list in `utils/directional-icons.ts`) gets `rtl:-scale-x-100`; external-link arrows, media and brand glyphs do not mirror.
-- Motion: the hover nudge of an `icon-position="right"` arrow moves toward the end (`rtl:` flips the `translate-x`).
+- Motion: the hover nudge of an `icon-position="trailing"` arrow moves toward the end (`rtl:` flips the `translate-x`).
 - Keyboard: no horizontal arrow-key logic.
 - User data: none.
 
@@ -123,7 +127,7 @@
 ## Responsive
 
 - The button never wraps its label (`whitespace-nowrap`); in a container narrower than the label the button shrinks and the `label` ends in an ellipsis (a default-slot label truncates only when it brings its own truncating element). Keep labels short, or let the layout stack buttons on narrow screens.
-- Touch: drawn heights are 28 / 32 / 40 px; a `[data-slot=touch-target]` span extends the hit area to 44 px on a coarse pointer.
+- Touch: drawn heights are 28 / 32 / 40 px; a `[data-slot=touch-target]` span extends the hit area to 44 px minimum on coarse pointers.
 - No hover-only affordance: every state reads without hover.
 
 ## Examples

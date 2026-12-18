@@ -31,8 +31,15 @@
    "name": "Actions",
    "title": "Actions",
    "group": "Content",
-   "summary": "Use it for a complete response the reader can act on. The action row sits on one line: Copy, Feedback (one button whose menu holds Good response and Bad response; the trigger shows the chosen thumb, and choosing it again clears it), Read aloud, Share, Try again (each press adds a version paged by `ResponseBranches` at the start of the row) and More with Branch in new chat. The Sources list sits under the answer, above the row. In a row narrower than 480 px Good response, Bad response and Try again move into More.",
+   "summary": "Use it for a complete response the reader can act on. The action row sits on one line: Copy, Feedback (one button whose menu holds Good response and Bad response; the trigger shows the chosen thumb, and choosing it again clears it), Read aloud, Share (it says the link is copied), Try again (each press adds a version paged by `ResponseBranches` at the start of the row) and More with Branch in new chat (it says the new chat is open). The Sources list sits under the answer, above the row. In a row narrower than 480 px Good response, Bad response and Try again move into More.",
    "file": "examples/chat-message/actions.vue"
+  },
+  {
+   "name": "WithAppActions",
+   "title": "With app actions",
+   "group": "Content",
+   "summary": "Use the default slot of `ChatMessage.Actions` for the app's own controls. Copy and Read aloud (reading `read-aloud-text`), then the app's controls: a standalone `ChatMessage.Feedback` that shows its spinner while the choice is sent and a Save answer toggle. The Sources list sits under the answer, above the row. The group is named `Response actions`.",
+   "file": "examples/chat-message/with-app-actions.vue"
   },
   {
    "name": "Thread",
@@ -45,7 +52,7 @@
    "name": "Edit",
    "title": "Edit",
    "group": "Behavior",
-   "summary": "Use it when the reader may rewrite a prompt they sent. Copy and Edit sit under the bubble (shown on hover or focus, always on touch screens). Edit turns the bubble into a field with Cancel and Send; Send emits `edit` with the new text, and each sent edit is kept as a version paged by `ResponseBranches`.",
+   "summary": "Use it when the reader may rewrite a prompt they sent. Copy and Edit sit under the bubble (shown on hover or focus, always on touch screens). Edit reopens the prompt in the same `PromptInput` the chat uses, text only, with Cancel before Submit: Enter or Submit emits `edit` with the new text, Escape or Cancel closes it, and `v-model:editing` follows the state. Each sent edit is kept as a version paged by `ResponseBranches`, and the response under it regenerates (`Generating a new response`).",
    "file": "examples/chat-message/edit.vue"
   },
   {

@@ -5,7 +5,7 @@
    "type": "SuggestionGroupItem[]",
    "default": "[]",
    "required": "false",
-   "doc": "Up to five prompts, most likely first."
+   "doc": "Ideally up to three prompts, most likely first."
   },
   {
    "name": "ariaLabel",
@@ -47,5 +47,5 @@
  "useWhen": ["The empty state of an assistant, to show what it can do (vertical, ideally up to three).","After a broad response, to narrow it (horizontal chips, ideally up to three, most likely first).","A follow-up question with predefined answers."],
  "avoidWhen": ["Navigation or filters: `tabs`, `toggle-group`, `property-filter`.","Choices that are a form value: `radio-group`.","More than three options: keep the set focused or let the reader type; the prompt input stays available."],
  "related": ["`prompt-input`: the open-ended alternative that must stay reachable.","`empty-state`: hosts the vertical support prompts before the first message.","`chip`, `button`: visual cousins; prompts are their own control because they send text."],
- "bestPractices": ["Ideally three or fewer, ordered by likelihood.","Leave out the icon: the prompt's words carry it. An item draws a glyph only when it names one in `icon`, and nothing otherwise.","Write prompts as the reader would ask them, under 72 characters, sentence case, no end punctuation needed for questions you send verbatim.","Disable the group while a response is generating.","Remove follow-ups once the reader sends anything else."]
+ "bestPractices": ["Ideally three or fewer, ordered by likelihood.","Add an icon only when it tells prompts apart (the support prompts of an empty assistant, one job each); the prompt's words carry the meaning otherwise, so follow-up questions take none. An item draws a glyph only when it names one in `icon`.","Write prompts as the reader would ask them, under 72 characters, sentence case, no end punctuation needed for questions you send verbatim.","Disable the group while a response is generating.","Remove follow-ups once the reader sends anything else."]
 }

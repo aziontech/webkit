@@ -15,6 +15,13 @@
    "file": "examples/button-group/outline.vue"
   },
   {
+   "name": "Contained",
+   "title": "Contained",
+   "group": "Variants",
+   "summary": "Use `variant=\"contained\"` when the actions belong together as one control, such as a pager: the buttons sit in one framed box with a divider between each pair, the frame belongs to the group and the buttons inside stay ghost, so no outline is doubled.",
+   "file": "examples/button-group/contained.vue"
+  },
+  {
    "name": "Sizes",
    "title": "Sizes",
    "group": "Sizes",

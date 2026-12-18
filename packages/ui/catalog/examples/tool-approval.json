@@ -4,42 +4,49 @@
    "name": "Default",
    "title": "Default",
    "group": "Variants",
-   "summary": "Use when the agent must ask before it runs a command, here a deployment: `variant=\"primary\"` and `status=\"pending\"`, the defaults. The question names the command in code, the body lists exactly what will run as a `KeyValueList` whose values wrap, so a phone shows the whole command before Deploy, and Deny or Deploy decide; the card then shows the outcome in text.",
+   "summary": "Use when the agent must ask before it runs a command, here a deployment: `variant=\"primary\"` and `status=\"pending\"`, the defaults. The header holds the shield in its box, the question with the command in code, a short description and `Needs approval`; Details opens what will run, here a `KeyValueList` in a framed box whose values wrap, so a phone shows the whole command; Deny and Deploy sit in the footer under one divider. Deciding replaces the footer with the outcome in the header and folds the details.",
    "file": "examples/tool-approval/default.vue"
   },
   {
    "name": "Irreversible",
    "title": "Irreversible",
    "group": "Variants",
-   "summary": "Use `variant=\"danger\"` for a request that cannot be undone, such as deleting a domain: the frame and the Delete button turn danger, and Delete stays disabled until the reader types the domain name (`confirmation-phrase`).",
+   "summary": "Use `variant=\"danger\"` for a request that cannot be undone, such as deleting a domain: the frame, the icon box and the Delete button turn danger, Delete stays disabled until the reader types the domain name (`confirmation-phrase`), and the deny button says what refusing keeps, `Keep domain`.",
    "file": "examples/tool-approval/irreversible.vue"
   },
   {
    "name": "Approved",
    "title": "Approved",
    "group": "Statuses",
-   "summary": "Use `status=\"approved\"` for a request the reader allowed; the outcome reads Approved. After a decision the outcome stays in the thread in text with its status dot, in place of the buttons.",
+   "summary": "Use `status=\"approved\"` for a request the reader allowed; the outcome reads Approved. After a decision the outcome stays in the thread, in the header with its status dot, with no footer and the details folded.",
    "file": "examples/tool-approval/approved.vue"
   },
   {
    "name": "Denied",
    "title": "Denied",
    "group": "Statuses",
-   "summary": "Use `status=\"denied\"` for a request the reader refused; the outcome reads Denied, in text with its status dot.",
+   "summary": "Use `status=\"denied\"` for a request the reader refused; the outcome reads Denied, in the header with its status dot and no footer.",
    "file": "examples/tool-approval/denied.vue"
   },
   {
    "name": "Expired",
    "title": "Expired",
    "group": "Statuses",
-   "summary": "Use `status=\"expired\"` for a request nobody answered in time, so it never stays pending; the outcome reads Request expired, in text with its status dot.",
+   "summary": "Use `status=\"expired\"` for a request nobody answered in time, so it never stays pending; the outcome reads Request expired, in the header with its status dot and no footer.",
    "file": "examples/tool-approval/expired.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use `loading` while the decision is being sent: Update shows its spinner and both buttons are inert until the parent sets the outcome.",
+   "file": "examples/tool-approval/loading.vue"
   },
   {
    "name": "Editable",
    "title": "Editable",
    "group": "Behavior",
-   "summary": "Use when the reader may correct the arguments before approving, here a list of URLs to purge: the arguments open in a code field, Purge stays disabled while the JSON does not parse, and once approved the field stays read-only with the arguments that ran.",
+   "summary": "Use when the reader may correct the arguments before approving, here a list of URLs to purge: the arguments open in a code field under Details, Purge stays disabled while the JSON does not parse, and once approved the field stays read-only with the arguments that ran.",
    "file": "examples/tool-approval/editable.vue"
   }
  ]

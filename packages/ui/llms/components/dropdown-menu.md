@@ -57,6 +57,7 @@
 | `error` | `string` | `''` | false | Message of a failed load; non-empty shows it with a Try again button that emits `retry`. |
 | `moreRows` | `boolean` | `false` | false | More actions exist after the last one: a Load more button emits `load-more`. |
 | `loadingMore` | `boolean` | `false` | false | The next actions are loading: a loading-more row replaces the Load more button. |
+| `moreCount` | `number` | `0` | false | Actions the next load brings. Above zero Load more reads Load N more. |
 | `emptyTitle` | `string` | `''` | false | Text shown when the menu has no items; empty uses the locale catalog. |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title. |
 | `noMatch` | `string` | `''` | false | Text shown when a search narrows the items to none; set it only while a search is active. |
@@ -151,7 +152,7 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
 - `start` and `end` follow the text direction: under `dir="rtl"`, `align="start"` lines the panel up with the trigger's right edge and `side="end"` opens on the left
 - Anchor: when an element marked `data-slot="dropdown-menu-anchor"` inside the root wraps the trigger, the panel is positioned against that element instead of the trigger (the nearest one to the trigger), so a menu opened by one segment of a compound control lines up with the whole control (`SplitButton`). Focus still returns to the trigger
 - Extension points: every part's root carries `data-slot` with its own name (`dropdown-menu`, `dropdown-menu-trigger`, `dropdown-menu-group`, `dropdown-menu-item`, `dropdown-menu-sub`, `dropdown-menu-sub-trigger`, `dropdown-menu-sub-content`); the compound exports `useDropdownMenuContext` and the `DropdownMenuContext` type for a custom part.
-- List state (`contributing/docs/CODE_QUALITY.md` § 3.7): inside the open panel, after the `role="menu"` element, a `ListState` of size `small` shows, in this order, the loading row (`loading`), the failed row with Try again (`error`, emits `retry`), the empty row (`emptyTitle`, `emptyDescription`) or the no-match row (`noMatch`) when the menu has no items, and the Load more button or the loading-more row after the items (`moreRows`, `loadingMore`, emits `load-more`). The row count is the number of top-level items mounted (from `items` or slotted, counted through `useItemRegistry`; items of a sub-menu do not count). The menu has no typed search of its own, so the list reads as filtered (no-match instead of empty, result counts announced) while `noMatch` is non-empty. `aria-busy="true"` is on the `role="menu"` element while `loading` or `loadingMore`. The state is announced through the page's one live region (`useAnnouncer`); the panel has no `aria-live` of its own.
+- List state (`contributing/docs/CODE_QUALITY.md` § 3.7): inside the open panel, after the `role="menu"` element, a `ListState` of size `small` shows, in this order, the loading row (`loading`), the failed row with Try again (`error`, emits `retry`), the empty row (`emptyTitle`, `emptyDescription`) or the no-match row (`noMatch`) when the menu has no items, and the Load more button or the loading-more row after the items (`moreRows`, `loadingMore`, emits `load-more`; `Load N more` with `moreCount`). The load-more row drops its inline padding and cancels the panel's bottom padding, so its divider runs from one panel edge to the other and the full-width button sits `--spacing-2xs` below the divider and `--spacing-2xs` above the panel edge (or the footer). The row count is the number of top-level items mounted (from `items` or slotted, counted through `useItemRegistry`; items of a sub-menu do not count). The menu has no typed search of its own, so the list reads as filtered (no-match instead of empty, result counts announced) while `noMatch` is non-empty. `aria-busy="true"` is on the `role="menu"` element while `loading` or `loadingMore`. The state is announced through the page's one live region (`useAnnouncer`); the panel has no `aria-live` of its own.
 - Disabled with a reason: `data-disabled-reason` on an item whose `disabled` and `disabledReason` are both set.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, an option's `command` registers nothing and its key hint is not drawn; the `trailing` slot shows instead when the option has one.
 
@@ -343,3 +344,9 @@ File: `examples/dropdown-menu/auto-placement.vue`
 Use it when the trigger is not a Button, such as row actions or an account avatar. `DropdownMenu.Trigger` is abstract: it wires `aria-haspopup`, `aria-expanded`, `aria-controls` and the open and close click onto whatever element you put inside its default slot; here it wraps an `IconButton` (row actions) and an `Avatar` (account menu).
 
 File: `examples/dropdown-menu/custom-triggers.vue`
+
+#### Profile
+
+Use it for the account menu of a console: a header group with the name, email and current workspace, a Switch account action with its shortcut, personal pages, a Theme row holding a switcher, Docs and Log out with trailing glyphs, and an upgrade action above the system status.
+
+File: `examples/dropdown-menu/profile.vue`

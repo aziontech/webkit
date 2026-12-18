@@ -12,7 +12,7 @@
   },
   {
    "name": "Empty",
-   "summary": "A rule set that has not matched any request: no threshold settings, and an EmptyState saying matches appear as traffic arrives.",
+   "summary": "A rule set that has not matched any request: no threshold settings, and a ListState saying matches appear as traffic arrives.",
    "file": "blocks/view/view-waf-tuning/variants/empty.vue"
   },
   {

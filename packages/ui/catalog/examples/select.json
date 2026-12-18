@@ -81,7 +81,7 @@
    "name": "LoadMore",
    "title": "Load more",
    "group": "States",
-   "summary": "Use when the options come in pages: `more-rows` on `Select.Content` adds Load more after the options, which emits `load-more`.",
+   "summary": "Use when the options come in pages: `more-rows` on `Select.Content` adds Load more after the options, which emits `load-more`; `more-count` makes it read Load 3 more.",
    "file": "examples/select/load-more.vue"
   },
   {
@@ -130,7 +130,7 @@
    "name": "WithSearchAndFooter",
    "title": "With search and footer",
    "group": "Compositions",
-   "summary": "Use when the person may need to find or add an option: the `#search` and `#footer` slots on `Select.Content` host a filter input and an Add region action that adds the searched name, selects it and closes the list (unavailable, with its reason, while the search is empty); the option list scrolls between them.",
+   "summary": "Use when the person may need to find or add an option: the `#search` slot and the footer action of `Select.Content` host a filter input and an Add region row (`action-label`, `@action`, start aligned with the options) that adds the searched name and selects it, unavailable through `action-disabled-reason`, with its reason, while the search is empty; the option list scrolls between them.",
    "file": "examples/select/with-search-and-footer.vue"
   }
  ]

@@ -105,6 +105,6 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 ### Default
 
-Use it on any page with keyboard shortcuts, so a person can find them. The page registers its shortcuts with `useShortcuts` in two groups; `?` or the trigger opens the generated list, `/` focuses the search field and `⌘S` / `Ctrl S` saves.
+Use it on any page with keyboard shortcuts, so a person can find them: a button opens the dialog, which lists every shortcut the page registers with `useShortcuts`, in their groups; `?` opens it too.
 
 File: `examples/shortcuts-dialog/default.vue`

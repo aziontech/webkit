@@ -25,7 +25,8 @@
   "Any labelled form control: a text input, a select, a textarea, a password, a phone number, a slider.",
   "A checkbox, radio or switch with its label beside it (`orientation=\"horizontal\"`).",
   "A selectable checkbox or switch card: `Field.Label` wrapping a horizontal `Field` (replaces the v5 `*-block` variants). For one choice among cards use `RadioGroup variant=\"card\"`, never a radio inside a `Field.Label`.",
-  "A group of related controls under one caption (`Field.Set` + `Field.Legend`), or a form section (`Field.Group`)."
+  "A group of related controls under one caption (`Field.Set` + `Field.Legend`), or a form section (`Field.Group`).",
+  "Rarely changed settings folded under one caption (`Field.Set collapsible`, Advanced settings), with a `Field.Description` that states the values in effect while it is closed."
  ],
  "avoidWhen": [
   "A control with no visible label inside a toolbar or a table cell: render the control alone with an `aria-label`.",
@@ -153,6 +154,13 @@
    "group": "Compositions",
    "summary": "Use it to group related fields under one caption. `Field.Set` + `Field.Legend` group the fields; a nested set with `type=\"label\"` groups a radio choice. `Field.Group` stacks the fields and `Field.Separator` divides them.",
    "file": "examples/field/fieldset.vue"
+  },
+  {
+   "name": "CollapsibleFieldSet",
+   "title": "Collapsible field set",
+   "group": "Compositions",
+   "summary": "Use it to fold rarely changed settings under Advanced settings. `<Field.Set collapsible v-model:open>` turns the `Field.Legend` into the disclosure button (a chevron that turns 90°, `aria-expanded` and `aria-controls`), and the `Field.Group` grows from a `0fr` grid row. The `Field.Description` under the legend stays visible and states the values in effect, so a reader who never opens it still knows what will happen.",
+   "file": "examples/field/collapsible-field-set.vue"
   },
   {
    "name": "InputGroup",

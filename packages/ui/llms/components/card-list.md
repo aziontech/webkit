@@ -31,6 +31,7 @@
 - [table](table.md): the same collection as rows; same item and selection model.
 - [property-filter](property-filter.md), `collection-preferences`, `pagination`: the controls around it.
 - [card](card.md): one standalone card.
+- [list-state](list-state.md): draws the loading, failed and empty states; pass `loading` and `error` here instead of placing a ListState or an EmptyState beside the list.
 
 ## Props
 
@@ -66,7 +67,7 @@
 ## States
 
 - Visual states: `default`, `selected`, `loading`, `empty`, `error`
-- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws two rows of placeholder cards (six in the markup; the cards past the second row are hidden at one and two columns) and sets `aria-busy`. Each placeholder card has the card anatomy: a title bar (with a selection-control square when `selectionMode` is not `none`) over `loadingFields` label and value pairs in a 2:3 grid, so the grid keeps its height when the cards arrive; with `selectionMode="multiple"` a placeholder select-all row (`__select-all-loading`, `aria-hidden`) holds the select-all's place. Loading, empty and failed keep one box: each state is as tall as the two placeholder rows for `loadingFields`, and at least 15rem (`--card-list-state-height` on the root), and the empty and failed blocks centre in it, so the list does not jump when the load ends or fails (R2-E3-1). Empty (no data) draws the neutral `EmptyState` (`cardList.emptyTitle`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `cardList.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
+- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws two rows of placeholder cards (six in the markup; the cards past the second row are hidden at one and two columns) and sets `aria-busy`. Each placeholder card has the card anatomy: a title bar (with a selection-control square when `selectionMode` is not `none`) over `loadingFields` label and value pairs in a 2:3 grid, so the grid keeps its height when the cards arrive; with `selectionMode="multiple"` a placeholder select-all row (`__select-all-loading`, `aria-hidden`) holds the select-all's place. Loading, empty and failed keep one box: each state is as tall as the two placeholder rows for `loadingFields`, and at least 15rem (`--card-list-state-height` on the root), and the empty and failed blocks centre in it, so the list does not jump when the load ends or fails (R2-E3-1). The states render through the shared `ListState` part at `size="medium"` (test id `__state`, so `__state__loading`, `__state__error`, `__state__retry`, `__state__empty`), the list state contract every Azion UI list follows: the placeholder cards sit in its `loading` slot, and it announces each state through the page announcer. Empty (no data) draws ListState's neutral block (`az-layout-grid`, `cardList.emptyTitle`, `cardList.emptyDescription`), or the `empty` slot through ListState's `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to ListState's danger block (`role="none"`, announced through the page announcer) with `cardList.errorTitle` as `errorTitle`, the `error` message and a secondary Try again button that emits `retry`, shown while the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
 - `data-state` on each card: `selected` | `unselected`; `data-selected` when selected
 - `data-selection` on the root mirrors `selectionMode`; `aria-busy` while loading
 
@@ -94,7 +95,7 @@
 | `cardList.emptyTitle`       | No items yet                | `empty` slot  |
 | `cardList.emptyDescription` | Items you create show here. | `empty` slot  |
 | `cardList.errorTitle`       | Could not load the items    | —             |
-| `cardList.retry`            | Try again                   | —             |
+| `listState.retry`           | Try again                   | —             |
 
 - Formatting: none; the slots format the item's fields.
 

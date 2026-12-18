@@ -109,6 +109,7 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
 - ARIA: the root is a `nav` landmark. A panel trigger is a disclosure button: `aria-expanded` reflects its panel and, while open, `aria-controls` names the panel (`role="region"`, labelled by its trigger through `aria-labelledby`); it carries no `aria-haspopup`, since the panel is navigation, not a menu. A link trigger carries `aria-current="page"` when `active`. Tests: `navigation-menu.test.ts` › axe on the closed bar, the open panel and the vertical menu.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
+- Pointer input: a mouse hovers to open (hover-intent `delay`, `close-delay`) and a click on a trigger opened by hover keeps its panel open, as with Radix. A touch or pen press ignores every hover handler of the triggers and the panel (`pointerenter` and `pointerleave` fire on touch too), so a tap on a panel trigger toggles its panel open and closed, a tap on another trigger switches, and a tap outside or on a panel link closes it. A press on the open trigger is not an outside press.
 - Touch target ≥40×40 px where the control is interactive; a `Trigger` grows to 44 px tall on a coarse pointer (`pointer-coarse:min-h-11`), like `Tabs.Trigger` and the `SidebarMenu` rows.
 - WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
@@ -129,12 +130,22 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 ### Default
 
-Use it for the main navigation header of a site, composed from the menu primitives. Hover, tap or focus the "Solutions" and "Products" triggers to open their panels in the shared portal viewport; "Pricing" and "Contact" are plain link triggers. Below the sm breakpoint (40rem) "Contact" moves from the bar into the "Products" panel, so the row never wraps and the link stays one tap away.
+Use it for the main navigation of a site, composed from the primitives in a site bar: "Solutions" and "Products" open their panels in the shared portal viewport, laid out in columns of entries with an icon, a title and a description, and "Pricing" and "Contact" are plain link triggers. Hover, tap or focus a trigger to open it; on a touch screen a tap opens the panel and a second tap closes it. Below the sm breakpoint (40rem) "Contact" moves from the bar into the "Products" panel, so the row never wraps and the link stays one tap away.
 
 File: `examples/navigation-menu/default.vue`
 
-### Active page
+### States
+
+#### Active page
 
 Use `active-key` on the root to mark the page you are on: "Pricing" carries `aria-current="page"` and the active look, with no `active` prop on its link. Moving `active-key` to "functions" would mark that entry inside the Products panel instead; each item compares its own value, so only the two items that change re-render.
 
 File: `examples/navigation-menu/active-page.vue`
+
+### Compositions
+
+#### From data
+
+Use it when the menu comes from data: an array of menus, each with a value, a label and its entries, and an array of plain links. A `v-for` renders each menu as an item with a trigger and a panel of entries, and each link as a link trigger, so adding an entry is a line in the array.
+
+File: `examples/navigation-menu/from-data.vue`

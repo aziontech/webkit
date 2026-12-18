@@ -19,7 +19,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Facts that help recognize it: size, rows, language (`2.4 KB · JSON`)."
+   "doc": "Facts that help recognize it: size, rows, language (`2.4 KB, JSON`)."
   },
   {
    "name": "icon",
@@ -78,5 +78,5 @@
  "useWhen": ["The assistant produced an artifact the reader may copy, download or open: a rules file, a CSV export, a command, a generated function."],
  "avoidWhen": ["Short code inside the prose of a response: fenced code in `StreamingResponse` (rendered as `CodeBlock`).","A resource that already exists in the product: link to its page; this card is for generated content.","Uploads the reader attached: `file-dropzone` items or chips in `PromptInput`'s attachments."],
  "related": ["`code-block`: the usual inline preview body.","`drawer`: where an `open` artifact is shown in full.","`chat-message`: artifacts stack under the response, not inside its bubble."],
- "bestPractices": ["Stack artifacts below the message text, one card each; do not nest them in the bubble.","Keep artifact actions in the card and message actions in `ChatMessage.Actions`.","Express sizes in KB, MB or GB in `meta`.","Long or editable content opens (canvas); the inline body stays a preview."]
+ "bestPractices": ["Stack artifacts below the message text, one card each; do not nest them in the bubble.","Keep artifact actions in the card and message actions in `ChatMessage.Actions`.","Express sizes in KB, MB or GB in `meta`.","Pick the `icon` for what the file is, never a generic one when a specific glyph exists: `az az-sql` for a SQL query (`az az-sql-database` only when it means the Azion SQL Database product), `az az-json` for JSON, `az az-table` for a CSV export or table data, `az az-markdown` for a Markdown document, `az az-file` for any other written document, `az az-code` for source code, `az az-terminal` for a shell command, `az az-image` for an image and `az az-file-pdf` for a PDF.","Long or editable content opens (canvas); the inline body stays a preview."]
 }

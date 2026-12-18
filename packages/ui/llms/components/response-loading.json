@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "Use ResponseLoading only while a generative AI answer is being produced; never for loading product data, which uses Skeleton (known shape), Spinner (inline) or Progress (measurable). The loading state of a generative AI response (Cloudscape generative AI loading states and loading bar, AI Elements Loader): visible loading text, `Generating a response`, `Loading list of workloads` paired with three pulsing dots (`inline`, for text) or an indeterminate bar (`bar`, where a table, list or code block is about to appear). It waits `delay` milliseconds before showing anything, so a response that arrives within a second never flickers a loading state.",
+ "purpose": "Use ResponseLoading only while a generative AI answer is being produced; never for loading product data, which uses Skeleton (known shape), Spinner (inline) or Progress (measurable). The loading state of a generative AI response (Cloudscape generative AI loading states and loading bar, AI Elements Loader): visible loading text, `Generating a response`, `Loading list of workloads` paired with a `Spinner` (`inline`, for text) or a thin indeterminate bar (`bar`, where a table, list or code block is about to appear). It waits `delay` milliseconds before showing anything, so a response that arrives within a second never flickers a loading state.",
  "setup": null,
  "useWhen": [
   "Processing: the model has the prompt but has produced nothing yet (`ChatMessage` renders it for `state=\"pending\"`).",
@@ -21,6 +21,7 @@
  ],
  "related": [
   "`chat-message`: renders this while `pending`.",
+  "`spinner`: the inline indicator it draws.",
   "`progress`: the indeterminate bar it draws.",
   "`reasoning`: thinking with a trace."
  ],
@@ -42,7 +43,7 @@
    "type": "'inline' | 'bar'",
    "default": "'inline'",
    "required": "false",
-   "doc": "`inline` pulses three dots beside the text (text responses); `bar` draws an indeterminate bar under it, where a table, list or code block is about to appear."
+   "doc": "`inline` spins a spinner beside the text (text responses); `bar` draws a thin indeterminate bar under it, where a table, list or code block is about to appear."
   },
   {
    "name": "delay",
@@ -62,7 +63,7 @@
    "name": "Default",
    "title": "Default",
    "group": "Variants",
-   "summary": "Use while a text response is being generated: `variant=\"inline\"`, the default, pulses three dots beside `Generating a response`, shown only after the default one-second delay so a fast response never flickers.",
+   "summary": "Use while a text response is being generated: `variant=\"inline\"`, the default, shows a spinner beside the shimmering text `Generating a response`, shown only after the default one-second delay so a fast response never flickers.",
    "file": "examples/response-loading/default.vue"
   },
   {

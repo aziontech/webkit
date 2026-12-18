@@ -38,7 +38,7 @@
   "Keep the most used actions first; `visibleCount` moves the tail into More actions, never the head.",
   "Use a toggle only for a state the user can see change (wrapped lines); flip `pressed` in your `@toggle` handler: the component never stores it.",
   "Set `loading` on an action while its request runs instead of disabling the whole group.",
-  "Use `variant=\"ghost\"` on a surface that already has a border (a panel header) and `outline` on the canvas.",
+  "Use `variant=\"ghost\"` on a surface that already has a border (a panel header) and `outline` on the canvas; use `contained` to set the buttons in one framed box, with a divider between each pair.",
   "Do not mix text buttons into the group; a text action belongs beside it as its own `Button`."
  ],
  "props": [
@@ -58,10 +58,10 @@
   },
   {
    "name": "variant",
-   "type": "'ghost' | 'outline'",
+   "type": "'ghost' | 'outline' | 'contained'",
    "default": "'ghost'",
    "required": "false",
-   "doc": "Visual variant of every button."
+   "doc": "Visual variant: `ghost` or `outline` buttons, or `contained`, one framed box with dividers between the buttons."
   },
   {
    "name": "size",
@@ -114,6 +114,13 @@
    "group": "Variants",
    "summary": "`variant=\"outline\"` for a toolbar that sits beside other outlined controls, such as the actions above a table.",
    "file": "examples/button-group/outline.vue"
+  },
+  {
+   "name": "Contained",
+   "title": "Contained",
+   "group": "Variants",
+   "summary": "Use `variant=\"contained\"` when the actions belong together as one control, such as a pager: the buttons sit in one framed box with a divider between each pair, the frame belongs to the group and the buttons inside stay ghost, so no outline is doubled.",
+   "file": "examples/button-group/contained.vue"
   },
   {
    "name": "Sizes",

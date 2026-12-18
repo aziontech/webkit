@@ -100,7 +100,7 @@
   {
    "name": "default",
    "scope": "—",
-   "notes": "Body content under the description: a field, an alert."
+   "notes": "Body content under the header: a field, an alert, a list of what the action affects."
   },
   {
    "name": "actions",

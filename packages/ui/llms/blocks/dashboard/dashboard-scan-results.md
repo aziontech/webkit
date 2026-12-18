@@ -1,11 +1,11 @@
 # DashboardScanResults (`dashboard/dashboard-scan-results`)
 
-> A scan results dashboard: items sent for analysis, the verdict each one received and what is still waiting. A page heading with a Refresh IconButton sits over a row of six StatTiles (submitted, in analysis, last 24 hours, flagged, held for a verdict and open alerts), each with a Hint that defines it. Below, three cards share a row: a DonutChart of the verdicts (Clean, Suspicious, Flagged and Pending, in their status hues) with the item count in its center, a BarList of the sources the items came from, and a Card that sums up the deliveries held for a verdict and the items delivered before they were flagged, each with a link-styled Button that emits view-held or view-alerts. A Submissions card across the full width holds a PropertyFilter (free text plus status, verdict, source, name and first submitter, as in the Applications list) over a paginated DataTable: name, the verdict Tag, category, score, type, size, source, first submitter and last seen. Built from `PageHeader`, `StatTile`, `DonutChart`, `BarList`, `ChartCard`, `Card`, `DataTable`, `Tag`, `Button`, `PropertyFilter`, `Hint`, `IconButton`, `Skeleton` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> A scan results dashboard: items sent for analysis, the verdict each one received and what is still waiting. A page heading with a Refresh IconButton sits over a row of six StatTiles (submitted, in analysis, last 24 hours, flagged, held for a verdict and open alerts), each with a Hint that defines it. Below, three cards share a row: a DonutChart of the verdicts (Clean, Suspicious, Flagged and Pending, in their status hues) with the item count in its center, a BarList of the sources the items came from, and a Card that sums up the deliveries held for a verdict and the items delivered before they were flagged, each with a link-styled Button that emits view-held or view-alerts. A Submissions card across the full width holds a PropertyFilter (free text plus status, verdict, source, name and first submitter, as in the Applications list) over a paginated DataTable: name, the verdict Tag, category, score, type, size, source, first submitter and last seen. Built from `PageHeader`, `StatTile`, `DonutChart`, `BarList`, `ChartCard`, `Card`, `DataTable`, `Tag`, `Button`, `PropertyFilter`, `Hint`, `IconButton`, `Skeleton`, `EmptyState` and `ListState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-scan-results")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DonutChart](../../components/donut-chart.md), [EmptyState](../../components/empty-state.md), [FileSize](../../components/file-size.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellTime`, [Tag](../../components/tag.md), `use-collection`, `use-locale`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DonutChart](../../components/donut-chart.md), [EmptyState](../../components/empty-state.md), [FileSize](../../components/file-size.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellTime`, [Tag](../../components/tag.md), `use-collection`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -101,7 +101,7 @@ Paginated: name, verdict, category, score, type, size, source, first submitter a
 size and dates in tabular figures. The table sets `stackable`: on a phone each submission becomes a
 card of label and value lines, so the verdict is never cut off.
 
-### N. Empty regions — `EmptyState` (required)
+### N. Empty regions — `EmptyState`, `ListState` (required)
 
 `No verdict yet` / `Verdicts appear once the first item finishes its analysis.` in the donut,
 `No items yet` in sources, and `No matching items` / `Change or clear the filters.` in the table.
@@ -197,7 +197,7 @@ Then delete `sample.ts` and its import.
 - Loading: `loading`; tiles, donut and bar list render their own `Skeleton`, the summary card holds Skeleton lines and the table shows Skeleton rows.
 - Empty: nothing submitted yet (a zero `summary`, `[]` splits and `submissions`); tiles read zero, verdicts and sources keep their box with an `EmptyState`, and the Submissions card drops the filters and the table for one `EmptyState`.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
-- SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions filter token that matches no item; the figures and charts stay and the table says No matching items.
+- SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions filter token that matches no item; the figures and charts stay and the table's `ListState` says No matching items.
 
 ## Related
 
@@ -210,7 +210,7 @@ Then delete `sample.ts` and its import.
 - `Default` — primary (the files below)
 - `Loading` — While the results load, the tiles, the donut and the bar list render their own Skeleton, the summary holds Skeleton lines and the table shows Skeleton rows, so the page does not reflow when data arrives.
 - `Empty` — Nothing has been sent for analysis yet. The tiles read zero, the verdicts and sources keep their box with an EmptyState, and the Submissions card drops the filters and the table for one EmptyState that says what fills it.
-- `SubmissionsNoMatch` — A Submissions filter token that matches no item: the figures and charts keep the period, and the table keeps its PropertyFilter over an empty state that says No matching items.
+- `SubmissionsNoMatch` — A Submissions filter token that matches no item: the figures and charts keep the period, and the table keeps its PropertyFilter over a ListState that says No matching items.
 - `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-scan-results", { variant })`, or the file under `blocks/dashboard/dashboard-scan-results/variants/`.

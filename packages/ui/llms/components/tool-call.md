@@ -48,10 +48,6 @@
 | `input` | — | The parameters the tool is called with (`CodeBlock` with `show-label`, so its title bar holds the Copy, or `KeyValueList`). |
 | `output` | — | What the tool returned, or the error it failed with: a `CodeBlock` with `show-label`, or plain text. |
 
-## Sub-components
-
-_None. Exports: `"./tool-call"`; type `ToolCallStatus`. Composed DS components: `status-indicator`._
-
 ## v-model
 
 | Model          | Type      | Default     | Emits         | Notes                                                                                     |
@@ -63,19 +59,23 @@ _None. Exports: `"./tool-call"`; type `ToolCallStatus`. Composed DS components: 
 - `data-status` mirrors `status`; `data-state="open|closed"` only when a slot makes it expandable.
 - Status mapping: `pending` neutral, `streaming` neutral with spinner (`Preparing…`), `running` info with spinner (`Running…`), `success` success, `error` danger, `canceled` neutral, `denied` warning. Every status is distinct in text, never by color or spinner alone.
 - Without `input` / `output` the row is static (no button).
+- `loading`, `disabled`, `readonly`, `invalid` and `empty` do not apply: `status` carries the call's progress (`streaming`, `running`) and its outcome, and the trigger is the only control.
+- Row anatomy: the tool glyph in a 24 px box (the same box as `ToolApproval`'s, one step smaller for a row), the title and the name, the chevron (only when expandable), the status at the inline end. The details hang under a rule that runs from the centre of the glyph box.
 
 ## Accessibility
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the trigger.
+- Visible focus: the theme focus ring (`focus-ring`, the ring token) on the trigger.
 - Keyboard map: `Tab` to the trigger, `Enter` / `Space` toggles the details.
 - ARIA: the trigger is a `button` with `aria-expanded` / `aria-controls`; the status is a `StatusIndicator` inside a `role="status"` region the ToolCall owns (StatusIndicator itself is not live), so a change from Preparing to Running to Completed (or Canceled) is announced; Input and Output are `section`s labelled by their `h4`.
 - Status is conveyed in text, never by color alone.
+- Contrast: documented token pairs only. `--text-muted` on the canvas (`--bg-canvas`) for the title and the tool name, and on `--bg-surface-raised` for the name chip and the wrench box, pass WCAG 2.1 AA and their APCA targets; the hover colour is `--text-default`; the status is `StatusIndicator`'s own pair and always text.
+- Extension points: the root carries `data-slot="tool-call"` and the `data-testid` fallback `tool-call` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `ToolCallProps` and `ToolCallStatus` are exported.
 - WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 
-- Layout: logical utilities (`ms-auto` on the chevron, `text-start`).
-- Icons: wrench and chevron-down are not mirrored.
+- Layout: logical utilities (`ms-auto` on the status, `text-start`, `ms` and `border-s` on the details rule).
+- Icons: the wrench is not mirrored; the chevron is (it points to the inline end and turns down when open).
 - Keyboard: none.
 - User data: the tool name is `dir="ltr"` code.
 
@@ -99,7 +99,7 @@ _None. Exports: `"./tool-call"`; type `ToolCallStatus`. Composed DS components: 
 
 - Container queries: none.
 - Narrow: when the row has less than 12rem for the title beside the status, the status drops to its own line under the title, so the title keeps the row's width. The title wraps to two lines before it clamps, and the tool name drops to its own line under it when the row has no room for both, breaking anywhere instead of truncating, so the whole name always shows; the status stays visible.
-- Touch: 40 px row.
+- Touch: the trigger is 40 px tall and reaches 44 px on coarse pointers (`pointer-coarse:min-h-11`), as in `SubagentCard`.
 - Reflow: code in details scrolls inside its block.
 
 ## Examples
@@ -157,3 +157,11 @@ File: `examples/tool-call/denied.vue`
 Use when the reader may need to check what the tool received and returned: a completed call whose input and output open under the row as code, and a failed call opened by default so the reader sees the error.
 
 File: `examples/tool-call/with-details.vue`
+
+### Behavior
+
+#### Controlled
+
+Use `v-model:open` when the page owns which details are open: two calls whose details open from the parent, so one button shows or hides every input at once. The first call has no title and shows only the tool name.
+
+File: `examples/tool-call/controlled.vue`

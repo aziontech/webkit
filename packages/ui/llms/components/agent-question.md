@@ -74,63 +74,65 @@
 | --- | --- | --- |
 | `default` | — | Context the reader needs to answer, between the question and the control: a `CodeBlock`, a `KeyValueList`. |
 
-## Sub-components
-
-_None. Exports: `"./agent-question"`; types `AgentQuestionType`, `AgentQuestionStatus`,
-`AgentQuestionOption`. Private parts: `parts/agent-question-heading.vue` (title and description) and `parts/agent-question-choices.vue` (the option cards). Composed DS components: `radio-group` (`variant="card"`) for one pick, the `field` choice card (`FieldLabel` around a horizontal `Field` with a `Checkbox`, `FieldTitle` and `FieldDescription`) when `multiple`, a `Field` with its `FieldError` around the answer control, `kbd`, `input`, `button`, `status-indicator`;
-the title and description render through the shared `ai/lib/markdown-inline` renderer and
-`parseInline` from `ai/lib/parse-markdown` (the ones `tool-approval` uses), so backticks render as code
-(no HTML). Exposes `focus()`, which moves focus to the heading._
-
 ## States
 
 - `data-status` mirrors `status`; `data-type` mirrors `type`.
 - Layout: the body holds the title and description (with the `Question n of m` counter at the inline end when `questionCount` is above 1), the slot, and the control in a `Field` with its `FieldError`; the footer, ruled above, holds the buttons or the outcome.
-- Choice: the library's own choice cards, stacked: `RadioGroup variant="card"` for one pick, the `Field` choice card with a `Checkbox` when `multiple`; each shows the label, its description under it, and the option's letter in a `Kbd` at the inline end. Picked, hover, invalid and disabled looks come from those components. Pressing an option's letter while focus is in the options picks it (toggles it when `multiple`) and focuses it; the letters follow the keyboard-shortcuts switch, and the `Kbd` hides with it.
-- `pending`: the control for `type`, then Back (outline, at the inline start, from question 2 on), Skip (ghost, when `skippable`) and Submit (primary) at the inline end; Submit stays enabled: the answer is validated when it is submitted, never before. An empty or blank submit sends nothing, marks the `Field` invalid, shows `FieldError` (`Pick an answer.` on `choice`, `Enter an answer.` on `text`) and moves focus to the first control; the error clears as soon as there is an answer, and when `status` changes. A `confirm` question shows No (outline) and Yes (primary) instead of Submit, both submit.
+- Choice: the library's own choice cards, stacked: `RadioGroup variant="card"` for one pick, the `Field` choice card with a `Checkbox` when `multiple`; each shows the label, its description under it, and the option's letter in a `Kbd` at the inline end. Picked, hover, invalid and disabled looks come from those components. The whole card is the hit area: a click anywhere on it (label, description, letter, padding) picks the option, or toggles it when `multiple`, because each card's `label` points at its own control's id. Pressing an option's letter while focus is in the options picks it (toggles it when `multiple`) and focuses it; the letters follow the keyboard-shortcuts switch, and the `Kbd` hides with it.
+- `pending`: the control for `type`, then Back (outline, at the inline start, from question 2 on), Skip (ghost, when `skippable`) and Submit (primary) at the inline end; Submit stays enabled: the answer is validated when it is submitted, never before. An empty or blank submit sends nothing, marks the `Field` invalid, shows `FieldError` (`Select an answer.` on `choice`, `Enter an answer.` on `text`) and moves focus to the first control; the error clears as soon as there is an answer, and when `status` changes. A `confirm` question shows No (outline) and Yes (primary) instead of Submit, both submit.
 - `running`: controls and buttons inert, Submit (or the pressed confirm button) in its loading state, `aria-busy="true"` on the card.
 - `error`: like `pending`, plus the send error in the answer field's `FieldError` (on `confirm`, which has no field, a `FieldError` under the body); the control is `invalid` and described by it.
 - `success`: a `StatusIndicator` (success) reading `Answered: <answer>`, where the answer is the picked option's label (the picked labels joined with commas when `multiple`; or the raw `modelValue` when it matches no option), the typed text, or the label of the confirm button that was pressed (`submitLabel` / `declineLabel` when set, otherwise the catalog Yes / No). The answer is isolated for bidirectional text: the card passes the answer to `{answer}` already wrapped in U+2068 FIRST STRONG ISOLATE … U+2069 POP DIRECTIONAL ISOLATE, because `StatusIndicator`'s `label` has no slot for a `bdi`; the catalog strings carry no isolates. A long answer is truncated to one line by `StatusIndicator`; the label text in the DOM and the announcement carry the full answer. An empty answer reads `Answered`.
 - `skipped`, `canceled`: a `StatusIndicator` (neutral) reading `Skipped` or `Question canceled`.
+- Review of a run: once the card has shown more than one question of a run of two or more and its current `status` is `success`, `skipped` or `canceled` (on any question, not only the last: a run canceled at question 2 of 3 reviews questions 1 and 2, because the card does not check `questionNumber` against `questionCount`), the footer adds, at the inline end, the position (`3 of 3`, muted, tabular figures) and a contained `ButtonGroup` with Previous answer and Next answer (chevrons, disabled at the ends). Each step shows that question's title, description and outcome (`Answered: …`, `Skipped`), read from what the card recorded while the props changed: nothing new is passed. The header counter and the body slot hide while reviewing (the slot belongs to the last question). The review resets to the last question when `questionNumber` or `status` changes, and the record clears when `questionNumber` drops below 1 or `questionCount` below 2. A card mounted only in its final state has recorded one question and shows no review. On a narrow card the review wraps under the outcome, still at the inline end.
 - Each outcome is announced through the page's one polite live region (`useAnnouncer`); an error is announced by `FieldError` itself (`role="alert"`).
 - The answer is kept when the status goes from `error` back to `pending` (or `running`): the model is never cleared by the card.
-- A `choice` question with empty `options` renders no options; Submit stays disabled and only Skip (when `skippable`) can move the run on. The block must pass options.
-- States the card does not have: no `disabled` or `readonly` (`status="running"` makes it inert), no `loading` prop (`status="running"` is the loading state), no `invalid` prop (the control is invalid only while its `FieldError` shows), and no empty state.
+- A `choice` question with empty `options` renders no options; Submit stays enabled, and pressing it shows `Select an answer.` and sends nothing, so only Skip (when `skippable`) can move the run on. The block must pass options.
+- `status="running"` is the card's loading state: the card has no `loading` prop, so the Loading example sets `status="running"`; the controls are inert, Submit (or the pressed Yes or No) shows its loading state and the card is `aria-busy`.
+- Not applicable: `disabled` and `readonly` (`status="running"` makes it inert), `loading` (it is `running`), `invalid` (the control is invalid only while its `FieldError` shows), and empty (a `choice` with no options is the block's mistake, see above).
 
 ## Accessibility
 
 - Visible focus: an option card shows the focus ring of `RadioGroup` or `Checkbox` while its control has keyboard focus; the field and the buttons keep their own rings; the heading shows `focus-visible:ring-2 focus-visible:ring-(--ring-color)` when `focus()` moves focus to it.
-- Keyboard map: `Tab` through the body slot, the control, Back, Skip and Submit; arrow keys move the choice inside the radio group (Tab walks the checkboxes when `multiple`); a letter key (`A`, `B`, `C`…) picks that option while focus is in the options, when keyboard shortcuts are on; `Space` on a focused option picks it and does not submit; `Enter` in the text field or on a focused option submits the answer through the card's form (the browser's implicit submission, with the same check as Submit: an empty answer shows its `FieldError` instead of sending, and nothing is sent while the card is `running`); `Enter` / `Space` activates a button. No focus trap, no initial focus.
+- Keyboard map: `Tab` through the body slot, the control, Back, Skip and Submit; arrow keys move the choice inside the radio group (Tab walks the checkboxes when `multiple`); a letter key (`A`, `B`, `C`…) picks that option while focus is in the options, when keyboard shortcuts are on; `Space` on a focused option picks it and does not submit; `Enter` in the text field or on a focused option submits the answer through the card's form (the browser's implicit submission, with the same check as Submit: an empty answer shows its `FieldError` instead of sending, and nothing is sent while the card is `running`); `Enter` / `Space` activates a button. In a resolved run's review, `Tab` reaches the answers toolbar (one tab stop); `ArrowRight` / `ArrowLeft` move between Previous answer and Next answer (swapped under `dir="rtl"`), `Enter` / `Space` page, and when the pressed button becomes disabled at an end, focus moves to the other one. No focus trap, no initial focus.
 - Focus across status changes: while `running`, the pressed button keeps focus (its loading state is `aria-disabled`, not native `disabled`). When a status change disables or removes the control that holds focus (`Enter` in the field, then `running`; the receipt replacing the buttons on `success`, `skipped` or `canceled`), focus moves to the heading, never to the body.
-- ARIA: the root is a `div` with `role="group"`, labelled by its `h3` title (`aria-labelledby`) and described by the description (`aria-describedby`). The control and the buttons sit in an unnamed `form` (no accessible name, so no form landmark per card), which gives `Enter` in the field its submit. The `h3` carries `tabindex="-1"`: the target of `focus()`, kept out of the Tab order. The option cards are `label`s around native radios (a `radiogroup`) or checkboxes (a `group`), each named by its label and described by its description; the letter `Kbd` is `aria-hidden`, and a checkbox carries `aria-keyshortcuts` while shortcuts are on. Back is `type="button"`. The option group and the text field are labelled by the title; the `FieldError` is linked with `aria-describedby` and the control is `aria-invalid` (the radio group on `choice`, each checkbox when `multiple`, the field on `text`; on `confirm`, which has no field, the root group's `aria-describedby` adds the `FieldError` and the No and Yes buttons are not marked invalid); Back, Skip and No are `type="button"`, so implicit submission only ever uses Submit; `aria-busy` while `running`; the outcome and the error are announced through `useAnnouncer`; outcomes are text, never color alone.
-- Contrast from the theme's documented pairs only; touch targets come from `Button` and `Input` (44 px on coarse pointers), and an option card is at least 48 px tall.
+- ARIA: the root is a `section` with `role="group"`, labelled by its `h3` title (`aria-labelledby`) and described by the description (`aria-describedby`). The control and the buttons sit in an unnamed `form` (no accessible name, so no form landmark per card), which gives `Enter` in the field its submit. The `h3` carries `tabindex="-1"`: the target of `focus()`, kept out of the Tab order. The option cards are `label`s around native radios (a `radiogroup`) or checkboxes (a `group`), each named by its label and described by its description; the letter `Kbd` is `aria-hidden`, and a checkbox carries `aria-keyshortcuts` while shortcuts are on. Back is `type="button"`. The option group and the text field are labelled by the title; the `FieldError` is linked with `aria-describedby` and the control is `aria-invalid` (the radio group on `choice`, each checkbox when `multiple`, the field on `text`; on `confirm`, which has no field, the root group's `aria-describedby` adds the `FieldError` and the No and Yes buttons are not marked invalid); Back, Skip and No are `type="button"`, so implicit submission only ever uses Submit; `aria-busy` while `running`; the outcome and the error are announced through `useAnnouncer`; each page of the review is announced the same way (`Question 2 of 3: Which paths? Answered: /login, /api`); the review buttons sit in a `toolbar` named `Your answers`; outcomes are text, never color alone.
+- Contrast from the theme's documented pairs only: `var(--text-default)` and `var(--text-muted)` on `var(--bg-surface)` (text), `var(--border-default)` on `var(--bg-surface)` (frame and footer rule), and the success and neutral pairs of `StatusIndicator`; outcomes are text, never color alone.
+- Touch targets come from `Button` and `Input` (44 px on coarse pointers), and an option card is at least 48 px tall.
+- Reduced motion: the card adds no motion; the components it composes carry their own `motion-reduce:` fallbacks.
+- Extension points: `data-slot="agent-question"` on the root (the private parts are not exported and carry none); a consumer `class` lands on the root, which is also where `data-testid` and every attribute go; `AgentQuestionProps`, `AgentQuestionType`, `AgentQuestionStatus` and `AgentQuestionOption` are exported from the `.vue`, and the root exposes `focus()`.
 
 ## Right-to-left
 
 - Layout: logical utilities only; the buttons and the counter align to the inline end, the option control sits at the inline start and its letter at the inline end.
-- Icons: none to mirror; the letters stay in Latin order.
+- Icons: the review chevrons mirror under `dir="rtl"` (directional glyphs); the letters stay in Latin order.
 - Keyboard: the options are native radios in a stacked group: ArrowDown and ArrowUp move to the next and previous option in both directions; ArrowLeft and ArrowRight follow the text direction (ArrowLeft moves to the next option under `dir="rtl"`), as native radios provide.
 - User data: code in the title and description is `dir="ltr"`; the typed answer keeps `dir="auto"` from `Input`; the card renders each option label in a `bdi`; the card passes the success receipt's answer to `{answer}` already wrapped in Unicode isolates (FSI … PDI); the catalog strings carry no isolates.
 
 ## Internationalization
 
-| Key                                  | English source                             | Override prop  |
-| ------------------------------------ | ------------------------------------------ | -------------- |
-| `agentQuestion.progress`             | `Question {index} of {count}`              | —              |
-| `agentQuestion.previous`             | `Back`                                     | —              |
-| `agentQuestion.submit`               | `Submit`                                   | `submitLabel`  |
-| `agentQuestion.yes`                  | `Yes`                                      | `submitLabel`  |
-| `agentQuestion.no`                   | `No`                                       | `declineLabel` |
-| `agentQuestion.skip`                 | `Skip`                                     | `skipLabel`    |
-| `agentQuestion.answered`             | `Answered: {answer}`                       | —              |
-| `agentQuestion.answeredWithoutValue` | `Answered`                                 | —              |
-| `agentQuestion.skipped`              | `Skipped`                                  | —              |
-| `agentQuestion.canceled`             | `Question canceled`                        | —              |
-| `agentQuestion.pickAnswer`           | `Pick an answer.`                          | —              |
-| `agentQuestion.enterAnswer`          | `Enter an answer.`                         | —              |
-| `agentQuestion.error`                | `The answer could not be sent. Try again.` | `error`        |
+| Key                                  | English source                                   | Override prop  |
+| ------------------------------------ | ------------------------------------------------ | -------------- |
+| `agentQuestion.progress`             | `Question {index} of {count}`                    | —              |
+| `agentQuestion.previous`             | `Back`                                           | —              |
+| `agentQuestion.submit`               | `Submit`                                         | `submitLabel`  |
+| `agentQuestion.yes`                  | `Yes`                                            | `submitLabel`  |
+| `agentQuestion.no`                   | `No`                                             | `declineLabel` |
+| `agentQuestion.skip`                 | `Skip`                                           | `skipLabel`    |
+| `agentQuestion.answered`             | `Answered: {answer}`                             | —              |
+| `agentQuestion.answeredWithoutValue` | `Answered`                                       | —              |
+| `agentQuestion.skipped`              | `Skipped`                                        | —              |
+| `agentQuestion.canceled`             | `Question canceled`                              | —              |
+| `agentQuestion.pickAnswer`           | `Select an answer.`                              | —              |
+| `agentQuestion.answers`              | `Your answers`                                   | —              |
+| `agentQuestion.previousAnswer`       | `Previous answer`                                | —              |
+| `agentQuestion.nextAnswer`           | `Next answer`                                    | —              |
+| `agentQuestion.position`             | `{index} of {count}`                             | —              |
+| `agentQuestion.reviewed`             | `Question {index} of {count}: {title} {outcome}` | —              |
+| `agentQuestion.enterAnswer`          | `Enter an answer.`                               | —              |
+| `agentQuestion.error`                | `The answer could not be sent. Try again.`       | `error`        |
 
-- Formatting: none.
+- Formatting: `{index}` and `{count}` (`progress`, `position`, `reviewed`) are numbers formatted by `t()` through `Intl.NumberFormat` for the active locale; the answer, title and outcome are user text, never formatted.
 
 ## Responsive
 
@@ -145,7 +147,7 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 ### Default
 
-Use it when the agent needs several answers before it can go on. Three questions in a row, counted `Question 1 of 3`: pick one environment, then every path to protect (checkboxes), then what to do with a blocked request. Each option is a card lettered A, B, C, and the letter picks it; Next sits in the footer, and the last answer applies the rules.
+Use it when the agent needs several answers before it can go on. Three questions in one card, counted `Question 1 of 3`: select one environment, then every path to protect (checkboxes), then what to do with a blocked request. Each option is a card lettered A, B, C: click anywhere on it or press its letter, then Enter to go on. The app keeps one card mounted and swaps its props per question; once the last answer applies the rules, the footer pages back through every answer (`3 of 3`, previous and next).
 
 File: `examples/agent-question/default.vue`
 
@@ -185,7 +187,7 @@ File: `examples/agent-question/error.vue`
 
 #### Choice
 
-Use the default `type="choice"` when the reader picks one answer from a short list of option cards. The submit button names its outcome.
+Use the default `type="choice"` when the reader picks one answer from a short list of option cards. An option that does not apply stays visible, disabled, with its reason as its description. The submit button names its outcome.
 
 File: `examples/agent-question/choice.vue`
 
@@ -197,12 +199,12 @@ File: `examples/agent-question/multiple.vue`
 
 #### Text
 
-Use `type="text"` when the answer is a value the agent could not find, typed in a one-line field. The submit button names its outcome.
+Use `type="text"` when the answer is a value the agent could not find, typed in a one-line field. With `skippable`, the Skip button says what the agent assumes (`skip-label`). The submit button names its outcome.
 
 File: `examples/agent-question/text.vue`
 
 #### Confirm
 
-Use `type="confirm"` for a yes-or-no question. Its buttons say what each answer does (`submit-label`, `decline-label`).
+Use `type="confirm"` for a yes-or-no question. Its buttons say what each answer does (`submit-label`, `decline-label`), and the default slot shows what the answer changes, here the workload in a `KeyValueList`.
 
 File: `examples/agent-question/confirm.vue`

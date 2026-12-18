@@ -23,7 +23,8 @@
   "`use-collection`: filters, pages and selects; `cardListProps` is the binding.",
   "`table`: the same collection as rows; same item and selection model.",
   "`property-filter`, `collection-preferences`, `pagination`: the controls around it.",
-  "`card`: one standalone card."
+  "`card`: one standalone card.",
+  "`list-state`: draws the loading, failed and empty states; pass `loading` and `error` here instead of placing a ListState or an EmptyState beside the list."
  ],
  "bestPractices": [
   "Put the item's name, as a link to the item, in the `header` slot: it also names the selection control.",

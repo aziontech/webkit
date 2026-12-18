@@ -8165,3 +8165,277 @@ Budget-raise: sidebar-menu-sub-trigger 16.85 KB → 16.9 KB (measured 16.89 KB):
 Budget-raise: sidebar-menu-back 14.35 KB → 14.45 KB (measured 14.40 KB): `SidebarMenu.Back` reads the English `sidebarMenu` catalog, which gained the three scope strings (OD-1218-1).
 
 Budget-raise: sidebar-menu-filter 39.7 KB → 44.6 KB (measured 44.58 KB): `SidebarMenuFilter` now composes `ToggleGroup` for its In level / Everywhere scope switch, and searches the whole tree (OD-1218-1); a host loads it only when it declares the filter.
+
+## Standard pass port into ai (2026-12-18, F15-SP)
+
+The port of the standard pass (F15-SP-1) refines `Button` and `IconButton` (the press layer, the
+disabled cursor), `ListState` (error title, empty icon, heading level, Load N more), the pickers,
+`DropdownMenu`, `Popover`, `Tabs`, `Field` and the AI components, so every entry that bundles one
+of them grows. Each raise below is at most 5 % over its old limit and names the refined components
+it bundles; the limit is the measurement rounded up to 0.05 KB. `card-list`, `data-grid` and
+`command-empty` now count their entry only (`entryOnly`: they load `ListState` parts lazily), and
+`card-list` drops to 10.75 KB (measured 10.71 KB).
+
+Budget-raise: agent-setup-card 53.5 KB → 54.2 KB (measured 54.16 KB): it bundles the standard pass refinements of `CopyPromptButton`, `AgentSetupCard` and `IconButton` (F15-SP-1).
+
+Budget-raise: alert 7.35 KB → 7.4 KB (measured 7.37 KB): it bundles the standard pass refinements of `Button` and `IconButton` (F15-SP-1).
+
+Budget-raise: app-layout 27.3 KB → 27.5 KB (measured 27.48 KB): it bundles the standard pass refinements of `IconButton`, `DrawerContent` and `Drawer` (F15-SP-1).
+
+Budget-raise: article-body-section 61.1 KB → 61.3 KB (measured 61.29 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `Button` and `IconButton` (F15-SP-1).
+
+Budget-raise: article-highlight-section 14 KB → 14.05 KB (measured 14.02 KB): it bundles the standard pass refinements of `Button` and `IconButton` (F15-SP-1).
+
+Budget-raise: article-index-section 48.2 KB → 49.35 KB (measured 49.33 KB): it bundles the standard pass refinements of `ToggleGroup`, `Button` and `ListState` (F15-SP-1).
+
+Budget-raise: artifact-canvas 8.85 KB → 9.05 KB (measured 9.00 KB): it bundles the standard pass refinements of `IconButton` and `ArtifactCanvas` (F15-SP-1).
+
+Budget-raise: artifact-preview 7.95 KB → 8.05 KB (measured 8.03 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `ArtifactPreview` (F15-SP-1).
+
+Budget-raise: audio-player 11.25 KB → 11.3 KB (measured 11.26 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `Field` (F15-SP-1).
+
+Budget-raise: breadcrumb 36.4 KB → 36.55 KB (measured 36.51 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `DropdownMenu` and `BreadcrumbItem` (F15-SP-1).
+
+Budget-raise: breadcrumb-root 36.35 KB → 36.5 KB (measured 36.48 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `DropdownMenu` and `BreadcrumbItem` (F15-SP-1).
+
+Budget-raise: button-group 26.75 KB → 27.1 KB (measured 27.06 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `ButtonGroup` and `IconButton` (F15-SP-1).
+
+Budget-raise: capability-grid-section 9.95 KB → 10 KB (measured 9.96 KB): it bundles the standard pass refinements of `Button` (F15-SP-1).
+
+Budget-raise: chart 28.15 KB → 28.2 KB (measured 28.16 KB): it bundles the standard pass refinements of `Button` (F15-SP-1).
+
+Budget-raise: citation 13.7 KB → 13.8 KB (measured 13.75 KB): it bundles the standard pass refinements of `Citation` (F15-SP-1).
+
+Budget-raise: cli-terminal-section 46.8 KB → 47.25 KB (measured 47.23 KB): it bundles the standard pass refinements of `Button` and `IconButton` (F15-SP-1).
+
+Budget-raise: collection-preferences 36.25 KB → 36.5 KB (measured 36.46 KB): it bundles the standard pass refinements of `ToggleGroup`, `Button` and `IconButton` (F15-SP-1).
+
+Budget-raise: combobox 21.75 KB → 22.15 KB (measured 22.12 KB): it bundles the standard pass refinements of `Combobox`, `Button` and `ListState` (F15-SP-1).
+
+Budget-raise: command 36.45 KB → 36.6 KB (measured 36.55 KB): it bundles the standard pass refinements of `Button`, `ListState` and `CommandItem` (F15-SP-1).
+
+Budget-raise: command-list 7.15 KB → 7.2 KB (measured 7.19 KB): it bundles the standard pass refinements of `CommandItem` (F15-SP-1).
+
+Budget-raise: command-root 28.75 KB → 29.45 KB (measured 29.40 KB): it bundles the standard pass refinements of `Button`, `ListState` and `Command` (F15-SP-1).
+
+Budget-raise: config-provider 17.8 KB → 18.2 KB (measured 18.16 KB): it bundles the English catalog, which gains the strings of the refined list states, pickers and AI components (F15-SP-1).
+
+Budget-raise: confirm-dialog 34.15 KB → 34.3 KB (measured 34.25 KB): it bundles the standard pass refinements of `Button`, `ConfirmDialog` and `IconButton` (F15-SP-1).
+
+Budget-raise: console-application-scene 135.95 KB → 136.85 KB (measured 136.83 KB): it bundles the standard pass refinements of `TabsList`, `Button` and `ListState` (F15-SP-1).
+
+Budget-raise: console-layout 110.4 KB → 112.9 KB (measured 112.85 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `SidebarMenuSubTrigger` and `Button` (F15-SP-1).
+
+Budget-raise: console-layout-root 109.8 KB → 112.3 KB (measured 112.25 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `SidebarMenuSubTrigger` and `Button` (F15-SP-1).
+
+Budget-raise: console-trace-scene 80.85 KB → 81.05 KB (measured 81.04 KB): it bundles the standard pass refinements of `Trace`, `LogViewerContent` and `ToggleGroup` (F15-SP-1).
+
+Budget-raise: contact-hub-section 10.55 KB → 10.6 KB (measured 10.55 KB): it bundles the standard pass refinements of `Button` (F15-SP-1).
+
+Budget-raise: context-menu 20.65 KB → 20.7 KB (measured 20.68 KB): it bundles the standard pass refinements of `DropdownMenuItem` and `DropdownMenuPanel` (F15-SP-1).
+
+Budget-raise: context-menu-root 13.65 KB → 13.7 KB (measured 13.66 KB): it bundles the standard pass refinements of `DropdownMenuPanel` (F15-SP-1).
+
+Budget-raise: conversation-history 22.4 KB → 22.9 KB (measured 22.86 KB): it bundles the standard pass refinements of `ConversationHistoryRow`, `ConversationHistory` and `ConversationHistoryProjectRow` (F15-SP-1).
+
+Budget-raise: copy-button 5.95 KB → 6 KB (measured 5.96 KB): it bundles the standard pass refinements of `IconButton` (F15-SP-1).
+
+Budget-raise: copy-command-section 6.5 KB → 6.55 KB (measured 6.50 KB): it bundles the standard pass refinements of `IconButton` (F15-SP-1).
+
+Budget-raise: copy-prompt-button 14.15 KB → 14.3 KB (measured 14.25 KB): it bundles the standard pass refinements of `CopyPromptButton` (F15-SP-1).
+
+Budget-raise: customer-use-cases-section 9.85 KB → 9.9 KB (measured 9.86 KB): it bundles the standard pass refinements of `Button` (F15-SP-1).
+
+Budget-raise: data-grid 14.65 KB → 15.2 KB (measured 15.17 KB): it bundles the standard pass refinements of `DataGrid`, `Button` and `ListState` (F15-SP-1).
+
+Budget-raise: data-table 73.7 KB → 74 KB (measured 73.98 KB): it bundles the standard pass refinements of `Button`, `ListState` and `IconButton` (F15-SP-1).
+
+Budget-raise: data-table-empty 7.75 KB → 8.1 KB (measured 8.07 KB): it bundles the standard pass refinements of `Button`, `ListState` and `useListState` (F15-SP-1).
+
+Budget-raise: data-table-load-more 5.9 KB → 5.95 KB (measured 5.91 KB): it bundles the standard pass refinements of `Button` (F15-SP-1).
+
+Budget-raise: date-picker-clear 3.8 KB → 3.85 KB (measured 3.81 KB): it bundles the standard pass refinements of `Button` (F15-SP-1).
+
+Budget-raise: date-range-picker 66.85 KB → 68.2 KB (measured 68.16 KB): it bundles the standard pass refinements of `ToggleGroup`, `Combobox` and `Button` (F15-SP-1).
+
+Budget-raise: doc-call-to-action 13.2 KB → 13.25 KB (measured 13.21 KB): it bundles the standard pass refinements of `Button` (F15-SP-1).
+
+Budget-raise: doc-callout 10.3 KB → 10.35 KB (measured 10.33 KB): it bundles the standard pass refinements of `Button` and `IconButton` (F15-SP-1).
+
+Budget-raise: doc-layout 93.25 KB → 93.8 KB (measured 93.77 KB): it bundles the standard pass refinements of `SidebarMenuSubTrigger`, `Button` and `ListState` (F15-SP-1).
+
+Budget-raise: doc-page-header 44.95 KB → 45.15 KB (measured 45.13 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `Button` and `DropdownMenu` (F15-SP-1).
+
+Budget-raise: donut-chart 13.65 KB → 13.7 KB (measured 13.65 KB): it bundles the standard pass refinements of `Button` (F15-SP-1).
+
+Budget-raise: drawer 25.85 KB → 26.1 KB (measured 26.07 KB): it bundles the standard pass refinements of `IconButton`, `DrawerContent` and `PanelBody` (F15-SP-1).
+
+Budget-raise: drawer-content 19.95 KB → 20.15 KB (measured 20.14 KB): it bundles the standard pass refinements of `IconButton`, `DrawerContent` and `Drawer` (F15-SP-1).
+
+Budget-raise: dropdown-menu 22.55 KB → 22.75 KB (measured 22.70 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `DropdownMenu` and `DropdownMenuPanel` (F15-SP-1).
+
+Budget-raise: dropdown-menu-root 18.75 KB → 18.9 KB (measured 18.86 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `DropdownMenu` and `DropdownMenuPanel` (F15-SP-1).
+
+Budget-raise: error-boundary 8.05 KB → 8.1 KB (measured 8.08 KB): it bundles the standard pass refinements of `Button` and `IconButton` (F15-SP-1).
+
+Budget-raise: feature-widgets-section 16.9 KB → 17.05 KB (measured 17.01 KB): it bundles the standard pass refinements of `Button` and `HighlightButton` (F15-SP-1).
+
+Budget-raise: feedback-reason-dialog 37.1 KB → 37.8 KB (measured 37.76 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `FieldLegend` (F15-SP-1).
+
+Budget-raise: field-description 0.8 KB → 0.85 KB (measured 0.83 KB): it bundles the standard pass refinements of `FieldDescription` and `Field` (F15-SP-1).
+
+Budget-raise: file-token-group 8.5 KB → 8.55 KB (measured 8.50 KB): it bundles the standard pass refinements of `FileTokenGroup`, `Button` and `IconButton` (F15-SP-1).
+
+Budget-raise: filter-menu 42.1 KB → 42.15 KB (measured 42.11 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `Popover` (F15-SP-1).
+
+Budget-raise: filter-menu-root 38.4 KB → 38.45 KB (measured 38.42 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `Popover` (F15-SP-1).
+
+Budget-raise: flow-diagram-bind 26.85 KB → 26.95 KB (measured 26.94 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `IconButton` and `DropdownMenu` (F15-SP-1).
+
+Budget-raise: hero-form-section 64.4 KB → 66 KB (measured 65.98 KB): it bundles the standard pass refinements of `PhoneInput`, `Button` and `ListState` (F15-SP-1).
+
+Budget-raise: highlight-button 2.75 KB → 2.85 KB (measured 2.84 KB): it bundles the standard pass refinements of `HighlightButton` (F15-SP-1).
+
+Budget-raise: hint 14.55 KB → 14.65 KB (measured 14.60 KB): it bundles the standard pass refinements of `Popover`, `Link` and `Hint` (F15-SP-1).
+
+Budget-raise: image-gallery 30.25 KB → 30.3 KB (measured 30.29 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `PanelBody` (F15-SP-1).
+
+Budget-raise: job-posting-section 71.1 KB → 73.2 KB (measured 73.16 KB): it bundles the standard pass refinements of `PhoneInput`, `FileDropzone` and `FileTokenGroup` (F15-SP-1).
+
+Budget-raise: language-select 40.75 KB → 42.05 KB (measured 42.03 KB): it bundles the standard pass refinements of `LanguageSelect`, `Button` and `ListState` (F15-SP-1).
+
+Budget-raise: listing-index-section 55.2 KB → 56.6 KB (measured 56.58 KB): it bundles the standard pass refinements of `Button`, `ListState` and `Table` (F15-SP-1).
+
+Budget-raise: listing-table-section 31.35 KB → 32.3 KB (measured 32.26 KB): it bundles the standard pass refinements of `Button`, `Table` and `IconButton` (F15-SP-1).
+
+Budget-raise: locales-es 16.3 KB → 16.75 KB (measured 16.73 KB): the es catalog gains the strings of the refined list states, pickers and AI components (F15-SP-1).
+
+Budget-raise: locales-pt-BR 16.2 KB → 16.6 KB (measured 16.59 KB): the pt-BR catalog gains the strings of the refined list states, pickers and AI components (F15-SP-1).
+
+Budget-raise: log-viewer 39 KB → 40.5 KB (measured 40.48 KB): it bundles the standard pass refinements of `LogViewerContent`, `ToggleGroup` and `Button` (F15-SP-1).
+
+Budget-raise: log-viewer-content 25.95 KB → 27.25 KB (measured 27.23 KB): it bundles the standard pass refinements of `LogViewerContent`, `Button` and `IconButton` (F15-SP-1).
+
+Budget-raise: log-viewer-steps 34.85 KB → 36.4 KB (measured 36.39 KB): it bundles the standard pass refinements of `LogViewerContent`, `ToggleGroup` and `Button` (F15-SP-1).
+
+Budget-raise: media-tabs 11.2 KB → 11.25 KB (measured 11.21 KB): it bundles the standard pass refinements of `IconButton` (F15-SP-1).
+
+Budget-raise: message-thread 37.8 KB → 37.85 KB (measured 37.83 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `Popover` (F15-SP-1).
+
+Budget-raise: message-thread-item 35.55 KB → 35.65 KB (measured 35.60 KB): it bundles the standard pass refinements of `IconButton` and `Popover` (F15-SP-1).
+
+Budget-raise: multi-select-content 35.25 KB → 36.5 KB (measured 36.49 KB): it bundles the standard pass refinements of `MultiSelectContent`, `Button` and `ListState` (F15-SP-1).
+
+Budget-raise: multi-select-item 3.75 KB → 3.8 KB (measured 3.79 KB): it bundles the standard pass refinements of `SelectItemRow` and `Field` (F15-SP-1).
+
+Budget-raise: navigation-menu 28.4 KB → 28.5 KB (measured 28.48 KB): it bundles the standard pass refinements of `NavigationMenuTrigger`, `NavigationMenuPopover` and `NavigationMenuPositioner` (F15-SP-1).
+
+Budget-raise: navigation-menu-link 13 KB → 13.05 KB (measured 13.01 KB): it bundles the standard pass refinements of `NavigationMenuTrigger` and `NavigationMenu` (F15-SP-1).
+
+Budget-raise: navigation-menu-trigger 12.85 KB → 12.9 KB (measured 12.89 KB): it bundles the standard pass refinements of `NavigationMenuTrigger` and `NavigationMenu` (F15-SP-1).
+
+Budget-raise: navigation-menu-viewport 19.05 KB → 19.1 KB (measured 19.07 KB): it bundles the standard pass refinements of `NavigationMenuPopover`, `NavigationMenuPositioner` and `NavigationMenu` (F15-SP-1).
+
+Budget-raise: newsletter-section 15.45 KB → 15.55 KB (measured 15.50 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `FieldDescription` (F15-SP-1).
+
+Budget-raise: password-input 5.5 KB → 5.55 KB (measured 5.52 KB): it bundles the standard pass refinements of `IconButton`, `PasswordInput` and `Field` (F15-SP-1).
+
+Budget-raise: password-requirements 2.9 KB → 3 KB (measured 2.95 KB): it bundles the standard pass refinements of `PasswordRequirements` and `Field` (F15-SP-1).
+
+Budget-raise: password-requirements-root 2.85 KB → 2.95 KB (measured 2.91 KB): it bundles the standard pass refinements of `PasswordRequirements` and `Field` (F15-SP-1).
+
+Budget-raise: payment-card-form 53.75 KB → 56.35 KB (measured 56.33 KB): it bundles the standard pass refinements of `PaymentCardForm`, `Button` and `ListState` (F15-SP-1).
+
+Budget-raise: phone-input 47.3 KB → 48.9 KB (measured 48.85 KB): it bundles the standard pass refinements of `PhoneInput`, `Button` and `ListState` (F15-SP-1).
+
+Budget-raise: photo-marquee-section 8.25 KB → 8.3 KB (measured 8.25 KB): it bundles the standard pass refinements of `IconButton` (F15-SP-1).
+
+Budget-raise: plan-comparison-section 47.45 KB → 48.65 KB (measured 48.63 KB): it bundles the standard pass refinements of `Button`, `ListState` and `Link` (F15-SP-1).
+
+Budget-raise: pricing-card 6.7 KB → 6.75 KB (measured 6.71 KB): it bundles the standard pass refinements of `Button` (F15-SP-1).
+
+Budget-raise: prompt-input 17.4 KB → 18.25 KB (measured 18.23 KB): it bundles the standard pass refinements of `PromptInput`, `IconButton` and `PromptInputDictateButton` (F15-SP-1).
+
+Budget-raise: prompt-input-access-picker 30.65 KB → 30.75 KB (measured 30.73 KB): it bundles the standard pass refinements of `ToggleGroup`, `Button` and `Popover` (F15-SP-1).
+
+Budget-raise: prompt-input-context-picker 25 KB → 25.2 KB (measured 25.18 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `Button` and `DropdownMenu` (F15-SP-1).
+
+Budget-raise: prompt-input-dictate-button 6.2 KB → 6.3 KB (measured 6.25 KB): it bundles the standard pass refinements of `IconButton` and `PromptInputDictateButton` (F15-SP-1).
+
+Budget-raise: prompt-input-root 13.25 KB → 13.9 KB (measured 13.87 KB): it bundles the standard pass refinements of `PromptInput`, `IconButton` and `PromptInputMenuList` (F15-SP-1).
+
+Budget-raise: prompt-input-tools 28.15 KB → 28.4 KB (measured 28.35 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `Button` and `DropdownMenu` (F15-SP-1).
+
+Budget-raise: schema-form 77.15 KB → 78.75 KB (measured 78.72 KB): it bundles the standard pass refinements of `MultiSelectTrigger`, `Combobox` and `SchemaFormNodes` (F15-SP-1).
+
+Budget-raise: select 35.55 KB → 36.75 KB (measured 36.73 KB): it bundles the standard pass refinements of `Button`, `ListState` and `SelectContent` (F15-SP-1).
+
+Budget-raise: select-content 32.4 KB → 33.6 KB (measured 33.56 KB): it bundles the standard pass refinements of `Button`, `ListState` and `SelectContent` (F15-SP-1).
+
+Budget-raise: select-item 1.7 KB → 1.8 KB (measured 1.75 KB): it bundles the standard pass refinements of `SelectItemRow` (F15-SP-1).
+
+Budget-raise: shortcuts-dialog 29.95 KB → 30 KB (measured 29.96 KB): it bundles the standard pass refinements of `IconButton` and `PanelBody` (F15-SP-1).
+
+Budget-raise: sidebar-menu 25 KB → 25.1 KB (measured 25.05 KB): it bundles the standard pass refinements of `SidebarMenuSubTrigger`, `SidebarMenuItem` and `SidebarMenuSubContent` (F15-SP-1).
+
+Budget-raise: sidebar-menu-filter 44.6 KB → 45.05 KB (measured 45.04 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `ToggleGroup` and `Button` (F15-SP-1).
+
+Budget-raise: sidebar-menu-root 23.45 KB → 23.5 KB (measured 23.49 KB): it bundles the standard pass refinements of `SidebarMenuSubTrigger`, `SidebarMenuItem` and `SidebarMenuSubContent` (F15-SP-1).
+
+Budget-raise: sidebar-menu-sub-content 13.25 KB → 13.3 KB (measured 13.29 KB): it bundles the standard pass refinements of `SidebarMenuSubContent` and `SidebarMenu` (F15-SP-1).
+
+Budget-raise: sidebar-menu-sub-trigger 16.9 KB → 16.95 KB (measured 16.90 KB): it bundles the standard pass refinements of `SidebarMenuSubTrigger` and `IconButton` (F15-SP-1).
+
+Budget-raise: site-footer-section 54.25 KB → 55.55 KB (measured 55.54 KB): it bundles the standard pass refinements of `LanguageSelect`, `Button` and `ListState` (F15-SP-1).
+
+Budget-raise: site-header-section 71.1 KB → 71.55 KB (measured 71.50 KB): it bundles the standard pass refinements of `SidebarMenuSubTrigger`, `Button` and `SidebarMenuItem` (F15-SP-1).
+
+Budget-raise: site-layout 102.5 KB → 106.05 KB (measured 106.00 KB): it bundles the standard pass refinements of `LanguageSelect`, `SidebarMenuSubTrigger` and `Button` (F15-SP-1).
+
+Budget-raise: sources 5.05 KB → 5.1 KB (measured 5.07 KB): it bundles the standard pass refinements of `Sources` (F15-SP-1).
+
+Budget-raise: split-button 25.95 KB → 26.15 KB (measured 26.10 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `Button` and `IconButton` (F15-SP-1).
+
+Budget-raise: story-index-section 46.65 KB → 47.9 KB (measured 47.85 KB): it bundles the standard pass refinements of `Button`, `ListState` and `SelectContent` (F15-SP-1).
+
+Budget-raise: streaming-response 37.15 KB → 37.55 KB (measured 37.52 KB): it bundles the standard pass refinements of `Lib`, `StreamingResponse` and `Citation` (F15-SP-1).
+
+Budget-raise: subagent-card 7.2 KB → 7.4 KB (measured 7.39 KB): it bundles the standard pass refinements of `SubagentCard` and `Button` (F15-SP-1).
+
+Budget-raise: table-cell-actions 23.55 KB → 23.65 KB (measured 23.63 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `IconButton` and `DropdownMenu` (F15-SP-1).
+
+Budget-raise: table-cell-id 6.3 KB → 6.35 KB (measured 6.31 KB): it bundles the standard pass refinements of `IconButton` (F15-SP-1).
+
+Budget-raise: table-cell-link 24.6 KB → 24.65 KB (measured 24.63 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `Popover` (F15-SP-1).
+
+Budget-raise: table-cell-tags 21.15 KB → 21.2 KB (measured 21.15 KB): it bundles the standard pass refinements of `Button`, `Popover` and `Field` (F15-SP-1).
+
+Budget-raise: table-export-button 4.85 KB → 4.9 KB (measured 4.85 KB): it bundles the standard pass refinements of `IconButton` (F15-SP-1).
+
+Budget-raise: table-live-button 4.85 KB → 4.9 KB (measured 4.85 KB): it bundles the standard pass refinements of `Button` (F15-SP-1).
+
+Budget-raise: timeline-item 21.75 KB → 21.85 KB (measured 21.82 KB): it bundles the standard pass refinements of `IconButton`, `Popover` and `TimelineItem` (F15-SP-1).
+
+Budget-raise: timestamp 20.8 KB → 20.9 KB (measured 20.85 KB): it bundles the standard pass refinements of `IconButton` and `Popover` (F15-SP-1).
+
+Budget-raise: toast 13.5 KB → 13.55 KB (measured 13.54 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `Progress` (F15-SP-1).
+
+Budget-raise: toast-root 13.25 KB → 13.3 KB (measured 13.25 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `Progress` (F15-SP-1).
+
+Budget-raise: tool-call 3.7 KB → 3.85 KB (measured 3.82 KB): it bundles the standard pass refinements of `ToolCall` (F15-SP-1).
+
+Budget-raise: trace 37.65 KB → 38.35 KB (measured 38.31 KB): it bundles the standard pass refinements of `Trace`, `ToggleGroup` and `Button` (F15-SP-1).
+
+Budget-raise: transfer-list 11.55 KB → 11.9 KB (measured 11.87 KB): it bundles the standard pass refinements of `Button`, `ListState` and `IconButton` (F15-SP-1).
+
+Budget-raise: transfer-list-controls 4.5 KB → 4.55 KB (measured 4.51 KB): it bundles the standard pass refinements of `IconButton` (F15-SP-1).
+
+Budget-raise: transfer-list-source 8.7 KB → 9.05 KB (measured 9.00 KB): it bundles the standard pass refinements of `Button`, `ListState` and `useListState` (F15-SP-1).
+
+Budget-raise: transfer-list-target 8.7 KB → 9.05 KB (measured 9.00 KB): it bundles the standard pass refinements of `Button`, `ListState` and `useListState` (F15-SP-1).
+
+Budget-raise: tree 15 KB → 15.35 KB (measured 15.30 KB): it bundles the standard pass refinements of `TreeNode`, `Button` and `ListState` (F15-SP-1).
+
+Budget-raise: tutorial-panel-hotspot 18.7 KB → 18.75 KB (measured 18.71 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `Popover` (F15-SP-1).
+
+Left over budget for the owner (more than 5 %, not raised): field-group 0.45 KB → measured 0.94 KB (+108.9 %); field-legend 0.9 KB → measured 1.46 KB (+62.2 %); table-root 4 KB → measured 6.48 KB (+62.0 %); timeline-root 3.1 KB → measured 4.59 KB (+48.1 %); field-set 0.7 KB → measured 0.98 KB (+40.0 %); tabs-list 12.8 KB → measured 16.88 KB (+31.9 %); command-empty 0.61 KB → measured 0.78 KB (+27.9 %); page-tabs 15.2 KB → measured 18.82 KB (+23.8 %); field 4.7 KB → measured 5.78 KB (+23.0 %); response-loading 2.8 KB → measured 3.34 KB (+19.3 %); prompt-queue 5.55 KB → measured 6.45 KB (+16.2 %); agent-question 20.85 KB → measured 23.98 KB (+15.0 %); multi-select-trigger 6.95 KB → measured 7.85 KB (+12.9 %); tabs 18.5 KB → measured 20.73 KB (+12.1 %); table 12.2 KB → measured 13.49 KB (+10.6 %); input-group-root 1.75 KB → measured 1.89 KB (+8.0 %); tool-approval 12.95 KB → measured 13.83 KB (+6.8 %); timeline 24.1 KB → measured 25.38 KB (+5.3 %); input-group 2.65 KB → measured 2.79 KB (+5.3 %); multi-select 42.35 KB → measured 44.49 KB (+5.1 %); list-state 6.15 KB → measured 6.46 KB (+5.0 %).

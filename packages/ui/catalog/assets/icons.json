@@ -1907,6 +1907,15 @@
    "keywords": ["halt","end"]
   },
   {
+   "name": "az-stop-fill",
+   "class": "az az-stop-fill",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "media",
+   "label": "Stop a running task (generation, playback)",
+   "keywords": ["halt","end"]
+  },
+  {
    "name": "az-video",
    "class": "az az-video",
    "set": "azionicons",

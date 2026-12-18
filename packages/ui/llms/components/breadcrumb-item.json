@@ -111,6 +111,13 @@
    "group": "Icons",
    "summary": "Use `show-icon` when a segment names a kind of resource that has its own glyph: the icon sits before the label. `icon` takes an Azion icon class.",
    "file": "examples/breadcrumb-item/with-icon.vue"
+  },
+  {
+   "name": "WithSwitcher",
+   "title": "With switcher",
+   "group": "Compositions",
+   "summary": "Use it when a crumb opens a picker, such as the environment of an application: the crumb is a small ghost Select with a search field and an Add environment action in its footer.",
+   "file": "examples/breadcrumb-item/with-switcher.vue"
   }
  ],
  "docs": "components/breadcrumb-item.md"

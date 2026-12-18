@@ -52,7 +52,7 @@
    "name": "LoadMore",
    "title": "Load more",
    "group": "States",
-   "summary": "Use for a paged list of options: `moreRows` shows Load more under the options, the page answers `load-more` by appending the next page, and `loadingMore` shows it loading.",
+   "summary": "Use for a paged list of options: place `ComboboxLoadMore` in the `load-more` slot; `more-rows` shows Load more under the options, `more-count` makes it read Load N more, the page answers `load-more` by appending the next page, and `loading-more` shows the button's loading state meanwhile.",
    "file": "examples/combobox/load-more.vue"
   },
   {

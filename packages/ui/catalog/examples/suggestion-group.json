@@ -15,10 +15,17 @@
    "file": "examples/suggestion-group/ghost.vue"
   },
   {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use `disabled` while the next response is being generated: every follow-up question is turned off until it ends.",
+   "file": "examples/suggestion-group/disabled.vue"
+  },
+  {
    "name": "SupportPrompts",
    "title": "Support prompts",
    "group": "Layout",
-   "summary": "Use `orientation=\"vertical\"` on an empty assistant: three support prompts stacked vertically show what the assistant can do before the first message.",
+   "summary": "Use `orientation=\"vertical\"` on an empty assistant: three support prompts stacked vertically, each with an icon that tells the jobs apart, show what the assistant can do before the first message.",
    "file": "examples/suggestion-group/support-prompts.vue"
   }
  ]

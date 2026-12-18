@@ -12,7 +12,7 @@
   },
   {
    "name": "NoMatch",
-   "summary": "A search that matches no event in the period: the filter keeps the token, the period and the toolbar stay, and the table says No matching events with Clear filters.",
+   "summary": "A search that matches no event in the period: the filter keeps the token, the period and the toolbar stay, and the table's ListState says No matching events with Clear filters.",
    "file": "blocks/account/account-activity-history/variants/no-match.vue"
   },
   {

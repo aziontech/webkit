@@ -1,6 +1,6 @@
 # Agent Setup Card
 
-> The console card that connects the coding agent a person already uses (Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Devin Desktop, OpenCode) to their Azion account, in four short steps on one card: pick the agent, create a personal token, run the command or add the config that registers the `azion-docs` MCP server, and copy a first-task prompt. Every command and file is the one the Azion Agent Setup guides give (https://www.azion.com/en/documentation/agent-setup/): the server is `https://docs-mcp.azion.com/mcp`, it authenticates with the header `Authorization: Token <personal token>` (the `Bearer` scheme fails), and it goes in the agent's user configuration, never a committed file. The snippet writes `token` when the app passes one and `[TOKEN VALUE]` otherwise, as the docs do; the token step links Azion Console › Personal Tokens. The prompt never carries the token: it makes the agent load `docs-llms.txt` and the MCP docs, check the connection (and add the build, secure, observe or storage servers through the docs' `prompt.md` if asked), install the Azion CLI with the curl script, run `azion login` (browser login), read the repository, propose the resources, wait for a go before anything that bills, run `azion link`, `azion deploy --dry-run` and `azion deploy`, and write an `# Azion` section into the agent's context file (`AGENTS.md`, `CLAUDE.md` or `GEMINI.md`). A Dismiss button hides the card for good through `v-model:open`, which the app persists as the `ui.onboarding` preference. An optional status row waits for the agent's first call and turns into Connected. It replaces the agent onboarding block of 2026-12 (decision AOB-1).
+> The console card that connects the coding agent a person already uses (Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Devin Desktop, OpenCode) to their Azion account, in four short steps on one card: select the agent, create a personal token, run the command or add the config that registers the `azion-docs` MCP server, and copy a first-task prompt. Every command and file is the one the Azion Agent Setup guides give (https://www.azion.com/en/documentation/agent-setup/): the server is `https://docs-mcp.azion.com/mcp`, it authenticates with the header `Authorization: Token <personal token>` (the `Bearer` scheme fails), and it goes in the agent's user configuration, never a committed file. The snippet writes `token` when the app passes one and `[TOKEN VALUE]` otherwise, as the docs do; the token step links Azion Console › Personal Tokens. The prompt never carries the token: it makes the agent load `docs-llms.txt` and the MCP docs, check the connection (and add the build, secure, observe or storage servers through the docs' `prompt.md` if asked), install the Azion CLI with the curl script, run `azion login` (browser login), read the repository, propose the resources, wait for a go before anything that bills, run `azion link`, `azion deploy --dry-run` and `azion deploy`, and write an `# Azion` section into the agent's context file (`AGENTS.md`, `CLAUDE.md` or `GEMINI.md`). A Dismiss button hides the card for good through `v-model:open`, which the app persists as the `ui.onboarding` preference. An optional status row waits for the agent's first call and turns into Connected. It replaces the agent onboarding block of 2026-12 (decision AOB-1).
 
 - Import: `import AgentSetupCard from '@aziontech/ui/agent-setup-card'`
 - Category: ai · Surface: app · Structure: monolithic
@@ -55,7 +55,7 @@
 | --- | --- | --- |
 | `copy-command` | `(event: MouseEvent, agent: AgentSetupCardAgentId)` | The setup command or config was copied. |
 | `copy-prompt` | `(event: MouseEvent, agent: AgentSetupCardAgentId)` | The first prompt was copied. |
-| `close` | `MouseEvent` | Dismiss was activated; `open` is now false. |
+| `close` | `(event: MouseEvent)` | Dismiss was activated; `open` is now false. |
 
 ## v-model
 
@@ -69,7 +69,9 @@
 - Open (default) and closed: closed renders nothing.
 - Connection: none (no row), `pending` (an info `StatusIndicator` with a live pulse, Waiting for the agent), `success` (Connected).
 - The copy actions carry their own `idle` / `copied` states.
-- Not applicable: `loading`, `empty`, `error`, `disabled`.
+- Content swap: selecting another agent (or the status row appearing) changes the body's height; the body eases between the two heights and ends at `auto`, so later reflow is never held by a stale pixel height.
+- Token: with `token` set, the create-token `Link` is removed and the step's hint reads `tokenReady` (the token is already in the snippet) instead of `tokenHint`; without it the hint and the link show and the snippet writes `[TOKEN VALUE]`.
+- Not applicable: `loading`, `empty`, `error`, `disabled`, `readonly` (the card holds no editable field: the picker is a choice, the snippet is read-only display) and `invalid` (nothing is validated).
 
 ## Accessibility
 
@@ -78,10 +80,18 @@
 - Dismiss is an icon-only button named `Dismiss agent setup`, with a tooltip.
 - The connection row is a `status` region, so the change to Connected is announced.
 - The setup snippet's copy button is named for the agent (`Copy the Cursor setup`).
+- Visible focus: the agent cards, the token link, the copy buttons and Dismiss show the focus ring of their own components (the theme `focus-ring` utilities); nothing on the card hides it.
+- Keyboard map: `Tab` order follows the DOM: Dismiss (when `closable`), the agent picker (one stop), the create-token link (without `token`), the snippet's tabs and its copy button, Copy first prompt. In the picker, arrow keys move the pick and `Space` selects; `Enter` or `Space` activates the link and the buttons; `Enter` or `Space` on Dismiss closes the card, and focus is not moved (the card is removed). No focus trap, no initial focus.
+- Contrast from the theme's documented pairs only: `var(--text-default)` and `var(--text-muted)` on `var(--bg-surface)`, `var(--text-muted)` on `var(--bg-surface-raised)` in the status row (the dark-theme pair is the owner-accepted exception listed in `rules/azion-ui-tokens.md`), `var(--border-default)` and `var(--border-muted)` as frames; the connection state is text, never color alone.
+- Reduced motion: the body's height transition carries `motion-reduce:transition-none`; the height snaps.
+- Extension points: `data-slot="agent-setup-card"` on the root; a consumer `class` and attributes land on the root, and `data-testid` overrides the fallback `agent-setup-card` (inner parts follow it as `__body`, `__agents`, `__token`, `__command`, `__prompt`, `__status`, `__dismiss`); `AgentSetupCardProps`, `AgentSetupCardConnection`, `AgentSetupCardStatus` and `AgentSetupCardAgentId` are exported from the `.vue`.
 
 ## Right-to-left
 
-- Logical utilities only (`end-*`, `pe-*`); Dismiss moves to the top-left corner. Code stays left-to-right inside `CodeBlock`.
+- Layout: logical utilities only (`end-*`, `pe-*`); Dismiss moves to the top-left corner and the heading keeps its inline-end padding clear of it.
+- Icons: the Dismiss `az az-x` is symmetric and is not mirrored; the link's new-tab glyph and the copy glyphs come from `Link` and the copy buttons, which mirror only directional glyphs.
+- Keyboard: the agent picker is a native radio group in a horizontal row; under `dir="rtl"` ArrowLeft and ArrowRight follow the text direction (ArrowLeft moves to the next agent), as native radios provide.
+- User data: agent names, file paths, commands and the MCP URL are kept left-to-right (`CodeBlock` is `dir="ltr"`; the agent names and the URL are Latin identifiers and are never reordered); the first-task prompt and the token are not translated or mirrored.
 
 ## Internationalization
 
@@ -90,6 +100,10 @@
 | `agentSetupCard.title`                                                                             | `Set up your coding agent`             | `title`       |
 | `agentSetupCard.description`                                                                       | `Connect the agent you already use. …` | `description` |
 | `agentSetupCard.pickAgent`, `connect`, `firstTask`, `firstTaskHint`, `copyPrompt`, `copyCommand`   | the step headings and actions          | —             |
+| `agentSetupCard.createToken`                                                                       | `Create a personal token` (the link)   | `tokenHref` (its target) |
+| `agentSetupCard.token`                                                                             | `Create a personal token` (the step heading) | —       |
+| `agentSetupCard.tokenHint`                                                                         | `The Azion MCP servers sign every call with your personal token. The console shows it only once: put it in your user configuration, never in a file you commit.` | — |
+| `agentSetupCard.tokenReady`                                                                        | `Your personal token is already in the setup below. Keep it out of any file you commit.` | — |
 | `agentSetupCard.howClaudeCode` … `howOpencode`                                                     | where each agent's snippet goes        | —             |
 | `agentSetupCard.waiting`, `waitingHint`, `connected`, `connectedHint`, `dismiss`, `dismissTooltip` | the status row and Dismiss             | —             |
 
@@ -97,7 +111,10 @@ Agent names, commands, file paths and the first-task prompt are not translated: 
 
 ## Responsive
 
-- One column at every width; the agent cards wrap. No horizontal scroll at 320 px: the code block scrolls inside itself.
+- Container queries: none. The heading and body text step up at the viewport `md:` breakpoint (`text-heading-sm`, `text-body-md`) because the card fills the console's page column, whose width follows the viewport; no part changes its layout by the card's own width.
+- Narrow: one column at every width; the agent cards wrap onto new rows (`RadioGroup` horizontal), the description wraps (`text-pretty`) and the code block scrolls inside itself.
+- Touch: Dismiss (`IconButton`), the agent cards (`RadioGroup` card items), the token link and the copy buttons take their 44 px targets on `pointer: coarse` from their own components; no hover-only affordance (the Dismiss tooltip repeats its accessible name).
+- Reflow: no horizontal scroll at 320 px and at 200 % zoom.
 
 ## Examples
 
@@ -105,7 +122,7 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 ### Default
 
-Use it on a console home to help a person connect a coding agent. The catalog card on Claude Code: pick an agent, a link to create the personal token, the Azion docs command that adds the `azion-docs` MCP server with `[TOKEN VALUE]` in its header, and Copy first prompt, whose prompt installs the CLI with the curl script and runs `azion login` before it builds and deploys. Dismiss hides it through `v-model:open`.
+Use it on a console home to help a person connect a coding agent. The catalog card on Claude Code: select an agent, a link to create the personal token, the Azion docs command that adds the `azion-docs` MCP server with `[TOKEN VALUE]` in its header, and Copy first prompt, whose prompt installs the CLI with the curl script and runs `azion login` before it builds and deploys. Dismiss hides it through `v-model:open`.
 
 File: `examples/agent-setup-card/default.vue`
 
@@ -116,6 +133,14 @@ File: `examples/agent-setup-card/default.vue`
 Use it once the agent made its first call. Cursor is picked: the card shows the `~/.cursor/mcp.json` snippet and the Connected status row, without the Dismiss button (`:closable="false"`).
 
 File: `examples/agent-setup-card/connected.vue`
+
+### Content
+
+#### With token
+
+Use it in an app that already holds the person's token and runs its own MCP gateway: a custom title and description, `mcp-url` and `token` written into every snippet (the create-token link gives way to a reminder), a custom first-task `prompt`, and `copy-command` and `copy-prompt` reported under the card. Switching agents grows or shrinks the card smoothly to the new snippet.
+
+File: `examples/agent-setup-card/with-token.vue`
 
 ### Behavior
 

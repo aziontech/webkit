@@ -130,6 +130,13 @@
    "file": "examples/input-group/with-button.vue"
   },
   {
+   "name": "WithCopyButton",
+   "title": "With copy button",
+   "group": "Content",
+   "summary": "Use a `CopyButton` after a read-only value the person copies, such as a token or an ID. The group draws the copy button as a square as tall as the group, borders included (28, 32 or 40px for `small`, `medium` and `large`), whatever `size` the CopyButton itself takes; the seam and the group's own border are its edges.",
+   "file": "examples/input-group/with-copy-button.vue"
+  },
+  {
    "name": "WithSelect",
    "title": "With select",
    "group": "Content",
