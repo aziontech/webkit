@@ -8509,3 +8509,9 @@ Budget-raise: tabs 18.5 KB → 20.75 KB (measured 20.73 KB): it bundles Tabs.Lis
 Budget-raise: tabs-list 12.8 KB → 16.9 KB (measured 16.88 KB): Tabs.List scrolls its triggers with previous and next buttons (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
 
 Budget-raise: command-empty 0.61 KB → 0.8 KB (measured 0.78 KB): Command.Empty renders the lazy no-match part by default (F15-SP-1; owner approved the raise over 5 %, F15-SP-10).
+
+Budget-raise: css-button 11.95 KB → 12.05 KB (measured 12.04 KB gzip): the stylesheet of an app that imports Button gains the refined press layer of the Button family (the secondary variant's foreground hover and press layers, F15-SP-5) and the theme's new `ring-pulse` and `content-exit` animations (F15-SP-1).
+
+Budget-raise: css-icons 16.55 KB → 16.65 KB (measured 16.63 KB gzip): it holds the same Button press layer and theme animations as css-button, beside the icon font (F15-SP-1).
+
+Budget-raise: css-console 28.1 KB → 29.25 KB (measured 29.23 KB gzip): a console screen's stylesheet gains the classes of the refined Button and IconButton press layers, the collapsible Field.Set, the Select footer action row, the scrolling Tabs list, the ListState states of DataTable and the DropdownMenu header and footer padding (F15-SP-1).
