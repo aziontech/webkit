@@ -8176,7 +8176,7 @@ it bundles; the limit is the measurement rounded up to 0.05 KB. `card-list`, `da
 `command-empty` now count their entry only (`entryOnly`: they load `ListState` parts lazily), and
 `card-list` drops to 10.75 KB (measured 10.71 KB).
 
-Budget-raise: agent-setup-card 53.5 KB → 54.2 KB (measured 54.16 KB): it bundles the standard pass refinements of `CopyPromptButton`, `AgentSetupCard` and `IconButton` (F15-SP-1).
+Budget-raise: agent-setup-card 53.5 KB → 54.25 KB (measured 54.23 KB): it bundles the standard pass refinements of `CopyPromptButton`, `AgentSetupCard` and `IconButton` (F15-SP-1).
 
 Budget-raise: alert 7.35 KB → 7.4 KB (measured 7.37 KB): it bundles the standard pass refinements of `Button` and `IconButton` (F15-SP-1).
 
@@ -8208,7 +8208,7 @@ Budget-raise: citation 13.7 KB → 13.8 KB (measured 13.75 KB): it bundles the s
 
 Budget-raise: cli-terminal-section 46.8 KB → 47.25 KB (measured 47.23 KB): it bundles the standard pass refinements of `Button` and `IconButton` (F15-SP-1).
 
-Budget-raise: collection-preferences 36.25 KB → 36.5 KB (measured 36.46 KB): it bundles the standard pass refinements of `ToggleGroup`, `Button` and `IconButton` (F15-SP-1).
+Budget-raise: collection-preferences 36.25 KB → 36.55 KB (measured 36.52 KB): it bundles the standard pass refinements of the pickers and `Button` (F15-SP-1).
 
 Budget-raise: combobox 21.75 KB → 22.15 KB (measured 22.12 KB): it bundles the standard pass refinements of `Combobox`, `Button` and `ListState` (F15-SP-1).
 
@@ -8222,7 +8222,7 @@ Budget-raise: config-provider 17.8 KB → 18.2 KB (measured 18.16 KB): it bundle
 
 Budget-raise: confirm-dialog 34.15 KB → 34.3 KB (measured 34.25 KB): it bundles the standard pass refinements of `Button`, `ConfirmDialog` and `IconButton` (F15-SP-1).
 
-Budget-raise: console-application-scene 135.95 KB → 136.85 KB (measured 136.83 KB): it bundles the standard pass refinements of `TabsList`, `Button` and `ListState` (F15-SP-1).
+Budget-raise: console-application-scene 135.95 KB → 137.1 KB (measured 137.10 KB): it bundles the standard pass refinements of `Button`, `Tabs` and the pickers (F15-SP-1).
 
 Budget-raise: console-layout 110.4 KB → 112.9 KB (measured 112.85 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `SidebarMenuSubTrigger` and `Button` (F15-SP-1).
 
@@ -8246,9 +8246,9 @@ Budget-raise: copy-prompt-button 14.15 KB → 14.3 KB (measured 14.25 KB): it bu
 
 Budget-raise: customer-use-cases-section 9.85 KB → 9.9 KB (measured 9.86 KB): it bundles the standard pass refinements of `Button` (F15-SP-1).
 
-Budget-raise: data-grid 14.65 KB → 15.2 KB (measured 15.17 KB): it bundles the standard pass refinements of `DataGrid`, `Button` and `ListState` (F15-SP-1).
+Budget-raise: data-grid 14.65 KB → 15.35 KB (measured 15.33 KB): it bundles the standard pass refinements of `ListState` and `Button` (F15-SP-1).
 
-Budget-raise: data-table 73.7 KB → 74 KB (measured 73.98 KB): it bundles the standard pass refinements of `Button`, `ListState` and `IconButton` (F15-SP-1).
+Budget-raise: data-table 73.7 KB → 74.2 KB (measured 74.16 KB): it bundles the standard pass refinements of `ListState`, the pickers and `Button` (F15-SP-1).
 
 Budget-raise: data-table-empty 7.75 KB → 8.1 KB (measured 8.07 KB): it bundles the standard pass refinements of `Button`, `ListState` and `useListState` (F15-SP-1).
 
@@ -8280,15 +8280,15 @@ Budget-raise: error-boundary 8.05 KB → 8.1 KB (measured 8.08 KB): it bundles t
 
 Budget-raise: feature-widgets-section 16.9 KB → 17.05 KB (measured 17.01 KB): it bundles the standard pass refinements of `Button` and `HighlightButton` (F15-SP-1).
 
-Budget-raise: feedback-reason-dialog 37.1 KB → 37.8 KB (measured 37.76 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `FieldLegend` (F15-SP-1).
+Budget-raise: feedback-reason-dialog 37.1 KB → 37.85 KB (measured 37.82 KB): it bundles the standard pass refinements of `FeedbackReasonDialog`, `RadioGroup` and `Button` (F15-SP-1).
 
 Budget-raise: field-description 0.8 KB → 0.85 KB (measured 0.83 KB): it bundles the standard pass refinements of `FieldDescription` and `Field` (F15-SP-1).
 
 Budget-raise: file-token-group 8.5 KB → 8.55 KB (measured 8.50 KB): it bundles the standard pass refinements of `FileTokenGroup`, `Button` and `IconButton` (F15-SP-1).
 
-Budget-raise: filter-menu 42.1 KB → 42.15 KB (measured 42.11 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `Popover` (F15-SP-1).
+Budget-raise: filter-menu 42.1 KB → 43.25 KB (measured 43.24 KB): it bundles the standard pass refinements of the pickers, `ListState` and `Button` (F15-SP-1).
 
-Budget-raise: filter-menu-root 38.4 KB → 38.45 KB (measured 38.42 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `Popover` (F15-SP-1).
+Budget-raise: filter-menu-root 38.4 KB → 39.55 KB (measured 39.52 KB): it bundles the standard pass refinements of the pickers, `ListState` and `Button` (F15-SP-1).
 
 Budget-raise: flow-diagram-bind 26.85 KB → 26.95 KB (measured 26.94 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `IconButton` and `DropdownMenu` (F15-SP-1).
 
@@ -8324,7 +8324,7 @@ Budget-raise: message-thread 37.8 KB → 37.85 KB (measured 37.83 KB): it bundle
 
 Budget-raise: message-thread-item 35.55 KB → 35.65 KB (measured 35.60 KB): it bundles the standard pass refinements of `IconButton` and `Popover` (F15-SP-1).
 
-Budget-raise: multi-select-content 35.25 KB → 36.5 KB (measured 36.49 KB): it bundles the standard pass refinements of `MultiSelectContent`, `Button` and `ListState` (F15-SP-1).
+Budget-raise: multi-select-content 35.25 KB → 36.65 KB (measured 36.64 KB): it bundles the standard pass refinements of `ListState` and the Select action row (F15-SP-1).
 
 Budget-raise: multi-select-item 3.75 KB → 3.8 KB (measured 3.79 KB): it bundles the standard pass refinements of `SelectItemRow` and `Field` (F15-SP-1).
 
@@ -8366,7 +8366,7 @@ Budget-raise: prompt-input-root 13.25 KB → 13.9 KB (measured 13.87 KB): it bun
 
 Budget-raise: prompt-input-tools 28.15 KB → 28.4 KB (measured 28.35 KB): it bundles the standard pass refinements of `DropdownMenuItem`, `Button` and `DropdownMenu` (F15-SP-1).
 
-Budget-raise: schema-form 77.15 KB → 78.75 KB (measured 78.72 KB): it bundles the standard pass refinements of `MultiSelectTrigger`, `Combobox` and `SchemaFormNodes` (F15-SP-1).
+Budget-raise: schema-form 77.15 KB → 80.95 KB (measured 80.92 KB): it bundles the standard pass refinements of `Field`, the collapsible sections and the pickers (F15-SP-1).
 
 Budget-raise: select 35.55 KB → 36.75 KB (measured 36.73 KB): it bundles the standard pass refinements of `Button`, `ListState` and `SelectContent` (F15-SP-1).
 
@@ -8438,4 +8438,22 @@ Budget-raise: tree 15 KB → 15.35 KB (measured 15.30 KB): it bundles the standa
 
 Budget-raise: tutorial-panel-hotspot 18.7 KB → 18.75 KB (measured 18.71 KB): it bundles the standard pass refinements of `Button`, `IconButton` and `Popover` (F15-SP-1).
 
-Left over budget for the owner (more than 5 %, not raised): field-group 0.45 KB → measured 0.94 KB (+108.9 %); field-legend 0.9 KB → measured 1.46 KB (+62.2 %); table-root 4 KB → measured 6.48 KB (+62.0 %); timeline-root 3.1 KB → measured 4.59 KB (+48.1 %); field-set 0.7 KB → measured 0.98 KB (+40.0 %); tabs-list 12.8 KB → measured 16.88 KB (+31.9 %); command-empty 0.61 KB → measured 0.78 KB (+27.9 %); page-tabs 15.2 KB → measured 18.82 KB (+23.8 %); field 4.7 KB → measured 5.78 KB (+23.0 %); response-loading 2.8 KB → measured 3.34 KB (+19.3 %); prompt-queue 5.55 KB → measured 6.45 KB (+16.2 %); agent-question 20.85 KB → measured 23.98 KB (+15.0 %); multi-select-trigger 6.95 KB → measured 7.85 KB (+12.9 %); tabs 18.5 KB → measured 20.73 KB (+12.1 %); table 12.2 KB → measured 13.49 KB (+10.6 %); input-group-root 1.75 KB → measured 1.89 KB (+8.0 %); tool-approval 12.95 KB → measured 13.83 KB (+6.8 %); timeline 24.1 KB → measured 25.38 KB (+5.3 %); input-group 2.65 KB → measured 2.79 KB (+5.3 %); multi-select 42.35 KB → measured 44.49 KB (+5.1 %); list-state 6.15 KB → measured 6.46 KB (+5.0 %).
+Budget-raise: date-picker-root 19.45 KB → 20 KB (measured 19.96 KB): it bundles the standard pass refinements of `DatePicker` (readability, the time zone search) (F15-SP-1).
+
+Budget-raise: collection-controls 46.85 KB → 46.9 KB (measured 46.86 KB): it bundles the standard pass refinements of the pickers, `ListState` and `Button` (F15-SP-1).
+
+Budget-raise: card-list 10.75 KB → 10.95 KB (measured 10.95 KB): it bundles the standard pass refinements of `ListState` (F15-SP-1); still under the 12.6 KB limit it had on ai.
+
+Budget-raise: recognition-marquee-section 24.75 KB → 24.8 KB (measured 24.75 KB): it bundles the standard pass refinements of `Button` (F15-SP-1).
+
+Budget-raise: date-picker 19.7 KB → 20.25 KB (measured 20.23 KB): it bundles the standard pass refinements of `DatePicker` (readability, the time zone search) (F15-SP-1).
+
+Budget-raise: radio-group-root 3.75 KB → 3.8 KB (measured 3.79 KB): it bundles the standard pass refinements of `RadioGroup` (F15-SP-1).
+
+Budget-raise: radio-group 3.85 KB → 3.9 KB (measured 3.87 KB): it bundles the standard pass refinements of `RadioGroup` (F15-SP-1).
+
+Budget-raise: rating 6.2 KB → 6.45 KB (measured 6.44 KB): it bundles the standard pass refinements of `Rating` (F15-SP-1).
+
+Budget-raise: radio-group-item 2.8 KB → 2.85 KB (measured 2.84 KB): it bundles the standard pass refinements of `RadioGroup` (F15-SP-1).
+
+Left over budget for the owner (more than 5 %, not raised): field-group 0.45 KB → measured 0.92 KB (+104.4 %); field-legend 0.9 KB → measured 1.46 KB (+62.2 %); table-root 4 KB → measured 6.48 KB (+62.0 %); slider 4.15 KB → measured 6.21 KB (+49.6 %); timeline-root 3.1 KB → measured 4.59 KB (+48.1 %); field-set 0.7 KB → measured 0.98 KB (+40.0 %); tabs-list 12.8 KB → measured 16.88 KB (+31.9 %); command-empty 0.61 KB → measured 0.78 KB (+27.9 %); page-tabs 15.2 KB → measured 18.82 KB (+23.8 %); field 4.7 KB → measured 5.75 KB (+22.3 %); response-loading 2.8 KB → measured 3.34 KB (+19.3 %); audio-player 11.25 KB → measured 13.40 KB (+19.1 %); prompt-queue 5.55 KB → measured 6.45 KB (+16.2 %); agent-question 20.85 KB → measured 24.14 KB (+15.8 %); video-player 13.4 KB → measured 15.23 KB (+13.7 %); multi-select-trigger 6.95 KB → measured 7.89 KB (+13.5 %); tabs 18.5 KB → measured 20.73 KB (+12.1 %); table 12.2 KB → measured 13.49 KB (+10.6 %); input-group-root 1.75 KB → measured 1.89 KB (+8.0 %); tool-approval 12.95 KB → measured 13.80 KB (+6.6 %); multi-select-item 3.75 KB → measured 3.97 KB (+5.9 %); checkbox 2.35 KB → measured 2.48 KB (+5.5 %); multi-select 42.35 KB → measured 44.67 KB (+5.5 %); timeline 24.1 KB → measured 25.38 KB (+5.3 %); input-group 2.65 KB → measured 2.79 KB (+5.3 %); list-state 6.15 KB → measured 6.46 KB (+5.0 %).
