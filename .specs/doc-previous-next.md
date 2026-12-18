@@ -3,10 +3,10 @@ name: doc-previous-next
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 4
-checksum: b23050366bbf7e8c68d3709938b210a1488afa10d8fbdd65a82d51ae86246732
+spec_version: 5
+checksum: 8aa9374ff687da1caa1418e5cdb36c520aa4414c93e1eaba4805cbe7aeea4133
 created: 2026-08-22
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # DocPreviousNext — Component Spec
@@ -78,7 +78,7 @@ The previous / next pair that closes a documentation page. Each side is a link c
 
 - Visual states: `default`, `hover` (the chevron travels outward), `focus-visible`
 - One side absent renders an empty placeholder so the other stays edge-anchored; there is no `data-*` state, because the component holds none
-- Below `sm` the two links stack full width (Previous first, Next under it, aligned to the end), so each title keeps a whole line; the Next title aligns to the end under its eyebrow.
+- At every width the two links share one row in two equal columns, Previous on the start edge and Next on the end edge; a long title wraps inside its column. Each eyebrow lines up with its chevron on the outer edge, and the chevrons sit on the page's content edges.
 
 ## Motion & Animations
 

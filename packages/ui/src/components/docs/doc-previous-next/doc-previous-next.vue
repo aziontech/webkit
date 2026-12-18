@@ -50,7 +50,7 @@
   const ariaLabel = computed(() => (attrs['aria-label'] as string) ?? t('docPreviousNext.label'))
 
   const PREVIOUS_CLASS =
-    'group -ms-(--spacing-xs) flex flex-col items-start gap-(--spacing-2xs) rounded-(--shape-control) p-(--spacing-xs) no-underline ' +
+    'group -ms-(--spacing-xs) flex min-w-0 flex-col items-start justify-self-start gap-(--spacing-2xs) rounded-(--shape-control) p-(--spacing-xs) no-underline ' +
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)'
 
   const PREVIOUS_ICON_CLASS =
@@ -58,7 +58,7 @@
     'group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 motion-reduce:transition-none rtl:-scale-x-100'
 
   const NEXT_CLASS =
-    'group -me-(--spacing-xs) flex flex-col items-end gap-(--spacing-2xs) rounded-(--shape-control) p-(--spacing-xs) no-underline ' +
+    'group -me-(--spacing-xs) flex min-w-0 flex-col items-end justify-self-end gap-(--spacing-2xs) rounded-(--shape-control) p-(--spacing-xs) no-underline ' +
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)'
 
   const NEXT_ICON_CLASS =
@@ -72,7 +72,7 @@
     v-bind="$attrs"
     :data-testid="testId"
     :aria-label="ariaLabel"
-    class="flex w-full items-start justify-between gap-(--spacing-md) max-sm:flex-col max-sm:items-stretch max-sm:gap-(--spacing-xs)"
+    class="grid w-full grid-cols-2 items-start gap-(--spacing-md)"
   >
     <a
       v-if="previous"
@@ -81,21 +81,18 @@
       :class="PREVIOUS_CLASS"
       @click="emit('navigate', $event, previous)"
     >
-      <span class="ps-5 text-label-sm text-(--text-muted)">{{
+      <span class="text-label-sm text-(--text-muted)">{{
         previousLabel || t('docPreviousNext.previous')
       }}</span>
-      <span class="flex items-center gap-(--spacing-2xs)">
+      <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
         <i
           :class="PREVIOUS_ICON_CLASS"
           aria-hidden="true"
         />
-        <span class="text-label-md text-(--text-default)">{{ previous.label }}</span>
+        <span class="min-w-0 text-label-md text-(--text-default)">{{ previous.label }}</span>
       </span>
     </a>
-    <span
-      v-else
-      class="max-sm:hidden"
-    />
+    <span v-else />
     <a
       v-if="next"
       :href="safeHref(next.href) ?? undefined"
@@ -103,20 +100,17 @@
       :class="NEXT_CLASS"
       @click="emit('navigate', $event, next)"
     >
-      <span class="pe-5 text-label-sm text-(--text-muted)">{{
+      <span class="text-label-sm text-(--text-muted)">{{
         nextLabel || t('docPreviousNext.next')
       }}</span>
-      <span class="flex items-center gap-(--spacing-2xs)">
-        <span class="text-end text-label-md text-(--text-default)">{{ next.label }}</span>
+      <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
+        <span class="min-w-0 text-end text-label-md text-(--text-default)">{{ next.label }}</span>
         <i
           :class="NEXT_ICON_CLASS"
           aria-hidden="true"
         />
       </span>
     </a>
-    <span
-      v-else
-      class="max-sm:hidden"
-    />
+    <span v-else />
   </nav>
 </template>
