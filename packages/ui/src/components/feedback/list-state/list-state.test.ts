@@ -1,14 +1,16 @@
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 
 import Default from '../../../../examples/list-state/default.vue'
 import ErrorExample from '../../../../examples/list-state/error.vue'
 import Loading from '../../../../examples/list-state/loading.vue'
 import Sizes from '../../../../examples/list-state/sizes.vue'
 import WithLoadMore from '../../../../examples/list-state/with-load-more.vue'
+import { recordAnnouncements } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ListState from './list-state.vue'
+import ListStateLazy from './parts/list-state-lazy.vue'
 
 const spoken = () => document.querySelector('[data-azion-announcer]')?.textContent ?? ''
 
@@ -110,6 +112,35 @@ describe('ListState', () => {
     expect(block.getAttribute('role')).toBe('none')
   })
 
+  it('draws the state titles of the medium block at headingLevel', async () => {
+    const { findByTestId, rerender } = render(ListState, {
+      props: { count: 0, emptyTitle: 'No chats yet' }
+    })
+    expect((await findByTestId('empty-state__title')).tagName).toBe('H2')
+    await rerender({ count: 0, emptyTitle: 'No chats yet', headingLevel: 3 })
+    await waitFor(async () => expect((await findByTestId('empty-state__title')).tagName).toBe('H3'))
+    await rerender({ error: 'Timeout', headingLevel: 4 })
+    await waitFor(async () => expect((await findByTestId('empty-state__title')).tagName).toBe('H4'))
+  })
+
+  it('draws the host empty icon and failed title on the medium block, and the catalog title otherwise', async () => {
+    const { findByTestId, queryByTestId, rerender } = render(ListState, {
+      props: { count: 0, emptyTitle: 'No chats yet', emptyIcon: 'az az-comments' }
+    })
+    const icon = await findByTestId('empty-state__icon')
+    expect(icon.querySelector('i')?.className).toContain('az-comments')
+    await rerender({ count: 0, emptyIcon: '' })
+    await waitFor(() => expect(queryByTestId('empty-state__icon')).toBeNull())
+    await rerender({ error: 'Timeout', errorTitle: 'Could not load the chats' })
+    await waitFor(() =>
+      expect(queryByTestId('empty-state__title')?.textContent).toContain('Could not load the chats')
+    )
+    await rerender({ error: 'Timeout', errorTitle: '' })
+    await waitFor(() =>
+      expect(queryByTestId('empty-state__title')?.textContent).toContain('Could not load the list')
+    )
+  })
+
   it('renders one line per state at the small size, with no EmptyState block', async () => {
     const { container, getByTestId } = render(ListState, {
       props: { size: 'small', error: 'Could not load.' }
@@ -118,9 +149,25 @@ describe('ListState', () => {
     expect(container.querySelector('[data-testid="empty-state"]')).toBeNull()
   })
 
+  it('shows Try again only while the host listens to retry, at both sizes', async () => {
+    const medium = render(ListState, { props: { error: 'Could not load.' } })
+    await medium.findByTestId('empty-state__title')
+    expect(medium.queryByTestId('list-state__retry')).toBeNull()
+    medium.unmount()
+    const small = render(ListState, { props: { size: 'small', error: 'Could not load.' } })
+    expect(small.queryByTestId('list-state__retry')).toBeNull()
+    small.unmount()
+    const listened = render(ListState, {
+      props: { size: 'small', error: 'Could not load.' },
+      attrs: { onRetry: () => undefined }
+    })
+    expect(listened.getByTestId('list-state__retry')).toBeTruthy()
+  })
+
   it('emits retry from Try again with the click event, and moves focus to itself while loading', async () => {
     const { findByTestId, getByTestId, emitted, rerender } = render(ListState, {
-      props: { error: 'Could not load.' }
+      props: { error: 'Could not load.' },
+      attrs: { onRetry: () => undefined }
     })
     const button = await findByTestId('list-state__retry')
     button.focus()
@@ -143,6 +190,15 @@ describe('ListState', () => {
     expect(button.getAttribute('aria-busy')).toBe('true')
     await fireEvent.click(button)
     expect(emitted('load-more')).toHaveLength(1)
+  })
+
+  it('names the next page with moreCount and falls back to Load more at zero', async () => {
+    const { getByTestId, rerender } = render(ListState, {
+      props: { count: 3, moreRows: true, moreCount: 10 }
+    })
+    expect(getByTestId('list-state__load-more').textContent?.trim()).toBe('Load 10 more')
+    await rerender({ count: 3, moreRows: true, moreCount: 0 })
+    expect(getByTestId('list-state__load-more').textContent?.trim()).toBe('Load more')
   })
 
   it('hands the failed state to the error slot with the message and retry', async () => {
@@ -184,5 +240,32 @@ describe('ListState', () => {
     await rerender({ loading: false, count: 0, filtered: true })
     await nextTick()
     expect(spoken()).toBe('No matches')
+  })
+
+  it('speaks a host state that changes before the on-demand part arrives, once', async () => {
+    const { messages, stop } = recordAnnouncements()
+    const view = render(ListStateLazy, {
+      props: { loading: true },
+      attrs: { 'data-testid': 'host__state' }
+    })
+    expect(spoken()).toBe('Loading')
+    await view.rerender({ loading: false, error: 'Offline' })
+    expect(spoken()).toBe('Offline')
+    await view.findByTestId('host__state')
+    await view.rerender({ loading: false, error: '', count: 0, filtered: true })
+    await nextTick()
+    stop()
+    expect(messages).toEqual(['Loading', 'Offline', 'No matches'])
+  })
+
+  it('keeps a list nested in a hosted state speaking for itself', async () => {
+    const view = render(ListStateLazy, {
+      props: { count: 0 },
+      slots: {
+        empty: () => h(ListState, { loading: true, loadingLabel: 'Loading regions', size: 'small' })
+      }
+    })
+    await waitFor(() => expect(spoken()).toBe('Loading regions'))
+    expect(view.container.textContent).toContain('Loading regions')
   })
 })
