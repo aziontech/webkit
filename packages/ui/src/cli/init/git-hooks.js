@@ -87,11 +87,12 @@ export function wantsGitHooks(projectDir, git = gitState(projectDir)) {
 const advise = (message) => [{ type: 'advise', message }]
 
 function nestedRootAdvice(projectDir, git) {
-  const rel = relative(git.root, projectDir).split('\\').join('/')
+  const project = canonical(projectDir)
+  const rel = relative(git.root, project).split('\\').join('/')
   return advise(
     `The git root is ${git.root}, above this project, so a plain "prepare": "husky" cannot find ` +
       `.git. Point it at this folder instead: "prepare": "cd ` +
-      `${relative(projectDir, git.root).split('\\').join('/') || '.'} && husky ${rel}/.husky", ` +
+      `${relative(project, git.root).split('\\').join('/') || '.'} && husky ${rel}/.husky", ` +
       `then run your install.`
   )
 }

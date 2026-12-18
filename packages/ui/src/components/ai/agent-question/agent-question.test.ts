@@ -143,7 +143,7 @@ describe('AgentQuestion', () => {
     })
     await userEvent.click(getByRole('button', { name: 'Submit' }))
     expect(emitted('submit')).toBeUndefined()
-    expect(getByTestId('agent-question__error')).toHaveTextContent('Pick an answer.')
+    expect(getByTestId('agent-question__error')).toHaveTextContent('Select an answer.')
     expect(getByRole('radiogroup')).toHaveAttribute('aria-invalid', 'true')
     expect(getByRole('radio', { name: 'Staging' })).toHaveFocus()
     await userEvent.click(getByRole('radio', { name: 'Production' }))

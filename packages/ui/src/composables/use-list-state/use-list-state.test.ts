@@ -96,4 +96,18 @@ describe('useListState', () => {
     expect(spoken()).toBe('No items')
     list.scope.stop()
   })
+
+  it('stays quiet when another part already speaks the state', async () => {
+    const announce = ref(false)
+    const loading = ref(true)
+    const count = ref(0)
+    const scope = effectScope()
+    scope.run(() => useListState({ loading, error: '', count, messages, announce }))
+    expect(spoken()).toBe('')
+    count.value = 4
+    loading.value = false
+    await nextTick()
+    expect(spoken()).toBe('')
+    scope.stop()
+  })
 })
