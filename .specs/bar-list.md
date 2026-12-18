@@ -3,10 +3,10 @@ name: bar-list
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 created: 2026-11-10
-last_updated: 2026-12-11
-checksum: 233fe9157dfd25c4a7b247b843a284297b3eb8ebad0b5d08a5b6fd9d480f280c
+last_updated: 2026-12-18
+checksum: eb79993cbfcba806fc019cdc56023a845ec1e264300cb02758453acf9bdf5dcf
 ---
 
 # BarList — Component Spec
@@ -85,7 +85,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 | `clickable`        | `boolean`                               | `false`         | false    | Renders rows without an `href` as buttons that emit `item-click`.                                                                                                                           |
 | `formatValue`      | `(value: number) => string`             | `formatCompact` | false    | Formats the value column.                                                                                                                                                                   |
 | `loading`          | `boolean`                               | `false`         | false    | Renders Skeleton rows in place of the list.                                                                                                                                                 |
-| `refetching`       | `boolean`                               | `false`         | false    | Holds the previous rows at reduced opacity while new data loads (the same as `chart`).                                                                                                      |
+| `refetching`       | `boolean`                               | `false`         | false    | Holds the previous rows while new data loads; only the bars dim, so names and values keep full contrast, as in `chart`.                                                                     |
 | `error`            | `string`                                | `''`            | false    | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the rows.                                                                                       |
 | `emptyTitle`       | `string`                                | `''`            | false    | Title of the empty state shown when `items` is empty. Empty uses the locale catalog (`No data available`).                                                                                  |
 | `emptyDescription` | `string`                                | `''`            | false    | Supporting line under the empty title: why the list is empty, or what to do next.                                                                                                           |
@@ -111,7 +111,7 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 ## States
 
 - Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the list (ranked gray bars, the height of the five loading rows) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (`barList.errorTitle`) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one row still reads as a ranking of one, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
-- Visual states: `default`, `hover` and `focus-visible` (interactive rows only), `loading` (Skeleton rows), `refetching` (previous rows at 60% opacity), `error` (failed placeholder), `empty` (gray placeholder). Precedence: loading, then error, then empty.
+- Visual states: `default`, `hover` and `focus-visible` (interactive rows only), `loading` (Skeleton rows), `refetching` (previous rows held, the bars at 60% opacity; names and values stay at full contrast, because text at 60% opacity misses WCAG 2.1 AA), `error` (failed placeholder), `empty` (gray placeholder). Precedence: loading, then error, then empty.
 - `data-loading` mirrors `loading`; `data-refetching` mirrors `refetching`; `data-error` is set while an error shows
 - `data-interactive` on a row that is a link or a button
 - Bar width: `value / max`, at least 2% when the value is above zero, 0 when it is zero
@@ -122,9 +122,9 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 
 | Trigger                   | Animation / Transition                                                                                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| entrance and value change | bar `transition-[scale] duration-slow-01 ease-productive-entrance`, from `scale: 0 1` at the inline start | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none` |
+| entrance and value change | bar `transition-[scale,opacity] duration-slow-01 ease-productive-entrance`, grows from `scale: 0 1`       | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none` |
 | row hover                 | `transition-colors duration-fast-02 ease-productive-entrance`                                             | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
-| refetching                | list `transition-opacity duration-moderate-01`                                                            | `moderate-01`                                          | `motion-reduce:transition-none` |
+| refetching                | bar `transition-[scale,opacity] duration-slow-01`, to 60% opacity                                         | `slow-01`                                              | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -163,6 +163,7 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 - Loading: `loading`.
 - Empty: `items` empty.
 - Error: `error` set after a failed load, with Try again through `retry`; justified because `error` is a state the component owns.
+- Refetching: `refetching` over rows already drawn, only the bars dim; justified because `refetching` is a state the component owns.
 - Markdown: the same data as a `<BarList>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
 - Page JSON: the same data as a `BarList` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 

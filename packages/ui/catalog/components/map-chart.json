@@ -48,7 +48,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Holds the previous render at reduced opacity while new data loads."
+   "doc": "Holds the previous render while new data loads; only the map SVG dims, the legend and readout keep full contrast."
   },
   {
    "name": "error",

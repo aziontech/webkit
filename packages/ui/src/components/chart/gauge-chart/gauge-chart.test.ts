@@ -8,6 +8,7 @@ import Bands from '../../../../examples/gauge-chart/bands.vue'
 import Empty from '../../../../examples/gauge-chart/empty.vue'
 import ErrorExample from '../../../../examples/gauge-chart/error.vue'
 import Loading from '../../../../examples/gauge-chart/loading.vue'
+import Refetching from '../../../../examples/gauge-chart/refetching.vue'
 import Sizes from '../../../../examples/gauge-chart/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import GaugeChart from './gauge-chart.vue'
@@ -201,13 +202,21 @@ describe('GaugeChart', () => {
   })
 
   it('holds the previous reading and marks the gauge busy while refetching', () => {
-    const view = render(GaugeChart, {
-      props: { value: 74, label: 'Cache hit ratio', refetching: true }
-    })
+    const view = render(Refetching)
     const root = view.getByTestId('gauge-chart')
     expect(root.hasAttribute('data-refetching')).toBe(true)
     expect(root.getAttribute('aria-busy')).toBe('true')
     expect(view.getByRole('meter').getAttribute('aria-valuenow')).toBe('74')
+  })
+
+  it('dims only the dial while refetching, so the text keeps its contrast', async () => {
+    const view = render(Refetching)
+    const root = view.getByTestId('gauge-chart')
+    const svg = view.getByRole('meter').querySelector('svg')
+    expect(getComputedStyle(root).opacity).toBe('1')
+    expect(getComputedStyle(view.getByTestId('gauge-chart__value')).opacity).toBe('1')
+    await vi.waitFor(() => expect(getComputedStyle(svg as SVGSVGElement).opacity).toBe('0.6'))
+    await expectNoA11yViolations(view.container)
   })
 
   it('renders the Bands example in the color and name of the band the reading falls in', () => {

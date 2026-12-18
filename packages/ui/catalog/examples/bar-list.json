@@ -28,6 +28,13 @@
    "file": "examples/bar-list/error.vue"
   },
   {
+   "name": "Refetching",
+   "title": "Refetching",
+   "group": "States",
+   "summary": "Use `refetching` while a new range loads over rows already on screen: the previous rows hold and only the bars dim, so names and values keep their full contrast, and the list is marked busy for assistive tech.",
+   "file": "examples/bar-list/refetching.vue"
+  },
+  {
    "name": "WithLinks",
    "title": "With links",
    "group": "Behavior",

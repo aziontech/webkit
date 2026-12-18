@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import Empty from '../../../../examples/bar-list/empty.vue'
 import Interactive from '../../../../examples/bar-list/interactive.vue'
 import Loading from '../../../../examples/bar-list/loading.vue'
+import Refetching from '../../../../examples/bar-list/refetching.vue'
 import WithLinks from '../../../../examples/bar-list/with-links.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import BarList from './bar-list.vue'
@@ -164,12 +165,23 @@ describe('BarList', () => {
     expect(custom.queryByTestId('bar-list__empty')).toBeNull()
   })
 
-  it('keeps the rows and marks the list busy while refetching', () => {
-    const view = render(BarList, { props: { items: ITEMS, refetching: true } })
+  it('keeps the rows and marks the list busy while refetching', async () => {
+    const view = render(Refetching)
     const root = view.getByTestId('bar-list')
     expect(root.hasAttribute('data-refetching')).toBe(true)
     expect(root.getAttribute('aria-busy')).toBe('true')
-    expect(view.getAllByTestId('bar-list__row').length).toBeGreaterThan(0)
+    expect(view.getAllByTestId('bar-list__row')).toHaveLength(5)
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('dims only the bars while refetching, never the names and values', () => {
+    const view = render(Refetching)
+    expect(view.getByTestId('bar-list').classList.contains('data-[refetching]:opacity-60')).toBe(
+      false
+    )
+    for (const bar of view.getAllByTestId('bar-list__bar')) {
+      expect(bar.classList.contains('group-data-[refetching]/bar-list:opacity-60')).toBe(true)
+    }
   })
 
   it('shows emptyDescription and the empty-actions slot, and the empty slot replaces it', () => {

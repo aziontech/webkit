@@ -5,6 +5,7 @@ import { h, ref } from 'vue'
 import Empty from '../../../../examples/map-chart/empty.vue'
 import ErrorExample from '../../../../examples/map-chart/error.vue'
 import Loading from '../../../../examples/map-chart/loading.vue'
+import Refetching from '../../../../examples/map-chart/refetching.vue'
 import TableView from '../../../../examples/map-chart/table-view.vue'
 import View from '../../../../examples/map-chart/view.vue'
 import { announced } from '../../../test/announcer'
@@ -216,19 +217,20 @@ describe('MapChart', () => {
     expect(root.hasAttribute('data-empty')).toBe(false)
   })
 
-  it('holds the previous render and marks the map busy while refetching', () => {
-    const view = render(MapChart, {
-      props: {
-        regions: [{ id: 'BR', value: 48200 }],
-        refetching: true,
-        ariaLabel: 'Requests by country'
-      }
-    })
+  it('holds the previous render and marks the map busy while refetching', async () => {
+    const view = render(Refetching)
     const root = view.getByTestId('map-chart')
     expect(root.hasAttribute('data-refetching')).toBe(true)
     expect(root.getAttribute('aria-busy')).toBe('true')
     expect(root.hasAttribute('data-loading')).toBe(false)
     expect(view.getByTestId('map-chart__plot')).toBeTruthy()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('dims only the map SVG while refetching, never the legend text', () => {
+    const root = render(Refetching).getByTestId('map-chart')
+    expect(root.classList.contains('data-[refetching]:[&_svg]:opacity-60')).toBe(true)
+    expect(root.classList.contains('data-[refetching]:opacity-60')).toBe(false)
   })
 
   it('renders the TableView example as the data table in place of the map', () => {

@@ -79,7 +79,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Holds the previous render at reduced opacity while new data loads."
+   "doc": "Holds the previous render while new data loads; only the map SVG dims, the legend and readout keep full contrast."
   },
   {
    "name": "error",
@@ -192,6 +192,13 @@
    "group": "States",
    "summary": "When the data failed to load: the same gray dot field with a danger Couldn't load label and the cause. Listen to `retry` to show Try again, which loads the map again.",
    "file": "examples/map-chart/error.vue"
+  },
+  {
+   "name": "Refetching",
+   "title": "Refetching",
+   "group": "States",
+   "summary": "While a new range loads over a map already on screen: `refetching` holds the previous map and dims only the drawn countries and bubbles, so the legend keeps its full contrast, and the figure is marked busy for assistive tech.",
+   "file": "examples/map-chart/refetching.vue"
   },
   {
    "name": "TableView",

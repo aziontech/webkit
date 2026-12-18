@@ -42,7 +42,7 @@
 | `formatValue` | `(value: number) => string` | `formatCompact` | false | Formats values in the tooltip, legend and table. |
 | `valueFormat` | `'number' \| 'percent' \| 'bytes'` | `'number'` | false | How values read while `formatValue` is the default: compact numbers, a percentage (`42` reads `42%`), or bytes in the largest unit that keeps the number at or above 1 (`1.2 GB`). A custom `formatValue` wins. |
 | `loading` | `boolean` | `false` | false | Renders a Skeleton sized to the map and suppresses interaction. |
-| `refetching` | `boolean` | `false` | false | Holds the previous render at reduced opacity while new data loads. |
+| `refetching` | `boolean` | `false` | false | Holds the previous render while new data loads; only the map SVG dims, the legend and readout keep full contrast. |
 | `error` | `string` | `''` | false | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the map. |
 | `emptyTitle` | `string` | `''` | false | Title of the empty state shown when no region or point has a value. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title: why the range is empty, or what to do next. |
@@ -79,7 +79,7 @@
 ## States
 
 - Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the map (a dot field) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one shaded country or one bubble still reads as data, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
-- Visual states: `default`, `loading` (Skeleton at the map ratio), `error` (failed placeholder), `empty` (gray dot-field placeholder under the title, the optional description and actions, at the map ratio), `refetching`, `table-view`, `active` (a place is hovered or focused; the others dim)
+- Visual states: `default`, `loading` (Skeleton at the map ratio), `error` (failed placeholder), `empty` (gray dot-field placeholder under the title, the optional description and actions, at the map ratio), `refetching` (the map SVG at 60% opacity; the legend and the readout stay at full contrast, because text at 60% opacity misses WCAG 2.1 AA), `table-view`, `active` (a place is hovered or focused; the others dim)
 - `data-loading`, `data-error`, `data-empty`, `data-refetching`, `data-table-view`, `data-active`, `data-view` on the root
 - `data-geometry`: `loading` | `ready` while the country shapes chunk loads (only when `regions` is set)
 - `data-bin` (0 to 4) on each shaded country; `data-entered` on marks after two animation frames
@@ -154,6 +154,12 @@ File: `examples/map-chart/empty.vue`
 When the data failed to load: the same gray dot field with a danger Couldn't load label and the cause. Listen to `retry` to show Try again, which loads the map again.
 
 File: `examples/map-chart/error.vue`
+
+#### Refetching
+
+While a new range loads over a map already on screen: `refetching` holds the previous map and dims only the drawn countries and bubbles, so the legend keeps its full contrast, and the figure is marked busy for assistive tech.
+
+File: `examples/map-chart/refetching.vue`
 
 #### Table view
 

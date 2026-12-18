@@ -35,6 +35,13 @@
    "file": "examples/gauge-chart/error.vue"
   },
   {
+   "name": "Refetching",
+   "title": "Refetching",
+   "group": "States",
+   "summary": "While a new range loads over a reading already on screen: `refetching` holds the previous dial and dims only the arc, so the value and label keep their full contrast, and the figure is marked busy for assistive tech.",
+   "file": "examples/gauge-chart/refetching.vue"
+  },
+  {
    "name": "Bands",
    "title": "Bands",
    "group": "Content",

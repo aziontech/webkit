@@ -46,7 +46,7 @@
 | `formatValue` | `(value: number) => string` | `formatCompact` | false | Formats the reading and the scale ends. |
 | `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Width of the dial: 160, 224 or 288 pixels. |
 | `loading` | `boolean` | `false` | false | Renders a Skeleton sized to the dial. |
-| `refetching` | `boolean` | `false` | false | Holds the previous reading at reduced opacity while new data loads. |
+| `refetching` | `boolean` | `false` | false | Holds the previous reading while new data loads; only the arc dims, the text keeps full contrast. |
 | `error` | `string` | `''` | false | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the dial. |
 | `emptyTitle` | `string` | `''` | false | Title of the empty state shown when there is no reading. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title: why there is no reading, or what to do next. |
@@ -70,7 +70,7 @@
 ## States
 
 - Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the dial (a half ring) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (Couldn't load) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card's placeholder. The dial's 15:8 box is a minimum for these states and the half ring fills only the room the label card leaves, so an empty state is as tall as the loading Skeleton; when the label card (title, message and Try again) is taller than the box, the box grows to hold it, so the card and its button are never clipped. Not enough data: a gauge shows one reading, so it is either there or empty. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
-- Visual states: `default`, `loading` (Skeleton at the dial ratio), `error` (failed placeholder), `empty` (gray placeholder), `refetching` (reduced opacity)
+- Visual states: `default`, `loading` (Skeleton at the dial ratio), `error` (failed placeholder), `empty` (gray placeholder), `refetching` (the dial SVG at 60% opacity; the value, label and range text stay at full contrast, because text at 60% opacity misses WCAG 2.1 AA)
 - `data-loading`, `data-error`, `data-empty`, `data-refetching` on the root; priority loading, then error, then empty, then the dial
 - `data-size`: `small` | `medium` | `large`
 - `data-severity` on the meter: the severity of the band the value falls in
@@ -149,6 +149,12 @@ File: `examples/gauge-chart/empty.vue`
 When the reading failed to load: the same gray ring with a danger Couldn't load label and the cause. Listen to `retry` to show Try again, which loads the reading again.
 
 File: `examples/gauge-chart/error.vue`
+
+#### Refetching
+
+While a new range loads over a reading already on screen: `refetching` holds the previous dial and dims only the arc, so the value and label keep their full contrast, and the figure is marked busy for assistive tech.
+
+File: `examples/gauge-chart/refetching.vue`
 
 ### Content
 

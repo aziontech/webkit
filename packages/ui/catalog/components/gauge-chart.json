@@ -61,7 +61,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Holds the previous reading at reduced opacity while new data loads."
+   "doc": "Holds the previous reading while new data loads; only the arc dims, the text keeps full contrast."
   },
   {
    "name": "error",

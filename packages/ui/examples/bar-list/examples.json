@@ -26,6 +26,12 @@
       "file": "error.vue"
     },
     {
+      "name": "Refetching",
+      "group": "States",
+      "summary": "Use `refetching` while a new range loads over rows already on screen: the previous rows hold and only the bars dim, so names and values keep their full contrast, and the list is marked busy for assistive tech.",
+      "file": "refetching.vue"
+    },
+    {
       "name": "WithLinks",
       "group": "Behavior",
       "summary": "Use when each row leads somewhere: items carry an `href`, so each row is a link to that path filtered in analytics.",

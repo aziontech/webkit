@@ -95,7 +95,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Holds the previous reading at reduced opacity while new data loads."
+   "doc": "Holds the previous reading while new data loads; only the arc dims, the text keeps full contrast."
   },
   {
    "name": "error",
@@ -191,6 +191,13 @@
    "group": "States",
    "summary": "When the reading failed to load: the same gray ring with a danger Couldn't load label and the cause. Listen to `retry` to show Try again, which loads the reading again.",
    "file": "examples/gauge-chart/error.vue"
+  },
+  {
+   "name": "Refetching",
+   "title": "Refetching",
+   "group": "States",
+   "summary": "While a new range loads over a reading already on screen: `refetching` holds the previous dial and dims only the arc, so the value and label keep their full contrast, and the figure is marked busy for assistive tech.",
+   "file": "examples/gauge-chart/refetching.vue"
   },
   {
    "name": "Bands",

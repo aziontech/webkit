@@ -3,11 +3,11 @@ name: gauge-chart
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: 70fa2d3c2148c455e905e7fc99f91d8863e4f64a5115e44827d3edba828d3489
+checksum: 7ed4c6e1d3b6aecb02789b3a7f491600bd2df806d3a4f78a2a31ba27e4d01c53
 created: 2026-11-11
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # GaugeChart — Component Spec
@@ -109,7 +109,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 | `formatValue`      | `(value: number) => string`      | `formatCompact` | false    | Formats the reading and the scale ends.                                                                                     |
 | `size`             | `'small' \| 'medium' \| 'large'` | `'medium'`      | false    | Width of the dial: 160, 224 or 288 pixels.                                                                                  |
 | `loading`          | `boolean`                        | `false`         | false    | Renders a Skeleton sized to the dial.                                                                                       |
-| `refetching`       | `boolean`                        | `false`         | false    | Holds the previous reading at reduced opacity while new data loads.                                                         |
+| `refetching`       | `boolean`                        | `false`         | false    | Holds the previous reading while new data loads; only the arc dims, the text keeps full contrast.                           |
 | `error`            | `string`                         | `''`            | false    | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the dial.                       |
 | `emptyTitle`       | `string`                         | `''`            | false    | Title of the empty state shown when there is no reading. Empty uses the locale catalog (`No data available`).               |
 | `emptyDescription` | `string`                         | `''`            | false    | Supporting line under the empty title: why there is no reading, or what to do next.                                         |
@@ -135,7 +135,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 ## States
 
 - Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the dial (a half ring) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (Couldn't load) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card's placeholder. The dial's 15:8 box is a minimum for these states and the half ring fills only the room the label card leaves, so an empty state is as tall as the loading Skeleton; when the label card (title, message and Try again) is taller than the box, the box grows to hold it, so the card and its button are never clipped. Not enough data: a gauge shows one reading, so it is either there or empty. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
-- Visual states: `default`, `loading` (Skeleton at the dial ratio), `error` (failed placeholder), `empty` (gray placeholder), `refetching` (reduced opacity)
+- Visual states: `default`, `loading` (Skeleton at the dial ratio), `error` (failed placeholder), `empty` (gray placeholder), `refetching` (the dial SVG at 60% opacity; the value, label and range text stay at full contrast, because text at 60% opacity misses WCAG 2.1 AA)
 - `data-loading`, `data-error`, `data-empty`, `data-refetching` on the root; priority loading, then error, then empty, then the dial
 - `data-size`: `small` | `medium` | `large`
 - `data-severity` on the meter: the severity of the band the value falls in
@@ -148,7 +148,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 | Trigger                    | Animation / Transition                                                                                                       | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                         |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------- |
 | arc entrance, value change | `transition-[stroke-dasharray,stroke] duration-slow-02 ease-productive-entrance`, dash from 0 to the share on `data-entered` | `slow-02` · `productive-entrance`                      | `motion-reduce:transition-none` (drawn at once) |
-| refetch hold               | `transition-opacity duration-moderate-01`                                                                                    | `moderate-01`                                          | `motion-reduce:transition-none`                 |
+| refetch hold               | dial SVG `transition-opacity duration-moderate-01`                                                                           | `moderate-01`                                          | `motion-reduce:transition-none`                 |
 
 ## Tokens
 
@@ -214,6 +214,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 - Loading: `loading`, the Skeleton at the dial ratio.
 - Empty: a null `value` with `emptyDescription`: the gray half ring.
 - Error: `error` with a `retry` listener: the failed placeholder and Try again.
+- Refetching: `refetching` over a reading, only the arc dims.
 - Bands: CPU usage with three named status bands; the one example with semantic colors.
 - Markdown: the same data as a `<GaugeChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
 - Page JSON: the same data as a `GaugeChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).

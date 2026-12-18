@@ -212,7 +212,7 @@
     :data-empty="(!loading && !hasError && isEmpty) || null"
     :data-refetching="refetching || null"
     :aria-busy="loading || refetching || undefined"
-    class="m-0 flex min-w-0 flex-col items-center transition-opacity duration-moderate-01 motion-reduce:transition-none data-[refetching]:opacity-60"
+    class="m-0 flex min-w-0 flex-col items-center [&_svg]:transition-opacity [&_svg]:duration-moderate-01 motion-reduce:[&_svg]:transition-none data-[refetching]:[&_svg]:opacity-60"
   >
     <div
       v-if="loading"

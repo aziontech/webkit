@@ -143,8 +143,8 @@
 
   const BAR_CLASS =
     'absolute inset-y-0 start-0 rounded-(--shape-control) bg-[color-mix(in_srgb,var(--bar-list-fill)_24%,transparent)] ' +
-    'border-b-2 border-solid border-(--bar-list-fill) forced-color-adjust-none origin-left rtl:origin-right transition-[scale] duration-slow-01 ' +
-    'ease-productive-entrance motion-reduce:transition-none'
+    'border-b-2 border-solid border-(--bar-list-fill) forced-color-adjust-none origin-left rtl:origin-right transition-[scale,opacity] duration-slow-01 ' +
+    'ease-productive-entrance motion-reduce:transition-none group-data-[refetching]/bar-list:opacity-60'
 </script>
 
 <template>
@@ -159,7 +159,7 @@
     :aria-label="ariaLabel || undefined"
     :aria-busy="loading || refetching || undefined"
     :style="fill"
-    class="flex min-w-0 list-none flex-col gap-(--spacing-2xs) transition-opacity duration-moderate-01 data-[refetching]:opacity-60 motion-reduce:transition-none"
+    class="group/bar-list flex min-w-0 list-none flex-col gap-(--spacing-2xs)"
   >
     <li
       v-if="loading"

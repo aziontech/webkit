@@ -26,6 +26,12 @@
       "file": "error.vue"
     },
     {
+      "name": "Refetching",
+      "group": "States",
+      "summary": "While a new range loads over a map already on screen: `refetching` holds the previous map and dims only the drawn countries and bubbles, so the legend keeps its full contrast, and the figure is marked busy for assistive tech.",
+      "file": "refetching.vue"
+    },
+    {
       "name": "TableView",
       "group": "States",
       "summary": "When a person asks for the numbers: `table-view` shows the accessible twin, the data table that is always present for assistive tech, in place of the map.",

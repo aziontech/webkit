@@ -47,7 +47,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Holds the previous rows at reduced opacity while new data loads (the same as `chart`)."
+   "doc": "Holds the previous rows while new data loads; only the bars dim, so names and values keep full contrast, as in `chart`."
   },
   {
    "name": "error",
