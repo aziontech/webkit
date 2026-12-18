@@ -9,6 +9,7 @@
     },
     {
       "name": "ActivePage",
+      "group": "States",
       "summary": "Use `active-key` on the root to mark the page you are on: \"Pricing\" carries `aria-current=\"page\"` and the active look, with no `active` prop on its link. Moving `active-key` to \"functions\" would mark that entry inside the Products panel instead; each item compares its own value, so only the two items that change re-render.",
       "file": "active-page.vue"
     },

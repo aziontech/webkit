@@ -8,7 +8,6 @@ template: 2
 checksum: ca6ee0a8a39dca971d624414b81a51e23d8ed207df09df4a633f20b15333176f
 created: 2026-05-22
 last_updated: 2026-12-18
-checksum: 8ff4b84027f56d07a545e44aa6067b764c03060879a03ef347bd79150c26af80
 ---
 
 # Button — Component Spec

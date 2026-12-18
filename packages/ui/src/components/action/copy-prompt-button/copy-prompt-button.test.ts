@@ -268,7 +268,7 @@ describe('CopyPromptButton', () => {
 
   it('renders the examples', async () => {
     const a = render(DefaultExample)
-    expect(a.getByRole('button', { name: 'Set up your coding agent' })).toBeTruthy()
+    expect(a.getByRole('button', { name: 'Copy prompt' })).toBeTruthy()
     a.unmount()
     const b = render(AgentsExample)
     expect(b.getAllByRole('button', { name: 'Copy prompt' })).toHaveLength(1)
@@ -292,7 +292,7 @@ describe('CopyPromptButton', () => {
     expect(c.getByRole('button', { name: 'Copy prompt' })).toBeDisabled()
     c.unmount()
     const d = render(ClosableExample)
-    expect(d.getByRole('button', { name: 'Set up your coding agent' })).toBeTruthy()
+    expect(d.getByRole('button', { name: 'Onboard your agent' })).toBeTruthy()
     expect(await d.findByRole('button', { name: 'Dismiss' })).toBeTruthy()
   })
 

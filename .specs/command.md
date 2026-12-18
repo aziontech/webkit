@@ -6,7 +6,6 @@ status: implemented
 checksum: f71cacada49e1d8c76bcbed5a429e0dd8ca61e27b3cc286f079d488d2805f70c
 spec_version: 17
 template: 2
-checksum: df6f2358d0ff71854e4a4f11d81e619335e644db45eb53acd48cff831f732abf
 created: 2026-07-23
 last_updated: 2026-12-18
 ---

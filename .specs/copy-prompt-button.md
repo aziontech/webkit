@@ -8,7 +8,6 @@ template: 2
 checksum: e6713fe92b0cdef62e0fd2c788bdd3333f9453453d73f41c3b178a9a9167ec22
 created: 2026-11-12
 last_updated: 2026-12-18
-checksum: 343fcf17087b0be608ef221636787b6d446ce38c2b48e8ed55392b034855bbe5
 ---
 
 # CopyPromptButton — Component Spec

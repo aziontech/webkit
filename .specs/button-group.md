@@ -8,7 +8,6 @@ template: 2
 checksum: 481d94a7402ce39b286d110382c68be08cd17eee3b683b5d975f9c3a8e72b4dd
 created: 2026-11-11
 last_updated: 2026-12-18
-checksum: 0a47abaa0d0ad036c964093d7d9a4ca7791065fee61746cd43173af9dec42e40
 ---
 
 # ButtonGroup — Component Spec

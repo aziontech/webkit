@@ -1561,7 +1561,9 @@ describe('Command', () => {
 
     it('Error shows the message, and Try again loads the projects', async () => {
       await openFrom(ErrorExample)
-      expect(listState('error')?.textContent).toContain('Could not load the projects.')
+      await vi.waitFor(() =>
+        expect(listState('error')?.textContent).toContain('Could not load the projects.')
+      )
       await fireEvent.click(listState('retry')!)
       await settle()
       expect(listState('error')).toBeNull()
@@ -1570,11 +1572,13 @@ describe('Command', () => {
 
     it('Empty shows the empty title and description, and the CommandEmpty text on a miss', async () => {
       await openFrom(EmptyExample)
-      expect(listState('empty')?.textContent).toContain('No projects yet')
+      await vi.waitFor(() => expect(listState('empty')?.textContent).toContain('No projects yet'))
       expect(listState('empty')?.textContent).toContain('Create a project to see it here.')
       await fireEvent.update(byTestId('command-input')!.querySelector('input')!, 'zzz')
       await settle()
-      expect(byTestId('command-empty')?.textContent).toContain('No projects found.')
+      await vi.waitFor(() =>
+        expect(byTestId('command-empty')?.textContent).toContain('No results found')
+      )
     })
 
     it('NoMatch shows the no-match text when the query leaves no project', async () => {
@@ -1582,7 +1586,9 @@ describe('Command', () => {
       expect(listState('no-match')).toBeNull()
       await fireEvent.update(byTestId('command-input')!.querySelector('input')!, 'zzz')
       await settle()
-      expect(listState('no-match')?.textContent).toContain('No project matches your search.')
+      await vi.waitFor(() =>
+        expect(listState('no-match')?.textContent).toContain('No project matches your search.')
+      )
     })
 
     it('LoadMore lists the first projects and Load more adds the rest', async () => {

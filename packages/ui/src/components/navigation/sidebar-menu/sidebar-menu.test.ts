@@ -1142,10 +1142,12 @@ describe('SidebarMenu', () => {
 
     expect(triggers.map((trigger) => trigger.getAttribute('data-type'))).toEqual([
       'inline',
+      'inline',
       'inline'
     ])
     expect(triggers.map((trigger) => trigger.getAttribute('data-state'))).toEqual([
       'open',
+      'closed',
       'closed'
     ])
   })

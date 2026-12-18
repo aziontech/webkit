@@ -8,7 +8,6 @@ template: 2
 checksum: 3cc96b7274b65ad677a2395cd766d895376d77520defdb9149834d3abf11dde1
 created: 2026-11-12
 last_updated: 2026-12-18
-checksum: 92d2fb080a2d69be2ba34940f8c421afd02fc9c20ad92efe8d68ea73886febb4
 ---
 
 # SearchTrigger — Component Spec
