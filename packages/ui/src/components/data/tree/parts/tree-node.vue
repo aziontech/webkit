@@ -160,7 +160,7 @@
     'motion-reduce:before:transition-none after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-(--ring-color) after:opacity-0 ' +
     "after:content-[''] " +
     'data-[selected]:bg-(--bg-selected) ' +
-    'data-[disabled]:cursor-default ' +
+    'data-[disabled]:cursor-not-allowed data-[disabled]:before:hidden ' +
     'focus-visible:outline-none focus-visible:after:opacity-100 ' +
     'group-data-[size=small]/tree:min-h-6 group-data-[size=small]/tree:gap-(--spacing-2xs) group-data-[size=small]/tree:px-(--spacing-2xs) group-data-[size=small]/tree:text-label-md ' +
     'group-data-[size=large]/tree:min-h-10 group-data-[size=large]/tree:px-(--spacing-sm) ' +

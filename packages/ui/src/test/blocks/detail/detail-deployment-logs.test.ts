@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import DetailDeploymentLogs, {
   type DeploymentLogsStep
@@ -271,9 +271,9 @@ describe('detail/detail-deployment-logs', () => {
     expect(view.emitted('redeploy')).toHaveLength(1)
   })
 
-  it('DeploymentQueued shows the log loading state while it waits, with no view switch', () => {
+  it('DeploymentQueued shows the log loading state while it waits, with no view switch', async () => {
     const view = render(DeploymentQueued)
-    expect(view.container.textContent).toContain('Waiting for a runner…')
+    await vi.waitFor(() => expect(view.container.textContent).toContain('Waiting for a runner…'))
     expect(view.queryByLabelText('Log view')).toBeNull()
   })
 

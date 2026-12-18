@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { fireEvent, render, within } from '@testing-library/vue'
+import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/card-list/default.vue'
@@ -85,39 +85,41 @@ describe('CardList', () => {
     expect(header.compareDocumentPosition(radio) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('shows placeholders while loading and the empty state without items', () => {
+  it('shows placeholders while loading and the empty state without items', async () => {
     const loading = render(CardList, { props: { items, loading: true } })
-    expect(loading.getAllByTestId('card-list__loading')).toHaveLength(6)
+    expect(await loading.findAllByTestId('card-list__loading')).toHaveLength(6)
     expect(loading.getByTestId('card-list').getAttribute('aria-busy')).toBe('true')
     loading.unmount()
     const empty = render(CardList, { props: { items: [] } })
-    expect(empty.getByText('No items yet')).toBeTruthy()
+    expect(await empty.findByText('No items yet')).toBeTruthy()
+    expect(empty.getByTestId('card-list__state__empty')).toBeTruthy()
   })
 
-  it('draws placeholder cards in the card anatomy, with the select-all row kept', () => {
+  it('draws placeholder cards in the card anatomy, with the select-all row kept', async () => {
     const view = render(CardList, {
       props: { items, loading: true, loadingFields: 4, selectionMode: 'multiple' }
     })
-    const card = view.getAllByTestId('card-list__loading')[0]!
+    const card = (await view.findAllByTestId('card-list__loading'))[0]!
     const bars = card.querySelectorAll('[data-slot="skeleton"]')
     expect(bars).toHaveLength(2 + 4 * 2)
     expect(view.getByTestId('card-list__select-all-loading')).toBeTruthy()
     expect(view.queryByTestId('card-list__select-all')).toBeNull()
     view.unmount()
     const plain = render(CardList, { props: { items, loading: true } })
-    const plainCard = plain.getAllByTestId('card-list__loading')[0]!
+    const plainCard = (await plain.findAllByTestId('card-list__loading'))[0]!
     expect(plainCard.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(1 + 3 * 2)
     expect(plain.queryByTestId('card-list__select-all-loading')).toBeNull()
   })
 
-  it('shows a failed load as a danger alert in place of the cards, never as empty', async () => {
+  it('shows a failed load as a danger state with Try again in place of the cards, never as empty', async () => {
     const view = render(CardList, {
       props: { items, error: 'The service did not answer.' },
       slots
     })
-    const alert = view.getByRole('alert')
-    expect(alert.textContent).toContain('Could not load the items')
-    expect(alert.textContent).toContain('The service did not answer.')
+    const failed = await view.findByTestId('card-list__state__error')
+    await waitFor(() => expect(failed.textContent).toContain('Could not load the items'))
+    expect(failed.textContent).toContain('The service did not answer.')
+    expect(view.queryByRole('alert')).toBeNull()
     expect(view.queryByText('Alpha')).toBeNull()
     expect(view.queryByText('No items yet')).toBeNull()
     expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
@@ -126,7 +128,7 @@ describe('CardList', () => {
     const listened = render(CardList, {
       props: { items: [], error: 'Timeout', onRetry: (...args: unknown[]) => retries.push(args) }
     })
-    await fireEvent.click(listened.getByRole('button', { name: 'Try again' }))
+    await fireEvent.click(await listened.findByRole('button', { name: 'Try again' }))
     expect(retries).toHaveLength(1)
     expect(retries[0][0]).toBeInstanceOf(MouseEvent)
   })
@@ -134,8 +136,8 @@ describe('CardList', () => {
   it('renders the error example and retries into the loading state', async () => {
     const view = render(ErrorExample)
     await expectNoA11yViolations(view.container)
-    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
-    expect(view.queryByRole('alert')).toBeNull()
+    await fireEvent.click(await view.findByRole('button', { name: 'Try again' }))
+    expect(view.queryByTestId('card-list__state__error')).toBeNull()
     expect(view.getAllByTestId('card-list__loading')).toHaveLength(6)
   })
 
@@ -149,9 +151,9 @@ describe('CardList', () => {
     expect(view.getAllByTestId('apps__card')).toHaveLength(3)
   })
 
-  it('replaces the default empty state with the empty slot', () => {
+  it('replaces the default empty state with the empty slot', async () => {
     const view = render(EmptyExample)
-    expect(view.getByText('No applications yet')).toBeTruthy()
+    expect(await view.findByText('No applications yet')).toBeTruthy()
     expect(view.queryByText('No items yet')).toBeNull()
     expect(view.getByRole('button', { name: 'Create application' })).toBeTruthy()
   })
@@ -166,10 +168,10 @@ describe('CardList', () => {
     expect((single.getByRole('radio', { name: 'Pro' }) as HTMLInputElement).checked).toBe(true)
   })
 
-  it('marks the list busy and draws placeholder cards in the Loading example', () => {
+  it('marks the list busy and draws placeholder cards in the Loading example', async () => {
     const view = render(LoadingExample)
     expect(view.getByTestId('card-list').getAttribute('aria-busy')).toBe('true')
-    expect(view.getAllByTestId('card-list__loading').length).toBeGreaterThan(0)
+    expect((await view.findAllByTestId('card-list__loading')).length).toBeGreaterThan(0)
   })
 
   it.each([

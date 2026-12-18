@@ -28,7 +28,7 @@
     {
       "name": "WithLoadMore",
       "group": "States",
-      "summary": "Use `more-rows` when more rows exist after the last one: rows above a Load more button; a click emits `load-more`, shows the loading-more row and appends the next rows.",
+      "summary": "Use `more-rows` when more rows exist after the last one: rows above a divider and a full-width Load 2 more button (`more-count`); a click emits `load-more`, keeps the button in its loading state and appends the next rows.",
       "file": "with-load-more.vue"
     }
   ]

@@ -32,6 +32,7 @@
     <ListState
       :count="regions.length"
       :more-rows="moreRows"
+      :more-count="2"
       :loading-more="loadingMore"
       @load-more="onLoadMore"
     />

@@ -372,8 +372,7 @@ export const es: Messages = {
     selectAll: 'Seleccionar todo en esta página',
     emptyTitle: 'Aún no hay elementos',
     emptyDescription: 'Los elementos que crees aparecen aquí.',
-    errorTitle: 'No se pudieron cargar los elementos',
-    retry: 'Intentar de nuevo'
+    errorTitle: 'No se pudieron cargar los elementos'
   },
   carousel: {
     next: 'Diapositiva siguiente',
@@ -1077,7 +1076,6 @@ export const es: Messages = {
     empty: 'Ninguna línea de registro coincide con los filtros actuales.',
     noLines: 'Todavía no hay líneas de log.',
     errorTitle: 'No se pudieron cargar los logs',
-    retry: 'Intentar de nuevo',
     noMatch: 'Ninguna línea coincide con “{query}”.',
     clearSearch: 'Borrar búsqueda',
     copy: 'Copiar registros',
@@ -1576,8 +1574,7 @@ export const es: Messages = {
     loading: 'Cargando actividad',
     emptyTitle: 'Todavía no hay actividad',
     emptyDescription: 'Los eventos aparecen aquí a medida que ocurren.',
-    errorTitle: 'No se pudo cargar la actividad',
-    retry: 'Intentar de nuevo'
+    errorTitle: 'No se pudo cargar la actividad'
   },
 
   countdown: {
@@ -1618,7 +1615,6 @@ export const es: Messages = {
     emptyTitle: 'No hay spans en esta traza.',
     loading: 'Cargando spans',
     errorTitle: 'No se pudo cargar la traza',
-    retry: 'Intentar de nuevo',
     details: 'Detalles de {name}',
     close: 'Cerrar',
     copyName: 'Copiar nombre del span',

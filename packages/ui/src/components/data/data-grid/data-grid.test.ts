@@ -197,6 +197,30 @@ describe('DataGrid', () => {
     await expectNoA11yViolations(view.container)
   })
 
+  it('draws the empty slot in place of the empty state, and announces when the last row goes', async () => {
+    const custom = render(DataGrid, {
+      props: { columns, modelValue: [], ariaLabel: 'Empty' },
+      slots: { empty: () => h('p', 'Import a CSV to start.') }
+    })
+    expect((await custom.findByTestId('data-grid__state__empty')).textContent).toBe(
+      'Import a CSV to start.'
+    )
+    custom.unmount()
+    const rows = ref<Row[]>(seed().slice(0, 1))
+    const view = render({
+      render: () =>
+        h(DataGrid, {
+          columns,
+          modelValue: rows.value,
+          ariaLabel: 'Customers'
+        })
+    })
+    expect(view.queryByTestId('data-grid__state')).toBeNull()
+    rows.value = []
+    await waitFor(() => expect(announced()).toBe('No rows yet'))
+    expect((await view.findByTestId('data-grid__state')).dataset.type).toBe('empty')
+  })
+
   it('reaches a resize handle with Enter on its header and returns with Escape', async () => {
     const { view } = mount()
     const head = view.getByTestId('data-grid__head-seats')
@@ -523,7 +547,9 @@ describe('DataGrid', () => {
     expect(cell(0, 'name').getAttribute('data-frozen')).toBe('start')
     expect(cell(0, 'plan').hasAttribute('data-frozen')).toBe(false)
     const empty = render(DataGrid, { props: { columns, modelValue: [], ariaLabel: 'Empty' } })
-    expect(empty.getByTestId('data-grid__empty').textContent).toContain('No rows yet')
+    const state = await empty.findByTestId('data-grid__state__empty')
+    await waitFor(() => expect(state.textContent).toContain('No rows yet'))
+    expect(state.querySelector('.az-table')).not.toBeNull()
     const grid = within(empty.container as HTMLElement).getByRole('grid')
     expect(grid.getAttribute('aria-rowcount')).toBe('1')
     expect(within(grid).getAllByRole('row')).toHaveLength(1)

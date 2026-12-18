@@ -47,7 +47,7 @@
     {
       "name": "Sizes",
       "group": "Sizes",
-      "summary": "The three bar heights stacked: `small`, `medium` (the default) and `large`. Use `small` for a thin inline strip in a table row, an upload row or the top of a region, and `large` only for a bar that stands alone.",
+      "summary": "The four bar heights stacked: `tiny`, `small`, `medium` (the default) and `large`. Use `tiny` for a 4px hairline beside a status line, `small` for a thin inline strip in a table row, an upload row or the top of a region, and `large` only for a bar that stands alone.",
       "file": "sizes.vue"
     },
     {

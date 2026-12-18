@@ -5,8 +5,7 @@
   import { useLazyChunks } from '../../../composables/use-lazy-chunks'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
-  import Button from '../../action/button/button.vue'
-  import EmptyState from '../../feedback/empty-state/empty-state.vue'
+  import ListState from '../../feedback/list-state/parts/list-state-lazy.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
   import Checkbox from '../../input/checkbox/checkbox.vue'
   import RadioGroup from '../../input/radio-group/radio-group.vue'
@@ -64,6 +63,7 @@
   const { t } = useTranslate({ cardList: en.cardList })
   const uid = useId()
   const hasListener = useHasListener()
+  const onRetry = (event: MouseEvent): void => emit('retry', event)
 
   const testId = computed<string>(() => (attrs['data-testid'] as string | undefined) ?? 'card-list')
   const rootAttrs = computed(() =>
@@ -187,82 +187,9 @@
       >
     </div>
 
-    <ul
-      v-if="loading"
-      :aria-label="ariaLabel || t('cardList.label')"
-      :data-testid="`${testId}__list`"
-      class="grid min-h-(--card-list-state-height) grid-cols-1 content-start gap-(--spacing-sm) @xl/card-list:grid-cols-2 @4xl/card-list:grid-cols-3 @6xl/card-list:grid-cols-4"
-    >
-      <li
-        v-for="n in SKELETONS"
-        :key="n"
-        :data-testid="`${testId}__loading`"
-        :class="SKELETON_CARD_CLASS"
-      >
-        <div class="flex min-h-5 items-center gap-(--spacing-sm)">
-          <Skeleton
-            height="1rem"
-            width="60%"
-          />
-          <Skeleton
-            v-if="selectionMode !== 'none'"
-            class="ms-auto shrink-0"
-            width="1rem"
-            height="1rem"
-          />
-        </div>
-        <div
-          class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-(--spacing-sm) gap-y-(--spacing-xs)"
-        >
-          <template
-            v-for="field in loadingFields"
-            :key="field"
-          >
-            <div class="flex min-h-5 items-center">
-              <Skeleton
-                height="0.75rem"
-                width="70%"
-              />
-            </div>
-            <div class="flex min-h-5 items-center">
-              <Skeleton
-                height="0.875rem"
-                width="85%"
-              />
-            </div>
-          </template>
-        </div>
-      </li>
-    </ul>
-
-    <EmptyState
-      v-else-if="error"
-      severity="danger"
-      size="small"
-      icon="az az-circle-alert"
-      :title="t('cardList.errorTitle')"
-      :description="error"
-      :data-testid="`${testId}__error`"
-      class="min-h-(--card-list-state-height)"
-    >
-      <template
-        v-if="hasListener('retry')"
-        #actions
-      >
-        <Button
-          :label="t('cardList.retry')"
-          variant="secondary"
-          size="small"
-          icon="az az-refresh"
-          :data-testid="`${testId}__retry`"
-          @click="(event: MouseEvent) => emit('retry', event)"
-        />
-      </template>
-    </EmptyState>
-
     <component
       :is="singleGroup ? RadioGroup : Passthrough"
-      v-else-if="items.length > 0"
+      v-if="!loading && !error && items.length > 0"
       v-bind="singleGroup ?? {}"
     >
       <ul
@@ -334,19 +261,74 @@
       </ul>
     </component>
 
-    <div
+    <ListState
       v-else
-      :data-testid="`${testId}__empty`"
-      class="flex min-h-(--card-list-state-height) flex-col justify-center"
+      size="medium"
+      :data-testid="`${testId}__state`"
+      class="not-data-[type=loading]:min-h-(--card-list-state-height) not-data-[type=loading]:justify-center"
+      :loading="loading"
+      :error="error"
+      :error-title="t('cardList.errorTitle')"
+      :count="items.length"
+      :empty-title="t('cardList.emptyTitle')"
+      :empty-description="t('cardList.emptyDescription')"
+      empty-icon="az az-layout-grid"
+      v-on="hasListener('retry') ? { retry: onRetry } : {}"
     >
-      <slot name="empty">
-        <EmptyState
-          size="small"
-          icon="az az-layout-grid"
-          :title="t('cardList.emptyTitle')"
-          :description="t('cardList.emptyDescription')"
-        />
-      </slot>
-    </div>
+      <template #loading>
+        <ul
+          :aria-label="ariaLabel || t('cardList.label')"
+          :data-testid="`${testId}__list`"
+          class="grid min-h-(--card-list-state-height) grid-cols-1 content-start gap-(--spacing-sm) @xl/card-list:grid-cols-2 @4xl/card-list:grid-cols-3 @6xl/card-list:grid-cols-4"
+        >
+          <li
+            v-for="n in SKELETONS"
+            :key="n"
+            :data-testid="`${testId}__loading`"
+            :class="SKELETON_CARD_CLASS"
+          >
+            <div class="flex min-h-5 items-center gap-(--spacing-sm)">
+              <Skeleton
+                height="1rem"
+                width="60%"
+              />
+              <Skeleton
+                v-if="selectionMode !== 'none'"
+                class="ms-auto shrink-0"
+                width="1rem"
+                height="1rem"
+              />
+            </div>
+            <div
+              class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-(--spacing-sm) gap-y-(--spacing-xs)"
+            >
+              <template
+                v-for="field in loadingFields"
+                :key="field"
+              >
+                <div class="flex min-h-5 items-center">
+                  <Skeleton
+                    height="0.75rem"
+                    width="70%"
+                  />
+                </div>
+                <div class="flex min-h-5 items-center">
+                  <Skeleton
+                    height="0.875rem"
+                    width="85%"
+                  />
+                </div>
+              </template>
+            </div>
+          </li>
+        </ul>
+      </template>
+      <template
+        v-if="$slots['empty']"
+        #empty
+      >
+        <slot name="empty" />
+      </template>
+    </ListState>
   </div>
 </template>
