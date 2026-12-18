@@ -87,7 +87,7 @@
             "./sample": "./account-activity-history.sample",
             "./use-account-activity-history": "./account-activity-history.use-account-activity-history"
           },
-          "checksum": "sha256:3c2587b52db47d3aaa9cbf4859d3d7ac73f973890dfe9cf768eaf0625c6bad41"
+          "checksum": "sha256:ebcf12fb2273d094460910f26f33325c7609468db457605978c9b04b4f939c4d"
         }
       ]
     },
@@ -9229,7 +9229,7 @@
             "./sample": "./view-waf-tuning.sample",
             "./waf-tuning-copy": "./view-waf-tuning.waf-tuning-copy"
           },
-          "checksum": "sha256:91f72d58f3b202440e29acb2f50913570325583299bf731dec1617f24d35fb83"
+          "checksum": "sha256:f4adb8cf1e9d7fee50ca35803e6e2186e1bcd3a8a94ed07fa1c44ee1b134edfb"
         },
         {
           "path": "src/blocks/view-waf-tuning.waf-tuning-copy.ts",

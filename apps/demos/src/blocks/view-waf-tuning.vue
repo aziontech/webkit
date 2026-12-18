@@ -125,9 +125,9 @@
       minWidth: 96
     },
     { accessorKey: 'threat', header: copy.value.columnThreat, grow: 2 },
-    { accessorKey: 'ips', header: copy.value.columnIps, minWidth: 160 },
-    { accessorKey: 'countries', header: copy.value.columnCountries, minWidth: 160 },
-    { accessorKey: 'paths', header: copy.value.columnPaths, minWidth: 160 }
+    { accessorKey: 'ips', header: copy.value.columnIps, minWidth: 176 },
+    { accessorKey: 'countries', header: copy.value.columnCountries, minWidth: 176 },
+    { accessorKey: 'paths', header: copy.value.columnPaths, minWidth: 176 }
   ])
 
   const source = computed<WafTuningMatch[]>(
