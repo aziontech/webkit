@@ -3,7 +3,7 @@ name: subagent-card
 category: ai
 structure: monolithic
 status: implemented
-checksum: 7b49179a141755bd26579acb885fb4b3e41e9d42ac48738c569907d6280dd750
+checksum: 03c41b437a4ccf773b122732c7a00d9a0d6d1dc913f9e8ebd0cca301ffed531f
 stability: preview
 spec_version: 6
 template: 2
@@ -133,7 +133,7 @@ _None. Exports: `"./subagent-card"`; types `SubagentCardStatus` and `SubagentCar
 | Trigger            | Animation / Transition                                                                                                                                                                                         | Token     | Reduced-motion fallback         |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------- |
 | chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` on the chevron, which turns 90° (mirrored in right-to-left), the same disclosure as `Reasoning`                                                | `fast-02` | `motion-reduce:transition-none` |
-| body open / close  | Vue `<Transition>` on the `v-show` panel: `transition-all` from `0fr` to `1fr` with the content fading, `ease-productive-entrance` in and `ease-productive-exit` out, the same as `Reasoning` | `fast-02` | `motion-reduce:transition-none` |
+| body open / close  | Vue `<Transition>` on the `v-show` panel: `transition-[grid-template-rows]` from `0fr` to `1fr` with the content fading, `ease-productive-entrance` in and `ease-productive-exit` out, the same as `Reasoning` | `fast-02` | `motion-reduce:transition-none` |
 | header hover       | `transition-colors` on the title and the chevron                                                                                                                                                               | `fast-02` | `motion-reduce:transition-none` |
 | running spinner    | `Spinner` inside `StatusIndicator`                                                                                                                                                                             | component | handled by `Spinner`            |
 

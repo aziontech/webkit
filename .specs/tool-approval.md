@@ -3,7 +3,7 @@ name: tool-approval
 category: ai
 structure: monolithic
 status: implemented
-checksum: 582ccc224915b747594af6cad864736a97ebc913f1a17d5d860bc0d042a9aaa7
+checksum: 1b5976d335370a884d58614f28fdb9baf11c7c693044d6463441e1eb1c544fd0
 stability: preview
 spec_version: 14
 template: 2
@@ -186,7 +186,7 @@ Composed DS components: `button`, `status-indicator`, `input` (the phrase field)
 | Trigger                | Animation / Transition                                                                                                                                                                                                                                      | Token                                               | Reduced-motion fallback                                              |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------- |
 | Details hover          | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                                                               | `fast-02`                                           | `motion-reduce:transition-none`                                      |
-| Details open/close     | Vue `Transition` on the region: `grid-rows-[0fr]` ↔ `grid-rows-[1fr]`, its content `*:opacity-0` ↔ `*:opacity-100`; enter `transition-all duration-fast-02 ease-productive-entrance` with `*:transition-opacity *:duration-fast-02 *:ease-productive-entrance`, leave the same with `ease-productive-exit` | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none`, `*:motion-reduce:transition-none` |
+| Details open/close     | Vue `Transition` on the region: `grid-rows-[0fr]` ↔ `grid-rows-[1fr]`, its content `*:opacity-0` ↔ `*:opacity-100`; enter `transition-[grid-template-rows] duration-fast-02 ease-productive-entrance` with `*:transition-opacity *:duration-fast-02 *:ease-productive-entrance`, leave the same with `ease-productive-exit` | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none`, `*:motion-reduce:transition-none` |
 | Details chevron        | `transition-transform duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`                                                                                                                          | `fast-02`                                           | `motion-reduce:transition-none`                                      |
 
 `Button` handles its loading spinner.

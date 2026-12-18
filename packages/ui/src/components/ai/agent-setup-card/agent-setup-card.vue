@@ -149,7 +149,7 @@
     <div
       ref="boxEl"
       :data-testid="`${testId}__body`"
-      class="grid transition-all duration-moderate-02 ease-productive-entrance motion-reduce:transition-none data-[resizing]:overflow-hidden"
+      class="grid transition-[grid-template-rows] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none data-[resizing]:overflow-hidden"
     >
       <div class="min-h-0 min-w-0">
         <div
