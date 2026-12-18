@@ -54,6 +54,8 @@
               v-model="item.key"
               autocomplete="off"
               spellcheck="false"
+              autocapitalize="none"
+              autocorrect="off"
             />
             <Tooltip
               v-if="removable"
@@ -83,6 +85,8 @@
               :type="item.secret && !item.visible ? 'password' : 'text'"
               autocomplete="off"
               spellcheck="false"
+              autocapitalize="none"
+              autocorrect="off"
             />
             <Tooltip
               v-if="item.secret"

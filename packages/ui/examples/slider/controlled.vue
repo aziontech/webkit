@@ -14,6 +14,7 @@
       <div class="flex items-center gap-(--spacing-2xs)">
         <NumberInput
           id="bandwidth-limit-value"
+          aria-label="Bandwidth limit in Mbps"
           v-model="value"
           class="max-w-20"
           size="small"

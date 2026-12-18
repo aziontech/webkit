@@ -249,9 +249,9 @@
         />
         <span
           v-if="item.markedForRemoval"
-          class="text-body-sm text-(--text-muted)"
+          class="pointer-events-none absolute inset-y-0 end-0 flex max-w-[60%] items-center rounded-e-(--shape-control) bg-(--bg-disabled) px-(--spacing-sm) text-body-sm text-(--text-muted)"
           :data-testid="`${testId}__marked`"
-          >{{ t('tagEditor.markedForRemoval') }}</span
+          ><span class="truncate">{{ t('tagEditor.markedForRemoval') }}</span></span
         >
       </template>
       <template #row-actions="{ item, index, remove, removable, removeLabel }">

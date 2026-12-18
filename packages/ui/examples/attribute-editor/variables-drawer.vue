@@ -166,6 +166,8 @@
                       :invalid="!!rowErrors?.key"
                       autocomplete="off"
                       spellcheck="false"
+                      autocapitalize="none"
+                      autocorrect="off"
                     />
                     <Tooltip
                       v-if="removable"
@@ -200,6 +202,8 @@
                       :type="item.secret && !visible[item.id] ? 'password' : 'text'"
                       autocomplete="off"
                       spellcheck="false"
+                      autocapitalize="none"
+                      autocorrect="off"
                     />
                     <Tooltip
                       v-if="item.secret"

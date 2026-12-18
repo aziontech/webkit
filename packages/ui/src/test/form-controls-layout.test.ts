@@ -115,7 +115,9 @@ describe('form controls layout (styled)', () => {
   it('keeps the TagEditor columns aligned on a row marked for removal', async () => {
     const { getByTestId } = mount(TagEditorValidation, { width: 1000 })
     await settle()
-    const rows = [...getByTestId('tag-editor__editor').querySelectorAll<HTMLElement>('ul > li')]
+    const rows = [
+      ...getByTestId('tag-editor__editor').querySelectorAll<HTMLElement>('li[data-row]')
+    ]
     const edges = rows.map((row) =>
       [...row.querySelectorAll<HTMLElement>('input')].map((input) => {
         const rect = input.getBoundingClientRect()

@@ -54,9 +54,7 @@
     >
       {{ error }}
     </p>
-    <div
-      class="flex items-center justify-end gap-(--spacing-xs) max-sm:flex-col max-sm:items-stretch"
-    >
+    <div class="flex items-center justify-end gap-(--spacing-xs)">
       <Select
         v-if="offersRefresh"
         :model-value="refresh"
@@ -64,7 +62,7 @@
         :size="size"
         :aria-label="t('dateRangePicker.refreshEvery')"
         :data-testid="`${testId}__refresh-select`"
-        class="me-auto min-w-0 max-sm:me-0"
+        class="me-auto min-w-0"
         @update:model-value="emit('refresh', $event)"
       >
         <SelectTrigger
@@ -92,7 +90,6 @@
         :label="t('dateRangePicker.cancel')"
         variant="ghost"
         :size="size"
-        class="max-sm:order-last max-sm:w-full"
         :data-testid="`${testId}__cancel`"
         @click="emit('cancel')"
       />
@@ -100,7 +97,6 @@
         :label="t('dateRangePicker.apply')"
         variant="primary"
         :size="size"
-        class="max-sm:w-full"
         :data-testid="`${testId}__apply`"
         @click="emit('apply')"
       />
