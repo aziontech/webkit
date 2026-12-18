@@ -89,12 +89,13 @@ describe('ConversationHistory', () => {
     expect(navigations[0]).toHaveAttribute('aria-busy', 'true')
   })
 
-  it('shows the empty note in the Empty example', () => {
+  it('shows the empty note in the Empty example', async () => {
     const navigations = render(EmptyExample).getAllByRole('navigation')
     expect(navigations).toHaveLength(1)
     const empty = navigations[0]!
     expect(empty).not.toHaveAttribute('aria-busy')
-    expect(within(empty).getByText('No conversations yet.')).toBeTruthy()
+    expect(empty).toHaveAccessibleName('Conversation history, empty')
+    expect(await within(empty).findByText('No conversations yet.')).toBeTruthy()
     expect(
       within(empty).getByText(
         'Your chats with the assistant appear here after you ask it something.'
