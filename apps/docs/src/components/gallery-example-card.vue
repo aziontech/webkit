@@ -14,7 +14,6 @@
     dir: string
     example: ComponentExample
     anchor: string
-    importPath: string
     compact: boolean
   }>()
 
@@ -128,10 +127,7 @@
           {{ title }}
         </h3>
         <div class="flex min-w-0 flex-wrap items-center justify-end gap-(--spacing-xs)">
-          <InstallChip
-            :import-path="importPath"
-            :show-path="!compact"
-          />
+          <InstallChip />
           <Button
             :label="t.galleryViewCode"
             :aria-label="`${t.galleryViewCode}: ${title}`"

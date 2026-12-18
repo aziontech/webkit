@@ -7,8 +7,6 @@
   import { installCommand, PACKAGE_MANAGER_ICONS } from '../lib/install-commands'
   import { PACKAGE_MANAGERS, setPackageManager, settings } from '../lib/settings'
 
-  withDefaults(defineProps<{ importPath: string; showPath?: boolean }>(), { showPath: true })
-
   const manager = computed({
     get: () => settings.packageManager,
     set: setPackageManager
@@ -44,12 +42,6 @@
         >
       </Select.Content>
     </Select>
-    <span
-      v-if="showPath"
-      dir="ltr"
-      class="min-w-0 truncate text-body-code-sm text-(--text-muted)"
-      >{{ importPath }}</span
-    >
     <CopyButton
       :value="installCommand(manager)"
       :aria-label="format(t.galleryCopyInstall, { manager })"

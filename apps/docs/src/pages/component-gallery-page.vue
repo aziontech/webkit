@@ -320,7 +320,6 @@
               :dir="doc.exampleDir as string"
               :example="example"
               :anchor="exampleAnchor(example.file)"
-              :import-path="doc.import"
               :compact="columns === 'two'"
               @view-code="onViewCode"
             />
