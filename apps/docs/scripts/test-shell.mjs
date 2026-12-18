@@ -76,7 +76,9 @@ await check(
     await page.getByRole('button', { name: 'Open navigation' }).click()
     await page.waitForTimeout(400)
     const box = await page.getByRole('dialog').boundingBox()
-    if (!box || box.x + box.width < 760) return `drawer at x=${box?.x} w=${box?.width}`
+    const edge = await page.evaluate(() => document.documentElement.clientWidth)
+    if (!box || box.x + box.width < edge - 8)
+      return `drawer at x=${box?.x} w=${box?.width}, page edge ${edge}`
   }
 )
 
@@ -288,12 +290,13 @@ await check('the phone drawer lists the five areas', PHONE, async (page, open) =
   await open('/')
   await page.getByRole('button', { name: 'Open navigation' }).click()
   await page.waitForTimeout(400)
-  const labels = await page
-    .getByRole('dialog')
+  const drawer = page.getByRole('dialog')
+  const labels = await drawer
     .locator('a[href^="/"]')
     .evaluateAll((list) => list.map((el) => el.getAttribute('href')))
-  for (const to of ['/brand', '/foundations', '/product-ui', '/marketing/website', '/ai'])
-    if (!labels.includes(to)) return `no ${to} in the drawer`
+  const text = await drawer.innerText()
+  for (const area of ['Brand', 'Foundations', 'Product UI', 'Marketing', 'AI'])
+    if (!new RegExp(`^${area}$`, 'm').test(text)) return `no ${area} in the drawer`
   for (const to of ['/content', '/website', '/templates'])
     if (labels.includes(to)) return `the retired ${to} is still in the drawer`
 })

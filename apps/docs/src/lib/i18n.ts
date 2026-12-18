@@ -22,7 +22,7 @@ const en = {
   searchPlaceholder: 'Search components, patterns, blocks and foundations…',
   noResults: 'Nothing matches that search.',
   openNavigation: 'Open navigation',
-  navigation: 'Documentation',
+  navigation: 'Site menu',
   siteHeader: 'Site',
   sections: 'Sections',
   onThisPage: 'On this page',
