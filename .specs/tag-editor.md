@@ -3,18 +3,18 @@ name: tag-editor
 category: input
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
-checksum: bc3594e74dc83add44118df0c74fa2d1ed80a603894b561a41fd0e3e254f7c3b
+checksum: 0bab4aff0ce8521c48496076749ece302f984f268eae38e0154d59035ce189d4
 created: 2026-11-11
-last_updated: 2026-12-16
+last_updated: 2026-12-18
 ---
 
 # TagEditor — Component Spec
 
 ## Purpose
 
-Key and value tags of one resource, after Cloudscape's tag editor, built on `AttributeEditor`. It adds what tags need on top of the rows: key and value suggestions while typing, a tag limit (50 by default) that ignores tags marked for removal, the built-in key checks (required when the row has a value, unique, length, allowed characters, no key starting with a `reservedPrefix` the product reserves), and a removal that only marks a saved tag, with Undo, until the form is saved.
+Key and value tags of one resource, after Cloudscape's tag editor, built on `AttributeEditor` (see its Purpose): the same rows, with the tag rules built in. It adds what tags need on top of the rows: key and value suggestions while typing, a tag limit (50 by default) that ignores tags marked for removal, the built-in key checks (required when the row has a value, unique, length, allowed characters, no key starting with a `reservedPrefix` the product reserves), and a removal that only marks a saved tag, with Undo, until the form is saved.
 
 ## When to use
 

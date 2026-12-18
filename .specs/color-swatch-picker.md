@@ -4,11 +4,11 @@ category: input
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: d984b287176ca98175d9e1134cbe394d58b1eb3022dc2cc286fd7eaae4a22ea4
+checksum: 65e790e3f95a9ccc1e98ff29cfb853d0a59d478bf18587abcddea84cb278eff7
 created: 2026-12-09
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 ---
 
 # Color Swatch Picker — Component Spec
@@ -167,6 +167,8 @@ No built-in strings: the group name comes from the Field or the consumer's `aria
 - Default (`default.vue`): eight swatches with Blue chosen, named by `aria-label`, ordered by hue: Orange (`--chart-series-4`), Lime (`--chart-series-7`), Teal (`--chart-series-2`), Cyan (`--chart-series-5`), Blue (`--chart-series-1`), Indigo (`--chart-series-6`), Violet (`--chart-series-3`), Fuchsia (`--chart-series-8`).
 - Disabled (`disabled.vue`): `disabled`.
 - Readonly (`readonly.vue`): `readonly`, the chosen ring kept and the choice fixed.
+- Theme colors (`theme-colors.vue`): the values are theme tokens (`var(--primary)`, `var(--info-mark)`, `var(--success-mark)`, `var(--warning-mark)`, `var(--danger-mark)`, `var(--text-muted)`), so the swatches follow the light and dark themes; justified because it is the only example whose palette is not the chart series.
+- With field set (`with-field-set.vue`): the picker in a form, captioned by a nested `Field.Set` with `Field.Legend type="label"` beside a display name `Field`; justified because it shows the form placement.
 - With settings row (`with-settings-row.vue`): the picker in a `SettingsRow` titled Accent color, with `aria-label` bound to the title, on a `Card`, the way organization settings place it; justified because it shows the row placement.
 
 ## Constraints — DO NOT
