@@ -8119,3 +8119,19 @@ Budget-raise: doc-page-header 43.55 KB → 44.9 KB (measured 44.86 KB): with the
 Budget-raise: config-provider 17.7 KB → 17.75 KB (measured 17.71 KB): the English catalog it bundles gained the seven `docPager` strings of the new DocPager (OD-1217-9).
 
 Budget-raise: locales-es 16.2 KB → 16.25 KB (measured 16.23 KB): the Spanish catalog gained the seven `docPager` strings (OD-1217-9).
+
+## CI fixes of 2026-12-18 (title-trailing slot, refetch contrast, NetworkMap colours, disabled CodeEditor)
+
+Budget-raise: doc-page-header 44.9 KB → 44.95 KB (measured 44.94 KB): the new `title-trailing` slot that stays in view beside the scrolling title.
+
+Budget-raise: map-chart 18.6 KB → 18.65 KB (measured 18.61 KB): the map keeps its text contrast while it refetches, instead of fading the whole chart.
+
+Budget-raise: code-editor 13.65 KB → 13.75 KB (measured 13.72 KB): a disabled editor keeps its scroll area focusable so a keyboard can still scroll the code.
+
+Budget-raise: network-map 10.45 KB → 10.5 KB (measured 10.46 KB): the painter resolves every colour through the canvas before it builds a gradient, so Firefox and WebKit accept an `oklch()` token.
+
+Budget-raise: backdrop 12.4 KB → 12.45 KB (measured 12.41 KB): it paints NetworkMap, whose painter now resolves colours through the canvas.
+
+Budget-raise: brand-globe-scene 18.85 KB → 18.9 KB (measured 18.86 KB): it paints NetworkMap, whose painter now resolves colours through the canvas.
+
+Budget-raise: locales-pt-BR 16.1 KB → 16.15 KB (measured 16.10 KB): the catalog is unchanged, but the CI runner's gzip measures it a hair over 16.1 KB; the three `sidebarMenu` filter strings of OD-1217-5 left no headroom.
