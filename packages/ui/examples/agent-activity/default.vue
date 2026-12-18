@@ -16,6 +16,9 @@
 
 <template>
   <div class="w-full max-w-(--container-3xl)">
-    <AgentActivity :steps="steps" />
+    <AgentActivity
+      :steps="steps"
+      aria-label="Steps of the answer"
+    />
   </div>
 </template>

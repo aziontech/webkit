@@ -36,7 +36,7 @@
   >
     <DropdownMenuTrigger>
       <IconButton
-        icon="az az-sliders-horizontal"
+        icon="az az-filter"
         :aria-label="t('conversationHistory.organizeProjects')"
         variant="ghost"
         size="small"

@@ -10,6 +10,8 @@
       description="I could not find a domain in the repository settings."
       placeholder="shop.example.com"
       submit-label="Use this domain"
+      skippable
+      skip-label="Use the azion.app domain"
     />
   </div>
 </template>

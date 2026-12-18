@@ -3,6 +3,8 @@
   import ConversationHistory from '@aziontech/ui/conversation-history'
   import Drawer from '@aziontech/ui/drawer'
   import IconButton from '@aziontech/ui/icon-button'
+  import Resizable from '@aziontech/ui/resizable'
+  import ScrollArea from '@aziontech/ui/scroll-area'
   import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
   const now = '2026-11-11T15:00:00Z'
@@ -19,6 +21,7 @@
     { id: 'c6', title: 'Object Storage pricing', updatedAt: '2026-08-02T10:00:00Z' }
   ])
   const active = ref('c2')
+  const basis = ref(272)
   const historyOpen = ref(false)
   const narrow = ref(false)
 
@@ -66,35 +69,62 @@
 </script>
 
 <template>
-  <div
-    class="flex h-96 w-full overflow-hidden rounded-(--shape-card) border border-(--border-default)"
-  >
-    <aside
+  <div class="h-112 w-full overflow-hidden rounded-(--shape-card) border border-(--border-default)">
+    <Resizable
       v-if="!narrow"
-      class="flex w-(--container-3xs) shrink-0 flex-col overflow-y-auto border-e border-(--border-default) bg-(--bg-surface) p-(--spacing-xs)"
+      class="h-full"
+      orientation="horizontal"
+      aria-label="Chat workspace"
     >
-      <ConversationHistory
-        v-model="active"
-        :items="items"
-        :now="now"
-        creatable
-        searchable
-        removable
-        @create="startChat"
-        @remove="remove"
+      <Resizable.Pane
+        v-model:basis="basis"
+        :min="240"
+        :max="400"
+        aria-label="Conversation history"
+      >
+        <div class="h-full bg-(--bg-surface)">
+          <ScrollArea
+            fade
+            class="h-full w-full"
+          >
+            <div class="p-(--spacing-xs)">
+              <ConversationHistory
+                v-model="active"
+                :items="items"
+                :now="now"
+                creatable
+                searchable
+                removable
+                @create="startChat"
+                @remove="remove"
+              />
+            </div>
+          </ScrollArea>
+        </div>
+      </Resizable.Pane>
+      <Resizable.Handle aria-label="Resize the conversation history" />
+      <Resizable.Pane
+        :min="320"
+        aria-label="Chat"
+      >
+        <h2 class="m-0 truncate p-(--spacing-md) text-label-md text-(--text-default)">
+          {{ activeTitle }}
+        </h2>
+      </Resizable.Pane>
+    </Resizable>
+    <div
+      v-else
+      class="flex items-center gap-(--spacing-xs) p-(--spacing-sm)"
+    >
+      <IconButton
+        icon="az az-menu"
+        aria-label="Open conversation history"
+        variant="ghost"
+        @click="historyOpen = true"
       />
-    </aside>
-    <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-xs) p-(--spacing-sm)">
-      <div class="flex items-center gap-(--spacing-xs)">
-        <IconButton
-          v-if="narrow"
-          icon="az az-menu"
-          aria-label="Open conversation history"
-          variant="ghost"
-          @click="historyOpen = true"
-        />
-        <p class="m-0 truncate text-label-md text-(--text-default)">{{ activeTitle }}</p>
-      </div>
+      <h2 class="m-0 truncate text-label-md text-(--text-default)">
+        {{ activeTitle }}
+      </h2>
     </div>
     <Drawer
       v-if="narrow"

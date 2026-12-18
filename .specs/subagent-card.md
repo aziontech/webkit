@@ -3,12 +3,12 @@ name: subagent-card
 category: ai
 structure: monolithic
 status: implemented
+checksum: 03c41b437a4ccf773b122732c7a00d9a0d6d1dc913f9e8ebd0cca301ffed531f
 stability: preview
-spec_version: 2
+spec_version: 6
 template: 2
-checksum: f3e69a747f353470d98e797f45042df823fc10e41f01d46144aa7dfacd6c8fcb
 created: 2026-11-19
-last_updated: 2026-12-11
+last_updated: 2026-12-18
 ---
 
 # SubagentCard — Component Spec
@@ -58,15 +58,22 @@ never uses.
 
 ```vue
 <script setup>
+  import { ref } from 'vue'
   import StreamingResponse from '@aziontech/ui/streaming-response'
   import SubagentCard from '@aziontech/ui/subagent-card'
+
+  const status = ref('running')
+
+  function stopResearcher() {
+    status.value = 'canceled'
+  }
 </script>
 
 <template>
   <SubagentCard
     name="researcher"
     title="Comparing cache plans"
-    status="running"
+    :status="status"
     stoppable
     @stop="stopResearcher"
   >
@@ -75,11 +82,10 @@ never uses.
 </template>
 ```
 
-## Sub-components
-
-_None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS components: `status-indicator`, `button`._
-
 ## Props
+
+_None. Exports: `"./subagent-card"`; types `SubagentCardStatus` and `SubagentCardProps`. Composed DS components: `status-indicator`, `button`._
+
 
 | Prop          | Type                                                           | Default     | Required | JSDoc                                                                                                                                                   |
 | ------------- | -------------------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -115,6 +121,7 @@ _None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS comp
 - `data-status` mirrors `status`; `data-state="open|closed"` only when a slot makes the card expandable.
 - Status mapping: `pending` neutral, `running` info with spinner, `success` success, `error` danger, `canceled` warning.
 - Without `default` / `input` content the row is static (no toggle button).
+- The whole header (the row and the description under it) is the toggle's hit area: a click anywhere on it opens or closes the panel; `Stop` sits above that area and never toggles.
 - `Stop` renders only when `stoppable` and the status is `running` or `pending`.
 - Elapsed time: `duration` when given; otherwise counted live on the client, once a second, while `running`. The count adds up running time across `running → pending → running` (a helper that waits on the reader) and shows its held value while `pending`; it freezes when the status becomes `success`, `error` or `canceled`. Hidden when unknown (a restored card with no `duration` and no running time seen). Format: `12s`, `2m 5s`, `1h 2m`.
 - The `Task` section and its heading render only when the `input` slot is passed; the `Activity` section and its heading only when the default slot is passed.
@@ -123,11 +130,12 @@ _None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS comp
 
 ## Motion & Animations
 
-| Trigger            | Animation / Transition                                                          | Token                 | Reduced-motion fallback         |
-| ------------------ | ------------------------------------------------------------------------------- | --------------------- | ------------------------------- |
-| chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance`                 | `fast-02`             | `motion-reduce:transition-none` |
-| body open / close  | Vue `<Transition>` on the `v-show` body: `animate-fade-in` / `animate-fade-out` | `fade-in`, `fade-out` | `motion-reduce:animate-none`    |
-| running spinner    | `Spinner` inside `StatusIndicator`                                              | component             | handled by `Spinner`            |
+| Trigger            | Animation / Transition                                                                                                                                                                                         | Token     | Reduced-motion fallback         |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------- |
+| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` on the chevron, which turns 90° (mirrored in right-to-left), the same disclosure as `Reasoning`                                                | `fast-02` | `motion-reduce:transition-none` |
+| body open / close  | Vue `<Transition>` on the `v-show` panel: `transition-[grid-template-rows]` from `0fr` to `1fr` with the content fading, `ease-productive-entrance` in and `ease-productive-exit` out, the same as `Reasoning` | `fast-02` | `motion-reduce:transition-none` |
+| header hover       | `transition-colors` on the title and the chevron                                                                                                                                                               | `fast-02` | `motion-reduce:transition-none` |
+| running spinner    | `Spinner` inside `StatusIndicator`                                                                                                                                                                             | component | handled by `Spinner`            |
 
 ## Tokens
 
@@ -151,6 +159,8 @@ _None._
 - Keyboard map: `Tab` to the toggle, `Enter` / `Space` opens or closes the messages; `Tab` to `Stop`, `Enter` / `Space` stops. The toggle and `Stop` are siblings, never nested.
 - ARIA: the toggle is a `button` with `aria-expanded` / `aria-controls`; the status is a `StatusIndicator` inside a `role="status"` region the card owns, so a change from Running to Completed is announced; the live elapsed time sits outside that region so its ticking is not announced; the `Stop` button's name includes the helper (`Stop researcher`); Task and Activity are `section`s labelled by their `h4`.
 - Status is conveyed in text, never by color alone.
+- WAI-ARIA patterns: `disclosure`. The toggle and the messages panel follow it, checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- Extension points: the root carries `data-slot="subagent-card"` and the `data-testid` fallback `subagent-card` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `SubagentCardProps` and `SubagentCardStatus` are exported.
 - Focus: when `Stop` leaves the DOM while it holds focus (the status becomes `canceled`), focus moves to the toggle, or to the card root (`tabindex="-1"`) when the row is static; the `role="status"` region announces `Stopped`.
 - Accessible name of the toggle: its text, the title and the helper name; the status is announced by the status region.
 - Contrast: `--text-default` and `--text-muted` on the canvas (`--bg-canvas`), and `--text-muted` on `--bg-surface-raised` (the name chip), pass WCAG 2.1 AA and their APCA targets; status colours come from `StatusIndicator`, and the status is always text. No disabled state.
@@ -174,20 +184,20 @@ _None._
 ## Right-to-left
 
 - Layout: logical utilities (`ms-auto` on the meta group, `text-start`).
-- Icons: git-fork, chevron-down and stop are not mirrored.
+- Icons: the chevron points to the inline end when closed and turns 90° open, so it turns the other way in right-to-left; git-fork and stop-fill are not mirrored.
 - Keyboard: none.
 - User data: the helper name is `dir="ltr"` code.
 
 ## Responsive
 
 - Container queries: none.
-- Narrow: the chevron, elapsed time, status and `Stop` keep their size and wrap together to a second line, aligned to the end, when the row cannot give the name 12rem (the chevron sits first in that meta group, and the toggle's hit area covers the whole header row, with `Stop` above it, so a click on the chevron still toggles); the title wraps to two lines before it clamps, and the agent name drops to its own line under it when there is no room for both, truncating only past the row's width; the description wraps.
+- Narrow: the chevron, elapsed time, status and `Stop` keep their size and wrap together to a second line, aligned to the end, when the row cannot give the name 12rem (the chevron sits first in that meta group, and the toggle's hit area covers the whole header, row and description, with `Stop` above it, so a click on the chevron or the description still toggles); the title wraps to two lines before it clamps, and the agent name drops to its own line under it when there is no room for both, truncating only past the row's width; the description wraps.
 - Touch: 40 px row; the toggle reaches 44 px on coarse pointers (`pointer-coarse:min-h-11`) and `Stop` uses `Button`'s own 44 px coarse-pointer hit area. Hover-only affordances: none.
 - Reflow: slot content reflows inside the panel; code in it scrolls inside its block.
 
 ## Performance
 
-- Bundle budget: 7 KB gzip for `./subagent-card` in `.size-limit.json` (it composes both `Button`, like reasoning at 4.65 KB, and `StatusIndicator`, like tool-call at 3.5 KB, plus a timer).
+- Bundle budget: `7.4 KB` gzip for `./subagent-card`, the `subagent-card` entry of `.size-limit.json` (it composes both `Button`, like reasoning at 5.7 KB, and `StatusIndicator`, like tool-call at 3.85 KB, plus a timer).
 - Runtime budget: one interval of 1 s while `running` without `duration`, cleared when the status leaves `running` or the card unmounts.
 - Heavy parts: none (slot content is the owner's).
 
@@ -201,6 +211,9 @@ Examples in `packages/ui/examples/subagent-card/`, one per status in the order a
 - Error: a failed helper
 - Canceled: a stopped helper
 - WithMessages: a running helper opened with its messages, `Stop`, a nested helper, and a failed helper with its task
+- Controlled: the page owns `v-model:open`, the card counts its own running time with no `duration`, and `Stop` freezes it
+
+Controlled is justified because it is the only example with no `duration`: it shows the self-counting clock, `Stop` freezing it and `Run again` resuming it, and the page driving `v-model:open`, which no other example shows.
 
 ## Constraints — DO NOT
 
@@ -212,11 +225,11 @@ Examples in `packages/ui/examples/subagent-card/`, one per status in the order a
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Types + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Types/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond Default + Variants + Sizes + one example per state the component declares (`Loading`, `Disabled`, or another state its States section lists), unless the spec's "Examples" section explicitly justifies the addition. Do not split Variants/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

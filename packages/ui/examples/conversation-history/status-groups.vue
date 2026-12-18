@@ -1,6 +1,7 @@
 <script setup>
   import ConversationHistory from '@aziontech/ui/conversation-history'
-  import { ref } from 'vue'
+  import ScrollArea from '@aziontech/ui/scroll-area'
+  import { computed, ref } from 'vue'
 
   const now = '2026-11-11T15:00:00Z'
   const items = [
@@ -41,19 +42,42 @@
   ]
   const active = ref('t1')
   const openSections = ref(['working'])
+
+  const activeTitle = computed(
+    () => items.find((item) => item.id === active.value)?.title ?? 'New chat'
+  )
 </script>
 
 <template>
-  <aside
-    class="flex h-96 w-full max-w-(--container-3xs) flex-col overflow-y-auto rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-xs)"
+  <div
+    class="flex h-112 w-full overflow-hidden rounded-(--shape-card) border border-(--border-default)"
   >
-    <ConversationHistory
-      v-model="active"
-      v-model:open-section-keys="openSections"
-      :items="items"
-      :now="now"
-      group-by="status"
-      show-time
-    />
-  </aside>
+    <div
+      class="w-full shrink-0 bg-(--bg-surface) sm:w-(--container-3xs) sm:border-e sm:border-(--border-default)"
+    >
+      <ScrollArea
+        fade
+        class="h-full w-full"
+      >
+        <div class="p-(--spacing-xs)">
+          <ConversationHistory
+            v-model="active"
+            v-model:open-section-keys="openSections"
+            :items="items"
+            :now="now"
+            group-by="status"
+            show-time
+          />
+        </div>
+      </ScrollArea>
+    </div>
+    <section
+      aria-label="Chat"
+      class="hidden min-w-0 flex-1 flex-col gap-(--spacing-xs) p-(--spacing-md) sm:flex"
+    >
+      <h2 class="m-0 truncate text-label-md text-(--text-default)">
+        {{ activeTitle }}
+      </h2>
+    </section>
+  </div>
 </template>

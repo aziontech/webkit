@@ -175,10 +175,13 @@
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:text-(--text-default) ' +
     "pointer-coarse:min-h-11 focus-ring after:absolute after:inset-0 after:content-['']"
 
+  const CHEVRON_BOX_CLASS =
+    'grid size-4 shrink-0 place-items-center text-(--text-muted) ' +
+    'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none group-hover/subagent-header:text-(--text-default)'
+
   const CHEVRON_CLASS =
-    'az az-chevron-down shrink-0 text-body-xs text-(--text-muted) transition-[rotate] duration-fast-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none ' +
-    'data-[state=open]:rotate-180'
+    'az az-chevron-right text-body-xs transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90'
 </script>
 
 <template>
@@ -190,12 +193,13 @@
     :data-status="status"
     :data-state="expandable() ? (isOpen ? 'open' : 'closed') : undefined"
     :tabindex="expandable() ? undefined : -1"
-    class="flex w-full flex-col gap-(--spacing-2xs) rounded-(--shape-control) focus-ring"
+    class="flex w-full flex-col rounded-(--shape-control) focus-ring"
   >
-    <div class="flex flex-col gap-(--spacing-2xs)">
-      <div
-        class="relative flex min-h-10 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)"
-      >
+    <div
+      :data-testid="`${testId}__header`"
+      class="group/subagent-header relative flex flex-col gap-(--spacing-2xs)"
+    >
+      <div class="flex min-h-10 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)">
         <button
           v-if="expandable()"
           ref="toggleEl"
@@ -228,14 +232,18 @@
             :name="name"
           />
         </div>
-        <div class="ms-auto flex shrink-0 items-center gap-(--spacing-sm)">
-          <i
+        <div class="pointer-events-none ms-auto flex shrink-0 items-center gap-(--spacing-sm)">
+          <span
             v-if="expandable()"
-            :data-state="isOpen ? 'open' : 'closed'"
-            :data-testid="`${testId}__chevron`"
-            :class="CHEVRON_CLASS"
+            :class="CHEVRON_BOX_CLASS"
             aria-hidden="true"
-          />
+          >
+            <i
+              :data-state="isOpen ? 'open' : 'closed'"
+              :data-testid="`${testId}__chevron`"
+              :class="CHEVRON_CLASS"
+            />
+          </span>
           <span
             v-if="elapsed"
             :data-testid="`${testId}__elapsed`"
@@ -257,12 +265,12 @@
           <span
             v-if="showStop"
             ref="stopEl"
-            class="relative z-1 flex shrink-0"
+            class="pointer-events-auto relative z-1 flex shrink-0"
           >
             <Button
               :label="t('subagentCard.stop')"
               :aria-label="t('subagentCard.stopAgent', { name })"
-              icon="az az-stop"
+              icon="az az-stop-fill"
               variant="ghost"
               size="small"
               :data-testid="`${testId}__stop`"
@@ -280,42 +288,58 @@
       </p>
     </div>
     <Transition
-      enter-active-class="animate-fade-in motion-reduce:animate-none"
-      leave-active-class="animate-fade-out motion-reduce:animate-none"
+      enter-active-class="
+        transition-[grid-template-rows] duration-fast-02 ease-productive-entrance motion-reduce:transition-none *:transition-opacity *:duration-fast-02
+        *:ease-productive-entrance *:motion-reduce:transition-none
+      "
+      enter-from-class="grid-rows-[0fr] *:opacity-0"
+      enter-to-class="grid-rows-[1fr] *:opacity-100"
+      leave-active-class="
+        transition-[grid-template-rows] duration-fast-02 ease-productive-exit motion-reduce:transition-none *:transition-opacity *:duration-fast-02
+        *:ease-productive-exit *:motion-reduce:transition-none
+      "
+      leave-from-class="grid-rows-[1fr] *:opacity-100"
+      leave-to-class="grid-rows-[0fr] *:opacity-0"
     >
       <div
         v-if="expandable()"
         v-show="isOpen"
         :id="panelId"
         :data-testid="`${testId}__content`"
-        class="flex flex-col gap-(--spacing-sm) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) pb-(--spacing-xs)"
+        class="grid"
       >
-        <section
-          v-if="slots.input"
-          :aria-labelledby="`${uid}-input`"
-          class="flex flex-col gap-(--spacing-xs)"
-        >
-          <h4
-            :id="`${uid}-input`"
-            class="m-0 text-label-sm text-(--text-muted)"
+        <div class="min-h-0 overflow-hidden">
+          <div
+            class="mt-(--spacing-2xs) flex flex-col gap-(--spacing-sm) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) pb-(--spacing-xs)"
           >
-            {{ t('subagentCard.input') }}
-          </h4>
-          <slot name="input" />
-        </section>
-        <section
-          v-if="slots.default"
-          :aria-labelledby="`${uid}-activity`"
-          class="flex flex-col gap-(--spacing-sm)"
-        >
-          <h4
-            :id="`${uid}-activity`"
-            class="m-0 text-label-sm text-(--text-muted)"
-          >
-            {{ t('subagentCard.activity') }}
-          </h4>
-          <slot />
-        </section>
+            <section
+              v-if="slots.input"
+              :aria-labelledby="`${uid}-input`"
+              class="flex flex-col gap-(--spacing-xs)"
+            >
+              <h4
+                :id="`${uid}-input`"
+                class="m-0 text-label-sm text-(--text-muted)"
+              >
+                {{ t('subagentCard.input') }}
+              </h4>
+              <slot name="input" />
+            </section>
+            <section
+              v-if="slots.default"
+              :aria-labelledby="`${uid}-activity`"
+              class="flex flex-col gap-(--spacing-sm)"
+            >
+              <h4
+                :id="`${uid}-activity`"
+                class="m-0 text-label-sm text-(--text-muted)"
+              >
+                {{ t('subagentCard.activity') }}
+              </h4>
+              <slot />
+            </section>
+          </div>
+        </div>
       </div>
     </Transition>
   </div>

@@ -84,6 +84,28 @@ describe('AgentSetupCard', () => {
     expect(queryByTestId('agent-setup-card__token')).toBeNull()
   })
 
+  it('takes Tab from Dismiss to the agent picker, in DOM order', async () => {
+    const user = userEvent.setup()
+    const { getByRole } = render(AgentSetupCard)
+    await user.tab()
+    expect(document.activeElement).toBe(getByRole('button', { name: 'Dismiss agent setup' }))
+    await user.tab()
+    expect(document.activeElement).toBe(getByRole('radio', { name: 'Claude Code' }))
+  })
+
+  it('closes from Dismiss with Enter and with Space', async () => {
+    const user = userEvent.setup()
+    const enter = render(AgentSetupCard)
+    enter.getByRole('button', { name: 'Dismiss agent setup' }).focus()
+    await user.keyboard('{Enter}')
+    expect(enter.emitted('update:open')).toEqual([[false]])
+    enter.unmount()
+    const space = render(AgentSetupCard)
+    space.getByRole('button', { name: 'Dismiss agent setup' }).focus()
+    await user.keyboard(' ')
+    expect(space.emitted('update:open')).toEqual([[false]])
+  })
+
   it('rewrites the snippet when another agent is picked and emits update:agent', async () => {
     const user = userEvent.setup()
     const { getByRole, getByTestId, emitted } = render(AgentSetupCard)

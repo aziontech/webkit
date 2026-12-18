@@ -13,6 +13,7 @@ import Pending from '../../../../examples/subagent-card/pending.vue'
 import Success from '../../../../examples/subagent-card/success.vue'
 import WithMessages from '../../../../examples/subagent-card/with-messages.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeDisclosurePattern } from '../../../test/patterns'
 import SubagentCard from './subagent-card.vue'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -234,6 +235,40 @@ describe('SubagentCard', () => {
     expect(getByTestId('subagent-card__content')).not.toBeVisible()
   })
 
+  it('toggles from anywhere on the header, and Stop never toggles', async () => {
+    const { getByTestId, emitted } = render(SubagentCard, {
+      props: {
+        name: 'researcher',
+        title: 'Read the logs',
+        description: 'Reading the last hour of firewall events.',
+        status: 'running',
+        duration: 12,
+        stoppable: true
+      },
+      slots: { default: () => 'Reading' }
+    })
+    const card = getByTestId('subagent-card')
+    const at = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect()
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) as HTMLElement
+    }
+    for (const part of [
+      'subagent-card__chevron',
+      'subagent-card__elapsed',
+      'subagent-card__description'
+    ]) {
+      const el = getByTestId(part)
+      const before = card.dataset.state
+      at(el).click()
+      await nextTick()
+      expect(card.dataset.state).not.toBe(before)
+    }
+    const state = card.dataset.state
+    await userEvent.click(getByTestId('subagent-card__stop'))
+    expect(emitted('stop')).toHaveLength(1)
+    expect(card.dataset.state).toBe(state)
+  })
+
   it('offers Stop only while stoppable and running or pending, named after the helper', async () => {
     const { getByTestId, queryByTestId, getByRole, emitted, rerender } = render(SubagentCard, {
       props: { name: 'researcher', status: 'running', stoppable: true }
@@ -323,3 +358,5 @@ describe('SubagentCard', () => {
     await expectNoA11yViolations(open)
   })
 })
+
+describeDisclosurePattern(WithMessages)

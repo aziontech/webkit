@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useAttrs, useId } from 'vue'
+  import { computed, ref, useAttrs, useId } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -10,6 +10,7 @@
   import RadioGroup from '../../input/radio-group/radio-group.vue'
   import Link from '../../navigation/link/link.vue'
   import Tooltip from '../../overlay/tooltip/tooltip.vue'
+  import { useContentHeight } from './composables/use-content-height'
   import {
     AGENT_SETUP_AGENTS,
     AGENT_SETUP_IDS,
@@ -83,6 +84,10 @@
   const id = useId()
   const titleId = `${id}-title`
   const pickId = `${id}-pick`
+  const boxEl = ref<HTMLElement | null>(null)
+  const contentEl = ref<HTMLElement | null>(null)
+
+  useContentHeight(boxEl, contentEl)
 
   const testId = computed(() => {
     const value = attrs['data-testid']
@@ -139,127 +144,145 @@
     :data-testid="testId"
     :data-agent="agent"
     :aria-labelledby="titleId"
-    class="relative flex w-full min-w-0 flex-col gap-(--spacing-lg) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-lg)"
+    class="relative w-full min-w-0 rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-lg)"
   >
-    <header class="flex min-w-0 flex-col gap-(--spacing-2xs) pe-(--spacing-xl)">
-      <h2
-        :id="titleId"
-        class="m-0 text-heading-xs text-(--text-default) md:text-heading-sm"
-      >
-        {{ title || t('agentSetupCard.title') }}
-      </h2>
-      <p
-        class="m-0 max-w-(--container-2xl) text-pretty text-body-sm text-(--text-muted) md:text-body-md"
-      >
-        {{ description || t('agentSetupCard.description') }}
-      </p>
-    </header>
-
     <div
-      v-if="closable"
-      class="absolute end-(--spacing-sm) top-(--spacing-sm)"
+      ref="boxEl"
+      :data-testid="`${testId}__body`"
+      class="grid transition-[grid-template-rows] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none data-[resizing]:overflow-hidden"
     >
-      <Tooltip
-        :content="t('agentSetupCard.dismissTooltip')"
-        side="top"
-      >
-        <IconButton
-          icon="az az-x"
-          variant="ghost"
-          size="small"
-          :aria-label="t('agentSetupCard.dismiss')"
-          :data-testid="`${testId}__dismiss`"
-          @click="onDismiss"
-        />
-      </Tooltip>
-    </div>
+      <div class="min-h-0 min-w-0">
+        <div
+          ref="contentEl"
+          class="flex min-w-0 flex-col gap-(--spacing-lg)"
+        >
+          <header class="flex min-w-0 flex-col gap-(--spacing-2xs) pe-(--spacing-xl)">
+            <h2
+              :id="titleId"
+              class="m-0 text-heading-xs text-(--text-default) md:text-heading-sm"
+            >
+              {{ title || t('agentSetupCard.title') }}
+            </h2>
+            <p
+              class="m-0 max-w-(--container-2xl) text-pretty text-body-sm text-(--text-muted) md:text-body-md"
+            >
+              {{ description || t('agentSetupCard.description') }}
+            </p>
+          </header>
 
-    <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-      <h3
-        :id="pickId"
-        class="m-0 text-title-sm text-(--text-default)"
-      >
-        {{ t('agentSetupCard.pickAgent') }}
-      </h3>
-      <RadioGroup
-        :model-value="agent"
-        variant="card"
-        orientation="horizontal"
-        :aria-labelledby="pickId"
-        :options="options"
-        :data-testid="`${testId}__agents`"
-        @update:model-value="onPick"
-      />
-    </div>
+          <div
+            v-if="closable"
+            class="absolute end-(--spacing-sm) top-(--spacing-sm)"
+          >
+            <Tooltip
+              :content="t('agentSetupCard.dismissTooltip')"
+              side="top"
+            >
+              <IconButton
+                icon="az az-x"
+                variant="ghost"
+                size="small"
+                :aria-label="t('agentSetupCard.dismiss')"
+                :data-testid="`${testId}__dismiss`"
+                @click="onDismiss"
+              />
+            </Tooltip>
+          </div>
 
-    <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-      <h3 class="m-0 text-title-sm text-(--text-default)">{{ t('agentSetupCard.token') }}</h3>
-      <p class="m-0 text-pretty text-body-sm text-(--text-muted)">
-        {{ token ? t('agentSetupCard.tokenReady') : t('agentSetupCard.tokenHint') }}
-      </p>
-      <div
-        v-if="!token"
-        class="flex"
-      >
-        <Link
-          :href="tokenHref"
-          target="_blank"
-          :label="t('agentSetupCard.createToken')"
-          :data-testid="`${testId}__token`"
-        />
-      </div>
-    </div>
+          <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
+            <h3
+              :id="pickId"
+              class="m-0 text-title-sm text-(--text-default)"
+            >
+              {{ t('agentSetupCard.pickAgent') }}
+            </h3>
+            <RadioGroup
+              :model-value="agent"
+              variant="card"
+              orientation="horizontal"
+              :aria-labelledby="pickId"
+              :options="options"
+              :data-testid="`${testId}__agents`"
+              @update:model-value="onPick"
+            />
+          </div>
 
-    <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-      <h3 class="m-0 text-title-sm text-(--text-default)">{{ t('agentSetupCard.connect') }}</h3>
-      <p class="m-0 text-pretty text-body-sm text-(--text-muted)">{{ t(HOW[agent]) }}</p>
-      <CodeBlock
-        :key="agent"
-        :tabs="tabs"
-        :show-line-numbers="false"
-        :copy-aria-label="t('agentSetupCard.copyCommand', { agent: label })"
-        :data-testid="`${testId}__command`"
-        class="w-full"
-        @copy="(event: MouseEvent) => emit('copy-command', event, agent)"
-      />
-    </div>
+          <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
+            <h3 class="m-0 text-title-sm text-(--text-default)">{{ t('agentSetupCard.token') }}</h3>
+            <p class="m-0 text-pretty text-body-sm text-(--text-muted)">
+              {{ token ? t('agentSetupCard.tokenReady') : t('agentSetupCard.tokenHint') }}
+            </p>
+            <div
+              v-if="!token"
+              class="flex"
+            >
+              <Link
+                :href="tokenHref"
+                target="_blank"
+                :label="t('agentSetupCard.createToken')"
+                :data-testid="`${testId}__token`"
+              />
+            </div>
+          </div>
 
-    <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-      <h3 class="m-0 text-title-sm text-(--text-default)">{{ t('agentSetupCard.firstTask') }}</h3>
-      <p class="m-0 text-pretty text-body-sm text-(--text-muted)">
-        {{ t('agentSetupCard.firstTaskHint', { agent: label }) }}
-      </p>
-      <div class="flex">
-        <CopyPromptButton
-          :value="promptText"
-          :label="t('agentSetupCard.copyPrompt')"
-          :agents="[]"
-          :data-testid="`${testId}__prompt`"
-          @copy="(event: MouseEvent) => emit('copy-prompt', event, agent)"
-        />
-      </div>
-      <div
-        v-if="connection"
-        role="status"
-        :data-testid="`${testId}__status`"
-        class="flex min-w-0 flex-col gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised) p-(--spacing-md)"
-      >
-        <StatusIndicator
-          :severity="connected ? 'success' : 'info'"
-          :live="!connected"
-          :label="
-            connected
-              ? t('agentSetupCard.connected')
-              : t('agentSetupCard.waiting', { agent: caller })
-          "
-        />
-        <p class="m-0 text-pretty text-body-sm text-(--text-muted)">
-          {{
-            connected
-              ? t('agentSetupCard.connectedHint', { agent: caller })
-              : t('agentSetupCard.waitingHint', { agent: caller })
-          }}
-        </p>
+          <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
+            <h3 class="m-0 text-title-sm text-(--text-default)">
+              {{ t('agentSetupCard.connect') }}
+            </h3>
+            <p class="m-0 text-pretty text-body-sm text-(--text-muted)">{{ t(HOW[agent]) }}</p>
+            <CodeBlock
+              :key="agent"
+              :tabs="tabs"
+              :show-line-numbers="false"
+              :copy-aria-label="t('agentSetupCard.copyCommand', { agent: label })"
+              :data-testid="`${testId}__command`"
+              class="w-full"
+              @copy="(event: MouseEvent) => emit('copy-command', event, agent)"
+            />
+          </div>
+
+          <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
+            <h3 class="m-0 text-title-sm text-(--text-default)">
+              {{ t('agentSetupCard.firstTask') }}
+            </h3>
+            <p class="m-0 text-pretty text-body-sm text-(--text-muted)">
+              {{ t('agentSetupCard.firstTaskHint', { agent: label }) }}
+            </p>
+            <div class="flex">
+              <CopyPromptButton
+                :value="promptText"
+                :label="t('agentSetupCard.copyPrompt')"
+                :agents="[]"
+                size="medium"
+                :data-testid="`${testId}__prompt`"
+                @copy="(event: MouseEvent) => emit('copy-prompt', event, agent)"
+              />
+            </div>
+            <div
+              v-if="connection"
+              role="status"
+              :data-testid="`${testId}__status`"
+              class="flex min-w-0 flex-col gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised) p-(--spacing-md)"
+            >
+              <StatusIndicator
+                :severity="connected ? 'success' : 'info'"
+                :live="!connected"
+                :label="
+                  connected
+                    ? t('agentSetupCard.connected')
+                    : t('agentSetupCard.waiting', { agent: caller })
+                "
+              />
+              <p class="m-0 text-pretty text-body-sm text-(--text-muted)">
+                {{
+                  connected
+                    ? t('agentSetupCard.connectedHint', { agent: caller })
+                    : t('agentSetupCard.waitingHint', { agent: caller })
+                }}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>

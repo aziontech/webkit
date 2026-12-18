@@ -9,7 +9,12 @@
       :options="[
         { value: 'pro', label: 'Pro' },
         { value: 'business', label: 'Business' },
-        { value: 'enterprise', label: 'Enterprise' }
+        {
+          value: 'enterprise',
+          label: 'Enterprise',
+          description: 'Needs a contract with the Azion sales team.',
+          disabled: true
+        }
       ]"
       submit-label="Change plan"
     />

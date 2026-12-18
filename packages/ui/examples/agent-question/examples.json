@@ -4,7 +4,7 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Use it when the agent needs several answers before it can go on. Three questions in a row, counted `Question 1 of 3`: pick one environment, then every path to protect (checkboxes), then what to do with a blocked request. Each option is a card lettered A, B, C, and the letter picks it; Next sits in the footer, and the last answer applies the rules.",
+      "summary": "Use it when the agent needs several answers before it can go on. Three questions in one card, counted `Question 1 of 3`: select one environment, then every path to protect (checkboxes), then what to do with a blocked request. Each option is a card lettered A, B, C: click anywhere on it or press its letter, then Enter to go on. The app keeps one card mounted and swaps its props per question; once the last answer applies the rules, the footer pages back through every answer (`3 of 3`, previous and next).",
       "file": "default.vue"
     },
     {
@@ -40,7 +40,7 @@
     {
       "name": "Choice",
       "group": "Types",
-      "summary": "Use the default `type=\"choice\"` when the reader picks one answer from a short list of option cards. The submit button names its outcome.",
+      "summary": "Use the default `type=\"choice\"` when the reader picks one answer from a short list of option cards. An option that does not apply stays visible, disabled, with its reason as its description. The submit button names its outcome.",
       "file": "choice.vue"
     },
     {
@@ -52,13 +52,13 @@
     {
       "name": "Text",
       "group": "Types",
-      "summary": "Use `type=\"text\"` when the answer is a value the agent could not find, typed in a one-line field. The submit button names its outcome.",
+      "summary": "Use `type=\"text\"` when the answer is a value the agent could not find, typed in a one-line field. With `skippable`, the Skip button says what the agent assumes (`skip-label`). The submit button names its outcome.",
       "file": "text.vue"
     },
     {
       "name": "Confirm",
       "group": "Types",
-      "summary": "Use `type=\"confirm\"` for a yes-or-no question. Its buttons say what each answer does (`submit-label`, `decline-label`).",
+      "summary": "Use `type=\"confirm\"` for a yes-or-no question. Its buttons say what each answer does (`submit-label`, `decline-label`), and the default slot shows what the answer changes, here the workload in a `KeyValueList`.",
       "file": "confirm.vue"
     }
   ]

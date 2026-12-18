@@ -7,7 +7,7 @@
     <AgentQuestion
       multiple
       title="Which regions should serve the new workload?"
-      description="Pick every region your customers are in."
+      description="Select every region your customers are in."
       :options="[
         { value: 'americas', label: 'Americas' },
         { value: 'europe', label: 'Europe' },

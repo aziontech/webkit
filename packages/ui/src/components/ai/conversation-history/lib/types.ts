@@ -1,3 +1,5 @@
+import type { Severity } from '../../../../utils/severity'
+
 /** Outcome of a chat's last run: running shows a spinner, error a danger mark. */
 export type ConversationHistoryStatus = 'running' | 'success' | 'error'
 
@@ -15,6 +17,26 @@ export type ConversationHistorySection = 'recents' | 'working' | 'settled'
 
 /** Order of the projects: by their newest conversation, or by name. */
 export type ConversationHistoryProjectSort = 'recent' | 'name'
+
+/** State of a pull request: open, merged or closed without a merge. */
+export type ConversationHistoryPullRequestState = 'open' | 'merged' | 'closed'
+
+export interface ConversationHistoryPullRequest {
+  /** Title of the pull request. */
+  title: string
+  /** Repository that holds it, such as acme/site. */
+  repository: string
+  /** Number of the pull request in its repository. */
+  number: number
+  /** Address of the pull request; its row in the list links there. */
+  href?: string
+  /** State of the pull request; sets its glyph and its label. */
+  state?: ConversationHistoryPullRequestState
+  /** Lines the pull request adds. */
+  additions?: number
+  /** Lines the pull request removes. */
+  deletions?: number
+}
 
 export interface ConversationHistoryItem {
   /** Id of the conversation, the value of v-model while it is open. */
@@ -35,8 +57,16 @@ export interface ConversationHistoryItem {
   status?: ConversationHistoryStatus
   /** Short text shown as a tag before the title. */
   tag?: string
-  /** Second line under the title, such as a branch or a project name. */
+  /** Colour meaning of the tag, such as danger for a bug; neutral when unset. */
+  tagSeverity?: Severity
+  /** Azion icon class drawn at the start of the tag, such as `az az-bug`. */
+  tagIcon?: string
+  /** Second line under the title, such as a project name. */
   description?: string
+  /** Branch the conversation works on, shown with a branch glyph on the second line. */
+  branch?: string
+  /** Pull requests the conversation opened; the row shows their glyph and count, and opens the list. */
+  pullRequests?: ConversationHistoryPullRequest[]
 }
 
 export interface ConversationHistoryProject {

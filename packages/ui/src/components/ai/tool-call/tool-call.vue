@@ -74,9 +74,17 @@
   }
 
   const TRIGGER_CLASS =
-    'flex min-h-10 min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) rounded-(--shape-control) text-start text-body-sm text-(--text-muted) ' +
+    'flex min-h-10 min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) rounded-(--shape-control) text-start text-body-sm text-(--text-muted) pointer-coarse:min-h-11 ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:text-(--text-default) ' +
     'focus-ring'
+
+  const ICON_BOX_CLASS =
+    'flex size-6 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) ' +
+    'text-body-xs text-(--text-muted)'
+
+  const CHEVRON_CLASS =
+    'az az-chevron-right text-body-xs transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90'
 </script>
 
 <template>
@@ -98,28 +106,38 @@
         :class="TRIGGER_CLASS"
         @click="toggle"
       >
-        <i
-          class="az az-wrench shrink-0 text-(--text-muted)"
+        <span
+          :data-testid="`${testId}__icon`"
+          :class="ICON_BOX_CLASS"
           aria-hidden="true"
-        />
+        >
+          <i class="az az-wrench" />
+        </span>
         <ToolCallHeading
           :title="title"
           :name="name"
         />
-        <i
-          :data-state="isOpen ? 'open' : 'closed'"
-          class="az az-chevron-down shrink-0 text-body-xs text-(--text-muted) transition-[rotate] duration-fast-02 ease-productive-entrance motion-reduce:transition-none data-[state=open]:rotate-180"
+        <span
+          class="flex size-4 shrink-0 items-center justify-center"
           aria-hidden="true"
-        />
+        >
+          <i
+            :data-state="isOpen ? 'open' : 'closed'"
+            :class="CHEVRON_CLASS"
+          />
+        </span>
       </button>
       <div
         v-else
         class="flex min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)"
       >
-        <i
-          class="az az-wrench shrink-0 text-(--text-muted)"
+        <span
+          :data-testid="`${testId}__icon`"
+          :class="ICON_BOX_CLASS"
           aria-hidden="true"
-        />
+        >
+          <i class="az az-wrench" />
+        </span>
         <ToolCallHeading
           :title="title"
           :name="name"
@@ -138,12 +156,18 @@
       </span>
     </div>
     <Transition
-      enter-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none"
-      enter-from-class="grid-rows-[0fr] opacity-0"
-      enter-to-class="grid-rows-[1fr] opacity-100"
-      leave-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
-      leave-from-class="grid-rows-[1fr] opacity-100"
-      leave-to-class="grid-rows-[0fr] opacity-0"
+      enter-active-class="
+        transition-all duration-fast-02 ease-productive-entrance motion-reduce:transition-none *:transition-opacity *:duration-fast-02
+        *:ease-productive-entrance *:motion-reduce:transition-none
+      "
+      enter-from-class="grid-rows-[0fr] *:opacity-0"
+      enter-to-class="grid-rows-[1fr] *:opacity-100"
+      leave-active-class="
+        transition-all duration-fast-02 ease-productive-exit motion-reduce:transition-none *:transition-opacity *:duration-fast-02
+        *:ease-productive-exit *:motion-reduce:transition-none
+      "
+      leave-from-class="grid-rows-[1fr] *:opacity-100"
+      leave-to-class="grid-rows-[0fr] *:opacity-0"
     >
       <div
         v-if="expandable()"
@@ -154,7 +178,7 @@
       >
         <div class="min-h-0 overflow-hidden">
           <div
-            class="mt-(--spacing-2xs) flex flex-col gap-(--spacing-sm) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) pb-(--spacing-xs)"
+            class="mt-(--spacing-2xs) flex flex-col gap-(--spacing-sm) ms-(--spacing-sm) border-s border-(--border-default) ps-(--spacing-md) pb-(--spacing-xs)"
           >
             <section
               v-if="slots.input"
