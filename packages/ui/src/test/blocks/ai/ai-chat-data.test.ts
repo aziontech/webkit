@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/vue'
+import { render, waitFor, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
@@ -39,7 +39,7 @@ const openModelPicker = async (view: ReturnType<typeof render>) => {
   await userEvent.click(view.getByTestId('prompt-input-model-picker'))
   return waitFor(() => {
     const found = document.querySelector<HTMLElement>(
-      '[data-testid="prompt-input-model-picker__menu__panel"]'
+      '[data-testid="prompt-input-model-picker__panel"]'
     )
     expect(found).not.toBeNull()
     return found!
@@ -130,17 +130,15 @@ describe('ai/ai-chat composer settings', () => {
 
   it('reports the switches turned on in the effort menu', async () => {
     const view = render(AiChat)
-    await openModelPicker(view)
-    await userEvent.click(await screen.findByTestId('prompt-input-model-picker__mode'))
-    await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Ultracode' }))
+    const panel = await openModelPicker(view)
+    await userEvent.click(within(panel).getByRole('switch', { name: 'Ultracode' }))
     expect(view.emitted('update:toggleKeys')).toEqual([[['ultracode']]])
   })
 
   it('leaves out the switches when the toggles list is empty', async () => {
-    await openModelPicker(render(AiChat, { props: { toggles: [] } }))
-    await userEvent.click(await screen.findByTestId('prompt-input-model-picker__mode'))
-    await waitFor(() => expect(screen.getByRole('group', { name: 'Effort' })).toBeTruthy())
-    expect(screen.queryByRole('menuitemcheckbox', { name: 'Ultracode' })).toBeNull()
+    const panel = await openModelPicker(render(AiChat, { props: { toggles: [] } }))
+    expect(within(panel).getByRole('list', { name: 'Effort' })).toBeTruthy()
+    expect(within(panel).queryByRole('switch', { name: 'Ultracode' })).toBeNull()
   })
 
   it('offers the contexts the app passes in the composer footer', () => {

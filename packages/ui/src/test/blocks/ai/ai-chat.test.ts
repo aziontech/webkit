@@ -331,12 +331,12 @@ describe('ai/ai-chat', () => {
     await userEvent.click(view.getByTestId('prompt-input-model-picker'))
     const panel = await waitFor(() => {
       const found = document.querySelector<HTMLElement>(
-        '[data-testid="prompt-input-model-picker__menu__panel"]'
+        '[data-testid="prompt-input-model-picker__panel"]'
       )
       expect(found).not.toBeNull()
       return found!
     })
-    await userEvent.click(within(panel).getByRole('menuitem', { name: /^Claude Opus 4\.5/ }))
+    await userEvent.click(within(panel).getByRole('button', { name: /^Claude Opus 4\.5/ }))
     await page.viewport(414, 896)
     expect(view.emitted('update:modelKey')).toEqual([['claude-opus-4-5']])
   })
@@ -596,9 +596,10 @@ describe('ai/ai-chat', () => {
       const view = render(AiChat, { props: { messages: thread } })
       const [promptRow] = await actionRows(view)
       await userEvent.click(within(promptRow!).getByRole('button', { name: 'Edit message' }))
-      const field = view.getByRole('textbox', { name: 'Edit your message' })
+      const field = await view.findByRole('textbox', { name: 'Edit your message' })
       await userEvent.fill(field, 'Which plan is Acme on?')
-      await userEvent.click(view.getByRole('button', { name: 'Send' }))
+      const editor = field.closest<HTMLElement>('[data-slot="prompt-input"]')!
+      await userEvent.click(within(editor).getByRole('button', { name: 'Submit' }))
       const [[, edited, text]] = view.emitted('edit') as [[Event, AiChatMessage, string]]
       expect(edited.id).toBe('u1')
       expect(text).toBe('Which plan is Acme on?')
