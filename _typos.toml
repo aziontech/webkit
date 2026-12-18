@@ -65,6 +65,8 @@ extend-ignore-re = [
 IIFEs = "IIFEs"
 # Sample deployment id in the create-deploy-drawer block data.
 ALF0CLL8 = "ALF0CLL8"
+# The PricingCard prop misspelled before 1.27.1, named in that version's release notes.
+pupularText = "pupularText"
 
 [default.extend-words]
 # Portuguese words a user types to ask for a component; the auto-invoke triggers in contributing/ match them.
