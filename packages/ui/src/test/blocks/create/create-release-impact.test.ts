@@ -122,7 +122,7 @@ describe('create-release-impact', () => {
     expect(document.activeElement).toBe(field)
   })
 
-  it('selects settings with an overflow chip and a no-match EmptyState', async () => {
+  it('selects settings with an overflow chip and a no-match ListState', async () => {
     render(ReleaseImpactSettings)
     expect(
       screen.getByRole('heading', { level: 1, name: 'Select deployment settings' })
@@ -131,7 +131,7 @@ describe('create-release-impact', () => {
       screen.getByRole('textbox', { name: 'Search deployment settings' }),
       'nothing-like-this'
     )
-    expect(screen.getByText('No Deployment Settings match')).toBeTruthy()
+    expect(await screen.findByText('No Deployment Settings match')).toBeTruthy()
     await fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
     expect(screen.queryByText('No Deployment Settings match')).toBeNull()
   })

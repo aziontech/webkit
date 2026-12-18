@@ -85,7 +85,7 @@
     },
     {
       "name": "NoMatch",
-      "summary": "The Invoices tab with a Status = Overdue filter that matches no invoice: the table's empty slot says so and offers Clear filters.",
+      "summary": "The Invoices tab with a Status = Overdue filter that matches no invoice: the table's empty slot is a ListState that says so and offers Clear filters.",
       "file": "variants/no-match.vue",
       "visual": true
     },

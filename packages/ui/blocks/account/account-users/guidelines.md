@@ -44,9 +44,9 @@ View profile opens a medium `Dialog` titled with the person's name and `Avatar`:
 
 A large right `Drawer` around a `form`: a description of what the invitation does, a required Email `Field`, a required Role `Select` (Admin, Developer or Viewer, Developer preselected, its hint under it, so the role is always chosen and seen before sending) and a required Teams `Field` preselected with `inviteTeams` (none by default with your own `teams`; the sample preselects Developers) and a description saying permissions add up. Footer: Cancel and the primary `Send invitation`, which shows its loading state; the drawer cannot be dismissed while it sends. Errors follow `state/state-form-validation` (SectionRejected): nothing is red before the first Send; after it each field shows its own `Field.Error` and focus moves to the first invalid one.
 
-### H. Only the owner, no match and load failure — `EmptyState`, `Alert` (conditional)
+### H. Only the owner, no match and load failure — `EmptyState`, `ListState`, `Alert` (conditional)
 
-With only the owner, a small `EmptyState` under the table invites the first teammate. `No matching users` with Clear filters sits in the table's `#empty` slot. When the list fails to load, a danger `Alert` with Retry takes the table's place.
+With only the owner, a small `EmptyState` under the table invites the first teammate. A `ListState` (`size="medium"`), `No matching users` with Clear filters, sits in the table's `#empty` slot. When the list fails to load, a danger `Alert` with Retry takes the table's place.
 
 ### Outcomes — through `toast`
 
