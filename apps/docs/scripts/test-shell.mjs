@@ -286,6 +286,20 @@ for (const width of [1280, 1440]) {
   )
 }
 
+for (const viewport of [DESKTOP, PHONE])
+  await check(
+    `a preview component shows its Preview tag beside the name at ${viewport.width}px`,
+    viewport,
+    async (page, open) => {
+      await open('/components/agent-activity')
+      const trailing = page.locator('[data-testid="doc-page-header__title-trailing"]')
+      if (!(await trailing.count())) return 'no Preview tag beside the name'
+      if (!(await trailing.isVisible())) return 'the Preview tag is out of view'
+      const tag = await trailing.boundingBox()
+      if (!tag || tag.x + tag.width > viewport.width) return 'the Preview tag is past the edge'
+    }
+  )
+
 await check('the phone drawer lists the five areas', PHONE, async (page, open) => {
   await open('/')
   await page.getByRole('button', { name: 'Open navigation' }).click()

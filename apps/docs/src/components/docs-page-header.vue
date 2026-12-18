@@ -16,6 +16,7 @@
 
   defineSlots<{
     title?(): unknown
+    'title-trailing'?(): unknown
     actions?(): unknown
     description?(): unknown
     details?(): unknown
@@ -35,6 +36,12 @@
       #title
     >
       <slot name="title" />
+    </template>
+    <template
+      v-if="$slots['title-trailing']"
+      #title-trailing
+    >
+      <slot name="title-trailing" />
     </template>
     <template
       v-if="$slots['actions']"
