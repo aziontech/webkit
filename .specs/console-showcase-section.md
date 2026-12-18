@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 15
 template: 2
-checksum: b2085be7d1368749f7002ea62bd254cb4fc5bfa7ece3330bff438b384c54106c
+checksum: cc69ca86cb01606e36e33c94ae1dab627e1ef05cd8619c373eeed74eb610a076
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -154,6 +154,7 @@ None of its own; `Texture` stops under reduced motion.
 
 - Default: a console scene with two tabs.
 - Diagram: `variant="diagram"` with a diagram at its own height.
+- Sizes: the whole `size` scale side by side, to pick the step of the headline above the console: `small` for a band deep in a page, `medium` (the default) for most bands, and `large` for the band that opens a page.
 
 ## Constraints — DO NOT
 

@@ -89,3 +89,11 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 Use the band to back a claim with a few headline figures, as the reach section of a marketing page places it: three figures, each with its unit as suffix and a caption beneath. A band with no items renders nothing at all.
 
 File: `examples/stats-section/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole `size` scale side by side, to pick the step of the headline: `small` for a band deep in a page, `medium` (the default) for most bands, and `large` when the headline is the statement the figures back up. Only the header steps; the figures keep their own scale, and a band with no `title` has no header, so `size` changes nothing there.
+
+File: `examples/stats-section/sizes.vue`

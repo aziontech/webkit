@@ -161,6 +161,13 @@
    "file": "examples/confirm-dialog/run-again.vue"
   },
   {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole `size` scale side by side: `small` (the default) for every plain confirmation, the unsaved-changes guard included, and `medium` for a delete that asks for the typed name or holds an alert, a form or code. Never widen a confirmation to fit its text.",
+   "file": "examples/confirm-dialog/sizes.vue"
+  },
+  {
    "name": "TypedConfirmation",
    "title": "Typed confirmation",
    "group": "Behavior",

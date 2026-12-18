@@ -111,3 +111,11 @@ File: `examples/console-showcase-section/default.vue`
 Use `variant="diagram"` for a diagram or any scene that is not a console window: the scene keeps its own height, centered on the plain canvas with no texture, with an action under the title instead of tabs.
 
 File: `examples/console-showcase-section/diagram.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole `size` scale side by side, to pick the step of the headline above the console: `small` for a band deep in a page, `medium` (the default) for most bands, and `large` for the band that opens a page. Only the header steps; the console window keeps its width.
+
+File: `examples/console-showcase-section/sizes.vue`

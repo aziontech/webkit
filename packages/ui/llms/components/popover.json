@@ -122,11 +122,11 @@
    "file": "examples/popover/default.vue"
   },
   {
-   "name": "Widths",
-   "title": "Widths",
+   "name": "Sizes",
+   "title": "Sizes",
    "group": "Sizes",
    "summary": "The `size` presets side by side, each opened from its trigger: `small` (`var(--container-xs)`, 348px), `medium` (`var(--container-sm)`, 408px) and `large` (`var(--container-md)`, 472px). Without `size` the panel sizes fluidly between `var(--container-3xs)` and `var(--container-xs)`; set a size when the content needs a fixed width.",
-   "file": "examples/popover/widths.vue"
+   "file": "examples/popover/sizes.vue"
   },
   {
    "name": "Disabled",

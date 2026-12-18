@@ -104,6 +104,14 @@ Use `variant="primary"` when the action commits rather than removes, such as cle
 
 File: `examples/confirm-dialog/run-again.vue`
 
+### Sizes
+
+#### Sizes
+
+The whole `size` scale side by side: `small` (the default) for every plain confirmation, the unsaved-changes guard included, and `medium` for a delete that asks for the typed name or holds an alert, a form or code. Never widen a confirmation to fit its text.
+
+File: `examples/confirm-dialog/sizes.vue`
+
 ### Behavior
 
 #### Typed confirmation

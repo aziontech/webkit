@@ -3,7 +3,7 @@ name: confirm-dialog
 category: overlay
 structure: monolithic
 status: implemented
-checksum: 8190e43db8f6bb3c3d747568a30e5c972d70e1a35f4abd7532733209110d7ec5
+checksum: 84bd361c1875b364d80927b58a29f7ce84485669190142890461ea26f8f20ccb
 spec_version: 12
 created: 2026-11-10
 last_updated: 2026-12-15
@@ -144,9 +144,10 @@ _none_
 ## Examples
 
 - Confirm: a removal.
-- DiscardChanges: the unsaved-changes guard.
 - RunAgain: `variant="primary"`.
+- Sizes: the whole `size` scale side by side: `small` (the default) for every plain confirmation, the unsaved-changes guard included, and `medium` for a delete that asks for the typed name or holds an alert, a form or code.
 - TypedConfirmation: `confirmation-phrase`: the confirm button enables once the resource name is typed.
+- DiscardChanges: the unsaved-changes guard.
 - SaveOrDiscard: the `actions` slot with three `medium` buttons in the `small` dialog; justified because the slot replaces the default footer.
 
 ## Constraints — DO NOT

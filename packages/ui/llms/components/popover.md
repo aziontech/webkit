@@ -153,11 +153,11 @@ File: `examples/popover/default.vue`
 
 ### Sizes
 
-#### Widths
+#### Sizes
 
 The `size` presets side by side, each opened from its trigger: `small` (`var(--container-xs)`, 348px), `medium` (`var(--container-sm)`, 408px) and `large` (`var(--container-md)`, 472px). Without `size` the panel sizes fluidly between `var(--container-3xs)` and `var(--container-xs)`; set a size when the content needs a fixed width.
 
-File: `examples/popover/widths.vue`
+File: `examples/popover/sizes.vue`
 
 ### States
 

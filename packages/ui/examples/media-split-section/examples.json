@@ -8,6 +8,12 @@
       "file": "default.vue"
     },
     {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "The two steps of `size` side by side. Use `medium` (the default) when the copy runs long or carries actions: it sits at the top of the media. Use `large` for a band that carries only its headline and description: the headline steps up to heading-xl and the copy centres beside the media.",
+      "file": "sizes.vue"
+    },
+    {
       "name": "ProductMedia",
       "group": "Content",
       "summary": "Use a ConsoleMockup console screen (`widget`) as the picture when the claim is about a product screen. It is inset in the media cell and plays its beat while the pointer is over the band. The lone action closes with the chevron and makes the whole band a link.",

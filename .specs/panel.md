@@ -4,7 +4,7 @@ category: overlay
 structure: composition
 status: implemented
 spec_version: 10
-checksum: 994b2ffc5ce9a16d533876b4edf94bd5f1c8c9be033386935dc765aafac56a2c
+checksum: 5a343152acfee8b0b63865756238ab16a8405bbfd61b601a9c7d2c661fea244d
 created: 2026-05-22
 last_updated: 2026-12-15
 ---
@@ -148,6 +148,7 @@ _none_
 ## Examples
 
 - Default
+- Sizes: the whole `size` scale side by side, to pick the width cap for an overlay: `small` for a confirmation, `medium` (the default) for a form, `large` for a form with sections or code, and `xlarge` for a table.
 
 ## Constraints — DO NOT
 

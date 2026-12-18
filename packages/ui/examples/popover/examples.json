@@ -8,10 +8,10 @@
       "file": "default.vue"
     },
     {
-      "name": "Widths",
+      "name": "Sizes",
       "group": "Sizes",
       "summary": "The `size` presets side by side, each opened from its trigger: `small` (`var(--container-xs)`, 348px), `medium` (`var(--container-sm)`, 408px) and `large` (`var(--container-md)`, 472px). Without `size` the panel sizes fluidly between `var(--container-3xs)` and `var(--container-xs)`; set a size when the content needs a fixed width.",
-      "file": "widths.vue"
+      "file": "sizes.vue"
     },
     {
       "name": "Disabled",

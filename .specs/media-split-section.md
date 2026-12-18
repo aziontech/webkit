@@ -7,7 +7,7 @@ spec_version: 13
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: 90f324da3a2623f153dbe42aa44c363fadd3e37528cfd16206d6eed0d9dd7a11
+checksum: 2b177372d53e059544c837cb170deb58409a0228e3b420fb65db50f7621838e0
 ---
 
 # MediaSplitSection — Component Spec
@@ -158,7 +158,9 @@ _none_
 ## Examples
 
 - Default
+- Sizes: the two steps of `size` side by side.
 - Product media: the band with a `ConsoleMockup`, then with a registry `illustration` (justified: `widget` and `illustration` are render paths the default does not reach).
+- Illustration: use a registry `illustration` of the product's metrics when a still picture tells the claim, with `illustrationAriaLabel` naming what it shows.
 - Vertical: a wide scene stacked under the copy with `orientation="vertical"`, a lone outlined action and `linked` off (justified: the vertical split and the unlinked lone action are layouts the default does not reach).
 
 ## Constraints — DO NOT

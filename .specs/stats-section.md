@@ -6,7 +6,7 @@ status: implemented
 spec_version: 7
 created: 2026-11-04
 last_updated: 2026-12-16
-checksum: 11a882b370e078078ebeb199c3e3d2e7116ed1beefd39932ab033f904d09841a
+checksum: c5282a580befc66e24aeb55dde9f01b7a3c11d22b078d0dc424aee9486fe4494
 template: 2
 ---
 
@@ -145,6 +145,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 ## Examples
 
 - Default
+- Sizes: the whole `size` scale side by side, to pick the step of the headline: `small` for a band deep in a page, `medium` (the default) for most bands, and `large` when the headline is the statement the figures back up.
 - Site JSON `site-reach.json` carries the optional header (eyebrow, title and one action).
 - Site JSON `site-marketplace.json` opens the figures on a split, large header with a description and one action (the Marketplace band of the 5.x `stats-band`).
 

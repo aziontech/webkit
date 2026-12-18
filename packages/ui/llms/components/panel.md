@@ -91,3 +91,11 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 Use it to draw the shell a dialog or drawer renders around its content on a static surface: a medium panel with a header, a body and a footer of actions at its end, with the same title role.
 
 File: `examples/panel/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole `size` scale side by side, to pick the width cap for an overlay: `small` for a confirmation, `medium` (the default) for a form, `large` for a form with sections or code, and `xlarge` for a table. The size caps the max width only; the panel never grows past its container.
+
+File: `examples/panel/sizes.vue`

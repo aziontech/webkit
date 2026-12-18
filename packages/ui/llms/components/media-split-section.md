@@ -114,6 +114,14 @@ Use the band when a page makes one point beside one picture, like the Careers va
 
 File: `examples/media-split-section/default.vue`
 
+### Sizes
+
+#### Sizes
+
+The two steps of `size` side by side. Use `medium` (the default) when the copy runs long or carries actions: it sits at the top of the media. Use `large` for a band that carries only its headline and description: the headline steps up to heading-xl and the copy centres beside the media.
+
+File: `examples/media-split-section/sizes.vue`
+
 ### Content
 
 #### Product media
