@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 6
+spec_version: 8
 template: 2
-checksum: 5dd604f63844e3043d95e87ee175907219464645ad92fb5cfe1450ba916c2e4e
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-18
+checksum: d225c83e739f76d0d8b872931c1d99d4ed99c3669d922a0fd21438ccb283dda3
 ---
 
 # ArtifactCanvas — Component Spec
@@ -99,13 +99,15 @@ The side panel that shows one generated artifact in full next to the conversatio
 
 _none_: monolithic. The split and the handle are `Resizable`'s; the pager is `ResponseBranches`. Exposes `focus()`, which moves focus to the panel title (`tabindex="-1"`) for the owner to call after opening.
 
+Extension points: the root `section` carries `data-slot="artifact-canvas"` and the `data-testid` fallback `artifact-canvas` (a consumer `data-testid` wins); a consumer `class` and every attribute reach the root through `$attrs`. The typed surface is the exported `ArtifactCanvasProps` and `ArtifactCanvasType`. The Copy / Download group is a private part and is not exported.
+
 ## Props
 
 | Prop           | Type                              | Default      | Required | JSDoc                                                                                                   |
 | -------------- | --------------------------------- | ------------ | -------- | ------------------------------------------------------------------------------------------------------- |
 | `title`        | `string`                          | —            | true     | File name or title of the artifact (`top-orders.sql`); names the panel.                                 |
 | `meta`         | `string`                          | `''`         | false    | Facts that help recognize it, after the title: language, size, rows (`SQL, 12 lines`).                 |
-| `type`         | `'code' \| 'table' \| 'document'` | `'document'` | false    | What the artifact is; picks the icon and `data-type`. The body is always the owner's slot.              |
+| `type`         | `'code' \| 'table' \| 'document'` | `'document'` | false    | What the artifact is; sets `data-type` and the fallback icon, which a known file extension in `title` overrides. The body is always the owner's slot. |
 | `versions`     | `number`                          | `1`          | false    | How many versions exist. With more than one, the toolbar shows the `ResponseBranches` pager.            |
 | `copyValue`    | `string`                          | `''`         | false    | Text the Copy control puts on the clipboard, of the version shown. Empty hides Copy.                    |
 | `downloadHref` | `string`                          | `''`         | false    | URL of the version shown, for Download (`download` takes the title). Empty hides Download.              |
@@ -134,9 +136,11 @@ _none_: monolithic. The split and the handle are `Resizable`'s; the pager is `Re
 ## States
 
 - `data-type` on the root (`code`, `table`, `document`); `data-streaming` while a version is generated.
+- Icon: `type` gives the icon of its kind (`code` → `az az-code`, `table` → `az az-table`, `document` → `az az-file`), and a known file extension at the end of `title` names the format more precisely, so the icon matches what the artifact is: `.sql` → `az az-sql`, `.json` → `az az-json`, `.md`, `.mdx` and `.markdown` → `az az-markdown`, `.html` and `.htm` → `az az-html`, `.sh` → `az az-terminal`, `.csv` and `.tsv` → `az az-table`, `.xlsx` → `az az-file-excel`, `.pdf` → `az az-file-pdf`, `.doc` and `.docx` → `az az-file-word`, and `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg` → `az az-image`. The map lives in the component's `lib/`; a title with no known extension keeps the icon of its `type`.
 - One version: no pager and no toolbar row; Copy, Download and the `actions` slot sit in the header before Close (A7-100).
 - `streaming`: the pager is disabled, the body has `aria-busy="true"`, the type icon pulses (`data-streaming`, `animate-status-pulse`) so sighted users see the version is on its way, and the status reads `Generating a new version`.
 - No `copyValue` / `downloadHref`: that control is not drawn.
+- Not applicable: `empty`, `error`, `disabled`, `readonly` and `invalid`. The canvas is filled by the owner's slot and holds no value, data or validation; `streaming` is its loading state, and a failed generation is the owner's to show in the slot or beside the canvas. Nothing in it opens or closes (the owner's pane or `Drawer` does), so it has no open or closed attribute.
 
 ## Motion & Animations
 
@@ -167,7 +171,8 @@ _none_: monolithic. The split and the handle are `Resizable`'s; the pager is `Re
 - The body is a focusable scroll region named `<title> content`, so keyboard readers can scroll a long artifact; it is `aria-busy` while streaming.
 - Keyboard: `Tab` order is the header actions and Close, then the toolbar, then the body; `Escape` anywhere inside closes the panel unless an inner control already handled it (`defaultPrevented`). Resizing is `Resizable.Handle`'s (arrow keys, Home, End).
 - The streaming status is announced once when generation starts, through the page's one polite live region (`useAnnouncer`).
-
+- Contrast, documented pairs only (`rules/azion-ui-tokens.md` § Contrast): the title in `--text-default` and the meta in `--text-muted` on `--bg-surface` (the root); the icon in `--text-muted` on `--bg-surface-raised` (the tile); the streaming pulse changes opacity only and keeps the same pair. The dividers are `--border-default`.
+- Focus: the title, the body region and every control draw the theme focus ring (`focus-ring`, `focus-ring-inset` on the scroll region).
 ## Internationalization
 
 | Key                        | English source             | Override prop |
@@ -192,19 +197,20 @@ _none_: monolithic. The split and the handle are `Resizable`'s; the pager is `Re
 
 - Container queries: none; the canvas fills its pane (`h-full w-full`), and the toolbar wraps.
 - Narrow: under the `md` breakpoint the owner shows the canvas in a full-height `Drawer` instead of a pane; the component is the same.
-- Touch: icon controls are `IconButton` small, with its 40 px touch target.
+- Touch: icon controls are `IconButton` small, drawn 28 px; on a coarse pointer its invisible touch-target span makes the hit area 44 × 44 px. The `Close`, `Copy` and `Download` controls and the pager inherit it.
 - Reflow: no horizontal page scroll at 320 px; wide content scrolls inside the body.
 
 ## Performance
 
-- Bundle budget: 8.75 KB gzip for `./artifact-canvas` initial chunk in `.size-limit.json` (`CopyButton`'s fallback stays an async chunk).
+- Bundle budget: 9.05 KB gzip (`entryOnly`) for the `./artifact-canvas` entry in `.size-limit.json`; `CopyButton`'s fallback stays an async chunk.
 - Runtime budget: one slot render per version change.
 - Heavy parts: none; the body is the owner's.
 
 ## Examples
 
-- Default: a SQL artifact with three versions beside a conversation in a `Resizable` split; Close and Open return focus to each other.
-- Table: a table artifact with one version and Download; Regenerate shows the streaming state.
+- Default (`default.vue`): a SQL artifact (`top-orders.sql`, SQL icon in the canvas and in the message's `ArtifactPreview`) with three versions beside a conversation in a `Resizable` split; Close and Open return focus to each other.
+- Table (`table.vue`): a CSV table artifact (table icon) with one version and Download in the header; Regenerate shows the streaming state.
+- Document (`document.vue`): a Markdown report (`cache-migration-plan.md`, Markdown icon) with two versions drawn as prose by `StreamingResponse` through the scoped default slot, Copy and Download of the version shown, an Edit action in the `actions` slot, and a status line for the `copy` event and the action. Justified: `type="document"`, the `actions` slot, the slot's `version` scope and the `copy` event are not shown elsewhere.
 
 ## Constraints — DO NOT
 

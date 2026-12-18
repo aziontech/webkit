@@ -119,9 +119,12 @@ describe('AI text styles (styled)', () => {
     expect(px(title, 'fontSize')).toBeGreaterThanOrEqual(14)
   })
 
-  it.each([440, 800])(
-    'keeps attach, the field and voice on one row in a %ipx host, and names the model in the footer',
-    async (width) => {
+  it.each([
+    [440, true],
+    [800, false]
+  ])(
+    'lays the composer out for a %ipx host (stacked: %s), with attach and voice on one row and the model in the footer',
+    async (width, stacked) => {
       await page.viewport(1280, 900)
       const view = render({
         render: () => h('div', { style: `width: ${width}px` }, [h(PromptInputDefault)])
@@ -133,11 +136,15 @@ describe('AI text styles (styled)', () => {
       const attach = view.getByTestId('prompt-input-attach-button')
       const submit = view.getByTestId('prompt-input__voice')
       const top = (el: Element) => el.getBoundingClientRect().top
-      expect(Math.abs(top(attach) - top(textarea))).toBeLessThan(12)
-      expect(Math.abs(top(submit) - top(textarea))).toBeLessThan(12)
-      const label = trigger.querySelector<HTMLElement>('.truncate')!
-      expect(label.getBoundingClientRect().width).toBeGreaterThan(1)
-      expect(trigger.textContent).toContain(label.textContent!.trim())
+      expect(Math.abs(top(submit) - top(attach))).toBeLessThan(12)
+      if (stacked) expect(top(attach) - top(textarea)).toBeGreaterThanOrEqual(12)
+      else expect(Math.abs(top(attach) - top(textarea))).toBeLessThan(12)
+      const label = trigger.querySelector<HTMLElement>('.truncate')
+      if (stacked) expect(label?.getBoundingClientRect().width ?? 0).toBe(0)
+      else {
+        expect(label!.getBoundingClientRect().width).toBeGreaterThan(1)
+        expect(trigger.textContent).toContain(label!.textContent!.trim())
+      }
     }
   )
 

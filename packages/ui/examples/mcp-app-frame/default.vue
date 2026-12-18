@@ -43,7 +43,7 @@
   </div>
   <p class="desc">Adds 10 workloads, custom certificates, and priority support for your team.</p>
   <div class="actions">
-    <button id="choose" type="button">Choose the Pro plan</button>
+    <button id="choose" type="button">Select Pro plan</button>
     <p id="result" class="status" role="status"></p>
   </div>
 </div>
@@ -139,6 +139,7 @@
       ref="frame"
       :resource="resource"
       title="Plan picker from the billing tool"
+      :max-height="480"
       @message="onMessage"
     />
   </div>

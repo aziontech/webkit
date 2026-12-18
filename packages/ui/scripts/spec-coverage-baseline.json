@@ -481,7 +481,6 @@
   "process-scroll-section::state:data-theme",
   "prompt-queue::key:Space",
   "prompt-queue::key:Tab",
-  "prompt-queue::prop:ariaLabel",
   "property-filter::state:data-disabled",
   "property-filter::state:data-mode",
   "quote-tabs::state:data-active",

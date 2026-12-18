@@ -4,13 +4,13 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Use it to show the widget an MCP tool returns as inline HTML. A plan picker starts with ui/initialize and asks for a tool call. The page answers the handshake, checks the tool against an allow-list and replies with post().",
+      "summary": "Use it to show the widget an MCP tool returns as inline HTML. A plan picker starts with ui/initialize and asks for a tool call. The page answers the handshake, checks the tool against an allow-list and replies with post(); `maxHeight` caps how tall the widget may grow the frame.",
       "file": "default.vue"
     },
     {
       "name": "Loading",
       "group": "States",
-      "summary": "Use it to see the frame while it waits for the widget. A resource whose `resolveUrl` has not settled yet, so the frame keeps its loading state.",
+      "summary": "Use it to see the frame while it waits for the widget. A resource whose `resolveUrl` has not settled yet, so the frame keeps its loading state: a Spinner with a short label, centred in the frame, because the app's layout is not known before it loads.",
       "file": "loading.vue"
     },
     {

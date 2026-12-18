@@ -1,9 +1,10 @@
 import userEvent from '@testing-library/user-event'
 import { render, waitFor, within } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import DefaultExample from '../../../../examples/prompt-queue/default.vue'
 import LongMessageExample from '../../../../examples/prompt-queue/long-message.vue'
+import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import PromptQueue from './prompt-queue.vue'
 
@@ -13,6 +14,8 @@ const items = [
 ]
 
 describe('PromptQueue', () => {
+  beforeEach(clearAnnouncer)
+
   it('renders the fallback data-testid and lets a consumer override it', () => {
     expect(render(PromptQueue, { props: { items } }).getByTestId('prompt-queue')).toBeTruthy()
     expect(
@@ -54,6 +57,8 @@ describe('PromptQueue', () => {
     const buttons = getAllByRole('button', { name: 'Remove from queue' })
     expect(buttons).toHaveLength(2)
     expect(buttons[1]).toHaveAccessibleDescription(items[1]!.text)
+    expect(buttons[0]).toHaveAttribute('data-variant', 'outline')
+    expect(buttons[0]).toHaveAttribute('data-size', 'small')
   })
 
   it('emits remove with the event and the item on click and on Enter', async () => {
@@ -69,23 +74,23 @@ describe('PromptQueue', () => {
     expect(second).toEqual(items[1])
   })
 
-  it('draws no box when empty but keeps the status region', () => {
-    const { getByTestId, queryByRole, getByRole } = render(PromptQueue)
+  it('draws no box when empty and holds no live region of its own', () => {
+    const { getByTestId, queryByRole, container } = render(PromptQueue)
     expect(getByTestId('prompt-queue')).toHaveAttribute('data-empty')
     expect(queryByRole('list')).toBeNull()
-    expect(getByRole('status')).toMatchTextContent('')
+    expect(container.querySelector('[role="status"]')).toBeNull()
+    expect(announced()).toBe('')
   })
 
   it('announces nothing on mount and every count change after it', async () => {
-    const { getByRole, rerender } = render(PromptQueue, { props: { items } })
-    const status = getByRole('status')
-    expect(status).toMatchTextContent('')
+    const { rerender } = render(PromptQueue, { props: { items } })
+    expect(announced()).toBe('')
     await rerender({ items: [items[0]!] })
-    expect(status).toMatchTextContent('1 message queued')
+    expect(announced()).toBe('1 message queued')
     await rerender({ items: [] })
-    expect(status).toMatchTextContent('No messages queued')
+    expect(announced()).toBe('No messages queued')
     await rerender({ items })
-    expect(status).toMatchTextContent('2 messages queued')
+    expect(announced()).toBe('2 messages queued')
   })
 
   it('moves focus to the button now at that position after a removal', async () => {
@@ -113,7 +118,7 @@ describe('PromptQueue', () => {
   it('lets the reader expand a clamped message and fold it back, and only a clamped one', async () => {
     const style = document.createElement('style')
     style.textContent =
-      '[data-testid="prompt-queue__text"][data-state="closed"]{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'
+      '[data-testid="prompt-queue__text"][data-clamp]{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'
     document.head.appendChild(style)
     const host = document.createElement('div')
     host.style.width = '320px'
@@ -138,6 +143,11 @@ describe('PromptQueue', () => {
     expect(fold).toHaveAttribute('aria-expanded', 'true')
     await userEvent.click(fold)
     expect(long).toHaveAttribute('data-state', 'closed')
+    expect(long).toHaveAttribute('data-clamp')
+    expect(view.getByRole('button', { name: 'Show more' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    )
     host.remove()
     style.remove()
   })

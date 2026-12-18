@@ -10,13 +10,13 @@
     {
       "name": "Streaming",
       "group": "States",
-      "summary": "Use `streaming` while tokens arrive: the text grows every few milliseconds with a blinking caret at the end and the region is busy. Once the text is done, the cache rules it wrote follow in an ArtifactPreview. Replay restarts it.",
+      "summary": "Use `streaming` while tokens arrive: the text grows every few milliseconds with a blinking caret at the end and the region is busy. The purge command arrives as plain code under a Shell header until its fence closes, then renders as a highlighted CodeBlock. Once the text is done, the cache rules it wrote follow in an ArtifactPreview. Replay restarts it.",
       "file": "streaming.vue"
     },
     {
       "name": "WithCitations",
       "group": "Content",
-      "summary": "Use `sources` when the answer cites the pages it read: each `[n]` becomes a chip with the site's mark and name, and a run such as `[2][3]` one chip with `+1`. A chip opens a card with the source's title and snippet; the Sources list under the response holds them all.",
+      "summary": "Use `sources` when the answer cites the pages it read: each `[n]` becomes a chip with the site's mark and name, and a run such as `[2][3]` one chip with `+1`. A chip opens a card that lists every source it cites, each with its mark, linked title, and site, publisher and date; the Sources list under the response holds them all.",
       "file": "with-citations.vue"
     },
     {

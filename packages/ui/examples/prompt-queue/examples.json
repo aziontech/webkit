@@ -4,12 +4,12 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Use above the prompt input for the messages the reader sent while a response is generating, here two, one with an attachment; removing one cancels it by id.",
+      "summary": "Use above the prompt input for the messages the reader sent while a response is generating, here two, one with an attachment, waiting on a rail; the outlined remove button cancels one by id.",
       "file": "default.vue"
     },
     {
       "name": "LongMessage",
-      "summary": "Shows how long messages fit: a long queued message is clamped to two lines, and a long unbroken URL wraps inside its row, next to a short one.",
+      "summary": "Shows how long messages fit: a long queued message is clamped to two lines with a chevron that unfolds it, a long unbroken URL wraps inside its row, and a short one sits beside them; the queue is named by `aria-label`.",
       "file": "long-message.vue"
     }
   ]

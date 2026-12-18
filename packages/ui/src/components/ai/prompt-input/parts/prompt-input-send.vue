@@ -36,7 +36,7 @@
   <IconButton
     v-if="busy"
     key="stop"
-    icon="az az-stop"
+    icon="az az-stop-fill"
     variant="secondary"
     size="medium"
     :aria-label="labels.stop"

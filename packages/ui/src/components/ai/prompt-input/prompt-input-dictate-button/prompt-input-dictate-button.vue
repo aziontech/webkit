@@ -164,7 +164,9 @@
     <IconButton
       data-slot="prompt-input-dictate-button"
       v-bind="$attrs"
-      :icon="voiceActive ? 'az az-microphone-off' : listening ? 'az az-stop' : 'az az-microphone'"
+      :icon="
+        voiceActive ? 'az az-microphone-off' : listening ? 'az az-stop-fill' : 'az az-microphone'
+      "
       :variant="voiceActive || listening ? 'secondary' : 'ghost'"
       size="medium"
       :aria-label="listening ? t('promptInput.dictateStop') : ariaLabel || t('promptInput.dictate')"

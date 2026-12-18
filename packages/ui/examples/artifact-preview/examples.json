@@ -4,13 +4,26 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Use it in a message to show a generated file the reader can copy or open in full. A generated configuration file: file icon, name, size and format, a short code preview, Copy and Open; Open is where the owner shows the full file in a side panel.",
+      "summary": "Use it in a message to show a generated file the reader can copy or open in full. A generated configuration file: the JSON icon, name, description, size and format, a short code preview, Copy and Open; Open is where the owner shows the full file in a side panel.",
       "file": "default.vue"
     },
     {
       "name": "Table",
-      "summary": "Use it for a generated export the reader downloads. A generated CSV export with its first rows as an inline table preview and a Download control.",
-      "file": "table.vue"
+      "summary": "Use it for a generated export the reader downloads. A generated CSV export with the table icon, its first rows as an inline table preview and a Download control.",
+      "file": "table.vue",
+      "group": "Types"
+    },
+    {
+      "name": "FileFormats",
+      "group": "Icons",
+      "summary": "Use `icon` to name a generated file's format at a glance. Header-only previews of seven generated files, each with the icon that matches its format: SQL, JSON, CSV table, Markdown document, TypeScript code, PNG image and PDF, and a Download control.",
+      "file": "file-formats.vue"
+    },
+    {
+      "name": "WithActions",
+      "group": "Content",
+      "summary": "Use the `actions` slot for what the app can do with the file. A generated SQL query with a Run action before Copy; a status line shows the copy event and the action.",
+      "file": "with-actions.vue"
     }
   ]
 }

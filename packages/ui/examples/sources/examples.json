@@ -4,13 +4,20 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Use under a response for the sources behind it, here four, collapsed into a quiet toggle: the stacked marks of the first three cited sites, `+1` for the fourth, `Sources` and a chevron. Pressing it opens the list in place, below the toggle: the cited sources under Citations and the one the answer searched but did not cite under More, each row a link that fills on hover.",
+      "summary": "Use under a response for the sources behind it: an answer and its four sources, collapsed into a quiet toggle: the stacked marks of the first three cited sites (the Azion mark, the GitHub logo and a letter for a site with no mark), `+1` for the fourth, `Sources` and a chevron. Pressing it opens the list in place: the cited sources under Citations and the one the answer searched but did not cite under More, each row a link that fills on hover.",
       "file": "default.vue"
     },
     {
       "name": "Open",
       "summary": "Use the same list open by default on a surface where the reader is expected to check the sources.",
-      "file": "open.vue"
+      "file": "open.vue",
+      "group": "States"
+    },
+    {
+      "name": "WithTitle",
+      "group": "Content",
+      "summary": "Use `title` to say what the assistant did: the toggle reads `Searched 4 pages` in place of `Sources`. Its open state is bound with `v-model:open`, so the page can keep it open between answers.",
+      "file": "with-title.vue"
     }
   ]
 }

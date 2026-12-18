@@ -61,7 +61,7 @@
           <ArtifactPreview
             title="top-orders.sql"
             meta="SQL"
-            icon="az az-code"
+            icon="az az-sql"
             openable
             @open="show"
           />

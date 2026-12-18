@@ -21,6 +21,7 @@
   <div class="w-full max-w-(--container-md)">
     <PromptQueue
       :items="queue"
+      aria-label="Messages waiting to send"
       @remove="(event, item) => (queue = queue.filter((entry) => entry.id !== item.id))"
     />
   </div>

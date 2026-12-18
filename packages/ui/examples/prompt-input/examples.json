@@ -4,7 +4,7 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Use as the composer of a full assistant: attach files (pick, drop or paste), a model and effort picker (star a model to add it to the favorites; the bar under the panel holds a speed toggle, Ultracode and the access mode), dictation, a voice-conversation control that becomes Submit once there is something to send, and a row under the box with a project picker, files, plugins and a desktop-app link. Enter submits, Shift+Enter adds a line.",
+      "summary": "Use as the composer of a full assistant: attach files (pick, drop or paste), dictation, a voice-conversation control that becomes Submit once there is something to send, and a row under the box with a project picker, files, plugins, the access mode, a desktop-app link and the model picker. The model panel filters by provider or favorites from its rail, searches, stars a model (Ctrl+D or Cmd+D) and sets the effort and the switches; under 752px of width the composer stacks and the model picker opens as a dialog. The row scrolls instead of wrapping. Enter submits, Shift+Enter adds a line.",
       "file": "default.vue"
     },
     {
@@ -22,8 +22,14 @@
     {
       "name": "AttachmentsAndActions",
       "group": "Content",
-      "summary": "Use when the reader may send files with the prompt: `v-model:files` with `accept`, `maxFiles` and `maxFileSize`. Picked, dropped or pasted files appear as tokens with their upload state, a failed upload blocks Submit until it is removed, and files past the limits are refused with the reason under the box.",
+      "summary": "Use when the reader may send files with the prompt: `v-model:files` with `accept`, `maxFiles` and `maxFileSize`. Picked, dropped or pasted files appear on one line as tokens with a thumbnail, a truncated name and the size or upload progress, and the line scrolls when it runs out of room. A failed upload shrinks to its icon with a danger border, keeps the message in its tooltip and accessible description, and blocks Submit until it is removed; files past the limits are refused with the reason under the box and through `reject`.",
       "file": "attachments-and-actions.vue"
+    },
+    {
+      "name": "ModelPicker",
+      "group": "Content",
+      "summary": "Use `PromptInput.ModelPicker` with its `footer` slot when the model panel needs settings of its own: providers on the rail, a favorite, a description instead of a shortcut, a switch and `PromptInput.AccessPicker` with its own `title` in the footer. The composer starts at `minRows` 2 and grows to `maxRows` 6; its footer holds `PromptInput.ContextPicker` to choose the project.",
+      "file": "model-picker.vue"
     },
     {
       "name": "CharacterLimit",
