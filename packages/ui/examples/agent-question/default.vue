@@ -13,7 +13,7 @@
     },
     {
       title: 'Which paths should the rules protect?',
-      description: 'Pick every path that takes form posts or sign-ins.',
+      description: 'Select every path that takes form posts or sign-ins.',
       multiple: true,
       options: [
         { value: 'login', label: '/login', description: 'Sign-in and password reset.' },
@@ -45,7 +45,6 @@
 <template>
   <div class="w-full max-w-(--container-xl)">
     <AgentQuestion
-      :key="index"
       v-model="answers[index]"
       :title="question.title"
       :description="question.description ?? ''"

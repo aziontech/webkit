@@ -11,6 +11,7 @@
   ]
 
   const reached = ref(-1)
+  const open = ref(false)
   let timer
 
   const steps = computed(() =>
@@ -24,6 +25,7 @@
   function start() {
     clearInterval(timer)
     reached.value = 0
+    open.value = true
     timer = setInterval(() => {
       reached.value += 1
       if (reached.value >= titles.length) clearInterval(timer)
@@ -43,6 +45,7 @@
     />
     <AgentActivity
       v-if="reached >= 0"
+      v-model:open="open"
       :steps="steps"
     />
   </div>

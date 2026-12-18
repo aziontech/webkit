@@ -48,6 +48,12 @@
       "group": "Content",
       "summary": "Use when the reader may need to check what the tool received and returned: a completed call whose input and output open under the row as code, and a failed call opened by default so the reader sees the error.",
       "file": "with-details.vue"
+    },
+    {
+      "name": "Controlled",
+      "group": "Behavior",
+      "summary": "Use `v-model:open` when the page owns which details are open: two calls whose details open from the parent, so one button shows or hides every input at once. The first call has no title and shows only the tool name.",
+      "file": "controlled.vue"
     }
   ]
 }

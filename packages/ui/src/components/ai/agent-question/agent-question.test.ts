@@ -106,6 +106,15 @@ describe('AgentQuestion', () => {
     expect(emitted<unknown[]>('submit')![0]![1]).toBe('staging')
   })
 
+  it('moves the pick between options with ArrowRight and ArrowLeft, as native radios', async () => {
+    const { getByRole } = render(AgentQuestion, { props: base })
+    getByRole('radio', { name: 'Staging' }).focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(getByRole('radio', { name: 'Production' })).toBeChecked()
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(getByRole('radio', { name: 'Staging' })).toBeChecked()
+  })
+
   it('submits typed text with Enter in the field', async () => {
     const { getByRole, emitted } = render(AgentQuestion, {
       props: { title: 'Which domain should I use?', type: 'text', placeholder: 'example.com' }
@@ -143,7 +152,7 @@ describe('AgentQuestion', () => {
     })
     await userEvent.click(getByRole('button', { name: 'Submit' }))
     expect(emitted('submit')).toBeUndefined()
-    expect(getByTestId('agent-question__error')).toHaveTextContent('Pick an answer.')
+    expect(getByTestId('agent-question__error')).toHaveTextContent('Select an answer.')
     expect(getByRole('radiogroup')).toHaveAttribute('aria-invalid', 'true')
     expect(getByRole('radio', { name: 'Staging' })).toHaveFocus()
     await userEvent.click(getByRole('radio', { name: 'Production' }))
@@ -491,6 +500,59 @@ describe('AgentQuestion', () => {
     expect(getByTestId('agent-question__outcome')).toHaveTextContent(
       `Answered: ${isolate('Staging, Production')}`
     )
+  })
+
+  it('toggles a checkbox option from anywhere on its card', async () => {
+    const value = ref<string | string[]>([])
+    const view = render(
+      defineComponent({
+        setup: () => () =>
+          h(AgentQuestion, {
+            ...base,
+            multiple: true,
+            modelValue: value.value,
+            'onUpdate:modelValue': (next: string | string[]) => (value.value = next)
+          })
+      })
+    )
+    const [first] = view.getAllByTestId('agent-question__option')
+    expect(first?.getAttribute('for')).toBe(
+      view.getByRole('checkbox', { name: 'Staging' }).getAttribute('id')
+    )
+    await userEvent.click(view.getByText('Staging'))
+    expect(value.value).toEqual(['staging'])
+    await userEvent.click(view.getAllByTestId('agent-question__key')[0]!)
+    expect(value.value).toEqual([])
+  })
+
+  it('lets the reader page through every answer of a run once it is resolved', async () => {
+    const questions = [
+      { ...base, title: 'Which environment?', multiple: false, modelValue: 'production' },
+      { ...base, title: 'Which paths?', multiple: true, modelValue: [] as string[] },
+      { ...base, title: 'Which region?', multiple: false, modelValue: 'staging' }
+    ]
+    const { findByRole, getByRole, getByTestId, queryByTestId, rerender } = render(AgentQuestion, {
+      props: { ...questions[0], questionNumber: 1, questionCount: 3 }
+    })
+    await rerender({ ...questions[1], questionNumber: 2, questionCount: 3 })
+    await rerender({ ...questions[2], questionNumber: 3, questionCount: 3 })
+    expect(queryByTestId('agent-question__answers')).toBeNull()
+    await rerender({ ...questions[2], questionNumber: 3, questionCount: 3, status: 'success' })
+    expect(queryByTestId('agent-question__counter')).toBeNull()
+    expect(getByTestId('agent-question__position')).toHaveTextContent('3 of 3')
+    expect(await findByRole('button', { name: 'Next answer' })).toBeDisabled()
+    await userEvent.click(getByRole('button', { name: 'Previous answer' }))
+    expect(getByTestId('agent-question__title')).toHaveTextContent('Which paths?')
+    expect(getByTestId('agent-question__outcome')).toMatchTextContent('Skipped')
+    expect(getByTestId('agent-question__position')).toHaveTextContent('2 of 3')
+    await userEvent.click(getByRole('button', { name: 'Previous answer' }))
+    expect(getByTestId('agent-question__title')).toHaveTextContent('Which environment?')
+    expect(getByTestId('agent-question__outcome')).toMatchTextContent(
+      `Answered: ${isolate('Production')}`
+    )
+    expect(getByRole('button', { name: 'Previous answer' })).toBeDisabled()
+    expect(getByRole('button', { name: 'Next answer' })).toHaveFocus()
+    expect(announced()).toContain('Question 1 of 3: Which environment?')
   })
 
   it('counts the question in a run only when the run holds more than one', async () => {

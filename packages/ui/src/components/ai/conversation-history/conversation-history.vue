@@ -1,16 +1,14 @@
 <script setup lang="ts">
   import { computed, ref, useAttrs, useSlots } from 'vue'
 
-  import { useHasListener } from '../../../composables/use-has-listener'
-  import { useListState } from '../../../composables/use-list-state'
   import { useLocaleContext, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import ListState from '../../feedback/list-state/parts/list-state-lazy.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
   import { provideConversationHistoryContext } from './composables/use-conversation-history-context'
   import { useConversationHistoryGroups } from './composables/use-conversation-history-groups'
   import { useConversationHistoryProjects } from './composables/use-conversation-history-projects'
   import { useConversationHistoryRemovalFocus } from './composables/use-conversation-history-removal-focus'
-  import { NOTE_CLASS } from './lib/conversation-history-classes'
   import { toggleIn } from './lib/toggle-key'
   import type {
     ConversationHistoryGroupBy,
@@ -22,7 +20,6 @@
     ConversationHistoryProjectSort,
     ConversationHistoryRenamePayload
   } from './lib/types'
-  import ConversationHistoryError from './parts/conversation-history-error.vue'
   import ConversationHistoryGroupList from './parts/conversation-history-group-list.vue'
   import ConversationHistoryHeader from './parts/conversation-history-header.vue'
   import ConversationHistoryProjects from './parts/conversation-history-projects.vue'
@@ -36,6 +33,8 @@
     ConversationHistoryProject,
     ConversationHistoryProjectAction,
     ConversationHistoryProjectSort,
+    ConversationHistoryPullRequest,
+    ConversationHistoryPullRequestState,
     ConversationHistoryRenamePayload,
     ConversationHistorySection,
     ConversationHistoryStatus
@@ -139,11 +138,7 @@
 
   const attrs = useAttrs()
   const slots = useSlots()
-  const hasListener = useHasListener()
-  const { t, locale } = useTranslate({
-    conversationHistory: en.conversationHistory,
-    listState: en.listState
-  })
+  const { t, locale } = useTranslate({ conversationHistory: en.conversationHistory })
   const { context: localeContext } = useLocaleContext()
   const query = ref('')
   const renamingId = ref<string | null>(null)
@@ -187,18 +182,10 @@
       rows.value.reduce((sum, row) => sum + row.items.length, 0) +
       (byStatus.value ? archived.value.length : 0)
   )
-  useListState({
-    loading: () => props.loading,
-    error: () => props.error,
-    count: matchCount,
-    filtered: () => Boolean(needle.value),
-    messages: () => ({
-      loading: t('listState.loading'),
-      empty: t('conversationHistory.emptyTitle'),
-      noMatch: t('conversationHistory.noMatch', { query: needle.value }),
-      count: (count: number) => t('listState.count', { count })
-    })
-  })
+  const showRows = computed<boolean>(
+    () => !props.loading && !props.error && !(needle.value && !matchCount.value)
+  )
+  const stateCount = computed<number>(() => (needle.value ? matchCount.value : props.items.length))
 
   const navEl = ref<HTMLElement | null>(null)
   const { track, follow } = useConversationHistoryRemovalFocus(navEl, () =>
@@ -235,7 +222,7 @@
     :aria-busy="loading || undefined"
     :data-testid="testId"
     data-slot="conversation-history"
-    class="flex min-w-0 flex-col gap-(--spacing-md) outline-none"
+    class="flex min-h-full w-full min-w-48 flex-col gap-(--spacing-md) outline-none"
   >
     <ConversationHistoryHeader
       v-model:query="query"
@@ -247,37 +234,7 @@
       @create="(event: MouseEvent) => emit('create', event)"
       @project-create="(event: MouseEvent) => emit('project-create', event)"
     />
-    <ul
-      v-if="loading"
-      class="m-0 flex list-none flex-col p-0"
-      :data-testid="`${testId}__loading`"
-    >
-      <li
-        v-for="n in 5"
-        :key="n"
-        class="flex h-8 pointer-coarse:min-h-11 items-center px-(--spacing-sm)"
-      >
-        <Skeleton
-          variant="rectangle"
-          :width="`${90 - n * 8}%`"
-          height="var(--size-5)"
-        />
-      </li>
-    </ul>
-    <ConversationHistoryError
-      v-else-if="error"
-      :message="error"
-      :retryable="hasListener('retry')"
-      @retry="(event: MouseEvent) => emit('retry', event)"
-    />
-    <p
-      v-else-if="needle && !matchCount"
-      :class="NOTE_CLASS"
-      :data-testid="`${testId}__no-match`"
-    >
-      {{ t('conversationHistory.noMatch', { query: query.trim() }) }}
-    </p>
-    <template v-else>
+    <template v-if="showRows">
       <ConversationHistoryGroupList
         v-if="pinned.length"
         :chunks="pinnedChunks"
@@ -296,14 +253,6 @@
         @toggle="projectsOpen = !projectsOpen"
         @project-create="(event: MouseEvent) => emit('project-create', event)"
       />
-      <div
-        v-if="!items.length"
-        :class="NOTE_CLASS"
-        :data-testid="`${testId}__empty`"
-      >
-        <p class="m-0">{{ t('conversationHistory.emptyTitle') }}</p>
-        <p class="m-0 text-(--text-muted)">{{ t('conversationHistory.emptyDescription') }}</p>
-      </div>
       <template v-if="groups.length && byStatus">
         <ConversationHistorySection
           v-for="group in groups"
@@ -350,5 +299,39 @@
         </div>
       </component>
     </template>
+    <ListState
+      size="medium"
+      :data-testid="`${testId}__state`"
+      :class="
+        !loading &&
+        'min-h-40 flex-1 justify-center px-(--spacing-sm) py-(--spacing-md) pointer-coarse:min-h-55'
+      "
+      :loading="loading"
+      :error="error"
+      :error-title="t('conversationHistory.errorTitle')"
+      :count="stateCount"
+      :filtered="Boolean(needle)"
+      :empty-title="t('conversationHistory.emptyTitle')"
+      :empty-description="t('conversationHistory.emptyDescription')"
+      empty-icon="az az-comments"
+      :no-match="t('conversationHistory.noMatch', { query: needle })"
+      @retry="(event: MouseEvent) => emit('retry', event)"
+    >
+      <template #loading>
+        <ul class="m-0 flex list-none flex-col p-0">
+          <li
+            v-for="n in 5"
+            :key="n"
+            class="flex h-8 pointer-coarse:min-h-11 items-center px-(--spacing-sm)"
+          >
+            <Skeleton
+              variant="rectangle"
+              :width="`${90 - n * 8}%`"
+              height="var(--size-5)"
+            />
+          </li>
+        </ul>
+      </template>
+    </ListState>
   </nav>
 </template>

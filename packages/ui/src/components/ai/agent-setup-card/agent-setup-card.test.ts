@@ -47,7 +47,7 @@ describe('AgentSetupCard', () => {
     expect(root.tagName).toBe('SECTION')
     expect(getByRole('region', { name: 'Set up your coding agent' })).toBe(root)
     expect(getByRole('heading', { level: 2, name: 'Set up your coding agent' })).toBeTruthy()
-    expect(getByRole('radiogroup', { name: 'Pick your agent' })).toBeTruthy()
+    expect(getByRole('radiogroup', { name: 'Select your agent' })).toBeTruthy()
     expect(getAllByRole('radio')).toHaveLength(AGENT_SETUP_IDS.length)
     expect(getByRole('radio', { name: 'Claude Code' })).toBeChecked()
     expect(root).toHaveAttribute('data-agent', 'claude-code')
@@ -82,6 +82,28 @@ describe('AgentSetupCard', () => {
       'gemini mcp add --transport http -s user --header "Authorization: Token azion123" azion-docs https://docs-mcp.azion.com/mcp'
     )
     expect(queryByTestId('agent-setup-card__token')).toBeNull()
+  })
+
+  it('takes Tab from Dismiss to the agent picker, in DOM order', async () => {
+    const user = userEvent.setup()
+    const { getByRole } = render(AgentSetupCard)
+    await user.tab()
+    expect(document.activeElement).toBe(getByRole('button', { name: 'Dismiss agent setup' }))
+    await user.tab()
+    expect(document.activeElement).toBe(getByRole('radio', { name: 'Claude Code' }))
+  })
+
+  it('closes from Dismiss with Enter and with Space', async () => {
+    const user = userEvent.setup()
+    const enter = render(AgentSetupCard)
+    enter.getByRole('button', { name: 'Dismiss agent setup' }).focus()
+    await user.keyboard('{Enter}')
+    expect(enter.emitted('update:open')).toEqual([[false]])
+    enter.unmount()
+    const space = render(AgentSetupCard)
+    space.getByRole('button', { name: 'Dismiss agent setup' }).focus()
+    await user.keyboard(' ')
+    expect(space.emitted('update:open')).toEqual([[false]])
   })
 
   it('rewrites the snippet when another agent is picked and emits update:agent', async () => {

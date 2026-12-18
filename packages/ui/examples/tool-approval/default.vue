@@ -16,17 +16,23 @@
       @approve="status = 'approved'"
       @deny="status = 'denied'"
     >
-      <KeyValueList aria-label="Command to run">
-        <KeyValueList.Item label="Command">
-          <code
-            class="rounded-(--shape-control) bg-(--bg-surface-raised) px-(--spacing-xs) py-(--spacing-2xs) text-body-code-sm [overflow-wrap:break-word] text-(--text-default)"
-            >azion deploy <span class="whitespace-nowrap">--env production</span>{{ ' '
-            }}<span class="whitespace-nowrap">--workload storefront</span></code
-          >
-        </KeyValueList.Item>
-        <KeyValueList.Item label="Environment">production</KeyValueList.Item>
-        <KeyValueList.Item label="Workload">storefront</KeyValueList.Item>
-      </KeyValueList>
+      <div
+        class="rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-sm)"
+      >
+        <KeyValueList
+          variant="split"
+          aria-label="Command to run"
+        >
+          <KeyValueList.Item label="Command">
+            <code class="text-body-code-sm [overflow-wrap:break-word] text-(--text-default)"
+              >azion deploy <span class="whitespace-nowrap">--env production</span>{{ ' '
+              }}<span class="whitespace-nowrap">--workload storefront</span></code
+            >
+          </KeyValueList.Item>
+          <KeyValueList.Item label="Environment">production</KeyValueList.Item>
+          <KeyValueList.Item label="Workload">storefront</KeyValueList.Item>
+        </KeyValueList>
+      </div>
     </ToolApproval>
   </div>
 </template>

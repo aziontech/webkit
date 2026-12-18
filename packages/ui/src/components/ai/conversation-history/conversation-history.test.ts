@@ -9,7 +9,7 @@ import {
 } from '@testing-library/vue'
 import axe from 'axe-core'
 import { afterEach, describe, expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent as pointer } from 'vitest/browser'
 import { h } from 'vue'
 
 import Default from '../../../../examples/conversation-history/default.vue'
@@ -121,7 +121,7 @@ describe('ConversationHistory', () => {
     host.remove()
   })
 
-  it('names a row in a hover title only when its title is cut off', async () => {
+  it('shows the full title in a tooltip only when the title is cut off', async () => {
     const style = document.createElement('style')
     style.textContent =
       'nav ul { padding: 0; } nav button { display: block; width: 100%; } bdi { display: block; overflow: hidden; white-space: nowrap; }'
@@ -142,18 +142,90 @@ describe('ConversationHistory', () => {
       },
       container: host
     })
+    const tooltip = () => document.querySelector('[role="tooltip"]')
     const short = view.getByRole('button', { name: 'Short' })
     const cut = view.getByRole('button', { name: long })
     const folder = view.getByRole('button', { name: 'Hi' })
-    for (const row of [short, cut, folder]) {
-      expect(row).not.toHaveAttribute('title')
-      await fireEvent.pointerEnter(row)
+    for (const row of [short, folder]) {
+      await pointer.hover(row)
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      expect(tooltip()).toBeNull()
+      await pointer.unhover(row)
     }
-    expect(short).not.toHaveAttribute('title')
-    expect(folder).not.toHaveAttribute('title')
-    expect(cut).toHaveAttribute('title', long)
+    await pointer.hover(cut)
+    await waitFor(() => expect(tooltip()?.textContent?.trim()).toBe(long))
+    for (const row of [short, cut, folder]) expect(row).not.toHaveAttribute('title')
     host.remove()
     style.remove()
+  })
+
+  it('names every icon-only control in a tooltip', async () => {
+    const view = render(ConversationHistory, {
+      props: { items, now, itemActions: ['pin', 'rename'] }
+    })
+    await page.getByRole('button', { name: 'Later today', exact: true }).hover()
+    await waitFor(() =>
+      expect(view.getByRole('button', { name: 'More actions for Later today' })).toBeEnabled()
+    )
+    await page.getByRole('button', { name: 'More actions for Later today' }).hover()
+    await waitFor(() =>
+      expect(document.querySelector('[role="tooltip"]')?.textContent?.trim()).toBe('More actions')
+    )
+    await page.getByRole('button', { name: 'Pin Later today' }).hover()
+    await waitFor(() =>
+      expect(document.querySelector('[role="tooltip"]')?.textContent?.trim()).toBe('Pin')
+    )
+  })
+
+  it('lists the pull requests of a chat in a dialog from the count', async () => {
+    const view = render(ConversationHistory, {
+      props: {
+        now,
+        items: [
+          {
+            id: 'a',
+            title: 'Fix checkout',
+            updatedAt: '2026-11-11T10:00:00',
+            branch: 'fix/checkout',
+            pullRequests: [
+              {
+                title: 'Raise the timeout',
+                repository: 'acme/site',
+                number: 1184,
+                state: 'merged',
+                additions: 1800,
+                deletions: 2
+              },
+              { title: 'Retry once', repository: 'acme/site', number: 1187 }
+            ]
+          }
+        ]
+      }
+    })
+    expect(view.getByTestId('conversation-history__item__branch')).toBeTruthy()
+    expect(view.getByText('fix/checkout').tagName).toBe('BDI')
+    const user = userEvent.setup()
+    const trigger = await view.findByRole('button', { name: '2 pull requests in Fix checkout' })
+    await user.click(trigger)
+    const list = await waitFor(() => {
+      const dialog = document.querySelector('[role="dialog"]')
+      expect(dialog).not.toBeNull()
+      return dialog as HTMLElement
+    })
+    expect(list.getAttribute('aria-label')).toBe('Pull requests of Fix checkout')
+    const rows = within(list).getAllByRole('listitem')
+    expect(rows).toHaveLength(2)
+    expect(within(rows[0]!).getByText('Merged')).toBeTruthy()
+    expect(within(rows[0]!).getByText('acme/site #1184')).toBeTruthy()
+    expect(within(rows[0]!).getByText('1,800 lines added, 2 lines removed')).toBeTruthy()
+    expect(rows[0]!.querySelector('[data-testid$="__diff"]')?.getAttribute('dir')).toBe('ltr')
+    expect(within(rows[0]!).getByText('+1,800')).toBeTruthy()
+    expect(rows[0]!.querySelector('[data-pr-state]')).toHaveAttribute('data-pr-state', 'merged')
+    expect(rows[1]!.querySelector('[data-pr-state]')).toHaveAttribute('data-pr-state', 'open')
+    expect(within(rows[1]!).getByText('Open')).toBeTruthy()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull())
+    expect(document.activeElement).toBe(trigger)
   })
 
   it('asks before it removes a row in the example and has no axe violations', async () => {
@@ -228,11 +300,11 @@ describe('ConversationHistory', () => {
     expect(view.queryByText('Older one')).toBeNull()
     await userEvent.clear(search)
     await userEvent.type(search, 'zzz')
-    expect(view.getByTestId('conversation-history__no-match')).toMatchTextContent(
-      'No conversations match “zzz”.'
-    )
+    const noMatch = await view.findByTestId('conversation-history__state__no-match')
+    await waitFor(() => expect(noMatch).toMatchTextContent('No conversations match “zzz”.'))
     expect(announced()).toMatch(/^No conversations match “z+”\.$/)
-    expect(view.getByTestId('conversation-history__no-match')).not.toHaveAttribute('role')
+    expect(noMatch).not.toHaveAttribute('role')
+    expect(noMatch.querySelector('[data-testid="empty-state__icon"]')).toBeNull()
     expect(view.queryByRole('alert')).toBeNull()
     expect(view.queryAllByTestId('conversation-history__item')).toHaveLength(0)
     await userEvent.clear(search)
@@ -250,35 +322,36 @@ describe('ConversationHistory', () => {
     expect(announced()).toBe('No conversations yet.')
   })
 
-  it('shows a failed load as a danger state, apart from the empty and no-match notes', async () => {
+  it('shows a failed load as a danger state with Try again, apart from the empty and no-match states', async () => {
     const view = render(ConversationHistory, {
       props: { items, now, loading: true }
     })
     await view.rerender({ items, now, loading: false, error: 'The service did not answer.' })
     expect(announced()).toBe('The service did not answer.')
     expect(view.queryByRole('alert')).toBeNull()
-    const alert = view.getByTestId('conversation-history__error')
-    expect(alert).toMatchTextContent('Could not load the conversations')
+    const alert = await view.findByTestId('conversation-history__state__error')
+    await waitFor(() => expect(alert).toMatchTextContent('Could not load the conversations'))
     expect(alert).toMatchTextContent('The service did not answer.')
     expect(view.queryAllByTestId('conversation-history__item')).toHaveLength(0)
-    expect(view.queryByTestId('conversation-history__empty')).toBeNull()
-    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
+    expect(view.queryByTestId('conversation-history__state__empty')).toBeNull()
+    expect(view.getByRole('button', { name: 'Try again' })).toBeTruthy()
     view.unmount()
     const calls: unknown[] = []
     const listened = render(ConversationHistory, {
       props: { error: 'Timeout', onRetry: (event: MouseEvent) => calls.push(event) }
     })
-    await userEvent.click(listened.getByRole('button', { name: 'Try again' }))
+    await userEvent.click(await listened.findByRole('button', { name: 'Try again' }))
     expect(calls).toHaveLength(1)
     expect(calls[0]).toBeInstanceOf(MouseEvent)
   })
 
   it('renders the error example and retries into the loading state', async () => {
     const view = render(ErrorExample)
+    const retry = await view.findByRole('button', { name: 'Try again' })
     await expectNoA11yViolations(view.container)
-    await userEvent.click(view.getByRole('button', { name: 'Try again' }))
-    expect(view.queryByTestId('conversation-history__error')).toBeNull()
-    expect(view.getByTestId('conversation-history__loading')).toBeTruthy()
+    await userEvent.click(retry)
+    expect(view.queryByTestId('conversation-history__state__error')).toBeNull()
+    expect(view.getByTestId('conversation-history__state__loading')).toBeTruthy()
     expect(announced()).toBe('Loading')
   })
 

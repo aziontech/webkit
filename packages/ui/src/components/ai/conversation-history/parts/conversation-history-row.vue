@@ -3,7 +3,6 @@
     computed,
     defineAsyncComponent,
     type FunctionalComponent,
-    h,
     nextTick,
     ref,
     useAttrs,
@@ -16,7 +15,17 @@
   import { useConversationHistoryContext } from '../composables/use-conversation-history-context'
   import { timeOf } from '../composables/use-conversation-history-projects'
   import { compactAge } from '../lib/compact-age'
-  import { titleWhenTruncated } from '../lib/truncated-title'
+  import { formatCount, PULL_REQUESTS_TRIGGER_CLASS, pullRequestsGlyph } from '../lib/pull-requests'
+  import {
+    ACTIONS_CLASS,
+    BUTTON_CLASS,
+    DESCRIPTION_CLASS,
+    ITEM_CLASS,
+    META_CLASS,
+    PULLS_CLASS
+  } from '../lib/row-classes'
+  import { rowMenuPlaceholder, rowPullRequestsPlaceholder } from '../lib/row-placeholders'
+  import { isTruncated } from '../lib/truncated-title'
   import type { ConversationHistoryItem } from '../lib/types'
   import ConversationHistoryRename from './conversation-history-rename.vue'
 
@@ -35,20 +44,24 @@
   const attrs = useAttrs()
   const uid = useId()
   const ctx = useConversationHistoryContext()
+  const ConversationHistoryTip = defineAsyncComponent(
+    () => import('./conversation-history-tip.vue')
+  )
 
   const RowMenu = defineAsyncComponent({
     loader: () => import('./conversation-history-row-menu.vue'),
-    loadingComponent: {
-      inheritAttrs: false,
-      render: () =>
-        h(IconButton, {
-          icon: 'az az-ellipsis',
-          ariaLabel: ctx.t('conversationHistory.moreActions', { title: props.item.title }),
-          variant: 'outline',
-          size: 'small',
-          disabled: true
-        })
-    },
+    loadingComponent: rowMenuPlaceholder(() =>
+      ctx.t('conversationHistory.moreActions', { title: props.item.title })
+    ),
+    delay: 0
+  })
+
+  const RowPullRequests = defineAsyncComponent({
+    loader: () => import('./conversation-history-pull-requests.vue'),
+    loadingComponent: rowPullRequestsPlaceholder(
+      () => pulls.value,
+      () => pullCount.value
+    ),
     delay: 0
   })
 
@@ -58,17 +71,27 @@
   })
 
   const buttonEl = ref<HTMLButtonElement | null>(null)
+  const titleEl = ref<HTMLElement | null>(null)
+  const actionsEl = ref<HTMLElement | null>(null)
+  const engaged = ref(false)
+  const menuReady = ref(false)
+  const truncated = ref(false)
   const active = computed<boolean>(() => ctx.active.value === props.item.id)
   const renaming = computed<boolean>(() => ctx.renamingId.value === props.item.id)
   const hasMenu = computed<boolean>(() => ctx.itemActions.value.length > 0)
   const pinnable = computed<boolean>(() => ctx.itemActions.value.includes('pin'))
   const deletable = computed<boolean>(() => ctx.removable.value && !hasMenu.value)
+  const pulls = computed(() => props.item.pullRequests ?? [])
+  const pullCount = computed<string>(() => formatCount(ctx.locale.value, pulls.value.length))
   const customActions = (): boolean => Boolean(ctx.slots['item-actions'])
   const actionCount = computed<number>(
     () => Number(pinnable.value) + Number(hasMenu.value || deletable.value)
   )
   const actionsKey = (): string | null =>
     customActions() ? 'custom' : actionCount.value ? String(actionCount.value) : null
+  const rich = (): boolean =>
+    !ctx.slots['item'] && Boolean(props.item.description || props.item.branch || pulls.value.length)
+  const twoLines = (): boolean => rich() || Boolean(props.item.description || props.item.branch)
   const age = computed<string>(() => {
     if (!ctx.showTime.value) return ''
     const text = compactAge(timeOf(props.item), ctx.now.value, ctx.locale.value)
@@ -79,39 +102,24 @@
     Boolean(ctx.slots['item-meta']) ||
     Boolean(age.value || props.item.locked) ||
     props.item.status === 'running' ||
-    props.item.status === 'error'
-  const Outlet: FunctionalComponent<{ name: 'item' | 'item-meta' | 'item-actions' }> = (outlet) =>
-    ctx.slots[outlet.name]?.({ item: props.item })
+    props.item.status === 'error' ||
+    pulls.value.length > 0
+
+  const Outlet: FunctionalComponent<{
+    name: 'item' | 'item-meta' | 'item-actions'
+  }> = (outlet) => ctx.slots[outlet.name]?.({ item: props.item })
+
+  const engage = () => {
+    engaged.value = true
+    truncated.value = isTruncated(titleEl.value)
+  }
+  const actionEl = (part: string) => (): HTMLElement | null =>
+    actionsEl.value?.querySelector<HTMLElement>(`[data-testid="${testId.value}__${part}"]`) ?? null
 
   const onRenameComplete = (refocus: boolean) => {
     ctx.startRename(null)
     if (refocus) nextTick(() => buttonEl.value?.focus())
   }
-
-  const BUTTON_CLASS =
-    'relative flex h-8 pointer-coarse:min-h-11 w-full min-w-0 shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
-    'forced-colors:border-y-0 pe-(--spacing-xs) py-(--spacing-2xs) ps-(--spacing-sm) text-start text-label-md ' +
-    'text-(--text-default) transition-colors motion-reduce:transition-none focus-ring-offset ' +
-    'not-data-[active]:group-hover/item:bg-(--bg-hover) not-data-[active]:group-has-[:focus-visible]/item:bg-(--bg-hover) data-[active]:bg-(--bg-selected) ' +
-    'data-[description]:h-auto data-[description]:min-h-14 data-[description]:pointer-coarse:min-h-14 data-[description]:py-(--spacing-xs) ' +
-    'pointer-coarse:data-[rich]:grid pointer-coarse:data-[rich]:grid-cols-[minmax(0,1fr)_auto] pointer-coarse:data-[rich]:gap-y-0 ' +
-    'pointer-coarse:group-data-[actions]/item:pe-(--conversation-history-actions-width) ' +
-    'pointer-fine:group-data-[actions]/item:group-hover/item:pe-(--conversation-history-actions-width) ' +
-    'pointer-fine:group-data-[actions]/item:group-focus-within/item:pe-(--conversation-history-actions-width) ' +
-    'pointer-fine:group-data-[actions]/item:group-data-[active]/item:pe-(--conversation-history-actions-width) ' +
-    'pointer-fine:group-has-[[data-state=open]]/item:pe-(--conversation-history-actions-width)'
-
-  const ITEM_CLASS =
-    'group/item relative w-full min-w-0 shrink-0 ' +
-    'data-[actions=1]:[--conversation-history-actions-width:--spacing(10)] data-[actions=2]:[--conversation-history-actions-width:--spacing(16)] ' +
-    'pointer-coarse:data-[actions=2]:[--conversation-history-actions-width:--spacing(10)] ' +
-    'data-[actions=custom]:[--conversation-history-actions-width:var(--conversation-history-item-actions-width,var(--spacing-xs))]'
-
-  const ACTIONS_CLASS =
-    'absolute end-(--spacing-2xs) top-[var(--conversation-history-item-actions-top,50%)] ' +
-    'flex -translate-y-1/2 items-center transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
-    'pointer-fine:opacity-0 pointer-fine:group-hover/item:opacity-100 pointer-fine:group-focus-within/item:opacity-100 pointer-fine:group-data-[active]/item:opacity-100 ' +
-    'pointer-fine:group-has-[[data-state=open]]/item:opacity-100'
 </script>
 
 <template>
@@ -127,8 +135,11 @@
     v-bind="$attrs"
     :data-active="active || null"
     :data-actions="actionsKey()"
+    :data-rich="rich() || null"
     :data-testid="testId"
     :class="ITEM_CLASS"
+    @pointerenter="engage"
+    @focusin.capture="engage"
   >
     <button
       ref="buttonEl"
@@ -136,16 +147,15 @@
       data-slot="conversation-history-item"
       :data-key="item.id"
       :data-active="active || null"
-      :data-description="Boolean(item.description) || null"
-      :data-rich="(!ctx.slots['item'] && Boolean(item.description)) || null"
+      :data-description="twoLines() || null"
+      :data-rich="rich() || null"
       :aria-current="active ? 'page' : undefined"
       :class="BUTTON_CLASS"
-      @pointerenter="titleWhenTruncated"
       @click="ctx.select(item.id)"
     >
       <span
         :id="`${uid}-content`"
-        class="flex min-w-0 flex-1 flex-col pointer-coarse:in-data-[rich]:contents"
+        class="flex min-w-0 flex-1 flex-col in-data-[rich]:contents"
       >
         <Outlet
           v-if="ctx.slots['item']"
@@ -153,41 +163,81 @@
         />
         <template v-else>
           <span
-            class="flex min-w-0 items-center gap-(--spacing-xs) pointer-coarse:in-data-[rich]:col-span-2"
+            class="flex min-w-0 items-center gap-(--spacing-xs) in-data-[rich]:col-start-1 in-data-[rich]:row-start-1 pointer-coarse:in-data-[rich]:col-span-2"
           >
             <Tag
               v-if="item.tag"
               :id="`${uid}-tag`"
               :label="item.tag"
-              severity="neutral"
+              :severity="item.tagSeverity ?? 'neutral'"
+              :icon="item.tagIcon ?? ''"
               size="small"
               class="shrink-0"
               :data-testid="`${testId}__tag`"
             />
             <template v-if="item.tag">{{ ' ' }}</template>
             <bdi
+              ref="titleEl"
               :id="`${uid}-title`"
               dir="auto"
               class="min-w-0 flex-1 truncate"
               >{{ item.title }}</bdi
             >
           </span>
-          <template v-if="item.description">{{ ' ' }}</template>
-          <bdi
-            v-if="item.description"
-            :id="`${uid}-description`"
-            dir="auto"
-            class="truncate text-body-xs text-(--text-muted)"
+          <template v-if="rich()">{{ ' ' }}</template>
+          <span
+            v-if="rich()"
+            :class="DESCRIPTION_CLASS"
             :data-testid="`${testId}__description`"
-            >{{ item.description }}</bdi
           >
+            <template v-if="item.branch">
+              <i
+                aria-hidden="true"
+                class="az az-git-branch shrink-0 leading-none"
+                :data-testid="`${testId}__branch`"
+              />
+              <span
+                :id="`${uid}-branch-label`"
+                class="sr-only"
+                >{{ ctx.t('conversationHistory.branch') }}</span
+              >
+              <bdi
+                :id="`${uid}-branch`"
+                dir="auto"
+                class="min-w-0 shrink truncate"
+                >{{ item.branch }}</bdi
+              >
+            </template>
+            <span
+              v-if="item.branch && item.description"
+              aria-hidden="true"
+              class="shrink-0"
+              >·</span
+            >
+            <bdi
+              v-if="item.description"
+              :id="`${uid}-description`"
+              dir="auto"
+              class="min-w-0 flex-1 truncate"
+              >{{ item.description }}</bdi
+            >
+            <span
+              v-if="pulls.length"
+              aria-hidden="true"
+              class="invisible ms-auto max-h-0 overflow-hidden pointer-coarse:hidden"
+              :class="PULL_REQUESTS_TRIGGER_CLASS"
+            >
+              <i :class="pullRequestsGlyph(pulls)" />
+              <span v-if="pulls.length > 1">{{ pullCount }}</span>
+            </span>
+          </span>
         </template>
       </span>
       <template v-if="hasMeta()">{{ ' ' }}</template>
       <span
         v-if="hasMeta()"
         :id="`${uid}-meta`"
-        class="flex shrink-0 items-center gap-(--spacing-xs) text-label-sm text-(--text-muted) pointer-coarse:in-data-[rich]:justify-self-end"
+        :class="META_CLASS"
         :data-testid="`${testId}__meta`"
       >
         <Outlet
@@ -237,10 +287,30 @@
             >{{ age }}</time
           >
         </template>
+        <span
+          v-if="pulls.length"
+          aria-hidden="true"
+          class="invisible max-h-0 overflow-hidden pointer-fine:in-data-[rich]:hidden"
+          :class="PULL_REQUESTS_TRIGGER_CLASS"
+        >
+          <i :class="pullRequestsGlyph(pulls)" />
+          <span v-if="pulls.length > 1">{{ pullCount }}</span>
+        </span>
       </span>
     </button>
     <div
+      v-if="pulls.length"
+      :class="PULLS_CLASS"
+    >
+      <RowPullRequests
+        :item="item"
+        :engaged="engaged"
+        :data-testid="`${testId}__pull-requests`"
+      />
+    </div>
+    <div
       v-if="customActions()"
+      ref="actionsEl"
       :class="ACTIONS_CLASS"
       :data-testid="`${testId}__actions`"
     >
@@ -248,6 +318,7 @@
     </div>
     <div
       v-else-if="actionCount"
+      ref="actionsEl"
       :class="ACTIONS_CLASS"
     >
       <IconButton
@@ -268,6 +339,7 @@
         v-if="hasMenu"
         :item="item"
         :data-testid="`${testId}__more`"
+        @ready="menuReady = true"
       />
       <IconButton
         key="remove"
@@ -280,5 +352,37 @@
         @click="(event: MouseEvent) => ctx.remove(event, item.id, null)"
       />
     </div>
+    <template v-if="engaged">
+      <ConversationHistoryTip
+        v-if="!ctx.slots['item']"
+        :trigger="() => buttonEl"
+        :content="item.title"
+        :disabled="!truncated"
+        :test-id="`${testId}__title-tooltip`"
+      />
+      <template v-if="!customActions()">
+        <ConversationHistoryTip
+          key="pin"
+          v-if="pinnable"
+          :trigger="actionEl('pin')"
+          :content="ctx.t(item.pinned ? 'conversationHistory.unpin' : 'conversationHistory.pin')"
+          :test-id="`${testId}__pin-tooltip`"
+        />
+        <ConversationHistoryTip
+          key="more"
+          v-if="hasMenu"
+          :trigger="() => (menuReady ? actionEl('more')() : null)"
+          :content="ctx.t('conversationHistory.more')"
+          :test-id="`${testId}__more-tooltip`"
+        />
+        <ConversationHistoryTip
+          key="remove"
+          v-else-if="deletable"
+          :trigger="actionEl('remove')"
+          :content="ctx.t('conversationHistory.remove')"
+          :test-id="`${testId}__remove-tooltip`"
+        />
+      </template>
+    </template>
   </li>
 </template>

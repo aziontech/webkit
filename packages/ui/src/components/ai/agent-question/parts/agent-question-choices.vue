@@ -119,6 +119,7 @@
       <FieldLabel
         v-for="(option, index) in options"
         :key="option.value"
+        :for="`${name}-${index}-control`"
         :data-testid="`${testId}__option`"
       >
         <Field
@@ -127,6 +128,7 @@
           :invalid="invalid"
         >
           <Checkbox
+            :id="`${name}-${index}-control`"
             :model-value="picked()"
             :value="option.value"
             :name="name"
