@@ -76,7 +76,7 @@ describe('Faq', () => {
     const { getAllByRole, getByText } = band()
 
     for (const item of items) {
-      expect(getByText(item.answer)).not.toBeVisible()
+      expect(getByText(item.answer).checkVisibility()).toBe(false)
     }
     for (const trigger of getAllByRole('button')) {
       expect(trigger.getAttribute('aria-expanded')).toBe('false')
@@ -92,8 +92,9 @@ describe('Faq', () => {
     expect(getByRole('button', { name: items[1].question }).getAttribute('aria-expanded')).toBe(
       'true'
     )
-    expect(getByText(items[0].answer)).not.toBeVisible()
-    expect(getByText(items[2].answer)).not.toBeVisible()
+    expect(getByText(items[1].answer).checkVisibility()).toBe(true)
+    expect(getByText(items[0].answer).checkVisibility()).toBe(false)
+    expect(getByText(items[2].answer).checkVisibility()).toBe(false)
   })
 
   it('lets the answer slot replace the rendered answer and hands it the item', async () => {

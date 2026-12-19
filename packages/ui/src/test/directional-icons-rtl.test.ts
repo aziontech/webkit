@@ -1,4 +1,5 @@
 import './reflow.css'
+import '@aziontech/icons/azionicons'
 import '../styles.css'
 
 import { render } from '@testing-library/vue'
