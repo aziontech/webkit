@@ -1784,6 +1784,32 @@ repository file, and the docs `dist` holds 9,105 files (BB-9). Open:
    source.
 2. A shared `parkPointer` helper in `packages/ui/src/test` for the three styled suites that park the
    mouse by hand (BB-10), and an audit of the other styled suites that read a hover-sensitive style.
+3. Four source links point at no file: `console-layout`, `data-table`, `sidebar` and `sidebar-menu`
+   link `.specs/<name>/api.md`, which the split did not create. `check:external-links` fails the docs
+   build on #1170 at ebd2ae40e2, so the styled visual suite did not run on that head.
+
+## Blocks and demos standard pass (proposed, 2026-12-19)
+
+The component work applied to blocks and demos: the gallery page (F12-GAL-1), the example standard
+(F12-GAL-2) and the standard pass rules (F15, F16) for the 94 blocks (510 variant files, 1 to 22
+per block) and the 26 demo flows (150 routes). Today a `block.json` summary runs from 286 to 3,411
+characters (median 1,329), `guidelines.md` about 250 lines, and Product UI › Demos is still a planned
+page. Goals: a block or demo page reads like a component page; one variant is one state you would
+copy, with a line saying when to use it; the HTML page and its Markdown say the same thing under the
+page budget (LEAN); the F16 rules hold in blocks too; blocking checks keep it from slipping back; a
+fresh agent picks the right block on the first try. Not started: it waits for the owner's go.
+
+| #    | Item                                                                                                                                                           | Owner |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| BD-0 | Measure every block and flow against the standard: variant count and names, summary length, guidelines shape, Markdown against the page, sample-data fallbacks | Agent |
+| BD-1 | Pilot: `view/view-table`, `create/create-hub` and the console home flow, before and after side by side; the rest waits for the owner's approval of the pilot   | Agent |
+| BD-2 | The block page in the component gallery layout (`block-page.vue` beside `component-gallery-page.vue`)                                                          | Agent |
+| BD-3 | Variant standard: 3 to 10 variants per block, one per real state, each named for its state with a one-line summary (the F12-GAL-2 rules for blocks)            | Agent |
+| BD-4 | Rewrite the block Markdown: a summary of about 300 characters, the detail in `guidelines.md`; the lean page, `code.md` and `api.md` keep the LEAN split        | Agent |
+| BD-5 | Demos: one docs page per flow (HTML and Markdown), replacing the planned Product UI › Demos page                                                               | Agent |
+| BD-6 | Apply the F16 rules in blocks and demos, sample-data fallbacks included                                                                                        | Agent |
+| BD-7 | Blocking checks for the block variant standard and the summary length, like `EXAMPLE_STANDARD_BLOCKS` for components                                           | Agent |
+| BD-8 | Regenerate the catalog, the Markdown pages and the baselines, then verify; push only after the owner's yes                                                     | Agent |
 
 ## How to keep it current
 
