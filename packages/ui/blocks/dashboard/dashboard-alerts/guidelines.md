@@ -80,7 +80,8 @@ bordered page-level `EmptyState` replaces the cards: `No alerts in the last 30 d
 page, and `Show the last 90 days` as the next step. Six copies of the same empty card teach nothing.
 When only some regions are empty, each renders its own empty state with a reason and the next step:
 the chart (`No alerts in this period` / `Select a longer period.`), Open by severity
-(`No open alerts`), Highest risk (`No entities at risk yet`) and the table.
+(`No open alerts`, a `ListState`), Highest risk (`No entities at risk yet`) and the table (each a
+`DataTableEmpty` in its `DataTable`).
 
 ### K. Alerts by type — `BarList` (required)
 

@@ -211,6 +211,15 @@ const TOKEN_CHECKS = [
       'another offset goes beside `focus-ring` (contributing/rules/accessibility.md).'
   },
   {
+    id: 'disabled-pointer-events',
+    wide: true,
+    regex:
+      /(?<![\w-])(?:(?:group|peer)-)?(?:(?:aria|data)-)?\[?disabled(?![\w-])[^\s"'`:]*:(?:[^\s"'`]*:)?pointer-events-none(?![\w-])/g,
+    message:
+      'pointer-events-none on a disabled part hides the not-allowed cursor and the disabledReason title; the disabled attribute or the click guard already blocks the action. ' +
+      'Show `cursor-not-allowed`, with the hover and press fills off (contributing/rules/component-states.md, decision CR-DIS-1).'
+  },
+  {
     id: 'class-in-defineprops',
     regex: /defineProps\s*[<(][^>)]*['"]?class['"]?\s*:/s,
     message:

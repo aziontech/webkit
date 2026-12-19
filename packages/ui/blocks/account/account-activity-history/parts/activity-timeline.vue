@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import CopyButton from '@aziontech/ui/copy-button'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import ScrollArea from '@aziontech/ui/scroll-area'
   import Timeline from '@aziontech/ui/timeline'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -85,25 +85,8 @@
 
 <template>
   <div class="flex min-h-0 min-w-0 flex-1 flex-col">
-    <EmptyState
-      v-if="!loading && !events.length"
-      size="small"
-      class="flex-1"
-      icon="az az-search"
-      :title="copy.noMatchTitle"
-      :description="copy.noMatchDescription"
-    >
-      <template #actions>
-        <Button
-          :label="copy.clearFilters"
-          variant="outline"
-          size="small"
-          @click="emit('clear', $event)"
-        />
-      </template>
-    </EmptyState>
     <ScrollArea
-      v-else
+      v-if="loading || events.length"
       fade
       :aria-label="copy.tableAriaLabel"
       class="min-h-0 flex-1"
@@ -163,5 +146,23 @@
         </div>
       </div>
     </ScrollArea>
+    <ListState
+      v-else
+      size="medium"
+      class="flex-1"
+      :count="events.length"
+      filtered
+      :no-match="copy.noMatchTitle"
+      :no-match-description="copy.noMatchDescription"
+    >
+      <template #no-match-actions>
+        <Button
+          :label="copy.clearFilters"
+          variant="outline"
+          size="small"
+          @click="emit('clear', $event)"
+        />
+      </template>
+    </ListState>
   </div>
 </template>

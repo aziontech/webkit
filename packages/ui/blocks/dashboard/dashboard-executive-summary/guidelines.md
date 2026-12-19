@@ -85,7 +85,8 @@ would be false) and one bordered page-level `EmptyState` replaces the trends, go
 `No results reported for Q3 2025`, what fills the page, and `Show Q4 2025` as the next step. When only
 some regions are empty, each names the quarter in its own empty state: trend cards
 (`No results for Q3` / `Nothing was reported in this period. Select a later quarter.`), goals and
-commentary (`Leads add notes here when they review the quarter.`).
+commentary (`Leads add notes here when they review the quarter.`); goals and commentary draw it with a
+`ListState`, which also holds their loading rows.
 
 ### M. Notes — `Item` (required)
 

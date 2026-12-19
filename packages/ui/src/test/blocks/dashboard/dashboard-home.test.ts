@@ -133,7 +133,7 @@ describe('dashboard/dashboard-home data', () => {
     expect(view.queryByTestId('dashboard-home__section')).toBeNull()
   })
 
-  it('renders the rows and figures it is given instead of the sample', () => {
+  it('renders the rows and figures it is given instead of the sample', async () => {
     const view = render(Home, {
       props: {
         userName: 'Jane',
@@ -150,7 +150,7 @@ describe('dashboard/dashboard-home data', () => {
       '/workloads/9001'
     )
     expect(view.queryByRole('link', { name: /marketing-site/ })).toBeNull()
-    expect(view.container.textContent).toContain('No domains yet')
+    await waitFor(() => expect(view.container.textContent).toContain('No domains yet'))
   })
 
   it('hides a panel passed as null instead of calling it empty, and keeps the grid closed', () => {

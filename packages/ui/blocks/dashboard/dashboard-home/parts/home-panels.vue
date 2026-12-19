@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import EmptyState from '@aziontech/ui/empty-state'
   import Item from '@aziontech/ui/item'
   import Link from '@aziontech/ui/link'
+  import ListState from '@aziontech/ui/list-state'
   import Skeleton from '@aziontech/ui/skeleton'
   import { computed } from 'vue'
 
@@ -111,7 +111,6 @@
           :label="copy.viewAll"
           :aria-label="copy.viewAllAriaLabel(panel.noun)"
           size="small"
-          icon="az az-chevron-right"
         />
       </div>
 
@@ -128,19 +127,8 @@
             aria-hidden="true"
             class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
           />
-          <div
-            v-else-if="loading && !panel.recent"
-            key="panel-loading"
-            class="flex flex-col gap-(--spacing-xs)"
-          >
-            <Skeleton
-              v-for="line in 3"
-              :key="line"
-              height="2rem"
-            />
-          </div>
           <Item.List
-            v-else-if="panel.resources.length"
+            v-else-if="!(loading && !panel.recent) && panel.resources.length"
             key="panel-rows"
           >
             <Item
@@ -183,15 +171,28 @@
             </Item>
           </Item.List>
 
-          <EmptyState
+          <ListState
             v-else
+            key="panel-state"
             class="flex-1"
-            size="small"
-            :title="panel.recent ? copy.recentsEmptyTitle : copy.panelEmptyTitle(panel.noun)"
-            :description="
+            size="medium"
+            :loading="loading && !panel.recent"
+            :count="panel.resources.length"
+            :empty-title="panel.recent ? copy.recentsEmptyTitle : copy.panelEmptyTitle(panel.noun)"
+            :empty-description="
               panel.recent ? copy.recentsEmptyDescription : copy.panelEmptyDescription(panel.label)
             "
-          />
+          >
+            <template #loading>
+              <div class="flex flex-col gap-(--spacing-xs)">
+                <Skeleton
+                  v-for="line in 3"
+                  :key="line"
+                  height="2rem"
+                />
+              </div>
+            </template>
+          </ListState>
         </Transition>
       </div>
     </div>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import SeverityTag from '@aziontech/ui/severity-tag'
   import Skeleton from '@aziontech/ui/skeleton'
   import { computed } from 'vue'
@@ -41,27 +41,7 @@
           class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
         />
         <ul
-          v-else-if="loading"
-          aria-busy="true"
-          class="flex flex-col gap-(--spacing-md)"
-        >
-          <li
-            v-for="index in 5"
-            :key="index"
-            class="flex items-center justify-between gap-(--spacing-sm)"
-          >
-            <Skeleton
-              width="30%"
-              height="1.25rem"
-            />
-            <Skeleton
-              width="20%"
-              height="1rem"
-            />
-          </li>
-        </ul>
-        <ul
-          v-else-if="levels.length"
+          v-else-if="!loading && levels.length"
           class="flex flex-col gap-(--spacing-md)"
         >
           <li
@@ -78,13 +58,37 @@
             </span>
           </li>
         </ul>
-        <EmptyState
-          v-else
-          size="small"
-          icon="az az-circle-check"
-          :title="copy.noOpenAlertsTitle"
-          :description="copy.allClosedDescription"
-        />
+        <ListState
+          v-if="!error"
+          size="medium"
+          :loading="loading"
+          :count="levels.length"
+          empty-icon="az az-circle-check"
+          :empty-title="copy.noOpenAlertsTitle"
+          :empty-description="copy.allClosedDescription"
+        >
+          <template #loading>
+            <ul
+              aria-busy="true"
+              class="flex flex-col gap-(--spacing-md)"
+            >
+              <li
+                v-for="index in 5"
+                :key="index"
+                class="flex items-center justify-between gap-(--spacing-sm)"
+              >
+                <Skeleton
+                  width="30%"
+                  height="1.25rem"
+                />
+                <Skeleton
+                  width="20%"
+                  height="1rem"
+                />
+              </li>
+            </ul>
+          </template>
+        </ListState>
       </template>
     </Card>
   </div>

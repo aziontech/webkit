@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
+  import DataTableEmpty from '@aziontech/ui/data-table-empty'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import EmptyState from '@aziontech/ui/empty-state'
   import SeverityTag from '@aziontech/ui/severity-tag'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
@@ -76,7 +76,6 @@
 
 <template>
   <DataTable
-    v-if="loading || alerts.length"
     :data="alerts"
     :columns="alertColumns"
     row-key="id"
@@ -101,18 +100,20 @@
         :severity="statusSeverity[row.status]"
       />
     </template>
-    <template #pagination>
+    <template
+      v-if="alerts.length"
+      #pagination
+    >
       <DataTablePagination
         :page-size="10"
         :page-size-options="[10, 25, 50]"
       />
     </template>
+    <template #empty>
+      <DataTableEmpty
+        :empty-title="copy.noOpenAlertsTitle"
+        :empty-description="copy.noOpenAlertsDescription"
+      />
+    </template>
   </DataTable>
-  <EmptyState
-    v-else
-    size="small"
-    icon="az az-bell"
-    :title="copy.noOpenAlertsTitle"
-    :description="copy.noOpenAlertsDescription"
-  />
 </template>

@@ -7,7 +7,6 @@ import Default from '../../../../examples/link/default.vue'
 import Disabled from '../../../../examples/link/disabled.vue'
 import Inline from '../../../../examples/link/inline.vue'
 import Sizes from '../../../../examples/link/sizes.vue'
-import WithIcon from '../../../../examples/link/with-icon.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { UNSAFE_URLS } from '../../../test/unsafe-urls'
 import Link from './link.vue'
@@ -266,16 +265,6 @@ describe('Link', () => {
     expect(sizes).toContain('large')
     expect(sizes).toContain('medium')
     expect(sizes).toContain('small')
-  })
-
-  it('renders the WithIcon example as a same-tab link with its trailing arrow', () => {
-    const { getByTestId } = render(WithIcon)
-    const root = getByTestId('link')
-    const icon = getByTestId('link__icon')
-
-    expect(root.getAttribute('target')).toBe('_self')
-    expect(icon.classList.contains('az-arrow-right')).toBe(true)
-    expect(icon.getAttribute('aria-hidden')).toBe('true')
   })
 
   it('renders the composed Disabled story with disabled a11y state', () => {

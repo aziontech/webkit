@@ -452,7 +452,7 @@ describe('shell/shell-console states render the shell', () => {
     render(Notifications)
     const list = () => document.querySelector('[data-slot="item-list"]')
     await waitFor(() => expect(list()?.textContent).toContain('azion-site failed to deploy'))
-    expect(document.body.textContent).not.toContain('You are all caught up')
+    expect(document.querySelector('[data-slot="list-state-empty"]')).toBeNull()
   })
 
   it('Notifications: the flash Edit and Redeploy settle the failed deploy', async () => {

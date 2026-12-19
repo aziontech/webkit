@@ -151,7 +151,6 @@
         >
           <Link
             :href="`#${openAlertsId}`"
-            icon="az az-arrow-down"
             size="medium"
             :label="copy.openAlertsLink(alerts.length)"
           />

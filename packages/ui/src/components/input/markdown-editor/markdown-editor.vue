@@ -215,7 +215,7 @@
     'min-h-[calc(var(--markdown-editor-preview-rows)*1lh+var(--spacing-sm)*2+2px)] w-full min-w-0 rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) ' +
     'px-(--spacing-sm) py-(--spacing-sm) text-body-xs pointer-coarse:text-body-md text-(--text-default) ' +
     'focus-ring-offset ' +
-    'data-[invalid]:border-(--danger-border) data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled)'
+    'data-[invalid]:border-(--danger-border) data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled)'
 </script>
 
 <template>

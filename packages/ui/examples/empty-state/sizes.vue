@@ -27,7 +27,7 @@
         </div>
         <Link
           label="Docs"
-          icon="az az-arrow-right"
+          target="_blank"
           size="medium"
           href="https://example.com/docs"
         />

@@ -21,7 +21,7 @@
     size?: LinkSize
     /** Disables interaction and applies disabled token set. */
     disabled?: boolean
-    /** Azion icon class for the trailing icon; set shows it. Empty shows the external-link glyph only for `_blank` targets. */
+    /** Azion icon class for the trailing icon, reserved for the external-link mark; leave empty and a `_blank` target draws it. */
     icon?: string
     /** Destination URL for the anchor. Empty, or an unsafe URL (javascript, data and other script schemes), renders `#`. */
     href?: string

@@ -35,7 +35,7 @@ in the aside slot that explains the metric (`Share of traffic served from cache 
 of the page, under the heading and above the resource panels: at `xl` the panels fill the rest of the screen. Home shows four figures by default and at most five (pass `tiles`; a sixth and later are
 not drawn); the rest belongs on a dashboard.
 
-### B. Resource rows — `Item`, `Link`, `EmptyState` (required)
+### B. Resource rows — `Item`, `Link`, `ListState` (required)
 
 The `Workloads`, `Applications`, `Domains` and `Recents` panels in a region labelled `Resources`. Every panel
 heading is the same plain `h2` on the column edge; a panel with a list page adds a small `View all` `Link`
@@ -43,8 +43,8 @@ to it at the end of the heading row (named `View all workloads`). Every row is a
 (`/workloads/4410203040`), so the whole row is one link with its own hover and focus ring, and it opens with
 its product icon, the same glyph as the product in the navigation (`az-workloads`, `az-applications`,
 `az-domains`); a Recents row shows the history icon (`az-history`), then its `typeLabel`. Inside the `Item.List` the rows stay square so the dividers run straight, and the hover fill takes the `--shape-control` radius. Edit and
-delete live on the resource's page, never as buttons inside the row. An empty panel is a small `EmptyState` (`No domains yet`, `Nothing opened yet`
-for Recents).
+delete live on the resource's page, never as buttons inside the row. An empty panel is the empty state of its `ListState` (`No domains yet`, `Nothing opened yet`
+for Recents), the same `ListState` that holds the panel's loading rows.
 
 ### C. Failure — `Alert` (required)
 

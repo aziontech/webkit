@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Item from '@aziontech/ui/item'
+  import ListState from '@aziontech/ui/list-state'
   import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
   import { computed, ref } from 'vue'
@@ -155,16 +155,13 @@
       />
     </div>
 
-    <div
-      v-if="!notifications.length"
-      class="flex flex-1 items-center justify-center p-(--spacing-md)"
-    >
-      <EmptyState
-        :title="copy.caughtUpTitle"
-        :description="copy.caughtUpDescription"
-        icon="az az-bell"
-        size="small"
-      />
-    </div>
+    <ListState
+      size="medium"
+      :count="notifications.length"
+      empty-icon="az az-bell"
+      :empty-title="copy.caughtUpTitle"
+      :empty-description="copy.caughtUpDescription"
+      class="flex-1"
+    />
   </section>
 </template>
