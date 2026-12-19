@@ -8526,7 +8526,11 @@ Budget-raise: multi-select-content 36.65 KB → 36.7 KB (measured 36.66 KB): it 
 
 Budget-raise: sidebar-menu-filter 45.05 KB → 45.1 KB (measured 45.06 KB): it bundles ListState, whose medium failed, empty and no-match states now grow with a host that stretches them (F15-SP-1).
 
-## ListState for every list (2026-12-19, F16 lane L2)
+## Owner decisions on the standard pass (2026-12-19, F16)
+
+The owner pre-approved the raises this work causes, as for the standard pass port (F15-SP-10); each goes to its measurement rounded up to the next 0.05 KB.
+
+### ListState for every list (lane L2, F16-4)
 
 TutorialPanel and ShortcutsDialog draw their empty list through ListState instead of a hand-placed EmptyState (the ListState mandate in `contributing/rules/component-states.md`). Both load ListState through its lazy part, so the entries now measure the entry and its static imports (`entryOnly`), like the other list hosts; the entry gains the `useListState` state machine and the announcer call.
 
@@ -8535,3 +8539,17 @@ Budget-raise: tutorial-panel 11 KB → 12.2 KB (measured 12.19 KB, entry only): 
 Budget-raise: tutorial-panel-root 10.2 KB → 11.4 KB (measured 11.37 KB, entry only): the same ListState empty state as tutorial-panel (F16 ListState mandate).
 
 Budget-raise: shortcuts-dialog 30 KB → 31.05 KB (measured 31.00 KB, entry only): its empty shortcut list is drawn by ListState, which brings `useListState` and the announcer into the entry (F16 ListState mandate).
+
+### Transitions, the inline disclosure and the MarkdownEditor (lanes L3 and L4, F16-6, F16-8, F16-10)
+
+Budget-raise: console-trace-scene 81.05 KB → 81.1 KB (measured 81.07 KB, entry and its static imports): the named transition utilities replace the arbitrary `transition-[…]` lists in the Trace rows and the scene parts it bundles, and the Trace rows turn one chevron instead of swapping two (F16-6, F16-8).
+
+Budget-raise: agent-question 24.15 KB → 24.2 KB (measured 24.17 KB, entry and its static imports): it bundles the inline disclosure fold (`DISCLOSURE_FOLD`) of the parts it composes and the named transition utilities (F16-8, F16-9).
+
+Budget-raise: subagent-card 7.4 KB → 7.45 KB (measured 7.41 KB): SubagentCard folds its panel with the inline disclosure (`DISCLOSURE_FOLD`, a grid track that grows) instead of the fade (F16-8).
+
+Budget-raise: locales-pt-BR 16.6 KB → 16.65 KB (measured 16.62 KB): the MarkdownEditor redesign adds `showFormatting`, `codeBlock`, `rule`, `expand` and `collapse` and drops `write` and `preview` (F16-10).
+
+Budget-raise: locales-es 16.75 KB → 16.8 KB (measured 16.75 KB, just over): the same MarkdownEditor keys as locales-pt-BR (F16-10).
+
+markdown-editor goes down 33.6 KB → 17.05 KB (measured 16.24 KB plus about 5 %): the redesign drops the Write / Preview tabs, so the entry no longer bundles the whole `Tabs` compound (F16-10).

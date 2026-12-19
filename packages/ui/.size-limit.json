@@ -514,7 +514,7 @@
   {
     "name": "console-trace-scene",
     "path": "src/assets/scenes/console-trace/console-trace-scene.vue",
-    "limit": "81.05 KB",
+    "limit": "81.1 KB",
     "entryOnly": true
   },
   {
@@ -1229,12 +1229,12 @@
   {
     "name": "locales-pt-BR",
     "path": "src/locales/pt-BR.ts",
-    "limit": "16.6 KB"
+    "limit": "16.65 KB"
   },
   {
     "name": "locales-es",
     "path": "src/locales/es.ts",
-    "limit": "16.75 KB"
+    "limit": "16.8 KB"
   },
   {
     "name": "locales-console-mockup-pt-BR",
@@ -1308,7 +1308,7 @@
   {
     "name": "agent-question",
     "path": "src/components/ai/agent-question/agent-question.vue",
-    "limit": "24.15 KB",
+    "limit": "24.2 KB",
     "entryOnly": true
   },
   {
@@ -1485,7 +1485,7 @@
   {
     "name": "subagent-card",
     "path": "src/components/ai/subagent-card/subagent-card.vue",
-    "limit": "7.4 KB"
+    "limit": "7.45 KB"
   },
   {
     "name": "tool-call",
@@ -2229,7 +2229,7 @@
   {
     "name": "markdown-editor",
     "path": "src/components/input/markdown-editor/markdown-editor.vue",
-    "limit": "33.6 KB",
+    "limit": "17.05 KB",
     "entryOnly": true
   },
   {
