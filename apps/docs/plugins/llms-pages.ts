@@ -12,7 +12,8 @@ import {
   walk
 } from './paths.ts'
 
-const INLINE_PAGE = /^(blocks\/.+|components\/[a-z0-9-]+(?:\/examples)?)\.md$/
+const INLINE_PAGE = /^(blocks\/.+\/code(?:-\d+)?|components\/[a-z0-9-]+(?:\/examples)?)\.md$/
+const CODE_PAGE = /\/code(?:-\d+)?\.md$/
 const EXAMPLES_LEAD = 'Each example ships in `@aziontech/ui`: open its file for the code.'
 const EXAMPLE_FILE = /^File: `(examples\/[^`]+)`$/
 const BLOCK_ITEM = /^- `([^`]+)`(?: \(`([^`]+)`\))?$/
@@ -45,36 +46,47 @@ function inlineExamples(lines: string[]): string[] {
   return [...lines.slice(0, at), ...rest]
 }
 
-function inlineBlockFiles(lines: string[]): string[] {
+function langOf(path: string): string {
+  if (path.endsWith('.vue')) return 'vue'
+  if (path.endsWith('.json')) return 'json'
+  return 'ts'
+}
+
+function inlineBlockFiles(page: string, lines: string[]): string[] {
   const at = lines.indexOf('## Files')
   if (at < 0) return lines
   const { items, end } = listAfter(lines, at + 3)
-  const [primary, ...files] = items.map((item) => BLOCK_ITEM.exec(item) ?? [])
-  const source = primary?.[1] ?? ''
-  const dir = source.slice(0, source.lastIndexOf('/') + 1)
-  const sections = [
-    `## Code (\`${primary?.[2] ?? ''}\`)`,
-    '',
-    code(read(source)),
-    '',
-    ...files.flatMap(([, path = '']) => [
-      `## \`${path.slice(dir.length)}\``,
-      '',
-      code(read(path), 'ts'),
-      ''
-    ])
-  ]
+  const dir = page.replace(CODE_PAGE, '/')
+  const sections = items.flatMap((item) => {
+    const [, path = '', label] = BLOCK_ITEM.exec(item) ?? []
+    return label
+      ? [`## Code (\`${label}\`)`, '', code(read(path)), '']
+      : [`## \`${path.slice(dir.length)}\``, '', code(read(path), langOf(path)), '']
+  })
   const rest = lines.slice(end)
-  return [...lines.slice(0, at), ...sections, ...(rest[0] === '' ? rest.slice(1) : rest)]
+  const head = lines.slice(0, at)
+  const tail = [...sections, ...(rest[0] === '' ? rest.slice(1) : rest)]
+  if ([...head, ...tail].join('\n').length <= CONTENTS_AT || items.length < 3)
+    return [...head, ...tail]
+  const headings = sections.filter((line) => line.startsWith('## ')).map((line) => line.slice(3))
+  return [...head, contentsLine(headings), '', ...tail]
 }
 
-const PRIMARY_NOTE = /^(- `[^`]+` — primary \()the files below\)$/
+const CONTENTS_AT = 20_000
+
+function contentsLine(headings: string[]): string {
+  const slug = (heading: string) =>
+    heading
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, '')
+      .trim()
+      .replace(/\s+/g, '-')
+  return `On this page: ${headings.map((heading) => `[${heading}](#${slug(heading)})`).join(' · ')}`
+}
 
 function inlineLlmsPage(page: string, text: string): string {
   const lines = text.split('\n')
-  const inlined = page.startsWith('blocks/')
-    ? inlineBlockFiles(lines.map((line) => line.replace(PRIMARY_NOTE, '$1the code below)')))
-    : inlineExamples(lines)
+  const inlined = page.startsWith('blocks/') ? inlineBlockFiles(page, lines) : inlineExamples(lines)
   return inlined.join('\n')
 }
 

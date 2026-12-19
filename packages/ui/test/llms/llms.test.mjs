@@ -165,10 +165,15 @@ test('a block page carries guidelines, variants and the primary SFC', () => {
     assert.match(page, /## When to use/)
     assert.match(page, /## Variants/)
   }
-  assert.match(
-    inlineFiles['blocks/auth/auth-sign-in.md'],
-    /## Code \(`Login`\)\n\n```vue\n<script setup( lang="ts")?>/
-  )
+  assert.equal(files['blocks/auth/auth-sign-in.md'], inlineFiles['blocks/auth/auth-sign-in.md'])
+  assert.match(files['blocks/auth/auth-sign-in.md'], /\]\(auth-sign-in\/code\.md\)/)
+  const code = inlineFiles['blocks/auth/auth-sign-in/code.md']
+  const pages = code.includes('## Code (')
+    ? [code]
+    : [...code.matchAll(/\]\((code-\d+\.md)\)/g)].map(
+        ([, page]) => inlineFiles[`blocks/auth/auth-sign-in/${page}`]
+      )
+  assert.match(pages.join('\n'), /## Code \(`Login`\)\n\n```vue\n<script setup( lang="ts")?>/)
   assert.match(
     files['blocks/auth/auth-sign-in.md'],
     /^- `blocks\/auth\/auth-sign-in\/auth-sign-in\.vue` \(`Login`\)$/m
@@ -203,9 +208,11 @@ test('llms-full.txt and llms-full-site.txt hold every page between them, split b
   for (const [file, budget] of Object.entries(FULL_BUDGETS)) {
     assert.ok(Buffer.byteLength(files[file]) <= budget, `${file} over ${budget}`)
   }
-  for (const file of Object.keys(files).filter(
-    (f) => f.endsWith('.md') && !/^components\/[^/]+\/[^/]+\.md$/.test(f)
-  )) {
+  const splitPage = (f) =>
+    !f.includes('/') ||
+    /^(?:components|foundations)\/[^/]+\/[^/]+\.md$/.test(f) ||
+    /^blocks\/[^/]+\/[^/]+\/[^/]+\.md$/.test(f)
+  for (const file of Object.keys(files).filter((f) => f.endsWith('.md') && !splitPage(f))) {
     const name = file.match(/^components\/([a-z0-9-]+)\.md$/)?.[1]
     const surface = name ? (catalog.imports[name]?.surface ?? 'app') : 'app'
     const [home, other] = surface === 'app' ? [full, site] : [site, full]
@@ -239,11 +246,20 @@ test('llms-full.txt cuts repeats and detail, the per-page files keep them', () =
   assert.equal((entry(multi).match(/```vue\n/g) || []).length, 1, multi)
 
   const auth = entry('blocks/auth/auth-sign-in.md')
-  assert.match(files['blocks/auth/auth-sign-in.md'], /^### A\. Signed-out bar/m)
+  assert.match(
+    files['blocks/auth/auth-sign-in.md'] + (files['blocks/auth/auth-sign-in/api.md'] ?? ''),
+    /^#{2,3} A\. Signed-out bar/m
+  )
   assert.match(auth, /^- A\. Signed-out bar — `AppHeader` \(required\)$/m)
   assert.doesNotMatch(auth, /^### /m)
   assert.doesNotMatch(auth, /```vue/)
-  assert.match(inlineFiles['blocks/auth/auth-sign-in.md'], /## Code \(`Login`\)/)
+  assert.match(
+    Object.entries(inlineFiles)
+      .filter(([file]) => file.startsWith('blocks/auth/auth-sign-in/code'))
+      .map(([, text]) => text)
+      .join('\n'),
+    /## Code \(`Login`\)/
+  )
 
   const activity = entry('blocks/account/account-activity-history.md')
   assert.match(files['blocks/account/account-activity-history.md'], /^Then delete `sample\.ts`/m)
@@ -298,8 +314,11 @@ test('the package keeps internal review notes out of the tarball', () => {
 test('every asset kind has a foundation page, linked from llms.txt, that lists every name', () => {
   for (const [kind, meta] of Object.entries(catalog.assets)) {
     const path = assetPagePath(kind)
-    const page = files[path]
-    assert.ok(page, path)
+    assert.ok(files[path], path)
+    const page = Object.entries(files)
+      .filter(([file]) => file === path || file.startsWith(`${path.slice(0, -3)}/`))
+      .map(([, text]) => text)
+      .join('\n')
     assert.match(files['llms.txt'], new RegExp(`\\(${path.replace('.', '\\.')}\\)`), path)
     const { items } = JSON.parse(
       readFileSync(new URL(`../../${meta.file}`, import.meta.url), 'utf-8')
@@ -309,7 +328,8 @@ test('every asset kind has a foundation page, linked from llms.txt, that lists e
       assert.ok(page.includes(`\`${item.class ?? item.name}\``), `${kind} ${item.name}`)
   }
   assert.match(files['foundations/illustrations.md'], /`ddos-protection`/)
-  assert.match(files['foundations/icons.md'], /`az-color az-react`/)
+  assert.match(files['foundations/icons/external.md'], /`az-color az-react`/)
+  assert.match(files['foundations/icons.md'], /\]\(icons\/external\.md\)/)
 })
 
 test('a component that draws a registry asset links its asset page', () => {
@@ -378,7 +398,12 @@ test('a preview component and block are marked on their pages, their JSON and in
   assert.match(out['components/button.md'], /^- Stability: preview\./m)
   assert.equal(JSON.parse(out['components/button.json']).stability, 'preview')
   assert.match(out['blocks/view/view-table.md'], /^- Stability: preview\./m)
-  assert.match(out['llms.txt'], /^- \[Button\]\(components\/button\.md\): Preview\. /m)
+  assert.match(out['components.md'], /^- \[Button\]\(components\/button\.md\): Preview\. /m)
+  assert.match(
+    out['blocks.md'],
+    /^- \[view\/view-table\]\(blocks\/view\/view-table\.md\): Preview\. /m
+  )
+  assert.match(out['llms.txt'], /\[Button\]\(components\/button\.md\)/)
   assert.doesNotMatch(out['components/badge.md'], /Stability/)
   assert.equal('stability' in JSON.parse(out['components/badge.json']), false)
 })

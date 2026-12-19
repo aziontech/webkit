@@ -346,8 +346,9 @@
           <ul class="flex flex-wrap gap-(--spacing-xs)">
             <li
               v-for="sub in doc.subcomponents"
+              :id="sub.name"
               :key="sub.name"
-              class="max-w-full min-w-0"
+              class="max-w-full min-w-0 scroll-mt-20"
             >
               <CopyText
                 :value="sub.import"

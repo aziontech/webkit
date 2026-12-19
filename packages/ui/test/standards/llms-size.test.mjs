@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
+import { PAGE_LIMITS } from '../../scripts/build-llms.mjs'
 import {
   BASELINE,
   EXEMPT,
@@ -28,7 +29,22 @@ test('kinds and limits follow the page budget', () => {
   assert.equal(limitOf('package:llms.txt'), 50000)
   assert.equal(limitOf('site:components/table.md'), 48000)
   assert.equal(limitOf('site:blocks/ai/ai-chat/code.md'), 100000)
+  assert.equal(kindOf('site:blocks/ai/ai-chat/code-2.md'), 'site-split')
+  assert.equal(kindOf('package:blocks/ai/ai-chat/api.md'), 'package-split')
+  assert.equal(kindOf('package:foundations/icons/external.md'), 'package')
+  assert.equal(kindOf('package:components.md'), 'package')
   assert.ok(EXEMPT.has('llms-full.txt') && EXEMPT.has('llms-full-site.txt'))
+})
+
+test('the generator splits pages at the limits the gate measures', () => {
+  assert.equal(PAGE_LIMITS.limit, LIMITS.package)
+  assert.equal(PAGE_LIMITS.site, LIMITS.site)
+  assert.equal(PAGE_LIMITS.split, LIMITS['site-split'])
+  assert.equal(PAGE_LIMITS.split, LIMITS['package-split'])
+})
+
+test('no page is over its limit: the baseline is empty', () => {
+  assert.deepEqual(JSON.parse(readFileSync(BASELINE, 'utf8')), {})
 })
 
 test('a new page over its limit fails; one under it passes', () => {

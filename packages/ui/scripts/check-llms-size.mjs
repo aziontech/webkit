@@ -29,7 +29,7 @@ export const GROWTH = 0.02
 
 export const EXEMPT = new Set(['llms-full.txt', 'llms-full-site.txt'])
 
-const SPLIT_PAGE = /\/(?:examples|code|api)\.md$/
+const SPLIT_PAGE = /\/(?:examples|code(?:-\d+)?|api)\.md$/
 
 export function kindOf(key) {
   const at = key.indexOf(':')

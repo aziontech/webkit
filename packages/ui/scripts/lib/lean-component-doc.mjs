@@ -67,7 +67,7 @@ function dropInternalParens(text) {
 }
 
 function stripLine(line) {
-  let out = line.replace(INTERNAL_CLAUSE, '')
+  let out = /(?:src|contributing)\//.test(line) ? line.replace(INTERNAL_CLAUSE, '') : line
   out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, target) =>
     REPO_TARGET.test(target) ? (isInternal(label) ? '\u0000' : label) : m
   )
