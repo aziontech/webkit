@@ -165,8 +165,8 @@
           :class="iconClassOf(modelIcon || 'az az-sparkles', 'text-(--text-default)')"
           aria-hidden="true"
         />
-        <span class="truncate">{{ modelLabel }}</span>
-        <span
+        <span class="truncate">{{ modelLabel }}</span>{{ modeName ? ' ' : ''
+        }}<span
           v-if="modeName"
           class="truncate text-(--text-muted)"
           >{{ modeName }}</span

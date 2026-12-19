@@ -8525,3 +8525,11 @@ Budget-raise: combobox-load-more 6.8 KB → 6.85 KB (measured 6.81 KB): it bundl
 Budget-raise: multi-select-content 36.65 KB → 36.7 KB (measured 36.66 KB): it bundles ListState, whose medium failed, empty and no-match states now grow with a host that stretches them (F15-SP-1).
 
 Budget-raise: sidebar-menu-filter 45.05 KB → 45.1 KB (measured 45.06 KB): it bundles ListState, whose medium failed, empty and no-match states now grow with a host that stretches them (F15-SP-1).
+
+## CI fixes of 2026-12-18, second pass (PR #1170 at db4660674)
+
+The CI build measured both entries a few bytes over their limits; locally they round to the limit.
+
+Budget-raise: listing-index-section 56.6 KB → 56.65 KB (measured 56.60 KB): it bundles ListState, whose no-match state now fills its column (F15-SP).
+
+Budget-raise: message-thread-group 5.8 KB → 5.85 KB (measured 5.80 KB): it bundles the standard pass refinements of `Button` (F15-SP-1).
