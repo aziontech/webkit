@@ -4,7 +4,7 @@ category: input
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: 62d23ba2d246604a9cc6ea60ce3572a517c673b1d91aabe5527e27c95b774ce2
+checksum: 4f52aea61b837ef4752f77ce0b719bb4bf963eacb0948e6da90731b18c22ad30
 created: 2026-11-10
 last_updated: 2026-12-18
 ---
@@ -91,8 +91,8 @@ Live checklist of password rules shown under a `PasswordInput`: a caption follow
 | Trigger           | Animation / Transition                                                     | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ----------------- | -------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | chip validated    | `transition-colors duration-fast-02 ease-productive-entrance`              | semantic (`fast-02` · `productive-entrance`)           | `motion-reduce:transition-none` |
-| check icon reveal | `transition-[translate,opacity] duration-fast-02 ease-productive-entrance` | semantic (`fast-02` · `productive-entrance`)           | `motion-reduce:transition-none` |
-| check track opens | `transition-[grid-template-columns] duration-fast-02 ease-productive-entrance` | semantic (`fast-02` · `productive-entrance`)       | `motion-reduce:transition-none` |
+| check icon reveal | `transition duration-fast-02 ease-productive-entrance` | semantic (`fast-02` · `productive-entrance`)           | `motion-reduce:transition-none` |
+| check track opens | `transition-all duration-fast-02 ease-productive-entrance` | semantic (`fast-02` · `productive-entrance`)       | `motion-reduce:transition-none` |
 
 ## Tokens
 

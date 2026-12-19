@@ -65,7 +65,7 @@
   >
     <div
       :data-lifted="lifted || null"
-      class="flex flex-col gap-(--spacing-xl) py-(--spacing-xs) transition-[translate] duration-slow-01 ease-productive-entrance data-lifted:-translate-y-32 motion-reduce:transition-none"
+      class="flex flex-col gap-(--spacing-xl) py-(--spacing-xs) transition-transform duration-slow-01 ease-productive-entrance data-lifted:-translate-y-32 motion-reduce:transition-none"
     >
       <ConsoleMockupShellItem :order="0">
         <div class="flex flex-col gap-(--spacing-md)">

@@ -2,7 +2,7 @@
 name: azion-ui-motion-polish
 description: Make motion smooth using only @aziontech/theme animate tokens — animate-* utilities, duration-*/ease-*/curve tokens, compositor-props-only, ≤150ms interaction feedback, and a mandatory motion-reduce escape on every motion class. No external animation library, no inline cubic-bezier, no hardcoded ms.
 status: active
-last_updated: 2026-11-17
+last_updated: 2026-12-19
 scope: general
 enforced_by: [azion-ui-motion, azion-ui-accessibility, ui-verify]
 ---
@@ -75,8 +75,64 @@ and hand the phases to the catalogued pair:
 </Transition>
 ```
 
-Same shape with `animate-fade-in/out` for in-place content and backdrops. A vertical disclosure is
-the `Accordion` component.
+Same shape with `animate-fade-in/out` for in-place content and backdrops. A page section's vertical
+disclosure is the `Accordion` component; content folded inside a card, a row or a form is the inline
+disclosure below.
+
+### Inline disclosure — show more, show less
+
+Content folded inside a card, a message, a row or a form (a reasoning trace, a sources list, a
+queued message, a subagent's steps, a trace span, tool details, a collapsible field set or form
+section) opens with one shape everywhere, never with a "Show more" text link. `Reasoning`,
+`Sources`, `Trace`, `SubagentCard`, `PromptQueue`, `ToolCall`, `ToolApproval`, `Field.Group` and
+the `SchemaForm` sections draw it; a new design copies it.
+
+- **The trigger is the chevron and the label, and the whole row.** A 16px box holds
+  `az az-chevron-right`, which turns 90° when open (`data-[state=open]:rotate-90`, and
+  `rtl:data-[state=open]:-rotate-90`, because the glyph mirrors in right-to-left) with
+  `transition-transform`. The label is `--text-muted` and turns `--text-default` on hover. When the
+  disclosure heads a row, the whole row is the button; another control on the row (a Stop, a
+  menu) stops its own click.
+- **The button says what it controls**: `aria-expanded` and `aria-controls` pointing at the
+  panel. `Enter` and `Space` toggle it, like any button.
+- **The panel grows from a `0fr` grid track.** The panel is a one-column grid whose row goes from
+  `grid-rows-[0fr]` to `grid-rows-[1fr]` while its child fades from `opacity-0`, in a Vue
+  `Transition`: `transition-all duration-fast-02` on the panel (it changes nothing else), the
+  child's fade through `*:transition-opacity`, `ease-productive-entrance` in and
+  `ease-productive-exit` out, `motion-reduce:transition-none` on both. The child is
+  `min-h-0 overflow-hidden` and carries no padding, so it closes to nothing; spacing goes on the
+  element inside it.
+- **A long text folds the same way.** A message clamped to a few lines shows the chevron
+  disclosure only when the text is actually clamped, and its panel grows from the clamped height.
+- **A tree row only turns its chevron.** Where the opened content is more rows of the same list
+  (the `Trace` spans), the chevron turns and the rows appear; there is no panel to grow.
+
+```vue
+<Button variant="ghost" :aria-expanded="open" :aria-controls="panelId" @click="open = !open">
+  <span class="flex size-4 items-center justify-center" aria-hidden="true">
+    <i
+      :data-state="open ? 'open' : 'closed'"
+      class="az az-chevron-right transition-transform duration-fast-02 ease-productive-entrance data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90 motion-reduce:transition-none"
+    />
+  </span>
+  <span>{{ label }}</span>
+</Button>
+<Transition
+  enter-active-class="transition-all duration-fast-02 ease-productive-entrance motion-reduce:transition-none *:transition-opacity *:duration-fast-02 *:ease-productive-entrance *:motion-reduce:transition-none"
+  enter-from-class="grid-rows-[0fr] *:opacity-0"
+  enter-to-class="grid-rows-[1fr] *:opacity-100"
+  leave-active-class="transition-all duration-fast-02 ease-productive-exit motion-reduce:transition-none *:transition-opacity *:duration-fast-02 *:ease-productive-exit *:motion-reduce:transition-none"
+  leave-from-class="grid-rows-[1fr] *:opacity-100"
+  leave-to-class="grid-rows-[0fr] *:opacity-0"
+>
+  <div v-show="open" :id="panelId" class="grid">
+    <div class="min-h-0 overflow-hidden">…</div>
+  </div>
+</Transition>
+```
+
+Not this pattern: a list that pages in more rows keeps `Load more` (`ListState`), a page section
+uses `Accordion`, and a menu opens a `DropdownMenu`.
 
 ### Size transitions — the two sanctioned layout exceptions
 
@@ -118,7 +174,7 @@ onBeforeUnmount(() => observer?.disconnect())
   <div
     :style="cardHeight ? { height: `${cardHeight}px` } : undefined"
     :data-resizing="resizing || null"
-    class="transition-[height] duration-moderate-02 ease-productive-entrance data-[resizing]:overflow-hidden motion-reduce:transition-none"
+    class="transition-all duration-moderate-02 ease-productive-entrance data-[resizing]:overflow-hidden motion-reduce:transition-none"
   >
     <div ref="cardContent"><!-- never sized --></div>
   </div>
@@ -166,7 +222,7 @@ element's own `auto` width follow.
 
 ```vue filter-chip.vue
 <span
-  class="grid grid-cols-[0fr] transition-[grid-template-columns] duration-moderate-01 ease-productive-entrance data-[shown]:grid-cols-[1fr] motion-reduce:transition-none"
+  class="grid grid-cols-[0fr] transition-all duration-moderate-01 ease-productive-entrance data-[shown]:grid-cols-[1fr] motion-reduce:transition-none"
   :data-shown="applied || null"
 >
   <!-- The clip is BARE. Padding on it survives the collapse (it is not content, so
@@ -338,7 +394,7 @@ them expensive. When motion "doesn't work" and nothing is red, start here.
 
 | Symptom                                                      | Cause                                                                                                                                     | Fix                                                                                      |
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Element lands in the right place, no motion at all           | `transition-[transform]` beside `translate-x-*` / `scale-*` — v4 compiles those to `translate` / `scale`                                  | Name the real properties: `transition-[translate,scale,opacity]`                         |
+| Element lands in the right place, no motion at all           | A hand-written `transition-[transform]` beside `translate-x-*` / `scale-*`: v4 compiles those to `translate` / `scale` | `transition-transform` (it covers `transform`, `translate`, `scale` and `rotate`), or `transition` with opacity |
 | Entrance snaps to its final state                            | A single `requestAnimationFrame` — the from-state was never painted                                                                       | Two nested `requestAnimationFrame`s                                                      |
 | Routed step is blank when navigated to, correct on reload    | `<component :is>` as the direct child of `<Transition mode="out-in">` — the leave completes and the entering branch is dropped            | Wrap it in a stable keyed **element**; keying the component does nothing                 |
 | `<Transition>` around a component does nothing               | The component's root is a fragment                                                                                                        | Give it one root element                                                                 |
@@ -373,12 +429,18 @@ them expensive. When motion "doesn't work" and nothing is red, start here.
   thrash layout. Two exceptions, and only two: the recipes in **Size transitions** below (a box that follows its
   own content's height, a value that grows into a `0fr → 1fr` grid track). Anything else that
   wants to resize is a `transform` in disguise: find it.
-- **Name the property the utility actually sets.** Tailwind v4 compiles `translate-x-*` to the
-  standalone `translate` property and `scale-*` to `scale`, **not** to `transform`. So
-  `transition-[transform]` beside a `translate-x-*` compiles, lints, emits CSS, and animates
-  nothing. Write `transition-[translate,opacity]`, `transition-[scale,opacity]`. A
-  `<TransitionGroup>` sets an inline `transform` for its own move, so its `move-class` names all
-  three: `transition-[transform,translate,scale,opacity]`.
+- **Use the named transition utilities, never an arbitrary property list.** No `transition-[…]`:
+  Tailwind v4 already names every set a component needs. `transition-transform` covers
+  `transform`, `translate`, `scale` and `rotate` (v4 compiles `translate-x-*` to the standalone
+  `translate` property and `scale-*` to `scale`, and this utility names them all), so a chevron
+  turns and a panel slides with it. `transition` adds `opacity` and the colours to that set, for an
+  element that moves and fades, a `<TransitionGroup>` `move-class` included. `transition-opacity`
+  and `transition-colors` stay as they are. A box that only changes its size (a `0fr → 1fr` grid
+  track, a measured height) takes `transition-all`: nothing else on it changes, so nothing else
+  animates. Both `transition` and `transition-transform` also ease an inline `translate` or
+  `transform`, so an element a script drags takes `transition-colors` or `transition-opacity`.
+  A hand-written list is how `transition-[transform]` beside a `translate-x-*` shipped
+  animating nothing; the library's `arbitrary-transition` check blocks the list form.
 - **SHOULD** avoid animating paint props (`background`, `color`) except small, local UI (a single
   icon, a chip). For hover/active surface fills use the `::before`/`::after` ghost-layer pattern from
   the Interactive states catalog (listed by the Azion UI MCP): fade `opacity` on the pseudo-layer, not
@@ -435,8 +497,8 @@ End with: `motion clean` or `N violations`.
 - [ ] Only `animate-*` utilities and `duration-*` / `ease-*` / `curve` tokens are used.
 - [ ] Only `transform` / `opacity` animate, plus the two sanctioned size recipes, each in
       the exact shape above.
-- [ ] Every `transition-[…]` names the property the utility actually sets (`translate` / `scale`,
-      not `transform`).
+- [ ] No `transition-[…]`: `transition-transform`, `transition`, `transition-opacity`,
+      `transition-colors`, or `transition-all` on a box that only changes its size.
 - [ ] Interaction feedback ≤ 150ms; entrance `ease-out`, exit `ease-in`. A first-paint entrance is
       exempt (`slow-01` + expressive) and runs once, on mount only.
 - [ ] Any animated height releases back to `auto`: on `transitionend` **and** a fallback timer,

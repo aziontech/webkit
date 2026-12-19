@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: 709ab2b0e7825086737a4fc923bfe18e9e67e381966029cf5e4cf1925c9c6bb6
+checksum: 141e995baee495ec20040cd49f023e11e487351aa49198b308506d421d7ef93f
 created: 2026-11-11
 last_updated: 2026-12-17
 ---
@@ -102,7 +102,7 @@ _none_
 | Trigger         | Animation / Transition                                        | Token                                           | Reduced-motion fallback         |
 | --------------- | ------------------------------------------------------------- | ----------------------------------------------- | ------------------------------- |
 | token hover     | `transition-colors duration-fast-02 ease-productive-entrance` | duration `fast-02`, curve `productive-entrance` | `motion-reduce:transition-none` |
-| progress change | inherited from `progress` (`transition-[width]`)              | duration `moderate-02`                          | inherited                       |
+| progress change | inherited from `progress` (`transition-all`)              | duration `moderate-02`                          | inherited                       |
 
 ## Tokens
 

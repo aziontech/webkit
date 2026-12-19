@@ -88,7 +88,7 @@
     '[background-image:linear-gradient(100deg,transparent_20%,color-mix(in_oklab,var(--chart-series-3)_20%,transparent)_50%,transparent_80%)] ' +
     'dark:[background-image:linear-gradient(100deg,transparent_15%,color-mix(in_oklab,var(--chart-series-3)_45%,transparent)_50%,transparent_85%)] ' +
     'group-hover/highlight:translate-x-full rtl:group-hover/highlight:-translate-x-full ' +
-    'group-hover/highlight:transition-[translate] group-hover/highlight:duration-slow-02 group-hover/highlight:ease-productive-entrance ' +
+    'group-hover/highlight:transition-transform group-hover/highlight:duration-slow-02 group-hover/highlight:ease-productive-entrance ' +
     'motion-reduce:hidden group-data-[inert]/highlight:hidden'
 
   const PRESS_CLASS =

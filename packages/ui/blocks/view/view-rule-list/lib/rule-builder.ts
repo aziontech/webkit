@@ -233,7 +233,7 @@ export const reorderItem = <T>(list: T[], from: number, to: number) => {
 }
 
 export const BEHAVIOR_ROW_CLASS =
-  'relative grid grid-cols-1 items-start gap-(--spacing-xs) rounded-(--shape-card) transition-[opacity,scale,outline-color] ' +
+  'relative grid grid-cols-1 items-start gap-(--spacing-xs) rounded-(--shape-card) transition ' +
   'motion-reduce:transition-none ' +
   'data-dragging:scale-[0.98] data-dragging:opacity-70 data-dragging:outline-2 data-dragging:outline-(--accent) data-dragging:outline-dashed ' +
   'data-drop:before:pointer-events-none data-drop:before:absolute data-drop:before:inset-x-0 data-drop:before:-top-(--spacing-2xs) data-drop:before:border-t-2 ' +

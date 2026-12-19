@@ -47,7 +47,7 @@
         stroke-linecap="round"
         :stroke-dasharray="CIRCUMFERENCE"
         :stroke-dashoffset="dashOffset"
-        class="stroke-(--text-muted) transition-[stroke-dashoffset] duration-moderate-02 ease-productive-entrance group-data-[near]:stroke-(--warning-foreground) motion-reduce:transition-none"
+        class="stroke-(--text-muted) transition-all duration-moderate-02 ease-productive-entrance group-data-[near]:stroke-(--warning-foreground) motion-reduce:transition-none"
       />
     </svg>
   </span>

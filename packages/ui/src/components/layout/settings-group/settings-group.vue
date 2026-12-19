@@ -89,17 +89,17 @@
     'motion-reduce:transition-none'
 
   const CHEVRON_CLASS =
-    'az az-chevron-down shrink-0 text-body-xs leading-none text-(--text-muted) transition-[rotate] duration-fast-02 ease-productive-entrance ' +
+    'az az-chevron-down shrink-0 text-body-xs leading-none text-(--text-muted) transition-transform duration-fast-02 ease-productive-entrance ' +
     'group-data-[state=open]/disclosure:rotate-180 ' +
     'motion-reduce:transition-none'
 
   const BODY_CLASS =
-    'min-w-0 transition-[grid-template-rows] duration-moderate-02 ease-expressive-entrance ' +
+    'min-w-0 transition-all duration-moderate-02 ease-expressive-entrance ' +
     'data-collapsible:grid data-collapsible:grid-rows-[0fr] data-collapsible:data-[state=open]:grid-rows-[1fr] ' +
     'motion-reduce:transition-none'
 
   const CONTENT_CLASS =
-    '@container/settings-group flex min-w-0 -translate-y-1 flex-col gap-(--spacing-lg) opacity-0 transition-[opacity,translate] duration-moderate-02 ease-expressive-entrance ' +
+    '@container/settings-group flex min-w-0 -translate-y-1 flex-col gap-(--spacing-lg) opacity-0 transition duration-moderate-02 ease-expressive-entrance ' +
     'data-[state=open]:translate-y-0 data-[state=open]:opacity-100 ' +
     'motion-reduce:transition-none'
 </script>

@@ -92,7 +92,7 @@
     'motion-reduce:transition-none'
 
   const ROW_INSERT_CLASS =
-    '[&_[role=row]]:transition-[opacity,translate] [&_[role=row]]:duration-moderate-02 [&_[role=row]]:ease-productive-entrance ' +
+    '[&_[role=row]]:transition [&_[role=row]]:duration-moderate-02 [&_[role=row]]:ease-productive-entrance ' +
     '[&_[role=row]]:starting:-translate-y-1 [&_[role=row]]:starting:opacity-0 ' +
     'motion-reduce:[&_[role=row]]:transition-none'
 </script>

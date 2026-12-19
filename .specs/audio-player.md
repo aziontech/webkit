@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 89d410b9931298ac12a140077f5b829cd10f28f6c89b733b57d6914609a08585
+checksum: 9df29bedd2f1883886bd76827e1c2d1ec48b01bc2cd33d77eacc783d2e141ffe
 created: 2026-11-19
 last_updated: 2026-12-04
 ---
@@ -115,7 +115,7 @@ _none_
 | ------------------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------- |
 | loading indicator        | `Spinner` (inside `IconButton`)                                                    | semantic (Spinner's own)                               | `Spinner`'s own `motion-reduce:` fallback |
 | hover/focus state change | inherited from `IconButton`, `Button` and `Slider`                                 | inherited                                              | inherited `motion-reduce:transition-none` |
-| transcript open / close  | `transition-[rotate] duration-moderate-01 ease-productive-entrance` on the chevron | semantic                                               | `motion-reduce:transition-none`           |
+| transcript open / close  | `transition-transform duration-moderate-01 ease-productive-entrance` on the chevron | semantic                                               | `motion-reduce:transition-none`           |
 
 ## Tokens
 

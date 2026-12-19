@@ -97,7 +97,7 @@
     <div
       ref="stageEl"
       :data-lifted="frame.review || null"
-      class="relative flex flex-col py-(--spacing-xs) transition-[translate] duration-slow-01 ease-productive-entrance data-lifted:-translate-y-14 motion-reduce:transition-none"
+      class="relative flex flex-col py-(--spacing-xs) transition-transform duration-slow-01 ease-productive-entrance data-lifted:-translate-y-14 motion-reduce:transition-none"
     >
       <ConsoleMockupShellItem :order="0">
         <Table>

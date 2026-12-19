@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 6
-checksum: 2808e5367d9e3d3be7e1dc5759126960743e51778103e0c2131940d622c78e5a
+checksum: 32379182b631fbeb8f2e2cee600a1453b38f05b092febf02931a46bfd791d31f
 created: 2026-08-22
 last_updated: 2026-12-11
 ---
@@ -96,7 +96,7 @@ The "On this page" rail: the page's own headings, the active one lit, nested hea
 | Trigger                       | Animation / Transition                                                                                                                                                                        | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | active heading changes        | the dash travels along the path (`stroke-dasharray` / `stroke-dashoffset`)                                                                                                                    | `duration-moderate-02` · `ease-productive-entrance`    | `motion-reduce:transition-none` |
-| pointer moves between entries | `transition-[translate,opacity]` on the hover highlight (placed with `translate` from the list's top left; its size follows the entry at once, since a layout property is never transitioned) | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| pointer moves between entries | `transition` on the hover highlight (placed with `translate` from the list's top left; its size follows the entry at once, since a layout property is never transitioned) | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

@@ -80,7 +80,7 @@
   })
 
   const GLOBE_CLASS =
-    'absolute inset-x-0 top-(--spacing-xl) bottom-0 origin-bottom scale-96 opacity-0 mask-b-from-70% transition-[opacity,scale] duration-slow-02 ' +
+    'absolute inset-x-0 top-(--spacing-xl) bottom-0 origin-bottom scale-96 opacity-0 mask-b-from-70% transition duration-slow-02 ' +
     'ease-productive-entrance data-[in-view]:scale-100 data-[in-view]:opacity-100 motion-reduce:scale-100 motion-reduce:opacity-100 ' +
     'motion-reduce:transition-none'
 

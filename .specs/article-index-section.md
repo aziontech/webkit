@@ -7,7 +7,7 @@ spec_version: 6
 template: 2
 created: 2026-11-15
 last_updated: 2026-12-11
-checksum: 41095bc7c7b03e641d4d93e2e507ea9e09033d00f64680e0b44108b5d2b9c463
+checksum: 89c871c1e8cc496c695b5be79fa861cb90d74f22c4b444a50e54b2b476ff8284
 ---
 
 # ArticleIndexSection — Component Spec
@@ -158,7 +158,7 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 | Trigger                                                 | Animation / Transition                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
 | hover and focus fill of a row (shared linked-cell fill) | `transition-colors duration-moderate-01 ease-productive-entrance`              | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| read cue rising in on hover or focus                    | `transition-[opacity,translate] duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| read cue rising in on hover or focus                    | `transition duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

@@ -201,7 +201,7 @@
 
   const ITEM_CLASS =
     'group relative border-b border-(--border-default) px-(--spacing-xl) py-(--spacing-lg) ' +
-    'last:border-b-0 lg:flex lg:grow-0 lg:flex-col lg:justify-start lg:transition-[flex-grow] lg:duration-moderate-01 lg:ease-productive-entrance lg:data-[dense]:py-(--spacing-md) ' +
+    'last:border-b-0 lg:flex lg:grow-0 lg:flex-col lg:justify-start lg:transition-all lg:duration-moderate-01 lg:ease-productive-entrance lg:data-[dense]:py-(--spacing-md) ' +
     'lg:data-[active]:min-h-(--media-scroll-open) lg:data-[active]:grow lg:data-[active]:justify-center lg:data-[active]:py-(--spacing-xl) lg:data-[active]:data-[actions]:justify-start ' +
     'lg:data-[active]:data-[actions]:pb-(--spacing-lg) lg:data-[active]:data-[dense]:py-(--spacing-lg) lg:data-[active]:data-[dense]:data-[actions]:pb-(--spacing-md) ' +
     'motion-reduce:transition-none'
@@ -214,16 +214,16 @@
     "m-0 cursor-default p-0 text-start lg:cursor-pointer lg:after:absolute lg:after:inset-0 lg:after:content-[''] focus-ring-offset"
 
   const ITEM_BODY_CLASS =
-    'grid grid-rows-[1fr] transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance ' +
+    'grid grid-rows-[1fr] transition-all duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none lg:min-h-0 lg:grid-rows-[0fr] lg:group-data-[active]:grid-rows-[1fr] lg:group-data-[active]:group-data-[actions]:flex-1'
 
   const ITEM_DESCRIPTION_CLASS =
-    'm-0 max-w-(--container-sm) pt-(--spacing-sm) text-body-md text-(--text-muted) transition-[opacity,translate] duration-moderate-02 ease-productive-entrance ' +
+    'm-0 max-w-(--container-sm) pt-(--spacing-sm) text-body-md text-(--text-muted) transition duration-moderate-02 ease-productive-entrance ' +
     'motion-reduce:transition-none lg:translate-y-(--spacing-sm) lg:opacity-0 ' +
     'lg:group-data-[active]:translate-y-0 lg:group-data-[active]:opacity-100 lg:group-data-[active]:[transition-delay:var(--transition-duration-fast-02)]'
 
   const ITEM_ACTIONS_CLASS =
-    'mt-(--spacing-xl) flex items-center gap-(--spacing-sm) transition-[opacity,translate] duration-moderate-02 ease-productive-entrance ' +
+    'mt-(--spacing-xl) flex items-center gap-(--spacing-sm) transition duration-moderate-02 ease-productive-entrance ' +
     'motion-reduce:transition-none lg:mt-auto lg:translate-y-(--spacing-sm) lg:pt-(--spacing-xl) lg:opacity-0 ' +
     'lg:group-data-[active]:translate-y-0 lg:group-data-[active]:opacity-100 lg:group-data-[active]:[transition-delay:var(--transition-duration-moderate-02)]'
 

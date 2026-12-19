@@ -62,11 +62,11 @@
     'data-[linked]:focus-visible:outline-offset-(--spacing-xs) data-[linked]:focus-visible:outline-(--ring-color)'
 
   const LINK_ARROW_CLASS =
-    'az az-arrow-right ms-(--spacing-2xs) text-body-xs transition-[translate] duration-moderate-02 ease-expressive-entrance ' +
+    'az az-arrow-right ms-(--spacing-2xs) text-body-xs transition-transform duration-moderate-02 ease-expressive-entrance ' +
     'motion-reduce:transition-none group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5'
 
   const EXTERNAL_ARROW_CLASS =
-    'az az-arrow-up-right ms-(--spacing-2xs) text-body-xs transition-[translate] duration-moderate-02 ease-expressive-entrance ' +
+    'az az-arrow-up-right ms-(--spacing-2xs) text-body-xs transition-transform duration-moderate-02 ease-expressive-entrance ' +
     'motion-reduce:transition-none group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:-translate-y-0.5'
 </script>
 

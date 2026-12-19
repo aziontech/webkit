@@ -35,7 +35,7 @@
         <div
           :style="cardHeight ? { height: `${cardHeight}px` } : undefined"
           :data-resizing="resizing || null"
-          class="transition-[height] duration-moderate-02 ease-productive-entrance motion-safe:data-resizing:overflow-hidden motion-reduce:transition-none"
+          class="transition-all duration-moderate-02 ease-productive-entrance motion-safe:data-resizing:overflow-hidden motion-reduce:transition-none"
           @transitionend.self="onTransitionend"
         >
           <form

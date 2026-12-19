@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5993-33335
   node_id: '5993:33335'
-checksum: a187dc3373394179face31490f5304ca14a3ae5d852a6e189ec00330157a6ebe
+checksum: b40ffb3e6c05f26bf1e6933903fe38c2b8eefdd3d85cc5f4efa000825e02ee1a
 created: 2026-08-03
 last_updated: 2026-12-18
 ---
@@ -502,7 +502,7 @@ both are load-bearing:
    on top of the one replacing it.
    | row hover | `::before` ghost layer, `before:transition-opacity` | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:before:transition-none` |
    | row active | `::after` ghost layer, `after:transition-opacity` | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:after:transition-none` |
-   | inline chevron rotates on open | `transition-[rotate]` | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:transition-none motion-reduce:transform-none` |
+   | inline chevron rotates on open | `transition-transform` | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:transition-none motion-reduce:transform-none` |
 
 ## Tokens
 

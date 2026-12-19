@@ -123,7 +123,7 @@
       ref="boxEl"
       :data-moving="moving || null"
       :style="{ left: '0', translate: `${readout.x + nudge.x}px ${readout.y + nudge.y}px` }"
-      class="absolute top-0 data-[moving]:transition-[translate] data-[moving]:duration-fast-02 data-[moving]:ease-productive-entrance motion-reduce:transition-none"
+      class="absolute top-0 data-[moving]:transition-transform data-[moving]:duration-fast-02 data-[moving]:ease-productive-entrance motion-reduce:transition-none"
     >
       <ChartTooltipPanel
         :title="readout.title"

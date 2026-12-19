@@ -7,7 +7,7 @@ spec_version: 9
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: b721c1300f7a3e19d43733548c080a59a6a3b2ac39c07ac25651f0c049129fca
+checksum: 633de50766a2415a10e20fc076a6df79a656e396ea8bace360fa3482b735fab3
 ---
 
 # StoryIndexSection — Component Spec
@@ -127,7 +127,7 @@ Every success story of a company as one filterable library. A left-aligned title
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
 | hover color of the read cue                          | `transition-colors duration-fast-02 ease-productive-entrance`                           | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 | hover and focus fill of a card (shared `linkedCell`) | `before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:before:transition-none` |
-| hover nudge of the read arrow                        | `transition-[translate] duration-moderate-02 ease-expressive-entrance`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| hover nudge of the read arrow                        | `transition-transform duration-moderate-02 ease-expressive-entrance`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 
 ## Tokens
 

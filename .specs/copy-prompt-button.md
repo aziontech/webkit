@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 17
 template: 2
-checksum: e6713fe92b0cdef62e0fd2c788bdd3333f9453453d73f41c3b178a9a9167ec22
+checksum: 7f8584e76d750f9b1b20beae60c725b56788de9ba7ebacf15b4b593bfe02ea05
 created: 2026-11-12
 last_updated: 2026-12-18
 ---
@@ -109,8 +109,8 @@ _none_
 
 | Trigger              | Animation / Transition                                                                                                                                                                                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                   |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
-| hover / press        | the state layers' `before:transition-opacity` and `after:transition-opacity` (`duration-fast-02 ease-productive-entrance`), and the content's `transition-[scale] duration-fast-02 ease-productive-entrance` to `scale-97` while pressed | semantic (fast-02 · productive entrance)               | `motion-reduce:before:transition-none`, `motion-reduce:after:transition-none`, `motion-reduce:transition-none` |
-| copied / back to idle | the shown label: `transition-[opacity,filter,translate] duration-moderate-02 ease-productive-entrance` to `opacity-100 blur-none`; the hidden one: `duration-moderate-01 ease-productive-exit` to `opacity-0 blur-xs` and `translate-y-1` / `-translate-y-1`; the check: `transition-[scale] duration-moderate-02 ease-expressive-entrance` from `scale-50` | semantic (moderate-01, moderate-02 · productive entrance and exit, expressive entrance) | `motion-reduce:transition-none` (the label swaps at once)   |
+| hover / press        | the state layers' `before:transition-opacity` and `after:transition-opacity` (`duration-fast-02 ease-productive-entrance`), and the content's `transition-transform duration-fast-02 ease-productive-entrance` to `scale-97` while pressed | semantic (fast-02 · productive entrance)               | `motion-reduce:before:transition-none`, `motion-reduce:after:transition-none`, `motion-reduce:transition-none` |
+| copied / back to idle | the shown label: `transition duration-moderate-02 ease-productive-entrance` to `opacity-100 blur-none`; the hidden one: `duration-moderate-01 ease-productive-exit` to `opacity-0 blur-xs` and `translate-y-1` / `-translate-y-1`; the check: `transition-transform duration-moderate-02 ease-expressive-entrance` from `scale-50` | semantic (moderate-01, moderate-02 · productive entrance and exit, expressive entrance) | `motion-reduce:transition-none` (the label swaps at once)   |
 | dismiss reveal       | the close button fades in while the frame is hovered or holds focus: `transition-opacity duration-fast-02 ease-productive-entrance` from `opacity-0` to `opacity-100`; always shown on a coarse pointer | semantic (fast-02 · productive entrance) | `motion-reduce:transition-none` |
 | tooltip open / close | owned by `Tooltip` (its popup scale-in and scale-out)                                                                                                                                                                                  | semantic                                               | `motion-reduce:animate-none` (in `Tooltip`)               |
 

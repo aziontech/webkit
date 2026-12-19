@@ -33,7 +33,7 @@
             @click="copyValue(token.name)"
           >
             <span
-              class="h-12 w-full rounded-(--shape-control) border border-(--border-muted) transition-[scale] duration-fast-02 ease-productive-entrance group-hover/item:scale-y-110 motion-reduce:transition-none"
+              class="h-12 w-full rounded-(--shape-control) border border-(--border-muted) transition-transform duration-fast-02 ease-productive-entrance group-hover/item:scale-y-110 motion-reduce:transition-none"
               :style="{ background: token.value }"
               aria-hidden="true"
             />

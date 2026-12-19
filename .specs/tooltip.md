@@ -7,7 +7,7 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4281-4543
   node_id: 4281:4543
-checksum: c3c5a4f941e1f975a250beaa5ad8dafd9c4d3e37944bad9a00648308d4dd7e52
+checksum: be676acf8dc616393e5be1f15263a2e6491753aaede538f4016a3e12914a78c1
 created: 2026-06-02
 last_updated: 2026-12-16
 ---
@@ -114,7 +114,7 @@ _No events of its own: `v-model:open` emits `update:open` (6.0 removed the `show
 | -------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------- |
 | open                                         | `animate-popup-scale-in`                                                                     | semantic (150ms · cubic-bezier)                 | `motion-reduce:animate-none` (instant) |
 | close                                        | `animate-popup-scale-out`                                                                    | semantic (110ms · cubic-bezier)                 | `motion-reduce:animate-none` (instant) |
-| re-anchor while open (the text changed size) | `transition-[translate] duration-fast-02 ease-productive-entrance`, gated on `data-anchored` | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:transition-none`        |
+| re-anchor while open (the text changed size) | `transition-transform duration-fast-02 ease-productive-entrance`, gated on `data-anchored` | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:transition-none`        |
 
 `--popup-origin` is set per instance from the resolved side and alignment (e.g. `top` > `bottom center`).
 

@@ -90,7 +90,7 @@
 
   const WRAPPER_CLASS =
     'relative z-1 flex w-full flex-col rounded-(--shape-card) border border-solid border-(--border-default) bg-(--bg-surface-raised) shadow-(--shadow-xs) ' +
-    'transition-[border-color,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:border-(--border-strong) not-data-[movable]:not-data-[disabled]:cursor-pointer ' +
+    'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:border-(--border-strong) not-data-[movable]:not-data-[disabled]:cursor-pointer ' +
     'data-[severity=danger]:border-(--danger-mark) data-[severity=warning]:border-(--warning-mark) data-[dashed]:border-dashed ' +
     'data-[selected]:outline-2 data-[selected]:outline-offset-2 data-[selected]:outline-(--accent) ' +
     'group/node data-[faded]:border-(--border-muted) data-[faded]:shadow-none data-[faded]:[&_i]:opacity-50 data-[disabled]:cursor-not-allowed ' +
@@ -141,7 +141,7 @@
     'motion-reduce:transition-none'
 
   const TOGGLE_CHEVRON_CLASS =
-    'az az-chevron-down ms-auto shrink-0 text-body-xs transition-[rotate] duration-moderate-01 ease-productive-entrance ' +
+    'az az-chevron-down ms-auto shrink-0 text-body-xs transition-transform duration-moderate-01 ease-productive-entrance ' +
     'group-data-[state=open]/toggle:rotate-180 ' +
     'motion-reduce:transition-none'
 
@@ -327,7 +327,7 @@
           :inert="!open || undefined"
           :data-state="open ? 'open' : 'closed'"
           :data-testid="`${testId}__node-details`"
-          class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance data-[state=open]:grid-rows-[1fr] motion-reduce:transition-none"
+          class="grid grid-rows-[0fr] transition-all duration-moderate-01 ease-productive-entrance data-[state=open]:grid-rows-[1fr] motion-reduce:transition-none"
         >
           <div class="overflow-hidden">
             <div

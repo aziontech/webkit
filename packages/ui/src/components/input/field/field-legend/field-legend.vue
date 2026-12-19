@@ -46,7 +46,7 @@
   const ownsId = computed(() => !props.hint && !collapsible.value)
 
   const CHEVRON_CLASS =
-    'az az-chevron-right text-body-xs text-(--text-muted) transition-[rotate,color] duration-fast-02 ease-productive-entrance ' +
+    'az az-chevron-right text-body-xs text-(--text-muted) transition duration-fast-02 ease-productive-entrance ' +
     'group-hover:text-(--text-default) data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90 ' +
     'motion-reduce:transition-none'
 

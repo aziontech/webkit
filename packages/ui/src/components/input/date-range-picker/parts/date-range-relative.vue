@@ -66,7 +66,7 @@
     'motion-reduce:transition-none pointer-coarse:min-h-11'
 
   const VIEW_SWAP_CLASS =
-    'transition-[grid-template-rows,opacity] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none'
+    'transition-all duration-moderate-01 ease-productive-entrance motion-reduce:transition-none'
 
   const QUICK_GRID_CLASS =
     'grid grid-cols-1 gap-(--spacing-2xs) @[14rem]:not-data-[stacked]:grid-flow-col @[14rem]:not-data-[stacked]:grid-cols-2 ' +

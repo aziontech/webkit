@@ -95,12 +95,12 @@
     `${LINKED_FILL_CLASS} hover:before:opacity-100 focus-visible:before:opacity-100 focus-ring-inset`
 
   const LOGO_MARK_CLASS =
-    'flex h-8 max-w-full items-center justify-center transition-[translate] duration-moderate-01 ease-productive-entrance ' +
+    'flex h-8 max-w-full items-center justify-center transition-transform duration-moderate-01 ease-productive-entrance ' +
     'group-hover/logo:-translate-y-(--spacing-sm) group-focus-visible/logo:-translate-y-(--spacing-sm) motion-reduce:transition-none'
 
   const LINK_HINT_CLASS =
     'pointer-events-none absolute inset-x-0 top-1/2 mt-(--spacing-xs) flex translate-y-1 items-center justify-center gap-(--spacing-2xs) whitespace-nowrap text-overline-md uppercase ' +
-    'text-(--text-default) opacity-0 transition-[opacity,translate] duration-moderate-01 ease-productive-entrance ' +
+    'text-(--text-default) opacity-0 transition duration-moderate-01 ease-productive-entrance ' +
     'group-hover/logo:translate-y-0 group-hover/logo:opacity-100 group-focus-visible/logo:translate-y-0 group-focus-visible/logo:opacity-100 motion-reduce:transition-none'
 </script>
 

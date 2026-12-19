@@ -79,7 +79,7 @@
       >
         <span
           :data-playing="playing || null"
-          class="absolute inset-y-0 start-0 m-auto block size-3 translate-x-1 rounded-full bg-(--primary) transition-[translate] duration-slow-03 motion-reduce:transition-none data-[playing]:translate-x-20 rtl:-translate-x-1 rtl:data-[playing]:-translate-x-20"
+          class="absolute inset-y-0 start-0 m-auto block size-3 translate-x-1 rounded-full bg-(--primary) transition-transform duration-slow-03 motion-reduce:transition-none data-[playing]:translate-x-20 rtl:-translate-x-1 rtl:data-[playing]:-translate-x-20"
           :style="{ transitionTimingFunction: `var(${name})` }"
         />
       </span>

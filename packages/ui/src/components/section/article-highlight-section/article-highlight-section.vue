@@ -264,9 +264,9 @@
 
           <Transition
             mode="out-in"
-            enter-active-class="transition-[translate,opacity] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
+            enter-active-class="transition duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
             :enter-from-class="ARTICLE_ENTER_FROM_CLASS"
-            leave-active-class="pointer-events-none transition-[translate,opacity] duration-moderate-01 ease-productive-exit motion-reduce:transition-none"
+            leave-active-class="pointer-events-none transition duration-moderate-01 ease-productive-exit motion-reduce:transition-none"
             :leave-to-class="ARTICLE_LEAVE_TO_CLASS"
           >
             <article
@@ -278,7 +278,7 @@
                   :src="current.highlightImage || current.image"
                   alt=""
                   decoding="async"
-                  class="absolute inset-0 size-full object-cover transition-[scale] duration-moderate-02 ease-productive-entrance group-hover/article:scale-105 motion-reduce:transition-none"
+                  class="absolute inset-0 size-full object-cover transition-transform duration-moderate-02 ease-productive-entrance group-hover/article:scale-105 motion-reduce:transition-none"
                 />
               </div>
               <div :class="ARTICLE_COPY_CLASS">

@@ -166,7 +166,7 @@
                     tag="ul"
                     class="m-0 flex list-none flex-col p-0"
                     enter-from-class="translate-y-2 opacity-0"
-                    enter-active-class="transition-[translate,opacity] duration-slow-01 ease-expressive-entrance motion-reduce:transition-none"
+                    enter-active-class="transition duration-slow-01 ease-expressive-entrance motion-reduce:transition-none"
                   >
                     <li
                       v-for="(resource, index) in DEPLOYED"

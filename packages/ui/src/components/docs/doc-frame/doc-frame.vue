@@ -220,7 +220,7 @@
 
   const ZOOM_IMAGE_CLASS =
     'pointer-events-none relative block max-h-full max-w-full rounded-(--shape-control) object-contain ' +
-    'data-[flip=armed]:transition-[transform] data-[flip=armed]:duration-moderate-02 data-[flip=armed]:ease-expressive-entrance ' +
+    'data-[flip=armed]:transition-transform data-[flip=armed]:duration-moderate-02 data-[flip=armed]:ease-expressive-entrance ' +
     'motion-reduce:transition-none!'
 
   const SURFACE_CLASS =

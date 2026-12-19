@@ -6,7 +6,7 @@ status: implemented
 spec_version: 7
 created: 2026-11-04
 last_updated: 2026-12-17
-checksum: 3b4f10e55a576ce42bfad3a9d8c6e572864dd3fc90ce42aa11a1a6648bba12cd
+checksum: bf9313e8b0b8e411fbaa4c5f5484765a77742032b5d7fe92595c22b540c833a9
 ---
 
 # ClientStoryColumnsSection — Component Spec
@@ -100,7 +100,7 @@ Three featured success stories side by side: each column is a client's mark on a
 | Trigger                     | Animation / Transition                                                                                                                                                                                                | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
 | hover fill on the story     | `before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance`                                                                                                                               | inline (matches catalog)                               | `motion-reduce:before:transition-none` |
-| `reveal="hover"` card opens | `transition-[translate] duration-moderate-02 ease-productive-entrance` (logo rises), `transition-[translate,opacity] duration-moderate-02` (story panel), `transition-[opacity,translate] duration-moderate-01` (cue) | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| `reveal="hover"` card opens | `transition-transform duration-moderate-02 ease-productive-entrance` (logo rises), `transition duration-moderate-02` (story panel), `transition duration-moderate-01` (cue) | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 
 ## Tokens
 

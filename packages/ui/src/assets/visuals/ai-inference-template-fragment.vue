@@ -184,7 +184,7 @@
           <div
             ref="columnEl"
             :style="{ translate: `0 ${-offset}px` }"
-            class="relative flex flex-col gap-(--layout-section-gap) transition-[translate] duration-slow-01 ease-productive-entrance motion-reduce:transition-none"
+            class="relative flex flex-col gap-(--layout-section-gap) transition-transform duration-slow-01 ease-productive-entrance motion-reduce:transition-none"
           >
             <section
               data-anchor

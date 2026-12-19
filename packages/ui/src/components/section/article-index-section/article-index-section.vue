@@ -268,7 +268,7 @@
   const ROW_TITLE_LINK_CLASS = `text-pretty text-heading-sm text-(--text-default) no-underline ${STRETCHED_LINK_CLASS}`
 
   const ROW_LABEL_CLASS =
-    'flex shrink-0 translate-y-1 items-center self-center gap-(--spacing-2xs) whitespace-nowrap text-overline-md text-(--text-default) uppercase opacity-0 transition-[opacity,translate] ' +
+    'flex shrink-0 translate-y-1 items-center self-center gap-(--spacing-2xs) whitespace-nowrap text-overline-md text-(--text-default) uppercase opacity-0 transition ' +
     'duration-moderate-01 ease-productive-entrance group-hover/row:translate-y-0 group-hover/row:opacity-100 group-has-[a:focus-visible]/row:translate-y-0 ' +
     'group-has-[a:focus-visible]/row:opacity-100 motion-reduce:transition-none max-lg:hidden'
 </script>

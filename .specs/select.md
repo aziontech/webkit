@@ -7,7 +7,7 @@ spec_version: 24
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10801
   node_id: 3714:10801
-checksum: 097d137629870444ed950fb4f2958af7a715de1cce6afd1faad1201b09741278
+checksum: 1e156cd6f6225e8b05758303dde9a1f3a6bf3ac87be67ac0995344cea67bf532
 created: 2026-06-15
 last_updated: 2026-12-18
 ---
@@ -178,7 +178,7 @@ _none_
 | dropdown open (on `SelectContent` only)  | `animate-popup-scale-in` (origin from `--popup-origin`)                            | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
 | dropdown close (on `SelectContent` only) | `animate-popup-scale-out`                                                          | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
 | trigger state change (border/ring/bg)    | `transition-colors duration-moderate-01 ease-productive-entrance`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| chevron turns on open                    | `transition-[rotate] duration-moderate-01 ease-productive-entrance` (`rotate-180`) | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| chevron turns on open                    | `transition-transform duration-moderate-01 ease-productive-entrance` (`rotate-180`) | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 
 ## Tokens
 

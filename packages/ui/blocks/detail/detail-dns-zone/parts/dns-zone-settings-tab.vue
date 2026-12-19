@@ -261,9 +261,9 @@
         </section>
       </div>
       <Transition
-        enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+        enter-active-class="transition duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
         enter-from-class="translate-y-2 opacity-0"
-        leave-active-class="transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+        leave-active-class="transition duration-fast-02 ease-productive-exit motion-reduce:transition-none"
         leave-to-class="translate-y-2 opacity-0"
       >
         <SaveBar

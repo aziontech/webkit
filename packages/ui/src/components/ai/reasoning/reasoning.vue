@@ -5,6 +5,7 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
+  import { DISCLOSURE_FOLD } from '../../content/lib/disclosure-fold'
 
   defineOptions({
     name: 'Reasoning',
@@ -96,7 +97,7 @@
     'data-[streaming]:motion-safe:animate-shimmer motion-reduce:animate-none'
 
   const CHEVRON_CLASS =
-    'az az-chevron-right text-body-xs transition-[rotate] duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'az az-chevron-right text-body-xs transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90'
 </script>
 
@@ -148,14 +149,7 @@
         @click="(event: MouseEvent) => emit('skip', event)"
       />
     </div>
-    <Transition
-      enter-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none"
-      enter-from-class="grid-rows-[0fr] opacity-0"
-      enter-to-class="grid-rows-[1fr] opacity-100"
-      leave-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
-      leave-from-class="grid-rows-[1fr] opacity-100"
-      leave-to-class="grid-rows-[0fr] opacity-0"
-    >
+    <Transition v-bind="DISCLOSURE_FOLD">
       <div
         v-show="isOpen"
         :id="panelId"

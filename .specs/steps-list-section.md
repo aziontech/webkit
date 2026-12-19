@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: c00d163233e0b902366bc4986580002b4080bfacb5898bb183fd796a51afe691
+checksum: 8222a8e00ea0eb72794ed54684b6738aad91571863b3b9d22f003648facd0033
 created: 2026-12-05
 last_updated: 2026-12-16
 ---
@@ -103,7 +103,7 @@ The numbered-stages band of a marketing page: a header, then a framed ordered li
 
 | Trigger                                          | Animation / Transition                                                                                                                                                                                                                              | Token                                          | Reduced-motion fallback                                 |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------- |
-| `card` list enters the viewport (`data-started`) | each joining rule's fill scales from 0 to full width along the inline axis: `transition-[scale] duration-slow-01 ease-productive-entrance`, staggered one `duration-slow-01` per rule through `--steps-list-section-rule-delay` set inline per rule | `duration-slow-01`, `ease-productive-entrance` | `motion-reduce:transition-none`: the rules fill at once |
+| `card` list enters the viewport (`data-started`) | each joining rule's fill scales from 0 to full width along the inline axis: `transition-transform duration-slow-01 ease-productive-entrance`, staggered one `duration-slow-01` per rule through `--steps-list-section-rule-delay` set inline per rule | `duration-slow-01`, `ease-productive-entrance` | `motion-reduce:transition-none`: the rules fill at once |
 
 ## Tokens
 

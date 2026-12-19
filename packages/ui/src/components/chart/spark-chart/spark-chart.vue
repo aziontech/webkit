@@ -132,12 +132,12 @@
   })
 
   const LINE_CLASS =
-    '[stroke-dasharray:1.02_1.02] [stroke-dashoffset:1.02] transition-[stroke-dashoffset] duration-slow-02 ease-productive-entrance ' +
+    '[stroke-dasharray:1.02_1.02] [stroke-dashoffset:1.02] transition-all duration-slow-02 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[entered]:[stroke-dashoffset:0]'
 
   const BAR_CLASS =
-    'origin-bottom data-[negative]:origin-top [scale:var(--spark-chart-bar-from)] [transform-box:fill-box] transition-[scale] duration-slow-01 ease-productive-entrance ' +
+    'origin-bottom data-[negative]:origin-top [scale:var(--spark-chart-bar-from)] [transform-box:fill-box] transition-transform duration-slow-01 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[entered]:[scale:1]'
 </script>

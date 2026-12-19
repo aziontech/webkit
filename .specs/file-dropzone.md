@@ -3,7 +3,7 @@ name: file-dropzone
 category: input
 structure: monolithic
 status: implemented
-checksum: 6e7a099eaa2ef29c04e3041b7828609de74ef47e0f48182d108ba71c5c913c63
+checksum: c34c81bc0a3c7755a7c26b27f8c91d5f7fb404840ab1aee079e46eb4d20cedb7
 spec_version: 12
 created: 2026-11-10
 last_updated: 2026-12-18
@@ -179,7 +179,7 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 | overlay shows (files enter the window)      | `animate-fade-in` on the Vue `Transition` enter phase of the overlay root              | semantic (220ms · ease-in-out)                         | `motion-reduce:animate-none` (instant) |
 | overlay hides (drag leave / drop / Escape)  | `animate-fade-out` on the Vue `Transition` leave phase of the overlay root             | semantic (220ms · ease-in-out)                         | `motion-reduce:animate-none` (instant) |
 | inline drop layer shows / hides             | `animate-fade-in` / `animate-fade-out` on the Vue `Transition` of the drop layer       | semantic (220ms · ease-in-out)                         | `motion-reduce:animate-none` (instant) |
-| inline idle ↔ hover (border colour)         | `transition-[border-color] duration-fast-02 ease-productive-entrance`                  | TOKENS.md § Interactive states                         | `motion-reduce:transition-none`        |
+| inline idle ↔ hover (border colour)         | `transition-colors duration-fast-02 ease-productive-entrance`                  | TOKENS.md § Interactive states                         | `motion-reduce:transition-none`        |
 
 ## Tokens
 

@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 6
-checksum: adab92e5b804a01e40cc4705ad308d36dbacac00fcee1f730b3ae7f515534fdc
+checksum: 547e6e51e1ba2300fda42e827e7971cda7a4764cbb5d1aa700267c8b6dc2f0b3
 created: 2026-09-25
 last_updated: 2026-12-15
 ---
@@ -136,10 +136,10 @@ A band that pins to the viewport and is read by scrolling through it: a stack of
 
 | Trigger                                                | Animation / Transition                                                                                                              | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| a claim opens or collapses as the scroll moves         | `transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance`                                                     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
+| a claim opens or collapses as the scroll moves         | `transition-all duration-moderate-01 ease-productive-entrance`                                                     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
 | a claim dims as it is read past                        | `transition-colors duration-moderate-01 ease-out`                                                                                   | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| the open claim's description arrives, after its title  | `transition-[opacity,translate] duration-moderate-02 ease-productive-entrance [transition-delay:var(--transition-duration-fast-02)]` while open     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
-| the open claim's actions arrive, after its description | `transition-[opacity,translate] duration-moderate-02 ease-productive-entrance [transition-delay:var(--transition-duration-moderate-02)]` while open | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
+| the open claim's description arrives, after its title  | `transition duration-moderate-02 ease-productive-entrance [transition-delay:var(--transition-duration-fast-02)]` while open     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
+| the open claim's actions arrive, after its description | `transition duration-moderate-02 ease-productive-entrance [transition-delay:var(--transition-duration-moderate-02)]` while open | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
 | the medium for the newly open claim fades in, and the one for the claim just closed fades out | `transition-opacity duration-moderate-01 ease-in-out` on `data-active`                                                     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
 
 ## Tokens

@@ -100,7 +100,7 @@
 
     <Popover.Content>
       <div
-        class="overflow-hidden transition-[height] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
+        class="overflow-hidden transition-all duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
         :style="fieldWidth ? { width: fieldWidth + 'px' } : {}"
       >
         <Transition

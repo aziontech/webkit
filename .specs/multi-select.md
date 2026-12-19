@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3899-29362
   node_id: 3899:29362
-checksum: b830756155f2792995a1887b722ef979377fd1b76940f45ee106d0d06535951c
+checksum: b3c62b65f274950d9575c30ea596f8d3b8216743fed71f30b6798d45617fd221
 created: 2026-06-25
 last_updated: 2026-12-18
 ---
@@ -233,7 +233,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 | dropdown open (on `MultiSelectContent` only)  | `animate-popup-scale-in` (origin from `--popup-origin`)                            | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
 | dropdown close (on `MultiSelectContent` only) | `animate-popup-scale-out`                                                          | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
 | trigger state change (border/ring/bg)         | `transition-colors duration-moderate-01 ease-productive-entrance`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| chevron turns on open                         | `transition-[rotate] duration-moderate-01 ease-productive-entrance` (`rotate-180`) | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| chevron turns on open                         | `transition-transform duration-moderate-01 ease-productive-entrance` (`rotate-180`) | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 | checkbox indicator check/uncheck              | inherits from `Checkbox` Azion UI component                                        | inherits from `Checkbox`                               | inherits from `Checkbox`               |
 | loading row spinner                           | inherits from `ListState` (`Spinner`)                                              | inherits from `ListState`                              | inherits from `ListState`              |
 

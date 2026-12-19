@@ -96,7 +96,7 @@
 
   const ROOT_CLASS =
     'relative inline-flex w-fit max-w-full items-center justify-center rounded-full border border-solid border-(--border-default) bg-(--bg-surface) text-(--text-default) ' +
-    'leading-none transition-[color,background-color,border-color,box-shadow] duration-fast-02 ease-productive-entrance ' +
+    'leading-none transition duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none text-label-sm before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-(--bg-hover) before:opacity-0 ' +
     "before:content-[''] before:transition-opacity before:duration-fast-02 before:ease-productive-entrance motion-reduce:before:transition-none " +
     'data-[variant=filled]:bg-(--bg-selected) data-[variant=filled]:shadow-(--shadow-sm) data-[variant=dashed]:border-dashed ' +

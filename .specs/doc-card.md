@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: 973eeb55eeb3d7aa06426fead1b41e50f3546adea45bafbc467e8636c9a9e169
+checksum: 4ed9aea4a7d11baca0b48abec739458052733dee0de3ff7c1d573cd49dbb80bb
 created: 2026-08-22
 last_updated: 2026-12-17
 ---
@@ -91,7 +91,7 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 | Trigger                     | Animation / Transition                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | --------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | hover on a linked card      | `transition-colors duration-moderate-01 ease-productive-entrance`      | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| hover on the trailing glyph | `transition-[translate] duration-moderate-02 ease-expressive-entrance` | semantic                                               | `motion-reduce:transition-none` |
+| hover on the trailing glyph | `transition-transform duration-moderate-02 ease-expressive-entrance` | semantic                                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

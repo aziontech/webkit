@@ -6,7 +6,7 @@ status: implemented
 spec_version: 6
 created: 2026-11-04
 last_updated: 2026-12-11
-checksum: e00fe73bf4ad3673fc7dfd90a2b7bb223794057e57a339e6df40dc3021d5cd45
+checksum: 896af673e1fae262435c5152ecb4e603a1d28fc1d1e8f2a99035464baf8aa9ef
 template: 2
 ---
 
@@ -84,7 +84,7 @@ The compliance band: a framed media split whose copy states the certifications a
 | Trigger                            | Animation / Transition                                                                                                                     | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
 | hover / focus on the see-more cell | `transition-colors` (label) and `before:transition-opacity` (the shared linked-cell fill), `duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| hover on the see-more chevron      | `transition-[translate] duration-moderate-02 ease-expressive-entrance`                                                                     | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| hover on the see-more chevron      | `transition-transform duration-moderate-02 ease-expressive-entrance`                                                                     | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

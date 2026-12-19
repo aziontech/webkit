@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: 6c916ed0bf4cb0a917f06690deb2f00543875b41646553a6d60b67c28dc4e7ef
+checksum: 7bc4f7e396382f0b45103f5479d0596978a773eed77fc7a69e6905cc32c34284
 created: 2026-08-22
 last_updated: 2026-12-17
 ---
@@ -103,7 +103,7 @@ The bordered surface every screenshot, diagram and clip in a documentation page 
 | autoplaying clip (loop)                                 | clip playback started by the frame after mount                                                                               | —                                                      | not started under `prefers-reduced-motion: reduce` (first frame, play control shown); pausable at any time from the pause control                                                                              |
 | hover / keyboard focus on the zoom trigger (badge fade) | `transition-opacity duration-fast-02 ease-productive-entrance`                                                               | semantic                                               | `motion-reduce:transition-none`                                                                                                                                                                                |
 | lightbox open / close (overlay)                         | Vue `<Transition>`: `animate-fade-in` / `animate-fade-out`                                                                   | semantic                                               | `motion-reduce:animate-none`                                                                                                                                                                                   |
-| lightbox open/close (FLIP travel of the picture)        | `data-[flip=armed]:transition-[transform] data-[flip=armed]:duration-moderate-02 data-[flip=armed]:ease-expressive-entrance` | semantic                                               | `motion-reduce:transition-none!` — and the FLIP is also skipped in JS: the transform is never written under a reduced-motion preference, so the close path (which unmounts on `transitionend`) stays reachable |
+| lightbox open/close (FLIP travel of the picture)        | `data-[flip=armed]:transition-transform data-[flip=armed]:duration-moderate-02 data-[flip=armed]:ease-expressive-entrance` | semantic                                               | `motion-reduce:transition-none!` — and the FLIP is also skipped in JS: the transform is never written under a reduced-motion preference, so the close path (which unmounts on `transitionend`) stays reachable |
 
 The FLIP transform itself is an inline style because it is a measurement (the rectangle where that one thumbnail sits), not a style choice; the transition stays a class so a consumer can override it. It legitimately names `transform`: the animated value is the inline `transform`, not Tailwind's translate/scale utilities.
 

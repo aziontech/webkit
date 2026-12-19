@@ -3,6 +3,7 @@
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
+  import { DISCLOSURE_FOLD } from '../../../content/lib/disclosure-fold'
   import FieldDescription from '../../field/field-description/field-description.vue'
   import FieldGroup from '../../field/field-group/field-group.vue'
   import FieldLegend from '../../field/field-legend/field-legend.vue'
@@ -64,7 +65,7 @@
     'group relative inline-flex min-h-6 items-center gap-(--spacing-2xs) rounded-(--shape-control) text-start focus-ring'
 
   const CHEVRON_CLASS =
-    'az az-chevron-right text-body-xs text-(--text-muted) transition-[rotate,color] duration-fast-02 ease-productive-entrance ' +
+    'az az-chevron-right text-body-xs text-(--text-muted) transition duration-fast-02 ease-productive-entrance ' +
     'group-hover:text-(--text-default) data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90 motion-reduce:transition-none'
 </script>
 
@@ -150,14 +151,7 @@
         :data-testid="`${testId}__section-summary`"
         >{{ summaryOf(node) }}</FieldDescription
       >
-      <Transition
-        enter-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none"
-        enter-from-class="grid-rows-[0fr] opacity-0"
-        enter-to-class="grid-rows-[1fr] opacity-100"
-        leave-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
-        leave-from-class="grid-rows-[1fr] opacity-100"
-        leave-to-class="grid-rows-[0fr] opacity-0"
-      >
+      <Transition v-bind="DISCLOSURE_FOLD">
         <div
           v-if="openSections.has(node.path)"
           :id="panelId(node)"

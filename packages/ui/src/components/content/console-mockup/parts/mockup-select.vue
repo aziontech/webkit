@@ -59,7 +59,7 @@
     'data-[side=bottom]:top-full data-[side=bottom]:mt-1 data-[side=bottom]:[--popup-origin:top] data-[side=top]:bottom-full data-[side=top]:mb-1 data-[side=top]:[--popup-origin:bottom]'
 
   const HIGHLIGHT_CLASS =
-    'absolute inset-x-0 top-0 -z-1 h-8 rounded-(--shape-control) bg-(--bg-hover) opacity-0 transition-[translate,opacity] duration-moderate-01 ease-productive-entrance ' +
+    'absolute inset-x-0 top-0 -z-1 h-8 rounded-(--shape-control) bg-(--bg-hover) opacity-0 transition duration-moderate-01 ease-productive-entrance ' +
     'data-highlighted:opacity-100 ' +
     'motion-reduce:transition-none'
 </script>

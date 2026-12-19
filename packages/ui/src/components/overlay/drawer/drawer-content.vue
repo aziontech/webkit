@@ -46,7 +46,7 @@
     'data-[side=bottom]:h-fit data-[side=bottom]:max-h-[80dvh] data-[side=bottom]:w-full data-[side=bottom]:rounded-t-(--shape-card) data-[side=bottom]:rounded-b-(--shape-flat) ' +
     'data-[side=bottom]:max-sm:h-fit data-[side=bottom]:max-sm:max-h-[80dvh] data-[side=bottom]:max-sm:rounded-t-(--shape-card) data-[side=bottom]:max-sm:border ' +
     'data-[side=bottom]:md:h-fit data-[side=bottom]:md:max-h-[80dvh] ' +
-    'transition-[translate] duration-moderate-02 ease-productive-exit data-[stacked]:ease-productive-entrance motion-reduce:transition-none ' +
+    'transition-transform duration-moderate-02 ease-productive-exit data-[stacked]:ease-productive-entrance motion-reduce:transition-none ' +
     'ltr:data-[side=end]:md:data-[stacked]:-translate-x-(--spacing-lg) rtl:data-[side=end]:md:data-[stacked]:translate-x-(--spacing-lg) ' +
     'ltr:data-[side=start]:md:data-[stacked]:translate-x-(--spacing-lg) rtl:data-[side=start]:md:data-[stacked]:-translate-x-(--spacing-lg) ' +
     'data-[side=bottom]:data-[stacked]:-translate-y-(--spacing-lg)'
@@ -58,7 +58,7 @@
     'motion-reduce:transition-none'
 
   const POSITIONER_CLASS =
-    'pointer-events-none fixed z-1001 flex p-0 transition-[translate] duration-slow-01 ease-expressive-entrance ' +
+    'pointer-events-none fixed z-1001 flex p-0 transition-transform duration-slow-01 ease-expressive-entrance ' +
     'data-[state=closed]:duration-moderate-02 data-[state=closed]:ease-expressive-exit ' +
     'motion-reduce:transition-none max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:h-fit max-md:max-h-[80dvh] max-md:w-full max-md:justify-center max-md:translate-x-0 ' +
     'max-md:data-[state=closed]:translate-y-full max-md:data-[state=open]:translate-y-0 max-sm:top-0 max-sm:h-dvh max-sm:max-h-dvh md:inset-y-0 md:h-full md:min-h-full md:w-full ' +

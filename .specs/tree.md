@@ -3,7 +3,7 @@ name: tree
 category: data
 structure: monolithic
 status: implemented
-checksum: e37e6c9004a18fdf283d5820d313180a6698cc766f2675e72d6ad972c0cbc724
+checksum: 9813a167ba263ab1a710208607b4b2c01f5a2e034a36734c6aff5fb43e5cd587
 spec_version: 17
 template: 2
 created: 2026-11-10
@@ -166,7 +166,7 @@ Exported types (declared in `tree.vue` with `export type`): `TreeItem` = `{ id: 
 
 | Trigger                            | Animation / Transition                                                                                                       | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| parent expand / collapse (chevron) | `transition-[rotate] duration-fast-02 ease-productive-entrance` + `data-[state=open]:rotate-90` on the chevron glyph         | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none`        |
+| parent expand / collapse (chevron) | `transition-transform duration-fast-02 ease-productive-entrance` + `data-[state=open]:rotate-90` on the chevron glyph         | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none`        |
 | row hover                          | ghost layer `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance` + `hover:before:opacity-100` | `fast-02` · `productive-entrance`                      | `motion-reduce:before:transition-none` |
 | row selected change                | `transition-colors duration-fast-02 ease-productive-entrance`                                                                | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none`        |
 

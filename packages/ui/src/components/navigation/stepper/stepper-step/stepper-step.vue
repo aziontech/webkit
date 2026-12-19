@@ -85,7 +85,7 @@
     'motion-reduce:transition-none motion-reduce:animate-none'
 
   const DISC_CLASS =
-    'pointer-events-none absolute inset-0 m-auto size-2.5 scale-0 rounded-(--radius-full) bg-(--secondary) transition-[scale] duration-fast-02 ease-productive-entrance ' +
+    'pointer-events-none absolute inset-0 m-auto size-2.5 scale-0 rounded-(--radius-full) bg-(--secondary) transition-transform duration-fast-02 ease-productive-entrance ' +
     'group-data-[active]/step:scale-100 ' +
     'motion-reduce:transition-none'
 
@@ -100,7 +100,7 @@
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none'
 
   const CONNECTOR_FILL_CLASS =
-    'absolute inset-0 origin-top scale-y-0 bg-(--secondary) transition-[scale] duration-moderate-02 ease-productive-entrance ' +
+    'absolute inset-0 origin-top scale-y-0 bg-(--secondary) transition-transform duration-moderate-02 ease-productive-entrance ' +
     'group-data-[completed]/step:scale-y-100 ' +
     'motion-reduce:transition-none'
 </script>
@@ -161,10 +161,10 @@
         <span :class="TITLE_CLASS">{{ title }}</span>
         <span class="sr-only">{{ statusLabel }}</span>
         <Transition
-          enter-active-class="transition-[grid-template-rows,opacity] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
+          enter-active-class="transition-all duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
           enter-from-class="grid-rows-[0fr] opacity-0"
           enter-to-class="grid-rows-[1fr] opacity-100"
-          leave-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+          leave-active-class="transition-all duration-fast-02 ease-productive-exit motion-reduce:transition-none"
           leave-from-class="grid-rows-[1fr] opacity-100"
           leave-to-class="grid-rows-[0fr] opacity-0"
         >

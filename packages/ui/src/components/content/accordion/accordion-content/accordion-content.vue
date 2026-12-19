@@ -94,7 +94,7 @@
     'data-[padded]:data-[icon-position=leading]:data-[size=large]:ps-[calc(var(--accordion-inset,var(--spacing-md))+var(--text-body-md-font-size)+var(--spacing-xs))]'
 
   const REGION_CLASS =
-    'grid-rows-[0fr] text-body-sm text-(--text-muted) opacity-0 transition-[grid-template-rows,opacity] ' +
+    'grid-rows-[0fr] text-body-sm text-(--text-muted) opacity-0 transition-all ' +
     'duration-fast-02 ease-productive-exit not-[[hidden]]:grid data-[revealed]:transition-none ' +
     'data-[state=open]:grid-rows-[1fr] data-[state=open]:opacity-100 data-[state=open]:duration-moderate-01 ' +
     'data-[state=open]:ease-productive-entrance motion-reduce:transition-none'

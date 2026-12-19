@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 8
 template: 2
-checksum: 1bf448ff53f7d06743d21506f69f0777c1ef4cc887dbff47a8621f4ca1c4f113
+checksum: e342f0cc3d82b8a8644d74215dc9b71ad98ab3ac79222d22e1bac588950002e7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=479-870
   node_id: 479:870
@@ -96,7 +96,7 @@ Extension points: the root carries `data-slot="progress"` and the `data-testid` 
 
 | Trigger                         | Animation / Transition                                                                                                                                            | Token (see `contributing/docs/TOKENS.md` § Animations)                 | Reduced-motion fallback                                                                                                                                |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `value` change (determinate)    | `transition-[translate] duration-moderate-02 ease-productive-entrance` (the full-width fill slides in from the start edge; no layout property animates)           | duration/curve aliases from `animate.js` (240ms · productive-entrance) | `motion-reduce:transition-none`                                                                                                                        |
+| `value` change (determinate)    | `transition-transform duration-moderate-02 ease-productive-entrance` (the full-width fill slides in from the start edge; no layout property animates)           | duration/curve aliases from `animate.js` (240ms · productive-entrance) | `motion-reduce:transition-none`                                                                                                                        |
 | `indeterminate` (loading sweep) | `animate-progress-indeterminate` + `animate-progress-indeterminate-short` (two offset bars sweeping across the track via `inset-inline-start`/`inset-inline-end`) | semantic (2.1s · infinite)                                             | `motion-reduce:animate-none` + `motion-reduce:before:inset-x-1/3` (a still segment over the middle third of the track, so the bar never reads as done) |
 
 ## Tokens
@@ -167,7 +167,7 @@ Examples in `packages/ui/examples/progress/`; `examples.json` lists them.
 - Danger: `severity="danger"` for a goal that is off track or a quota that is nearly used up.
 - Sizes: composite story rendering `tiny`, `small`, `medium`, `large` side-by-side.
 - Indeterminate: state story for the `indeterminate` prop.
-- Simulation: interactive story: a button advances `value` in steps so the reviewer can see the fill slide on each `value` change. Justified because this motion (the determinate `transition-[translate]`) only manifests on a live value change and cannot be shown by a static frame.
+- Simulation: interactive story: a button advances `value` in steps so the reviewer can see the fill slide on each `value` change. Justified because this motion (the determinate `transition-transform`) only manifests on a live value change and cannot be shown by a static frame.
 
 ## Constraints — DO NOT
 

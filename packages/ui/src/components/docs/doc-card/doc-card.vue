@@ -68,7 +68,7 @@
 
   const LINK_GLYPH_CLASS =
     'az absolute end-(--spacing-md) top-(--spacing-md) text-body-xs ' +
-    'text-(--text-muted) transition-[translate] duration-moderate-02 ease-expressive-entrance group-hover:text-(--text-link) motion-reduce:transition-none'
+    'text-(--text-muted) transition-transform duration-moderate-02 ease-expressive-entrance group-hover:text-(--text-link) motion-reduce:transition-none'
 </script>
 
 <template>
@@ -124,7 +124,7 @@
             ? 'az-arrow-up-right rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:-translate-y-0.5'
             : 'az-chevron-right group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5'
         "
-        class="az text-body-xs transition-[translate] duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none"
+        class="az text-body-xs transition-transform duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none"
         aria-hidden="true"
       />
     </span>

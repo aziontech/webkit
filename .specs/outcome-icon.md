@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: b292c5c64df2dc4af8bd08a2a99808994c2742c4a86c58d9b0f36dcfa833e74a
+checksum: 4e8f711ecf21dd2833b3354a5b1fa7de3cedc3ba9a7b07ebe3d10abe4c7ae077
 created: 2026-11-11
 last_updated: 2026-12-09
 ---
@@ -91,8 +91,8 @@ _none_
 
 | Trigger                           | Animation / Transition                                                                                                                                                                | Token                                               | Reduced-motion fallback                              |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------- |
-| appear or severity change (disc)  | `transition-[scale,opacity] duration-moderate-02 ease-expressive-entrance`                                                                                                            | duration `moderate-02`, curve `expressive-entrance` | `motion-reduce:transition-none`; the flip is skipped |
-| appear or severity change (glyph) | `transition-[stroke-dashoffset] duration-slow-01 ease-expressive-entrance`, delayed by `[transition-delay:var(--transition-duration-moderate-01)]` (the `moderate-01` value; there is no delay token) | duration `slow-01`, curve `expressive-entrance`     | `motion-reduce:transition-none`                      |
+| appear or severity change (disc)  | `transition duration-moderate-02 ease-expressive-entrance`                                                                                                            | duration `moderate-02`, curve `expressive-entrance` | `motion-reduce:transition-none`; the flip is skipped |
+| appear or severity change (glyph) | `transition-all duration-slow-01 ease-expressive-entrance`, delayed by `[transition-delay:var(--transition-duration-moderate-01)]` (the `moderate-01` value; there is no delay token) | duration `slow-01`, curve `expressive-entrance`     | `motion-reduce:transition-none`                      |
 
 ## Tokens
 

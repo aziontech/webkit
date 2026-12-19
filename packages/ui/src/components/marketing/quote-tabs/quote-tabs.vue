@@ -299,9 +299,9 @@
 
         <Transition
           mode="out-in"
-          enter-active-class="transition-[translate,opacity] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none motion-reduce:duration-0"
+          enter-active-class="transition duration-moderate-01 ease-productive-entrance motion-reduce:transition-none motion-reduce:duration-0"
           :enter-from-class="QUOTE_ENTER_FROM_CLASS"
-          leave-active-class="pointer-events-none transition-[translate,opacity] duration-moderate-01 ease-productive-exit motion-reduce:transition-none motion-reduce:duration-0"
+          leave-active-class="pointer-events-none transition duration-moderate-01 ease-productive-exit motion-reduce:transition-none motion-reduce:duration-0"
           :leave-to-class="QUOTE_LEAVE_TO_CLASS"
           @before-leave="hideLeaving"
         >

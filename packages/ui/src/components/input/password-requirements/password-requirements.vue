@@ -79,12 +79,12 @@
     'data-[validated]:bg-(--success) data-[validated]:text-(--success-foreground) data-[validated]:ring-0'
 
   const CHIP_CHECK_TRACK_CLASS =
-    'grid grid-cols-[0fr] transition-[grid-template-columns] duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'grid grid-cols-[0fr] transition-all duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[validated]:grid-cols-[1fr]'
 
   const CHIP_CHECK_CLASS =
     'az az-check flex h-3.5 w-3.5 shrink-0 -translate-x-1 rtl:translate-x-1 ' +
-    'items-center justify-center opacity-0 transition-[translate,opacity] duration-fast-02 ease-productive-entrance ' +
+    'items-center justify-center opacity-0 transition duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none data-[validated]:translate-x-0 rtl:data-[validated]:translate-x-0 ' +
     'data-[validated]:opacity-100'
 </script>

@@ -11,7 +11,7 @@
   }>()
 
   const VIEW_SWAP_CLASS =
-    'transition-[grid-template-rows,opacity] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none'
+    'transition-all duration-moderate-01 ease-productive-entrance motion-reduce:transition-none'
 </script>
 
 <template>

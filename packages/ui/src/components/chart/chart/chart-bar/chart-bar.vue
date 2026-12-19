@@ -75,7 +75,7 @@
   }
 
   const BAR_CLASS =
-    'origin-bottom [scale:var(--chart-bar-from)] [transform-box:fill-box] transition-[scale] duration-slow-01 ease-productive-entrance ' +
+    'origin-bottom [scale:var(--chart-bar-from)] [transform-box:fill-box] transition-transform duration-slow-01 ease-productive-entrance ' +
     '[transition-delay:var(--chart-bar-delay)] ' +
     'motion-reduce:transition-none ' +
     'data-[entered]:[scale:1] ' +

@@ -98,7 +98,7 @@
     'relative z-1 shrink-0 text-end tabular-nums text-(--code-syntax-line-number)'
 
   const LINE_MOTION_CLASS =
-    'data-[motion]:transition-[translate,opacity] data-[motion]:duration-moderate-02 data-[motion]:ease-productive-entrance ' +
+    'data-[motion]:transition data-[motion]:duration-moderate-02 data-[motion]:ease-productive-entrance ' +
     'data-[motion]:motion-reduce:translate-none data-[motion]:motion-reduce:opacity-100 data-[motion]:motion-reduce:transition-none ' +
     'data-[motion=shown]:translate-x-0 data-[motion=shown]:opacity-100 data-[motion=hidden]:opacity-0 ' +
     'data-[motion=hidden]:data-[enter-from=line]:-translate-x-2 ' +

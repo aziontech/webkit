@@ -4,6 +4,7 @@
   import { cached, intlLocale, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
+  import { DISCLOSURE_FOLD } from '../../content/lib/disclosure-fold'
   import type { StatusIndicatorSeverity } from '../../feedback/status-indicator/status-indicator.vue'
   import StatusIndicator from '../../feedback/status-indicator/status-indicator.vue'
   import ToolCallHeading from '../tool-call/parts/tool-call-heading.vue'
@@ -180,7 +181,7 @@
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none group-hover/subagent-header:text-(--text-default)'
 
   const CHEVRON_CLASS =
-    'az az-chevron-right text-body-xs transition-[rotate] duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'az az-chevron-right text-body-xs transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90'
 </script>
 
@@ -287,43 +288,46 @@
         {{ description }}
       </p>
     </div>
-    <Transition
-      enter-active-class="animate-fade-in motion-reduce:animate-none"
-      leave-active-class="animate-fade-out motion-reduce:animate-none"
-    >
+    <Transition v-bind="DISCLOSURE_FOLD">
       <div
         v-if="expandable()"
         v-show="isOpen"
         :id="panelId"
         :data-testid="`${testId}__content`"
-        class="mt-(--spacing-2xs) flex flex-col gap-(--spacing-sm) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) pb-(--spacing-xs)"
+        class="grid"
       >
-        <section
-          v-if="slots.input"
-          :aria-labelledby="`${uid}-input`"
-          class="flex flex-col gap-(--spacing-xs)"
-        >
-          <h4
-            :id="`${uid}-input`"
-            class="m-0 text-label-sm text-(--text-muted)"
+        <div class="min-h-0 overflow-hidden">
+          <div
+            class="mt-(--spacing-2xs) flex flex-col gap-(--spacing-sm) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) pb-(--spacing-xs)"
           >
-            {{ t('subagentCard.input') }}
-          </h4>
-          <slot name="input" />
-        </section>
-        <section
-          v-if="slots.default"
-          :aria-labelledby="`${uid}-activity`"
-          class="flex flex-col gap-(--spacing-sm)"
-        >
-          <h4
-            :id="`${uid}-activity`"
-            class="m-0 text-label-sm text-(--text-muted)"
-          >
-            {{ t('subagentCard.activity') }}
-          </h4>
-          <slot />
-        </section>
+            <section
+              v-if="slots.input"
+              :aria-labelledby="`${uid}-input`"
+              class="flex flex-col gap-(--spacing-xs)"
+            >
+              <h4
+                :id="`${uid}-input`"
+                class="m-0 text-label-sm text-(--text-muted)"
+              >
+                {{ t('subagentCard.input') }}
+              </h4>
+              <slot name="input" />
+            </section>
+            <section
+              v-if="slots.default"
+              :aria-labelledby="`${uid}-activity`"
+              class="flex flex-col gap-(--spacing-sm)"
+            >
+              <h4
+                :id="`${uid}-activity`"
+                class="m-0 text-label-sm text-(--text-muted)"
+              >
+                {{ t('subagentCard.activity') }}
+              </h4>
+              <slot />
+            </section>
+          </div>
+        </div>
       </div>
     </Transition>
   </div>

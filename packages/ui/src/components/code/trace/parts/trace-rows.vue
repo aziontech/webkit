@@ -40,6 +40,10 @@
     'last:border-b-0 hover:bg-(--bg-hover) focus-ring-inset ' +
     'data-selected:bg-(--bg-selected) ' +
     'motion-reduce:transition-none pointer-coarse:min-h-11'
+  const CHEVRON_CLASS =
+    'az az-chevron-right text-[0.7em] transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90'
+
   const NAME_CELL_CLASS =
     'flex min-w-0 items-center gap-(--spacing-2xs) border-e border-(--border-muted) @max-xl/trace:data-[view=waterfall]:border-e-0 ' +
     'py-(--spacing-xs) ps-[calc(var(--spacing-xs)+var(--trace-span-depth)*var(--spacing-md))] ' +
@@ -106,8 +110,8 @@
           @click.stop="(event: MouseEvent) => emit('toggle', event, row)"
         >
           <i
-            :class="row.expanded ? 'az az-chevron-down' : 'az az-chevron-right rtl:-scale-x-100'"
-            class="text-[0.7em]"
+            :data-state="row.expanded ? 'open' : 'closed'"
+            :class="CHEVRON_CLASS"
           />
         </span>
         <span

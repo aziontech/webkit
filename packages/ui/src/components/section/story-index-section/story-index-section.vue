@@ -231,7 +231,7 @@
     'group-hover/card:text-(--text-default) motion-reduce:transition-none'
 
   const CARD_ARROW_CLASS =
-    'az az-arrow-up-right text-[length:inherit] leading-none transition-[translate] duration-moderate-02 ease-expressive-entrance ' +
+    'az az-arrow-up-right text-[length:inherit] leading-none transition-transform duration-moderate-02 ease-expressive-entrance ' +
     'group-hover/card:-translate-y-0.5 group-hover/card:translate-x-0.5 rtl:group-hover/card:-translate-x-0.5 motion-reduce:transition-none'
 </script>
 

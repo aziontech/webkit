@@ -7,7 +7,7 @@ spec_version: 12
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-935
   node_id: 482:935
-checksum: 46834e4cfc61e2ba084d8eb8010d5f7dc0c9c75bfe0082171c4754c2f11da8a8
+checksum: c73ed15f2a4f8c6fa0e7b9af968d4da5454b133ed8ae6b07bcf291d66bd3f347
 created: 2026-05-22
 last_updated: 2026-12-15
 ---
@@ -152,7 +152,7 @@ _No events of its own: `update:open` comes from `v-model:open` (see v-model abov
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | panel open / close (from `md`) | `animate-popup-scale-in` / `animate-popup-scale-out` (origin `center`)                                                                                                                                                                               | `animate['popup-scale-in']` / `animate['popup-scale-out']` from `@aziontech/theme/animations`               | `motion-reduce:animate-none` (no inline `animation`, so the class wins) |
 | overlay open / close           | `animate-fade-in` / `animate-fade-out`                                                                                                                                                                                                               | `animate['fade-in']` / `animate['fade-out']`                                                                | `motion-reduce:animate-none`                                            |
-| below `md`                     | the panel enters as a bottom sheet with the drawer's timing: `transition-[translate] max-md:duration-slow-02 max-md:ease-expressive-entrance`, closing `max-md:data-[state=closed]:duration-slow-01 max-md:data-[state=closed]:ease-expressive-exit` | `duration['slow-02']` / `duration['slow-01']` + `curve['expressive-entrance']` / `curve['expressive-exit']` | `motion-reduce:transition-none`                                         |
+| below `md`                     | the panel enters as a bottom sheet with the drawer's timing: `transition-transform max-md:duration-slow-02 max-md:ease-expressive-entrance`, closing `max-md:data-[state=closed]:duration-slow-01 max-md:data-[state=closed]:ease-expressive-exit` | `duration['slow-02']` / `duration['slow-01']` + `curve['expressive-entrance']` / `curve['expressive-exit']` | `motion-reduce:transition-none`                                         |
 
 No element sets an inline `transition` or `animation` (an inline style beats the `motion-reduce:` class, see `styling.md`); the panel stays mounted until its exit has run. The panel width is `data-size` on the motion wrapper (`data-[size=small]:md:max-w-(--container-sm)`, `medium` `--container-xl`, `large` `--container-2xl`, `xlarge` `--container-4xl`), not a JS class map.
 

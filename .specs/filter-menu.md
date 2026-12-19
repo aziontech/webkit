@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 11
 template: 2
-checksum: 26ddbd82b5cd69089fe33085278f64c4d01efea87a9a77005401c780ba2e41b9
+checksum: 2022becd8d8cc5660c2e6f7afbe478b7b6532541c5b825206f08394db364e7e5
 created: 2026-11-14
 last_updated: 2026-12-17
 ---
@@ -209,11 +209,11 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | Trigger                                 | Animation / Transition                                                                                   | Token                                                                                                  | Reduced-motion fallback                                                                    |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
 | open / close the panel                  | `Popover` owns its open and close motion on `Popover.Content`                                            | semantic                                                                                               | handled by `Popover`                                                                       |
-| count badge appears / goes              | `transition-[transform,scale,opacity]` from `scale-75 opacity-0`                                         | `duration-fast-02` · `ease-productive-entrance` / `ease-productive-exit`                               | `motion-reduce:transition-none`                                                            |
-| level change (fields ↔ values ↔ custom) | `transition-[translate,opacity]`, entering from 12 % toward the direction of travel (mirrored under rtl) | `duration-moderate-01` · `ease-productive-entrance`; leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none`                                                            |
+| count badge appears / goes              | `transition` from `scale-75 opacity-0`                                         | `duration-fast-02` · `ease-productive-entrance` / `ease-productive-exit`                               | `motion-reduce:transition-none`                                                            |
+| level change (fields ↔ values ↔ custom) | `transition`, entering from 12 % toward the direction of travel (mirrored under rtl) | `duration-moderate-01` · `ease-productive-entrance`; leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none`                                                            |
 | panel height between levels             | none: the region takes the new level's height in one step, so no layout property animates (R1-F9-2)      | —                                                                                                      | —                                                                                          |
 | row hover / focus                       | `transition-colors`                                                                                      | `duration-fast-02` · `ease-productive-entrance`                                                        | `motion-reduce:transition-none`                                                            |
-| chip enters / leaves / reflows          | `TransitionGroup`: `transition-[transform,translate,scale,opacity]` from `scale-90 opacity-0`            | `duration-moderate-01` · `ease-productive-entrance`; leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none`                                                            |
+| chip enters / leaves / reflows          | `TransitionGroup`: `transition` from `scale-90 opacity-0`            | `duration-moderate-01` · `ease-productive-entrance`; leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none`                                                            |
 
 ## Tokens
 

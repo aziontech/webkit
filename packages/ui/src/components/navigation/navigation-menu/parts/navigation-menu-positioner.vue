@@ -106,7 +106,7 @@
   })
 
   const ROOT_CLASS =
-    'transition-[transform] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'transition-transform duration-moderate-02 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[instant]:transition-none data-[starting-style]:transition-none ' +
     'group/positioner fixed z-50'
 

@@ -195,6 +195,10 @@
     changeMonth
   })
 
+  const CHEVRON_CLASS =
+    'az az-chevron-down text-[length:inherit] leading-none transition-transform duration-moderate-01 ' +
+    'ease-productive-entrance data-[state=open]:rotate-180 motion-reduce:transition-none'
+
   const FOOTER_CLASS =
     'flex flex-col gap-(--spacing-sm) border-t border-(--border-default) p-(--spacing-sm) ' +
     'data-[size=small]:max-w-[calc(7*var(--size-8)_+_2*var(--spacing-sm))] data-[size=medium]:max-w-[calc(7*var(--size-9)_+_2*var(--spacing-sm))] ' +
@@ -281,7 +285,7 @@
           >
             <i
               :data-state="isOpen ? 'open' : 'closed'"
-              class="az az-chevron-down text-[length:inherit] leading-none transition-[rotate] duration-moderate-01 ease-productive-entrance data-[state=open]:rotate-180 motion-reduce:transition-none"
+              :class="CHEVRON_CLASS"
               aria-hidden="true"
             />
           </DatePickerControlButton>

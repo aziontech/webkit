@@ -67,12 +67,12 @@
   )
 
   const OVERVIEW_PANEL_CLASS =
-    'col-start-1 row-start-1 grid translate-y-1 grid-cols-2 gap-(--spacing-sm) opacity-0 transition-[translate,opacity] duration-moderate-02 ease-productive-entrance ' +
+    'col-start-1 row-start-1 grid translate-y-1 grid-cols-2 gap-(--spacing-sm) opacity-0 transition duration-moderate-02 ease-productive-entrance ' +
     'data-active:translate-y-0 data-active:opacity-100 ' +
     'motion-reduce:transition-none'
 
   const BREAKDOWN_PANEL_CLASS =
-    'col-start-1 row-start-1 flex translate-y-1 flex-col gap-(--spacing-sm) opacity-0 transition-[translate,opacity] duration-moderate-02 ease-productive-entrance ' +
+    'col-start-1 row-start-1 flex translate-y-1 flex-col gap-(--spacing-sm) opacity-0 transition duration-moderate-02 ease-productive-entrance ' +
     'data-active:translate-y-0 data-active:opacity-100 ' +
     'motion-reduce:transition-none'
 </script>

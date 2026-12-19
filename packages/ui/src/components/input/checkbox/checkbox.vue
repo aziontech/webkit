@@ -120,7 +120,7 @@
 
   const ROOT_CLASS =
     'group relative inline-flex size-[1.125rem] shrink-0 items-center justify-center align-middle rounded-(--shape-button) border border-(--border-input) bg-(--bg-surface) ' +
-    'transition-[background-color,border-color,color] duration-fast-01 ease-productive-exit data-[checked]:duration-fast-02 data-[checked]:ease-productive-entrance ' +
+    'transition-colors duration-fast-01 ease-productive-exit data-[checked]:duration-fast-02 data-[checked]:ease-productive-entrance ' +
     'data-[indeterminate]:duration-fast-02 data-[indeterminate]:ease-productive-entrance motion-reduce:transition-none ' +
     "text-transparent before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-(--bg-hover) before:opacity-0 before:content-[''] " +
     'before:transition-opacity before:duration-fast-02 before:ease-productive-entrance after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] ' +
@@ -140,13 +140,13 @@
     'data-[readonly]:cursor-default data-[readonly]:before:hidden data-[readonly]:after:hidden'
 
   const CHECK_ICON_CLASS =
-    'pointer-events-none absolute inset-0 m-auto size-2.5 shrink-0 scale-50 stroke-[1.5] opacity-0 transition-[scale,opacity] ' +
+    'pointer-events-none absolute inset-0 m-auto size-2.5 shrink-0 scale-50 stroke-[1.5] opacity-0 transition ' +
     'duration-fast-01 ease-productive-exit motion-reduce:transition-none group-data-[disabled]:stroke-(--text-muted) ' +
     'group-data-[state=checked]:scale-100 group-data-[state=checked]:opacity-100 group-data-[state=checked]:duration-fast-02 ' +
     'group-data-[state=checked]:ease-productive-entrance'
 
   const INDETERMINATE_ICON_CLASS =
-    'pointer-events-none absolute inset-0 m-auto size-2.5 shrink-0 scale-50 stroke-[1.5] opacity-0 transition-[scale,opacity] ' +
+    'pointer-events-none absolute inset-0 m-auto size-2.5 shrink-0 scale-50 stroke-[1.5] opacity-0 transition ' +
     'duration-fast-01 ease-productive-exit motion-reduce:transition-none group-data-[disabled]:stroke-(--text-muted) ' +
     'group-data-[state=indeterminate]:scale-100 group-data-[state=indeterminate]:opacity-100 ' +
     'group-data-[state=indeterminate]:duration-fast-02 group-data-[state=indeterminate]:ease-productive-entrance'

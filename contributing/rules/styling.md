@@ -178,9 +178,20 @@ Three shapes:
 - **Custom-property declarations**: `[--table-row-bg:var(--bg-surface)]`, `data-[state=selected]:[--table-row-bg:var(--bg-selected)]`. There is no paren shorthand for _declaring_ a custom property; `(--x:--y)` compiles to nothing.
 - **Expression values**: anything whose arbitrary value is more than a lone `var(--x)`, such as `w-[calc(var(--a)*2)]`, gradients (`bg-[linear-gradient(...var(--x)...)]`), box-shadows, and a **var with a fallback** (`bg-[var(--x,var(--y))]`, `text-[length:var(--w,1px)]`). These must remain in brackets; converting them drops the style with **no build or lint error**.
 
-## Transitioning a transform: name `translate` / `scale`, not `transform`
+## Transitions: the named utilities, never a property list
 
-Tailwind v4 does **not** compile the transform utilities to the `transform` property. `translate-x-*` / `translate-y-*` compile to the standalone **`translate`** property, and `scale-*` to **`scale`**:
+A transition names its properties with one of Tailwind's named utilities, never with an arbitrary list (`transition-[…]`, decision F16-L3-1). Pick the narrowest one that covers every property the element animates:
+
+| Utility                | Properties it transitions (Tailwind 4.3)                                          | Use it for                                                                 |
+| ---------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `transition-transform` | `transform`, `translate`, `scale`, `rotate`                                       | a chevron that turns, a panel that slides, a mark that scales              |
+| `transition-opacity`   | `opacity`                                                                         | a fade                                                                     |
+| `transition-colors`    | the colours (`color`, `background-color`, `border-color`, `outline-color`, `fill`, `stroke`, the gradient stops) | a hover or state colour                                                    |
+| `transition-shadow`    | `box-shadow`                                                                      | a lifting card                                                             |
+| `transition`           | all of the above plus `filter`, `backdrop-filter`                                 | an element that moves and fades, a `<TransitionGroup>` `move-class`        |
+| `transition-all`       | every property                                                                    | a box that only changes its size: a `0fr` → `1fr` grid track, a measured height, a `stroke-dashoffset` |
+
+The real trap is the hand-written list. Tailwind v4 does **not** compile the transform utilities to the `transform` property: `translate-x-*` / `translate-y-*` compile to the standalone **`translate`** property, `scale-*` to **`scale`** and `rotate-*` to **`rotate`**:
 
 ```css
 /* what Tailwind v4 actually emits */
@@ -195,24 +206,20 @@ Tailwind v4 does **not** compile the transform utilities to the `transform` prop
 }
 ```
 
-So a transition that names `transform` never animates them. This fails **silently** in the worst way: the class compiles, `vue-tsc` and ESLint pass, the utility is emitted, the element ends up in the right place, and no motion is ever interpolated.
+So a list that names only `transform` never animates them. It fails **silently** in the worst way: the class compiles, `vue-tsc` and ESLint pass, the utility is emitted, the element ends up in the right place, and no motion is ever interpolated. The named utilities do not have this gap: `transition-transform` and `transition` already list `translate`, `scale` and `rotate`.
 
 ```html
-<!-- ❌ compiles, lints, animates NOTHING -->
-<div class="translate-x-[12%] transition-[transform,opacity] duration-moderate-01">
-  <!-- ✅ name the properties the utilities actually set -->
-  <div class="translate-x-[12%] transition-[translate,opacity] duration-moderate-01">
-    <div class="scale-90 transition-[scale,opacity] duration-moderate-01"></div>
-  </div>
-</div>
+<!-- ❌ a hand-written list: compiles, lints, animates NOTHING -->
+<div class="translate-x-[12%] transition-[transform,opacity] duration-moderate-01"></div>
+
+<!-- ✅ the named utility covers every property the element sets -->
+<div class="translate-x-[12%] transition duration-moderate-01"></div>
+<i class="az az-chevron-right transition-transform duration-fast-02 data-[state=open]:rotate-90"></i>
 ```
 
-**With Vue `<Transition>` / `<TransitionGroup>`, list all three.** The enter/leave classes use the utilities above (`translate`, `scale`), but `TransitionGroup`'s _move_ animation sets an inline `transform` of its own, so a group that both moves and fades needs every property named:
+**`transition` and `transition-transform` also ease an inline `translate` or `transform`.** An element a script moves with an inline `translate` (a dragged diagram node, a sliding highlight that should jump) takes `transition-colors` or `transition-opacity` instead, or the move lags behind the pointer; the `FlowDiagram` card takes `transition-colors` for that reason.
 
-```html
-transition-[transform,translate,scale,opacity] duration-moderate-01 ease-productive-entrance
-motion-reduce:transition-none
-```
+**A `<TransitionGroup>` that moves takes `transition`.** Its _move_ animation sets an inline `transform` of its own, while the enter and leave classes use `translate` and `scale`; `transition` covers both, and the opacity of a group that also fades.
 
 Two related traps in the same family, both silent:
 
@@ -221,7 +228,7 @@ Two related traps in the same family, both silent:
 
 **Verify motion by measuring, not by looking.** Sample the animated property across `requestAnimationFrame` and assert there are interpolated frames between the start and end values; a snap and a 150ms ease are indistinguishable by eye in review.
 
-The guardrail token-checks (`typography-raw-length`, `leading-raw`, `tracking-raw`, `font-family-raw`, `animate-arbitrary`, `motion-hardcoded`) match **both** spellings, so accepting the IntelliSense suggestion cannot walk a raw value through the typography / motion / animation gates.
+The guardrail token-checks (`typography-raw-length`, `leading-raw`, `tracking-raw`, `font-family-raw`, `animate-arbitrary`, `motion-hardcoded`) match **both** spellings and `arbitrary-transition` blocks every `transition-[…]`, so accepting the IntelliSense suggestion cannot walk a raw value through the typography / motion / animation gates.
 
 ### A malformed shorthand is dead, and looks alive
 
@@ -536,6 +543,7 @@ padding: 0 var(--spacing-md);
 - No weight utility beside a typography class (`font-medium`, `font-semibold`, `font-normal`, `font-[600]`, `[font-weight:500]`): the class owns the weight. Reset a browser bold with a typography class or `[font-weight:inherit]`.
 - No zero with a length unit: `0`, never `0px` / `0rem` / `0em` (in tokens, arbitrary Tailwind values, inline `style`, or authored CSS). The single exception is inside `calc()`/`min()`/`max()`/`clamp()`, where CSS requires a unit and that unit is **`rem`**.
 - No malformed token shorthand: no whitespace inside the parens (`bg-(--token )`, `bg-( --token)`) and never the inverted `[--(token)]`. The style silently never applies; blocked by `dead-token-shorthand`.
+- No arbitrary transition list (`transition-[…]`): use `transition-transform`, `transition-opacity`, `transition-colors`, `transition-shadow`, `transition` or `transition-all` (see § Transitions).
 - No `const sharedClasses = [...]`, `const variantClasses = {...}`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`. The whole "class map" pattern goes away.
 - No `<style>` blocks (scoped or unscoped).
 - No `.css` / `.scss` files inside a component directory.
@@ -637,6 +645,7 @@ Use a `data-*` attribute + a Tailwind variant. The decision lives in HTML, not i
 - **`status-fill-as-text`** (same engine, write-time hook and CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks a status fill (`--danger`, `--success`, `--warning`, `--info`) used as a text or icon colour: an icon on a surface is the `-mark` token, error text `--text-danger`, text on the fill its `-foreground` (`rules/azion-ui-tokens.md`); pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
 - **`color-logo-interpolated`** (same engine, write-time hook and CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks a colour logo class built at runtime (`` `az-color az-${name}` ``, `'az-color az-' + name`): the stylesheet compiles only the colour logos whose whole class appears in scanned source, so a built class paints nothing. A logo that only arrives in data (page JSON, an API) is listed with `@source inline("az-react")` in the app's `azion-ui.css` (`rules/azion-ui-performance.md`); pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
 - **`long-form-focus-ring`** (same engine, write-time hook and CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks a hand-written focus ring (`focus-visible:ring-2`, `focus-visible:ring-(--ring-color)`, under any variant prefix): a control draws the theme utility `focus-ring`, `focus-ring-offset` or `focus-ring-inset`, which also turns the browser outline off, so it shows one indicator. A deliberate 1px ring (`focus-visible:ring-1`, the table viewport and the tree cell) is a different indicator and stays silent; pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
+- **`arbitrary-transition`** (same engine, write-time hook and CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks every `transition-[…]` property list, under any variant: a named utility covers every set a component animates, and a hand-written list is how `transition-[transform]` beside a `translate-x-*` shipped animating nothing. It replaces the narrower `layout-property-transition`; pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
 - **`dead-token-shorthand`** (same shared token-checks engine, so write-time hook **and** the `check-authoring` CI ratchet) blocks a malformed shorthand: whitespace inside the parens, or the inverted `[--(token)]`. It is the only gate that sees this class of defect: the utility never exists, so nothing else in the pipeline has anything to complain about, and the unit suite runs unstyled. Pinned both directions (fires / stays silent on ordinary subtraction and on a nested `var()` fallback) in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
 - **`font-weight-raw`** (same engine, write-time hook and CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks a named weight utility (`font-thin` … `font-black`, under any variant), a `font-[<number>]`, `font-[weight:…]` or `font-(weight:…)` value and a `[font-weight:…]` declaration other than `inherit`; pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs).
 - **Zero-unit** is gated on four surfaces, so no authoring path escapes it: the `zero-with-unit` check in the shared token-checks engine (write-time hook **and** the `check-authoring` CI ratchet, over component sources); `length-zero-no-unit` in [`.stylelintrc.json`](../../.stylelintrc.json) for authored CSS/SCSS/Vue `<style>`, set to plain `true` so the preset's `ignore: ['custom-properties']` does **not** apply, since a design system is authored almost entirely as custom properties; the same rule in the shipped [`stylelint-config.js`](../../packages/ui/src/stylelint-config.js) so consumers inherit it; and a build-time assertion in the theme's `build:tokens`, which is the only gate that sees token values (they are authored in JS and compiled, so no linter reads them). A `length-zero-no-unit` canary fixture keeps the stylelint side from being relaxed.

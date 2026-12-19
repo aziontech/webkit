@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 21
 template: 2
-checksum: e69f292d07a486635cd5cb8454657f293931d22ea14965bad9d57ea7f5558a3d
+checksum: 83e395915c1c8e93c6f52e10f35908e49571d86b7083e1fb9675503a247b3152
 created: 2026-11-11
 last_updated: 2026-12-18
 ---
@@ -160,9 +160,9 @@ _none_: the trigger, the panel and its two tabs are fixed parts.
 | panel open                  | `animate-popup-scale-in`                                            | semantic (150ms · cubic-bezier)                        | `motion-reduce:animate-none`    |
 | panel close                 | `animate-popup-scale-out`                                           | semantic (110ms · cubic-bezier)                        | `motion-reduce:animate-none`    |
 | phone backdrop open / close | Vue `<Transition>`: `animate-fade-in` / `animate-fade-out`          | `fade-in` / `fade-out`                                 | `motion-reduce:animate-none`    |
-| chevron                     | `transition-[rotate] duration-moderate-01 ease-productive-entrance` | inline (matches `date-picker`)                         | `motion-reduce:transition-none` |
+| chevron                     | `transition-transform duration-moderate-01 ease-productive-entrance` | inline (matches `date-picker`)                         | `motion-reduce:transition-none` |
 | hover / options             | `transition-colors duration-moderate-01 ease-productive-entrance`   | inline (matches `date-picker`)                         | `motion-reduce:transition-none` |
-| quick ranges and Custom range swap, calendar and typed dates swap | Vue `<Transition>`: `transition-[grid-template-rows,opacity] duration-moderate-01 ease-productive-entrance`, `grid-rows-[0fr]` to `grid-rows-[1fr]` on the entering view and back on the leaving one, both at once, so the panel height interpolates between the two views | inline (the `accordion` pattern) | `motion-reduce:transition-none` |
+| quick ranges and Custom range swap, calendar and typed dates swap | Vue `<Transition>`: `transition-all duration-moderate-01 ease-productive-entrance`, `grid-rows-[0fr]` to `grid-rows-[1fr]` on the entering view and back on the leaving one, both at once, so the panel height interpolates between the two views | inline (the `accordion` pattern) | `motion-reduce:transition-none` |
 
 Below 640 px the same `animate-popup-scale-in` / `animate-popup-scale-out` run from the bottom centre of the sheet (`transform-origin: bottom center`); the backdrop appears and disappears with the panel, without motion.
 

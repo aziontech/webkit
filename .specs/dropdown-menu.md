@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: ba8075edc63c67225d6d0c054f1f27e8f3fec6b7e6d7a088305ad21f74747551
+checksum: 1ee891bbbaddb30c9410908c74bbd7c84e2b2c84634231b43c45355461e617b2
 created: 2026-06-26
 last_updated: 2026-12-18
 ---
@@ -276,7 +276,7 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
 | panel open                     | `animate-popup-scale-in` (origin from `--popup-origin`) | semantic (`moderate-01` · `productive-entrance`)           | `motion-reduce:animate-none` (instant) |
 | panel close                    | `animate-popup-scale-out`                               | semantic (`fast-02` · `productive-exit`)                   | `motion-reduce:animate-none` (instant) |
 | option hover / selected change | `transition-colors duration-moderate-01 ease-productive-entrance`       | inline (matches catalog)                                   | `motion-reduce:transition-none`        |
-| switch item on / off           | thumb `transition-[translate] duration-moderate-01`     | inline (a lighter `Switch`: no ease, instant track colour) | `motion-reduce:transition-none`        |
+| switch item on / off           | thumb `transition-transform duration-moderate-01`     | inline (a lighter `Switch`: no ease, instant track colour) | `motion-reduce:transition-none`        |
 
 ## Tokens
 

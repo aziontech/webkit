@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 18
 template: 2
-checksum: 8bc775fd6596e8d1b424569c50f2b07dfd3ce9ac313a515e712dc1d2428e7c3a
+checksum: 6daf7f50e33ab6955a5ccec646b25ee6b752b53e9936a83ff1b168aed09d416c
 created: 2026-06-25
 last_updated: 2026-12-09
 ---
@@ -187,9 +187,9 @@ The bind events live on the `flow-diagram-bind` companion.
 | Trigger                                       | Animation / Transition                                                                                                | Token                                               | Reduced-motion fallback         |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
 | composed connectors, on mount                 | `animate-flow-dash-settle`                                                                                            | catalog `flow-dash-settle` (700ms × 6)              | `motion-reduce:animate-none`    |
-| data-mode connectors and nodes, fade on trace | `transition-opacity duration-fast-02` / `transition-[border-color,opacity] duration-fast-02 ease-productive-entrance` | duration `fast-02`, curve `productive-entrance`     | `motion-reduce:transition-none` |
-| details open / close                          | `transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance`                                       | duration `moderate-01`, curve `productive-entrance` | `motion-reduce:transition-none` |
-| chevron, hover                                | `transition-[rotate]` / `transition-colors` `duration-moderate-01`                                                    | duration `moderate-01`                              | `motion-reduce:transition-none` |
+| data-mode connectors and nodes, fade on trace | `transition-opacity duration-fast-02` / `transition-colors duration-fast-02 ease-productive-entrance` on the node card (never `transition`, which would also ease the inline `translate` that moves the card) | duration `fast-02`, curve `productive-entrance`     | `motion-reduce:transition-none` |
+| details open / close                          | `transition-all duration-moderate-01 ease-productive-entrance`                                       | duration `moderate-01`, curve `productive-entrance` | `motion-reduce:transition-none` |
+| chevron, hover                                | `transition-transform` / `transition-colors` `duration-moderate-01`                                                    | duration `moderate-01`                              | `motion-reduce:transition-none` |
 
 ## Tokens
 

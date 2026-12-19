@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 10
-checksum: d6a37f327534f27ec9b2f3e5daf18eea574a61237240cc7552f74a46d8392b6e
+checksum: 9011c90e1ee0f3dff797127de943ac7f52b041f5f58b1242068f4be528807604
 created: 2026-09-22
 last_updated: 2026-12-17
 ---
@@ -173,7 +173,7 @@ Whether the band ever splits is `orientation`'s call. `horizontal` is the band p
 
 | Trigger                                                                   | Animation / Transition                                                                                                                                                                                                                               | Token                                                             | Reduced-motion fallback                                                                 |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| hover on a band, or `focus-visible` on a media cell, carrying `mediaHref` | the chevron affordance fades and slides in — `transition-[opacity,translate] duration-moderate-02 ease-expressive-entrance`, `opacity-0 translate-x-1` to `opacity-100 translate-x-0`, from the closing side (`rtl:-translate-x-1` in right-to-left) | `--transition-duration-moderate-02`, `--ease-expressive-entrance` | `motion-reduce:transition-none` — the affordance still appears, it just does not travel |
+| hover on a band, or `focus-visible` on a media cell, carrying `mediaHref` | the chevron affordance fades and slides in — `transition duration-moderate-02 ease-expressive-entrance`, `opacity-0 translate-x-1` to `opacity-100 translate-x-0`, from the closing side (`rtl:-translate-x-1` in right-to-left) | `--transition-duration-moderate-02`, `--ease-expressive-entrance` | `motion-reduce:transition-none` — the affordance still appears, it just does not travel |
 | hover on a band, or `focus-visible` on a media cell, carrying `mediaHref` | the media cell's linked-cell fill fades in — `before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance`                                                                                                                 | `--transition-duration-moderate-01`, `--ease-productive-entrance` | `motion-reduce:before:transition-none`                                                  |
 
 ## Tokens

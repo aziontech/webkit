@@ -104,7 +104,7 @@
   })
 
   const RULE_CLASS =
-    'absolute inset-0 origin-left scale-x-0 bg-(--primary) transition-[scale] duration-slow-01 ' +
+    'absolute inset-0 origin-left scale-x-0 bg-(--primary) transition-transform duration-slow-01 ' +
     'ease-productive-entrance [transition-delay:var(--steps-list-section-rule-delay)] ' +
     'group-data-[started]/steps:scale-x-100 motion-reduce:transition-none rtl:origin-right'
 </script>

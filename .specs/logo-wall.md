@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: a9adc234d2e9bdf4487ae2b997e61019b186620ef6bb5edc8c739c2f8de069a4
+checksum: 8fc843e1dc5a84235e909ba4552ef7f8cea715f3ae961a5cfeb48f0432f62f21
 created: 2026-09-22
 last_updated: 2026-12-17
 ---
@@ -125,8 +125,8 @@ The cells are `card-grid` frame cells, so the wall draws the same hairlines and 
 | Trigger                                           | Animation / Transition                                                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
 | hover / focus on a linked cell — the wash         | `before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance` | `duration-moderate-01` + `ease-productive-entrance`    | `motion-reduce:before:transition-none` |
-| hover / focus on a linked cell — the mark lift    | `transition-[translate] duration-moderate-01 ease-productive-entrance`                  | `duration-moderate-01` + `ease-productive-entrance`    | `motion-reduce:transition-none`        |
-| hover / focus on a linked cell — the label reveal | `transition-[opacity,translate] duration-moderate-01 ease-productive-entrance`          | `duration-moderate-01` + `ease-productive-entrance`    | `motion-reduce:transition-none`        |
+| hover / focus on a linked cell — the mark lift    | `transition-transform duration-moderate-01 ease-productive-entrance`                  | `duration-moderate-01` + `ease-productive-entrance`    | `motion-reduce:transition-none`        |
+| hover / focus on a linked cell — the label reveal | `transition duration-moderate-01 ease-productive-entrance`          | `duration-moderate-01` + `ease-productive-entrance`    | `motion-reduce:transition-none`        |
 
 ## Tokens
 

@@ -57,7 +57,7 @@
         :title="copy.origin"
       />
       <div
-        class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance has-[>div>div>*]:grid-rows-[1fr] motion-reduce:transition-none"
+        class="grid grid-rows-[0fr] transition-all duration-moderate-01 ease-productive-entrance has-[>div>div>*]:grid-rows-[1fr] motion-reduce:transition-none"
       >
         <div class="min-w-0 overflow-hidden">
           <div class="pt-(--spacing-sm)">

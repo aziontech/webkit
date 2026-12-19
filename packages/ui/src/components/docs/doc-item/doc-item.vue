@@ -119,7 +119,7 @@
             ? 'az-arrow-up-right rtl:-scale-x-100 group-hover/item:translate-x-0.5 rtl:group-hover/item:-translate-x-0.5 group-hover/item:-translate-y-0.5'
             : 'az-chevron-right group-hover/item:translate-x-0.5 rtl:group-hover/item:-translate-x-0.5'
         "
-        class="az text-(--text-muted) transition-[translate] duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none"
+        class="az text-(--text-muted) transition-transform duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none"
         aria-hidden="true"
       />
     </ItemActions>

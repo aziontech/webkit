@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 09b53f1f4d56842e856fbec89cdf379101ecf9dfa2a0dce93c1e03946eebab83
+checksum: 715bf8763aa398185e2d0e8aace0dfdf11db8d3e237550d5f701a8842364e4fc
 created: 2026-08-22
 last_updated: 2026-12-17
 ---
@@ -103,7 +103,7 @@ One row of the documentation's related-content list: a leading glyph in a framed
 | Trigger                     | Animation / Transition                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | --------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | hover on a linked row       | `transition-colors duration-moderate-01 ease-productive-entrance`      | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| hover on the trailing glyph | `transition-[translate] duration-moderate-02 ease-expressive-entrance` | semantic                                               | `motion-reduce:transition-none` |
+| hover on the trailing glyph | `transition-transform duration-moderate-02 ease-expressive-entrance` | semantic                                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

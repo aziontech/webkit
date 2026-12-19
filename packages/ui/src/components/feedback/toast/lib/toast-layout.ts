@@ -170,6 +170,6 @@ export const toastItemStyle = (
 
 export const ITEM_CLASS =
   'will-change-transform rounded-(--shape-control) outline-none focus-ring ' +
-  'transition-[transform,opacity] duration-moderate-02 ease-productive-entrance ' +
+  'transition duration-moderate-02 ease-productive-entrance ' +
   'data-[removing]:duration-slow-01 data-[removing]:ease-productive-exit ' +
   'motion-reduce:transition-none'

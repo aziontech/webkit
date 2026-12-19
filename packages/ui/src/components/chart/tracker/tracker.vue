@@ -225,7 +225,7 @@
   const READOUT_CLASS =
     'pointer-events-none absolute bottom-full mb-(--spacing-xs) w-max max-w-(--container-3xs) rounded-(--shape-control) border border-(--chart-tooltip-border) bg-(--chart-tooltip-bg) ' +
     'px-(--spacing-sm) py-(--spacing-xs) text-label-md text-(--chart-tooltip-text) opacity-0 shadow-(--shadow-sm) transition-opacity duration-fast-02 ease-productive-entrance ' +
-    'data-[moving]:transition-[translate,opacity] ' +
+    'data-[moving]:transition ' +
     'data-[state=open]:opacity-100 ' +
     'motion-reduce:transition-none motion-reduce:data-[moving]:transition-none'
 

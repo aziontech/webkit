@@ -73,16 +73,16 @@
   onScopeDispose(() => observer?.disconnect())
 
   const LOGO_HOLDER_CLASS =
-    'absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center transition-[translate] duration-moderate-02 ease-productive-entrance ' +
+    'absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center transition-transform duration-moderate-02 ease-productive-entrance ' +
     'motion-reduce:transition-none max-lg:-translate-y-[calc(50%+var(--client-story-columns-section-panel-height)/2)] ' +
     'lg:group-data-[state=open]/spot:-translate-y-[calc(50%+var(--client-story-columns-section-panel-height)/2)]'
 
   const PANEL_CLASS =
-    'absolute inset-x-0 bottom-0 bg-(--bg-canvas) px-[5.625cqw] py-[6cqw] transition-[translate,opacity] duration-moderate-02 ease-productive-entrance ' +
+    'absolute inset-x-0 bottom-0 bg-(--bg-canvas) px-[5.625cqw] py-[6cqw] transition duration-moderate-02 ease-productive-entrance ' +
     'motion-reduce:transition-none lg:group-data-[state=closed]/spot:translate-y-full lg:group-data-[state=closed]/spot:opacity-0'
 
   const PANEL_LINK_LABEL_CLASS =
-    'mt-(--spacing-md) flex translate-y-1 items-center gap-(--spacing-2xs) text-overline-md whitespace-nowrap text-(--text-default) uppercase opacity-0 transition-[opacity,translate] ' +
+    'mt-(--spacing-md) flex translate-y-1 items-center gap-(--spacing-2xs) text-overline-md whitespace-nowrap text-(--text-default) uppercase opacity-0 transition ' +
     'duration-moderate-01 ease-productive-entrance group-focus-within/spot:translate-y-0 group-focus-within/spot:opacity-100 group-hover/spot:translate-y-0 group-hover/spot:opacity-100 ' +
     'motion-reduce:transition-none max-lg:translate-y-0 max-lg:opacity-100'
 

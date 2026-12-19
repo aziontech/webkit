@@ -3,7 +3,7 @@ name: settings-group
 category: layout
 structure: monolithic
 status: implemented
-checksum: 7c460cfb8bd531fea690c869f64bdb840995fe04488aec30565a17f7c4819bae
+checksum: f53e36295434b87fba715f4b590514b53e04a72c233854d9533b378af0658bd7
 spec_version: 13
 template: 2
 created: 2026-11-10
@@ -125,9 +125,9 @@ A band of a settings page: an h2 with a `Hint` glyph that opens the one-sentence
 | ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | copy-link reveal         | `transition-opacity duration-fast-02 ease-productive-entrance`                  | semantic                                               | `motion-reduce:transition-none` |
 | disclosure hover         | `transition-colors duration-fast-02 ease-productive-entrance`                   | semantic                                               | `motion-reduce:transition-none` |
-| chevron rotate           | `transition-[rotate] duration-fast-02 ease-productive-entrance`                 | semantic                                               | `motion-reduce:transition-none` |
-| body unfold (grid track) | `transition-[grid-template-rows] duration-moderate-02 ease-expressive-entrance` | semantic                                               | `motion-reduce:transition-none` |
-| body fade and lift       | `transition-[opacity,translate] duration-moderate-02 ease-expressive-entrance`  | semantic                                               | `motion-reduce:transition-none` |
+| chevron rotate           | `transition-transform duration-fast-02 ease-productive-entrance`                 | semantic                                               | `motion-reduce:transition-none` |
+| body unfold (grid track) | `transition-all duration-moderate-02 ease-expressive-entrance` | semantic                                               | `motion-reduce:transition-none` |
+| body fade and lift       | `transition duration-moderate-02 ease-expressive-entrance`  | semantic                                               | `motion-reduce:transition-none` |
 
 ## Tokens
 
