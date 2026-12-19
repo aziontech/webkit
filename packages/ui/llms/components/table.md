@@ -71,16 +71,13 @@ One import of the root; every structural part is reached via dot-notation (`<Tab
 </template>
 ```
 
-Each sub-component is also a standalone import (`import TableRow from '@aziontech/ui/table-row'`, …): the tree-shaking path when only a few parts are used.
-
-**Three ways in**. A docs page writes a Markdown pipe table, and `DocMarkdown` renders it as this `Table` (`Table.Header`, `Table.Row`, `Table.HeadCell`, `Table.Body`, `Table.Cell`; bordered, lines wrapping, column alignment from `:---:` / `---:`, inline Markdown in the cells), loaded as an async chunk, so a docs table looks like an app table. The site places a table through `listing-table-section`. Sorting, toolbars, the cell presets and the data-driven `DataTable` stay Vue.
+**Three ways in**. `DocMarkdown` renders a docs page's Markdown pipe table as this `Table` (`Table.Header`, `Table.Row`, `Table.HeadCell`, `Table.Body`, `Table.Cell`; bordered, lines wrapping, alignment from `:---:` / `---:`, inline Markdown in cells) in an async chunk, so it looks like an app table. The site uses `listing-table-section`. Sorting, toolbars, cell presets and `DataTable` stay Vue.
 
 ## When to use
 
 - Use Table for records that share columns when you compose the rows by hand; for any console list of resources people scan, sort and act on, pass `data` + `columns` to DataTable, which renders through these parts.
 - A small, static table, or one whose cells need a layout the column model cannot express: compose `Table.Header` / `Table.Row` / `Table.Cell` by hand. The root loads no engine.
 - The parts of a DataTable: the toolbar controls and cell presets go in its slots, each imported from its own entry (`@aziontech/ui/table-search`, `@aziontech/ui/table-cell-status`).
-- Use Table for read-and-act content; for repeated records pass `data` + `columns` to `data-table`, and when people edit cells in place use `data-grid`.
 
 ## When not to use
 
@@ -95,12 +92,11 @@ Each sub-component is also a standalone import (`import TableRow from '@aziontec
 
 ## Do
 
-- Compose `Table` by hand only for small, static tables; for repeated data use `data-table`, which renders through these parts.
 - Mark the row-actions cell `type="action"` with `frozen="end"` so it pins to the trailing edge, and give the principal cell `principal` (or `grow="2"`).
 - Name the table: a `Table.Caption` labels it (`aria-labelledby`), or pass `aria-label` on the root.
 - Draw a category (an environment, a type, a tier) with `TableCellCategory`, never a coloured `Tag`: one status chip per row, and the category stays neutral.
 - Give `TableCellTime` dates from your data. Where the text must not depend on when it renders (an example, a test, a server render the browser hydrates), set `now` on the app's `ConfigProvider` and count sample dates back from that constant; never build them from `Date.now()` / `new Date()` in setup.
-- Import the root alone from `table-root`, or each part from its own entry (`table-row`), when only a few parts are used.
+- When only a few parts are used, import the root alone from `table-root` and each part from its own entry (`import TableRow from '@aziontech/ui/table-row'`): the tree-shaking path.
 
 ## Common mistakes
 
@@ -160,24 +156,23 @@ Props, events and slots, with their types and defaults: [table/api.md](table/api
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `selected`
 - The viewport is always a scroll container (`overflow: auto`): horizontal scroll is automatic when columns overflow; vertical scroll engages only when `maxHeight` constrains the content.
-- `data-frozen` on TableHeader (`true`), TableHeadCell / TableCell (`start` | `end`), and TableRow (`true`). A frozen head/body cell renders a CSS-only fade (gradient pseudo-element) just outside its inner edge that dissolves the horizontally scrolling content into the row background (`from-transparent` > `var(--table-row-bg)`, the row-published color, so it matches the row on hover/selected): `frozen=start` fades on the right, `frozen=end` on the left. The fade tints nothing; it only masks the content sliding under the pinned column.
+- `data-frozen` on TableHeader (`true`), TableHeadCell / TableCell (`start` | `end`), and TableRow (`true`). A frozen head/body cell draws a CSS-only gradient just outside its inner edge (`from-transparent` to `var(--table-row-bg)`, the row's published fill, so it matches hover and selected rows) that masks, never tints, the content scrolling under it: `frozen=start` fades on the right, `frozen=end` on the left.
 - `data-state` on TableRow: `selected` | `unselected`; `data-selected` mirrors the `selected` prop; `aria-selected` set when selected.
 - `data-type` on TableHeadCell (`default` | `checkbox` | `action` | `slot`) and TableCell (`default` | `checkbox` | `action`).
 - `data-row-end` on a head cell (set by DataTable on its last resizable column): while the scroll frame has neither `data-overflow-start` nor `data-overflow-end`, the cell hides its resize handle, because that edge is the table's own edge and cannot move without leaving a gap.
-- `data-align` on head/body cells: `start` | `center` | `end`. A sortable `end` head cell draws its sort button right before the label, and the pair sits on the cell's end edge, so the label's end edge lines up with the figures under it and the button stays next to the label it sorts, never at the far start of the cell.
+- `data-align` on head/body cells: `start` | `center` | `end`. A sortable `end` head cell puts its sort button right before the label and the pair on the cell's end edge, so the label lines up with the figures under it and the button stays beside it, never at the cell's far start.
 - `data-grow` on head/body cells: `1` | `2` | `3` (flex weight).
 - `data-sortable` and `data-sort` (`none` | `ascending` | `descending`) on TableHeadCell; `aria-sort` mirrors `data-sort`.
 - `data-sort` (`none` | `ascending` | `descending`) on TableSortButton.
 - `data-clickable` on TableCell mirrors the `clickable` prop.
-- Responsive toolbar: the root is the `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge. `Table.Toolbar` wraps its controls.
-- List states: while the app sets any of `loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch` or `filtered`, `Table.Body` renders one more row (`data-slot="table-body-state"`, one cell, sticky to the start edge) in a second `tbody` right after its rows, so the rows' own `tbody` keeps a plain last-child rule that a virtual scroll does not restyle holding the shared `ListState` (`size="medium"`, testid `table-body__state`). It shows the loading row, the failed state with Try again (`retry`), the no-data state (`emptyTitle`, `emptyDescription`) or the no-match state (`noMatch`, when `filtered`) while the body has no rows, and Load more (`load-more`) or the loading-more row after the rows; otherwise the row is `hidden`. The body counts its rendered rows through the shared `countRenderedNodes`, and `ListState` announces each change through the page's one live region. With none of these props set, the body renders no state row, as before. `loading` and `loadingMore` set `aria-busy` on the `table` and the toolbar controls read `loading`.
+- List states: while the app sets any of `loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch` or `filtered`, `Table.Body` renders one more row (`data-slot="table-body-state"`, one cell, sticky to the start edge) in a second `tbody` right after its rows, so the rows' own `tbody` keeps a plain last-child rule that a virtual scroll does not restyle holding the shared `ListState` (`size="medium"`, testid `table-body__state`). It shows the loading row, the failed state with Try again (`retry`), the no-data state (`emptyTitle`, `emptyDescription`) or the no-match state (`noMatch`, when `filtered`) while the body has no rows, and Load more (`load-more`) or the loading-more row after the rows; otherwise the row is `hidden`. The body counts its rendered rows through the shared `countRenderedNodes`, and `ListState` announces each change through the page's one live region. With none of these props set, the body renders no state row. `loading` and `loadingMore` set `aria-busy` on the `table` and the toolbar controls read `loading`.
 
 ## Accessibility
 
 - Keyboard map: `Tab` focuses the sort button of each sortable column (one tab stop per column, as in the APG sortable table: the header cell itself is not focusable and carries `aria-sort`) and interactive cell content; `Enter`/`Space` on the sort button moves the sort one step (ascending, descending, then unsorted); on a movable column `Tab` reaches the grip before the sort button, and `Arrow Left` / `Arrow Right` (inline start / inline end, so they swap under `rtl`) and `Home` / `End` on it ask to move the column (`move-keydown`); row click is mouse/touch (no keyboard trap). Body rows are not focusable, so `row-click` is never the only way to open a record: the principal column carries a real link or button (`TableCellLink`, or the `cell-<id>` slot with an anchor, as the Default example does), which keyboard and screen-reader users reach instead (WCAG 2.1.1).
-- ARIA and markup: the parts are native table elements. The grid element inside the scroll viewport (testid `<testid>__table`) is a `table`, not the root: the root also holds the toolbar band, the focusable scroll viewport and the footer, none of which may sit inside a `table`. Every `aria-*` attribute passed to `Table` (`aria-label`, `aria-labelledby`, `aria-describedby`…) is forwarded to that element; every other attribute stays on the root. `table-caption` is a `caption` that names the table, and the `table` also takes `aria-labelledby` to it unless the consumer names it with `aria-label`/`aria-labelledby`. The default slot is the table's content, so it holds `TableCaption`, `TableHeader` and `TableBody` only; anything else goes in `footer` or around the `Table`. `table-header` is a `thead`, `table-body` a `tbody`, `table-row` a `tr`, `table-head-cell` a `th` with `aria-sort` when sortable, `table-cell` a `td`; `table-footer` stays a `div` (it hosts pagination or an action, not rows); selected rows set `aria-selected`. Every part keeps its flex layout (`display: flex` on the native element), so column sizing, sticky header, frozen columns and stacked rows render as before.
-- Pause, Stop, Hide (WCAG 2.2.2): the `TableLiveButton` dot pulses for as long as the live tail runs. The pulse is an essential status signal (it shows the stream is running, and stops when the stream stops), so it takes `animate-status-pulse` (the catalog's status pulse; `animate-pulse` is the Skeleton loading placeholder's); the user stops it with the same button, and `motion-reduce:animate-none` keeps it still.
-- Cut-off text: hovering a `truncate` (or `line-clamp-2`) element inside a body or header cell opens a tooltip (`role="tooltip"`, testid `<testid>__truncated__panel`, wired to the text with `aria-describedby`) with its full text after 200 ms, only when the text is cut off; a value that fits shows nothing, and an element inside a preset's own enabled tooltip (`TableCellLink`'s "Open …") is left to it. One shared tooltip per table, loaded on the first hover of cut-off text. Touch reads the full value on the record's page or with `wrap-lines`. The consumer adds no `title` or `Tooltip` for the same text (WCAG 1.4.13: dismissible with `Esc`, hoverable, persistent).
+- ARIA and markup: the parts are native table elements. The grid element inside the scroll viewport (testid `<testid>__table`) is a `table`, not the root: the root also holds the toolbar band, the focusable scroll viewport and the footer, none of which may sit inside a `table`. Every `aria-*` attribute passed to `Table` (`aria-label`, `aria-labelledby`, `aria-describedby`…) is forwarded to that element; every other attribute stays on the root. `table-caption` is a `caption` that names the table, and the `table` also takes `aria-labelledby` to it unless the consumer names it with `aria-label`/`aria-labelledby`. The default slot is the table's content, so it holds `TableCaption`, `TableHeader` and `TableBody` only; anything else goes in `footer` or around the `Table`. `table-header` is a `thead`, `table-body` a `tbody`, `table-row` a `tr`, `table-head-cell` a `th` with `aria-sort` when sortable, `table-cell` a `td`; `table-footer` stays a `div` (it hosts pagination or an action, not rows); selected rows set `aria-selected`. Every part keeps `display: flex` on its native element, so column sizing, the sticky header, frozen columns and stacked rows still work.
+- Pause, Stop, Hide (WCAG 2.2.2): the `TableLiveButton` dot pulses while the live tail runs, an essential status signal that stops with the stream, so it takes `animate-status-pulse` (the catalog's status pulse, not Skeleton's `animate-pulse`); the same button stops it, and `motion-reduce:animate-none` keeps it still.
+- Cut-off text: hovering a `truncate` (or `line-clamp-2`) element inside a body or header cell opens a tooltip (`role="tooltip"`, testid `<testid>__truncated__panel`, wired to the text with `aria-describedby`) with its full text after 200 ms, only when the text is cut off; an element inside a preset's own enabled tooltip (`TableCellLink`'s "Open …") is left to it. One shared tooltip per table, loaded on the first such hover. Touch reads the full value on the record's page or with `wrap-lines`. The consumer adds no `title` or `Tooltip` for the same text (WCAG 1.4.13: dismissible with `Esc`, hoverable, persistent).
 - Filter names: `TableFilter` hosts `FilterMenu` (its trigger counts the applied fields in its name) or `PropertyFilter` (a combobox named by `title`); see their specs.
 
 ## Right-to-left
@@ -188,14 +183,32 @@ Props, events and slots, with their types and defaults: [table/api.md](table/api
 
 ## Responsive
 
-- Container queries: the root is `@container/table`; below `@md` of the table the `toolbar` slot moves under the title.
+- Container queries: the root is `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge. `Table.Toolbar` wraps its controls.
 - Narrow (≤ 640 px or a narrow container): the grid keeps its columns and scrolls sideways inside the viewport, with the scroll cue on the edge that hides columns; the cell presets truncate their label instead of wrapping, unless the root's `wrapLines` (or `TableCellLink`'s own) lets them wrap.
 - Touch: the sort button and the row action control are small `IconButton`s (28 px) with a 44 px hit area on a coarse pointer; a `TableCellLink` gets a hit area of at least 44 × 44 px on a coarse pointer. The sort button shows on every sortable column on a coarse pointer, and on hover, focus and the sorted column on a fine pointer; tapping it sorts (the header cell itself is not a control).
 - Reflow: a data table is the WCAG 1.4.10 exception for two-dimensional content: the viewport scrolls horizontally inside the table, never the page.
 
 ## Internationalization
 
-In full on the API page: [table/api.md](table/api.md#internationalization).
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `listState.loading` / `listState.loadingMore` | `Loading` · `Loading more` | — |
+| `listState.errorTitle` / `listState.retry` | `Could not load the list` · `Try again` (the root's `error` message shows under it) | — |
+| `listState.emptyTitle` / `listState.noMatch` | `No items` · `No matches` | `emptyTitle`, `noMatch` |
+| `listState.loadMore`, `listState.count` | `Load more` · `{count} result` / `{count} results` (spoken) | — |
+| `tableHeadCell.sortBy`, `tableSortButton.ascending` / `descending` / `unsorted` | `Sort by` · `Sorted ascending` · `Sorted descending` · `Sort column` | — |
+| `tableSearch.placeholder` / `label` / `focusShortcut` | `Search` · `Search the table` · `Focus search` | `placeholder`, `aria-label` |
+| `tableExportButton.label`, `tableRefreshButton.label`, `tableLiveButton.label` | `Download CSV` · `Refresh` · `Live` | — |
+| `tableCellLink.open` / `openIn` / `openInNewTab` / `copy` | `Open {label}` · `Open {label} in {destination}` · `Open {label} in a new tab` · `Copy {label}` | — |
+| `tableCellId.copy` / `copyResource` | `Copy ID` · `Copy {resource} ID` (`resource` fills the blank) | — |
+| `tableCellTags.noun` | `tag` / `tags` (plural) | `noun` |
+| `tableCellTime.justNow` | `just now` | — |
+| `common.newTab` | `(opens in a new tab)`, after an external `TableCellLink` | — |
+| `tableCellActions.label` / `labelFor` | `Row actions` · `Actions for {name}` | `name` |
+
+- The list states of a hand-composed `Table` render through `ListState`, so they read the `listState` keys; the `table.*` keys (`Select all rows`, `No data yet`, `Could not load the data`, …) are read by `DataTable` and listed in [`data-table`](data-table.md).
+- The strings come from the locale catalog with the locale of the nearest `ConfigProvider`: `TableCellTime` reads them and its `Intl` formatters through `useLocale`, every other part through `useTranslate`. `TableCellStatus` and `TableCellCategory` render only the label the app passes and have no built-in strings.
+- Formatting: `TableCellTime` formats with `Intl.DateTimeFormat` and `Intl.RelativeTimeFormat`; `TableCellTags` counts its `+N` overflow with `Intl.PluralRules` through the catalog plural. No other part formats.
 
 ## Examples
 

@@ -1,6 +1,6 @@
 # Schema Form API
 
-> The sections of [Schema Form](../schema-form.md) this page holds in full: how it works, props, events and slots, Internationalization.
+> The sections of [Schema Form](../schema-form.md) this page holds in full: how it works, props, events and slots, Schema mapping.
 
 ## Overview
 
@@ -19,43 +19,27 @@ It also reads the OpenAPI keywords such a schema may carry: `oneOf` with a `disc
 
 Two-way values (`v-model`) are in [v-model](#v-model).
 
-## Internationalization
+## Schema mapping
 
-| Key | English source | Override prop |
+| Schema | Control | Checks |
 | --- | --- | --- |
-| `schemaForm.required` | This field is required. | — |
-| `schemaForm.minLength` | Use at least {count} character(s). (plural) | — |
-| `schemaForm.maxLength` | Use at most {count} character(s). (plural) | — |
-| `schemaForm.pattern` | This value doesn't match the expected format. | — |
-| `schemaForm.patternRule` | Check the format: {rule} | — |
-| `schemaForm.minimum` | Enter {min} or more. | — |
-| `schemaForm.maximum` | Enter {max} or less. | — |
-| `schemaForm.greaterThan` | Enter more than {min}. | — |
-| `schemaForm.lessThan` | Enter less than {max}. | — |
-| `schemaForm.number` | Enter a number. | — |
-| `schemaForm.integer` | Enter a whole number. | — |
-| `schemaForm.enum` | Choose one of the options. | — |
-| `schemaForm.minItems` | Add at least {count} item(s). (plural) | — |
-| `schemaForm.maxItems` | Add at most {count} item(s). (plural) | — |
-| `schemaForm.listItem` | Line {line}: {message} | — |
-| `schemaForm.json` | Enter valid JSON. | — |
-| `schemaForm.selectPlaceholder` | Select an option | `ui[path].placeholder` |
-| `schemaForm.numberPlaceholder` | A number | `ui[path].placeholder` |
-| `schemaForm.numberFrom` | From {min} | `ui[path].placeholder` |
-| `schemaForm.listPlaceholder` | One value per line | `ui[path].placeholder` |
-| `schemaForm.email` | Enter a valid email address. | — |
-| `schemaForm.uri` | Enter a full URL, such as https://example.com. | — |
-| `schemaForm.date` | Enter a date as YYYY-MM-DD. | — |
-| `schemaForm.datePlaceholder` | YYYY-MM-DD | `ui[path].placeholder` |
-| `schemaForm.searchPlaceholder` | Search | `ui[path].placeholder` |
-| `schemaForm.optionsError` | Couldn't load the options. | — |
-| `schemaForm.writeOnlyPlaceholder` | Leave empty to keep the current value | `ui[path].placeholder` |
-| `schemaForm.item` | Item {index} | item schema `title` |
-| `schemaForm.itemTitled` | {title} {index} | — |
-| `schemaForm.addItem` | Add {item} | — |
-| `schemaForm.advanced` | Advanced settings | section `title` |
-| `schemaForm.mapKey` | Key | — |
-| `schemaForm.mapValue` | Value | — |
-| `schemaForm.duplicateKey` | Each key must be unique. | — |
+| `string` | `Input` (large) | `minLength`, `maxLength` (also the input's `maxlength`), `pattern` |
+| `string` with `x-multiline: true` or `maxLength` over 200 | `Textarea` | same as `string` |
+| `enum` (string or number values) | `Select` with one option per value | `enum`; numbers also `minimum` / `maximum` |
+| `enum` with `x-enum-labels` (a map by value, or a list in `enum` order) | `Select` whose options show the labels; the value stays the code | `enum` |
+| `oneOf` of `{ const, title }` (no `discriminator`) | `Select` of the consts, labelled by their titles | `enum` |
+| `number`, `integer` | `Input` with `inputmode` decimal / numeric | number, whole number, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum` |
+| `boolean` | `Switch` | none (a switch always holds a value) |
+| `array` of strings or numbers | `Textarea` in the code font, one value per line | `minItems`, `maxItems`, and each item's string or number keywords |
+| `object` with `properties` | `Field.Set` with `Field.Legend`, its fields inside | its own `required` list |
+| `string` with `format: email` | `Input` with `type="email"` | `email` plus the `string` checks |
+| `string` with `format: uri` (or `url`) | `Input` with `inputmode="url"` | an absolute URL |
+| `string` with `format: date` | `Input` with the `YYYY-MM-DD` placeholder | a real calendar date as `YYYY-MM-DD` |
+| `string` with `writeOnly: true` or `format: password` | `PasswordInput` (show/hide toggle) | the `string` checks; empty leaves the key out |
+| `object` with `oneOf` and `discriminator.propertyName` | `Field.Set`: a `Select` of the variants, then the chosen variant's fields | a variant must be chosen |
+| `object` with `additionalProperties` of type `string` (a map) | `AttributeEditor` with Key and Value columns | unique keys; rows with an empty key are left out |
+| `array` of objects with `ui[path].widget: 'repeat'` | `AttributeEditor` of fieldsets, one per item, with Add (named after the item schema's `title`: `Add rule`) and Remove | `minItems`, `maxItems` (Add stops, Remove hides at the limits), each item's fields |
+| any field with `ui[path].options` | `Combobox` (searches through the loader), or `MultiSelect` for an array | `required`, `minItems`, `maxItems` |
+| anything else (arrays of objects, objects without properties) | `CodeEditor` in JSON, loaded when the first such field mounts | valid JSON |
 
-- Formatting: `{min}` and `{max}` go through the locale's number format (`useTranslate`). Labels and descriptions come from the schema, so a translated form needs a translated schema.
+`required` (on the parent object) adds the Required marker and the required check; `title` is the label (else the key); `description` is the helper text, replaced by the message while invalid (a `pattern` failure on a field with a `description` restates it as `Check the format:` followed by the description, so the rule stays on screen); `default` seeds the value; `readOnly` makes that field (and a nested object's fields) read-only, never disabled: it stays focusable and readable whether or not the form is `readonly`, and `validate()` skips its own rules (an OpenAPI `readOnly` property listed in `required` does not block a create form); a server message from `errors` still shows on it. The type is read from `default`, `enum`, `properties`, `oneOf` or `items` when `type` is missing. `ui[path].widget` swaps the control (`input`, `textarea`, `select`, `number`, `switch`, `list`, `json`, `password`, `repeat`, `map`). A variant is named by its discriminator property's `const` (or first `enum` value) and labelled by its `title`; the choice is labelled by the discriminator property's `title`. A key two variants share keeps its value when the choice changes.

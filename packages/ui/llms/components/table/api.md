@@ -1,8 +1,8 @@
 # Table API
 
-> The sections of [Table](../table.md) this page holds in full: how it works, props, events and slots, the API of each part, Internationalization.
+> The sections of [Table](../table.md) this page holds in full: how it works, props, events and slots, the API of each part.
 
-On this page: [Overview](#overview) · [Props](#props) · [Events](#events) · [Slots](#slots) · [Table.Header](#tableheader) · [Table.Body](#tablebody) · [Table.Footer](#tablefooter) · [Table.Caption](#tablecaption) · [Table.Row](#tablerow) · [Table.HeadCell](#tableheadcell) · [Table.Cell](#tablecell) · [TableCellStatus](#tablecellstatus) · [TableCellCategory](#tablecellcategory) · [TableCellLink](#tablecelllink) · [TableCellId](#tablecellid) · [TableCellTime](#tablecelltime) · [TableCellTags](#tablecelltags) · [TableCellActions](#tablecellactions) · [Table.SortButton](#tablesortbutton) · [Table.Toolbar](#tabletoolbar) · [TableSearch](#tablesearch) · [TableFilter](#tablefilter) · [TableExportButton](#tableexportbutton) · [TableRefreshButton](#tablerefreshbutton) · [TableLiveButton](#tablelivebutton) · [Internationalization](#internationalization)
+On this page: [Overview](#overview) · [Props](#props) · [Events](#events) · [Slots](#slots) · [Table.Header](#tableheader) · [Table.Body](#tablebody) · [Table.Footer](#tablefooter) · [Table.Caption](#tablecaption) · [Table.Row](#tablerow) · [Table.HeadCell](#tableheadcell) · [Table.Cell](#tablecell) · [TableCellStatus](#tablecellstatus) · [TableCellCategory](#tablecellcategory) · [TableCellLink](#tablecelllink) · [TableCellId](#tablecellid) · [TableCellTime](#tablecelltime) · [TableCellTags](#tablecelltags) · [TableCellActions](#tablecellactions) · [Table.SortButton](#tablesortbutton) · [Table.Toolbar](#tabletoolbar) · [TableSearch](#tablesearch) · [TableFilter](#tablefilter) · [TableExportButton](#tableexportbutton) · [TableRefreshButton](#tablerefreshbutton) · [TableLiveButton](#tablelivebutton)
 
 ## Overview
 
@@ -291,25 +291,3 @@ context-aware live-tail toggle (a `Button`, outlined, label from the catalog `Li
 | `disabled` | `boolean` | `false` | Disables the control (in addition to the injected loading state). |
 | `disabledReason` | `string` | `''` | Why the action is unavailable. While `disabled`, the control stays focusable and carries this text as its description, shown by the browser on hover. |
 | `modelValue` | `boolean` | `false` | Two-way value (`v-model`). |
-
-## Internationalization
-
-| Key | English source | Override prop |
-| --- | --- | --- |
-| `listState.loading` / `listState.loadingMore` | `Loading` · `Loading more` | — |
-| `listState.errorTitle` / `listState.retry` | `Could not load the list` · `Try again` (the root's `error` message shows under it) | — |
-| `listState.emptyTitle` / `listState.noMatch` | `No items` · `No matches` | `emptyTitle`, `noMatch` |
-| `listState.loadMore`, `listState.count` | `Load more` · `{count} result` / `{count} results` (spoken) | — |
-| `tableHeadCell.sortBy`, `tableSortButton.ascending` / `descending` / `unsorted` | `Sort by` · `Sorted ascending` · `Sorted descending` · `Sort column` | — |
-| `tableSearch.placeholder` / `label` / `focusShortcut` | `Search` · `Search the table` · `Focus search` | `placeholder`, `aria-label` |
-| `tableExportButton.label`, `tableRefreshButton.label`, `tableLiveButton.label` | `Download CSV` · `Refresh` · `Live` | — |
-| `tableCellLink.open` / `openIn` / `openInNewTab` / `copy` | `Open {label}` · `Open {label} in {destination}` · `Open {label} in a new tab` · `Copy {label}` | — |
-| `tableCellId.copy` / `copyResource` | `Copy ID` · `Copy {resource} ID` (`resource` fills the blank) | — |
-| `tableCellTags.noun` | `tag` / `tags` (plural) | `noun` |
-| `tableCellTime.justNow` | `just now` | — |
-| `common.newTab` | `(opens in a new tab)`, after an external `TableCellLink` | — |
-| `tableCellActions.label` / `labelFor` | `Row actions` · `Actions for {name}` | `name` |
-
-- The list states of a hand-composed `Table` render through `ListState`, so they read the `listState` keys; the `table.*` keys (`Select all rows`, `No data yet`, `Could not load the data`, …) are read by `DataTable` and listed in [`data-table`](../data-table.md).
-- The strings come from the locale catalog with the locale of the nearest `ConfigProvider`: `TableCellTime` reads them and its `Intl` formatters through `useLocale`, every other part through `useTranslate`. `TableCellStatus` and `TableCellCategory` render only the label the app passes and have no built-in strings.
-- Formatting: `TableCellTime` formats with `Intl.DateTimeFormat` and `Intl.RelativeTimeFormat`; `TableCellTags` counts its `+N` overflow with `Intl.PluralRules` through the catalog plural. No other part formats.

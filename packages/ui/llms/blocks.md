@@ -26,7 +26,7 @@
 
 ## Auth
 
-- [auth/auth-sign-in](blocks/auth/auth-sign-in.md): The signed-out screens of a platform app.
+- [auth/auth-sign-in](blocks/auth/auth-sign-in.md): Sign in, sign up, reset password and check your inbox share one…
 
 ## Create
 

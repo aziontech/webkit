@@ -1,6 +1,6 @@
 # Date Range Picker API
 
-> The sections of [Date Range Picker](../date-range-picker.md) this page holds in full: how it works, props, events and slots, Internationalization.
+> The sections of [Date Range Picker](../date-range-picker.md) this page holds in full: how it works, props, events and slots.
 
 ## Overview
 
@@ -35,40 +35,3 @@ Two-way values (`v-model`, `v-model:timeZone`, `v-model:open`, `v-model:refreshI
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `refresh` | `()` | On every auto-refresh tick while `refreshInterval` is above 0 (5 minutes by default), Refresh every is offered, the picker is enabled and the page is visible. A timer signal, not a user action: it carries no DOM event. |
-
-## Internationalization
-
-| Key | English source | Override prop |
-| --- | --- | --- |
-| `dateRangePicker.label` | Time range | `ariaLabel` |
-| `dateRangePicker.placeholder` | Select a time range | `placeholder` |
-| `dateRangePicker.dialog` | Choose a time range | — |
-| `dateRangePicker.rangeType` | Range type | — |
-| `dateRangePicker.relative` / `absolute` | Relative / Absolute | — |
-| `datePicker.month` / `year` | Month / Year (names of the calendar caption selects) | — |
-| `dateRangePicker.quickRanges` | Quick ranges | — |
-| `dateRangePicker.custom` | Custom range | — |
-| `dateRangePicker.showQuickRanges` | Back to quick ranges | — |
-| `dateRangePicker.amount` / `unit` | Duration / Unit | — |
-| `dateRangePicker.second` … `year` | Last second / Last {count} seconds … (plural) | `RelativeOption.label` |
-| `dateRangePicker.unitSecond` … `unitYear` | Seconds … Years | — |
-| `dateRangePicker.today` / `thisWeek` / `thisMonth` / `thisYear` | Today / This week / This month / This year | `RelativeOption.label` |
-| `dateRangePicker.now` | now | — |
-| `dateRangePicker.untilNow` | End at now | — |
-| `dateRangePicker.enterDates` | Enter dates | — |
-| `dateRangePicker.showCalendar` | Show calendar | — |
-| `dateRangePicker.refreshEvery` | Refresh every | — |
-| `dateRangePicker.refreshOff` | Off | — |
-| `dateRangePicker.refreshSecond` … `refreshHour` | refreshes every second / every {count} seconds … (plural) | — |
-| `dateRangePicker.apply` / `cancel` | Apply / Cancel | — |
-| `dateRangePicker.previous` / `next` | Previous range / Next range | — |
-| `dateRangePicker.incomplete` | Choose a start and an end. | — |
-| `dateRangePicker.order` | The end must be after the start. | — |
-| `dateRangePicker.outOfBounds` | Choose a range inside the allowed dates. | — |
-| `dateRangePicker.tooLong` | Choose a range of {duration} or less. | — |
-| `dateRangePicker.invalidAmount` | Enter a whole number greater than 0. | — |
-
-- Active locale: the nearest `ConfigProvider`'s `locale`, else the device locale (`navigator.language`); the server render and the hydrating client use `en-US`, and the device locale applies right after mount.
-- What the person sends stays unambiguous: an absolute `v-model` carries `start` and `end` as ISO 8601 instants (`2026-11-15T00:00:00.000Z`), a `since` one its `start` the same way, and a relative one carries `amount`, `unit` and `snap`, whatever the display format; `refreshInterval` is a number of seconds.
-- The two-word tab labels (`Relative` / `Absolute` and their translations) fit the toggle at 320 px; the tab labels and the trigger wrap instead of being cut off, so a longer translation still reads in full. The quick ranges, the custom duration and the Unit and Refresh every values never wrap: the quick ranges drop to one column when a translation does not fit two (checked in en, pt-BR and es at 390 and 1280 px).
-- Formatting: the absolute range goes through `Intl.DateTimeFormat` in the active locale; the Refresh every intervals (`10 seconds`, `1 minute`) and the `maxDuration` in the too-long message (`90 days`) through `Intl.NumberFormat` with a long unit; the relative labels through the plural rules of the active locale; the grid, the date and time fields and the time zone label use the `datePicker` keys; the zone search placeholder and its no-match text are `dateRangePicker.timeZoneSearch` and `dateRangePicker.timeZoneNoMatch`; the zone names come from `Intl.DateTimeFormat` `timeZoneName` in the active locale.

@@ -1,12 +1,12 @@
 # Sidebar Menu API
 
-> The sections of [Sidebar Menu](../sidebar-menu.md) this page holds in full: how it works, props, events and slots, the API of each part, Internationalization, Right-to-left, Responsive, v-model, States, Accessibility.
+> The sections of [Sidebar Menu](../sidebar-menu.md) this page holds in full: how it works, props, events and slots, the API of each part.
 
-On this page: [Overview](#overview) · [Props](#props) · [Events](#events) · [Slots](#slots) · [SidebarMenu.Group](#sidebarmenugroup) · [SidebarMenu.Sub](#sidebarmenusub) · [SidebarMenu.SubTrigger](#sidebarmenusubtrigger) · [SidebarMenu.SubContent](#sidebarmenusubcontent) · [SidebarMenu.Back](#sidebarmenuback) · [SidebarMenuFilter](#sidebarmenufilter) · [SidebarMenu.Item](#sidebarmenuitem) · [Internationalization](#internationalization) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility)
+On this page: [Overview](#overview) · [Props](#props) · [Events](#events) · [Slots](#slots) · [SidebarMenu.Group](#sidebarmenugroup) · [SidebarMenu.Sub](#sidebarmenusub) · [SidebarMenu.SubTrigger](#sidebarmenusubtrigger) · [SidebarMenu.SubContent](#sidebarmenusubcontent) · [SidebarMenu.Back](#sidebarmenuback) · [SidebarMenuFilter](#sidebarmenufilter) · [SidebarMenu.Item](#sidebarmenuitem)
 
 ## Overview
 
-Unlike `navigation-menu`, the horizontal megamenu, this menu is vertical, recursive, and owns a view stack. Its box model follows Cloudflare Kumo's `Sidebar` (<https://kumo-ui.com/components/sidebar/>): full-width rows, padding inside the row rather than on the list, and indentation carried by the nested list's `padding-left`. Per `migration.md` only that _structure_ is adopted: every _value_ is expressed in our own tokens. Kumo's raw utilities (`min-h-8.5`, `rounded-lg`, `gap-2.5`, `pl-7`, `my-3`, a `cubic-bezier` literal) are all things the token rules forbid outright; the mapping is in Tokens, and the single value with no token behind it is in Theme gaps.
+Unlike `navigation-menu`, the horizontal megamenu, this menu is vertical, recursive, and owns a view stack. Its box model follows Cloudflare Kumo's `Sidebar` (<https://kumo-ui.com/components/sidebar/>): full-width rows, padding inside the row, indentation as the nested list's `padding-left`. Per `migration.md` only that _structure_ is adopted; every _value_ is our tokens (`styling.md`). Kumo's raw utilities (`min-h-8.5`, `rounded-lg`, `gap-2.5`, `pl-7`, `my-3`, a `cubic-bezier` literal) are forbidden by the token rules; the mapping is in Tokens, the one value with no token in Theme gaps.
 
 ## Props
 
@@ -176,81 +176,3 @@ Import: `import SidebarMenuItem from '@aziontech/ui/sidebar-menu-item'`
 | `tagVariant` | `SidebarMenuItemTagVariant` | `undefined` | Brand look of the optional trailing Tag, used when `tagSeverity` is not set. |
 | `tagSeverity` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `undefined` | Status colour of the optional trailing Tag; wins over `tagVariant`. With neither set the Tag is `info`. |
 | `lang` | `string` | `''` | BCP 47 language tag of the label when it differs from the page; rendered on the label element only. |
-
-## Internationalization
-
-Built-in strings live in the `sidebarMenu` namespace; each is a fallback, never a literal in the markup.
-
-| Key | English | Used for | Override |
-| --- | --- | --- | --- |
-| `sidebarMenu.label` | `Menu` | accessible name of the root when `ariaLabel` is empty | `ariaLabel` |
-| `sidebarMenu.back` | `Back` | the rail or link `SidebarMenu.Back` with no destination name | the `Back` default slot |
-| `sidebarMenu.path` | `Menu path` | accessible name of the `SidebarMenu.Back` trail | — |
-| `sidebarMenu.backTo` | `Back to {label}` | the rail or link `SidebarMenu.Back` naming its destination | the `Back` default slot |
-| `sidebarMenu.open` | `Open submenu` | announced drill arrow of a row with no label text | the row `label` |
-| `sidebarMenu.openNamed` | `Open {label} menu` | announced drill arrow | the row `label` |
-| `sidebarMenu.expand` | `Expand` | announced inline arrow, collapsed, of a row with no label text | the row `label` |
-| `sidebarMenu.expandNamed` | `Expand {label}` | announced inline arrow, collapsed | the row `label` |
-| `sidebarMenu.collapse` | `Collapse` | announced inline arrow, expanded, of a row with no label text | the row `label` |
-| `sidebarMenu.collapseNamed` | `Collapse {label}` | announced inline arrow, expanded | the row `label` |
-| `sidebarMenu.filterPlaceholder` | `Filter…` | placeholder of the `SidebarMenuFilter` field | `placeholder` |
-| `sidebarMenu.filterNamed` | `Filter {label}` | accessible name of the `SidebarMenuFilter` field | — |
-| `sidebarMenu.switchLevel` | `Go to another section` | accessible name of the `SidebarMenuFilter` level picker | — |
-| `sidebarMenu.filterScope` | `Search scope` | accessible name of the `SidebarMenuFilter` scope switch | — |
-| `sidebarMenu.filterScopeLevel` | `In {label} · {count}` | scope option for the current level | — |
-| `sidebarMenu.filterScopeAll` | `Everywhere · {count}` | scope option for the whole tree | — |
-
-- Formatting: the counts in the scope switch are formatted with `Intl.NumberFormat` in the provider's locale (`formatNumber` of `useLocale`). A row's `tagValue` is shown as given; a count in it is formatted by the consumer with `Intl.NumberFormat`.
-- Language of parts: a row's `lang` (or `SidebarMenuNode.lang`) marks a label in another language than the page.
-
-## Right-to-left
-
-- Icons: directional item icons mirror (`directionalIconClass`); the sub-trigger chevron and the `SidebarMenuBack` chevron mirror (`rtl:-scale-x-100`); the trail separators are directional glyphs the stylesheet mirrors, so the trail reads right to left.
-- Keyboard: `ArrowRight` opens a submenu and `ArrowLeft` closes it (and goes back from a drilled-in panel), swapped under `dir="rtl"` (`logicalArrowKey`).
-- Motion: drill-in panels and pop-out submenus slide toward the end (`rtl:` variants flip every `translate-x`).
-- User data: row labels are the consumer's text and inherit the page direction; a label in another script than the page sets `lang` on its row (see Accessibility). The level label inside the scope switch's `In {label} · {count}` is wrapped in Unicode isolates (U+2068 … U+2069), so a label in the other direction cannot reorder the count. The path titles of the Everywhere results join labels with ` / `, which points neither way.
-
-## Responsive
-
-- Container queries: none. The menu has no breakpoints of its own: it fills the width its host gives it, and every row is full width.
-- Narrow host: labels truncate on one line with an ellipsis; inside a `Sidebar` collapsed to its icon rail (`collapsible="icon"`) the rows draw their icon alone, with the label in a `Tooltip` (see States).
-- Touch: rows are 32 px tall on a fine pointer and 44 px (`pointer-coarse:min-h-11`) on a coarse one, full-row width; the hover ghost layer has no touch-only meaning, and the rail tooltip also opens on focus.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom; the indent is two fixed steps at most (two levels), so a nested label keeps its width.
-- Scope switch: a `fluid` `ToggleGroup` that shares the filter's width between its two options; a long `In <level> · <n>` wraps inside its option (`ToggleGroup` labels break anywhere) and never scrolls sideways. Its options take `ToggleGroup`'s own touch target, 44 px on a coarse pointer.
-
-## v-model
-
-| Model | Type | Default | Emits | Notes |
-| --- | --- | --- | --- | --- |
-| `v-model:path` | `string[]` | `[]` | `update:path` | `v-model:path` — the drill stack as ancestor node ids, outermost first. Empty at the root level. **Persist it when the host remounts** (and always when a drill row navigates, which remounts the shell in most routers) or the level closes on the very navigation that opened it. A stack supplied this way is restored **with its label, its trigger, and its entrance**: every drill sub announces the first two to the root when its trigger mounts (not only when pushed), so the restored level still names itself in the a11y tree, `SidebarMenu.Back` can still name it as a destination from a deeper level, and popping still returns focus to the row that owns it; and the level _arrives_ rather than simply being there — see the restored-level row in Motion. |
-| `v-model:openKeys` | `string[]` | `[]` | `update:openKeys` | `v-model:openKeys` — ids of the inline subs currently open. Persist it when the host remounts, or expansion resets and one sub appearing to close another. |
-
-## States
-
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `current page` (the `active` prop), `disabled`
-- `data-state` values: `open` | `closed`, on `Sub`, `SubTrigger` and `SubContent`. A `Group` has none: it never closes.
-- `data-type` values: `inline` | `drill`, on `SubTrigger` and `SubContent`. On a trigger they sit on its root, which is always the row **box** holding its label control and its arrow.
-- `data-active` mirrors the `active` prop on `SidebarMenu.Item` (on the `li` and on its link or button, which also carries `data-disabled` and, with an `icon`, `data-icon`; the row styles switch on these, not on class bindings)
-- `data-disabled` mirrors the `disabled` prop on `SidebarMenu.Item` and `SubTrigger` (on the row box and on its label alike, so a test can read it from either)
-- `data-level` on `SubContent`: nesting depth, drives the indent step
-- Filtered: while `SidebarMenuFilter` holds a query, the current level renders only the matching rows (of the level, or of the whole tree grouped by path when the scope is `Everywhere`), and its `ListState` announces the count or shows `No matches`
-- `data-node-id` on a `Sub` rendered from `groups`: carries the `SidebarMenuNode.id` so `update:path` reports real node ids rather than generated ones
-- Empty: `groups` is `[]` and the `default` slot is empty: the root renders nothing; the empty message belongs to the host shell, not the menu.
-- Not states of this component: `loading`, `error`, `readonly` and `invalid`. The menu draws a tree it is handed and fetches nothing, so a host that loads its tree draws its own placeholder rows (`Skeleton`) and its own failure; a navigation row is never read-only or invalid, only `disabled`.
-- Icon rail: inside a `Sidebar` collapsed with `collapsible="icon"` (read from the sidebar context with `inject(SidebarInjectionKey, null)`; a menu anywhere else is unaffected), `SidebarMenu.Item` carries `data-rail`, centres its icon in a 32 px box, renders its label screen-reader-only and shows it in a `Tooltip`, and drops its tag; a `SidebarMenu.Item` without an icon and an inline `SubTrigger` (which never has an icon) are hidden, an inline `SubContent` is hidden, a `Group` title becomes screen-reader-only (it still names the section), and a drill `SubTrigger` shows its icon in a `Tooltip` with no arrow: activating it expands the sidebar, then pushes its level.
-
-## Accessibility
-
-- Keyboard map: `Tab` / `Shift+Tab` move between rows; `Enter`/`Space` activates a row, toggles an inline `Sub`, or pushes a drill level; `ArrowRight` expands a collapsed inline `Sub` or pushes a drill level; `ArrowLeft` collapses an expanded inline `Sub`, or pops one drill level when the current level is not the root; `Escape` pops one drill level. In the `SidebarMenuFilter` field: `Escape` clears a non-empty query before it pops anything, `ArrowLeft` / `ArrowRight` move the caret, `ArrowDown` moves to the first row shown, `Enter` with a query activates the first matching row; the field is named `Filter <level>`, the picker button `Go to another section`, the scope switch `Search scope`, and the result count is announced through `ListState`.
-- ARIA:
-  - The root renders a plain container with `role="navigation"` and `aria-label` from `ariaLabel`. It does **not** render `<nav>`: the menu is injected into a host that may already be a `<nav>` landmark (`Sidebar` is), and nesting landmarks duplicates them in the landmark list. When the host provides the landmark, the consumer suppresses the role by passing `role="presentation"`, and **the name goes with the role**: the root renders no `aria-label` under `role="presentation"` / `"none"`, because ARIA prohibits naming a presentational element and the a11y tree drops the name anyway. The consumer therefore suppresses the landmark with one attribute rather than remembering to unset `ariaLabel` as well.
-  - `Group` is a `<section>` named by its title through `aria-labelledby` (id from `useId()`), or by `aria-label` when there is no visible title. It exposes **no** `aria-expanded` and contains no control: the title is text.
-  - An inline `SubTrigger` puts `aria-expanded` + `aria-controls` on **whichever control expands the children** (its arrow when an `href` makes the label a link, the label itself otherwise) and never on both. When the label owns them the arrow is `aria-hidden` + `tabindex="-1"`: a redundant pointer target, not a second announced control. An announced arrow is named `Expand <label>` / `Collapse <label>`, so the state is given twice over: by the name it moves to and by `aria-expanded`.
-  - A drill `SubTrigger` carries **no** `aria-expanded` on any control: it replaces the view rather than expanding one. An announced drill arrow is named `Open <label> menu`. On push, focus moves to the last crumb of the level's `Back` trail and the pushed `<ul>` takes `aria-label` from the trigger's label; on pop, focus returns to whichever control pushed it. A level that is not current carries **both `aria-hidden` and `inert`** while it is still mounted for the slide, so it leaves the accessibility tree and the tab order together (the pattern Kumo's `SlidingViews` uses).
-  - `Back` is a `<nav aria-label="Menu path">` with an ordered list: each crumb is a `<button>` named by its visible text (2.5.3 Label in Name), the separators are `aria-hidden`, and the current level carries `aria-current="location"`. In the icon rail it is one `<button>` named `Back to <level>`.
-  - With an `href`, `Back` is an `<a href>` instead, named the same way by its visible text: a native link, so `Enter` follows it and `Space` does not (the button's `Enter` / `Space` pop does not apply), and it is in the tab order at the root level as at a drilled one. It carries no `aria-current`, because it never points at the page the reader is on.
-  - An active `SidebarMenu.Item` rendered as an anchor carries `aria-current="page"`; a disabled row carries `aria-disabled` and is removed from the tab order.
-  - In a sidebar icon rail every visible row keeps its label as its accessible name (visually hidden, not removed); the `Tooltip` repeats it on hover and focus toward the inline end (`left` under `rtl`), and takes the row's `lang`, so the rail tooltip of an English-only row on a translated page is marked too.
-  - A row whose label is in another language than the page (an English-only area named in a translated menu) sets `lang` on `SidebarMenu.Item` / `SidebarMenu.SubTrigger`, or on its `SidebarMenuNode` in data-driven mode; the label element carries the `lang` attribute so a screen reader switches voice for that name only (3.1.2 Language of Parts).
-  - The connector rail and every chevron are `aria-hidden="true"`: decorative, and the indentation already conveys the hierarchy.
-- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.

@@ -35,8 +35,7 @@
  "useWhen": [
   "Use Table for records that share columns when you compose the rows by hand; for any console list of resources people scan, sort and act on, pass `data` + `columns` to DataTable, which renders through these parts.",
   "A small, static table, or one whose cells need a layout the column model cannot express: compose `Table.Header` / `Table.Row` / `Table.Cell` by hand. The root loads no engine.",
-  "The parts of a DataTable: the toolbar controls and cell presets go in its slots, each imported from its own entry (`@aziontech/ui/table-search`, `@aziontech/ui/table-cell-status`).",
-  "Use Table for read-and-act content; for repeated records pass `data` + `columns` to `data-table`, and when people edit cells in place use `data-grid`."
+  "The parts of a DataTable: the toolbar controls and cell presets go in its slots, each imported from its own entry (`@aziontech/ui/table-search`, `@aziontech/ui/table-cell-status`)."
  ],
  "avoidWhen": [
   "Repeated records with sorting, selection, paging, filtering, virtual rows or tree rows: use `data-table` (`data` + `columns`).",
@@ -57,12 +56,11 @@
   "`listing-table-section`: marketing section that composes a DataTable for a linked preview of a list."
  ],
  "bestPractices": [
-  "Compose `Table` by hand only for small, static tables; for repeated data use `data-table`, which renders through these parts.",
   "Mark the row-actions cell `type=\"action\"` with `frozen=\"end\"` so it pins to the trailing edge, and give the principal cell `principal` (or `grow=\"2\"`).",
   "Name the table: a `Table.Caption` labels it (`aria-labelledby`), or pass `aria-label` on the root.",
   "Draw a category (an environment, a type, a tier) with `TableCellCategory`, never a coloured `Tag`: one status chip per row, and the category stays neutral.",
   "Give `TableCellTime` dates from your data. Where the text must not depend on when it renders (an example, a test, a server render the browser hydrates), set `now` on the app's `ConfigProvider` and count sample dates back from that constant; never build them from `Date.now()` / `new Date()` in setup.",
-  "Import the root alone from `table-root`, or each part from its own entry (`table-row`), when only a few parts are used."
+  "When only a few parts are used, import the root alone from `table-root` and each part from its own entry (`import TableRow from '@aziontech/ui/table-row'`): the tree-shaking path."
  ],
  "props": [
   {

@@ -1,6 +1,6 @@
 # Flow Diagram API
 
-> The sections of [Flow Diagram](../flow-diagram.md) this page holds in full: props, events and slots, the API of each part, Internationalization, Right-to-left, Responsive.
+> The sections of [Flow Diagram](../flow-diagram.md) this page holds in full: props, events and slots, the API of each part.
 
 ## Props
 
@@ -125,35 +125,3 @@ Import: `import FlowDiagramBind from '@aziontech/ui/flow-diagram-bind'` (compani
 | `options` | `FlowDiagramBindOption[]` | `[]` | Existing resources the menu offers. |
 | `value` | `string` | `''` | The option the node is bound to; empty when the slot is unbound. |
 | `removable` | `boolean` | `false` | Offers Remove while the node is bound. |
-
-## Internationalization
-
-| Key | English source | Override prop |
-| --- | --- | --- |
-| `flowDiagram.label` | Diagram | `ariaLabel` |
-| `flowDiagram.notBound` | Not bound | node `status` |
-| `flowDiagram.bind` / `change` / `remove` / `create` / `apply` / `cancel` | Bind {kind} / Change {kind} / … / Cancel | — |
-| `flowDiagram.pending` / `existing` / `noOptions` / `copy` | Pending / Existing / No options yet. / Copy {field} | — |
-| `flowDiagram.details` | Details | — |
-| `flowDiagram.connectsTo` / `over` / `stepLink` / `danger` / `warning` | Connects to {names} / {name} over {label} / {name} (step {step}) / {name}, at risk / {name}, with a warning | — |
-| `flowDiagram.show` / `hide` / `resources` / `times` | Show {title} / Hide {title} / {count} resources / ×{count} | — |
-| `flowDiagram.layout` / `graph` / `list` / `zoom` / `zoomIn` / `zoomOut` / `resetZoom` / `fit` / `viewport` | Diagram layout / Graph / List / Zoom / Zoom in / Zoom out / Reset zoom, now {level} / Fit the diagram / Diagram canvas | — |
-| `flowDiagram.focusSelection` / `arrange` / `undo` / `lock` / `move` / `resetLayout` | Zoom to the selected node / Arrange / Undo the last move / Lock the nodes in place / Move {name} / Reset the layout | — |
-| `flowDiagram.snap` / `menu` / `zoomTo` / `putBack` / `actualSize` | Snap to the grid / Diagram actions / Zoom to {name} / Put {name} back in place / Zoom to 100% | — |
-| `flowDiagram.emptyTitle` / `loading` | Nothing is connected yet. / Loading the diagram | `empty` slot |
-| `flowDiagram.errorTitle` / `retry` | Couldn't load the diagram / Try again | — |
-
-- Formatting: the connection list uses `Intl.ListFormat` (unit) through `useLocale`; metrics and labels arrive formatted.
-
-## Right-to-left
-
-- Logical utilities only; the engine reads `direction`, mirrors elbows and ports, and puts the rail and its labels on the inline start. The overflow fade reads the scroll offset as a magnitude and flips its gradient under `rtl:`. Titles, descriptions, field values and item values keep `dir="auto"` for their own text and align with `text-align: match-parent` (with the `-webkit-` form), so an English subtitle on a right-to-left page sits on the same edge as its title and icon.
-
-## Responsive
-
-- Data mode: `responsive` measures the graph (a ResizeObserver on the box and the canvas, re-checked when either resizes or the data changes) and draws it when the whole row fits at 80% zoom or the box is at least 64rem wide; otherwise it shows the list, nodes and groups stacked in reading order, each node naming what it connects to (`__targets`, with the label, the step and the risk), so every edge stays readable on a phone. The resolved layout is `data-row` on the `flow-diagram-map` part (`data-stacked` when it is the list).
-- In the graph the diagram zooms to fit down to 80%, then pans; the zoom controls, Control and the wheel, a trackpad pinch and the `+` and `-` keys go to 20% and back to 150%. On a coarse pointer it starts at 100%, pans with a sideways drag and zooms with two fingers, while a vertical swipe scrolls the page.
-- The root is a flex column and the canvas grows into it: give the diagram a height, or `class="flex-1"` in a flex column, and the canvas fills it, with the graph centred and the controls on its bottom edge (an immersive canvas).
-- `horizontal` always draws the graph; `vertical` always shows the list, capped at `var(--container-xl)` and centred.
-- `uniform` gives every data card one size: one width in the graph and one height in both the graph and the list (the request path of the error page).
-- Composed mode keeps its own row and rail: the row stays only when every step fits, the rail is capped at `var(--container-xl)`, and an overflowing row fades the inline edge that still has content (`data-overflow-start`, `data-overflow-end`), in the text direction.

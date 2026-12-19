@@ -1,8 +1,8 @@
 # DetailVersion API (`detail/detail-version`)
 
-> The sections of [DetailVersion](../detail-version.md) this page holds in full: Asked as, Building blocks, Data, Live on API v6, Copy, States, Variants.
+> The sections of [DetailVersion](../detail-version.md) this page holds in full: Asked as, Building blocks, Data, Live on API v6, Copy, Variants.
 
-On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Live on API v6](#live-on-api-v6) · [Copy](#copy) · [States](#states) · [Variants](#variants)
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Live on API v6](#live-on-api-v6) · [Copy](#copy) · [Variants](#variants)
 
 ## Asked as
 
@@ -170,6 +170,8 @@ To go live, render the block from the version route and pass what the API return
 
 `saveVersion` passes the saved settings back through `savedSettings`, which clears the draft's dirty state; until then the leave guard still asks. `saveItem` sets `lists.<list>.saving` while it runs, then the new `records`, or `error` to keep the drawer open with the reason. A build or a revert runs in the run store (`useAsyncRun().startRun({ kind: 'build', label, href }, work)`), so its toast keeps reporting when the user leaves the page; the page sets `building` while the build runs.
 
+Then delete `sample.ts` and its import.
+
 ## Live on API v6
 
 This repository holds no pinned API v6 contract. Every mapping below is per the console review; a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
@@ -219,27 +221,6 @@ The ten state names and which lifecycle model a resource follows are not pinned 
 - **Setting rows:** a noun title and one sentence with a period, e.g. "Active" with "When disabled, the resource stops serving traffic."
 - **History:** "Current version", an empty changes line, e.g. "No changes yet. Each change you save shows up here.", description placeholder "What changed in this version?".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
-
-## States
-
-- Draft: the default render, a version with `state: 'draft'` on its Settings tab, with the Editable tag and the Save and build split button in the version bar.
-- Deployed: `version-id` on the version with `state: 'deployed'`, the read-only Settings tab and the version bar offering Redeploy with New version in its menu.
-- UnknownState: a version whose state the app could not map (`state: 'unknown'`) with a `readonly-reason`: the read-only Settings tab with that reason, a neutral Unknown state StatusIndicator and no action.
-- Revert: `version-id` on an earlier version with `state: 'ready'` and `history-open`, read-only, Revert to <id> in the bar and a confirmation with the `revertDiff`; `reverting` shows the run.
-- VersionHistory: `history-open` on the draft, the current version, the empty changes entry and the five newest earlier versions.
-- EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments. The page's `ConsoleLayout.Breadcrumb` ends on two control crumbs, environment then version, each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag` and Add environment in the action row under the list (`actionLabel`); picking an environment moves the version crumb to the version live there, and each version option says where it is live (Live in Production). The environment always comes before the version, because a version is chosen within an environment.
-- Building: `building` on the draft: the settings read-only, a `Spinner`, Building ADA8FMMR… and Cancel build in the version bar.
-- Loading: `loading`, the resource page wire in one busy status region.
-- Error: `error`; 401 or 403 the permission state with the request ID, 404 not found, anything else the error with Retry.
-- Creating: `creating` on the deployed AEO25I38, the workspace as `Skeleton` wires and the version bar busy.
-- LiveUnknown: `live-unknown-reason` set and no deployed version; Deploy <id> behind a confirmation in place of Revert.
-- NotFound: a version that does not exist, a bordered `EmptyState` with View versions.
-- Loading: `loading` with no `versions` yet. The trail keeps Resources and the resource, and the resource page wire stands in for the workspace while the announcer reads "Loading version."; the sample never shows.
-- Error: `error` set to the failed request. The same trail, then the failure by status: no access for 401 or 403, not found for 404, otherwise the message with Retry, which emits `retry`; the parent sets `loading` and clears `error` while it fetches again.
-- Source: `tab="source"` with the built-in panel (or yours in the `#source` slot), the file list of the version bucket with its folder path and Open in Object Storage.
-- DeviceGroups: `tab="device-groups"` with the built-in panel (or yours in the `#device-groups` slot), the groups table and the add or edit drawer with the User-Agent expression.
-- CacheSettings: `tab="cache-settings"` with the built-in panel (or yours in the `#cache-settings` slot), the cache settings table and the add or edit drawer with Adaptive delivery and Device groups.
-- FunctionsInstances: `tab="functions-instances"` with the built-in panel (or yours in the `#functions-instances` slot), the instances table and the add or edit drawer with the function `Select` and its arguments.
 
 ## Variants
 

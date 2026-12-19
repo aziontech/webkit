@@ -15,7 +15,7 @@
   "@aziontech/ui/prompt-input-access-picker",
   "@aziontech/ui/prompt-input-tools"
  ],
- "purpose": "The composer of a generative AI chat (ChatGPT, Claude.ai and Gemini composers, AI Elements PromptInput, Cloudscape prompt input): a text area that grows with the prompt up to `maxRows`, a toolbar under it, files attached by a button, by dropping them on the box or by pasting them, a model and mode picker, dictation, a voice-conversation control that stands in for Submit while the prompt is empty, a Submit control that becomes Stop while a response is generated, a secondary row under the box (a context picker, tools, links), an optional character limit with a counter, and constraint text under it all. Enter submits on a fine pointer; Shift+Enter adds a line; on a coarse pointer (a phone keyboard) Enter adds a line and Submit sends; an IME composition never submits. It is controlled: the owner holds the text and the files, receives `submit` with the trimmed prompt, its references and its files, and clears them. While `status` is `pending` or `streaming` the reader can keep typing the next prompt, but cannot submit it until the response ends or they press Stop. With `queueable` the owner keeps a queue of prompts to send after the response (TanStack AI `useChat` queues a `sendMessage` made while it streams): Submit then stays beside Stop, and Enter or Submit sends the next prompt into that queue while Stop still ends the response. The anatomy is composed by the app: the root draws the box, the text area, Submit / Stop / voice and the file tokens; the controls the app wants (attach, dictate, model, context, tools) are sub-components it places in the `actions`, `end` and `footer` slots. Each reads the composer through `provide` / `inject`, so the app wires nothing but its own values. At rest it is one floating bar (Attach `+`, the text, the `end` controls, Submit, voice or Stop) on a translucent raised surface with a shadow and a backdrop blur, so a thread can scroll under it. A second line, attached files or references, or an open shortcut menu stack it into two rows (text on its own row) until the prompt is cleared.",
+ "purpose": "The composer of a generative AI chat (ChatGPT, Claude.ai and Gemini composers, AI Elements PromptInput, Cloudscape prompt input): a text area that grows up to `maxRows` over a toolbar, files attached by a button, a drop or a paste, a model and mode picker, dictation, a voice control in place of Submit while the prompt is empty, Submit that becomes Stop while a response is generated, a secondary row (context, tools, links), an optional character limit with a counter, and constraint text under it all. Enter submits on a fine pointer; Shift+Enter adds a line; on a coarse pointer (a phone keyboard) Enter adds a line and Submit sends; an IME composition never submits. It is controlled: the owner holds the text and the files, receives `submit` with the trimmed prompt, its references and its files, and clears them. While `status` is `pending` or `streaming` the reader can keep typing the next prompt, but cannot submit it until the response ends or they press Stop. With `queueable` the owner keeps a queue of prompts to send after the response (TanStack AI `useChat` queues a `sendMessage` made while it streams): Submit then stays beside Stop, and Enter or Submit sends the next prompt into that queue while Stop still ends the response. The anatomy is composed by the app: the root draws the box, the text area, Submit / Stop / voice and the file tokens; the controls the app wants (attach, dictate, model, context, tools) are sub-components it places in the `actions`, `end` and `footer` slots. Each reads the composer through `provide` / `inject`, so the app wires nothing but its own values. At rest it is one floating bar (Attach `+`, the text, the `end` controls, Submit, voice or Stop) on a translucent raised surface with a shadow and a backdrop blur, so a thread can scroll under it; what stacks it into two rows is under States (`data-multiline`).",
  "setup": null,
  "useWhen": [
   "The input of any conversation with the generative AI assistant.",
@@ -28,25 +28,23 @@
   "A file upload form: `file-dropzone` with `file-token-group` in a `field`."
  ],
  "related": [
-  "`textarea`: the form control; this one has no visible label and submits on Enter.",
+  "`textarea`: the form control; the composer has no visible label and submits on Enter.",
   "`conversation`: the log above it; only the log scrolls.",
   "`suggestion-group`: prompts the reader can send without typing.",
-  "`file-token-group`: the list of files in a form or a dropzone; the composer does not render through it (its own one-line files part, see Decisions), but takes its item type (`FileTokenGroupItem`) and its `fileTokenGroup` messages.",
-  "`file-dropzone`: the drop target for a page-wide drop; the composer box is its own drop target.",
-  "`dropdown-menu`: what the context picker, the tools and the \"+\" menu open.",
-  "`popover`: what the model picker and the access picker open (a `dialog` on a narrow composer for the model picker).",
-  "`select` (`variant=\"ghost\"`): a plain single choice the app adds to the toolbar itself."
+  "`file-token-group`: a form's or dropzone's file list; the composer draws its own one-line files (see Decisions) but takes its item type (`FileTokenGroupItem`) and `fileTokenGroup` messages.",
+  "`file-dropzone`: a page-wide drop target; the composer box is its own.",
+  "`dropdown-menu`: opened by the context picker, the tools and the \"+\" menu.",
+  "`popover`: what the model picker and the access picker open.",
+  "`select` (`variant=\"ghost\"`): a plain single choice the app adds to the toolbar."
  ],
  "bestPractices": [
-  "Placeholder is a suggested question with no end punctuation (`Ask a question`); never the only instruction.",
-  "Put the disclaimer and the shortcuts in `hint`, not in the placeholder. Say why the composer is disabled with `disabledReason`, not in the placeholder or `hint`.",
-  "Set `status` from the request so Submit turns into Stop; wire `stop` to abort it.",
-  "Set `queueable` only when the owner queues what is sent while a response runs, and shows the queue (`PromptQueue` above the composer) so the reader can remove a prompt before it is sent.",
-  "Clear `v-model` and `v-model:files` in the `submit` handler and keep focus in the input.",
-  "Use `maxLength` only when the backend has a limit; the counter is the warning, and it stays hidden until the prompt reaches 80% of the limit, so a resting composer shows no number.",
-  "Default to the full composer in blocks and new AI surfaces (`PromptInput.AttachButton` in `actions`, `PromptInput.ModelPicker` and `PromptInput.DictateButton` in `end`, `voice`, `PromptInput.ContextPicker` in `footer`, the tools in one place only, the \"+\" menu (`PromptInput.AttachButton` with `tools`) or `PromptInput.Tools` in `footer`, never both, since each lists the enabled tools as chips, and the disclaimer in `hint`); omit a control only when the product explicitly does not offer that capability. Attach goes first at the inline start; model, dictate and Submit at the inline end, in that order; the secondary row holds what is not about this prompt (where the chat lives, the tools, a link to the desktop app).",
-  "Show the upload state on each file (`loading`, `progress`, `error`); Submit waits for them.",
-  "Set `voice` only when the product has a voice conversation; Submit replaces it as soon as there is something to send."
+  "Placeholder: a suggested question without end punctuation (`Ask a question`), never the only instruction (it disappears on typing). Disclaimer and shortcuts go in `hint`; why it is disabled goes in `disabledReason`, not the placeholder or `hint`.",
+  "Set `status` from the request so Submit turns into Stop; wire `stop` to abort it. Clear `v-model` and `v-model:files` in the `submit` handler; keep focus in the input.",
+  "Set `queueable` only when the owner queues prompts sent during a response and shows it (`PromptQueue` above the composer) so the reader can remove one before it sends.",
+  "Set `maxLength` only when the backend has a limit; the counter is the warning.",
+  "Default to the full composer in blocks and new AI surfaces, omitting only what the product explicitly does not offer: `PromptInput.AttachButton` in `actions` (first at the inline start); `PromptInput.ModelPicker` then `PromptInput.DictateButton` in `end` (then Submit, at the inline end); `voice`; `PromptInput.ContextPicker` in `footer`; the disclaimer in `hint`. Tools go in the \"+\" menu (`PromptInput.AttachButton` with `tools`) or `PromptInput.Tools` in `footer`, never both (each shows enabled tools as chips). `footer` holds what is not about this prompt (where the chat lives, tools, a desktop-app link).",
+  "Show each file's upload state (`loading`, `progress`, `error`).",
+  "Set `voice` only when the product has a voice conversation."
  ],
  "props": [
   {

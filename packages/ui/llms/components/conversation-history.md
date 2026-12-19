@@ -108,13 +108,12 @@ Props, events and slots, with their types and defaults: [conversation-history/ap
 - Projects: one folder row per project (`az-folder`, `az-folder-open` expanded) whose chats indent under it, or `No chats in this project yet.`; a `projectId` matching no project stays outside. Organize (two or more projects) opens a `DropdownMenu` with Sort by, Recent activity and Name.
 - Search: matching projects and sections show expanded with only their matches; the models do not change.
 - Row end: the age (`showTime`, narrow units in the active locale, `now` under a minute), a lock glyph (`locked`), a `Spinner` (running) or `az-circle-alert` in `var(--text-danger)` (error).
-- Pull request state: the item field is `state` (`open | merged | closed`), not `status`, because the closed `status` set (`pending · running · success · error · canceled · skipped`) holds neither `merged` nor `closed`. The state glyph carries it as `data-pr-state` (`open`, `merged`, `closed`), not `data-state`, which is reserved for `open | closed`.
+- Pull request state: the item field is `state` (`open | merged | closed`), not `status`, whose closed set (`pending · running · success · error · canceled · skipped`) has neither `merged` nor `closed`. The state glyph carries it as `data-pr-state`, not `data-state` (reserved for `open | closed`).
 - Not applicable: `disabled`, `readonly` and `invalid` (the list takes no value input of its own; the search and rename fields are `Input`s).
-- Project actions: New chat (`az-square-pen`) and More (ghost): Pin project, Project settings, then Delete project in danger; each names itself in a `Tooltip` (`New chat`, `More actions`). The Projects header controls, Organize (`az-filter`) and New project (`az-plus`), sit in the same column as the row actions (4 px from the end) with `Organize projects` and `New project` tooltips; the toolbar New project and New chat (`az-square-pen`) buttons carry their tooltips too. The New chat row uses `az-square-pen`: the pen over a square marks New chat only; Rename keeps the plain `az-pencil`. Every tooltip opens at the inline end of its control (`side="end"`), centred on it, so it falls beside the panel instead of over the rows above.
+- Project actions: New chat (`az-square-pen`) and More (ghost): Pin project, Project settings, then Delete project in danger; with `Tooltip`s `New chat` and `More actions`. The Projects header controls, Organize (`az-filter`) and New project (`az-plus`), sit in the row actions' column (4 px from the end) with `Organize projects` and `New project` tooltips; the toolbar New project and New chat buttons have tooltips too. `az-square-pen` marks New chat only (row, project, toolbar); Rename keeps `az-pencil`. Every tooltip opens at the inline end of its control (`side="end"`), centred, beside the panel instead of over the rows above.
 - Rename: the row becomes an `Input` holding the title; Enter or blur saves a changed, non-empty title, Escape cancels; Enter and Escape return focus to the row.
 - Cut-off title: a chat or project title cut off by the row (its `scrollWidth` above its `clientWidth`, measured when the pointer enters the row or focus enters it) shows the full title in a `Tooltip` at the inline end of the row; a title that fits shows none. No native `title` attribute.
-- Empty: `No conversations yet.`; no match: `No conversations match “{query}”.` (`__state__no-match`). Loading: `aria-busy` and five skeleton rows (`__state__loading`).
-- Load states: the list renders its loading, failed, empty and no-match states through the shared `ListState` part at `size="medium"` (test id `__state`, so its parts are `__state__loading`, `__state__error`, `__state__retry`, `__state__empty` and `__state__no-match`), the list state contract every Azion UI list follows; it never draws them by hand. Precedence is loading, then error, then no match, then the rows or empty. `loading` puts five skeleton rows of the menu-row height in ListState's `loading` slot. Every other state is the small `EmptyState` ListState draws (centred, `role="none"`, because ListState announces the state), in a region at least as tall as the five loading rows that fills the rest of the list's height. Empty (no data): `emptyIcon` `az-comments`, `No conversations yet.` and its description, below the Projects section when the list has projects but no chats. A failed load (`error` set) is never shown as empty: the rows, projects and notes give way to the danger block, `az-circle-alert` over `errorTitle` (`conversationHistory.errorTitle`) and the `error` message, with ListState's secondary Try again button that emits `retry`; it is always shown, and the app answers it by loading again. No match: a search that matches no title gives way to ListState's no-match block, with no adornment, `No conversations match “{query}”.`, kept apart from the empty and the failed state. Not enough data: one conversation is still data, so there is no separate not-enough-data state.
+- Load states: loading, failed, empty and no-match render through the shared `ListState` part at `size="medium"` (test id `__state`; parts `__state__loading`, `__state__error`, `__state__retry`, `__state__empty`, `__state__no-match`), never by hand. Precedence: loading, error, no match, then the rows or empty. `loading` sets `aria-busy` and puts five skeleton rows of the menu-row height in ListState's `loading` slot. Every other state is the small `EmptyState` ListState draws (centred, `role="none"`, since ListState announces it) in a region at least as tall as the five loading rows, filling the rest of the list's height. Empty (no data): `emptyIcon` `az-comments`, `No conversations yet.` and its description, below the Projects section when there are projects but no chats. A failed load (`error` set) is never shown as empty: rows, projects and notes give way to the danger block, `az-circle-alert` over `errorTitle` (`conversationHistory.errorTitle`) and the `error` message, with ListState's secondary Try again button, always shown, that emits `retry`; the app answers by loading again. No match: a search matching no title shows ListState's no-match block, no adornment, `No conversations match “{query}”.`, apart from the empty and failed states. Not enough data: one conversation is still data, so no separate state.
 
 ## Accessibility
 
@@ -126,7 +125,7 @@ Props, events and slots, with their types and defaults: [conversation-history/ap
 - Announcements go through `ListState` (on `useListState`) and the page's one polite region (`useAnnouncer`), never a live region of its own: `listState.loading` when loading starts; when it ends, the row count (`listState.count`), `conversationHistory.emptyTitle` with no data, or the `error` message after a failed load; and while a search narrows the list, the count of matching chats (`2 results`) or `conversationHistory.noMatch` on each change.
 - The toolbar Search is a `SearchTrigger` (`aria-keyshortcuts`); the search field is a `searchbox` named `Search conversations`; the rename field is named `Rename <title>`.
 - Extension points: the root carries `data-slot="conversation-history"` and the `data-testid` fallback `conversation-history` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `ConversationHistoryProps` is exported with the unions it uses (`ConversationHistoryItem`, `ConversationHistoryProject`, `ConversationHistoryPullRequest`, `ConversationHistoryPullRequestState`, `ConversationHistoryStatus`, `ConversationHistoryGroupBy`, `ConversationHistorySection`, `ConversationHistoryProjectSort`); the chat row carries `data-slot="conversation-history-item"`.
-- Focus after a delete: when the removed row took focus with it, focus moves to the row in its place, else the last, else the list (`tabindex="-1"`). A modal that held focus as the row went (the app's delete confirmation) counts the same: the stop it falls back to, since the row it would return to is gone, gives way to the row in its place.
+- Focus after a delete: when the removed row took focus with it, focus moves to the row in its place, else the last, else the list (`tabindex="-1"`). The same holds when a modal held focus as the row went (the app's delete confirmation): focus goes to the row in its place, not to the gone row.
 
 ## Right-to-left
 
@@ -145,7 +144,71 @@ Props, events and slots, with their types and defaults: [conversation-history/ap
 
 ## Internationalization
 
-In full on the API page: [conversation-history/api.md](conversation-history/api.md#internationalization).
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `conversationHistory.label` | `Conversation history` | `ariaLabel` |
+| `conversationHistory.today` | `Today` | — |
+| `conversationHistory.yesterday` | `Yesterday` | — |
+| `conversationHistory.previous7` | `Previous 7 days` | — |
+| `conversationHistory.previous30` | `Previous 30 days` | — |
+| `conversationHistory.older` | `Older` | — |
+| `conversationHistory.emptyTitle` | `No conversations yet.` | — |
+| `conversationHistory.emptyDescription` | `Your chats with the assistant appear here after you ask it something.` | — |
+| `conversationHistory.errorTitle` | `Could not load the conversations` | — |
+| `conversationHistory.delete` | `Delete {title}` | — |
+| `conversationHistory.newChat` | `New chat` | — |
+| `conversationHistory.search` | `Search conversations` | — |
+| `conversationHistory.noMatch` | `No conversations match “{query}”.` | — |
+| `conversationHistory.projects` | `Projects` | — |
+| `conversationHistory.recents` | `Recents` | — |
+| `conversationHistory.newProject` | `New project` | — |
+| `conversationHistory.organizeProjects` | `Organize projects` | — |
+| `conversationHistory.sortBy` | `Sort by` | — |
+| `conversationHistory.sortRecent` | `Recent activity` | — |
+| `conversationHistory.sortName` | `Name` | — |
+| `conversationHistory.projectEmptyTitle` | `No chats in this project yet.` | — |
+| `conversationHistory.pinned` | `Pinned` | — |
+| `conversationHistory.working` | `Working` | — |
+| `conversationHistory.settled` | `Settled` | — |
+| `conversationHistory.failed` | `Failed` | — |
+| `conversationHistory.locked` | `Locked` | — |
+| `conversationHistory.justNow` | `now` | — |
+| `conversationHistory.searchChats` | `Search chats` | — |
+| `conversationHistory.pin` | `Pin` | — |
+| `conversationHistory.unpin` | `Unpin` | — |
+| `conversationHistory.pinTitle` | `Pin {title}` | — |
+| `conversationHistory.unpinTitle` | `Unpin {title}` | — |
+| `conversationHistory.moreActions` | `More actions for {title}` | — |
+| `conversationHistory.rename` | `Rename` | — |
+| `conversationHistory.renameTitle` | `Rename {title}` | — |
+| `conversationHistory.share` | `Share` | — |
+| `conversationHistory.lock` | `Lock` | — |
+| `conversationHistory.unlock` | `Unlock` | — |
+| `conversationHistory.moveToProject` | `Move to project` | — |
+| `conversationHistory.archive` | `Archive` | — |
+| `conversationHistory.unarchive` | `Unarchive` | — |
+| `conversationHistory.remove` | `Delete` | — |
+| `conversationHistory.pinProject` | `Pin project` | — |
+| `conversationHistory.unpinProject` | `Unpin project` | — |
+| `conversationHistory.projectSettings` | `Project settings` | — |
+| `conversationHistory.removeProject` | `Delete project` | — |
+| `conversationHistory.newChatIn` | `New chat in {title}` | — |
+| `conversationHistory.more` | `More actions` | — |
+| `conversationHistory.branch` | `Branch` (spoken only) | — |
+| `conversationHistory.pullRequestCount` | `{count} pull request` / `{count} pull requests` (the tooltip) | — |
+| `conversationHistory.pullRequestCountOf` | `{count} pull request in {title}` / `{count} pull requests in {title}` (the button's name) | — |
+| `conversationHistory.pullRequestsOf` | `Pull requests of {title}` | — |
+| `conversationHistory.pullRequestOpen` | `Open` | — |
+| `conversationHistory.pullRequestMerged` | `Merged` | — |
+| `conversationHistory.pullRequestClosed` | `Closed` | — |
+| `conversationHistory.diffStat` | `{additions} lines added, {deletions} lines removed` (spoken only) | — |
+| `listState.loading` | `Loading` (spoken only) | — |
+| `listState.count` | `{count} result` / `{count} results` (spoken only) | — |
+| `listState.retry` | `Try again` | — |
+
+- Groups use calendar days in the browser's time zone; ages use `Intl.NumberFormat` narrow units of the active locale (`10m`, `15h` in English, `10 min` in Portuguese), minutes to years.
+- The pull request count, `+additions` and `−deletions` go through `Intl.NumberFormat` in the active locale; `#number` is an identifier and is not grouped.
+- Search compares with `toLocaleLowerCase`, project names sort with `localeCompare`, both in the active locale.
 
 ## Examples
 

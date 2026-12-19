@@ -1,6 +1,6 @@
 ---
 title: "Prompt Input"
-description: "The composer of a generative AI chat (ChatGPT, Claude.ai and Gemini composers, AI Elements PromptInput, Cloudscape prompt input): a text area that grows with the prompt up to `maxRows`, a toolbar under it, files attac…"
+description: "The composer of a generative AI chat (ChatGPT, Claude.ai and Gemini composers, AI Elements PromptInput, Cloudscape prompt input): a text area that grows up to `maxRows` over a toolbar, files attached by a button, a dr…"
 import: "@aziontech/ui/prompt-input"
 structure: composition
 stability: ga
@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/prompt-input.json
 
 # Prompt Input
 
-> The composer of a generative AI chat (ChatGPT, Claude.ai and Gemini composers, AI Elements PromptInput, Cloudscape prompt input): a text area that grows with the prompt up to `maxRows`, a toolbar under it, files attached by a button, by dropping them on the box or by pasting them, a model and mode picker, dictation, a voice-conversation control that stands in for Submit while the prompt is empty, a Submit control that becomes Stop while a response is generated, a secondary row under the box (a context picker, tools, links), an optional character limit with a counter, and constraint text under it all.
+> The composer of a generative AI chat (ChatGPT, Claude.ai and Gemini composers, AI Elements PromptInput, Cloudscape prompt input): a text area that grows up to `maxRows` over a toolbar, files attached by a button, a drop or a paste, a model and mode picker, dictation, a voice control in place of Submit while the prompt is empty, Submit that becomes Stop while a response is generated, a secondary row (context, tools, links), an optional character limit with a counter, and constraint text under it all.
 
 - Import (dot notation): `import PromptInput from '@aziontech/ui/prompt-input'`
 - Root only (tree-shakeable): `import PromptInputRoot from '@aziontech/ui/prompt-input-root'`
@@ -22,40 +22,23 @@ How it works, in full: [prompt-input/api.md](prompt-input/api.md#overview).
 
 ## Usage
 
+The controls Do places; `default.vue` adds the footer and voice.
+
 ```vue
 <script setup>
   import { ref } from 'vue'
-  import Button from '@aziontech/ui/button'
   import PromptInput from '@aziontech/ui/prompt-input'
 
   const prompt = ref('')
   const files = ref([])
   const status = ref('ready')
   const model = ref('sol')
-  const mode = ref('medium')
-  const context = ref('')
-  const tools = ref([])
-
-  const models = [
-    { value: 'sol', label: 'Sol 6.1', description: 'Best for everyday tasks' },
-    { value: 'terra', label: 'Terra 6.1', description: 'Fastest answers' }
-  ]
-  const modes = [
-    { value: 'low', label: 'Low' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'high', label: 'High' }
-  ]
-  const projects = [{ value: 'acme-store', label: 'acme-store', icon: 'az az-folder' }]
-  const toolOptions = [{ value: 'search', label: 'Web search', icon: 'az az-globe' }]
+  const models = [{ value: 'sol', label: 'Sol 6.1' }]
 
   function send(event, { value, files: sent }) {
     prompt.value = ''
     files.value = []
     status.value = 'pending'
-  }
-
-  function startVoiceChat(event) {
-    status.value = 'ready'
   }
 </script>
 
@@ -64,58 +47,22 @@ How it works, in full: [prompt-input/api.md](prompt-input/api.md#overview).
     v-model="prompt"
     v-model:files="files"
     :status="status"
-    voice
     @submit="send"
     @stop="status = 'ready'"
-    @voice-start="startVoiceChat"
   >
     <template #actions>
       <PromptInput.AttachButton />
     </template>
     <template #end>
-      <PromptInput.ModelPicker
-        v-model="model"
-        v-model:mode="mode"
-        :models="models"
-        :modes="modes"
-      />
+      <PromptInput.ModelPicker v-model="model" :models="models" />
       <PromptInput.DictateButton />
-    </template>
-    <template #footer>
-      <PromptInput.ContextPicker
-        v-model="context"
-        :options="projects"
-        placeholder="Choose project"
-      />
-      <PromptInput.Tools
-        v-model="tools"
-        :tools="toolOptions"
-      />
-      <Button
-        label="Open desktop app"
-        icon="az az-desktop"
-        variant="ghost"
-        size="small"
-        href="https://example.com/download"
-      />
     </template>
     <template #hint>The AI assistant can make mistakes. Check important information.</template>
   </PromptInput>
 </template>
 ```
 
-Tree-shaking alternative: the root and each part as standalone imports:
-
-```vue
-<script setup>
-  import PromptInput from '@aziontech/ui/prompt-input-root'
-  import PromptInputAttachButton from '@aziontech/ui/prompt-input-attach-button'
-  import PromptInputDictateButton from '@aziontech/ui/prompt-input-dictate-button'
-  import PromptInputModelPicker from '@aziontech/ui/prompt-input-model-picker'
-  import PromptInputContextPicker from '@aziontech/ui/prompt-input-context-picker'
-  import PromptInputTools from '@aziontech/ui/prompt-input-tools'
-</script>
-```
+Tree-shaking: import the root from `@aziontech/ui/prompt-input-root` and each part from its own path.
 
 ## When to use
 
@@ -131,15 +78,13 @@ Tree-shaking alternative: the root and each part as standalone imports:
 
 ## Do
 
-- Placeholder is a suggested question with no end punctuation (`Ask a question`); never the only instruction.
-- Put the disclaimer and the shortcuts in `hint`, not in the placeholder. Say why the composer is disabled with `disabledReason`, not in the placeholder or `hint`.
-- Set `status` from the request so Submit turns into Stop; wire `stop` to abort it.
-- Set `queueable` only when the owner queues what is sent while a response runs, and shows the queue (`PromptQueue` above the composer) so the reader can remove a prompt before it is sent.
-- Clear `v-model` and `v-model:files` in the `submit` handler and keep focus in the input.
-- Use `maxLength` only when the backend has a limit; the counter is the warning, and it stays hidden until the prompt reaches 80% of the limit, so a resting composer shows no number.
-- Default to the full composer in blocks and new AI surfaces (`PromptInput.AttachButton` in `actions`, `PromptInput.ModelPicker` and `PromptInput.DictateButton` in `end`, `voice`, `PromptInput.ContextPicker` in `footer`, the tools in one place only, the "+" menu (`PromptInput.AttachButton` with `tools`) or `PromptInput.Tools` in `footer`, never both, since each lists the enabled tools as chips, and the disclaimer in `hint`); omit a control only when the product explicitly does not offer that capability. Attach goes first at the inline start; model, dictate and Submit at the inline end, in that order; the secondary row holds what is not about this prompt (where the chat lives, the tools, a link to the desktop app).
-- Show the upload state on each file (`loading`, `progress`, `error`); Submit waits for them.
-- Set `voice` only when the product has a voice conversation; Submit replaces it as soon as there is something to send.
+- Placeholder: a suggested question without end punctuation (`Ask a question`), never the only instruction (it disappears on typing). Disclaimer and shortcuts go in `hint`; why it is disabled goes in `disabledReason`, not the placeholder or `hint`.
+- Set `status` from the request so Submit turns into Stop; wire `stop` to abort it. Clear `v-model` and `v-model:files` in the `submit` handler; keep focus in the input.
+- Set `queueable` only when the owner queues prompts sent during a response and shows it (`PromptQueue` above the composer) so the reader can remove one before it sends.
+- Set `maxLength` only when the backend has a limit; the counter is the warning.
+- Default to the full composer in blocks and new AI surfaces, omitting only what the product explicitly does not offer: `PromptInput.AttachButton` in `actions` (first at the inline start); `PromptInput.ModelPicker` then `PromptInput.DictateButton` in `end` (then Submit, at the inline end); `voice`; `PromptInput.ContextPicker` in `footer`; the disclaimer in `hint`. Tools go in the "+" menu (`PromptInput.AttachButton` with `tools`) or `PromptInput.Tools` in `footer`, never both (each shows enabled tools as chips). `footer` holds what is not about this prompt (where the chat lives, tools, a desktop-app link).
+- Show each file's upload state (`loading`, `progress`, `error`).
+- Set `voice` only when the product has a voice conversation.
 
 ## Common mistakes
 
@@ -149,14 +94,14 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## Related
 
-- [textarea](textarea.md): the form control; this one has no visible label and submits on Enter.
+- [textarea](textarea.md): the form control; the composer has no visible label and submits on Enter.
 - [conversation](conversation.md): the log above it; only the log scrolls.
 - [suggestion-group](suggestion-group.md): prompts the reader can send without typing.
-- [file-token-group](file-token-group.md): the list of files in a form or a dropzone; the composer does not render through it (its own one-line files part, see Decisions), but takes its item type (`FileTokenGroupItem`) and its `fileTokenGroup` messages.
-- [file-dropzone](file-dropzone.md): the drop target for a page-wide drop; the composer box is its own drop target.
-- [dropdown-menu](dropdown-menu.md): what the context picker, the tools and the "+" menu open.
-- [popover](popover.md): what the model picker and the access picker open (a `dialog` on a narrow composer for the model picker).
-- [select](select.md) (`variant="ghost"`): a plain single choice the app adds to the toolbar itself.
+- [file-token-group](file-token-group.md): a form's or dropzone's file list; the composer draws its own one-line files but takes its item type (`FileTokenGroupItem`) and `fileTokenGroup` messages.
+- [file-dropzone](file-dropzone.md): a page-wide drop target; the composer box is its own.
+- [dropdown-menu](dropdown-menu.md): opened by the context picker, the tools and the "+" menu.
+- [popover](popover.md): what the model picker and the access picker open.
+- [select](select.md) (`variant="ghost"`): a plain single choice the app adds to the toolbar.
 
 ## API
 
@@ -179,52 +124,108 @@ Props, events and slots, with their types and defaults: [prompt-input/api.md](pr
 
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
-| `v-model` | `string` | `''` | `update:modelValue` | The prompt being written, via `defineModel`. The owner clears it in its `submit` handler. |
-| `v-model:references` | `PromptInputReference[]` | `[]` | `update:references` | What the prompt references, added by the menus and shown as removable chips above the text; removing a chip also removes its `<trigger><label>` text. |
-| `v-model:files` | `PromptInputFile[]` | `[]` | `update:files` | The attached files, shown as removable tokens above the text. Accepted picks, drops and pastes are appended as `{ file }`; the owner adds `loading`, `progress`, `error` while it uploads them and clears the list in its `submit` handler. |
+| `v-model` | `string` | `''` | `update:modelValue` | The prompt (`defineModel`); the owner clears it on `submit`. |
+| `v-model:references` | `PromptInputReference[]` | `[]` | `update:references` | Added by the menus, shown as removable chips above the text; removing one also removes its `<trigger><label>` text. |
+| `v-model:files` | `PromptInputFile[]` | `[]` | `update:files` | Removable tokens above the text; accepted picks, drops and pastes append `{ file }`; the owner adds `loading`, `progress`, `error` while uploading and clears the list on `submit`. |
 
 ## States
 
-- `data-status` mirrors `status`; `data-disabled`; `data-invalid` while over `maxLength`; `data-dragging` on the box while files are dragged over it (only with an `AttachButton`).
-- `data-multiline` on the root and the box while the composer is stacked (text on its own row): the prompt took a second line (kept until it is cleared), `minRows` is above 1, files, references, the `attachments` slot or a turned-on tool chip of the `AttachButton` are shown. An open shortcut menu does not stack it, so typing `/` or `@` never moves the text or adds a line. Absent, it is the single bar.
-- `ready`: Submit (primary `IconButton`, large, `az az-arrow-up`), disabled while there is nothing to send, the prompt is over the limit, a file is loading or failed, or `disabled`. With `voice` and nothing to send (no text, no files), Start voice conversation (secondary `IconButton`, `az az-audio-lines`) takes its place. While `voiceActive` is `true` and there is nothing to send, End voice conversation (primary `IconButton`, `az az-x`) takes its place and `PromptInput.DictateButton` is disabled with `az az-microphone-off`.
-- `pending` / `streaming`: Stop (secondary `IconButton`, `az az-stop-fill`) replaces Submit; Enter does nothing.
-- `pending` / `streaming` with `queueable`: Stop stays, and Submit (primary, after Stop at the inline end) shows beside it while there is something to send; Enter and Submit emit `submit` as in `ready`. With nothing to send only Stop shows, and the voice control never does.
-- Near the limit (the prompt holds 80% of `maxLength` or more): the `n/max` counter shows before Submit and the text area is described by it; below 80% it is not rendered.
-- Rejected files: a danger line under the box says how many were not added and why (`not an accepted type`, `larger than 10 MB`, `up to 3 files`), also announced through the page's one polite live region (`useAnnouncer`); it clears on the next accepted file, a removal or a submit.
-- Dictating (`DictateButton`): the control is a secondary `IconButton` named `Stop dictation` (`az az-stop-fill`); a polite status reads `Listening` when it starts and `Dictation stopped` (or `Microphone access is blocked`, or `Dictation stopped. Try again`) when it ends.
-- Disabled with a reason (`disabled` and `disabledReason`): the reason shows under the box in `--text-muted` (`data-testid` `__disabled-reason`); the text area is `aria-disabled="true"` and `readonly` instead of `disabled`, so it stays in the tab order and the reason is its first description; typing, paste, drop, Enter and the menus do nothing; Submit, the voice control and every control in the slots' rows stay natively disabled, so the text area is the one place that explains it. Without a reason, `disabled` disables the text area natively.
-- No `loading` or `readonly` prop on the composer: upload state is per file (`v-model:files`), a composer that cannot be used is `disabled`, and the text area is read-only only as part of `disabled` with a `disabledReason`.
-- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, the model picker does not draw an option's `shortcut` hint (its `description` shows instead). `Enter` still sends, and a menu trigger typed at the start of a word still opens its menu: they are the composer's own keys, not shortcuts.
+- `data-status` mirrors `status`; `data-disabled`; `data-invalid` over `maxLength`; `data-dragging` on the box while files are dragged over it (only with an `AttachButton`).
+- `data-multiline` on the root and the box while stacked (text on its own row; absent, the single bar): the prompt took a second line (until cleared), `minRows` is above 1, or files, references, the `attachments` slot or an `AttachButton` tool chip show. An open shortcut menu never stacks it, so typing `/` or `@` never moves the text or adds a line.
+- `ready`: Submit (primary `IconButton`, large, `az az-arrow-up`), disabled with nothing to send, over the limit, a file loading or failed, or `disabled`. With `voice` and nothing to send (no text, no files), Start voice conversation (secondary, `az az-audio-lines`) replaces it; with `voiceActive` and nothing to send, End voice conversation (primary, `az az-x`) does, and `PromptInput.DictateButton` is disabled with `az az-microphone-off`.
+- `pending` / `streaming`: Stop (secondary `IconButton`, `az az-stop-fill`) replaces Submit; Enter does nothing. With `queueable` and something to send, Submit (primary) shows after Stop at the inline end and Enter and Submit emit `submit` as in `ready`; otherwise only Stop, never the voice control.
+- Near the limit (80% of `maxLength` or more): the `n/max` counter shows before Submit and describes the text area; below 80% it is not rendered.
+- Rejected files: a danger line under the box says how many were not added and why (type, size or count: the `rejected*` keys), also announced through `useAnnouncer`; cleared by the next accepted file, a removal or a submit.
+- Dictating (`DictateButton`, named for what pressing does, `Dictate` then `Stop dictation`, no `aria-pressed`; not rendered without browser speech recognition): a secondary `IconButton` (`az az-stop-fill`); `useAnnouncer` reads `Listening` on start and `Dictation stopped` (or `Microphone access is blocked`, or `Dictation stopped. Try again`) on end.
+- Disabled with a reason (`disabled` and `disabledReason`): the reason shows under the box in `--text-muted` (`data-testid` `__disabled-reason`); the text area is `aria-disabled="true"` and `readonly`, not `disabled`, so it stays in the tab order described first by the reason; typing, paste, drop, Enter and the menus do nothing; Submit, the voice control and every slot control are natively disabled. Without a reason, `disabled` disables the text area natively.
+- No `loading` or `readonly` prop: upload state is per file (`v-model:files`), an unusable composer is `disabled`, read-only only with a `disabledReason`.
+- Shortcuts off (`ConfigProvider` `keyboardShortcuts` `false`): the model picker shows an option's `description`, not its `shortcut` hint. `Enter` and the menu triggers (the composer's own keys) still work.
 
 ## Accessibility
 
-- Keyboard map: `Enter` submits on a fine pointer (while a response runs only with `queueable`), and adds a line on a coarse pointer, where Submit sends; `Shift+Enter` new line; `Tab` moves through the attachments, the toolbar start controls, the toolbar end controls, Submit / Stop / voice, then the footer row; the footer row is one line that scrolls sideways, and a control past its edge is reached with `Tab` (the browser scrolls the focused control into view; a wheel or a trackpad also scrolls it). On a focused model row of the model picker, `Ctrl+D` (`Cmd+D` on a Mac) stars or unstars the model and announces it (`Terra 6.1 added to favorites`) through the page's one polite live region; the row carries `aria-keyshortcuts` (`Control+D` / `Meta+D`) only while keyboard shortcuts are on, and under a `ConfigProvider` with `keyboardShortcuts` set to `false` the key is not handled and the attribute is dropped (the star button is the way then). The key is taken only while a model row has focus, where `preventDefault` stops the browser's bookmark action. IME composition (`isComposing`, or between `compositionstart` and `compositionend`) never submits.
-- Shortcut menus (`menus`): typing a trigger at the start of a word opens a listbox above the input with up to eight options matching what follows it. Focus stays in the text area, which points at the list with `aria-controls` and at the highlighted option with `aria-activedescendant` (a `textarea` cannot take `role="combobox"` or `aria-expanded`, so it carries `aria-autocomplete="list"` while `menus` is set); `ArrowDown`/`ArrowUp` move, `Enter` or `Tab` choose, `Escape` closes, and Enter does not submit while the list is open. The page's one polite live region (`useAnnouncer`) reads `3 suggestions` or `No matches`. The text area lists the triggers in `aria-keyshortcuts`. References are a list named `References` of removable `Chip`s.
-- Files: the tokens are a `list` named `Files` with a remove button each, named `Remove <name>` (`Cancel upload of <name>` while uploading) and described by the file's error or warning message; a failed token keeps its name visible, and its message is in the tooltip. The drop panel is decorative (`aria-hidden`); the attach button is the keyboard path. Rejections are announced politely and shown as text.
-- "+" menu (`AttachButton` with `tools`): a `DropdownMenu` like the pickers; Camera, Photos and Files are `menuitem`s that open the system picker, the tools `menuitemcheckbox`es that keep the menu open. The trigger keeps the name `Attach files`.
-- Pickers: the context picker and the tools open a `DropdownMenu` (`menu` with `menuitemradio` / `menuitemcheckbox`), so arrows, typeahead, `Escape` and focus return come from it. The model picker opens a `Popover` (`aria-haspopup="dialog"`, named `Model: <model>, <mode>`, or `Model: <model>` with no mode): focus starts on the chosen model (`data-autofocus`), `Tab` moves through the rail, the search, the model rows (`button` with `aria-pressed`) and their stars, the modes and the switches; `Enter` or `Space` chooses; `Escape` closes and returns focus to the trigger. The mode list is named by the mode label and described by `modeDescription`. Enabled tools are a list named `Enabled tools` of removable `Chip`s.
-- Dictation: the control's name says what pressing it does (`Dictate` / `Stop dictation`), with no `aria-pressed`; the listening status is announced through the page's one polite live region (`useAnnouncer`). Where the browser has no speech recognition the control is not rendered.
-- Queue: with `queueable`, Stop and Submit are two named buttons in tab order (Stop first); the owner announces the queued prompt through `PromptQueue`'s list, so the composer adds no live region of its own.
-- Focus: Submit, Stop and Start voice conversation share one place, except with `queueable` while `pending` / `streaming`, when Stop and Submit sit side by side. When the control that has focus is swapped, removed or disabled (the owner clears the prompt after a submit, which hides a queue Submit; a request starts or ends), focus moves to the text area instead of falling to the page.
-- ARIA: the `<textarea>` is named by `aria-label` (no visible label, as Cloudscape allows for an input with an action button), described by the disabled reason (while it shows), the counter (while it shows) and the hint, in that order, `aria-invalid` over the limit; Submit, Stop and Start voice conversation are named icon buttons.
-- The placeholder never carries required information (it disappears on typing); why the composer is disabled goes in `disabledReason`, never in the placeholder.
-- Disabled with a reason: one tab stop (the text area, `aria-disabled`, read-only) carries the reason through `aria-describedby`, before the counter and the hint; the reason is visible text, so it also reaches sighted touch and pointer users, and it is not announced when it appears (the app announces a change of availability if it needs to).
-- Model picker favorites: each star is a `button` with `aria-pressed`, named with its model (`Add to favorites: Gemini 4 Neon`; `Remove from favorites: <model>` once starred), reachable by `Tab` and shown while focused. The rail group is `Providers`.
-- Model picker on a phone: the trigger is named `Model: <model>, <mode>`; the `Dialog` starts focus on the chosen model.
-- Access picker: the trigger is named `Permissions: <mode>`; the modes are a `radiogroup` named by the title, each radio named by its label (visually hidden text); a change announces the chosen label and description through the page's one polite live region (`useAnnouncer`).
+- Keyboard map: `Enter` submits on a fine pointer (while a response runs only with `queueable`) and adds a line on a coarse pointer (a phone keyboard), where Submit sends; `Shift+Enter` new line; IME composition (`isComposing`, or between `compositionstart` and `compositionend`) never submits. `Tab` order: attachments, toolbar start, toolbar end, Submit / Stop / voice, then the footer row (the focused control scrolls into view).
+- Favorites key: on a focused model row, `Ctrl+D` (`Cmd+D` on a Mac) stars or unstars the model, announced through `useAnnouncer` (`Terra 6.1 added to favorites`); `preventDefault` stops the browser bookmark. The row has `aria-keyshortcuts` (`Control+D` / `Meta+D`) only while keyboard shortcuts are on; with `keyboardShortcuts` `false` the key is not handled, the attribute is dropped, and the star button is the way.
+- Shortcut menus (`menus`): a trigger typed at the start of a word opens a listbox with up to eight matches. Focus stays in the text area, with `aria-autocomplete="list"` while `menus` is set (a `textarea` cannot take `role="combobox"` or `aria-expanded`), `aria-controls` on the list, `aria-activedescendant` on the highlighted option, the triggers in `aria-keyshortcuts`. `ArrowDown`/`ArrowUp` move, `Enter` or `Tab` choose, `Escape` closes; Enter does not submit while it is open. `useAnnouncer` reads `3 suggestions` or `No matches`. References are a list named `References` of removable `Chip`s.
+- Files: a `list` named `Files`; each remove button is named `Remove <name>` (`Cancel upload of <name>` while uploading) and described by the file's error or warning. The drop panel is `aria-hidden`; the attach button is the keyboard path.
+- The "+" menu (`AttachButton` with `tools`, trigger named `Attach files`) and the context and tools pickers open a `DropdownMenu` (arrows, typeahead, `Escape`, focus return): Camera, Photos and Files are `menuitem`s opening the system picker, a context a `menuitemradio`, a tool a `menuitemcheckbox` that keeps the menu open. Enabled tools: a list named `Enabled tools` of removable `Chip`s.
+- Model picker: a `Popover` (a `Dialog` on a phone); trigger with `aria-haspopup="dialog"`, named `Model: <model>, <mode>` (`Model: <model>` with no mode). Focus starts on the chosen model (`data-autofocus`); `Tab` moves through the rail (group `Providers`), the search, the model rows (`button` with `aria-pressed`) and their stars, the modes and the switches; `Enter` or `Space` chooses; `Escape` closes and returns focus to the trigger. The mode list is named by the mode label, described by `modeDescription`. Stars, shown while focused, are `aria-pressed` buttons named `Add to favorites: Gemini 4 Neon` (`Remove from favorites: <model>` once starred).
+- Access picker: trigger named `Permissions: <mode>`; the modes are a `radiogroup` named by the title, each radio by its visually hidden label; `useAnnouncer` reads a change's label and description.
+- Focus: Submit, Stop and Start voice conversation are named icon buttons sharing one place; a busy `queueable` composer shows Stop and Submit as two named tab stops, Stop first (the owner announces the queued prompt through `PromptQueue`; the composer adds no live region). When the focused control is swapped, removed or disabled (the owner clears the prompt after a submit, hiding a queue Submit; a request starts or ends), focus moves to the text area, not the page.
+- ARIA: the `<textarea>` is named by `aria-label` (no visible label, as Cloudscape allows beside an action button), described by the disabled reason, the counter and the hint (each while shown, in that order). The disabled reason is not announced when it appears (the app announces availability changes if needed).
 
 ## Right-to-left
 
-In full on the API page: [prompt-input/api.md](prompt-input/api.md#right-to-left).
+- Layout: logical utilities; actions and the footer row at the inline start, the end slot and Submit at the inline end (`ms-auto` when stacked).
+- Icons: the arrow-up, stop-fill, plus, microphone, microphone-off, audio-lines, folder, wrench, camera, image, paperclip and chevron glyphs are not mirrored.
+- Keyboard: the shortcut menu's arrows (open menu only) are vertical, so not mirrored; the pickers' arrows come from `DropdownMenu`, the model panel uses `Tab`.
+- User data: the text area follows the document direction, mixed prompts the browser's bidi; file names render in a `<bdi>`. The scrolling rows fade on their logical edges (`to left` under `rtl`).
 
 ## Responsive
 
-In full on the API page: [prompt-input/api.md](prompt-input/api.md#responsive).
+- Container queries (root `@container/prompt-input`, box `@container/prompt-input-box`): below a 752 px composer (`@max-2xl/prompt-input`) the toolbar folds into the stacked grid and the model picker turns icon-only and opens a dialog; from 752 px the toolbar is one row, model picker at its inline end. It reads the composer's width, not the viewport (a drawer narrows it), in CSS, so server and client HTML match.
+- Footer row: never wraps; it scrolls sideways (no scrollbar) and fades the edge with more to show (`--prompt-input-fade-start`, `--prompt-input-fade-end`, measured on scroll and resize, at most 24 px each), so no control (model picker included) sits alone on a second row (checked from 320 to 1280 px in 20 px steps). Hidden controls are reached by `Tab` or touch or trackpad scroll.
+- Narrow: Submit stays at the inline end (a busy `queueable` Stop and Submit together, never wrapping apart); wrapped text stacks the composer to the full width.
+- Shortcut menu (`/`, `@`): opens above the box, or below when the space above in the visible viewport (on-screen keyboard excluded) is shorter than the list and the space below larger; the list carries `data-side="top|bottom"`.
+- Height: a resize observer (released on unmount) remeasures the text area when its width changes, so a pane that starts near zero width settles to one row.
+- Touch: `enterkeyhint="send"` on a fine pointer, `enterkeyhint="enter"` on a coarse one (Enter adds a line); 44 px coarse-pointer targets include menu rows and the queue Stop and Submit.
+- Model list rows: the name keeps its width; the muted description takes the rest (`flex-[100_100_0%]`, at most `max-w-36`) and truncates first.
+- Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
 
-In full on the API page: [prompt-input/api.md](prompt-input/api.md#internationalization).
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `promptInput.label` | `Prompt` | `ariaLabel` |
+| `promptInput.placeholder` | `Ask a question` | `placeholder` |
+| `promptInput.submit` | `Submit` | — |
+| `promptInput.stop` | `Stop generating` | — |
+| `promptInput.count` | `{count}/{max}` | — |
+| `promptInput.overLimit` | `{count} characters over the limit` | — |
+| `promptInput.menuResults` | `{count} suggestion(s)` (plural) | — |
+| `promptInput.noMatch` | `No matches` | — |
+| `promptInput.menuReferences` | `References` | — |
+| `promptInput.voice` | `Start voice conversation` | — |
+| `promptInput.voiceEnd` | `End voice conversation` | — |
+| `promptInput.attach` | `Attach files` | `ariaLabel` (AttachButton) |
+| `promptInput.drop` | `Drop files to attach` | — |
+| `promptInput.rejectedAccept` | `{count} file(s) not added: not an accepted type` (plural) | — |
+| `promptInput.rejectedSize` | `{count} file(s) not added: larger than {size}` (plural) | — |
+| `promptInput.rejectedCount` | `{count} file(s) not added: up to {max} files` (plural) | — |
+| `promptInput.dictate` | `Dictate` | `ariaLabel` (DictateButton) |
+| `promptInput.dictateStop` | `Stop dictation` | — |
+| `promptInput.listening` | `Listening` | — |
+| `promptInput.dictationEnded` | `Dictation stopped` | — |
+| `promptInput.dictationBlocked` | `Microphone access is blocked` | — |
+| `promptInput.dictationFailed` | `Dictation stopped. Try again` | — |
+| `promptInput.model` | `Model` | — |
+| `promptInput.mode` | `Mode` | `modeLabel` (ModelPicker) |
+| `promptInput.searchModels` | `Search models` | — |
+| `promptInput.providers` | `Providers` | — |
+| `promptInput.favorites` | `Favorites` | — |
+| `promptInput.addFavorite` | `Add to favorites` | — |
+| `promptInput.removeFavorite` | `Remove from favorites` | — |
+| `promptInput.addFavoriteFor` | `Add to favorites: {model}` | — |
+| `promptInput.removeFavoriteFor` | `Remove from favorites: {model}` | — |
+| `promptInput.favoriteAdded` | `{model} added to favorites` | — |
+| `promptInput.favoriteRemoved` | `{model} removed from favorites` | — |
+| `promptInput.modelTrigger` | `Model: {model}` | — |
+| `promptInput.modelTriggerMode` | `Model: {model}, {mode}` | — |
+| `promptInput.accessTrigger` | `{title}: {mode}` (`Permissions: Full access`) | — |
+| `promptInput.noFavorites` | `No favorites yet. Star a model to keep it here.` | — |
+| `promptInput.access` | `Permissions` | `title` (AccessPicker) |
+| `promptInput.context` | `Choose context` | `placeholder` (ContextPicker) |
+| `promptInput.contextRemove` | `Remove context` | — |
+| `promptInput.tools` | `Tools` | `label` (Tools) |
+| `promptInput.toolsEnabled` | `Enabled tools` | — |
+| `promptInput.addMenu` | `Add` | — |
+| `promptInput.camera` | `Camera` | — |
+| `promptInput.photos` | `Photos` | — |
+| `promptInput.files` | `Files` | — |
+
+- Borrowed from `FileTokenGroup`: `fileTokenGroup.label` (`Files`), `fileTokenGroup.remove` (`Remove {name}`), `fileTokenGroup.cancelUpload` (`Cancel upload of {name}`) and `fileTokenGroup.uploadProgress` (`{percent}%`).
+- Joined names (the model and access triggers, the stars, the favorites announcement) are templates with placeholders, never concatenations, so a language can reorder them.
+- Formatting: counts through `Intl.NumberFormat` (`t()`); the size limit through `formatFileSize` from `useLocale`.
+- Dictation listens in `lang`, else the provider locale.
 
 ## Examples
 

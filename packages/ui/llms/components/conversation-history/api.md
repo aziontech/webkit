@@ -1,6 +1,6 @@
 # Conversation History API
 
-> The sections of [Conversation History](../conversation-history.md) this page holds in full: props, events and slots, Internationalization.
+> The sections of [Conversation History](../conversation-history.md) this page holds in full: props, events and slots.
 
 ## Props
 
@@ -51,71 +51,3 @@ Two-way values (`v-model`, `v-model:openKeys`, `v-model:projectsOpen`, `v-model:
 | `item` | { item: ConversationHistoryItem } | Replaces a chat row's tag, title, branch and description; the row keeps its button, its pull requests and actions. |
 | `item-meta` | { item: ConversationHistoryItem } | Replaces the end of a chat row (age, lock, status). |
 | `item-actions` | { item: ConversationHistoryItem } | Replaces the row actions (Pin, More, Delete) with the app's own controls, outside the row button; they show like the built-in actions. The row content keeps its place while they show; set `--conversation-history-item-actions-width` on the list to make the row end that wide while they show (default: the row's own end padding, so nothing moves). On a row of several lines, set `--conversation-history-item-actions-top` to the centre of its first line so the actions sit on that line (default: the middle of the row). |
-
-## Internationalization
-
-| Key | English source | Override prop |
-| --- | --- | --- |
-| `conversationHistory.label` | `Conversation history` | `ariaLabel` |
-| `conversationHistory.today` | `Today` | — |
-| `conversationHistory.yesterday` | `Yesterday` | — |
-| `conversationHistory.previous7` | `Previous 7 days` | — |
-| `conversationHistory.previous30` | `Previous 30 days` | — |
-| `conversationHistory.older` | `Older` | — |
-| `conversationHistory.emptyTitle` | `No conversations yet.` | — |
-| `conversationHistory.emptyDescription` | `Your chats with the assistant appear here after you ask it something.` | — |
-| `conversationHistory.errorTitle` | `Could not load the conversations` | — |
-| `conversationHistory.delete` | `Delete {title}` | — |
-| `conversationHistory.newChat` | `New chat` | — |
-| `conversationHistory.search` | `Search conversations` | — |
-| `conversationHistory.noMatch` | `No conversations match “{query}”.` | — |
-| `conversationHistory.projects` | `Projects` | — |
-| `conversationHistory.recents` | `Recents` | — |
-| `conversationHistory.newProject` | `New project` | — |
-| `conversationHistory.organizeProjects` | `Organize projects` | — |
-| `conversationHistory.sortBy` | `Sort by` | — |
-| `conversationHistory.sortRecent` | `Recent activity` | — |
-| `conversationHistory.sortName` | `Name` | — |
-| `conversationHistory.projectEmptyTitle` | `No chats in this project yet.` | — |
-| `conversationHistory.pinned` | `Pinned` | — |
-| `conversationHistory.working` | `Working` | — |
-| `conversationHistory.settled` | `Settled` | — |
-| `conversationHistory.failed` | `Failed` | — |
-| `conversationHistory.locked` | `Locked` | — |
-| `conversationHistory.justNow` | `now` | — |
-| `conversationHistory.searchChats` | `Search chats` | — |
-| `conversationHistory.pin` | `Pin` | — |
-| `conversationHistory.unpin` | `Unpin` | — |
-| `conversationHistory.pinTitle` | `Pin {title}` | — |
-| `conversationHistory.unpinTitle` | `Unpin {title}` | — |
-| `conversationHistory.moreActions` | `More actions for {title}` | — |
-| `conversationHistory.rename` | `Rename` | — |
-| `conversationHistory.renameTitle` | `Rename {title}` | — |
-| `conversationHistory.share` | `Share` | — |
-| `conversationHistory.lock` | `Lock` | — |
-| `conversationHistory.unlock` | `Unlock` | — |
-| `conversationHistory.moveToProject` | `Move to project` | — |
-| `conversationHistory.archive` | `Archive` | — |
-| `conversationHistory.unarchive` | `Unarchive` | — |
-| `conversationHistory.remove` | `Delete` | — |
-| `conversationHistory.pinProject` | `Pin project` | — |
-| `conversationHistory.unpinProject` | `Unpin project` | — |
-| `conversationHistory.projectSettings` | `Project settings` | — |
-| `conversationHistory.removeProject` | `Delete project` | — |
-| `conversationHistory.newChatIn` | `New chat in {title}` | — |
-| `conversationHistory.more` | `More actions` | — |
-| `conversationHistory.branch` | `Branch` (spoken only) | — |
-| `conversationHistory.pullRequestCount` | `{count} pull request` / `{count} pull requests` (the tooltip) | — |
-| `conversationHistory.pullRequestCountOf` | `{count} pull request in {title}` / `{count} pull requests in {title}` (the button's name) | — |
-| `conversationHistory.pullRequestsOf` | `Pull requests of {title}` | — |
-| `conversationHistory.pullRequestOpen` | `Open` | — |
-| `conversationHistory.pullRequestMerged` | `Merged` | — |
-| `conversationHistory.pullRequestClosed` | `Closed` | — |
-| `conversationHistory.diffStat` | `{additions} lines added, {deletions} lines removed` (spoken only) | — |
-| `listState.loading` | `Loading` (spoken only) | — |
-| `listState.count` | `{count} result` / `{count} results` (spoken only) | — |
-| `listState.retry` | `Try again` | — |
-
-- Groups use calendar days in the browser's time zone; ages use `Intl.NumberFormat` narrow units of the active locale (`10m`, `15h` in English, `10 min` in Portuguese), minutes to years.
-- The pull request count, `+additions` and `−deletions` go through `Intl.NumberFormat` in the active locale; `#number` is an identifier and is not grouped.
-- Search compares with `toLocaleLowerCase`, project names sort with `localeCompare`, both in the active locale.

@@ -9,7 +9,7 @@
 - [Link](components/link.md): Helps users move between views or sections.
 - [NavigationMenu](components/navigation-menu.md): The top bar of a site.
 - [PageTabs](components/page-tabs.md): The second-level navigation strip of a resource detail page.
-- [SidebarMenu](components/sidebar-menu.md): A vertical, hierarchical navigation menu.
+- [SidebarMenu](components/sidebar-menu.md): A vertical, hierarchical navigation menu with no shell or…
 - [SkipLink](components/skip-link.md): The first focusable element of a page.
 - [Stepper](components/stepper.md): A vertical rail that names the steps of one task.
 - [Tabs](components/tabs.md): Switches between peer views of one page or panel.
