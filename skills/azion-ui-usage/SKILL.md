@@ -3,7 +3,7 @@ name: azion-ui-usage
 description: Entry point for building UI on @aziontech/ui. Use when adding or reviewing UI in a project that depends on @aziontech/ui — start the app from the demos (create --template, or init + shell/shell-console), compose the app layout once (ConsoleLayout, SiteLayout, DocLayout), build each screen from a demo flow, then a block, then existing components, find the right component, import it with the flat path, style with @aziontech/theme tokens, keep bundles small, and pick the focused skill for each task (forms, tables, lists, errors, states, layout, copy, polish, verification).
 scope: general
 status: active
-last_updated: 2026-12-18
+last_updated: 2026-12-19
 enforced_by:
   [
     azion-ui-imports,
@@ -288,6 +288,7 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | `Skeleton` / `Spinner`                | content is loading and its shape is known                                                             | a short action is running inside a control                                                                          |
 | `Progress` / `UploadProgress`         | one measured value against a total                                                                    | file transfers keep running while the person works elsewhere                                                        |
 | `EmptyState` / `ErrorBoundary`        | there is no data, or a load failed and you render the message                                         | a region may throw while rendering and must not take the page down                                                  |
+| `ListState` / `EmptyState`            | a list is loading, failed, empty or matches nothing (it picks the state and announces it)             | a whole page or a region that is not a list has nothing yet                                                         |
 | `Timestamp` / `DatePicker`            | the person reads a date                                                                               | the person picks a date                                                                                             |
 | `Select` / `Combobox`                 | the value must be one of the options                                                                  | the list only suggests and a typed value is valid                                                                   |
 | `Card` / `IntegrationCard`            | any framed content                                                                                    | a catalog tile for an integration: logo, vendor, installed state, one action                                        |

@@ -2,7 +2,7 @@
 name: azion-ui-states
 description: Every data-backed view in a @aziontech/ui app declares its full state surface — loading, empty, partial, error, success — not just the happy path, AND behaves correctly while an async action is in flight and when it fails. Use when building or reviewing any screen that fetches, filters, submits, or paginates. Maps each state to the shipped component (Skeleton, EmptyState, Alert), locks the scope off one flag while an action runs (trigger :loading + every field :disabled, released in finally), and reports request errors via toast.
 status: active
-last_updated: 2026-12-18
+last_updated: 2026-12-19
 scope: general
 enforced_by: [azion-ui-component-states, azion-ui-prefer-over-custom, ui-verify]
 ---
@@ -62,10 +62,10 @@ missing any is not done.
 | ---------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | **Loading** (first paint / route enter)  | data is arriving, nothing actionable yet        | `Skeleton` in the shape of the arriving content — reserve the layout so it doesn't reflow |
 | **Loading** (inline / a control is busy) | a button/section is working, the rest is usable | `Spinner` inside the control (or the button's own `loading` prop)                         |
-| **Empty** (no data at all)               | the collection is genuinely empty (first run)   | `EmptyState` — a one-line reason + one clear next action, filling the space the rows would |
-| **Empty** (no results for a filter)      | data exists, the current filter matches nothing | `EmptyState` with a "clear filters" action — distinct copy from first-run empty           |
+| **Empty** (no data at all)               | the collection is genuinely empty (first run)   | a list: `ListState` (`empty-title`); a whole page or a region: `EmptyState` + one action  |
+| **Empty** (no results for a filter)      | data exists, the current filter matches nothing | `ListState` with `filtered` and a Clear filters action — distinct copy from first-run empty |
 | **Partial**                              | some rows loaded, more paging in                | render what arrived + `ListState` `more-rows` (Load more, below); never blank the list    |
-| **Error** (request failed)               | network / 5xx / 4xx not tied to one field       | a `Alert` in the view (or a `toast` for a transient action) with what failed + a retry    |
+| **Error** (request failed)               | network / 5xx / 4xx not tied to one field       | a list: `ListState` `error` with `@retry`; a view: an `Alert` with a retry (a `toast` for a transient action) |
 | **Missing** (the page's own subject)     | unknown route, record 404, 403, a failed page   | a whole-page state, not an `Alert` with Retry (Whole-page states, below)                  |
 | **Success** (transient)                  | a mutation completed                            | optional toast; don't leave the user guessing whether it worked                           |
 
@@ -172,15 +172,15 @@ count the work:
 - **Both together only** when you have per-unit liveness _and_ a countable whole (a per-step `Spinner`
   over an overall `Progress`). Every ongoing affordance clears the moment the flow finishes.
 
-The state-matrix render: Skeleton (data in), then Alert / EmptyState / data:
+The state-matrix render for a list: the rows, then one `ListState` for loading, failed and empty:
 
 ```vue list-page.vue
 <script setup lang="ts">
   import { ref, onMounted } from 'vue'
-  import Skeleton from '@aziontech/ui/skeleton'
-  import EmptyState from '@aziontech/ui/empty-state'
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
+  import Skeleton from '@aziontech/ui/skeleton'
 
   type Row = { id: string; name: string }
   const rows = ref<Row[]>([])
@@ -211,60 +211,9 @@ The state-matrix render: Skeleton (data in), then Alert / EmptyState / data:
 </script>
 
 <template>
-  <!-- Loading: reserve the shape of the arriving content -->
-  <div
-    v-if="loading"
-    class="flex flex-col gap-(--spacing-sm)"
-  >
-    <Skeleton
-      variant="rectangle"
-      width="100%"
-      height="44px"
-    />
-    <Skeleton
-      variant="rectangle"
-      width="100%"
-      height="44px"
-    />
-    <Skeleton
-      variant="rectangle"
-      width="100%"
-      height="44px"
-    />
-  </div>
-
-  <!-- Error: located in the view, recoverable -->
-  <Alert
-    v-else-if="error"
-    severity="danger"
-    :label="error"
-  >
-    <Button
-      label="Retry"
-      variant="outline"
-      size="small"
-      @click="load"
-    />
-  </Alert>
-
-  <!-- Empty: one reason + one action -->
-  <EmptyState
-    v-else-if="!rows.length"
-    title="No workloads yet"
-    description="Create your first workload to see it here."
-  >
-    <template #actions>
-      <Button
-        label="Create workload"
-        variant="primary"
-        @click="onCreate"
-      />
-    </template>
-  </EmptyState>
-
-  <!-- Success: the data -->
+  <!-- the rows show only when there is something to show -->
   <ul
-    v-else
+    v-if="!loading && !error"
     class="flex flex-col gap-(--spacing-xs)"
   >
     <li
@@ -274,6 +223,46 @@ The state-matrix render: Skeleton (data in), then Alert / EmptyState / data:
       {{ r.name }}
     </li>
   </ul>
+
+  <!-- ListState picks loading, failed or empty, draws it and announces it -->
+  <ListState
+    :loading="loading"
+    :error="error"
+    error-title="Could not load the workloads"
+    :count="rows.length"
+    empty-title="No workloads yet"
+    @retry="load"
+  >
+    <!-- Loading: reserve the shape of the arriving rows -->
+    <template #loading>
+      <div class="flex flex-col gap-(--spacing-sm)">
+        <Skeleton
+          v-for="n in 3"
+          :key="n"
+          variant="rectangle"
+          width="100%"
+          height="44px"
+        />
+      </div>
+    </template>
+
+    <!-- Empty: one reason + one action; role none because ListState announces it -->
+    <template #empty>
+      <EmptyState
+        role="none"
+        title="No workloads yet"
+        description="Create your first workload to see it here."
+      >
+        <template #actions>
+          <Button
+            label="Create workload"
+            variant="primary"
+            @click="onCreate"
+          />
+        </template>
+      </EmptyState>
+    </template>
+  </ListState>
 </template>
 ```
 
@@ -541,8 +530,11 @@ if you leave.' })`, not closable, no action. The failure is `toast.error` with `
   the handler guards on the flag and releases it in `finally` (success **and** failure).
 - Request/API errors raise `toast.error` / `toast.promise` with what failed + how to recover;
   `<Toaster>` is mounted once, at the app root, never in a page. Never a silent `console.error`.
-- Hand-rolled "Nothing here" strings or bespoke spinners are forbidden when `EmptyState` / `Skeleton`
-  / `Spinner` exist: resolve them via the MCP/catalog.
+- Hand-rolled "Nothing here" strings or bespoke spinners are forbidden when `ListState` / `EmptyState`
+  / `Skeleton` / `Spinner` exist: resolve them via the MCP/catalog.
+- A list's loading, failed, empty and no-match states are one `ListState`, never `v-if` branches
+  that place an `EmptyState` or an `Alert` around the list. `EmptyState` alone is for a whole page
+  or a region that is not a list (see "ListState or EmptyState" in `rules/azion-ui-component-states.md`).
 - Field validation is inline (`Field` + `Field.Error`), never in this matrix and never a toast.
 - A page whose subject is missing (unknown route, missing record, 403, 429, 5xx) renders
   `state/state-error-page` inside the shell, never an `Alert` over an empty frame and never the
@@ -557,7 +549,7 @@ For `/azion-ui-states <file>`, list gaps grouped by view / flow. Each:
 ```
 ✗ WorkloadsList.vue:31  v-if="items.length" with no empty/error branch
   state: Empty + Error missing — a failed or empty fetch renders a blank panel.
-  fix: add EmptyState (reason + Create action) and an Alert severity="danger" with Retry.
+  fix: replace the branches with one ListState (loading, error with @retry, empty-title, and a Create action in its #empty slot).
 
 ✗ SomeForm.vue:44  Button :loading="submitting" but fields have no :disabled
   behavior: Lock the scope — a loading trigger over editable fields lets the payload change mid-request.
