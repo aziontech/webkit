@@ -211,6 +211,16 @@ async function interactionDelay(url, preset, slowdown, steps) {
   return inp
 }
 
+function referenceTbt(report, factor) {
+  const tbt = report.audits['total-blocking-time'].numericValue
+  if (factor <= 1) return tbt
+  const tasks = report.audits['long-tasks'].details?.items ?? []
+  const blocking = (scale) =>
+    tasks.reduce((sum, task) => sum + Math.max(0, task.duration / scale - 50), 0)
+  const measured = blocking(1)
+  return measured > 0 ? (tbt * blocking(factor)) / measured : tbt
+}
+
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b)
   return sorted[Math.floor(sorted.length / 2)]
@@ -228,12 +238,17 @@ async function calibratedSlowdown(url) {
   const report = await lighthouse(url, 'mobile')
   const benchmark = report.environment.benchmarkIndex
   const slowdown = Math.min(8, Math.max(1, (MOBILE_SLOWDOWN * benchmark) / REFERENCE_BENCHMARK))
-  return { benchmark: Math.round(benchmark), slowdown: Number(slowdown.toFixed(2)) }
+  const desktop = Math.max(1, REFERENCE_BENCHMARK / benchmark)
+  return {
+    benchmark: Math.round(benchmark),
+    slowdown: Number(slowdown.toFixed(2)),
+    desktop: Number(desktop.toFixed(2))
+  }
 }
 
 const calibration = await calibratedSlowdown(`https://localhost:${servers.docs.address().port}/`)
 console.log(
-  `CPU benchmark ${calibration.benchmark} (reference ${REFERENCE_BENCHMARK}): mobile CPU slowdown ${calibration.slowdown}x`
+  `CPU benchmark ${calibration.benchmark} (reference ${REFERENCE_BENCHMARK}): mobile CPU slowdown ${calibration.slowdown}x, desktop TBT and INP divided by ${calibration.desktop}`
 )
 
 const failures = []
@@ -250,13 +265,15 @@ for (const target of PAGES) {
       if (left || !audit.details?.items?.length) failing.push(`${audit.id} (${left} node(s))`)
     }
     failing.forEach((audit) => audits.add(audit))
+    const factor = target.preset === 'desktop' ? calibration.desktop : 1
     runs.push({
       accessibility: failing.length ? Math.round(report.categories.accessibility.score * 100) : 100,
       lcp: report.audits['largest-contentful-paint'].numericValue,
       cls: report.audits['cumulative-layout-shift'].numericValue,
-      tbt: report.audits['total-blocking-time'].numericValue,
+      tbt: referenceTbt(report, factor),
       inp: target.interaction
-        ? await interactionDelay(url, target.preset, calibration.slowdown, target.interaction)
+        ? (await interactionDelay(url, target.preset, calibration.slowdown, target.interaction)) /
+          factor
         : null
     })
   }

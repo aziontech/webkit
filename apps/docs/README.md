@@ -364,7 +364,10 @@ those three) must be at most 200 ms, the "good" threshold of Core Web Vitals; a 
 `packages/ui/src/test/a11y-accepted.json` covers its rule, theme and selector.
 The mobile profile's CPU slowdown is calibrated to the machine: 4x on a machine whose Lighthouse
 `benchmarkIndex` is 4200 (the CI runner the budget was set on), scaled by the measured index on
-any other, so a slower runner emulates the same phone instead of a slower one.
+any other, so a slower runner emulates the same phone instead of a slower one. The desktop profile
+runs unthrottled, so on a runner slower than 4200 its TBT and INP are scaled back to that machine:
+INP is divided by `4200 / benchmarkIndex`, and TBT counts each long task divided by the same
+factor before its 50 ms threshold (on a 4200 machine both are Lighthouse's own numbers).
 `LIGHTHOUSE_OUT=<dir>` keeps the reports.
 
 `pnpm --filter @aziontech/ui-docs run check:external-links` runs `lychee` over the built
