@@ -44,7 +44,21 @@ const SITE_PATHS = [
   /^\/(?:ai|patterns|product-ui|foundations|components|blocks)(?:\/[a-z0-9-]+)*$/
 ]
 
-test('every relative link under llms/ resolves to a page in llms/ or to catalog.json', () => {
+const REPO = join(PKG, '../..')
+const pkgFiles = JSON.parse(readFileSync(join(PKG, 'package.json'), 'utf8')).files
+
+function bundled(target) {
+  const match = /^\.\.\/(skills|rules|agents|fragments)\/(.+)$/.exec(target)
+  return Boolean(match && pkgFiles.includes(match[1]) && existsSync(join(REPO, match[1], match[2])))
+}
+
+test('a link out of llms/ into the AI bundle resolves only to a file the package ships', () => {
+  assert.equal(bundled('../skills/azion-ui-form/SKILL.md'), true)
+  assert.equal(bundled('../skills/azion-ui-nothing/SKILL.md'), false)
+  assert.equal(bundled('../src/index.ts'), false)
+})
+
+test('every relative link under llms/ resolves to a page in llms/, to catalog.json or to the AI bundle', () => {
   const dead = []
   for (const [file, text] of Object.entries(files)) {
     if (!/\.(?:md|txt|json)$/.test(file)) continue
@@ -54,7 +68,7 @@ test('every relative link under llms/ resolves to a page in llms/ or to catalog.
       const target = posix.normalize(posix.join(posix.dirname(file), path))
       const inside = !target.startsWith('..') && target in files
       const catalog = target === '../catalog.json' && existsSync(join(PKG, 'catalog.json'))
-      if (!inside && !catalog) dead.push(`${file} → ${href}`)
+      if (!inside && !catalog && !bundled(target)) dead.push(`${file} → ${href}`)
     }
   }
   assert.deepEqual(dead, [])

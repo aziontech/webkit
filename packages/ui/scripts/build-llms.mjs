@@ -841,7 +841,26 @@ const LEAN_SPEC_ORDER = [
   'Responsive',
   'Internationalization'
 ]
-export const PAGE_LIMITS = { target: 20_000, limit: 40_000, site: 48_000, split: 100_000 }
+export const PAGE_LIMITS = {
+  target: 20_000,
+  limit: 40_000,
+  siteTarget: 40_000,
+  site: 48_000,
+  indexTarget: 30_000,
+  index: 50_000,
+  split: 100_000
+}
+const COMPONENT_API_SECTIONS = [
+  'Internationalization',
+  'Right-to-left',
+  'Responsive',
+  'Schema mapping',
+  'ui options',
+  'v-model',
+  'Assets',
+  'States',
+  'Accessibility'
+]
 const PURPOSE_LEAD_MAX = 900
 const CONTENTS_AT = PAGE_LIMITS.target
 
@@ -1181,25 +1200,27 @@ function fullComponentPage(catalog, name, { inline = true } = {}) {
   const apiPath = `components/${name}/api.md`
   const partImports = api.subcomponents.map((sub, i) => [parts[i][0].replace(/^### /, ''), sub])
   let apiRoot = null
+  const movedSections = []
   const apiPage = () => {
     const promote = (l) => (/^###+ /.test(l) ? l.slice(1) : l)
-    const what =
-      apiRoot === null
-        ? 'How it works'
-        : apiRoot
-          ? 'Props, events and slots'
-          : 'The API of each part'
+    const what = [
+      ...(overviewMoved ? ['how it works'] : []),
+      ...(apiRoot === true ? ['props, events and slots'] : []),
+      ...(apiRoot !== null && parts.length ? ['the API of each part'] : []),
+      ...movedSections.map(([h]) => h)
+    ].join(', ')
     return withContents(
       finishPage(
         [
           `# ${titleOf(name)} API`,
           '',
-          `> ${what} of [${titleOf(name)}](${name}.md).`,
+          `> The sections of [${titleOf(name)}](${name}.md) this page holds in full: ${what}.`,
           '',
           ...(overviewMoved ? ['## Overview', '', overview, ''] : []),
           ...(apiRoot ? main.map(promote) : []),
           ...(apiRoot === null ? [] : intro),
-          ...(apiRoot === null ? [] : parts.flat().map(promote))
+          ...(apiRoot === null ? [] : parts.flat().map(promote)),
+          ...movedSections.flatMap(([h, body]) => [`## ${h}`, '', ...body.flatMap((b) => [b, ''])])
         ].join('\n'),
         names,
         apiPath
@@ -1208,8 +1229,19 @@ function fullComponentPage(catalog, name, { inline = true } = {}) {
   }
   const splitApi = (withRoot) => {
     apiRoot = withRoot
+    const rootNames = [
+      ['Props', api.props],
+      ['Events', api.events],
+      ['Slots', api.slots]
+    ]
+      .filter(([, list]) => list?.length)
+      .map(([label, list]) => `- ${label}: ${list.map((x) => `\`${x.name}\``).join(', ')}`)
     const keep = withRoot
-      ? [`Props, events and slots: [${name}/api.md](${name}/api.md).`, '']
+      ? [
+          `Props, events and slots, with their types and defaults: [${name}/api.md](${name}/api.md).`,
+          '',
+          ...(rootNames.length ? [rootNames.join('\n'), ''] : [])
+        ]
       : main
     const partList = parts.length
       ? [
@@ -1224,8 +1256,10 @@ function fullComponentPage(catalog, name, { inline = true } = {}) {
       : []
     list = list.map(([h, body], i) => (i === apiIndex ? [h, [...keep, ...partList]] : [h, body]))
   }
-  if (sized(list) > PAGE_LIMITS.limit && parts.length) splitApi(false)
-  if ((sized(list) > PAGE_LIMITS.limit || sizedSite(list) > PAGE_LIMITS.site) && examples.length) {
+  if (
+    (sized(list) > PAGE_LIMITS.target || sizedSite(list) > PAGE_LIMITS.siteTarget) &&
+    examples.length
+  ) {
     examplesSplit = true
     const examplesPath = `components/${name}/examples.md`
     const examplesPage = (body) =>
@@ -1252,12 +1286,23 @@ function fullComponentPage(catalog, name, { inline = true } = {}) {
         : [h, body]
     )
   }
-  if (sized(list) > PAGE_LIMITS.limit && main.length) splitApi(true)
-  if (sized(list) > PAGE_LIMITS.limit && overview) {
+  if (sized(list) > PAGE_LIMITS.target && parts.length) splitApi(false)
+  if (sized(list) > PAGE_LIMITS.target && main.length) splitApi(true)
+  if (sized(list) > PAGE_LIMITS.target && overview) {
     overviewMoved = true
     head[overviewAt] = `How it works, in full: [${name}/api.md](${name}/api.md#overview).`
   }
-  if (apiRoot !== null || overviewMoved) extra[apiPath] = apiPage()
+  for (const heading of COMPONENT_API_SECTIONS) {
+    if (sized(list) <= PAGE_LIMITS.target) break
+    const at = list.findIndex(([h]) => h === heading)
+    if (at < 0) continue
+    movedSections.push(list[at])
+    const where = `[${name}/api.md](${name}/api.md#${slugOf(heading)})`
+    list = list.map((entry, i) =>
+      i === at ? [heading, [`In full on the API page: ${where}.`]] : entry
+    )
+  }
+  if (apiRoot !== null || overviewMoved || movedSections.length) extra[apiPath] = apiPage()
   const contents = sized(list) > CONTENTS_AT || sizedSite(list) > CONTENTS_AT
   return { md: render(list, contents), extra }
 }
@@ -1521,7 +1566,9 @@ function rebase(md) {
   )
 }
 
-const FOUNDATION_KEEP_AT = 30_000
+const FOUNDATION_KEEP_AT = 15_000
+const FOUNDATION_STAYS =
+  /^## (?:Usage|When to use|When not to use|Do|Don't|Common mistakes|Related)$/
 
 function slugOf(heading) {
   return heading
@@ -1567,7 +1614,7 @@ function leadParagraph(text) {
 
 function splitFoundation(f) {
   const path = `foundations/${f.slug}.md`
-  if (withContents(f.md).length <= PAGE_LIMITS.limit) return { [path]: withContents(f.md) }
+  if (withContents(f.md).length <= PAGE_LIMITS.target) return { [path]: withContents(f.md) }
   let chunks = headingChunks(f.md, 2)
   const join = (list) => tidy(list.map(([, text]) => text).join('\n\n'))
   const pages = {}
@@ -1590,21 +1637,34 @@ function splitFoundation(f) {
   const moved = new Set()
   while (withContents(join(chunks)).length > FOUNDATION_KEEP_AT) {
     const pick = chunks
-      .filter(([heading]) => heading && !moved.has(heading))
+      .filter(([heading]) => heading && !moved.has(heading) && !FOUNDATION_STAYS.test(heading))
       .sort((a, b) => b[1].length - a[1].length)[0]
     if (!pick) break
     const [heading, text] = pick
     moved.add(heading)
     const topic = slugOf(heading)
     let short
-    if (text.length > PAGE_LIMITS.limit) {
+    if (text.length > PAGE_LIMITS.target) {
       const parts = headingChunks(text, 3).filter(([h]) => h)
       const links = parts.map(([h, body]) => {
         const sub = `${topic === 'names' ? '' : `${topic}-`}${slugOf(h)}`
-        pages[`foundations/${f.slug}/${sub}.md`] = subpage(h, body, 2)
-        const inner = headingChunks(body, 4)
+        const leaves = headingChunks(body, 4)
+        const inner = leaves
           .filter(([x]) => x)
           .map(([x]) => x.replace(/^#+\s*/, '').replace(/^.+ · /, ''))
+        if (body.length > PAGE_LIMITS.target && leaves.filter(([x]) => x).length > 1) {
+          const leafLinks = leaves
+            .filter(([x]) => x)
+            .map(([x, leafBody]) => {
+              const leafName = x.replace(/^#+\s*/, '').replace(/^.+ · /, '')
+              const leaf = `${sub}-${slugOf(leafName)}`
+              pages[`foundations/${f.slug}/${leaf}.md`] = subpage(x, leafBody, 3)
+              return `[${leafName}](${f.slug}/${leaf}.md)`
+            })
+          const lead = (leaves.find(([x]) => !x)?.[1] ?? h).split('\n').slice(1).join('\n').trim()
+          body = [h, '', lead, '', 'One page per category:', '', bullets(leafLinks)].join('\n')
+        }
+        pages[`foundations/${f.slug}/${sub}.md`] = subpage(h, body, 2)
         return `[${h.slice(4)}](${f.slug}/${sub}.md)${inner.length ? `: ${inner.join(', ')}` : ''}`
       })
       short = `${heading}\n\n${leadParagraph(text)}One page per group:\n\n${bullets(links)}`
@@ -1621,26 +1681,46 @@ function splitFoundation(f) {
   return pages
 }
 
-const BLOCK_API_STEPS = [['## Data', '## Live on API v6'], ['## Building blocks'], ['## Copy']]
+const BLOCK_API_STEPS = [
+  ['## Data', '## Live on API v6'],
+  ['## Building blocks'],
+  ['## Copy'],
+  ['## Files'],
+  ['## Variants'],
+  ['## Asked as'],
+  ['## Data'],
+  ['## States'],
+  ['## Accessibility']
+]
+const BLOCK_PAGE_SECTIONS = new Set(['## Files', '## Variants', '## Asked as'])
+
+const anchorOf = (heading) =>
+  heading
+    .replace(/^#+\s*/, '')
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
 
 function blockApiSplit(guidelines, id, measure) {
   const stem = id.split('/').pop()
   let chunks = headingChunks(guidelines, 2)
   const moved = new Map()
+  const page = new Set()
   const join = (list) => list.map(([, text]) => text).join('\n\n')
   for (const step of BLOCK_API_STEPS) {
-    if (measure(join(chunks)) <= PAGE_LIMITS.limit) break
+    if (measure(join(chunks), page) <= PAGE_LIMITS.target) break
+    if (BLOCK_PAGE_SECTIONS.has(step[0])) {
+      page.add(step[0])
+      continue
+    }
     chunks = chunks.map(([heading, text]) => {
       if (!step.includes(heading)) return [heading, text]
-      const anchor = heading
-        .slice(3)
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, '')
-        .trim()
-        .replace(/\s+/g, '-')
-      const where = `[${stem}/api.md](${stem}/api.md#${anchor})`
-      let short
-      if (heading === '## Data')
+      const where = `[${stem}/api.md](${stem}/api.md#${anchorOf(heading)})`
+      const full = moved.get(heading) ?? text
+      let short = ''
+      if (moved.has(heading)) short = ''
+      else if (heading === '## Data')
         short = sectionAsNames(
           text,
           heading,
@@ -1648,20 +1728,31 @@ function blockApiSplit(guidelines, id, measure) {
         )
       else if (heading === '## Building blocks')
         short = partNames(text, heading, `What each part takes: ${where}.`)
-      else short = `${heading}\n\nIn full on the API page: ${where}.`
-      if (short === text) return [heading, text]
-      moved.set(heading, text)
+      if (!short || short === text) short = `${heading}\n\nIn full on the API page: ${where}.`
+      if (short.length >= text.length) return [heading, text]
+      moved.set(heading, full)
       return [heading, short.trim()]
     })
   }
-  if (!moved.size) return { guidelines, api: null }
   const order = headingChunks(guidelines, 2)
     .filter(([heading]) => moved.has(heading))
     .map(([heading]) => moved.get(heading))
-  return { guidelines: join(chunks), api: order }
+  return { guidelines: moved.size ? join(chunks) : guidelines, api: order, page }
 }
 
-function blockPage(catalog, id, { full = true, guidelines: given } = {}) {
+function blockVariants(p, id, primary = 'primary (the files below)') {
+  return [
+    bullets([
+      `\`${p.primary}\` — ${primary}`,
+      ...(p.variants || []).map((v) => `\`${v.name}\` — ${v.summary || ''}`.trim())
+    ]),
+    '',
+    `Each variant is the same screen in another state: \`get_block("${id}", { variant })\`, or the file under \`blocks/${id}/variants/\`.`,
+    ''
+  ]
+}
+
+function blockPage(catalog, id, { full = true, guidelines: given, moved = new Set() } = {}) {
   const p = catalog.block(id)
   const path = `blocks/${id}.md`
   const stem = id.split('/').pop()
@@ -1694,7 +1785,10 @@ function blockPage(catalog, id, { full = true, guidelines: given } = {}) {
   if (p.skills?.length) facts.push(`Skills: ${p.skills.map((s) => `\`${s}\``).join(', ')}`)
   out.push(bullets(facts), '')
   const intents = full ? p.intents : p.intents?.slice(0, INTENTS_IN_FULL)
-  if (intents?.length) out.push('## Asked as', '', intents.join('; '), '')
+  const apiLink = (heading) => `[${stem}/api.md](${stem}/api.md#${anchorOf(heading)})`
+  if (intents?.length && moved.has('## Asked as'))
+    out.push('## Asked as', '', `${intents.length} request phrases: ${apiLink('Asked as')}.`, '')
+  else if (intents?.length) out.push('## Asked as', '', intents.join('; '), '')
   if (p.guidelines) {
     const guidelines = given ?? withoutTitle(stripComments(p.guidelines))
     out.push(full ? guidelines : compactBlockGuidelines(guidelines, id), '')
@@ -1718,23 +1812,20 @@ function blockPage(catalog, id, { full = true, guidelines: given } = {}) {
     )
   } else {
     const codeLink = `[${stem}/code.md](${stem}/code.md)`
+    out.push('## Variants', '')
+    if (moved.has('## Variants'))
+      out.push(
+        `\`${p.primary}\` (primary)${variants.map((v) => ` · \`${v.name}\``).join('')}. What each one shows: ${apiLink('Variants')}.`,
+        ''
+      )
+    else out.push(...blockVariants(p, id))
     out.push(
-      '## Variants',
-      '',
-      bullets([
-        `\`${p.primary}\` — primary (the files below)`,
-        ...variants.map((v) => `\`${v.name}\` — ${v.summary || ''}`.trim())
-      ]),
-      '',
-      `Each variant is the same screen in another state: \`get_block("${id}", { variant })\`, or the file under \`blocks/${id}/variants/\`.`,
-      '',
       '## Files',
       '',
       `The code ships in \`@aziontech/ui\`: open each file, copy the block with \`npx @aziontech/ui add ${id}\`, or read every file on ${codeLink}.`,
-      '',
-      bullets(blockFiles(p, id).map(fileItem)),
       ''
     )
+    if (!moved.has('## Files')) out.push(bullets(blockFiles(p, id).map(fileItem)), '')
   }
   return (
     out
@@ -1749,29 +1840,42 @@ function blockPages(catalog, id, { inline = false } = {}) {
   const stem = id.split('/').pop()
   const pages = blockCodePages(p, id, inline)
   let main = blockPage(catalog, id)
-  if (p.guidelines && withContents(main).length > PAGE_LIMITS.limit) {
-    const original = withoutTitle(stripComments(p.guidelines))
-    const { guidelines, api } = blockApiSplit(
+  if (withContents(main).length > PAGE_LIMITS.target) {
+    const original = p.guidelines ? withoutTitle(stripComments(p.guidelines)) : ''
+    const { guidelines, api, page } = blockApiSplit(
       original,
       id,
-      (g) => withContents(blockPage(catalog, id, { guidelines: g })).length
+      (g, moved) =>
+        withContents(blockPage(catalog, id, { guidelines: p.guidelines ? g : undefined, moved }))
+          .length
     )
-    if (api) {
-      main = blockPage(catalog, id, { guidelines })
+    main = blockPage(catalog, id, {
+      guidelines: p.guidelines ? guidelines : undefined,
+      moved: page
+    })
+    const intents = page.has('## Asked as') ? [`## Asked as\n\n${p.intents.join('; ')}`] : []
+    const variants = page.has('## Variants')
+      ? [
+          ['## Variants', '', ...blockVariants(p, id, 'primary (the files of the block page)')]
+            .join('\n')
+            .trim()
+        ]
+      : []
+    const sections = [...intents, ...api, ...variants]
+    if (sections.length)
       pages[`blocks/${id}/api.md`] = withContents(
         tidy(
           rebase(
             [
               `# ${p.name} API (\`${id}\`)`,
               '',
-              `> The sections of [${p.name}](${stem}.md) this page holds in full: ${api.map((text) => text.split('\n')[0].slice(3)).join(', ')}.`,
+              `> The sections of [${p.name}](${stem}.md) this page holds in full: ${sections.map((text) => text.split('\n')[0].slice(3)).join(', ')}.`,
               '',
-              ...api.flatMap((text) => [text, ''])
+              ...sections.flatMap((text) => [text, ''])
             ].join('\n')
           )
         )
       )
-    }
   }
   pages[`blocks/${id}.md`] = withContents(main)
   return pages
@@ -2175,6 +2279,63 @@ function foundations(catalog) {
   }))
 }
 
+export const GROUP_PAGE = (file, title) => `${file}-${slugOf(title)}.md`
+
+function groupIndex(files, { file, title, lead, sections }) {
+  const whole = withContents(
+    tidy(
+      [
+        `# ${title}`,
+        '',
+        `> ${lead}`,
+        '',
+        ...sections.flatMap((s) => [`## ${s.title}`, '', ...s.entries, ''])
+      ].join('\n')
+    )
+  )
+  if (whole.length <= PAGE_LIMITS.target) {
+    files[`${file}.md`] = whole
+    return sections.map((s) => ({ ...s, href: `${file}.md#${slugOf(s.title)}` }))
+  }
+  const out = sections.map((s) => ({ ...s, href: GROUP_PAGE(file, s.title) }))
+  for (const s of out)
+    files[s.href] = withContents(
+      tidy(
+        [
+          `# ${title}: ${s.title}`,
+          '',
+          `> Part of [${title}](${file}.md). ${lead}`,
+          '',
+          ...s.entries,
+          ''
+        ].join('\n')
+      )
+    )
+  files[`${file}.md`] = withContents(
+    tidy(
+      [
+        `# ${title}`,
+        '',
+        `> ${lead}`,
+        '',
+        ...out.flatMap((s) => [
+          `## ${s.title}`,
+          '',
+          `What each one is for: [${s.href}](${s.href}).`,
+          '',
+          s.names.join(', '),
+          ''
+        ])
+      ].join('\n')
+    )
+  )
+  return out
+}
+
+export function siteLlmsTxt(text) {
+  return `${text.replace(/\]\(\.\.\/(skills\/|catalog\.json)/g, '](/$1').trimEnd()}\n`
+}
+
 function header(catalog) {
   return [
     `# Azion UI`,
@@ -2225,24 +2386,30 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
     f.md = ruleLinks(f.md)
     if (f.compact) f.compact = ruleLinks(f.compact)
   }
+  const patternPages = patterns()
+  const skillOf = (skill, file = 'SKILL.md') => `../skills/${skill}/${file}`
+  const merged = new Map(
+    patternPages.filter((page) => slugs.has(page.slug)).map((page) => [page.slug, page])
+  )
   index.push('## Foundations', '')
   for (const f of found) {
     Object.assign(files, splitFoundation(f))
-    index.push(`- [${f.title}](foundations/${f.slug}.md): ${shortSummary(f.summary)}`)
+    const skill = merged.get(f.slug)
+    index.push(
+      `- [${f.title}](foundations/${f.slug}.md): ${shortSummary(f.summary)}${skill ? ` Working steps: [${skill.skill}](${skillOf(skill.skill)}).` : ''}`
+    )
     fullParts.push(`<!-- foundations/${f.slug}.md -->\n\n${namesOnly(f.compact ?? f.md)}`)
   }
   index.push('')
 
-  const patternPages = patterns()
-  if (patternPages.length) {
+  const ownPatterns = patternPages.filter((page) => !merged.has(page.slug))
+  if (ownPatterns.length) {
     index.push('## Patterns', '')
-    for (const page of patternPages) {
-      index.push(
-        `- [${page.title}](https://github.com/aziontech/webkit/blob/main/skills/${page.skill}/SKILL.md): ${page.summary}`
-      )
+    for (const page of ownPatterns) {
+      index.push(`- [${page.title}](${skillOf(page.skill)}): ${page.summary}`)
       for (const reference of page.references ?? [])
         index.push(
-          `- [${reference.title}](https://github.com/aziontech/webkit/blob/main/skills/${page.skill}/${reference.file}): ${reference.summary}`
+          `- [${reference.title}](${skillOf(page.skill, reference.file)}): ${reference.summary}`
         )
     }
     index.push('')
@@ -2251,74 +2418,81 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
   const ids = Object.keys(catalog.blocks).sort()
   const blockGroups = {}
   for (const id of ids) (blockGroups[id.split('/')[0]] ||= []).push(id)
-  const blockIndex = [
-    '# Azion UI blocks',
-    '',
-    `> Every block of \`${catalog.package}\` with what it is for, by group. A block is a reviewed screen you copy with \`npx @aziontech/ui add <id>\`; start every screen from one.`,
-    ''
-  ]
-  index.push(
-    '## Blocks',
-    '',
-    '- [Every block, with what it is for](blocks.md): start every screen from a block, then fill gaps with components.'
-  )
+  const blockSections = []
   for (const [group, list] of Object.entries(blockGroups)) {
-    blockIndex.push(`## ${titleOf(group)}`, '')
-    const short = []
+    const entries = []
     for (const id of list) {
       const p = catalog.block(id)
       Object.assign(files, blockPages(catalog, id, { inline }))
-      blockIndex.push(
+      entries.push(
         `- [${id}](blocks/${id}.md): ${p.stability === 'preview' ? 'Preview. ' : ''}${firstClause(p.guidelinesSummary || p.summary)}`
       )
-      short.push(`[${id.split('/').pop()}](blocks/${id}.md)`)
       fullParts.push(
         `<!-- blocks/${id}.md -->\n\n${namesOnly(blockPage(catalog, id, { full: false }))}`
       )
     }
-    blockIndex.push('')
-    index.push(`- [${titleOf(group)}](blocks.md#${slugOf(titleOf(group))}): ${short.join(', ')}`)
+    blockSections.push({
+      title: titleOf(group),
+      entries,
+      names: list.map((id) => id.split('/').pop())
+    })
   }
-  index.push('')
+  const blockIndex = groupIndex(files, {
+    file: 'blocks',
+    title: 'Azion UI blocks',
+    lead: `Every block of \`${catalog.package}\` with what it is for, by group. A block is a reviewed screen you copy with \`npx @aziontech/ui add <id>\`; start every screen from one.`,
+    sections: blockSections
+  })
+  index.push(
+    '## Blocks',
+    '',
+    '- [Every block, with what it is for](blocks.md): start every screen from a block, then fill gaps with components. A block page is `blocks/<group>/<id>.md` (`blocks/view/view-table.md`).',
+    ...blockIndex.map(
+      ({ title, href, names: list }) => `- [${title}](${href}): ${list.join(', ')}`
+    ),
+    ''
+  )
 
   const names = componentNames(catalog)
   const byCategory = {}
   for (const n of names) (byCategory[catalog.imports[n].category ?? 'other'] ||= []).push(n)
-  const componentIndex = [
-    '# Azion UI components',
-    '',
-    `> Every component of \`${catalog.package}\` with what it is for, by category. Import each from its own subpath, \`@aziontech/ui/<name>\`.`,
-    ''
-  ]
-  index.push(
-    '## Components',
-    '',
-    '- [Every component, with what it is for](components.md): import each from its own subpath, `@aziontech/ui/<name>`.'
-  )
+  const componentSections = []
   for (const cat of Object.keys(byCategory).sort()) {
-    const title = CATEGORY_TITLES[cat] ?? titleOf(cat)
-    componentIndex.push(`## ${title}`, '')
-    const short = []
+    const entries = []
     for (const n of byCategory[cat]) {
       const page = componentPage(catalog, n, { inline })
       files[`components/${n}.md`] = page.md
       Object.assign(files, page.extra)
       files[`components/${n}.json`] = apiJson(componentApi(catalog, n), new Set(names))
-      componentIndex.push(
+      entries.push(
         `- [${binding(n)}](components/${n}.md): ${catalog.imports[n].stability === 'preview' ? 'Preview. ' : ''}${firstClause(catalog.imports[n].purpose)}`
       )
-      short.push(`[${binding(n)}](components/${n}.md)`)
       const surface = catalog.imports[n].surface ?? 'app'
       ;(surface === 'app' ? fullParts : siteParts).push(
         `<!-- components/${n}.md -->\n\n${namesOnly(componentPage(catalog, n, { full: false }))}`
       )
     }
-    componentIndex.push('')
-    index.push(`- [${title}](components.md#${slugOf(title)}): ${short.join(', ')}`)
+    componentSections.push({
+      title: CATEGORY_TITLES[cat] ?? titleOf(cat),
+      entries,
+      names: byCategory[cat].map(binding)
+    })
   }
-  index.push('')
-  files['blocks.md'] = withContents(tidy(blockIndex.join('\n')))
-  files['components.md'] = withContents(tidy(componentIndex.join('\n')))
+  const componentIndex = groupIndex(files, {
+    file: 'components',
+    title: 'Azion UI components',
+    lead: `Every component of \`${catalog.package}\` with what it is for, by category. Import each from its own subpath, \`@aziontech/ui/<name>\`.`,
+    sections: componentSections
+  })
+  index.push(
+    '## Components',
+    '',
+    '- [Every component, with what it is for](components.md): import each from its own subpath, `@aziontech/ui/<name>`. A component page is `components/<name>.md`, the name in kebab case (`DataTable` is `components/data-table.md`).',
+    ...componentIndex.map(
+      ({ title, href, names: list }) => `- [${title}](${href}): ${list.join(', ')}`
+    ),
+    ''
+  )
 
   const composables = composableNames(catalog)
     .map((n) => [n, composablePage(catalog, n)])
@@ -2356,6 +2530,7 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
       .replace(/\n{3,}/g, '\n\n')
       .trimEnd() + '\n'
   files['llms.txt'] = stripInternal(files['llms.txt'])
+  if (inline) files['llms.txt'] = siteLlmsTxt(files['llms.txt'])
   return files
 }
 

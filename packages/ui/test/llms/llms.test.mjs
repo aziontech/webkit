@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { posix } from 'node:path'
 import test from 'node:test'
 
-const { assetPagePath, buildLlms, checkLlms, FULL_BUDGETS, undocumentedExports } =
+const { assetPagePath, buildLlms, checkLlms, FULL_BUDGETS, siteLlmsTxt, undocumentedExports } =
   await import('../../scripts/build-llms.mjs')
 
 const catalog = JSON.parse(readFileSync(new URL('../../catalog.json', import.meta.url), 'utf-8'))
@@ -64,6 +64,41 @@ function shipped(path) {
   )
 }
 
+const AI_BUNDLE = ['skills', 'rules', 'agents', 'fragments']
+
+test('llms.txt links each pattern to the skill file the package ships, and lists a topic once', () => {
+  const patterns = JSON.parse(
+    readFileSync(new URL('../../../../skills/patterns.json', import.meta.url), 'utf-8')
+  ).patterns
+  const index = files['llms.txt']
+  assert.doesNotMatch(index, /github\.com\/aziontech\/webkit\/blob\/main\/skills\//)
+  for (const page of patterns) {
+    const href = `../skills/${page.skill}/SKILL.md`
+    assert.equal(index.split(`](${href})`).length - 1, 1, href)
+    assert.ok(
+      existsSync(new URL(`../../../../skills/${page.skill}/SKILL.md`, import.meta.url)),
+      page.skill
+    )
+    for (const reference of page.references ?? [])
+      assert.ok(index.includes(`](../skills/${page.skill}/${reference.file})`), reference.file)
+  }
+  assert.equal(index.match(/^- \[Generative UI\]/gm)?.length, 1)
+  assert.match(
+    index,
+    /^- \[Generative UI\]\(foundations\/generative-ui\.md\): .*\(\.\.\/skills\/azion-ui-generative-ui\/SKILL\.md\)/m
+  )
+  assert.ok(AI_BUNDLE.every((dir) => pkg.files.includes(dir)))
+})
+
+test('the site llms.txt links the skills and the catalog at their site paths', () => {
+  const site = inlineFiles['llms.txt']
+  assert.doesNotMatch(site, /\]\(\.\.\//)
+  assert.match(site, /\]\(\/skills\/azion-ui-form\/SKILL\.md\)/)
+  assert.match(site, /\]\(\/catalog\.json\)/)
+  assert.doesNotMatch(site, /^## Brand and content$/m, 'the docs site adds its own pages')
+  assert.equal(site, siteLlmsTxt(files['llms.txt']))
+})
+
 test('every relative link in llms/ resolves to a file the published package includes', () => {
   const dead = []
   for (const [file, text] of Object.entries(files)) {
@@ -72,9 +107,12 @@ test('every relative link in llms/ resolves to a file the published package incl
       const href = m[1].split('#')[0]
       if (!href || /^[a-z]+:/.test(href)) continue
       const target = posix.normalize(posix.join('llms', posix.dirname(file), href))
+      const source = AI_BUNDLE.some((dir) => target.startsWith(`${dir}/`))
+        ? `../../../../${target}`
+        : `../../${target}`
       const ok = target.startsWith('llms/')
         ? target.slice(5) in files
-        : existsSync(new URL(`../../${target}`, import.meta.url)) && shipped(target)
+        : existsSync(new URL(source, import.meta.url)) && shipped(target)
       if (!ok) dead.push(`${file} → ${m[1]}`)
     }
   }
@@ -101,18 +139,28 @@ test('a component page links its API JSON to the file beside it', () => {
   assert.ok(files['components/dialog.json'])
 })
 
+function indexPages() {
+  const linked = new Set(
+    [
+      ...files['llms.txt'].matchAll(/\]\(((?:components|blocks)(?:-[a-z0-9-]+)?\.md)(?:#[^)]*)?\)/g)
+    ].map((m) => m[1])
+  )
+  return [...linked].map((file) => files[file] ?? '').join('\n')
+}
+
 test('every component has a page and a JSON API, and every block and foundation a page', () => {
+  const reachable = indexPages()
   for (const n of components) {
     assert.ok(files[`components/${n}.md`], n)
     const api = JSON.parse(files[`components/${n}.json`])
     assert.equal(api.name, n)
     assert.ok(api.import.startsWith('@aziontech/ui/'))
     assert.ok(Array.isArray(api.props) && Array.isArray(api.examples))
-    assert.match(files['llms.txt'], new RegExp(`\\(components/${n}\\.md\\)`))
+    assert.match(reachable, new RegExp(`\\(components/${n}\\.md\\)`), n)
   }
   for (const id of Object.keys(catalog.blocks)) {
     assert.ok(files[`blocks/${id}.md`], id)
-    assert.match(files['llms.txt'], new RegExp(`\\(blocks/${id}\\.md\\)`))
+    assert.match(reachable, new RegExp(`\\(blocks/${id}\\.md\\)`), id)
   }
   for (const slug of [
     'tokens',
@@ -175,7 +223,10 @@ test('a block page carries guidelines, variants and the primary SFC', () => {
       )
   assert.match(pages.join('\n'), /## Code \(`Login`\)\n\n```vue\n<script setup( lang="ts")?>/)
   assert.match(
-    files['blocks/auth/auth-sign-in.md'],
+    Object.entries(files)
+      .filter(([file]) => /^blocks\/auth\/auth-sign-in(?:\/code(?:-\d+)?)?\.md$/.test(file))
+      .map(([, text]) => text)
+      .join('\n'),
     /^- `blocks\/auth\/auth-sign-in\/auth-sign-in\.vue` \(`Login`\)$/m
   )
 })
@@ -328,7 +379,13 @@ test('every asset kind has a foundation page, linked from llms.txt, that lists e
       assert.ok(page.includes(`\`${item.class ?? item.name}\``), `${kind} ${item.name}`)
   }
   assert.match(files['foundations/illustrations.md'], /`ddos-protection`/)
-  assert.match(files['foundations/icons/external.md'], /`az-color az-react`/)
+  assert.match(
+    Object.entries(files)
+      .filter(([file]) => file.startsWith('foundations/icons/external'))
+      .map(([, text]) => text)
+      .join('\n'),
+    /`az-color az-react`/
+  )
   assert.match(files['foundations/icons.md'], /\]\(icons\/external\.md\)/)
 })
 
@@ -398,12 +455,74 @@ test('a preview component and block are marked on their pages, their JSON and in
   assert.match(out['components/button.md'], /^- Stability: preview\./m)
   assert.equal(JSON.parse(out['components/button.json']).stability, 'preview')
   assert.match(out['blocks/view/view-table.md'], /^- Stability: preview\./m)
-  assert.match(out['components.md'], /^- \[Button\]\(components\/button\.md\): Preview\. /m)
+  assert.match(
+    Object.entries(out)
+      .filter(([file]) => /^components(?:-[a-z0-9-]+)?\.md$/.test(file))
+      .map(([, text]) => text)
+      .join('\n'),
+    /^- \[Button\]\(components\/button\.md\): Preview\. /m
+  )
   assert.match(
     out['blocks.md'],
     /^- \[view\/view-table\]\(blocks\/view\/view-table\.md\): Preview\. /m
   )
-  assert.match(out['llms.txt'], /\[Button\]\(components\/button\.md\)/)
+  assert.match(out['llms.txt'], /\]\(components(?:-actions)?\.md(?:#actions)?\): [^\n]*\bButton\b/)
   assert.doesNotMatch(out['components/badge.md'], /Stability/)
   assert.equal('stability' in JSON.parse(out['components/badge.json']), false)
+})
+
+test('the generator splits every page at its target: none of the package or site pages is over it', async () => {
+  const { compareBaseline, packageSizes, siteSizes } =
+    await import('../../scripts/check-llms-size.mjs')
+  const result = compareBaseline({ ...packageSizes(files), ...siteSizes(inlineFiles) }, {})
+  assert.deepEqual(
+    result.warnings.map((w) => `${w.key} ${w.size} > ${w.target}`),
+    []
+  )
+  assert.deepEqual(result.over, [])
+})
+
+test('every component page keeps its frontmatter, title, purpose, import and tag-class line in the first 2,000 characters', async () => {
+  const { STYLE_SEAM_RULE, TAG_CLASS_RULE } =
+    await import('../../scripts/lib/lean-component-doc.mjs')
+  for (const [file, text] of Object.entries(files)) {
+    if (!/^components\/[a-z0-9-]+\.md$/.test(file)) continue
+    const head = text.slice(0, 2000)
+    assert.match(head, /^---\n[\s\S]*?\n---\n\n# \S/, file)
+    assert.match(head, /^> \S/m, file)
+    assert.match(head, /^- Import(?: \(dot notation\))?: `import /m, file)
+    assert.ok(head.includes(TAG_CLASS_RULE) || head.includes(STYLE_SEAM_RULE), file)
+  }
+})
+
+test('a group page of an index never takes the name of a component, a block or another page', () => {
+  const groups = Object.keys(files).filter((file) =>
+    /^(?:components|blocks)-[a-z0-9-]+\.md$/.test(file)
+  )
+  for (const file of groups) {
+    const [kind, ...rest] = file.slice(0, -3).split('-')
+    const name = rest.join('-')
+    assert.ok(!files[`${kind}/${name}.md`], `${file} reads like the page of ${kind}/${name}`)
+    assert.ok(files['llms.txt'].includes(`](${file})`), `${file} is not linked from llms.txt`)
+    assert.ok(files[`${kind}.md`].includes(`](${file})`), `${file} is not linked from ${kind}.md`)
+  }
+})
+
+test('a split page keeps its guidance and the names of the API it moves', () => {
+  for (const [file, text] of Object.entries(files)) {
+    if (!/^foundations\/[a-z0-9-]+\/[a-z0-9-]+\.md$/.test(file)) continue
+    assert.doesNotMatch(
+      text.split('\n')[0],
+      /: (?:Usage|When to use|When not to use|Do|Don't|Common mistakes|Related)$/,
+      file
+    )
+  }
+  for (const [file, text] of Object.entries(files)) {
+    if (!/^components\/[a-z0-9-]+\.md$/.test(file)) continue
+    if (!text.includes('\nProps, events and slots, with their types and defaults: [')) continue
+    const name = file.slice('components/'.length, -3)
+    const api = JSON.parse(files[`components/${name}.json`])
+    for (const prop of api.props)
+      assert.ok(text.includes(`\`${prop.name}\``), `${file} ${prop.name}`)
+  }
 })

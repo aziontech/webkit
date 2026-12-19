@@ -10,6 +10,7 @@ import {
   EXEMPT,
   GROWTH,
   LIMITS,
+  TARGETS,
   compareBaseline,
   failed,
   kindOf,
@@ -17,7 +18,10 @@ import {
   overLimit,
   packagePages,
   pruned,
-  sitePages
+  packageSizes,
+  sitePages,
+  siteSizes,
+  targetOf
 } from '../../scripts/check-llms-size.mjs'
 
 test('kinds and limits follow the page budget', () => {
@@ -33,14 +37,25 @@ test('kinds and limits follow the page budget', () => {
   assert.equal(kindOf('package:blocks/ai/ai-chat/api.md'), 'package-split')
   assert.equal(kindOf('package:foundations/icons/external.md'), 'package')
   assert.equal(kindOf('package:components.md'), 'package')
+  assert.equal(kindOf('package:components-ai.md'), 'package')
+  assert.equal(kindOf('site:llms.txt'), 'site-index')
+  assert.equal(limitOf('site:llms.txt'), 50000)
+  assert.equal(targetOf('site:llms.txt'), 30000)
+  assert.equal(targetOf('package:llms.txt'), 30000)
   assert.ok(EXEMPT.has('llms-full.txt') && EXEMPT.has('llms-full-site.txt'))
 })
 
-test('the generator splits pages at the limits the gate measures', () => {
+test('the generator splits pages at the targets the gate warns on, under the limits it fails on', () => {
+  assert.equal(PAGE_LIMITS.target, TARGETS.package)
+  assert.equal(PAGE_LIMITS.siteTarget, TARGETS.site)
+  assert.equal(PAGE_LIMITS.indexTarget, TARGETS['package-index'])
+  assert.equal(PAGE_LIMITS.indexTarget, TARGETS['site-index'])
   assert.equal(PAGE_LIMITS.limit, LIMITS.package)
   assert.equal(PAGE_LIMITS.site, LIMITS.site)
+  assert.equal(PAGE_LIMITS.index, LIMITS['package-index'])
   assert.equal(PAGE_LIMITS.split, LIMITS['site-split'])
   assert.equal(PAGE_LIMITS.split, LIMITS['package-split'])
+  for (const kind of Object.keys(LIMITS)) assert.ok(TARGETS[kind] <= LIMITS[kind], kind)
 })
 
 test('no page is over its limit: the baseline is empty', () => {
@@ -117,7 +132,7 @@ test('package pages skip the bulk dumps and the JSON API files', () => {
   }
 })
 
-test('the site pages are the inlined component and block pages of the library build', async () => {
+test('the site pages are the inlined component and block pages and llms.txt of the library build', async () => {
   const { sizes } = await sitePages({
     build: () => ({
       'components/x.md': '# X\n\n```vue\n<template />\n```',
@@ -125,13 +140,15 @@ test('the site pages are the inlined component and block pages of the library bu
       'components/x/api.md': '# X API',
       'blocks/g/g-x.md': '# G',
       'foundations/color.md': '# Color',
-      'llms.txt': '# Azion UI'
+      'llms.txt': '# Azion UI',
+      'llms-full.txt': '# Azion UI'
     })
   })
   assert.deepEqual(Object.keys(sizes).sort(), [
     'site:blocks/g/g-x.md',
     'site:components/x.md',
-    'site:components/x/examples.md'
+    'site:components/x/examples.md',
+    'site:llms.txt'
   ])
   assert.equal(sizes['site:components/x.md'], '# X\n\n```vue\n<template />\n```'.length)
 })
@@ -143,4 +160,19 @@ test('the baseline records only pages over their limit, with a size above it', (
     assert.ok(size > limitOf(key), `${key} is recorded at ${size}, under its limit`)
   }
   assert.deepEqual(Object.keys(baseline), Object.keys(baseline).sort(), 'keys are not sorted')
+})
+
+test('package sizes come from any file map: Markdown pages and llms.txt, not the bulk dumps or JSON', () => {
+  assert.deepEqual(
+    packageSizes({
+      'llms.txt': 'ab',
+      'llms-full.txt': 'abc',
+      'components-ai.md': 'abcd',
+      'components/x.json': '{}'
+    }),
+    { 'package:llms.txt': 2, 'package:components-ai.md': 4 }
+  )
+  assert.deepEqual(siteSizes({ 'foundations/x.md': 'a', 'llms.txt': 'abc' }), {
+    'site:llms.txt': 3
+  })
 })

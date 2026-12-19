@@ -1,14 +1,24 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import test from 'node:test'
 
 import { buildLlms } from '../../../packages/ui/scripts/build-llms.mjs'
-import { inlineLlmsPages, siteMarkdown, siteMarkdownPaths } from '../plugins/llms-pages.ts'
+import {
+  brandContentLlms,
+  inlineLlmsPages,
+  siteLlmsTxt,
+  siteMarkdown,
+  siteMarkdownPaths
+} from '../plugins/llms-pages.ts'
+import { SKILLS } from '../plugins/paths.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 let built: Record<string, string> | undefined
 const library = () =>
   (built ??= Object.fromEntries(Object.entries(buildLlms(undefined, { inline: true }))))
+let shipped: Record<string, string> | undefined
+const packageBuild = () => (shipped ??= Object.fromEntries(Object.entries(buildLlms())))
 
 test('the site serves block and component pages with their code inlined, the package names the files', () => {
   const pages = inlineLlmsPages()
@@ -18,9 +28,10 @@ test('the site serves block and component pages with their code inlined, the pac
     /^## `parts\/[a-z-]+\.vue`\n\n```vue\n/m
   )
   assert.equal(pages['blocks/view/view-table.md'], undefined)
+  assert.match(pages['components/table.md'] ?? '', /\]\(table\/examples\.md\)/)
   assert.match(
-    pages['components/table.md'] ?? '',
-    /^### Default\n\nUse the compound API[^\n]*\n\n```vue\n/m
+    pages['components/table/examples.md'] ?? '',
+    /^## Default\n\nUse the compound API[^\n]*\n\n```vue\n/m
   )
   assert.match(
     pages['components/button.md'] ?? '',
@@ -69,11 +80,31 @@ test('the inlined pages the site builds from the shipped llms files match the li
   for (const [file, text] of reference) assert.equal(pages[file], text, file)
 })
 
-test('every page the site serves fits its character budget once the code is inlined, with a contents list over the target', () => {
+test('the site llms.txt is the package llms.txt as the library builds it with site links, followed by the brand and content pages', () => {
+  const site = siteLlmsTxt(packageBuild()['llms.txt'] ?? '')
+  assert.equal(site, `${library()['llms.txt']}\n${brandContentLlms()}`)
+  assert.ok(site.length <= 30_000, `llms.txt: ${site.length} over its 30k target`)
+  assert.match(site, /^## Brand and content$/m)
+  assert.doesNotMatch(site, /\]\(\.\.\//)
+  assert.doesNotMatch(site, /github\.com\/aziontech\/webkit\/blob\/main\/skills\//)
+})
+
+test('every skill the site llms.txt links is a file the site serves under /skills/', () => {
+  const site = library()['llms.txt'] ?? ''
+  const links = [...site.matchAll(/\]\(\/skills\/([^)#\s]+)\)/g)].map((m) => m[1] as string)
+  assert.ok(links.length > 10, 'the Patterns section links the skills')
+  const missing = links.filter((path) => !existsSync(join(SKILLS, path)))
+  assert.deepEqual(missing, [])
+  const plugin = read('../plugins/docs-plugin.ts')
+  assert.match(plugin, /\{ prefix: '\/skills\/', dir: SKILLS \}/)
+  assert.match(plugin, /cpSync\(SKILLS, join\(out, 'skills'\)/)
+})
+
+test('every page the site serves fits its target once the code is inlined, with a contents list over 20k', () => {
   for (const [file, text] of Object.entries(library())) {
     if (!/^(?:blocks|components)\/.+\.md$/.test(file)) continue
     const split = /\/(?:examples|code(?:-\d+)?|api)\.md$/.test(file)
-    assert.ok(text.length <= (split ? 100_000 : 48_000), `${file}: ${text.length}`)
+    assert.ok(text.length <= (split ? 100_000 : 40_000), `${file}: ${text.length}`)
     const headings = text.replace(/^(`{3,})[\s\S]*?^\1/gm, '').match(/^## /gm) ?? []
     if (text.length <= 20_000 || headings.length < 3) continue
     const contents = text.indexOf('\nOn this page: ')

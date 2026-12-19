@@ -84,7 +84,10 @@ test('the headings and tables follow the owner decisions', () => {
 })
 
 test('a required prop says so in its description', () => {
-  assert.match(page('select'), /^\| `value` \| `unknown` \| *\| \*\*Required\.\*\* /m)
+  assert.match(
+    files['components/select/api.md'],
+    /^\| `value` \| `unknown` \| *\| \*\*Required\.\*\* /m
+  )
 })
 
 test('a two-way value is stated once, in v-model, not again as a prop row', () => {
@@ -99,9 +102,10 @@ test('a two-way value is stated once, in v-model, not again as a prop row', () =
 })
 
 test('each sub-component has its own heading, import and props table', () => {
-  const select = page('select')
+  const select = files['components/select/api.md']
+  assert.match(page('select'), /\]\(select\/api\.md\)/)
   for (const part of ['Trigger', 'Content', 'Group', 'Item']) {
-    const at = select.indexOf(`\n### Select.${part}\n`)
+    const at = select.indexOf(`\n## Select.${part}\n`)
     assert.ok(at > 0, part)
     assert.match(
       select.slice(at),

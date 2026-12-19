@@ -4,25 +4,29 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { PAGE_LIMITS } from './build-llms.mjs'
+
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 export const PKG = resolve(SCRIPT_DIR, '..')
 export const LLMS = join(PKG, 'llms')
 export const BASELINE = join(SCRIPT_DIR, 'llms-size-baseline.json')
 
 export const LIMITS = {
-  package: 40000,
-  'package-index': 50000,
-  'package-split': 100000,
-  site: 48000,
-  'site-split': 100000
+  package: PAGE_LIMITS.limit,
+  'package-index': PAGE_LIMITS.index,
+  'package-split': PAGE_LIMITS.split,
+  site: PAGE_LIMITS.site,
+  'site-index': PAGE_LIMITS.index,
+  'site-split': PAGE_LIMITS.split
 }
 
 export const TARGETS = {
-  package: 20000,
-  'package-index': 30000,
-  'package-split': 100000,
-  site: 40000,
-  'site-split': 100000
+  package: PAGE_LIMITS.target,
+  'package-index': PAGE_LIMITS.indexTarget,
+  'package-split': PAGE_LIMITS.split,
+  site: PAGE_LIMITS.siteTarget,
+  'site-index': PAGE_LIMITS.indexTarget,
+  'site-split': PAGE_LIMITS.split
 }
 
 export const GROWTH = 0.02
@@ -35,10 +39,8 @@ export function kindOf(key) {
   const at = key.indexOf(':')
   const surface = key.slice(0, at)
   const path = key.slice(at + 1)
-  if (surface === 'package') {
-    if (path === 'llms.txt') return 'package-index'
-    return SPLIT_PAGE.test(path) ? 'package-split' : 'package'
-  }
+  if (path === 'llms.txt') return `${surface}-index`
+  if (surface === 'package') return SPLIT_PAGE.test(path) ? 'package-split' : 'package'
   return SPLIT_PAGE.test(path) ? 'site-split' : 'site'
 }
 
@@ -53,18 +55,35 @@ function walk(dir) {
   })
 }
 
-export function packagePages(llmsDir = LLMS) {
+export function packageSizes(files) {
   const sizes = {}
-  for (const file of walk(llmsDir)) {
-    const path = relative(llmsDir, file).split('\\').join('/')
+  for (const [path, text] of Object.entries(files)) {
     if (EXEMPT.has(path)) continue
     if (!path.endsWith('.md') && path !== 'llms.txt') continue
-    sizes[`package:${path}`] = readFileSync(file, 'utf8').length
+    sizes[`package:${path}`] = String(text).length
   }
   return sizes
 }
 
-const SITE_INLINED = /^(?:blocks\/.+|components\/[a-z0-9-]+(?:\/examples)?)\.md$/
+export function packagePages(llmsDir = LLMS) {
+  return packageSizes(
+    Object.fromEntries(
+      walk(llmsDir).map((file) => [
+        relative(llmsDir, file).split('\\').join('/'),
+        readFileSync(file, 'utf8')
+      ])
+    )
+  )
+}
+
+const SITE_INLINED = /^(?:llms\.txt|(?:blocks\/.+|components\/[a-z0-9-]+(?:\/examples)?)\.md)$/
+
+export function siteSizes(files) {
+  const sizes = {}
+  for (const [path, text] of Object.entries(files))
+    if (SITE_INLINED.test(path)) sizes[`site:${path}`] = String(text).length
+  return sizes
+}
 
 async function inlineBuild() {
   const { buildLlms } = await import('./build-llms.mjs')
@@ -72,10 +91,7 @@ async function inlineBuild() {
 }
 
 export async function sitePages({ build = inlineBuild } = {}) {
-  const sizes = {}
-  for (const [path, text] of Object.entries(await build()))
-    if (SITE_INLINED.test(path)) sizes[`site:${path}`] = String(text).length
-  return { sizes, source: 'inline build' }
+  return { sizes: siteSizes(await build()), source: 'inline build' }
 }
 
 export function compareBaseline(sizes, baseline) {
@@ -171,7 +187,7 @@ export async function main(argv = []) {
   const known = Object.keys(baseline).length
   if (result.warnings.length) {
     console.log(
-      `⚠ ${result.warnings.length} page(s) over their target (package ${kb(TARGETS.package)}, site ${kb(TARGETS.site)}), under the limit${argv.includes('--targets') ? ':' : ' (--targets lists them).'}`
+      `⚠ ${result.warnings.length} page(s) over their target (package ${kb(TARGETS.package)}, site ${kb(TARGETS.site)}, llms.txt ${kb(TARGETS['package-index'])}), under the limit: the generator splits a page at its target, so regenerate llms/ or move more reference${argv.includes('--targets') ? ':' : ' (--targets lists them).'}`
     )
     if (argv.includes('--targets'))
       for (const w of result.warnings) console.log(`  ${w.key}  ${kb(w.size)} > ${kb(w.target)}`)

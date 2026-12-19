@@ -131,6 +131,10 @@ export function brandContentLlms(): string {
   return `${lines.join('\n')}\n`
 }
 
+export function siteLlmsTxt(text: string): string {
+  return `${text.replace(/\]\(\.\.\/(skills\/|catalog\.json)/g, '](/$1').trimEnd()}\n\n${brandContentLlms()}`
+}
+
 function contentPages(group: string): string[] {
   const dir = join(DOCS_CONTENT, group)
   if (!existsSync(dir)) return []
@@ -168,5 +172,5 @@ export function siteMarkdown(path: string): string | null {
   const file = join(LLMS, clean)
   if (!existsSync(file) || !statSync(file).isFile()) return null
   const text = readFileSync(file, 'utf8')
-  return clean === 'llms.txt' ? `${text.trimEnd()}\n\n${brandContentLlms()}` : text
+  return clean === 'llms.txt' ? siteLlmsTxt(text) : text
 }
