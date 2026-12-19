@@ -1,0 +1,169 @@
+name: Release notes
+
+# Writes the release notes of one @aziontech/ui version with Claude (scripts/release-notes.mjs):
+# only the components, blocks, demos and patterns a user sees. The file lands in
+# apps/docs/content/releases/<version>.md through a pull request to main; deploy-docs.yml
+# publishes it on /product-ui/releases once that pull request merges. release-please.yml
+# dispatches this workflow after it cuts a release (its own release event does not reach
+# other workflows); a release published by hand fires it through `release: published`.
+#
+# A run never replaces notes someone reviewed: it stops when the file is already on main or
+# an open pull request already holds it, unless it is dispatched with `force`. Even then it
+# commits on top of the open pull request, so earlier edits stay in its history.
+#
+# Two jobs: `write` runs the npm code (the Anthropic SDK) with a read-only token and no
+# install scripts, and hands the file over as an artifact; `pull-request` holds the write
+# token and runs no npm code.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release tag to write the notes for (e.g. v6.1.0)'
+        required: true
+        type: string
+      force:
+        description: 'Write the notes again even when they are on main or in an open pull request'
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: release-notes-${{ github.event.release.tag_name || inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  write:
+    name: Write the release notes
+    if: >-
+      (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v'))
+      || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      skip: ${{ steps.existing.outputs.skip }}
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - name: Resolve the release tag
+        id: tag
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.version }}
+        run: |
+          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Not a release tag (vX.Y.Z): $TAG"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout main with the full history and tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Stop when the notes are already on main or in an open pull request
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.tag.outputs.version }}
+          FORCE: ${{ inputs.force == true }}
+        run: |
+          skip=false
+          if [ "$FORCE" != "true" ]; then
+            if [ -f "apps/docs/content/releases/$VERSION.md" ]; then
+              echo "::notice::The notes of $VERSION are already on main. Dispatch with force to write them again."
+              skip=true
+            elif [ -n "$(gh pr list --head "docs/release-notes-$VERSION" --base main --state open --json number --jq '.[].number')" ]; then
+              echo "::notice::An open pull request already holds the notes of $VERSION. Edit it, or dispatch with force to write them again."
+              skip=true
+            fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        if: steps.existing.outputs.skip != 'true'
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          package-manager-cache: false
+          node-version-file: '.nvmrc'
+
+      - name: Install the pinned Anthropic SDK from its lockfile, without install scripts
+        if: steps.existing.outputs.skip != 'true'
+        run: npm ci --prefix .github/tools/release-notes --ignore-scripts --no-audit --no-fund
+
+      - name: Write the release notes with Claude
+        if: steps.existing.outputs.skip != 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          test -n "$ANTHROPIC_API_KEY" || { echo "::error::ANTHROPIC_API_KEY secret is not set"; exit 1; }
+          node scripts/release-notes.mjs "$TAG" --force
+
+      - name: Hand the notes to the pull request job
+        if: steps.existing.outputs.skip != 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: release-notes
+          path: apps/docs/content/releases/${{ steps.tag.outputs.version }}.md
+          if-no-files-found: error
+          retention-days: 7
+
+  pull-request:
+    name: Open a pull request with the notes
+    needs: write
+    if: needs.write.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Download the notes
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/release-notes
+
+      # The commit goes through the contents API, so GitHub signs it (the main ruleset requires
+      # verified signatures); a git push from the runner would be unsigned. A branch with an
+      # open pull request is never reset: the new file is committed on top of it.
+      - name: Commit the notes and open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.write.outputs.version }}
+          NOTES: ${{ runner.temp }}/release-notes/${{ needs.write.outputs.version }}.md
+        run: |
+          file="apps/docs/content/releases/$VERSION.md"
+          branch="docs/release-notes-$VERSION"
+          title="docs(ui): release notes for $VERSION"
+          open="$(gh pr list --head "$branch" --base main --state open --json number --jq '.[].number')"
+          if [ -z "$open" ]; then
+            base="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)"
+            if ! gh api -X POST "repos/$GH_REPO/git/refs" -f ref="refs/heads/$branch" -f sha="$base" >/dev/null; then
+              gh api -X PATCH "repos/$GH_REPO/git/refs/heads/$branch" -f sha="$base" -F force=true >/dev/null
+            fi
+          fi
+          sha="$(gh api "repos/$GH_REPO/contents/$file?ref=$branch" --jq .sha 2>/dev/null)" || sha=""
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || sha=""
+          content="$(base64 -w0 "$NOTES")"
+          if [ -n "$sha" ]; then
+            gh api -X PUT "repos/$GH_REPO/contents/$file" -f message="$title" -f content="$content" -f branch="$branch" -f sha="$sha" >/dev/null
+          else
+            gh api -X PUT "repos/$GH_REPO/contents/$file" -f message="$title" -f content="$content" -f branch="$branch" >/dev/null
+          fi
+          if [ -z "$open" ]; then
+            gh pr create --base main --head "$branch" --title "$title" --body "The release notes of @aziontech/ui $VERSION, written by Claude from the pull requests merged since the previous release. They cover only the components, blocks, demos and patterns a user sees. Read them, edit the file if a line is wrong, and merge: the docs site publishes them on /product-ui/releases."
+          fi

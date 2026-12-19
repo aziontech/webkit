@@ -1,0 +1,76 @@
+{
+  "component": "network-section",
+  "title": "Components/Marketing/Sections/NetworkSection",
+  "examples": [
+    {
+      "name": "Default",
+      "group": "Variants",
+      "summary": "Use `outcomes`, the default, to close the map band with proof from clients: the region overline, the headline and lead over the world map, four claim chips, and a floor of four client quotes with their marks, one column each. The map, title, lead and claims above the floor are the same in `outcomes`, `benefits` and `stats`. A band with no title renders nothing at all.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Benefits",
+      "group": "Variants",
+      "summary": "Use `benefits` when the band closes on what the network does for the reader rather than on client figures: three benefit topics in one row, each with its icon, under the same map, title, lead and claims.",
+      "file": "benefits.vue"
+    },
+    {
+      "name": "Stats",
+      "group": "Variants",
+      "summary": "Use `stats` to close the band with four headline figures. Here one claim stays to wider screens (`mobile: false`) so the narrow band keeps three, and the band carries an `anchor` for in-page links.",
+      "file": "stats.vue"
+    },
+    {
+      "name": "Globe",
+      "group": "Variants",
+      "summary": "Use `globe` for the reach layout: a centered title and description over the dotted globe, with three benefits shown one card at a time in their spots, each staying six seconds (`autoplayInterval`). The pause control at the stage's top end holds the cards and the globe's turn; under reduced motion the globe is still and the first card stays.",
+      "file": "globe.vue"
+    },
+    {
+      "name": "Columns",
+      "group": "Layout",
+      "summary": "Check how many entries a floor can take before you fill it. The `outcomes` floor takes one column per entry, two at least and four at most: two, three and four outcomes. The `benefits` floor balances up to three columns: three benefits fill one row, four split 2 × 2.",
+      "file": "columns.vue"
+    }
+  ],
+  "site": [
+    {
+      "name": "ClientQuotes",
+      "summary": "Four client outcomes on the floor, each a quote with its figure highlighted and signed by the client logo; Dafiti and Fourbank are drawn in one ink that follows the theme.",
+      "file": "site-client-quotes.vue",
+      "json": "site-client-quotes.json"
+    },
+    {
+      "name": "Benefits",
+      "summary": "Three network benefits on the floor, one topic each, in one row of three.",
+      "file": "site-benefits.vue",
+      "json": "site-benefits.json"
+    },
+    {
+      "name": "Globe",
+      "summary": "The reach layout: a centered title and description over the dotted globe turning on the stage, with three network benefits shown one card at a time, each in its own spot (top start, middle end, bottom start); the cards stack under the globe on a phone.",
+      "file": "site-globe.vue",
+      "json": "site-globe.json"
+    },
+    {
+      "name": "GlobeOutcomes",
+      "summary": "The reach layout closed by client figures: the same centered title and description over the turning globe with three network benefits shown one card at a time, and under the stage four client results, each a quote with its figure highlighted and signed by the client logo.",
+      "file": "site-globe-outcomes.vue",
+      "json": "site-globe-outcomes.json"
+    }
+  ],
+  "sitePreview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "siteStories": [
+    "ClientQuotes",
+    "ClientQuotesJson",
+    "Benefits",
+    "BenefitsJson",
+    "Globe",
+    "GlobeJson",
+    "GlobeOutcomes",
+    "GlobeOutcomesJson"
+  ]
+}

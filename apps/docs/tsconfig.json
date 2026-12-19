@@ -1,0 +1,29 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "preserve",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client"],
+    "paths": {
+      "virtual:docs-index": ["./src/lib/virtual/docs-index.d.ts"],
+      "virtual:docs-nav": ["./src/lib/virtual/docs-nav.d.ts"],
+      "virtual:docs-tokens": ["./src/lib/virtual/docs-tokens.d.ts"],
+      "virtual:docs-assets": ["./src/lib/virtual/docs-assets.d.ts"],
+      "virtual:docs-areas": ["./src/lib/virtual/docs-areas.d.ts"],
+      "virtual:docs-logos": ["./src/lib/virtual/docs-logos.d.ts"],
+      "virtual:docs-component-loaders": ["./src/lib/virtual/docs-component-loaders.d.ts"],
+      "virtual:docs-example-loaders": ["./src/lib/virtual/docs-example-loaders.d.ts"],
+      "virtual:docs-block-loaders": ["./src/lib/virtual/docs-block-loaders.d.ts"],
+      "virtual:docs-markdown-loaders": ["./src/lib/virtual/docs-markdown-loaders.d.ts"],
+      "virtual:docs-logo-files": ["./src/lib/virtual/docs-logo-files.d.ts"],
+      "virtual:docs-releases": ["./src/lib/virtual/docs-releases.d.ts"]
+    }
+  },
+  "include": ["src/**/*", "plugins/**/*", "test/**/*", "vite.config.ts"]
+}

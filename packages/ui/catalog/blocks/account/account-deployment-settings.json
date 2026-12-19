@@ -1,0 +1,27 @@
+{
+ "variants": [
+  {
+   "name": "UnsavedChanges",
+   "summary": "Opens on Service defaults with the binding policy changed from Strict to Flexible: the tab shows its unsaved dot and the SaveBar says You have unsaved changes. with Discard and Save; Save confirms with a toast and Discard puts the saved value back.",
+   "file": "blocks/account/account-deployment-settings/variants/unsaved-changes.vue"
+  },
+  {
+   "name": "Empty",
+   "summary": "An account with no service yet: the Services tab shows its `ListState` empty state and the Deployment Settings table holds only Default.",
+   "file": "blocks/account/account-deployment-settings/variants/empty.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "The first load: Skeletons in place of the default Selects and the services, and the table's loading rows.",
+   "file": "blocks/account/account-deployment-settings/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "The page data did not load (`loadError`): a danger `Alert`, The deployment settings didn't load., with the reason and Retry (`retry`) replaces the tabs; a 403 shows the permission state and a 404 not found instead. No sample shows.",
+   "file": "blocks/account/account-deployment-settings/variants/error.vue"
+  }
+ ],
+ "sfcFile": "blocks/account/account-deployment-settings/account-deployment-settings.vue",
+ "guidelinesFile": "blocks/account/account-deployment-settings/guidelines.md",
+ "fileSources": ["sample.ts","deployment-policies.ts","use-setting-actions.ts","deployment-settings-copy.ts","parts/deployment-defaults-group.vue","parts/deployment-notices.vue","parts/deployment-save-bar.vue","parts/deployment-services-group.vue","parts/deployment-setting-drawer.vue","parts/deployment-settings-table.vue"]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "account/account-activity-history",
+  "name": "AccountActivityHistory",
+  "title": "Blocks/Account/AccountActivityHistory",
+  "surface": "app",
+  "summary": "The account's audit log: a `PageHeader` with Documentation over one controls row (`PropertyFilter` on event, category, user and IP address; a `DateRangePicker` for the period, last 30 days by default; Refresh, Download CSV and `CollectionPreferences`) and a `DataTable` of events, newest first: Event, Date as `TableCellTime`, Category as a `TableCellCategory`, User, and IP address with a `CopyButton`. One `useCollection` holds filter, sort, page and saved preferences; the period narrows the items before it. An empty period offers a longer one, filters that match nothing offer Clear filters, and a failed load is a danger `Alert` with Retry. A page body for ConsoleLayout, rendered in its default slot.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "activity history",
+    "audit log",
+    "audit trail",
+    "account activity",
+    "security log",
+    "who did what",
+    "user activity",
+    "event history",
+    "histórico de atividades",
+    "log de auditoria",
+    "trilha de auditoria",
+    "atividade da conta"
+  ],
+  "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-states", "azion-ui-microcopy"],
+  "primary": {
+    "name": "Default",
+    "file": "account-activity-history.vue"
+  },
+  "files": [
+    "sample.ts",
+    "activity-history-copy.ts",
+    "use-account-activity-history.ts",
+    "lib/category-icons.ts",
+    "parts/activity-controls.vue",
+    "parts/activity-empty-period.vue",
+    "parts/activity-table.vue",
+    "parts/activity-timeline.vue"
+  ],
+  "variants": [
+    {
+      "name": "Timeline",
+      "summary": "The same events read as a `Timeline` grouped by day, newest first, filling the height under the controls (`data-layout-fill`) in a `ScrollArea` that fades the edges with more to scroll: each item has the event, the user, the time, the category and the IP address with a `CopyButton`. Here 34 events match: the first 20 show, and an outlined Load more at the end of the list adds the rest. Set with `view=\"timeline\"`.",
+      "file": "variants/timeline.vue",
+      "stability": "preview"
+    },
+    {
+      "name": "Empty",
+      "summary": "No event in the selected period (the last 15 minutes): the controls stay, and a flush EmptyState offers the next longer period, Show the last hour.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "NoMatch",
+      "summary": "A search that matches no event in the period: the filter keeps the token, the period and the toolbar stay, and the table's ListState says No matching events with Clear filters.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "The first load: the controls and the table's loading rows.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "The log did not load: a danger Alert with Retry replaces the table; Retry loads the events.",
+      "file": "variants/error.vue",
+      "visual": true
+    }
+  ]
+}

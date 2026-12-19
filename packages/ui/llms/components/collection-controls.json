@@ -1,0 +1,201 @@
+{
+ "name": "collection-controls",
+ "binding": "CollectionControls",
+ "import": "@aziontech/ui/collection-controls",
+ "treeShakeableImport": "@aziontech/ui/collection-controls",
+ "category": "data",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "The controls row above a collection: a `PropertyFilter` that takes the free width, then Refresh, Download CSV and the `CollectionPreferences` cog, in that order. It binds the two `useCollection` bindings (`propertyFilterProps`, `preferencesProps`) and reports Refresh and Download as events, so the host decides what a refresh fetches and how the CSV is written (`DataTable`'s `exportCsv`, `exportItems`). It works in both modes of `useCollection`. In client mode every control acts on the whole list. In server mode the host says what the server cannot do, and the row shows the reduced control instead of dropping it: `downloadScope=\"page\"` labels Download \"Download this page as CSV\" (no `exportAll`, so only the loaded page is written), `downloadScope=\"none\"` keeps the button disabled and focusable with the reason, and `filterableKeys` takes the properties the server cannot filter out of the suggestions and names them in a note under the row. The row never edits the query: `useCollection` does, when it gets the same keys as `propertyFiltering.filterableKeys`, by removing a token on such a property (from the URL or a default query) and announcing it, so nothing the person set disappears without a word. A list may lead the row with its own control (a saved-view `Select`) in the `leading` slot, and a list with no export at all sets `showDownload` to `false`; a list whose server cannot export keeps the button with `downloadScope=\"none\"`. It replaces the controls part four blocks copied (`view/view-table`, `view/view-connectors`, `view/view-custom-pages`, `edit/edit-variables`); `TableToolbar`, `TableRefreshButton` and `TableExportButton` stay the controls that sit inside a `DataTable` toolbar and read its context.",
+ "setup": null,
+ "useWhen": [
+  "The filter, refresh, download and preferences row above a table or card list driven by `useCollection`.",
+  "A list read from a paged API (server mode) that cannot export every match or filter every property, and must say so.",
+  "A console list page that needs the standard collection controls without wiring four components."
+ ],
+ "avoidWhen": [
+  "Controls inside a `DataTable` toolbar slot that read the table's context: use `table-toolbar` with `table-refresh-button` and `table-export-button`.",
+  "A list with one free-text search and no properties: use `table-search` or `search-input`.",
+  "A list with no saved preferences (no `useCollection`): compose `property-filter` and the buttons directly."
+ ],
+ "related": [
+  "`use-collection`: supplies `propertyFilterProps`, `preferencesProps`, `refresh` and `exportItems`; server mode is `fetch` (and `exportAll` for a full export); `propertyFiltering.filterableKeys` removes and announces the tokens the server cannot filter.",
+  "`property-filter`: the filter field this row places first.",
+  "`collection-preferences`: the cog this row places last.",
+  "`table-export-button`: the export control for inside a `DataTable` toolbar.",
+  "`data-table`: the table this row usually sits above; its `exportCsv` writes the CSV on `download`."
+ ],
+ "bestPractices": [
+  "Name the filter after the list (`label=\"Filter connectors\"`): it is the placeholder and the accessible name.",
+  "In server mode, pass `downloadScope=\"page\"` when the API has no `exportAll`, and `filterableKeys` with the properties the API filters (the same list as `useCollection`'s `propertyFiltering.filterableKeys`); never let a control promise what the server does not do.",
+  "Set `showClear` to `false` only when the page draws its own no-match state with Clear filters, so the page offers one Clear filters, not two.",
+  "Set `disabled` while the first load runs or after it fails; Refresh stays enabled so the person can try again."
+ ],
+ "props": [
+  {
+   "name": "propertyFilterProps",
+   "type": "CollectionPropertyFilterProps",
+   "default": "—",
+   "required": "true",
+   "doc": "The `propertyFilterProps` of `useCollection`, bound to the filter; its `totalCount` of zero disables Download."
+  },
+  {
+   "name": "preferencesProps",
+   "type": "CollectionPreferencesProps",
+   "default": "—",
+   "required": "true",
+   "doc": "The `preferencesProps` of `useCollection`, bound to the preferences dialog."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Placeholder and accessible name of the filter. Empty uses the filter's own locale text."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "A request is in flight: Refresh spins and cannot fire again."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The list cannot be filtered yet (first load, failed load): disables the filter, Download and the preferences; Refresh stays enabled."
+  },
+  {
+   "name": "downloadScope",
+   "type": "'filtered' | 'page' | 'none'",
+   "default": "'filtered'",
+   "required": "false",
+   "doc": "What Download writes: every item that matches the filters, only the loaded page (server mode without `exportAll`), or nothing (the server cannot export)."
+  },
+  {
+   "name": "filterableKeys",
+   "type": "string[]",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Property keys the data source can filter (server mode). The other properties leave the suggestions and are named in a note; the query is never edited. Unset, every property filters."
+  },
+  {
+   "name": "showClear",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Keeps Clear filters and the match count beside the tokens when nothing matches; false when the page draws its own no-match state with Clear filters."
+  },
+  {
+   "name": "showDownload",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Shows Download. False for a list that has no export at all; a list whose server cannot export keeps it with `downloadScope` `none`."
+  },
+  {
+   "name": "showRefresh",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Shows Refresh. False for a list the page never reloads on demand."
+  },
+  {
+   "name": "preferencesType",
+   "type": "'dialog' | 'menus'",
+   "default": "'dialog'",
+   "required": "false",
+   "doc": "How the preferences show: `dialog` (one Preferences dialog with a page size and a column order) or `menus` (a Columns menu and a View settings popover that apply each change at once)."
+  },
+  {
+   "name": "showView",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "With `menus`, shows the View section (List or Cards) in View settings; Appearance and Columns then show only in the list view."
+  },
+  {
+   "name": "columnGroups",
+   "type": "CollectionControlsColumnGroup[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "With `menus`, the headings the Columns menu lists its columns under, in order; a column no group names goes to the last group. Empty, or one group with columns, lists them under Toggle columns."
+  }
+ ],
+ "events": [
+  {
+   "name": "refresh",
+   "payload": "(event: MouseEvent)",
+   "notes": "Refresh was activated; the host calls `refresh()` (server mode) or reloads its items."
+  },
+  {
+   "name": "download",
+   "payload": "(event: MouseEvent)",
+   "notes": "Download was activated while enabled; the host writes the CSV (`exportCsv`, `exportItems`)."
+  }
+ ],
+ "slots": [
+  {
+   "name": "leading",
+   "scope": "",
+   "notes": "A control that leads the row, before the filter (a saved-view `Select`); it sizes itself and takes its own line when the row is narrow."
+  },
+  {
+   "name": "trailing",
+   "scope": "",
+   "notes": "Controls after Refresh and Download and before the preferences, such as a bulk action on the selected items."
+  }
+ ],
+ "styleSeam": false,
+ "stability": "preview",
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Types",
+   "summary": "The controls row for a list filtered in the browser, the default `preferences-type=\"dialog\"`. Bound to `useCollection` in client mode: the property filter, Refresh, Download CSV (writes every match through the table's `exportCsv`) and the preferences cog.",
+   "file": "examples/collection-controls/default.vue"
+  },
+  {
+   "name": "Menus",
+   "title": "Menus",
+   "group": "Types",
+   "summary": "`preferences-type=\"menus\"` when each change should apply at once: the Columns menu and the View settings popover replace the preferences dialog; `column-groups` lists the columns under General and Settings. Refresh is off (`show-refresh` false) and a bulk Delete sits in the `trailing` slot, after Download.",
+   "file": "examples/collection-controls/menus.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "`loading` while a request runs: Refresh spins and cannot fire again; Download stays enabled.",
+   "file": "examples/collection-controls/loading.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "`disabled` while the first load runs: the filter, Download and the preferences are off, and Download says why; Refresh stays enabled.",
+   "file": "examples/collection-controls/disabled.vue"
+  },
+  {
+   "name": "WithLeading",
+   "title": "With leading",
+   "group": "Content",
+   "summary": "A saved-view `Select` in the `leading` slot, for a list with saved views. `show-download` is false here, for a list that has no export; the select leads the row and takes its own line when the row is narrow.",
+   "file": "examples/collection-controls/with-leading.vue"
+  },
+  {
+   "name": "Server",
+   "title": "Server",
+   "group": "Behavior",
+   "summary": "When the server filters and pages the list: `useCollection` in server mode. `download-scope=\"page\"` labels Download \"Download this page as CSV\", and the same `filterableKeys` go to `useCollection`, which removes and announces an Owner token, and to the row, which keeps Owner out of the suggestions and names it in a note.",
+   "file": "examples/collection-controls/server.vue"
+  }
+ ],
+ "docs": "components/collection-controls.md"
+}

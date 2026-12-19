@@ -1,0 +1,48 @@
+{
+  "component": "confirm-dialog",
+  "title": "Components/Overlay/ConfirmDialog",
+  "examples": [
+    {
+      "name": "Confirm",
+      "group": "Variants",
+      "summary": "Use it before an action that removes something: a title, one sentence of what happens, Cancel and a danger confirm button (`variant=\"danger\"`, the default), closed behind a visible trigger. It opens at `size=\"small\"`, the width for a plain confirmation; `size=\"medium\"` fits a delete with an alert and the typed name, or a body with a form or code.",
+      "file": "default.vue"
+    },
+    {
+      "name": "RunAgain",
+      "group": "Variants",
+      "summary": "Use `variant=\"primary\"` when the action commits rather than removes, such as clearing the cache again: the confirm button is primary.",
+      "file": "run-again.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "The whole `size` scale side by side: `small` (the default) for every plain confirmation, the unsaved-changes guard included, and `medium` for a delete that asks for the typed name or holds an alert, a form or code. Never widen a confirmation to fit its text.",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "ScrollContent",
+      "group": "Layout",
+      "summary": "Use it when the removal affects a long list, such as every domain of an application: the title and description stay in the header, the list scrolls in the body and its edges fade while there is more to scroll to.",
+      "file": "scroll-content.vue"
+    },
+    {
+      "name": "TypedConfirmation",
+      "group": "Behavior",
+      "summary": "Use it before an irreversible delete: `confirmation-phrase` adds the field, and the danger button enables only once the resource name is typed exactly.",
+      "file": "typed-confirmation.vue"
+    },
+    {
+      "name": "DiscardChanges",
+      "group": "Compositions",
+      "summary": "Use it to guard unsaved changes on a form that cannot be saved from the dialog: Keep editing returns to the form and the danger Discard changes leaves it.",
+      "file": "discard-changes.vue"
+    },
+    {
+      "name": "SaveOrDiscard",
+      "group": "Compositions",
+      "summary": "Use it to guard unsaved changes on a form that can be saved from the dialog: the `actions` slot replaces the two buttons with Keep editing, an outlined Discard changes and a primary Save changes.",
+      "file": "save-or-discard.vue"
+    }
+  ]
+}

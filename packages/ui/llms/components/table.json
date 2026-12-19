@@ -1,0 +1,233 @@
+{
+ "name": "table",
+ "binding": "Table",
+ "import": "@aziontech/ui/table",
+ "treeShakeableImport": "@aziontech/ui/table-root",
+ "category": "data",
+ "surface": "app",
+ "structure": "composition",
+ "compoundRoot": true,
+ "subcomponents": [
+  "@aziontech/ui/table-header",
+  "@aziontech/ui/table-body",
+  "@aziontech/ui/table-footer",
+  "@aziontech/ui/table-caption",
+  "@aziontech/ui/table-row",
+  "@aziontech/ui/table-head-cell",
+  "@aziontech/ui/table-cell",
+  "@aziontech/ui/table-cell-status",
+  "@aziontech/ui/table-cell-category",
+  "@aziontech/ui/table-cell-link",
+  "@aziontech/ui/table-cell-id",
+  "@aziontech/ui/table-cell-time",
+  "@aziontech/ui/table-cell-tags",
+  "@aziontech/ui/table-cell-actions",
+  "@aziontech/ui/table-sort-button",
+  "@aziontech/ui/table-toolbar",
+  "@aziontech/ui/table-search",
+  "@aziontech/ui/table-filter",
+  "@aziontech/ui/table-export-button",
+  "@aziontech/ui/table-refresh-button",
+  "@aziontech/ui/table-live-button"
+ ],
+ "purpose": "The table's parts and its markup-only root. Compose the anatomy by hand (`Table.Header` / `Table.Body` / `Table.Row` / `Table.HeadCell` / `Table.Cell`): the component owns markup, tokens, accessibility, column sizing (an emphasized principal column), sortable headers, selectable rows and a **freeze system** for sticky columns (an actions column) and a sticky header. The root is light: it frames the scroll viewport, the toolbar band (`title` / `toolbar` slots) and the `footer`, and loads no table engine. For repeated records pass `data` + `columns` to [`data-table`](data-table.md) instead: DataTable renders through these same parts, and the context-aware toolbar parts (`TableSearch`, `TableFilter`, `TableExportButton`, `TableRefreshButton`, `TableLiveButton`) and the cell presets (`TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellCategory`, `TableCellTags`, `TableCellTime`, `TableCellActions`) go in its slots. Inside a hand-composed `Table` the toolbar parts have no rows to act on. **What the compound carries.** `@aziontech/ui/table` attaches only the structural parts (`Header`, `Body`, `Footer`, `Caption`, `Row`, `HeadCell`, `Cell`, `SortButton`, `Toolbar`), so a hand-composed table costs what its parts cost. The toolbar controls and the cell presets compose `Tooltip`, `DropdownMenu`, `Popover`, `Input` and `CopyButton`; each is imported from its own entry (`@aziontech/ui/table-search`, `@aziontech/ui/table-cell-status`, …) and is not attached to the compound, so a screen pays only for the ones it renders. **Cell presets.** Seven presets render the cells every list repeats, each inside a cell (or a DataTable `#cell-<id>` slot): `TableCellLink` (a name or a fact value that opens something, in a cell, a `KeyValueList` or a summary card: an address, a route or, with `clickable`, a drawer, an editor or a picker; it reads as default text, never in the link colour; an optional muted leading glyph (`icon`) for the provider or resource type, a 12 px external mark on an address outside the app only (never on an in-app route), a tooltip naming the destination, default text with an underline on hover only (never at rest, in a table or outside one, LNK-2); optional `+N` overflow through `OverflowCount` and a copy button pinned to the end edge; `href` and a string `to` pass the shared `safeHref` check, so an unsafe scheme (`javascript:`, `data:`, any scheme but `http`, `https`, `mailto`, `tel`) or a protocol-relative `//host` renders the label as plain text with no link, tooltip or external mark), `TableCellId` (an identifier with its copy button), `TableCellStatus` (the row's state as one `StatusIndicator`, a dot and a word, a spinner while `loading`), `TableCellCategory` (which kind a row is, an environment, a type or a tier: one neutral `Tag` that takes no severity, so a category never competes with the row's status colour), `TableCellTags` (as many tags as fit, the rest behind `+N`), `TableCellTime` (avatar of the author plus a relative time that updates every minute, or counts from the nearest `ConfigProvider`'s `now`, the absolute time on the tooltip and for screen readers; with no provider `now`, a server render prints the UTC date and the cell switches to the relative time once mounted, so hydration never mismatches) and `TableCellActions` (the row menu named after the row). **Types** (declared in `injection-key.ts`, re-exported by `./table`): the column and slot types DataTable takes (`TableColumn`, `TableCellSlotProps`, `TableHeaderSlotProps`, `TableToolbarSlotProps`, `TableStateSnapshot`, `TableExposed`, `TableAppliedFilter`, `TableFilterField`, `TableDensity`), so a page can type its columns from the compound it already imports. Their shapes are documented in [`data-table`](data-table.md).",
+ "setup": null,
+ "useWhen": [
+  "Use Table for records that share columns when you compose the rows by hand; for any console list of resources people scan, sort and act on, pass `data` + `columns` to DataTable, which renders through these parts.",
+  "A small, static table, or one whose cells need a layout the column model cannot express: compose `Table.Header` / `Table.Row` / `Table.Cell` by hand. The root loads no engine.",
+  "The parts of a DataTable: the toolbar controls and cell presets go in its slots, each imported from its own entry (`@aziontech/ui/table-search`, `@aziontech/ui/table-cell-status`).",
+  "Use Table for read-and-act content; for repeated records pass `data` + `columns` to `data-table`, and when people edit cells in place use `data-grid`."
+ ],
+ "avoidWhen": [
+  "Repeated records with sorting, selection, paging, filtering, virtual rows or tree rows: use `data-table` (`data` + `columns`).",
+  "People edit many cells of many records in place, spreadsheet-style: use `data-grid`.",
+  "A short list of same-field rows added and removed inside a form (environment variables, headers): use `attribute-editor`.",
+  "A short titled preview of a longer listing on a marketing page: use `listing-table-section`.",
+  "A feature-by-feature comparison of Azion with a competitor: use `competitor-comparison-section`.",
+  "Rows of mixed content (media, title, description, actions) that do not share columns: use `item`.",
+  "A grid of selectable cards or options: use `radio-group` with `variant=\"card\"`.",
+  "The same records as a grid of cards: use `card-list` (same collection, card layout)."
+ ],
+ "related": [
+  "`data-table`: the data-driven table (`data` + `columns`, TanStack engine) that renders through these parts.",
+  "`data-grid`: the editable, spreadsheet-like grid; a separate grid (`role=\"grid\"`, one roving tab stop, in-cell editors) that shares these tokens, not built on these parts.",
+  "`pagination`: the page strip; put it in a `Table.Footer` in the `footer` slot.",
+  "`empty-state`: compose it in a full-width row when a hand-composed table has no rows.",
+  "`item`: list rows without a column structure.",
+  "`listing-table-section`: marketing section that composes a DataTable for a linked preview of a list."
+ ],
+ "bestPractices": [
+  "Compose `Table` by hand only for small, static tables; for repeated data use `data-table`, which renders through these parts.",
+  "Mark the row-actions cell `type=\"action\"` with `frozen=\"end\"` so it pins to the trailing edge, and give the principal cell `principal` (or `grow=\"2\"`).",
+  "Name the table: a `Table.Caption` labels it (`aria-labelledby`), or pass `aria-label` on the root.",
+  "Draw a category (an environment, a type, a tier) with `TableCellCategory`, never a coloured `Tag`: one status chip per row, and the category stays neutral.",
+  "Give `TableCellTime` dates from your data. Where the text must not depend on when it renders (an example, a test, a server render the browser hydrates), set `now` on the app's `ConfigProvider` and count sample dates back from that constant; never build them from `Date.now()` / `new Date()` in setup.",
+  "Import the root alone from `table-root`, or each part from its own entry (`table-row`), when only a few parts are used."
+ ],
+ "props": [
+  {
+   "name": "maxHeight",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Max height (CSS length). The viewport scrolls dynamically: horizontal scroll appears automatically when columns overflow the width; vertical scroll appears only when `maxHeight` is set smaller than the content (under a frozen header)."
+  },
+  {
+   "name": "bordered",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Draw the outer card border around the table. Off by default (the table is typically framed by a surrounding surface); the internal row dividers are unaffected."
+  },
+  {
+   "name": "density",
+   "type": "'comfortable' | 'compact'",
+   "default": "'comfortable'",
+   "required": "false",
+   "doc": "Density of the body cells: `compact` shrinks them to a 36px minimum height with 4px of block padding (48px and 8px when `comfortable`). Set `density` on `Table.Header` for a compact header."
+  },
+  {
+   "name": "wrapLines",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Cell text wraps onto several lines instead of truncating. Identifiers stay on one line and truncate: `code`, `kbd`, `samp`, a `dir=\"ltr\"` span (the `TableCellId` value) and code-typography text (`text-label-code-*`)."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The rows are loading: a loading row shows under the body and the table sets aria-busy."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Message of a failed load, shown under the header with a Try again button that emits `retry`. Empty shows the rows."
+  },
+  {
+   "name": "moreRows",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "More rows exist after the last one: a Load more button under the rows emits `load-more`."
+  },
+  {
+   "name": "loadingMore",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The next rows are loading: a loading-more row replaces the Load more button."
+  },
+  {
+   "name": "emptyTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Title shown when the body has no rows and no search narrows it. Empty uses the locale catalog."
+  },
+  {
+   "name": "emptyDescription",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting line under the empty title."
+  },
+  {
+   "name": "noMatch",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text shown when a search or filter leaves no rows. Empty uses the locale catalog."
+  },
+  {
+   "name": "filtered",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The app's search or filter narrows the rows, so an empty body reads as no match."
+  }
+ ],
+ "events": [
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": ""
+  },
+  {
+   "name": "load-more",
+   "payload": "(event: MouseEvent)",
+   "notes": ""
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The scrollable region: `Table.Caption`, `Table.Header`, `Table.Body`."
+  },
+  {
+   "name": "title",
+   "scope": "—",
+   "notes": "Title text shown at the start of the toolbar band, fixed above the scroll viewport."
+  },
+  {
+   "name": "toolbar",
+   "scope": "—",
+   "notes": "Action band above the scroll viewport, end-aligned beside the title."
+  },
+  {
+   "name": "footer",
+   "scope": "—",
+   "notes": "Footer region rendered below the scroll viewport (`Table.Footer` + `Pagination`), so it never scrolls with the body."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use the compound API when a cell needs custom content: build the table by hand from `<Table.Header>` / `<Table.Row>` / `<Table.HeadCell>` / `<Table.Cell>`. The result is an ordinary table, the same as the data-driven API, but you control every cell. Otherwise prefer `:data` + `:columns`.",
+   "file": "examples/table/default.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use `loading` while the rows load: it draws the shared loading row under the header and sets `aria-busy` on the table, so the page keeps its header while it waits.",
+   "file": "examples/table/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "Use `empty-title` and `empty-description` for a composed table with no rows: they render the shared no-data state under the header, in a row of the table body.",
+   "file": "examples/table/empty.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "Use `error` when the load failed: it shows the message with Try again under the header; the table emits `retry` and the app loads the rows again.",
+   "file": "examples/table/error.vue"
+  },
+  {
+   "name": "ClickableNames",
+   "title": "Clickable names",
+   "group": "Behavior",
+   "summary": "Use `TableCellLink` with `clickable` for a name that opens something on this screen (an editor, a drawer, a picker) rather than an address: it renders the name as a button that reads like the other names, default text with a muted glyph and an underline on hover, and emits `click`; `active` marks the one that is open with `aria-current`. Never `Button variant=\"link\"` for a name in a table: the link colour is for an action inside running text.",
+   "file": "examples/table/clickable-names.vue"
+  },
+  {
+   "name": "CellPresets",
+   "title": "Cell presets",
+   "group": "Compositions",
+   "summary": "Use these cell presets for every resource list, here a list of workloads: `TableCellLink` for a name that opens another screen (tooltip names the destination), for a repository with its provider glyph before the name (`icon=\"az az-github\"`, muted and outside the link) and for a domain with its `+N` overflow and a copy button pinned to the end edge, `TableCellId` with a copy button, `TableCellStatus` (one semantic chip per row), `TableCellCategory` (the environment as one neutral chip that never takes a status colour, a dash when there is none), `TableCellTags` showing as many tags as fit, `TableCellTime` (avatar plus relative time counted from the `ConfigProvider`'s fixed `now`, the absolute time on the tooltip and for screen readers) and `TableCellActions` (the row menu named after the row).",
+   "file": "examples/table/cell-presets.vue"
+  }
+ ],
+ "docs": "components/table.md"
+}

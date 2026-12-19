@@ -1,0 +1,72 @@
+{
+  "component": "avatar",
+  "title": "Components/Content/Avatar",
+  "examples": [
+    {
+      "name": "Default",
+      "group": "Variants",
+      "summary": "A person or an organization shown by initials: the square avatar, `variant=\"square\"` at `size=\"medium\"`, the defaults. Initials from `label` show when there is no image.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Circle",
+      "group": "Variants",
+      "summary": "`variant=\"circle\"` for a round avatar. Both shapes take every size and every content mode (initials, icon, image).",
+      "file": "circle.vue"
+    },
+    {
+      "name": "Online",
+      "group": "Statuses",
+      "summary": "`presence=\"online\"` when the person can be reached now. The presence joins the accessible name (\"Jane Doe, online\"), and the dot sits on a photo and on both shapes at every size too.",
+      "file": "online.vue"
+    },
+    {
+      "name": "Away",
+      "group": "Statuses",
+      "summary": "`presence=\"away\"` when the person is idle; the accessible name reads \"John Smith, away\".",
+      "file": "away.vue"
+    },
+    {
+      "name": "Busy",
+      "group": "Statuses",
+      "summary": "`presence=\"busy\"` when the person should not be disturbed.",
+      "file": "busy.vue"
+    },
+    {
+      "name": "Offline",
+      "group": "Statuses",
+      "summary": "`presence=\"offline\"` when the person cannot be reached now.",
+      "file": "offline.vue"
+    },
+    {
+      "name": "Sizes",
+      "group": "Sizes",
+      "summary": "The whole scale side by side with initials: `small` (24px), `medium` (32px, the default) and `large` (48px).",
+      "file": "sizes.vue"
+    },
+    {
+      "name": "WithIcon",
+      "group": "Icons",
+      "summary": "The fallback icon, for an avatar with neither `src` nor `label`. `icon` takes an Azion icon class and defaults to `az az-user`.",
+      "file": "with-icon.vue"
+    },
+    {
+      "name": "WithImage",
+      "group": "Content",
+      "summary": "A photo when `src` is set; it takes precedence over the initials from `label` and over the fallback icon, and `alt` names it.",
+      "file": "with-image.vue"
+    },
+    {
+      "name": "Pattern",
+      "group": "Content",
+      "summary": "A generated marble mark for an organization with no logo, `pattern=\"marble\"`: each name seeds its own mark, here in the default palette.",
+      "file": "pattern.vue"
+    },
+    {
+      "name": "PatternColors",
+      "group": "Content",
+      "summary": "The marble mark in a palette passed through `colors`, so the marks match a product's colors.",
+      "file": "pattern-colors.vue"
+    }
+  ]
+}

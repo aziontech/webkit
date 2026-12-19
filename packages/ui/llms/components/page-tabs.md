@@ -1,0 +1,148 @@
+---
+title: "Page Tabs"
+description: "The second-level navigation strip of a resource detail page: a full-bleed bar ruled at the bottom, its `Tabs` at the page boundary inset, with room for the actions the whole resource owns on the right (a staged-change…"
+import: "@aziontech/ui/page-tabs"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/page-tabs
+md_url: https://design.azion.run/components/page-tabs.md
+json_url: https://design.azion.run/components/page-tabs.json
+---
+
+# Page Tabs
+
+> The second-level navigation strip of a resource detail page: a full-bleed bar ruled at the bottom, its `Tabs` at the page boundary inset, with room for the actions the whole resource owns on the right (a staged-changes `Tag`, Deploy). It is `Tabs` plus the strip and the actions region, so every detail page stops re-creating the same bar.
+
+- Import: `import PageTabs from '@aziontech/ui/page-tabs'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- API as JSON: [page-tabs.json](page-tabs.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Button from '@aziontech/ui/button'
+  import PageTabs from '@aziontech/ui/page-tabs'
+  import Tabs from '@aziontech/ui/tabs'
+  import { ref } from 'vue'
+
+  const activeTab = ref('overview')
+</script>
+
+<template>
+  <PageTabs v-model="activeTab">
+    <Tabs.Trigger
+      value="overview"
+      label="Overview"
+    />
+    <Tabs.Trigger
+      value="settings"
+      label="Settings"
+    />
+    <template #actions>
+      <Button
+        label="Deploy"
+        variant="outline"
+        size="medium"
+        icon="az az-cloud-upload"
+      />
+    </template>
+  </PageTabs>
+</template>
+```
+
+## When to use
+
+- Use PageTabs for the second-level navigation strip of a resource detail page; to switch peer views inside a page or panel use Tabs.
+- The top of every resource detail page, under the global header.
+- An account page split into tabs, such as Billing.
+
+## When not to use
+
+- Tabs inside a card, a drawer or a panel: use `tabs`.
+- Steps of a flow: use `stepper` or `wizard`.
+- Navigation between pages of the app: use `sidebar` or `navigation-menu`.
+
+## Do
+
+- Bind `v-model` to the route (or a ref) and render the section below from it. PageTabs renders only the tab list, so it takes no `Tabs.Content`: the page renders the active section itself from the `v-model` value.
+- Keep the labels to one word where possible.
+- Put only actions that apply to the whole resource in `actions`; page-level actions go in the `page-header`.
+- Set `column` to the column the page body uses (`form` over a settings form, `data` over a list) so the tabs start where the content starts.
+
+## Related
+
+- [tabs](tabs.md): the tablist it renders; pass one `Tabs.Trigger` per section in the default slot.
+- [page-header](page-header.md): the page heading under the strip.
+- [tag](tag.md) and `button`: the usual content of the `actions` slot.
+
+## API
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `column` | `'full' \| 'data' \| 'form' \| 'focused'` | `'full'` | The page column the tab row lines up with: the full width, or the data, form or focused column below it. |
+| `align` | `'start' \| 'center'` | `'start'` | Where the tab triggers sit in the row: at the start edge, or centred. Passed to `Tabs.List`. |
+
+Two-way values (`v-model`) are in [v-model](#v-model).
+
+### Slots
+
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `default` | — | One Tabs.Trigger per section of the resource. |
+| `actions` | — | The actions the whole resource owns, on the right of the strip: a staged-changes Tag, Deploy. |
+
+## v-model
+
+- **`v-model`** (`modelValue`): `string | number | null`, default `null`. The active tab; it updates when a tab is picked.
+
+## States
+
+- Visual states: `default`; the tab states are owned by `tabs`
+- `data-column` mirrors the `column` prop on the root. The strip and its rule stay full bleed; with `data`, `form` or `focused` the tab row inside is capped at the same measure as the page column it sits over (`layout-column`, `layout-column-form`, `layout-column-focused`) and centred, so the first tab lines up with the content below. `full` leaves the row at the page boundary inset.
+
+## Accessibility
+
+- Keyboard map: the tablist follows `tabs` (arrows move between tabs, `Home`/`End` jump); `Tab` leaves the tablist for the actions.
+- ARIA: `role="tablist"` and `role="tab"` come from `tabs`.
+- WAI-ARIA patterns: `tabs`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+
+## Right-to-left
+
+- Icons: none of its own.
+- Keyboard: owned by `tabs` (the arrow keys follow the reading direction).
+
+## Responsive
+
+- Container queries: the root is `@container/page-tabs`; the column utilities cap the tab row at the page column's measure and fall back to the full width below it.
+- Narrow (the strip below 36rem, `@max-xl/page-tabs`): the row wraps, the tablist takes the full width and scrolls inline inside its own region (owned by `tabs`), and the actions move to their own line at the inline end, after the tabs in reading and focus order.
+- Touch: tab targets are owned by `tabs`; no hover-only affordance.
+- Reflow: no page-level horizontal scroll at 320 px and 200 % zoom; only the tablist scrolls.
+
+## Examples
+
+Each example ships in `@aziontech/ui`: open its file for the code.
+
+### Default
+
+Use it for the second-level navigation of a resource detail page: a full-bleed strip ruled at the bottom, its tabs at the page boundary inset (`column="full"`, the default).
+
+File: `examples/page-tabs/default.vue`
+
+### Content
+
+#### With actions
+
+Use the `actions` slot when the resource owns actions that apply to every tab, such as a service's staged-changes Tag and the outlined medium Deploy button at the end of the strip.
+
+File: `examples/page-tabs/with-actions.vue`
+
+### Layout
+
+#### Form column
+
+Use `column="form"` over a settings form, such as account settings: the strip stays full bleed while the tab row starts at the edge of the form column below it.
+
+File: `examples/page-tabs/form-column.vue`

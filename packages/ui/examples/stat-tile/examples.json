@@ -1,0 +1,79 @@
+{
+  "component": "stat-tile",
+  "title": "Components/Chart/StatTile",
+  "examples": [
+    {
+      "name": "Default",
+      "group": "Variants",
+      "summary": "A metric with its change and its recent history, in `variant=\"mono\"` (the default), the big-number mono figure of a usage strip. Blocked threats rose 12.4 percent; a rise in threats is bad, so the tile sets `inverse` and the delta reads as a regression.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Sans",
+      "group": "Variants",
+      "summary": "`variant=\"sans\"` draws the large heading figure of a traffic summary. In both variants the unit is smaller, muted and sans.",
+      "file": "sans.vue"
+    },
+    {
+      "name": "GoodDelta",
+      "group": "Severities",
+      "summary": "A good rise: with no `inverse`, a rise reads as success. Name the comparison period with `delta-label`.",
+      "file": "good-delta.vue"
+    },
+    {
+      "name": "FlatDelta",
+      "group": "Severities",
+      "summary": "A flat change: a delta that rounds to zero reads as neutral.",
+      "file": "flat-delta.vue"
+    },
+    {
+      "name": "Loading",
+      "group": "States",
+      "summary": "While the value loads: a Skeleton line holds the place of the figure and the delta; a tile with a trend keeps a gray placeholder curve in its band so nothing moves when the data lands.",
+      "file": "loading.vue"
+    },
+    {
+      "name": "Empty",
+      "group": "States",
+      "summary": "No value for the range: a dash, announced as No value. A tile with no `trend` stays at the height of a chartless tile; a tile given a row of nulls keeps its band, a gray placeholder curve marked No data, so it stays as tall as its charted neighbours. Leave out the delta rather than showing a zero.",
+      "file": "empty.vue"
+    },
+    {
+      "name": "Error",
+      "group": "States",
+      "summary": "The value failed to load: a dash, announced as Couldn't load with the reason. A tile with no `trend` keeps the height of a chartless tile; a tile with a trend keeps its band as a neutral gray curve marked Couldn't load, never No data, so a failed request never reads as an empty range.",
+      "file": "error.vue"
+    },
+    {
+      "name": "NotEnoughData",
+      "group": "States",
+      "summary": "The trend has fewer than two points: the band draws a gray placeholder curve marked Not enough data instead of a single dot, and the figure stays where a sparkline tile has it.",
+      "file": "not-enough-data.vue"
+    },
+    {
+      "name": "WithoutDelta",
+      "group": "Content",
+      "summary": "A figure with no change to report, such as a count of data centers: leave `delta` out and the tile shows the figure alone.",
+      "file": "without-delta.vue"
+    },
+    {
+      "name": "CountUp",
+      "group": "Behavior",
+      "summary": "When the value changes on the page: press Refresh to count the figure up from its previous value. Reduced motion renders the final value at once. Timer driven, so it is excluded from visual regression; Default is its static sibling.",
+      "file": "count-up.vue"
+    },
+    {
+      "name": "Markdown",
+      "group": "Compositions",
+      "summary": "For a docs page: the same data written as a `<StatTile value={48210} />` tag, which `DocMarkdown` turns into a real `StatTile`. The attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.",
+      "file": "markdown.vue"
+    },
+    {
+      "name": "PageJson",
+      "group": "Compositions",
+      "summary": "For the marketing site: the same data in the page JSON. `StatTile` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"`) and `SitePage` renders the entry with no code.",
+      "file": "page-entry.vue",
+      "json": "page-entry.json"
+    }
+  ]
+}

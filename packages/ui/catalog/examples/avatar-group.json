@@ -1,0 +1,31 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "A few people on a card or a row, such as a team: five people, three shown overlapping and a `+2` button that lists the other names.",
+   "file": "examples/avatar-group/default.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` for table cells, `medium` (the default) for cards and headers, `large` for a profile band.",
+   "file": "examples/avatar-group/sizes.vue"
+  },
+  {
+   "name": "Vertical",
+   "title": "Vertical",
+   "group": "Layout",
+   "summary": "`orientation=\"vertical\"` stacks the avatars down a narrow rail, such as who is viewing a page now.",
+   "file": "examples/avatar-group/vertical.vue"
+  },
+  {
+   "name": "Overflow",
+   "title": "Overflow",
+   "group": "Behavior",
+   "summary": "A large team, here 40 people: `max` keeps four avatars, and the `+36` button opens a list that scrolls through the hidden names.",
+   "file": "examples/avatar-group/overflow.vue"
+  }
+ ]
+}

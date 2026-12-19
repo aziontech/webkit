@@ -1,0 +1,115 @@
+{
+ "name": "feature-tiles-section",
+ "binding": "FeatureTilesSection",
+ "import": "@aziontech/ui/feature-tiles-section",
+ "treeShakeableImport": "@aziontech/ui/feature-tiles-section",
+ "category": "section",
+ "surface": "site",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "The reasons band of a marketing page: an optional centered section title over a frame grid of media tiles, each a picture above a short heading and a sentence: a product visual (a `console-mockup` widget, the product's console UI drawn from real components, which plays its beat while the pointer is over its tile) or a registry illustration. It is a page section: the site places it from a `{ _id: 'feature-tiles-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `card-grid`, `media-tile`, `console-mockup` and `illustration`. Illustrations are deprecated, so a new tile takes a `widget`. `variant` picks the layout only: `artwork` is four columns with marks on every corner, `illustrated` is three columns with marks on the bottom rule; the tiles keep the same shape in both.",
+ "setup": null,
+ "useWhen": [
+  "Use FeatureTilesSection for a static set of picture tiles.",
+  "To state three or four reasons to buy, each with a picture, under a product or pricing argument."
+ ],
+ "avoidWhen": [
+  "For linked use cases or a grid of claims without pictures: use `capability-grid-section`.",
+  "For a scroll-driven walkthrough with one screen per feature: use `feature-scroll-section`."
+ ],
+ "related": [
+  "`media-tile`: the picture-over-copy cell each tile is rendered with.",
+  "`feature-widgets-section`: the sibling band whose cells carry an action each."
+ ],
+ "bestPractices": [
+  "Match the tile count to the variant: four tiles for `artwork`, three for `illustrated`.",
+  "Give a tile its picture as `widget`, a `ConsoleMockup` name (a product fragment reads best at the tile's size); `illustration`, a name of the illustration registry, is the deprecated fallback. A tile without either renders without a picture. `scale` sizes the illustration in its frame and does not apply to a widget.",
+  "Leave `title` empty to drop the header when the band sits under a hero that already states it; set `anchor` when a link above scrolls to the band."
+ ],
+ "props": [
+  {
+   "name": "variant",
+   "type": "FeatureTilesSectionVariant",
+   "default": "'artwork'",
+   "required": "false",
+   "doc": "Layout of the grid: `artwork` is four columns with marks on every corner, `illustrated` three columns with marks on the bottom rule."
+  },
+  {
+   "name": "anchor",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "In-page id set on the band so a `#hash` link can scroll to it."
+  },
+  {
+   "name": "eyebrow",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Eyebrow above the section title."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Headline of the band, rendered by the centered section title as its `h2`; the band renders no header when empty."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting sentence under the headline."
+  },
+  {
+   "name": "tiles",
+   "type": "FeatureTilesSectionTile[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The tiles rendered as frame cells, in order; each is `{ title, description, widget?, illustration?, scale? }` where `widget` is a `ConsoleMockup` name drawn above the caption, `illustration` a registry name drawn fluid above the caption when there is no widget, and `scale` the illustration's media scale."
+  }
+ ],
+ "events": [],
+ "slots": [],
+ "styleSeam": false,
+ "assets": [
+  {
+   "kind": "illustrations",
+   "page": "foundations/illustrations.md"
+  },
+  {
+   "kind": "productVisuals",
+   "page": "foundations/product-visuals.md"
+  },
+  {
+   "kind": "backdrops",
+   "page": "foundations/backdrops.md"
+  }
+ ],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use `variant=\"artwork\"` (the default) for the reasons a home page gives: the overline, headline and lead over two picture tiles in the four-column frame, with marks on every corner. A band with no tiles renders nothing at all, and one with no title drops its header.",
+   "file": "examples/feature-tiles-section/default.vue"
+  },
+  {
+   "name": "Illustrated",
+   "title": "Illustrated",
+   "group": "Variants",
+   "summary": "Use `variant=\"illustrated\"` for three reasons under a section that already has its heading: no header, three illustration tiles in the three-column frame with marks on the bottom rule, and an `anchor` for #hash links.",
+   "file": "examples/feature-tiles-section/illustrated.vue"
+  },
+  {
+   "name": "Widgets",
+   "title": "Widgets",
+   "group": "Content",
+   "summary": "Use `widget` for every new tile, since illustrations are deprecated: each of the four tiles draws a product visual, the product's console UI built from real components, and plays its beat while the pointer is over its tile. On touch and under reduced motion it shows its finished state.",
+   "file": "examples/feature-tiles-section/widgets.vue"
+  }
+ ],
+ "docs": "components/feature-tiles-section.md"
+}

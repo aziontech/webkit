@@ -1,0 +1,10 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use it to show the marketplaces where the product is sold: three cloud marketplaces on tiles beside a centered statement, each joined to it by a connector a packet travels along. Below the md breakpoint the tiles wrap under the statement and the connectors rise into it. A band with no marks renders nothing at all.",
+   "file": "examples/connectors-section/default.vue"
+  }
+ ]
+}

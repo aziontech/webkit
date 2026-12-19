@@ -1,0 +1,133 @@
+{
+  "id": "view/view-rule-list",
+  "name": "ViewRuleList",
+  "title": "Blocks/View/ViewRuleList",
+  "surface": "app",
+  "summary": "An ordered list of rules grouped by phase, the Rules tab of an application or a firewall. A `PageHeader` with Documentation and Add rule sits over a `PropertyFilter` (free text, Name, Description, Author and Status) and a flush `Card` holding an `Accordion` with one item per phase (Request, Response), each trigger reading the phase and its rule count and each panel a data-driven `DataTable` (scrolling sideways when narrow) with the grip, Position, Name, Description, Status and Last modified. The table is `reorderable`: its grip drags the row or moves it with the arrow keys, Home and End, and `row-reorderable` pins the locked rule; a Position cell adds a numeric position `Input` (type a position and press Enter to move the rule there; disabled with the lock reason on the locked rule) and Move up and Move down `IconButton`s, folded on a phone into one Move `DropdownMenu` (Move to top, Move up, Move down, Move to bottom) in a Move column pinned to the end edge beside a pinned Status; every move is announced through the page announcer and focus follows the moved rule. A leading locked rule (the default rule) keeps first place and cannot be turned off; a filter turns reordering off and says so in an info `Alert`. The Status cell is a `Switch` that turns a rule on or off without losing its place. Any change raises a `SaveBar` with Discard and Review changes; Review changes opens a `Dialog` listing, per phase, every rule that moves (from and to) and every rule turned on or off, with Cancel and Save, and a danger `Alert` in the dialog when the save fails. A success toast confirms the saved order. `readonly` drops every control that changes the list and shows a Read-only `Tag` and an info `Alert` with `readonlyReason`, `showStatus` false drops the Status column for an API with no active field, and `scrollable` makes the block a `ScrollArea` for a tab of fixed height. Built from `PageHeader`, `Button`, `PropertyFilter`, `Input`, `Alert`, `Card`, `Accordion`, `DataTable`, `IconButton`, `DropdownMenu`, `Tooltip`, `Tag`, `StatusIndicator`, `Switch`, `TableCellTime`, `EmptyState`, `ListState`, `SaveBar`, `Dialog` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The unsaved order registers with the app-wide route guard (`useLeaveGuard`), so leaving asks Keep editing or Discard changes.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "rules list",
+    "rules engine list",
+    "reorder rules",
+    "rule order",
+    "drag and drop reorder",
+    "firewall rules",
+    "request and response phases",
+    "review changes",
+    "enable disable rule",
+    "lista de regras",
+    "ordem das regras",
+    "reordenar regras",
+    "regras do firewall",
+    "fases de requisição e resposta",
+    "lista de reglas",
+    "reordenar reglas",
+    "read-only rules",
+    "locked version rules",
+    "regras somente leitura"
+  ],
+  "products": ["Applications"],
+  "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-form", "azion-ui-errors"],
+  "primary": {
+    "name": "Application",
+    "file": "view-rule-list.vue"
+  },
+  "files": [
+    "sample.ts",
+    "azion-rules.ts",
+    "composables/use-behavior-drag.ts",
+    "composables/use-rule-behaviors.ts",
+    "composables/use-rule-builder-form.ts",
+    "composables/use-rule-editing.ts",
+    "composables/use-rule-list-announcement.ts",
+    "composables/use-rule-list-draft.ts",
+    "composables/use-rule-list-filter.ts",
+    "composables/use-rule-list-position.ts",
+    "composables/use-rule-list-reorder.ts",
+    "lib/rule-builder.ts",
+    "lib/rule-list.ts",
+    "lib/rule-list-copy.ts",
+    "parts/rule-behaviors-card.vue",
+    "parts/rule-builder-drawer.vue",
+    "parts/rule-criteria-editor.vue",
+    "parts/rule-list-leave-dialog.vue",
+    "parts/rule-list-save-bar.vue",
+    "parts/rule-move-cell.vue",
+    "parts/rule-phase-table.vue",
+    "parts/rule-review-dialog.vue",
+    "parts/rule-phases-card.vue"
+  ],
+  "variants": [
+    {
+      "name": "Firewall",
+      "summary": "A firewall's rules: one Request phase, five rules and no locked rule, so every rule moves; the page says rules run until one refuses the request.",
+      "file": "variants/firewall.vue",
+      "products": ["Firewall"]
+    },
+    {
+      "name": "ReviewChanges",
+      "summary": "After two moves and one rule turned on: the SaveBar counts the changes and the Review changes dialog is open, listing Docs rewrite moving from 5 to 3 (and the rules it pushed down), Maintenance page turned on, and Security headers moving to the top of the Response phase.",
+      "file": "variants/review-changes.vue"
+    },
+    {
+      "name": "SaveError",
+      "summary": "The same changes after a failed save: the dialog stays open with a danger Alert saying the rules still run in the saved order, and Save reads Save again; pressing it emits `save` once more, and when `saving` turns off with no `saveError` the dialog closes with the success toast.",
+      "file": "variants/save-error.vue",
+      "visual": true
+    },
+    {
+      "name": "Searching",
+      "summary": "A free-text filter for cache narrows both phases to their matches, the counts read n of total, an info Alert says reordering is off while filtering, and every Order control is disabled with the reason in its name and tooltip.",
+      "file": "variants/searching.vue"
+    },
+    {
+      "name": "NoMatch",
+      "summary": "A filter that matches no rule: both phases keep their header, each table says no rule in that phase matches these filters with Clear filters, and the info Alert still says reordering is off.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "Empty",
+      "summary": "A firewall with no rules: the Request phase panel shows a small EmptyState with Add rule instead of the table.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "While the rules load: both phases read Loading, the filter is disabled, and each table shows three skeleton rows shaped like the columns.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "LoadError",
+      "summary": "The rules could not load: the heading and the disabled filter stay, Add rule is disabled, and a danger Alert with Retry takes the phases' place.",
+      "file": "variants/load-error.vue",
+      "visual": true
+    },
+    {
+      "name": "InTab",
+      "summary": "`scrollable` inside a fixed-height parent, as in a detail page's Rules tab: the block is a `ScrollArea` named Rules that fills the parent and scrolls on its own.",
+      "file": "variants/in-tab.vue"
+    },
+    {
+      "name": "EditRule",
+      "summary": "The list composed with `edit/edit-rule-builder`: a rule's name opens the large edit-rule-builder `Drawer` as Edit rule, seeded with that rule's criteria and behaviors and its phase locked; Add rule in the header (or in an empty phase) opens it as Add rule in that phase. Save emits `submit` with the form; the variant saves it after a short delay (`saving` spins Save), closes the drawer through `v-model:open`, then an edit updates the row in place and confirms it in a toast; a new rule lands last in its phase, the phase opens, and the toast offers Edit. Neither changes the run order, so the SaveBar only counts moves and status switches.",
+      "file": "variants/edit-rule.vue"
+    },
+    {
+      "name": "Readonly",
+      "summary": "The rules of a version that cannot change: a Read-only `Tag` beside the title and an info `Alert` with a lock that says why, no Add rule, no Position column, grip or Move menu, each name as plain text and each status as a `StatusIndicator` (Active or Inactive) instead of a `Switch`, so nothing raises the save bar. Search still narrows the list.",
+      "file": "variants/readonly.vue",
+      "visual": true
+    },
+    {
+      "name": "NoStatus",
+      "summary": "An API with no `active` field and no locked rule: `show-status` is false and every rule is unlocked, so the tables have no Status column or switch, the description drops the sentence about turning a rule off, no rule carries the Default tag, and every rule moves, the first one included. Moves still raise the SaveBar and the review lists only moves.",
+      "file": "variants/no-status.vue",
+      "visual": true
+    }
+  ]
+}

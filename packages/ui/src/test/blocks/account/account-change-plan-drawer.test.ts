@@ -1,0 +1,233 @@
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
+import { afterEach, describe, expect, it } from 'vitest'
+import { userEvent } from 'vitest/browser'
+
+import AccountChangePlanDrawer from '../../../../blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue'
+import Checkout from '../../../../blocks/account/account-change-plan-drawer/variants/checkout.vue'
+import { expectNoA11yViolations } from '../../axe'
+import { useToastRegion } from '../../toast-region'
+
+useToastRegion()
+
+afterEach(() => cleanup())
+
+const dialog = () =>
+  document.querySelector('[role="dialog"], [role="alertdialog"]') as HTMLElement | null
+
+const labelOf = (button: HTMLElement) => {
+  const copy = button.cloneNode(true) as HTMLElement
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove())
+  return copy.textContent?.trim()
+}
+const buttonByText = (text: string, root: Document | HTMLElement = document) =>
+  Array.from(root.querySelectorAll('button')).find(
+    (button) => labelOf(button) === text
+  ) as HTMLButtonElement
+describe('account-change-plan-drawer', () => {
+  it('rewords the drawers through labels', async () => {
+    const view = render(AccountChangePlanDrawer, {
+      props: { labels: { changePlan: 'Alterar plano', currentPlan: 'Plano atual' } }
+    })
+    await fireEvent.click(view.getByRole('button', { name: 'Alterar plano' }))
+    const panel = await waitFor(() => {
+      expect(dialog()).not.toBeNull()
+      return dialog() as HTMLElement
+    })
+    expect(panel.textContent).toContain('Plano atual')
+    expect(panel.textContent).toContain('Compare what each tier includes')
+  })
+
+  it('drops its own Change plan button when the page opens it through v-model:open', async () => {
+    const view = render(AccountChangePlanDrawer, { props: { showTrigger: false } })
+    expect(view.queryByRole('button', { name: 'Change plan' })).toBeNull()
+    await view.rerender({ showTrigger: false, open: true })
+    await waitFor(() => expect(dialog()).not.toBeNull())
+  })
+
+  it('lists each tier with PlanFeatureList', async () => {
+    const view = render(AccountChangePlanDrawer)
+    await fireEvent.click(view.getByRole('button', { name: 'Change plan' }))
+    const panel = await waitFor(() => {
+      expect(dialog()).not.toBeNull()
+      return dialog() as HTMLElement
+    })
+    expect(panel.querySelectorAll('[data-testid="plan-feature-list"]').length).toBe(3)
+    const grid = panel.querySelector('[data-slot="plan-grid"]')!
+    expect(grid.classList.contains('flex-col')).toBe(true)
+    expect(grid.className).not.toMatch(/grid-cols/)
+  })
+
+  it('heads every tier with its plan name and shows Current plan once, as a tag', async () => {
+    const view = render(AccountChangePlanDrawer)
+    await fireEvent.click(view.getByRole('button', { name: 'Change plan' }))
+    const panel = await waitFor(() => {
+      expect(dialog()).not.toBeNull()
+      return dialog() as HTMLElement
+    })
+    const cards = Array.from(panel.querySelectorAll<HTMLElement>('[data-slot="plan-card"]'))
+    expect(cards.map((card) => card.querySelector('h3')?.textContent?.trim())).toEqual([
+      'Free',
+      'Pro',
+      'Enterprise'
+    ])
+    const free = cards[0]!
+    expect(free.querySelector('[data-testid="tag"]')?.textContent).toContain('Current plan')
+    expect(free.querySelectorAll('button')).toHaveLength(0)
+    expect(cards[1]!.querySelector('[data-slot="plan-price"]')?.textContent).toContain('$20')
+    expect(
+      cards[1]!.querySelector('[data-slot="plan-price"] span')?.classList.contains('tabular-nums')
+    ).toBe(true)
+    expect(panel.querySelector('.text-overline-md')).toBeNull()
+  })
+
+  it('opens the checkout at the top of its body, not on the first form field', async () => {
+    render(Checkout)
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    await waitFor(() =>
+      expect((document.activeElement as HTMLElement | null)?.hasAttribute('data-autofocus')).toBe(
+        true
+      )
+    )
+    expect(dialog()!.contains(document.activeElement)).toBe(true)
+  })
+
+  it('opens the checkout on what you pay, with What is included after the form', async () => {
+    render(Checkout)
+    const panel = await waitFor(() => {
+      expect(dialog()?.textContent).toContain("What's included")
+      return dialog() as HTMLElement
+    })
+    const text = panel.textContent ?? ''
+    expect(text.indexOf('Total')).toBeGreaterThan(-1)
+    expect(text.indexOf('Total')).toBeLessThan(text.indexOf("What's included"))
+  })
+
+  it('titles the Summary card like its sibling cards, as a level-two heading', async () => {
+    render(Checkout)
+    const panel = await waitFor(() => {
+      expect(dialog()?.textContent).toContain('Summary')
+      return dialog() as HTMLElement
+    })
+    const headings = Array.from(panel.querySelectorAll('h2')).map((h) => h.textContent?.trim())
+    expect(headings).toEqual(expect.arrayContaining(['Summary', 'Payment method']))
+  })
+
+  it('renders the plans it is given and emits plan-select and upgrade', async () => {
+    const view = render(AccountChangePlanDrawer, {
+      props: {
+        plans: [
+          {
+            id: 'team',
+            name: 'Team',
+            current: false,
+            action: 'upgrade',
+            actionLabel: 'Continue with Team',
+            featuresTitle: 'Everything for a team',
+            features: [{ label: 'Shared projects' }],
+            card: {
+              monthly: {
+                value: '40',
+                prefix: '$',
+                suffix: '/ month',
+                showPrefix: true,
+                showSuffix: true,
+                details: 'Billed monthly'
+              },
+              yearly: {
+                value: '32',
+                prefix: '$',
+                suffix: '/ month',
+                showPrefix: true,
+                showSuffix: true,
+                details: 'Billed annually'
+              }
+            }
+          }
+        ],
+        cardLast4: '4242'
+      }
+    })
+    await fireEvent.click(view.getByRole('button', { name: 'Change plan' }))
+    const panel = await waitFor(() => {
+      expect(dialog()?.textContent).toContain('Continue with Team')
+      return dialog() as HTMLElement
+    })
+    expect(panel.textContent).not.toContain('Enterprise')
+    await fireEvent.click(buttonByText('Continue with Team', panel))
+    expect(view.emitted<unknown[]>('plan-select')?.[0]?.[1]).toMatchObject({ id: 'team' })
+    await waitFor(() => expect(document.body.textContent).toContain('Ending in 4242'))
+    const upgrade = Array.from(document.querySelectorAll('button')).find(
+      (button) => labelOf(button) === 'Upgrade'
+    ) as HTMLButtonElement
+    await fireEvent.click(upgrade)
+    await waitFor(() => expect(view.emitted<unknown[]>('upgrade')).toHaveLength(1))
+    expect(view.emitted<unknown[]>('upgrade')?.[0]?.[1]).toMatchObject({
+      period: 'yearly',
+      card: null,
+      address: { city: 'San Francisco' }
+    })
+    expect(document.body.textContent).toContain('Upgrade to Team')
+  })
+
+  it('changes the card through PaymentCardForm, checking it before Update', async () => {
+    const view = render(AccountChangePlanDrawer, {
+      props: { upgradeOpen: true, cardLast4: '4242' }
+    })
+    const panel = await waitFor(() => {
+      expect(dialog()?.textContent).toContain('Ending in 4242')
+      return dialog() as HTMLElement
+    })
+    await fireEvent.click(buttonByText('Change', panel))
+    const number = await waitFor(() => {
+      const input = view.getByLabelText(/^Card number/)
+      expect(document.activeElement).toBe(input)
+      return input as HTMLInputElement
+    })
+    expect(panel.querySelector('[data-slot="payment-card-form"]')).not.toBeNull()
+    await fireEvent.click(buttonByText('Update', panel))
+    await waitFor(() => expect(view.getAllByText('This field is required.')).toHaveLength(4))
+    expect(document.activeElement).toBe(number)
+    await userEvent.type(number, '5555555555554444')
+    await userEvent.type(view.getByLabelText(/^Expiration date/), '1230')
+    await userEvent.type(view.getByLabelText(/^Security code/), '123')
+    await userEvent.type(view.getByLabelText(/^Name on card/), 'Jane Doe')
+    await fireEvent.click(buttonByText('Update', panel))
+    await waitFor(() => expect(panel.textContent).toContain('Ending in 4444'))
+    expect(panel.querySelector('[data-brand="mastercard"]')).not.toBeNull()
+    expect(panel.querySelector('[data-slot="payment-card-form"]')).toBeNull()
+  })
+
+  it('opens the card form under the declined alert, with the number focused', async () => {
+    const view = render(AccountChangePlanDrawer, { props: { upgradeOpen: true } })
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    await view.rerender({ declined: true })
+    await waitFor(() => expect(dialog()?.textContent).toContain('The card was declined'))
+    await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/^Card number/)))
+    expect(view.getByLabelText(/^Card number/).getAttribute('aria-invalid')).not.toBe('true')
+  })
+})
+
+describe('account-change-plan-drawer#Checkout', () => {
+  it('requires the terms before Upgrade and focuses the checkbox', async () => {
+    const view = render(Checkout)
+    const panel = await waitFor(() => {
+      expect(dialog()?.textContent).toContain('Upgrade to Pro')
+      return dialog() as HTMLElement
+    })
+    expect(panel.textContent).toContain('Due today')
+    expect(buttonByText('Upgrade', panel).getAttribute('aria-keyshortcuts')).toBe(
+      'Meta+Enter Control+Enter'
+    )
+    await fireEvent.click(buttonByText('Upgrade', panel))
+    await waitFor(() =>
+      expect(panel.textContent).toContain(
+        'Accept the Terms of Service and the Privacy Policy to upgrade.'
+      )
+    )
+    const terms = view.getByLabelText(/I accept the/)
+    await waitFor(() => expect(document.activeElement).toBe(terms))
+    await fireEvent.click(terms)
+    expect(panel.textContent).not.toContain('Accept the Terms of Service and the Privacy Policy')
+    await expectNoA11yViolations(panel)
+  })
+})

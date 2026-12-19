@@ -1,0 +1,110 @@
+{
+ "name": "doc-callout",
+ "binding": "DocCallout",
+ "import": "@aziontech/ui/doc-callout",
+ "treeShakeableImport": "@aziontech/ui/doc-callout",
+ "category": "docs",
+ "surface": "docs",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "The admonition a documentation page interrupts itself with (Note, Info, Tip, Check, Warning, Danger) rendered on the Azion UI `Alert` surface, so the border, the icon and the radius come from the design system rather than from this layer. Every variant sits on the calm `--bg-surface` of the reading column: the severity reads from the border and the glyph colour, never from a full status fill. Its anatomy is a glyph and a column of prose (a sentence, or a few short paragraphs and a list) nothing else: no title row.",
+ "setup": null,
+ "useWhen": [
+  "Use DocCallout only in documentation prose (Note, Tip, Warning); console pages use Alert.",
+  "An aside the reader must not miss mid-prose: a caveat, a prerequisite, a warning about data loss.",
+  "A short confirmation that a step worked (`check`), or a shortcut worth knowing (`tip`)."
+ ],
+ "avoidWhen": [
+  "For a block that needs its own box: a fenced sample, a table, a card grid. Those belong outside the callout; its body is prose, at most a short list.",
+  "For an application-screen banner or a form error: use `Alert` directly, which is what this composes.",
+  "As a section heading. A callout is an interruption, not structure."
+ ],
+ "related": [
+  "`Alert`: the Azion UI surface this renders on; reach for it directly outside documentation prose.",
+  "`DocProse`: the contract around it. A callout marks itself `data-doc-chrome`, so prose rules stop at its edge, and `data-doc-block`, so it takes the block rung of the ladder."
+ ],
+ "bestPractices": [
+  "Let the glyph and the tint carry the severity; do not restate it in the copy (\"Warning: …\").",
+  "Keep the body short: a sentence or two, links and inline code. A list is fine when the aside enumerates actions; the callout lays it out itself, because `DocProse` stops at its edge.",
+  "Reach for `tip` when the aside claims nothing about stakes. Borrowing `check` for a friendly shortcut paints a shortcut the same green as a confirmed success."
+ ],
+ "props": [
+  {
+   "name": "variant",
+   "type": "'note' | 'info' | 'tip' | 'check' | 'warning' | 'danger'",
+   "default": "'note'",
+   "required": "false",
+   "doc": "Which admonition this is; drives the severity color and the icon."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Fallback copy when the default slot is empty."
+  }
+ ],
+ "events": [],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The callout copy: prose with links and inline code, or paragraphs and a list, laid out by the callout since `DocProse` stops at its edge. The copy region is a flow container, so server-rendered block markup stays inside the box."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use `variant=\"note\"`, the default, for a point the reader should not skip. The callout is one row of prose beside the glyph, with no title row, and the same anatomy holds for every variant. It carries the info severity and its border.",
+   "file": "examples/doc-callout/default.vue"
+  },
+  {
+   "name": "Info",
+   "title": "Info",
+   "group": "Variants",
+   "summary": "Use `variant=\"info\"` for a neutral aside, such as background that explains why a step exists. It is drawn neutral with the info glyph, so it never looks like `note`.",
+   "file": "examples/doc-callout/info.vue"
+  },
+  {
+   "name": "Tip",
+   "title": "Tip",
+   "group": "Variants",
+   "summary": "Use `variant=\"tip\"` for a friendly shortcut. It carries no severity: it takes the page's own surface and rule and the lightbulb glyph, so a shortcut is not painted the same green as a confirmed success. A `<code data-command>` chip in it copies on click and is a keyboard button.",
+   "file": "examples/doc-callout/tip.vue"
+  },
+  {
+   "name": "Check",
+   "title": "Check",
+   "group": "Variants",
+   "summary": "Use `variant=\"check\"` to confirm that something is done, such as an issued certificate. It carries the success severity.",
+   "file": "examples/doc-callout/check.vue"
+  },
+  {
+   "name": "Warning",
+   "title": "Warning",
+   "group": "Variants",
+   "summary": "Use `variant=\"warning\"` when a step has a side effect the reader should weigh, such as a rebuild. It carries the warning severity.",
+   "file": "examples/doc-callout/warning.vue"
+  },
+  {
+   "name": "Danger",
+   "title": "Danger",
+   "group": "Variants",
+   "summary": "Use `variant=\"danger\"` before an action that cannot be undone, such as deleting a workload. It carries the danger severity.",
+   "file": "examples/doc-callout/danger.vue"
+  },
+  {
+   "name": "Prose",
+   "title": "Prose",
+   "group": "Content",
+   "summary": "Use block markup when the callout needs a paragraph followed by a list. The copy region is a flow container, so block markup arriving from a server render stays inside the box instead of being pushed beside it, and the callout lays out the rhythm itself because DocProse stops at its edge.",
+   "file": "examples/doc-callout/prose.vue"
+  }
+ ],
+ "docs": "components/doc-callout.md"
+}

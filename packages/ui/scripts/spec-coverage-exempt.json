@@ -1,0 +1,3 @@
+{
+  "doc-page-header::key:End": "The spec names Home and End only to say they are not part of the title scroller's map: on a sideways-only scroller the browser scrolls the page with them, so there is no title behaviour to assert."
+}

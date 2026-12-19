@@ -1,0 +1,70 @@
+{
+  "id": "settings/settings-api-key",
+  "name": "SettingsApiKey",
+  "title": "Blocks/Settings/SettingsApiKey",
+  "surface": "app",
+  "summary": "Integration API key management: every supported provider (AI model providers, source control, observability) is a row, grouped in sections by what it does. A saved key shows its status (Connected, Key rejected, Testing, Not tested), only its masked tail and the date it was added; an outlined options menu tests, replaces or removes it, and a rejected key also offers Replace key on the row. A provider with no key offers Add key, which opens a `Drawer` with a masked `PasswordInput` (never prefilled, cleared once saved); a failed save shows in an `Alert` in the drawer, and Remove key asks in a `ConfirmDialog` that names the provider and what stops working. A failed load shows by status: a 403 the permission state, a 404 not found, anything else a danger `Alert` with Retry. Rows lay out by the card's width: on a narrow card the key details and Add key move under the description. Every string comes from a copy catalog that `labels` replaces key by key. The block stores nothing: it emits save, test, remove and retry for the app's key store (a backend integration store or TanStack AI's `useByok`). Built from `PageHeader`, `Subheader`, `Card`, `Item`, `StatusIndicator`, `DropdownMenu`, `IconButton`, `Button`, `Drawer`, `Field`, `PasswordInput`, `Alert`, `EmptyState` and `ConfirmDialog`. A page body for ConsoleLayout.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "integration api key",
+    "provider api key",
+    "external api key",
+    "github integration key",
+    "github api key",
+    "connect third party integration",
+    "bring your own key",
+    "byok",
+    "model provider api key",
+    "test api key",
+    "chave de api de integração",
+    "chave de api do github",
+    "usar minha própria chave de api",
+    "chave de api do provedor",
+    "clave de api de integración",
+    "usar mi propia clave de api",
+    "manage integration keys",
+    "connected integrations list",
+    "chaves de integração conectadas",
+    "claves de integración conectadas"
+  ],
+  "skills": ["azion-ui-lists", "azion-ui-form", "azion-ui-states", "azion-ui-errors"],
+  "primary": {
+    "name": "Saved",
+    "file": "settings-api-key.vue"
+  },
+  "files": ["sample.ts", "api-key-copy.ts", "parts/provider-row.vue", "parts/key-drawer.vue"],
+  "variants": [
+    {
+      "name": "Empty",
+      "summary": "No key saved: every provider offers Add key.",
+      "file": "variants/empty.vue",
+      "visual": true
+    },
+    {
+      "name": "Saving",
+      "summary": "A replacement key is saving: the drawer locks and Replace key spins.",
+      "file": "variants/saving.vue"
+    },
+    {
+      "name": "Testing",
+      "summary": "A key test runs: its row reads Testing and Test key locks.",
+      "file": "variants/testing.vue"
+    },
+    {
+      "name": "SaveError",
+      "summary": "The save failed: the drawer keeps the typed key and an Alert gives the reason; Replace key retries.",
+      "file": "variants/save-error.vue",
+      "visual": true
+    },
+    {
+      "name": "NoAccess",
+      "summary": "The keys did not load with a 403: the permission state replaces the sections.",
+      "file": "variants/no-access.vue",
+      "visual": true,
+      "stability": "preview"
+    }
+  ]
+}

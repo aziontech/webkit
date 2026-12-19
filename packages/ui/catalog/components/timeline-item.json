@@ -1,0 +1,46 @@
+{
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "What happened, in plain words (\"Status changed to Solved\")."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "One or two lines of detail under the title."
+  },
+  {
+   "name": "actor",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Who did it (a person, a team or a system); shown before the time."
+  },
+  {
+   "name": "time",
+   "type": "string | number | Date",
+   "default": "undefined",
+   "required": "false",
+   "doc": "When it happened, rendered by `Timestamp` in the root's `timeFormat`; a `Date`, an epoch or an ISO string. Absent renders no time."
+  },
+  {
+   "name": "severity",
+   "type": "TimelineItemSeverity",
+   "default": "'neutral'",
+   "required": "false",
+   "doc": "What the event means for the reader; colours the marker with its `-mark` token."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Icon class (`az az-clock`) drawn as the marker instead of the dot."
+  }
+ ]
+}

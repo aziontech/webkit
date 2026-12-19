@@ -1,0 +1,154 @@
+---
+title: "Site Page"
+description: "The page renderer of the marketing site: it takes a page as data (the page JSON `{ hero, sections }` whose entries are `{ _id, props, scenes?, gap?, submission?"
+import: "@aziontech/ui/site-page"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/site-page
+md_url: https://design.azion.run/components/site-page.md
+json_url: https://design.azion.run/components/site-page.json
+---
+
+# Site Page
+
+> The page renderer of the marketing site: it takes a page as data (the page JSON `{ hero, sections }` whose entries are `{ _id, props, scenes?, gap?, submission? }`) and renders each entry with the page section published at `@aziontech/ui/<_id>`, binding `props` onto it. Openings (`hero`) run full bleed; the column (`sections`) sits in one `Container max-width="site"` with a hatched `Spacer` before each band and one more after the last, the hatched break a page closes on before the footer, as the design sample's `SitePage` lays a page out.
+
+- Import: `import SitePage from '@aziontech/ui/site-page'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- API as JSON: [site-page.json](site-page.json)
+
+A page that ends on a closing band (`closing-call-to-action-section`, `newsletter-section`, or a `template-gallery-section` with `closing: true`) closes on that band's own closing frame instead, so no trailing gap is drawn; two closing bands in a row share one frame (the upper one is bound with `hatch: false`); and a `closing-call-to-action-section` of `variant: 'frame'` takes no gap before it. A scene named in `scenes` is resolved by name through the scene registry and drawn in the section's slot of that name (`hero-section` `top` / `bottom`, `console-showcase-section` `scene`). Every section and scene is loaded on demand, so a page pulls in only the sections it lists. An `_id` or scene name the renderer does not know is skipped with a development warning naming it, never silently. It reverses the earlier rule ("the package ships no registry and no dispatcher"): the owner decided to ship the renderer (ROADMAP M2.10 row 44), and that doc is updated with it. The component test fails when a section folder has no entry. **Retired `_id` aliases.** Page JSON lives outside this repo, so an `_id` retired by a 6.0 merge keeps rendering: `sitePageSectionAliases` in the same file maps each retired id to the section that absorbed it and an optional transform of its props (`'hero-copy-on-top-art'` and `'hero-with-opening'` > `hero-section`; `'closing-call-to-action-agents'` > `closing-call-to-action-section` `variant: 'primary'`; `'closing-call-to-action-templates'` > `template-gallery-section` `closing: true`; `'customer-spotlight'` > `client-story-columns-section` `reveal: 'hover'` (`items` > `cells`, `description` > `story`); `'sticky-carousel'` > `process-scroll-section` `pinned` (`items` > `steps`); `'sticky-scroll-code'` > `feature-scroll-section`; `'compare-support-tiers'` > `plan-comparison-section` (`tiers` > `plans`); `'article-index-blog'` / `'article-index-resource-hub'` > `article-index-section` `filters: 'category-search' | 'facets'`; `'use-case-links'` / `'resource-grid'` > `capability-grid-section`; `'code-split'` > `media-split-section`). `resolveSectionEntry(id, props)` applies it before the section is resolved and before the closing rules read the entry, and no warning is raised; the entry handed back on `submit` is the page's own. Renamed props travel the same way: before any alias transform, `resolveSectionEntry` translates the section's old prop names and values from the 6.0 rename map, for every entry whether its `_id` is retired or current, so `{ _id: 'hero-band', props: { kind: 'centered' } }` renders `hero-section` with `variant: 'center'`; an old name is dropped only when its new name is not already set. Layouts and media removed in 6.0 are translated after the renames: a hero `variant` (or v5 `kind`) `pixel-floor` renders as `title-band`; a closing band's `split` renders as `panel`, with `titleMuted` joined onto `title`; a media stack drops its old `variant` and each band's `diagram`; and a media band (`media-split-section`, or a retired `'code-split'` or `'media-split-band'` entry) with no picture is routed to the section that now shows its media, so code (`codeTabs`) renders as a `feature-scroll-section` with one step per file and a request-flow `diagram` as a `console-showcase-section` with `variant: 'diagram'` and the diagram in its `scene` slot (`resolveSectionEntry` hands back that `scenes` entry, and a scene the page JSON sets for the slot wins); a band that has a picture keeps it and drops the retired media props. This is the only alias the package keeps: no retired export or prop is re-exported. It is seeded with `BrandGlobeScene` and the globe (the two scenes `media-split-section` drew from a private map; the globe is `NetworkMap`, and the retired name `SpinningGlobe` stays a data alias that draws it with `projection: 'globe'`) and with `Diagram`, `ConsoleMockup` and `Illustration`, the components a scene slot already takes; A scene may list `children`, scenes or plain strings drawn in its default slot in order, so a `Chart` names its marks, a `StatTileGroup` its tiles and a `KeyValueListItem` its value as text in plain JSON; a mark used outside a `Chart` throws, as it does in Vue. `media-split-section` moves from its private `SCENES` constant onto it in the same change, so the system has one scene map, and a scene ported later (`ConsoleApplicationScene`, `ConsoleTraceScene`, `FunctionsHeroCanvas`) becomes drawable on every page by one entry there. **Root.** A plain `div` with no role, carrying `v-bind="$attrs"` and the `data-testid` fallback `site-page`.
+
+## Usage
+
+```vue
+<script setup>
+  import SitePage from '@aziontech/ui/site-page'
+
+  const page = {
+    hero: [
+      {
+        _id: 'hero-section',
+        props: { variant: 'centered-band', title: 'Deliver content fast, worldwide' }
+      }
+    ],
+    sections: [
+      {
+        _id: 'faq-section',
+        props: {
+          title: 'Frequently asked questions',
+          items: [{ value: 'what', question: 'What is it?', answer: 'A page from data.' }]
+        }
+      }
+    ]
+  }
+</script>
+
+<template>
+  <SitePage v-bind="page" />
+</template>
+```
+
+## When to use
+
+- Use SitePage inside SiteLayout to render a page from its JSON.
+- Rendering a marketing page stored as data (a CMS entry, a JSON file, the site's page modules) on Azion UI sections.
+- A campaign landing built from existing sections with no page-specific code.
+
+## When not to use
+
+- A page that composes marketing primitives by hand (`Hero`, `MediaSplit`, `CardGrid`): write the SFC with `Container` / `Spacer` instead.
+- A console screen or a docs page: use `shell/shell-console` or `shell/shell-docs`.
+- One section on its own: import that section (`@aziontech/ui/<name>`) and bind its props.
+
+## Do
+
+- Write `_id` as the section's public subpath (`customer-use-cases-section` for `@aziontech/ui/customer-use-cases-section`); the `props` object is exactly what the section's own `site-*.json` example carries.
+- Put openings (`hero-section`, `hero-form-section`, `article-body-section`, `pricing-plans-section`) in `hero` and every band after them in `sections`.
+- Keep scenes as names (`{ component: 'BrandGlobeScene' }`), never as code, so the page stays plain JSON.
+- Use `gap` only to change the default break: `none` for a band that follows its neighbour with no break, `small` for two bands that belong together.
+- End a page on a closing band, or on `{ _id: 'closing-call-to-action-section', props: { variant: 'frame' } }` when its last band already carries its actions; never set `hatch` yourself on stacked closings, the renderer does.
+- Keep transport details of a form (`endpoint`, `hiddenFields`) in `submission`, next to `props`; the renderer passes the entry back on `submit` and the site sends.
+- Watch the development console after changing a page: an unknown `_id` or scene is named there.
+- Keep one opening per page: every opening renders the page `h1`, so two openings put two `h1` on the page.
+- Render the page on the server when layout shift matters: a section still loading on the client reserves no space.
+
+## Related
+
+- [container](container.md): the column the renderer lays `sections` in.
+- [spacer](spacer.md): the hatched break it draws before each band.
+- The page sections (`hero-section`, `customer-use-cases-section`, `faq-section`, …): what each `_id` names.
+- `shell/shell-site`: the nav and footer frame a page renders inside.
+
+## API
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `hero` | `SitePageSection[]` | `() => []` | Opening sections, rendered full bleed above the column in order; each is `{ _id, props?, scenes?, gap?, submission? }`. |
+| `sections` | `SitePageSection[]` | `() => []` | Column sections, rendered in order inside the site column with a hatched gap before each and after the last; each is `{ _id, props?, scenes?, gap?, submission? }`. |
+
+### Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `submit` | `(event: SubmitEvent, payload: SitePageSubmit)` | A section's form passed its own validation (`hero-form-section`, `newsletter-section`); the site sends it and feeds `loading` / `submitted` / `error` back through that entry's `props`. |
+
+## Assets
+
+- Illustrations: every valid name is in [illustrations.md](../foundations/illustrations.md) (MCP `list_assets({ kind: "illustrations" })`). An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console.
+- Diagrams: every valid name is in [diagrams.md](../foundations/diagrams.md) (MCP `list_assets({ kind: "diagrams" })`). An unknown name draws nothing.
+- Brand marks: every valid name is in [brand-marks.md](../foundations/brand-marks.md) (MCP `list_assets({ kind: "brandMarks" })`). An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark.
+- Product visuals: every valid name is in [product-visuals.md](../foundations/product-visuals.md) (MCP `list_assets({ kind: "productVisuals" })`). An unknown name renders nothing and warns in the console.
+- Scenes: every valid name is in [scenes.md](../foundations/scenes.md) (MCP `list_assets({ kind: "scenes" })`). An unknown scene name in page data draws nothing.
+- Backdrops: every valid name is in [backdrops.md](../foundations/backdrops.md) (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
+## States
+
+- No state of its own; each section owns its states (`loading`, `submitted`, `error` on a form band come from its `props`).
+- An unknown `_id` or scene name renders nothing in its place and warns once per name in development.
+- A retired `_id` renders with its successor through `sitePageSectionAliases`, with the props transform applied.
+- An old prop name or value of a section (`kind: 'centered'` on a hero) renders as its 6.0 successor (`variant: 'center'`).
+- Closing bands: a closing band followed directly by another is bound with `hatch: false` (an explicit `hatch` in its `props` is overridden), so stacked closings share the lower band's closing frame; a `closing-call-to-action-section` with `variant: 'frame'` takes no gap before it; when the last column entry is a closing band that draws its frame, the trailing gap is omitted.
+- Page data is untrusted: a key of a section's or a scene's `props` that runs code once bound (any `on…` listener, `innerHTML`, `outerHTML`, `innerText`, `textContent`, `srcdoc`, in any case) is dropped before binding, as `DocMarkdown` does for its attributes.
+- A section or scene still loading renders nothing in its place until its chunk arrives.
+- A section or scene whose chunk fails to load (network failure, deploy skew) or takes longer than 10 s renders nothing in its place, the rest of the page keeps rendering, and a development warning names the `_id` or scene; it does not retry (`defineAsyncComponent` with `timeout` and `onError`).
+
+- A scene that is not a backdrop scene (`backdropScenes`: the console mock-up and console scenes, the globes, `Illustration`, `Diagram`) is stamped `data-plain-ground` on its root, so a band texture beside it hides itself; page JSON never puts content other than text on a texture.
+
+## Accessibility
+
+- The renderer adds no landmark, heading or focusable element of its own; each section owns its landmark (`<section>` named by its title) and its keyboard model.
+- Openings render before the column, so the page `h1` (in the opening) comes first in reading order.
+- The breaks are decorative (`Spacer` is `aria-hidden`).
+- Keyboard map: none of its own; focus moves through the sections in page order.
+
+## Right-to-left
+
+- Layout: block flow only; the column and the sections use logical utilities.
+- Icons: none of its own.
+- Keyboard: none of its own.
+
+## Responsive
+
+- Container queries: none of its own; the column follows `Container` and each section its own breakpoints.
+- Narrow (≤ 640 px): the column runs edge to edge as `Container` does; sections stack themselves.
+- Touch: no targets of its own.
+- Reflow: no horizontal scroll at 320 px from the renderer; the sections hold the same contract.
+
+## Examples
+
+Each example ships in `@aziontech/ui`: open its file for the code.
+
+### Default
+
+Use SitePage to render a page from data, here a short product page: an opening `hero-section` in `hero`, then `customer-use-cases-section`, `faq-section` and a `closing-call-to-action-section` in `sections`, each entry an `_id` naming the section and the `props` bound onto it. The column draws a hatched gap before each band; the closing band draws the page's closing frame, so no gap follows it.
+
+File: `examples/site-page/default.vue`
+
+### Closings
+
+Use this when a page ends on two closing bands in a row: the renderer turns the upper band's `hatch` off, so the page closes once, on the lower band's frame. When the last band carries its own content, close on `{ _id: 'closing-call-to-action-section', props: { variant: 'frame' } }`, the frame alone with no gap before it, as the lower page shows.
+
+File: `examples/site-page/closings.vue`

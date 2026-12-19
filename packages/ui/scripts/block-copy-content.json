@@ -1,0 +1,12 @@
+{
+  "shell/shell-docs/parts/article-page.vue": "Sample documentation article the docs shell shows when the app passes none; the app replaces the page, it does not translate it.",
+  "shell/shell-docs/parts/landing-page.vue": "Sample documentation landing page; content, not interface copy.",
+  "shell/shell-docs/parts/agent-guide-article.vue": "Sample documentation article; content, not interface copy.",
+  "shell/shell-docs/parts/agent-setup-article.vue": "Sample documentation article; content, not interface copy.",
+  "shell/shell-docs/parts/reference-article.vue": "Sample documentation article; content, not interface copy.",
+  "shell/shell-docs/agent-guide-data.ts": "Records of the sample agent guide article.",
+  "shell/shell-docs/agent-setup-data.ts": "Records of the sample agent setup article.",
+  "shell/shell-docs/article-data.ts": "Records of the sample article.",
+  "shell/shell-docs/landing-data.ts": "Records of the sample landing page.",
+  "shell/shell-docs/reference-data.ts": "Records of the sample reference article."
+}

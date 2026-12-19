@@ -1,0 +1,17 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use it in a hero's actions row to hand over one shell command: the `$` prompt and a copy button.",
+   "file": "examples/copy-command-section/default.vue"
+  },
+  {
+   "name": "Prompt",
+   "title": "Prompt",
+   "group": "Content",
+   "summary": "Turn `shell` off when the line is a prompt for an AI agent: no `$`, and the field and copy button are named Prompt.",
+   "file": "examples/copy-command-section/prompt.vue"
+  }
+ ]
+}

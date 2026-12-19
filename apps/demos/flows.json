@@ -1,0 +1,383 @@
+{
+  "description": "Every demo is a flow: `npx @aziontech/ui add flow/<name>` installs its pages, the block copies they import and their glue (src/lib), byte for byte what the demo runs. `labels` names a route in the demo bar where its title is set at run time. Each route of src/routes/*.ts belongs to exactly one flow; `pnpm --filter @aziontech/ui build:catalog` writes the flows into catalog/demos.json and `check:demos` fails when they drift.",
+  "flows": [
+    {
+      "name": "home",
+      "title": "Console home",
+      "description": "The console home: usage, projects, resources, domains and recents, and a project's page.",
+      "routes": [
+        "/console",
+        "/console/projects/:id",
+        "/console/projects/:id/versions",
+        "/console/projects/:id/build",
+        "/console/projects/:id/deployments"
+      ],
+      "labels": {
+        "/console/projects/:id": "A project"
+      }
+    },
+    {
+      "name": "create",
+      "title": "Creation Center",
+      "description": "Start a project: import a repository from GitHub or deploy a template.",
+      "routes": [
+        "/console/create",
+        "/console/create/templates/:slug",
+        "/console/create/import/:repository",
+        "/console/create/import",
+        "/console/create/deploying",
+        "/console/create/success"
+      ],
+      "labels": {
+        "/console/create/templates/:slug": "Deploy a template",
+        "/console/create/import/:repository": "Import a repository"
+      }
+    },
+    {
+      "name": "onboarding",
+      "title": "Onboarding",
+      "description": "A new account picks a plan and fills its profile.",
+      "routes": ["/console/onboarding", "/console/onboarding/plan", "/console/onboarding/profile"]
+    },
+    {
+      "name": "resources",
+      "title": "Resources",
+      "description": "List, create, view, edit, deploy and delete a resource, and open the service it runs behind.",
+      "routes": [
+        "/console/resources",
+        "/console/resources/new",
+        "/console/resources/:id",
+        "/console/resources/:id/versions",
+        "/console/resources/:id/build",
+        "/console/resources/:id/deployments",
+        "/console/resources/:id/settings",
+        "/console/resources/:id/deploy",
+        "/console/resources/:id/delete",
+        "/console/services/:id"
+      ],
+      "labels": {
+        "/console/resources/:id": "Resource detail",
+        "/console/resources/:id/settings": "Edit a resource",
+        "/console/resources/:id/deploy": "Deploy with a toast",
+        "/console/resources/:id/delete": "Delete a resource",
+        "/console/services/:id": "The service of a resource"
+      }
+    },
+    {
+      "name": "network-lists",
+      "title": "Network lists",
+      "description": "The network lists with filters, clone and delete, and the page of one list.",
+      "routes": [
+        "/console/network-lists",
+        "/console/network-lists/:id",
+        "/console/network-lists/new"
+      ],
+      "labels": {
+        "/console/network-lists/:id": "A network list"
+      }
+    },
+    {
+      "name": "settings",
+      "title": "Account settings",
+      "description": "General settings, build and deployment, environments, users, teams, tokens, credentials, MFA, sessions, activity, billing and usage.",
+      "routes": [
+        "/console/settings",
+        "/console/settings/build-deployment",
+        "/console/settings/environments",
+        "/console/settings/users",
+        "/console/settings/teams",
+        "/console/settings/teams/new",
+        "/console/settings/teams/:id",
+        "/console/settings/tokens",
+        "/console/settings/credentials",
+        "/console/settings/mfa",
+        "/console/settings/sessions",
+        "/console/settings/activity",
+        "/console/settings/billing",
+        "/console/settings/usage",
+        "/console/settings/billing/costs",
+        "/console/settings/organization"
+      ],
+      "labels": {
+        "/console/settings/teams/:id": "Edit a team"
+      }
+    },
+    {
+      "name": "profile",
+      "title": "Profile",
+      "description": "The signed-in person's profile, security and notifications.",
+      "routes": [
+        "/console/profile",
+        "/console/profile/profile",
+        "/console/profile/security",
+        "/console/profile/notifications",
+        "/console/profile/preferences"
+      ]
+    },
+    {
+      "name": "assistant",
+      "title": "Agent",
+      "description": "A full-page agent chat with history, tool views and an MCP app.",
+      "routes": [
+        "/console/assistant",
+        "/console/assistant/c/:chatId",
+        "/console/assistant/mcp-app",
+        "/console/assistant/approvals"
+      ],
+      "labels": {
+        "/console/assistant/c/:chatId": "A conversation",
+        "/console/assistant/mcp-app": "An MCP app answer"
+      }
+    },
+    {
+      "name": "chat",
+      "title": "Chat",
+      "description": "A full-screen chat app: the conversation history beside the agent chat.",
+      "routes": ["/console/chat", "/console/chat/c/:chatId"],
+      "labels": {
+        "/console/chat/c/:chatId": "A chat"
+      }
+    },
+    {
+      "name": "workload",
+      "title": "Workload with an agent drawer",
+      "description": "A workload page that opens the agent in a drawer.",
+      "routes": ["/console/workloads/storefront"]
+    },
+    {
+      "name": "support",
+      "title": "Support",
+      "description": "Ticket inbox, ticket, customer, new ticket and canned responses.",
+      "routes": [
+        "/console/support",
+        "/console/support/tickets/new",
+        "/console/support/tickets/:id",
+        "/console/support/customers/:id",
+        "/console/support/customers/:id/activity",
+        "/console/support/customers/:id/notes",
+        "/console/support/settings/canned-responses"
+      ],
+      "labels": {
+        "/console/support/tickets/:id": "Ticket",
+        "/console/support/customers/:id": "Customer"
+      }
+    },
+    {
+      "name": "sign-in",
+      "title": "Sign in",
+      "description": "Sign in, sign up, reset the password, verify, two-step and invitations.",
+      "routes": [
+        "/console/auth/sign-in",
+        "/console/auth/forgot-password",
+        "/console/auth/reset-password",
+        "/console/auth/sign-up",
+        "/console/auth/verify",
+        "/console/auth/two-step",
+        "/console/auth/invite/:token"
+      ]
+    },
+    {
+      "name": "secure",
+      "title": "Secure",
+      "description": "Firewall rules, an Edge DNS zone, WAF tuning, the rules engine and Certificate Manager's revocation lists.",
+      "routes": [
+        "/console/firewall",
+        "/console/edge-dns",
+        "/console/waf-rules",
+        "/console/certificate-manager",
+        "/console/certificate-revocation-lists/:id",
+        "/console/secure/overview",
+        "/console/secure/waf-tuning",
+        "/console/secure/scans",
+        "/console/secure/rules",
+        "/console/secure/rules/new",
+        "/console/secure/rules/:id/edit"
+      ],
+      "labels": {
+        "/console/certificate-revocation-lists/:id": "Revocation list",
+        "/console/secure/rules/:id/edit": "Edit rule"
+      }
+    },
+    {
+      "name": "store",
+      "title": "Store",
+      "description": "Object Storage buckets and their files, and a SQL database's query editor.",
+      "routes": [
+        "/console/object-storage",
+        "/console/object-storage/:bucket",
+        "/console/sql-database",
+        "/console/sql-database/schema"
+      ],
+      "labels": {
+        "/console/object-storage/:bucket": "Bucket"
+      }
+    },
+    {
+      "name": "observe",
+      "title": "Observe",
+      "description": "Data Stream settings, Edge Pulse web vitals, Real-Time Metrics, Real-Time Events and a purge.",
+      "routes": [
+        "/console/data-stream",
+        "/console/edge-pulse",
+        "/console/real-time-metrics",
+        "/console/real-time-events",
+        "/console/real-time-purge",
+        "/console/observe/dashboards",
+        "/console/observe/analytics",
+        "/console/observe/alerts",
+        "/console/observe/events",
+        "/console/observe/experience",
+        "/console/observe/service-monitoring",
+        "/console/observe/traffic",
+        "/console/observe/executive-summary"
+      ]
+    },
+    {
+      "name": "site",
+      "title": "Website",
+      "description": "A marketing site: home, the Azion home, pricing, a product, the blog and contact.",
+      "routes": [
+        "/site",
+        "/site/azion",
+        "/site/pricing",
+        "/site/products/sql-database",
+        "/site/blog",
+        "/site/contact"
+      ],
+      "labels": {
+        "/site/azion": "The azion.com home"
+      }
+    },
+    {
+      "name": "docs",
+      "title": "Docs",
+      "description": "A docs site: home, a guide, a product reference page, agent setup, release notes and every other page of the docs tree.",
+      "routes": [
+        "/docs",
+        "/docs/get-started/first-deploy",
+        "/docs/applications",
+        "/docs/agent-setup",
+        "/docs/agent-setup/claude-code",
+        "/docs/release-notes",
+        "/docs/:page+"
+      ]
+    },
+    {
+      "name": "workloads",
+      "title": "Workloads and domains",
+      "description": "The workloads list, one workload, the domains they answer on and the page that adds a domain.",
+      "routes": [
+        "/console/workloads",
+        "/console/workloads/:id",
+        "/console/workloads/:id/versions",
+        "/console/workloads/:id/build",
+        "/console/workloads/:id/deployments",
+        "/console/workloads/:id/settings",
+        "/console/domains",
+        "/console/domains/create",
+        "/console/workloads/new",
+        "/console/workloads/:id/deploy",
+        "/console/workloads/:id/checklist",
+        "/console/domains/:id"
+      ],
+      "labels": {
+        "/console/workloads/:id": "A workload",
+        "/console/workloads/:id/deploy": "Deploy a workload",
+        "/console/workloads/:id/checklist": "Production checklist",
+        "/console/domains/:id": "A domain"
+      }
+    },
+    {
+      "name": "deployments",
+      "title": "Deployments",
+      "description": "Every deployment run, and one deployment with its details and logs.",
+      "routes": ["/console/deployments", "/console/deployments/:id"],
+      "labels": {
+        "/console/deployments/:id": "A deployment"
+      }
+    },
+    {
+      "name": "applications",
+      "title": "Applications",
+      "description": "The applications as cards, and one application with its versions, deployments and topology.",
+      "routes": ["/console/applications", "/console/applications/:id"],
+      "labels": {
+        "/console/applications/:id": "An application"
+      }
+    },
+    {
+      "name": "functions",
+      "title": "Functions",
+      "description": "A function in the code editor, with its arguments, settings and a test run.",
+      "routes": [
+        "/console/functions",
+        "/console/functions/:name",
+        "/console/functions/:name/code",
+        "/console/functions/:name/settings",
+        "/console/functions/:name/invocations",
+        "/console/functions/:name/source",
+        "/console/functions/:name/get-started"
+      ],
+      "labels": {
+        "/console/functions/:name": "A function",
+        "/console/functions/:name/code": "Function code",
+        "/console/functions/:name/settings": "Function settings",
+        "/console/functions/:name/invocations": "Invocations",
+        "/console/functions/:name/source": "Source",
+        "/console/functions/:name/get-started": "Get started"
+      }
+    },
+    {
+      "name": "variables",
+      "title": "Variables",
+      "description": "The environment variables list and the drawer that creates and edits them.",
+      "routes": ["/console/variables"]
+    },
+    {
+      "name": "connectors",
+      "title": "Connectors",
+      "description": "List, create and edit the connectors applications send requests to.",
+      "routes": ["/console/connectors", "/console/connectors/new", "/console/connectors/:id"],
+      "labels": {
+        "/console/connectors/:id": "Connector settings"
+      }
+    },
+    {
+      "name": "custom-pages",
+      "title": "Custom Pages",
+      "description": "List, create and edit the error pages served for each status code.",
+      "routes": ["/console/custom-pages", "/console/custom-pages/new", "/console/custom-pages/:id"],
+      "labels": {
+        "/console/custom-pages/:id": "Custom page settings"
+      }
+    },
+    {
+      "name": "marketplace",
+      "title": "Marketplace",
+      "description": "Browse and install integrations, open one and configure it.",
+      "routes": [
+        "/console/marketplace",
+        "/console/marketplace/:id",
+        "/console/marketplace/:id/configure",
+        "/console/marketplace/templates"
+      ],
+      "labels": {
+        "/console/marketplace/:id": "An integration",
+        "/console/marketplace/:id/configure": "Configure an integration"
+      }
+    },
+    {
+      "name": "states",
+      "title": "States",
+      "description": "The screens a page shows while it loads, on first use, on an error, on an edge error, on invalid input and while a project uploads.",
+      "routes": [
+        "/console/states/loading",
+        "/console/states/first-use",
+        "/console/states/error",
+        "/console/states/edge-error",
+        "/console/states/form-validation",
+        "/console/states/project-intake"
+      ]
+    }
+  ]
+}

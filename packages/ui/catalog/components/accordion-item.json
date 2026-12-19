@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "value",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Unique identifier used by the open-state model."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Prevents this item from toggling."
+  }
+ ]
+}

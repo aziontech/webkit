@@ -1,0 +1,10 @@
+{
+  "why": {
+    "/frame/example/file-preview/pdf": "The docs site sends object-src 'none', which blocks the PDF viewer (FilePreview documents it); the engines with a PDF plugin (Edge, WebKit) log the block."
+  },
+  "known": {
+    "*": {
+      "/frame/example/file-preview/pdf": ["console-error"]
+    }
+  }
+}

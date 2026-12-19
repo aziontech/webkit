@@ -1,0 +1,217 @@
+---
+title: "Job Posting Section"
+description: "The body of a careers posting page, under the posting's title band: the description in rows, one per section of the posting (a heading, then its paragraphs and bullet lists), beside a sticky rail that restates the pos…"
+import: "@aziontech/ui/job-posting-section"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/job-posting-section
+md_url: https://design.azion.run/components/job-posting-section.md
+json_url: https://design.azion.run/components/job-posting-section.json
+---
+
+# Job Posting Section
+
+> The body of a careers posting page, under the posting's title band: the description in rows, one per section of the posting (a heading, then its paragraphs and bullet lists), beside a sticky rail that restates the posting (its area, its title and its facets such as department, location and contract) with the link to the application; then the application form, and a dialog that confirms a sent application with a way back to the open positions.
+
+- Import: `import JobPostingSection from '@aziontech/ui/job-posting-section'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- API as JSON: [job-posting-section.json](job-posting-section.json)
+
+From the design sample's careers job page. It is a page section: the site places it from a `{ _id: 'job-posting-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame`, `module-header`, `eyebrow`, `button`, `field`, `label`, `input`, `phone-input`, `file-dropzone`, `file-token-group`, `alert`, `dialog` and `panel`. It collects data, so it follows the forms exception of the page-section contract: it validates on submit only and emits `submit`; the site sends the application and hands the outcome back through `loading`, `submitted` and `failed`.
+
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
+
+## Usage
+
+```vue
+<script setup>
+  import { ref } from 'vue'
+
+  import JobPostingSection from '@aziontech/ui/job-posting-section'
+
+  const loading = ref(false)
+  const submitted = ref(false)
+
+  const send = async (event, values) => {
+    loading.value = true
+    await fetch('https://api.example.com/applications', {
+      method: 'POST',
+      body: new FormData(event.target)
+    })
+    loading.value = false
+    submitted.value = true
+  }
+</script>
+
+<template>
+  <JobPostingSection
+    area="Engineering"
+    title="Senior Platform Engineer"
+    apply-label="Apply for this position"
+    :facets="[
+      { label: 'Engineering', icon: 'az az-sitemap' },
+      { label: 'San Francisco, California', icon: 'az az-map-pin' }
+    ]"
+    :sections="[
+      {
+        title: 'About the role',
+        blocks: [{ variant: 'text', text: 'You will build the tools our engineers ship with.' }]
+      }
+    ]"
+    :form="{
+      anchor: 'apply',
+      title: 'Apply for this position',
+      submitLabel: 'Submit application',
+      fields: [
+        { name: 'name', variant: 'text', label: 'Name', required: true },
+        { name: 'email', type: 'email', label: 'Email address', required: true }
+      ]
+    }"
+    :messages="{
+      missing: 'This field is required.',
+      invalidEmail: 'Enter an email address like name@example.com.',
+      invalidUrl: 'Enter the full URL, starting with https://.',
+      error: 'We could not send your application. Try again.',
+      successTitle: 'Application sent',
+      successDescription: 'Thank you for applying. We will reply by email.',
+      done: 'Done',
+      browse: 'Browse files'
+    }"
+    :secondary-action="{ label: 'See open positions', href: '/careers' }"
+    :loading="loading"
+    :submitted="submitted"
+    @submit="send"
+  />
+</template>
+```
+
+## When to use
+
+- On the page of one open position, under a `hero-section` (`variant: 'title-band'`) that carries the posting's title and its apply link.
+
+## When not to use
+
+- For the list of open positions: use `listing-index-section`.
+- For a lead or contact form at the top of a landing page: use `hero-form-section`.
+- For a newsletter sign-up at the end of a page: use `newsletter-section`.
+
+## Do
+
+- Write each section as a short heading and its `blocks`: a `text` block per paragraph, a `list` block per bullet list, in the posting's order.
+- Keep `facets` to the four the listing states (department, location, work arrangement, contract), each with a glyph.
+- Set `form.anchor` (for example `apply`) and point the title band's action at `#apply`; the rail's apply button links there too.
+- Put the format and size limits of a `file` field in its `helper`, and the accepted types in `accept`.
+- Mark only what the team needs as `required`; say "Optional." in the `helper` of the rest.
+- Send the application from the `submit` handler, read the file from `new FormData(event.target)`, and set `loading`, then `submitted` or `failed`.
+
+## Common mistakes
+
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `error` is now `failed`.
+
+## Related
+
+- [hero-section](hero-section.md): the title band above the posting; its action links to `#` plus `form.anchor`.
+- [hero-form-section](hero-form-section.md): the sibling page section that also emits `submit` and takes `loading`, `submitted` and `failed`.
+
+## API
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `form` | `JobPostingSectionForm` |  | **Required.** The application form: `{ title, description?, submitLabel, anchor?, ariaLabel?, fields }`, where `anchor` is the id of the apply section the rail button links to and a field is `{ name, type, label, required?, helper?, placeholder?, accept?, autocomplete?, country? }`. |
+| `messages` | `JobPostingSectionMessages` |  | **Required.** Copy of the form and its outcomes: `{ missing, invalidEmail, invalidUrl, error, successTitle, successDescription, done, browse, rejected? }`; `rejected` falls back to the locale catalog. |
+| `anchor` | `string` | `''` | In-page id set on the band so a `#hash` link can scroll to it. |
+| `area` | `string` | `''` | Area the posting is filed under, the overline of the rail. |
+| `title` | `string` | `''` | Title of the posting, restated at the top of the rail; the band renders nothing when empty. |
+| `facets` | `JobPostingSectionFacet[]` | `[]` | Facts about the posting listed in the rail, in order; each is `{ label, icon? }`. |
+| `applyLabel` | `string` | `''` | Label of the rail button that links to the application form; the button is left out when empty. |
+| `sections` | `JobPostingSectionSection[]` | `[]` | The description, one row per section in order; each is `{ title, blocks }` where a block is `{ variant: 'text', text }` or `{ type: 'list', items }`. |
+| `secondaryAction` | `ModuleHeaderAction` | `undefined` | Link in the confirmation dialog back to the open positions; `{ label, href }`. Omitted when absent. |
+| `loading` | `boolean` | `false` | The site is sending the application: the submit button shows its loading state, every control is disabled and a submit is ignored. |
+| `submitted` | `boolean` | `false` | The site sent the application: the confirmation dialog opens. |
+| `failed` | `boolean` | `false` | The site could not send the application: `messages.error` shows under the submit button. |
+
+### Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `submit` | `(event: SubmitEvent, values: Record<string, string>)` |  |
+
+## States
+
+- Visual states: `default`, `invalid`, `loading`, `submitted`, `failed`
+- `invalid`: on submit, an empty required field shows `messages.missing`, a malformed email `messages.invalidEmail` and a URL that does not start with `http://` or `https://` `messages.invalidUrl` under the field; focus moves to the first field in error; editing the field (or picking a file) clears its message; nothing is emitted
+- `loading` (prop): the submit button shows its loading state, the `fieldset` and every control are disabled and a submit emits nothing; `data-loading` on the root
+- `submitted` (prop): when it turns on, the confirmation dialog opens with `messages.successTitle`, `messages.successDescription`, the `secondaryAction` link and a `messages.done` button; closing the dialog (Done, the close button, `Escape` or the overlay) clears the form; `data-submitted` on the root
+- `failed` (prop): a danger `Alert` with `messages.error` shows under the submit button; the form stays editable; `data-failed` on the root
+- File field: an inline `file-dropzone` with a browse button takes one file; once picked, the file shows in a `file-token-group` whose remove button clears it and brings the dropzone back, and removing the file returns focus to the browse button. A dropped file that does not match `accept` is rejected: the field turns invalid with `messages.rejected` (or the catalog's `jobPostingSection.rejected`) under it, cleared by the next pick
+- Description: each section row after the first draws a rule above it (`data-ruled`); a `list` block is a bulleted list
+- Rail: beside the description and sticky under the site header (`var(--layout-sticky-top)`) from the large breakpoint up, a block above the description below it; the apply button renders only when `applyLabel` is set
+- Disabled, readonly: not states of the band; `loading` is the only lock
+- Empty: when `title` is empty the band renders nothing but its root; with no `sections` the description column is empty and the rail still renders; with no `facets` the facet list is left out
+
+## Accessibility
+
+- Keyboard map: `Tab` walks the rail's apply link, then the fields in order (the file field's browse button, or its remove button once a file is picked), then the submit button; `Enter` in a text field or on the submit button submits; `Enter` or `Space` on the browse button opens the file picker. In the confirmation dialog `Tab` cycles the secondary action, Done and the close button (focus is trapped), and `Escape` closes it and returns focus (`dialog`'s Dialog (Modal) pattern).
+- ARIA: the root is a plain `div` (the posting's title is the title band's heading); each description section heads with an `h2` through `module-header`; the rail restates the title as a paragraph, not a heading, so the outline lists the posting once. The fields sit in a `fieldset` whose visually hidden `legend` is `form.ariaLabel`, or `form.title`; each control is labelled through its own `Field.Label` with an id from `useId`, carrying the persistent Required tag of a `required` field from first render. An `email` field is an `<input type="email">` with `autocomplete="email"` and `spellcheck="false"`, a `url` field a text input with `inputmode="url"`. The file field's dropzone is a named `group`; its browse button is named `messages.browse` followed by the field label. Validation runs on submit only: a required field carries `required` and `aria-required` from the first render, and a submit that finds it empty or malformed sets the red `invalid` state (`aria-invalid`); the message is the field's helper text. The failure message is an `alert`; the confirmation is a modal `dialog` named by its title and described by its description.
+
+## Right-to-left
+
+- Icons: the apply button's `az az-chevron-right` is mirrored by `button`; facet glyphs are not mirrored.
+- User data: the posting copy is passed as props and inherits the page direction; field values are typed by the reader.
+
+## Responsive
+
+- Container queries: none; the band follows the page breakpoints.
+- Narrow (below `lg`): the rail is a block above the description, ruled below instead of beside it and not sticky, so a phone still shows the area, the title, the facets and the apply link first; the description takes the full width under it. Below `sm` the form's fields stack in one column; from `sm` they sit two to a row, the file field across both.
+- Touch: the fields and buttons extend to 44 px on a coarse pointer; no hover-only affordance.
+- Reflow: no horizontal scroll at 320 px and 200 % zoom; the description holds a reading measure and wraps.
+
+## Internationalization
+
+One built-in string, the rejected-file message, used when `messages.rejected` is omitted:
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `jobPostingSection.rejected` | `This file type is not accepted.` | `messages.rejected` |
+
+Every other visible string and accessible name comes from the props (`title`, `area`, `facets`, `applyLabel`, `sections`, `form`, `messages`, `secondaryAction`). The composed `dialog` close button and `file-dropzone` title keep their own locale catalogs.
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| — | — | — |
+
+- Formatting: none; the file size in the file token is formatted by `file-token-group` with `Intl.NumberFormat`.
+
+## Examples
+
+Each example ships in `@aziontech/ui`: open its file for the code.
+
+### Default
+
+Use it for the body of a posting page: four description sections beside the sticky rail (area, title, four facets and the apply link), then the application form with text, email, phone, URL and file fields. Submit with a required field empty or a malformed value to see the field messages; a valid submit fires `submit` and this example opens the confirmation dialog.
+
+File: `examples/job-posting-section/default.vue`
+
+### States
+
+#### Loading
+
+Set `loading` while the site sends the application: the submit button shows its loading state, every control is disabled and a submit is ignored.
+
+File: `examples/job-posting-section/loading.vue`
+
+#### Submitted
+
+Set `submitted` when the site sent the application: the confirmation dialog opens with its way back to the open positions. Here the band starts with `submitted` off, and the button above it sets `submitted` to open the dialog.
+
+File: `examples/job-posting-section/submitted.vue`
+
+#### Error
+
+Set `failed` when the site could not send the application: the failure alert shows under the submit button and the form stays editable.
+
+File: `examples/job-posting-section/error.vue`

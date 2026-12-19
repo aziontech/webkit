@@ -1,0 +1,52 @@
+# Azion UI components: Website sections
+
+> Part of [Azion UI components](components.md). Every component of `@aziontech/ui` with what it is for, by category. Import each from its own subpath, `@aziontech/ui/<name>`.
+
+- [ArchitectureTabsSection](components/architecture-tabs-section.md): The architecture band of a product page.
+- [ArticleBodySection](components/article-body-section.md): The reading page of an article.
+- [ArticleCardsSection](components/article-cards-section.md): A titled row of three linked article cards on one hairline…
+- [ArticleHighlightSection](components/article-highlight-section.md): The band that opens a blog under its hero.
+- [ArticleIndexSection](components/article-index-section.md): Every article or resource of a blog or a resource hub as one…
+- [CapabilityGridSection](components/capability-grid-section.md): A framed grid of claims or links under an optional section title.
+- [CardCarouselSection](components/card-carousel-section.md): The titled card-carousel-section band of a product or solution…
+- [CliTerminalSection](components/cli-terminal-section.md): The Azion CLI band of a product page.
+- [ClientMosaicSection](components/client-mosaic-section.md): The client mosaic: a framed bento grid of customer cells where…
+- [ClientQuotesSection](components/client-quotes-section.md): The client-stories band.
+- [ClientStoryColumnsSection](components/client-story-columns-section.md): Three featured success stories side by side.
+- [ClosingCallToActionSection](components/closing-call-to-action-section.md): The last ask at the end of a landing page.
+- [CompetitorComparisonSection](components/competitor-comparison-section.md): The capability-by-capability comparison of Azion with one…
+- [ComplianceLogosSection](components/compliance-logos-section.md): The compliance band: a framed media split whose copy states the…
+- [ConnectorsSection](components/connectors-section.md): Preview. The "where we connect" band of a marketing page.
+- [ConsoleShowcaseSection](components/console-showcase-section.md): A full-width framed panel that presents a product scene.
+- [ContactHubSection](components/contact-hub-section.md): The band under the Contact title band.
+- [CopyCommandSection](components/copy-command-section.md): A command or agent prompt with a copy button.
+- [CustomerUseCasesSection](components/customer-use-cases-section.md): The "what teams use it for" band of a product page.
+- [FaqSection](components/faq-section.md): The frequently asked questions band near the end of a landing…
+- [FeatureScrollSection](components/feature-scroll-section.md): The walkthrough band of a product page.
+- [FeatureTabsSection](components/feature-tabs-section.md): The feature walkthrough band of a product page.
+- [FeatureTilesSection](components/feature-tiles-section.md): The reasons band of a marketing page.
+- [FeatureWidgetsSection](components/feature-widgets-section.md): The "three ways to start" band of a product page.
+- [HeroFormSection](components/hero-form-section.md): The opening band of a lead-capture page.
+- [HeroSection](components/hero-section.md): The opening band of a marketing page.
+- [InvestorMarksSection](components/investor-marks-section.md): The investors band: a centered section title over a two-column…
+- [JobPostingSection](components/job-posting-section.md): The body of a careers posting page.
+- [ListingIndexSection](components/listing-index-section.md): The full, browsable listing of a page such as the Careers jobs…
+- [ListingTableSection](components/listing-table-section.md): A titled preview of a longer listing.
+- [LogoWallSection](components/logo-wall-section.md): The customers band: a section title over a framed logo wall of…
+- [MediaSplitSection](components/media-split-section.md): One claim beside its picture, on its own frame.
+- [MediaSplitStackSection](components/media-split-stack-section.md): A run of large media-split bands that pile up under the site…
+- [NetworkSection](components/network-section.md): The infrastructure band of a marketing page.
+- [NewsletterSection](components/newsletter-section.md): The closing band whose ask is a newsletter sign-up.
+- [PhotoMarqueeSection](components/photo-marquee-section.md): The office band of the careers page.
+- [PlanComparisonSection](components/plan-comparison-section.md): The feature-by-feature matrix under the plan cards on Pricing.
+- [PlatformDirectorySection](components/platform-directory-section.md): A directory of Azion's products under a section title.
+- [PricingPlansSection](components/pricing-plans-section.md): The plan cards at the top of Pricing.
+- [ProcessScrollSection](components/process-scroll-section.md): The stages of a process as a row of numbered dark cards on a…
+- [RecognitionMarqueeSection](components/recognition-marquee-section.md): The analyst-recognition band.
+- [SiteFooterSection](components/site-footer-section.md): The footer under every marketing page.
+- [SiteHeaderSection](components/site-header-section.md): The marketing site's own navigation.
+- [StatsSection](components/stats-section.md): The proof-by-numbers band of a marketing page.
+- [StepsListSection](components/steps-list-section.md): Preview. The numbered-stages band of a marketing page.
+- [StoryIndexSection](components/story-index-section.md): Every success story of a company as one filterable library.
+- [SubjectGridSection](components/subject-grid-section.md): A library of learning subjects in a divider grid.
+- [TemplateGallerySection](components/template-gallery-section.md): The templates band of a solution page.

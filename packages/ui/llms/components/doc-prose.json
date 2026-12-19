@@ -1,0 +1,88 @@
+{
+ "name": "doc-prose",
+ "binding": "DocProse",
+ "import": "@aziontech/ui/doc-prose",
+ "treeShakeableImport": "@aziontech/ui/doc-prose",
+ "category": "docs",
+ "surface": "docs",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "The typography contract every documentation page inherits. A markdown or MDX pipeline compiles text to plain semantic HTML (`h2`, `p`, `ul`, `table`, `a`, `code`) and this container is what gives that HTML the Azion type scale, the semantic colors and the vertical rhythm, so an author writes markdown and never a class. It styles **descendants** rather than itself, so it works the same over any renderer's output, a slot of hand-written markup, or raw HTML from a CMS.",
+ "setup": null,
+ "useWhen": [
+  "Wrapping the body of a documentation or changelog page, whatever produced its HTML.",
+  "Giving authored prose inside a documentation block (a step's body, a tab's panel) the same type contract as the page around it."
+ ],
+ "avoidWhen": [
+  "To cap the whole column: `DocProse` caps only running text (see the reading measure under Tokens). The consumer sets the column width with `.layout-column-content` (`--layout-measure-content`, 876px).",
+  "To style an Azion UI component's internals. Those are chrome and are excluded by design; restyle nothing from here.",
+  "For a single run of body copy in an application screen: use the `text-body-*` tokens directly."
+ ],
+ "related": [
+  "`DocPageHeader`: the page masthead above this container; its `h1` is chrome, so authored content starts at `h2`.",
+  "`DocCallout` / `DocCard` / `DocSteps`: blocks that sit inside prose and mark themselves `data-doc-chrome` so the contract stops at their edge."
+ ],
+ "bestPractices": [
+  "Mark a documentation component's root `data-doc-chrome` so prose rules stop there, and `data-doc-block` so it takes the block rung of the ladder. A callout is both.",
+  "Do not add per-page overrides. If a rung is wrong, it is wrong for every page and belongs in this contract.",
+  "Keep the consumer's column cap outside this component; it is typography, not layout."
+ ],
+ "props": [
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": ""
+  },
+  {
+   "name": "variant",
+   "type": "'page' | 'answer'",
+   "default": "'page'",
+   "required": "false",
+   "doc": ""
+  }
+ ],
+ "events": [],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The document body: markdown-rendered HTML or hand-written markup."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use it around the plain semantic HTML a Markdown source renders to through `DocMarkdown`: headings, paragraphs, links, inline code, both list kinds, a blockquote and a section rule, none of it carrying a class. `variant=\"page\"`, the default, is the documentation look: paragraphs and list items in muted text under default headings.",
+   "file": "examples/doc-prose/default.vue"
+  },
+  {
+   "name": "Answer",
+   "title": "Answer",
+   "group": "Variants",
+   "summary": "`variant=\"answer\"` for an assistant's answer, where the text is the main content: paragraphs and list items take default text. A quote stays muted in both variants.",
+   "file": "examples/doc-prose/answer.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "Both sizes side by side. `medium`, the default, sets running text for a documentation page; use `small` for the body size of a drawer, card or panel, so a README shown inside one is not larger than the text around it.",
+   "file": "examples/doc-prose/sizes.vue"
+  },
+  {
+   "name": "ChromeBoundary",
+   "title": "Chrome boundary",
+   "group": "Behavior",
+   "summary": "Mark a subtree `data-doc-chrome` when a documentation component sits in the prose. `DocProse` styles descendants, so without a guard it would restyle the internals of every such component: a callout body, a code block's lines, an accordion trigger's heading. Every prose rule carries `:not([data-doc-chrome],[data-doc-chrome]_*)`, so the marked subtree is left alone while the prose around it is not.",
+   "file": "examples/doc-prose/chrome-boundary.vue"
+  }
+ ],
+ "docs": "components/doc-prose.md"
+}

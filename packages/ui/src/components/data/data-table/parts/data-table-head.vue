@@ -1,0 +1,127 @@
+<script setup lang="ts">
+  import { computed } from 'vue'
+
+  import Checkbox from '../../../input/checkbox/checkbox.vue'
+  import SlotOutlet from '../../table/parts/slot-outlet'
+  import TableHeadCell from '../../table/table-head-cell/table-head-cell.vue'
+  import TableHeader from '../../table/table-header/table-header.vue'
+  import TableRow from '../../table/table-row/table-row.vue'
+  import { useDataTableColumnMove } from '../composables/use-data-table-column-move'
+  import { useDataTableContext } from '../composables/use-data-table-context'
+
+  defineOptions({ name: 'DataTableHead' })
+
+  const { view } = useDataTableContext()
+  const {
+    slots,
+    hasSlot,
+    t,
+    props,
+    headers,
+    pageSelection,
+    toggleAllPageRows,
+    viewOf,
+    sortDirectionOf,
+    isResizable,
+    resizingColumnId,
+    startResize,
+    selectionFrozen,
+    selectionStyle,
+    reorder
+  } = view
+  const { active: reorderActive, frozen: reorderFrozen } = reorder
+  const { isMovable, onMoveStart, onMoveKeydown } = useDataTableColumnMove({
+    table: view.table,
+    headers,
+    columns: () => props.columns,
+    stacked: view.stacked,
+    t,
+    emit: view.emitColumnMove
+  })
+  const isDivided = (id: string): boolean => !view.stacked.value && viewOf(id).divided
+  const leadDivided = computed<boolean>(() =>
+    headers.value.some((header) => isDivided(header.column.id))
+  )
+  const rowEndId = computed<string | undefined>(
+    () =>
+      [...headers.value].reverse().find((header) => {
+        const column = viewOf(header.column.id)
+        return column.type !== 'action' && !column.frozen
+      })?.column.id
+  )
+</script>
+
+<template>
+  <TableHeader
+    frozen
+    :density="props.density"
+    :class="props.stackable ? '@max-lg/table:sr-only!' : undefined"
+  >
+    <TableRow>
+      <TableHeadCell
+        v-if="reorderActive"
+        key="reorder"
+        type="checkbox"
+        :frozen="reorderFrozen ? 'start' : undefined"
+        :divided="leadDivided"
+        data-slot="reorder-cell"
+      >
+        <span class="sr-only">{{ t('dataTable.reorderColumn') }}</span>
+      </TableHeadCell>
+      <TableHeadCell
+        v-if="props.selectable"
+        key="select"
+        type="checkbox"
+        :frozen="selectionFrozen ? 'start' : undefined"
+        :divided="leadDivided"
+        :style="selectionStyle"
+      >
+        <Checkbox
+          :class="props.stackable ? '@max-lg/table:hidden' : undefined"
+          :model-value="pageSelection === 'all'"
+          :indeterminate="pageSelection === 'some'"
+          :aria-label="t('table.selectAll')"
+          @update:model-value="(v) => toggleAllPageRows(!!v)"
+        />
+      </TableHeadCell>
+      <TableHeadCell
+        v-for="header in headers"
+        :key="header.id"
+        :type="viewOf(header.column.id).type"
+        :grow="viewOf(header.column.id).grow"
+        :principal="viewOf(header.column.id).principal"
+        :align="viewOf(header.column.id).align"
+        :frozen="viewOf(header.column.id).frozen"
+        :style="viewOf(header.column.id).style"
+        :class="viewOf(header.column.id).cellClass"
+        :sortable="header.column.getCanSort()"
+        :sort-direction="sortDirectionOf(header)"
+        :movable="isMovable(header)"
+        :divided="isDivided(header.column.id)"
+        :data-column-id="header.column.id"
+        :resizable="isResizable(header)"
+        :resizing="resizingColumnId === header.column.id"
+        :data-row-end="rowEndId === header.column.id || undefined"
+        :resize-handler="(event) => startResize(header, event)"
+        @move-start="(event) => onMoveStart(header, event)"
+        @move-keydown="(event) => onMoveKeydown(header, event)"
+        @sort="
+          (direction) =>
+            direction === 'none'
+              ? header.column.clearSorting()
+              : header.column.toggleSorting(direction === 'descending')
+        "
+      >
+        <SlotOutlet
+          v-if="hasSlot('header-' + header.column.id)"
+          :slots="slots"
+          :name="'header-' + header.column.id"
+          :scope="{ column: header.column }"
+        />
+        <template v-else-if="header.column.columnDef.header">{{
+          header.column.columnDef.header
+        }}</template>
+      </TableHeadCell>
+    </TableRow>
+  </TableHeader>
+</template>

@@ -1,0 +1,38 @@
+{
+  "component": "steps-list-section",
+  "title": "Components/Marketing/Sections/StepsListSection",
+  "examples": [
+    {
+      "name": "Default",
+      "group": "Variants",
+      "summary": "Use `list`, the default, to stack one numbered row per stage, each with its name and one sentence, here four onboarding stages under a centred header. With no scene the list runs the full width.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Card",
+      "group": "Variants",
+      "summary": "Use `card` when a few stages read best side by side: four publishing stages as numbered cards, joined by a rule that fills in as the band scrolls into view, with a button beside the header.",
+      "file": "card.vue"
+    },
+    {
+      "name": "SiteJson",
+      "group": "Compositions",
+      "summary": "Use page JSON when the marketing site builds the band with no code, like the Careers entry rendered by `SitePage`: `_id` picks the band, `props` bind onto it and `scenes.scene` names the registered `BrandGlobeScene` drawn beside the list.",
+      "file": "page-entry.vue",
+      "json": "site-careers.json"
+    }
+  ],
+  "site": [
+    {
+      "name": "Careers",
+      "summary": "The Careers page hiring process: five stages with the brand globe scene beside the list from the large breakpoint up.",
+      "file": "site-careers.vue",
+      "json": "site-careers.json"
+    }
+  ],
+  "sitePreview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "siteStories": ["Careers", "CareersJson"]
+}

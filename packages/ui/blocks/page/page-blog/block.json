@@ -1,0 +1,27 @@
+{
+  "id": "page/page-blog",
+  "name": "PageBlog",
+  "title": "Blocks/Page/PageBlog",
+  "surface": "site",
+  "summary": "The blog list as data: `SitePage` renders the page JSON in `sample.ts`: a medium title-band hero, the featured articles after a small gap, the article index with its category filter, search and Load more, and the newsletter sign-up that closes the page. The block takes the page JSON through `page` and re-emits the newsletter `submit`.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "blog page",
+    "blog list",
+    "articles list page",
+    "blog index",
+    "página do blog",
+    "lista de artigos",
+    "news page"
+  ],
+  "skills": ["azion-ui-site-pages"],
+  "primary": {
+    "name": "Default",
+    "file": "page-blog.vue"
+  },
+  "files": ["sample.ts"],
+  "variants": []
+}

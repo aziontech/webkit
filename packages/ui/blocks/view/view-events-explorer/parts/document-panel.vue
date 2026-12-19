@@ -1,0 +1,144 @@
+<script setup lang="ts">
+  import type { CodeBlockTab } from '@aziontech/ui/code-block'
+  import DrawerContent from '@aziontech/ui/drawer-content'
+  import Drawer from '@aziontech/ui/drawer-root'
+  import DrawerTitle from '@aziontech/ui/drawer-title'
+  import IconButton from '@aziontech/ui/icon-button'
+  import PanelHeader from '@aziontech/ui/panel-header'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import type { TraceView } from '@aziontech/ui/trace'
+  import { computed } from 'vue'
+
+  import type { EventsExplorerDocumentRow } from '../composables/use-events-explorer-document'
+  import type { EventRow } from '../lib/event-log'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
+  import type {
+    EventsExplorerDocumentField,
+    EventsExplorerEvent
+  } from '../view-events-explorer.vue'
+  import EventDocument from './event-document.vue'
+
+  export interface DocumentPanelProps {
+    /** `pane` docks the document beside the log; `drawer` opens it over the page on a narrow screen. */
+    variant: 'pane' | 'drawer'
+    /** The open event, or null while none is open. */
+    event: EventRow | null
+    /** Every field of the event, for the document-fields slot. */
+    fields: EventsExplorerDocumentField[]
+    /** The summary rows shown when the slot is left out. */
+    rows: EventsExplorerDocumentRow[]
+    /** The JSON tab of the event. */
+    tabs: CodeBlockTab[]
+    /** The docked pane is collapsed: its content leaves the tab order. */
+    collapsed?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
+  }
+
+  const props = withDefaults(defineProps<DocumentPanelProps>(), {
+    collapsed: false,
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{ close: [event: MouseEvent] }>()
+
+  const open = defineModel<boolean>('open', { default: false })
+  const traceView = defineModel<TraceView>('traceView', { required: true })
+
+  defineSlots<{
+    /** Replaces the fields of the event. */
+    'document-fields'?(props: {
+      event: EventsExplorerEvent
+      fields: EventsExplorerDocumentField[]
+    }): unknown
+  }>()
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
+</script>
+
+<template>
+  <aside
+    v-if="variant === 'pane'"
+    :inert="collapsed"
+    aria-labelledby="event-document-title"
+    class="flex h-full min-h-0 min-w-0 flex-col border-s border-(--border-default) bg-(--bg-surface)"
+  >
+    <div
+      class="flex items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+    >
+      <h2
+        id="event-document-title"
+        class="min-w-0 truncate text-title-sm text-(--text-default)"
+      >
+        {{ copy.documentTitle }}
+      </h2>
+      <Tooltip :content="copy.close">
+        <IconButton
+          icon="az az-x"
+          variant="ghost"
+          size="small"
+          :aria-label="copy.closeDocumentAriaLabel"
+          @click="(event: MouseEvent) => emit('close', event)"
+        />
+      </Tooltip>
+    </div>
+    <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
+      <EventDocument
+        v-if="event"
+        v-model:trace-view="traceView"
+        :event="event"
+        :fields="fields"
+        :rows="rows"
+        :tabs="tabs"
+        :labels="labels"
+      >
+        <template
+          v-if="$slots['document-fields']"
+          #document-fields="fieldsSlot"
+        >
+          <slot
+            name="document-fields"
+            v-bind="fieldsSlot"
+          />
+        </template>
+      </EventDocument>
+    </div>
+  </aside>
+  <Drawer
+    v-else
+    v-model:open="open"
+    size="large"
+    side="end"
+  >
+    <DrawerContent>
+      <PanelHeader class="w-full">
+        <DrawerTitle>{{ copy.documentTitle }}</DrawerTitle>
+      </PanelHeader>
+      <div
+        class="min-h-0 flex-1 overflow-auto outline-none"
+        tabindex="-1"
+        data-autofocus
+      >
+        <EventDocument
+          v-if="event"
+          v-model:trace-view="traceView"
+          :event="event"
+          :fields="fields"
+          :rows="rows"
+          :tabs="tabs"
+          :labels="labels"
+        >
+          <template
+            v-if="$slots['document-fields']"
+            #document-fields="fieldsSlot"
+          >
+            <slot
+              name="document-fields"
+              v-bind="fieldsSlot"
+            />
+          </template>
+        </EventDocument>
+      </div>
+    </DrawerContent>
+  </Drawer>
+</template>

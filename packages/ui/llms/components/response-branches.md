@@ -1,0 +1,153 @@
+---
+title: "Response Branches"
+description: "Pages through alternative versions of one assistant response or one edited prompt: after Try again, after the reader edits a prompt, or when the model returned several candidates, the message shows one version at a ti…"
+import: "@aziontech/ui/response-branches"
+structure: monolithic
+stability: preview
+url: https://design.azion.run/components/response-branches
+md_url: https://design.azion.run/components/response-branches.md
+json_url: https://design.azion.run/components/response-branches.json
+---
+
+# Response Branches
+
+> Pages through alternative versions of one assistant response or one edited prompt: after Try again, after the reader edits a prompt, or when the model returned several candidates, the message shows one version at a time with a `‹ 2/3 ›` pager under it, or alone in the message's action row when no slot is given. The owner keeps every version and renders the active one in the default slot; the component owns only the position and the pager. It is the AI Elements `Branch` pattern, rebuilt on Azion UI's `IconButton` and tokens.
+
+- Import: `import ResponseBranches from '@aziontech/ui/response-branches'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- API as JSON: [response-branches.json](response-branches.json)
+
+## Usage
+
+```vue
+<script setup>
+  import ResponseBranches from '@aziontech/ui/response-branches'
+  import { ref } from 'vue'
+
+  const versions = ['First answer', 'Second answer']
+  const active = ref(1)
+</script>
+
+<template>
+  <ResponseBranches
+    v-model="active"
+    :count="versions.length"
+  >
+    <template #default="{ index }">
+      <p>{{ versions[index] }}</p>
+    </template>
+  </ResponseBranches>
+</template>
+```
+
+## When to use
+
+- Use ResponseBranches to page through alternative versions of one AI response; rows of a table or list use Pagination.
+- A response was regenerated and the earlier versions stay available to compare.
+- A model returned several candidates and the person picks the one to keep reading.
+
+## When not to use
+
+- Pages of one long list: use `Pagination`.
+- Steps of a flow: use `Stepper`.
+- Different documents side by side: use `Tabs`.
+
+## Do
+
+- Move to the new version when Regenerate finishes (set `v-model` to the last index) so the person sees what they asked for.
+- Keep the versions in the order they were made; the newest is last.
+- Do not render the pager inside the slot; it belongs to the component so its position and labels stay the same across versions.
+
+## Common mistakes
+
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `label` is now `ariaLabel`.
+
+## Related
+
+- [chat-message](chat-message.md): the message whose body the branches wrap; its actions hold Regenerate.
+- [streaming-response](streaming-response.md): a new version streams in the slot while the pager already counts it.
+
+## API
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `count` | `number` |  | **Required.** How many versions exist. With one or none the pager is not drawn. |
+| `ariaLabel` | `string` | `''` | Accessible name of the pager group. Empty uses the locale catalog (`Response versions`). |
+| `disabled` | `boolean` | `false` | Locks the pager, for example while a new version streams. |
+
+Two-way values (`v-model`) are in [v-model](#v-model).
+
+### Slots
+
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `default` | { index: number } | Optional. The active version. Rendered once; the owner switches its content by `index`. Left out, only the pager renders, as in `ChatMessage.Actions`' `#leading` slot. |
+
+## v-model
+
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `number` | `0` | `update:modelValue` | Zero-based index of the version shown, clamped to `0 … count - 1`. |
+
+## States
+
+- `data-count` on the root; `data-index` mirrors the clamped index.
+- First version: Previous is disabled; last version: Next is disabled.
+- `disabled`: both buttons are disabled and the counter is muted.
+- `count` ≤ 1: only the slot renders.
+- No default slot: only the pager renders (the pager-only state, shown by ActionRow).
+- Not applicable: `loading`, `error`, `empty`, `readonly` and `invalid`. The owner keeps the versions and the content, so the component only counts and pages; a version still being written is `disabled`, and fewer than two versions draws no pager, which is its empty state.
+
+## Accessibility
+
+- The pager is `role="group"` named by `ariaLabel` (`Response versions`); Previous and Next are `IconButton`s named `Previous version` / `Next version`.
+- The visible counter (`2/3`, `__position`) is `aria-hidden`; a visually hidden copy (`__status`, `Version 2 of 3`) names the position, and a change is announced once through the page's one polite live region (`useAnnouncer`); the slot is not live.
+- Keyboard: `Tab` reaches Previous and Next; `Enter`/`Space` move; a disabled end button leaves the tab order. When the focused arrow reaches an end and turns disabled, focus moves to the other arrow instead of falling to the page.
+- Extension points: `data-slot="response-branches"` and the `data-testid` fallback `response-branches` on the root, the exported `ResponseBranchesProps`, and a consumer `class` reaches the root through `$attrs`.
+
+## Right-to-left
+
+- Layout: logical spacing only; the pager sits at the inline start.
+- Icons: the chevrons mirror under `dir="rtl"` through `IconButton`'s directional icons, so Previous always points to the inline start.
+- Keyboard: none beyond the buttons.
+- User data: the slot follows the page direction.
+
+## Responsive
+
+- Container queries: none.
+- Narrow: the pager stays one row (two 28 px buttons and a short `2/3` counter, written left to right in every direction).
+- Touch: buttons are `IconButton` small, with the invisible hit area of `IconButton` that makes the target 44 px on coarse pointers.
+- Reflow: no horizontal scroll at 320 px.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `responseBranches.label` | `Response versions` | `ariaLabel` |
+| `responseBranches.previous` | `Previous version` | — |
+| `responseBranches.next` | `Next version` | — |
+| `responseBranches.position` | `{current}/{total}` | — |
+| `responseBranches.positionLabel` | `Version {current} of {total}` | — |
+
+- Numbers in the counter use the locale's digits through the catalog template.
+
+## Examples
+
+Each example ships in `@aziontech/ui`: open its file for the code.
+
+### Default
+
+Use when the reader may regenerate an assistant answer and compare the versions, here one regenerated twice: the message shows one version at a time with `‹ 3 of 3 ›` under it. Try again adds a version and moves to it, and the pager and Try again are locked while the new version is written.
+
+File: `examples/response-branches/default.vue`
+
+### Action row
+
+Use the pager alone, with no default slot, at the start of a message's action row: the reader's edited prompt pages between its two versions, and the group is named `Prompt versions` with `aria-label`.
+
+File: `examples/response-branches/action-row.vue`

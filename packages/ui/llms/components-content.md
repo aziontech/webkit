@@ -1,0 +1,45 @@
+# Azion UI components: Content
+
+> Part of [Azion UI components](components.md). Every component of `@aziontech/ui` with what it is for, by category. Import each from its own subpath, `@aziontech/ui/<name>`.
+
+- [Accordion](components/accordion.md): A vertically stacked set of disclosure items.
+- [AudioPlayer](components/audio-player.md): A compact player for one audio clip.
+- [Avatar](components/avatar.md): Identifies a person, an account or an organization with a small…
+- [AvatarGroup](components/avatar-group.md): Shows the people behind one thing as a row of overlapping…
+- [Badge](components/badge.md): Use Badge only for a number attached to something else.
+- [Brand](components/brand.md): The Azion brand logo, rendered as an inline SVG lockup.
+- [BrowserFrame](components/browser-frame.md): A browser window that renders live Azion UI components inside a…
+- [Card](components/card.md): Use Card for one bordered box of related content in product UI.
+- [Carousel](components/carousel.md): A horizontally scrollable track of cards with snap points and a…
+- [ConsoleMockup](components/console-mockup.md): Draws one of the **official console widgets**.
+- [CopyText](components/copy-text.md): CopyText shows one code value.
+- [Countdown](components/countdown.md): Preview. Countdown shows the time left until a deadline as a compact tag.
+- [CurrencyAmount](components/currency-amount.md): Use CurrencyAmount to typeset one money amount anywhere.
+- [Embed](components/embed.md): A responsive `iframe` for third-party content.
+- [Eyebrow](components/eyebrow.md): Overline is the short uppercase label set above a headline to…
+- [FilePreview](components/file-preview.md): The preview of one stored file in a storage or object browser.
+- [FileSize](components/file-size.md): Preview. Shows a byte count as a short, readable size.
+- [HelpPanel](components/help-panel.md): The content of a help side region.
+- [Illustration](components/illustration.md): Renders an **official product illustration**.
+- [ImageGallery](components/image-gallery.md): The images of one response.
+- [IntegrationCard](components/integration-card.md): Use IntegrationCard for one tile of a catalog of integrations.
+- [Item](components/item.md): Use Item rows for a short list of mixed rows.
+- [Kbd](components/kbd.md): Kbd renders keyboard input.
+- [KeyValueList](components/key-value-list.md): Use KeyValueList to show read-only label/value facts about one…
+- [MessageThread](components/message-thread.md): Preview. The conversation of a support ticket, oldest first.
+- [NetworkMap](components/network-map.md): A decorative, full-bleed layer that draws the dotted world with…
+- [OverflowCount](components/overflow-count.md): Use OverflowCount for the '+N' that opens the hidden items of a…
+- [PaymentBrand](components/payment-brand.md): The card-brand plate shown beside a payment card.
+- [PlanFeatureList](components/plan-feature-list.md): Use PlanFeatureList only for what a plan includes.
+- [PricingCard](components/pricing-card.md): One tier of a pricing table.
+- [PriorityTag](components/priority-tag.md): Preview. Use PriorityTag only for the priority of a ticket.
+- [QrCode](components/qr-code.md): A QR code drawn as SVG from a string.
+- [SeverityTag](components/severity-tag.md): Use SeverityTag only for a level on the critical.
+- [StatusCode](components/status-code.md): Use StatusCode only for an HTTP status code or method.
+- [Tag](components/tag.md): Use Tag for a read-only category or outcome word on an item.
+- [Texture](components/texture.md): The one decorative surface every band in the system is painted…
+- [ThirdPartyLogo](components/third-party-logo.md): A third-party mark (a client, a competitor, an analyst firm.
+- [Timeline](components/timeline.md): Preview. Use Timeline for the history of one record.
+- [Timestamp](components/timestamp.md): Timestamp shows one moment.
+- [TutorialPanel](components/tutorial-panel.md): The guide that runs tutorials beside the real product.
+- [VideoPlayer](components/video-player.md): A native video player with play and pause, seek with time.

@@ -1,0 +1,20 @@
+{
+  "id": "wrong-enum",
+  "prompt": "Tell me the purge failed.",
+  "tree": [
+    {
+      "component": "Alert",
+      "key": "failed",
+      "props": {
+        "severity": "error",
+        "title": "Purge failed"
+      }
+    }
+  ],
+  "expect": "invalid",
+  "issues": [
+    {
+      "path": "[0].props.severity"
+    }
+  ]
+}

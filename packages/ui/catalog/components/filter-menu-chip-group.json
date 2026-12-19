@@ -1,0 +1,19 @@
+{
+ "models": ["modelValue"],
+ "props": [
+  {
+   "name": "fields",
+   "type": "FilterMenuField[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The fields the linked menu receives; chips reopen the menu that shares this array. Empty inside a DataTable reads the table's filter fields and filters."
+  },
+  {
+   "name": "modelValue",
+   "type": "FilterMenuModel",
+   "default": "—",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ]
+}

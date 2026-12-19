@@ -1,0 +1,252 @@
+<script setup lang="ts">
+  import Command from '@aziontech/ui/command'
+  import type { BreadcrumbItemData } from '@aziontech/ui/console-layout-root'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import { toast } from '@aziontech/ui/toast'
+  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import { computed, defineAsyncComponent, reactive, watch } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
+
+  import { sampleAgentPrompt, sampleLimits } from '../blocks/shell-console.sample'
+  import ShellConsole, {
+    type ShellConsoleAccountItem,
+    type ShellConsoleCreateItem,
+    type ShellConsoleRecent
+  } from '../blocks/shell-console.vue'
+  import { copilotChats, copilotOpenKeys, copilotProjects } from '../lib/copilot-chats'
+  import { useInAppLinks } from '../lib/in-app-links'
+  import { ACCOUNT_ROUTES, navigation } from '../lib/navigation'
+  import { settings } from '../lib/settings'
+  import { account, resources } from '../lib/store'
+  import {
+    coloredHierarchy,
+    currentOrganization,
+    currentWorkspaceId,
+    findAccount,
+    groupCreateOpen,
+    openOrganizationCreate,
+    openWorkspaceCreate,
+    organizationCreateOpen,
+    switchWorkspace,
+    workspaceCreateOpen,
+    workspaceSwitchOpen
+  } from '../lib/workspaces'
+
+  const AgentHistory = defineAsyncComponent(
+    () => import('../blocks/shell-console-parts-agent-history.vue')
+  )
+  const WorkspaceSwitchDialog = defineAsyncComponent(
+    () => import('../components/workspace-switch-dialog.vue')
+  )
+  const OrganizationCreateDrawer = defineAsyncComponent(
+    () => import('../components/organization-create-drawer.vue')
+  )
+  const GroupCreateDrawer = defineAsyncComponent(
+    () => import('../components/group-create-drawer.vue')
+  )
+  const WorkspaceCreateDrawer = defineAsyncComponent(
+    () => import('../components/workspace-create-drawer.vue')
+  )
+
+  const CONSOLE_PAGES = [
+    { label: 'Resources', icon: 'az az-box', href: '/console/resources' },
+    { label: 'Profile', icon: 'az az-user', href: '/console/profile' },
+    { label: 'Account settings', icon: 'az az-settings', href: '/console/settings' }
+  ]
+
+  const CREATE_ITEMS: ShellConsoleCreateItem[] = [
+    { value: 'resource', label: 'Resource', href: '/console/resources/new' },
+    { value: 'project', label: 'Project', href: '/console/create' },
+    { value: 'workload', label: 'Workload', href: '/console/workloads/new' },
+    { value: 'ticket', label: 'Ticket', href: '/console/support/tickets/new' }
+  ]
+
+  const route = useRoute()
+  const router = useRouter()
+  useInAppLinks()
+
+  const copilot = computed(() => route.meta.shell === 'copilot')
+  const breadcrumbs = computed<BreadcrumbItemData[]>(() => {
+    const trail = route.meta.breadcrumbs
+    return typeof trail === 'function' ? trail(route) : (trail ?? [])
+  })
+  const shellAccount = computed(() => ({ name: account.name, email: account.email }))
+
+  const accountItems = computed<ShellConsoleAccountItem[]>(() => [
+    { value: 'profile', label: 'Your profile', icon: 'az az-user', href: ACCOUNT_ROUTES.profile },
+    {
+      value: 'settings',
+      label: 'Account settings',
+      icon: 'az az-settings',
+      href: ACCOUNT_ROUTES.settings
+    },
+    {
+      value: 'api-keys',
+      label: 'Credentials',
+      icon: 'az az-key',
+      href: ACCOUNT_ROUTES['api-keys']
+    },
+    {
+      value: 'shortcuts',
+      label: 'Keyboard shortcuts',
+      type: 'checkbox',
+      selected: settings.shortcuts
+    }
+  ])
+
+  const recents = computed<ShellConsoleRecent[]>(() =>
+    resources.value.slice(0, 3).map((resource) => ({
+      id: resource.id,
+      label: resource.name,
+      icon: 'az az-box',
+      type: 'Resource'
+    }))
+  )
+
+  const activeChat = computed<string | null>({
+    get: () => (route.params.chatId as string | undefined) ?? null,
+    set: (id) => {
+      router.push(id ? `/console/assistant/c/${id}` : '/console/assistant')
+    }
+  })
+
+  const switchAccounts = computed(() =>
+    coloredHierarchy.value.map(({ id, name, type, parentId, colors }) => ({
+      id,
+      clientId: id,
+      name,
+      type,
+      parentId,
+      colors
+    }))
+  )
+
+  const workspaceKey = computed<string>({
+    get: () => currentWorkspaceId.value,
+    set: (id) => {
+      onSwitch(id)
+    }
+  })
+
+  const onSwitch = (id: string) => {
+    const target = findAccount(id)
+    const workspace = switchWorkspace(id)
+    if (!target || !workspace) return
+    toast.success(`Switched to ${target.name}.`)
+    router.push('/console')
+  }
+
+  const mounted = reactive({ switch: false, organization: false, group: false, workspace: false })
+  watch(workspaceSwitchOpen, (open) => open && (mounted.switch = true))
+  watch(organizationCreateOpen, (open) => open && (mounted.organization = true))
+  watch(groupCreateOpen, (open) => open && (mounted.group = true))
+  watch(workspaceCreateOpen, (open) => open && (mounted.workspace = true))
+
+  useShortcuts({
+    keys: 'meta+o',
+    label: 'Switch account',
+    handler: (event) => {
+      event.preventDefault()
+      workspaceSwitchOpen.value = !workspaceSwitchOpen.value
+    }
+  })
+
+  const onAccountSelect = (_event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
+    const key = String(value)
+    if (key === 'shortcuts') settings.shortcuts = !settings.shortcuts
+    if (key === 'upgrade') router.push(ACCOUNT_ROUTES.upgrade)
+    if (key === 'switch-account') workspaceSwitchOpen.value = true
+    if (key === 'manage-resources') router.push('/console/settings/organization')
+    if (key === 'create-organization') openOrganizationCreate()
+    if (key === 'create-workspace') openWorkspaceCreate(currentOrganization.value?.id ?? '')
+    if (key.startsWith('organization:')) onSwitch(key.slice('organization:'.length))
+  }
+
+  const onSearchSelect = (_event: MouseEvent | KeyboardEvent, value: string | number) => {
+    const [scope, ...rest] = String(value).split(':')
+    const id = rest.join(':')
+    if (scope === 'recent') router.push(`/console/resources/${id}`)
+    if (scope === 'chat') router.push(`/console/assistant/c/${id}`)
+    if (scope === 'page') router.push(id)
+    if (value === 'action:create') router.push('/console/resources/new')
+  }
+</script>
+
+<template>
+  <ShellConsole
+    class="max-h-(--demo-viewport-height)"
+    :navigation="copilot ? [] : navigation"
+    :active-key="route.meta.activeKey ?? ''"
+    :breadcrumbs="breadcrumbs"
+    :account="shellAccount"
+    :recents="recents"
+    :create-items="CREATE_ITEMS"
+    create-href="/console/resources/new"
+    agent-href="/console/assistant"
+    :account-items="accountItems"
+    docs-href="https://example.com/docs"
+    :hierarchy="switchAccounts"
+    :limits="sampleLimits"
+    :agent-prompt="sampleAgentPrompt"
+    v-model:workspace-key="workspaceKey"
+    v-model:agent-setup="settings.agentSetup"
+    @account-select="onAccountSelect"
+    @sign-out="router.push(ACCOUNT_ROUTES.logout)"
+    @search-select="onSearchSelect"
+  >
+    <template
+      v-if="copilot"
+      #sidebar-header
+    >
+      <AgentHistory
+        v-model="activeChat"
+        v-model:items="copilotChats"
+        v-model:projects="copilotProjects"
+        v-model:open-keys="copilotOpenKeys"
+        @create="router.push('/console/assistant')"
+      />
+    </template>
+
+    <template #search>
+      <template v-if="copilot">
+        <Command.Group label="Chats">
+          <Command.Item
+            v-for="chat in copilotChats"
+            :key="chat.id"
+            :value="`chat:${chat.id}`"
+          >
+            <template #leading>
+              <i
+                class="az az-comment"
+                aria-hidden="true"
+              />
+            </template>
+            {{ chat.title }}
+          </Command.Item>
+        </Command.Group>
+        <Command.Group label="Console">
+          <Command.Item
+            v-for="page in CONSOLE_PAGES"
+            :key="page.href"
+            :value="`page:${page.href}`"
+          >
+            <template #leading>
+              <i
+                :class="page.icon"
+                aria-hidden="true"
+              />
+            </template>
+            {{ page.label }}
+          </Command.Item>
+        </Command.Group>
+      </template>
+    </template>
+
+    <RouterView />
+    <RouterView name="dialog" />
+    <WorkspaceSwitchDialog v-if="workspaceSwitchOpen || mounted.switch" />
+    <OrganizationCreateDrawer v-if="organizationCreateOpen || mounted.organization" />
+    <GroupCreateDrawer v-if="groupCreateOpen || mounted.group" />
+    <WorkspaceCreateDrawer v-if="workspaceCreateOpen || mounted.workspace" />
+  </ShellConsole>
+</template>

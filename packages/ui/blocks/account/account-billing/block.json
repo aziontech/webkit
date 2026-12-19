@@ -1,0 +1,98 @@
+{
+  "id": "account/account-billing",
+  "name": "AccountBilling",
+  "title": "Blocks/Account/AccountBilling",
+  "surface": "app",
+  "summary": "The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over full-width `PageTabs` (Plan, Invoices, Payment methods). Plan follows a sectioned billing summary: a `Subheader` Plan over the plan `Card` (an icon plate, the plan name with a Current plan `Tag`, the next charge as `CurrencyAmount` and one line on what it bills, beside a stacked `KeyValueList` of plan start, next charge date and the default card with its `PaymentBrand`; a footer with what an invoice includes and Change plan, or Choose a plan when there is no subscription), a usage strip `Card` of three counters (`usage`) with a footer on when they reset and View usage (emits `view-usage`), then a `Subheader` Upgrade to Enterprise over a `Card` whose six perks sit in one framed, striped box, with a pricing `Link` and Contact sales in its footer. Invoices is one `useCollection`: the view-table `CollectionControls` row (filter, Refresh, Download CSV, preferences) over a `DataTable` with No., Invoice ID, Plan, Cycle, Seats, Billing date, Amount, Payment method, Status as `TableCellStatus` and a download `IconButton` per invoice. Payment methods shows Payment information as `KeyValueList` (billing email, auto-renewal as `StatusIndicator`, address, tax ID) with Update, which opens the Update payment information `Drawer` (billing email, auto-renewal, address, tax ID) and emits `update-payment-information` with the values on save, and a `DataTable` of cards under Add payment method, which opens a `large` card `Drawer` (a `PaymentCardForm` for number, expiry, security code and name, then Make this the default card) and emits `add-payment-method` with the card on save; both drawers lock while `saving`, keep their entries and show `saveError`, and ask before dropping typed work through `useLeaveGuard` (holder with a Default `Tag`, brand and last four, expiry, `TableCellActions` with Set as default and Remove behind a `ConfirmDialog`). Set as default and Remove with your data emit and wait: `pending` holds their toast until the page answers, and `actionError` turns it into a danger toast with Retry. A 403 shows the permission state and a 404 not found. With the sample, outcomes go through `toast`; with your data the drawers only emit and the page toasts once the request resolves. A page body for ConsoleLayout, rendered in its default slot.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "billing",
+    "billing page",
+    "invoices",
+    "invoice history",
+    "download invoice",
+    "subscription plan",
+    "current plan",
+    "payment methods",
+    "default card",
+    "billing email",
+    "faturamento",
+    "faturas",
+    "histórico de faturas",
+    "plano de assinatura",
+    "métodos de pagamento",
+    "cobrança",
+    "update payment information",
+    "add payment method",
+    "add card"
+  ],
+  "skills": [
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-states",
+    "azion-ui-navigation",
+    "azion-ui-microcopy"
+  ],
+  "primary": {
+    "name": "Default",
+    "file": "account-billing.vue"
+  },
+  "files": [
+    "billing-card.ts",
+    "billing-format.ts",
+    "sample.ts",
+    "billing-copy.ts",
+    "parts/billing-card-drawer.vue",
+    "parts/billing-drawer.vue",
+    "parts/billing-information-drawer.vue",
+    "parts/billing-invoices.vue",
+    "parts/billing-payment-details.vue",
+    "parts/billing-payment-methods.vue",
+    "parts/billing-plan-cards.vue",
+    "parts/billing-plan-upgrade.vue",
+    "parts/billing-load-error.vue",
+    "composables/use-billing-method-actions.ts",
+    "composables/use-close-when-saved.ts"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "The first load on the Plan tab: the plan name and every value as skeletons, Change plan and Contact sales disabled.",
+      "file": "variants/loading.vue",
+      "visual": true
+    },
+    {
+      "name": "Error",
+      "summary": "The billing data did not load: a danger Alert with Retry replaces the tab's content; Retry loads it. A 403 shows the permission state and a 404 not found instead.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "NoInvoices",
+      "summary": "A new account before its first billing cycle closes, on the Invoices tab: a flush EmptyState that says when the first invoice appears.",
+      "file": "variants/no-invoices.vue",
+      "visual": true
+    },
+    {
+      "name": "NoSubscription",
+      "summary": "An account with no plan yet: the plan card is titled No plan yet and offers a primary Choose a plan that emits change-plan.",
+      "file": "variants/no-subscription.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "NoMatch",
+      "summary": "The Invoices tab with a Status = Overdue filter that matches no invoice: the table's empty slot is a ListState that says so and offers Clear filters.",
+      "file": "variants/no-match.vue",
+      "visual": true
+    },
+    {
+      "name": "PaymentMethods",
+      "summary": "The Payment methods tab: Payment information with Update, then the cards with the default one tagged; Set as default and Remove (after confirmation) apply at once with the sample and toast, and with your data they emit and their toasts wait for the app's `pending` and `actionError`.",
+      "file": "variants/payment-methods.vue"
+    }
+  ]
+}

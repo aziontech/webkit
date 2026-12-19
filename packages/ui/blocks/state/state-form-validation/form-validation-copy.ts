@@ -1,0 +1,103 @@
+export const FORM_VALIDATION_COPY = {
+  title: 'Create variable',
+  description: 'Add a key-value pair your services read at runtime.',
+  loadingForm: 'Loading the form',
+  shortcutLabel: 'Create variable',
+  shortcutGroup: 'Page',
+  cancel: 'Cancel',
+  create: 'Create',
+
+  keyLabel: 'Key',
+  keyDescription: 'Uppercase letters, digits and underscores, for example API_TOKEN.',
+  valueLabel: 'Value',
+  valueDescription: 'The value your services read at runtime.',
+  environmentLabel: 'Environment',
+  environmentPlaceholder: 'Select an environment',
+  environmentDescription: 'Where this variable is available.',
+  production: 'Production',
+  preview: 'Preview',
+  descriptionLabel: 'Description',
+  descriptionHint: (limit: number) => `Optional. Up to ${limit} characters.`,
+
+  required: 'This field is required.',
+  keyPattern: 'Use uppercase letters, digits and underscores, starting with a letter.',
+  keyTaken: (key: string) => `A variable named ${key} already exists.`,
+  environmentRequired: 'Select an environment.',
+  descriptionTooLong: (limit: number) => `Keep the description under ${limit} characters.`,
+  conflict: (key: string) =>
+    `A variable named ${key} already exists in this account, so it wasn't created. Your entries are kept: change the key and press Create again.`,
+
+  failedTitle: "The variable wasn't created.",
+  retry: 'Retry',
+  savedTitle: (key: string) => `${key} was created.`,
+  savedDescription: (environment: string) => `It is available in ${environment}.`,
+
+  createService: 'Create service',
+  general: 'General',
+  name: 'Name',
+  nameDescription: 'Give a unique and descriptive name to identify the service.',
+  nameRequired: 'Name is required.',
+  features: 'Features',
+  compression: 'Compression',
+  compressionDescription: 'Compress responses with gzip or Brotli before they are sent.',
+  rateLimiting: 'Rate limiting',
+  rateLimitingDescription: 'Limit how many requests a single client can send per minute.',
+  imageOptimization: 'Image optimization',
+  imageOptimizationDescription:
+    'Resize, crop, and convert images on the fly through URL parameters.',
+  secondaryCache: 'Secondary cache',
+  secondaryCacheDescription: 'Add a second caching layer to reduce requests to the origin.',
+  cachePolicies: 'Cache expiration policies',
+  browserMaxTtl: 'Browser maximum TTL',
+  browserMaxTtlDescription: 'How long browsers may keep a cached response, in seconds.',
+  browserMaxTtlLabel: 'Browser maximum TTL in seconds',
+  cacheMaxTtl: 'Cache maximum TTL',
+  cacheMaxTtlDescription:
+    'How long the cache may keep a response, in seconds. A secondary cache requires a TTL of at least 3 seconds.',
+  cacheMaxTtlLabel: 'Cache maximum TTL in seconds',
+  debugRules: 'Debug rules',
+  active: 'Active',
+  activeDescription:
+    'Rules that were successfully executed will be listed in the request logs and in the trace of each event.',
+  save: 'Save',
+
+  deliverySettings: 'Delivery settings',
+  protocolUsage: 'Protocol usage',
+  httpSupport: 'HTTP support',
+  httpSupportDescription: 'Use only the HTTP protocol. Select from the available HTTP ports.',
+  httpsSupport: 'HTTP and HTTPS support',
+  httpsSupportDescription:
+    'Use both HTTP and HTTPS protocols. Select from the available HTTP and HTTPS ports.',
+  http3Support: 'HTTP/3 support',
+  http3SupportDescription:
+    'Use both HTTP and HTTPS protocols and enable HTTP/3 support. Only available for HTTP port 80 and HTTPS port 443.',
+  httpPorts: 'HTTP ports',
+  httpPortsDescription: 'The ports the service listens on for HTTP traffic.',
+  httpPortsPlaceholder: 'Select ports',
+  defaultPort: (port: string) => `${port} (default)`,
+  httpPortsRequired: 'Select at least one HTTP port.',
+
+  origin: 'Origin',
+  originDescription:
+    'The origin that serves this service’s content. Origins are shared across the account, so anyone on it can change one.',
+  originPlaceholder: 'Select an origin',
+  loadingOrigins: 'Loading origins',
+  reloadOrigins: 'Reload origins',
+  originGone: 'This origin no longer exists.',
+  originMissing: 'Select an origin to continue.',
+  originRequired: 'Select an origin.',
+  hostHeader: 'Host header',
+  hostHeaderDescription: 'Identify a virtualhost sent in the Host header to the origin.',
+  hostHeaderRequired: 'Host header is required.',
+
+  headerLabel: 'Console',
+  backToServices: 'Back to services',
+  services: 'Services',
+  home: 'Azion home',
+  accountMenu: 'Account menu',
+  accountSettings: 'Account settings',
+  docs: 'Docs',
+  logOut: 'Log out'
+}
+
+export type FormValidationCopy = typeof FORM_VALIDATION_COPY

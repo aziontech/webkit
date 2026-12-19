@@ -1,0 +1,42 @@
+{
+ "variants": [
+  {
+   "name": "Onboarding",
+   "summary": "The first-access Home wire: the headline and prompt bands over three door cards, each holding its illustration stage, three text lines and an action.",
+   "file": "blocks/state/state-page-skeleton/variants/onboarding.vue"
+  },
+  {
+   "name": "Session",
+   "summary": "The whole app shell as a wire while a session expires over a list page: header bar, navigation rail with its grouped items, the list controls row and a table card with header, eight rows and pagination.",
+   "file": "blocks/state/state-page-skeleton/variants/session.vue"
+  },
+  {
+   "name": "SessionDetail",
+   "summary": "The same wire over a detail page: a strip of tab bands under the header, then a heading and two banded cards of field rows in the data column.",
+   "file": "blocks/state/state-page-skeleton/variants/session-detail.vue"
+  },
+  {
+   "name": "SessionForm",
+   "summary": "The same wire over a create page: the heading and two banded cards of field rows in the create column, with the save bar held at the foot.",
+   "file": "blocks/state/state-page-skeleton/variants/session-form.vue"
+  },
+  {
+   "name": "SessionHome",
+   "summary": "The same wire over Home: the Overview wire centred in the data column when it fits, starting right under the header when it is taller.",
+   "file": "blocks/state/state-page-skeleton/variants/session-home.vue"
+  },
+  {
+   "name": "VersionDetail",
+   "summary": "The version page while it loads: heading and description bands in the form column, then two sections, each a title band over a flush Card whose rows hold a label and a description band and end in a switch-sized band; one status region, aria-busy, no tabs.",
+   "file": "blocks/state/state-page-skeleton/variants/version-detail.vue"
+  },
+  {
+   "name": "ResourcePage",
+   "summary": "A resource or version page while it loads: a strip of tab bands under a bottom border, then in the data column a heading and a description band over a flush Card of five rows, each a label band and a value band; one status region, aria-busy. detail/detail-resource and detail/detail-version draw the same wire for their `loading` prop.",
+   "file": "blocks/state/state-page-skeleton/variants/resource-page.vue"
+  }
+ ],
+ "sfcFile": "blocks/state/state-page-skeleton/state-page-skeleton.vue",
+ "guidelinesFile": "blocks/state/state-page-skeleton/guidelines.md",
+ "fileSources": ["parts/session-fields.vue","parts/session-header.vue","parts/session-wire.vue","page-skeleton-copy.ts"]
+}

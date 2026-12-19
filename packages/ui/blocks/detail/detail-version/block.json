@@ -1,0 +1,192 @@
+{
+  "id": "detail/detail-version",
+  "name": "DetailVersion",
+  "title": "Blocks/Detail/DetailVersion",
+  "surface": "app",
+  "summary": "One version of a resource, opened from its Versions tab, as a page body for ConsoleLayout: the layout's trail is the `breadcrumbs` prop (Resources and the resource by default) ending on a transparent select that switches between the resource versions (picking one emits the cancelable `open-version`, then `version-change`, so the app routes to the version's URL), each with its state StatusIndicator, or creates a new one (the page sets it with `ConsoleLayout.Breadcrumb`; below md the body's own row carries it with a Back button); the root carries `data-layout-fill`, so the layout's main gives the workspace the height under the header. In the body a horizontal `Resizable` holds the version workspace, a tab bar from the `tabs` prop (Settings, Source, Device Groups, Cache Settings, Functions Instances and Rules Engine by default) carrying the state StatusIndicator and a Version actions menu, the open tab in a fading `ScrollArea`, and the version bar pinned to the bottom that names the state and holds the `SplitButton` of the `actions` prop on a draft (Save and build, or Build and deploy under the latest policy; a `building` draft shows the run and Cancel build) or New version and Redeploy on a built version, and a collapsible Version history pane with the current version, its changes and the earlier built versions. The primary opens on the Settings tab; the Source, Device Groups, Cache Settings and Functions Instances variants open on their tab (a controlled list from the `lists` prop with the controls row and an add or edit `Drawer` that emits `item-submit` and `item-remove` and keeps an `error` inline), Creating draws the workspace as `Skeleton` wires while a new version is copied, NotFound is the `EmptyState` for a version that does not exist, and the Rules Engine tab is the `edit/edit-rule-builder` block. Built from `ConfirmDialog`, `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `Select`, `Resizable`, `Tabs`, `StatusIndicator`, `Tag`, `DropdownMenu`, `ScrollArea`, `Card`, `Item`, `Timeline`, `Link`, `Input`, `Switch`, `SplitButton`, `Button`, `Avatar`, `Field`, `Textarea`, `DataTable`, `PropertyFilter`, `Drawer`, `MultiSelect`, `NumberInput`, `SchemaForm`, `CodeEditor`, `Breadcrumb`, `Alert`, `EmptyState` and `ListState`; the Settings form edits `v-model:settings` and its leave guard's baseline is `savedSettings`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The version bar's actions come from one state machine, `versionActions(state)` over draft, building, failed, ready, deploying, deployed, archived and unknown (an unmapped state: read-only, no action); a SplitButton menu item runs its action at once, and Deploy, Archive and Delete version emit `action` with `(event, { action, versionId })`. While the version loads (`loading`) the resource page wire stands in for the page; a failed request (`error`) shows You don't have access for 401 or 403, not found for 404, and the failure with Retry otherwise. Every string comes from `version-copy.ts`; `labels` replaces it key by key, `readonlyReason` sets the read-only notice, and `liveUnknownReason` says why the page cannot tell which version serves, so a built version offers Deploy, behind a confirm, in place of Revert. The list tabs also emit `refresh` and `columns` with the list.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "version detail",
+    "resource version",
+    "draft version",
+    "version history",
+    "version switcher",
+    "versioned settings",
+    "detalhe da versão",
+    "histórico de versões",
+    "versão rascunho",
+    "revert version",
+    "rollback version",
+    "reverter versão",
+    "revertir versión",
+    "environment switcher",
+    "environment crumb",
+    "switch environment",
+    "seletor de ambiente",
+    "creating version",
+    "version not found",
+    "device groups",
+    "cache settings list",
+    "functions instances",
+    "version source files",
+    "criando versão",
+    "versão não encontrada",
+    "grupos de dispositivos",
+    "instâncias de função",
+    "version loading",
+    "version load error",
+    "carregando versão",
+    "erro ao carregar versão",
+    "read-only version",
+    "read-only settings",
+    "versão somente leitura",
+    "live version unknown",
+    "which version is deployed",
+    "no deployed version",
+    "versão em produção desconhecida",
+    "versión desplegada desconocida",
+    "building version",
+    "cancel build"
+  ],
+  "products": ["Applications"],
+  "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-states"],
+  "primary": {
+    "name": "Draft",
+    "file": "detail-version.vue"
+  },
+  "files": [
+    "sample.ts",
+    "types.ts",
+    "lib/version-actions.ts",
+    "parts/resource-error-state.vue",
+    "parts/resource-page-skeleton.vue",
+    "detail-version-cache.ts",
+    "detail-version-states.ts",
+    "azion-version.ts",
+    "parts/creating-wire.vue",
+    "parts/environment-switcher.vue",
+    "parts/revert-diff.vue",
+    "parts/settings-panel.vue",
+    "parts/version-bar.vue",
+    "parts/version-history.vue",
+    "parts/version-leave-dialog.vue",
+    "parts/version-switcher.vue",
+    "parts/version-tab-bar.vue",
+    "version-copy.ts",
+    "detail-version-lists.ts",
+    "parts/version-trail.vue",
+    "parts/version-tab-panel.vue",
+    "parts/record-drawer.vue",
+    "parts/device-groups-tab.vue",
+    "parts/cache-settings-tab.vue",
+    "parts/functions-instances-tab.vue",
+    "parts/source-files.vue",
+    "composables/use-record-list.ts",
+    "composables/use-version-settings.ts",
+    "parts/version-external-tab.vue",
+    "composables/use-version-navigation.ts",
+    "composables/use-version-description.ts",
+    "composables/use-version-tabs.ts",
+    "parts/list-controls.vue",
+    "parts/list-tab-header.vue",
+    "parts/modified-by.vue",
+    "parts/table-empty.vue",
+    "parts/cache-browser-group.vue",
+    "parts/cache-edge-group.vue",
+    "parts/cache-general-group.vue",
+    "parts/cache-key-group.vue"
+  ],
+  "variants": [
+    {
+      "name": "Deployed",
+      "summary": "The deployed version, read-only: the creation date beside the Deployed StatusIndicator, the Settings tab read-only (a Read-only `Tag`, an info `Alert` with the reason, the name as text and each switch as a `StatusIndicator`, no disabled controls), and the version bar reading Viewing a deployed version and Read-only with its description, New version and Redeploy.",
+      "file": "variants/deployed.vue",
+      "visual": true
+    },
+    {
+      "name": "UnknownState",
+      "summary": "A version whose state the app could not map (`state: 'unknown'`), with `readonly-reason`: the read-only Settings tab carries that reason in its notice, the StatusIndicator reads Unknown state, and the version bar offers no action.",
+      "file": "variants/unknown-state.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "VersionHistory",
+      "summary": "The draft with Version history open beside it: the current version with its description, author and the pencil that edits it in place, the empty changes entry, and the five newest earlier versions with Show older for the rest.",
+      "file": "variants/version-history.vue"
+    },
+    {
+      "name": "Revert",
+      "summary": "An earlier Ready version opened from Version history, read-only, the history pane open with the entry marked Viewing. The version bar reads Viewing an earlier version and offers New version and a primary Revert to AK7D0ZX4, which opens a `ConfirmDialog` with the diff against the deployed version: each changed setting from its old value to the new one, the rules added and removed, and that the deployed version stays in history. Confirm emits `revert` with the version; while the parent runs it, `reverting` puts Revert in its loading state and the bar reads Reverting to AK7D0ZX4…, and the parent reports the outcome with one toast that carries Edit and Redeploy.",
+      "file": "variants/revert.vue"
+    },
+    {
+      "name": "EnvironmentCrumb",
+      "summary": "The same version page reached from an environment: the trail reads Resources, the resource, then two `Select` crumbs (the page's `ConsoleLayout.Breadcrumb` from md up, the body's own row below md). The environment crumb searches the environments, tags each with its deployment policy and offers Add environment at its foot; picking one moves the version crumb to the version that environment serves. The version crumb marks each version with the environments it is live in, beside its state `StatusIndicator`.",
+      "file": "variants/environment-crumb.vue"
+    },
+    {
+      "name": "Creating",
+      "summary": "A new version being copied from the deployed AEO25I38: the workspace is drawn as `Skeleton` wires (a heading band, then sectioned cards of rows with a trailing switch) inside a polite busy status, and the version bar shows a `Spinner`, reads Creating new version… and Copying AEO25I38 into a new draft., with New version loading and Redeploy disabled.",
+      "file": "variants/creating.vue"
+    },
+    {
+      "name": "Building",
+      "summary": "The draft while its build runs (`building`): the Settings tab read-only with the build notice, and the version bar shows a `Spinner`, reads Building ADA8FMMR… and The draft is read-only until the build ends., with Cancel build in place of the split button, which emits `cancel-build`.",
+      "file": "variants/building.vue",
+      "stability": "preview"
+    },
+    {
+      "name": "NotFound",
+      "summary": "A version link that points nowhere: the trail ends on the missing version and the body is a bordered `EmptyState`, Version not found, saying the version may have been deleted, with View versions back to the Versions tab.",
+      "file": "variants/not-found.vue",
+      "visual": true
+    },
+    {
+      "name": "Loading",
+      "summary": "The first paint of a version page (`loading` with no `versions`): the trail keeps Resources and the resource, and the resource page wire (`Skeleton` tabs, a heading and a card of rows) stands in for the workspace while the announcer reads Loading version.; the sample never shows.",
+      "file": "variants/loading.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "Error",
+      "summary": "A version that failed to load (`error`): the same trail, then the failure by status: You don't have access for 401 or 403, not found for 404, and otherwise the message with its request ID and Retry, which emits `retry`.",
+      "file": "variants/error.vue",
+      "visual": true,
+      "stability": "preview"
+    },
+    {
+      "name": "Source",
+      "summary": "The draft on its Source tab: a small Source heading with Upload files, the controls row (a `PropertyFilter` over the folder, Refresh, Download CSV, Columns and Open in Object Storage), a `Breadcrumb` of the folder path from the bucket, and the files table whose folders open in place and whose empty state offers Upload files and Open bucket.",
+      "file": "variants/source.vue"
+    },
+    {
+      "name": "DeviceGroups",
+      "summary": "The draft on its Device Groups tab: a small heading with Add device group, the controls row and the groups table (name, User-Agent match, last modified). A name opens the edit `Drawer`, the same one Add device group opens, with the Name and the User-Agent regular expression `Textarea`, validated on submit.",
+      "file": "variants/device-groups.vue",
+      "products": ["Applications"]
+    },
+    {
+      "name": "CacheSettings",
+      "summary": "The draft on its Cache Settings tab: the cache settings table (browser cache, edge cache, a tiered cache `Tag`, last modified) and the add or edit `Drawer` that holds the cache-settings rows of `edit/edit-resource`: Browser cache, Edge cache with stale, large file and tiered cache, and a collapsible Advanced cache key that ends on Adaptive delivery and a Device groups `MultiSelect`.",
+      "file": "variants/cache-settings.vue",
+      "products": ["Cache"]
+    },
+    {
+      "name": "FunctionsInstances",
+      "summary": "The draft on its Functions Instances tab: the instances table with the runtime glyph and a link to each function, its arguments and status, and the add or edit `Drawer` with the Name, a function `Select` whose footer is Create function, and the arguments as a `SchemaForm` when the function declares a schema or a JSON `CodeEditor` when it does not.",
+      "file": "variants/functions-instances.vue",
+      "products": ["Functions"]
+    },
+    {
+      "name": "LiveUnknown",
+      "summary": "The API cannot say which version serves (`liveUnknownReason`, no deployed version): a built version reads Viewing a built version with the reason, and offers Deploy behind a `ConfirmDialog`, never Revert or a Deployed StatusIndicator.",
+      "file": "variants/live-unknown.vue",
+      "stability": "preview"
+    }
+  ]
+}

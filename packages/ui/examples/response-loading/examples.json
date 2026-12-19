@@ -1,0 +1,18 @@
+{
+  "component": "response-loading",
+  "title": "Components/AI/ResponseLoading",
+  "examples": [
+    {
+      "name": "Default",
+      "group": "Variants",
+      "summary": "Use while a text response is being generated: `variant=\"inline\"`, the default, shows a spinner beside the shimmering text `Generating a response`, shown only after the default one-second delay so a fast response never flickers.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Bar",
+      "group": "Variants",
+      "summary": "Use `variant=\"bar\"` while mixed content is generated: an indeterminate bar under the loading text holds the place where a table is about to appear, with the text naming what is coming.",
+      "file": "bar.vue"
+    }
+  ]
+}

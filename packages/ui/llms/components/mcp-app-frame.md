@@ -1,0 +1,190 @@
+---
+title: "Mcp App Frame"
+description: "The safe frame for an interactive widget a tool returns inside a chat answer: an MCP app (MCP Apps, or the older MCP-UI) such as a plan picker, a booking form or a map that a tool call rendered as HTML."
+import: "@aziontech/ui/mcp-app-frame"
+structure: monolithic
+stability: preview
+url: https://design.azion.run/components/mcp-app-frame
+md_url: https://design.azion.run/components/mcp-app-frame.md
+json_url: https://design.azion.run/components/mcp-app-frame.json
+---
+
+# Mcp App Frame
+
+> The safe frame for an interactive widget a tool returns inside a chat answer: an MCP app (MCP Apps, or the older MCP-UI) such as a plan picker, a booking form or a map that a tool call rendered as HTML. It runs the widget in a sandboxed `iframe` with an opaque origin and a strict content policy, gives it an accessible name, shows a loading state (a `Spinner` with a short label) while it starts and a blocked state when the resource cannot be shown safely, grows to the height the widget reports, and forwards every well-formed message the widget sends (call a tool, open a link, send a prompt, the start handshake) to the app as a `message` event.
+
+- Import: `import McpAppFrame from '@aziontech/ui/mcp-app-frame'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- API as JSON: [mcp-app-frame.json](mcp-app-frame.json)
+
+It never acts on a message itself: the app decides, and answers through `post()`. Unlike `embed` (a third-party page an author places on purpose and trusts), the content here is written by a tool at run time and is untrusted by default, so the frame owns the sandbox, the content policy, the message checks and the navigation guard instead of leaving them to the consumer. Threat model. The widget is hostile: it comes from an MCP server the reader may not control, through a model hostile content may have steered. - Page access: the `iframe` has exactly `sandbox="allow-scripts"` (no `allow-same-origin`, `allow-top-navigation`, `allow-popups`, `allow-forms`, `allow-modals` or `allow-downloads`), `referrerpolicy="no-referrer"` and `allow=""`. Its document has an opaque origin: no parent DOM, cookies, storage or session (`window.parent.document` throws), no device permissions, no tab navigation, windows, forms, downloads or dialogs. - Network: inline HTML is prefixed with `<!doctype html>` and a Content Security Policy `meta` (`default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'`), so it cannot fetch or load remote content. A resolved URL follows its server's policy. An inline widget also inherits the page's own policy: with a nonce, a hash or `'strict-dynamic'` there, its scripts never run (it stays `ready` and silent), so such an app resolves widgets to an https origin of its own. - URLs: the frame never loads a URL taken from the resource; only an absolute `https:` URL that `resolveUrl` returns. - Messages: accepted only from the current `iframe`'s window with the origin `null`, in one of two shapes, and rebuilt from their known keys; the raw `MessageEvent` (its `source` window and `ports`) never reaches the app. `post()` targets `*`, the only target an opaque origin has, and only that window. - Navigation: the widget can navigate its own frame; the second `load` blocks the frame, but the new page runs until then. The app's own `frame-src`, limited to the origins `resolveUrl` returns, stops it before it leaves. - Residual: WebRTC, DNS prefetch and self-navigation can carry out what the widget holds, so everything sent with `post()` counts as disclosed; a widget can draw look-alike controls inside its bordered box (show its `tool-call` row before it, never ask for credentials in it) and can hold keyboard focus. Height is clamped to 48 px–`maxHeight`. - Out of scope: the MCP Apps sandbox-proxy flow (it needs `allow-same-origin` on a second origin) and what the app does with a message (check tool names and arguments; `tool-approval` for a sensitive tool).
+
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Related](#related) · [API](#api) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
+
+## Usage
+
+```vue
+<script setup>
+  import { ref } from 'vue'
+  import McpAppFrame from '@aziontech/ui/mcp-app-frame'
+
+  const frame = ref(null)
+  const resource = {
+    uri: 'ui://billing/plan-picker',
+    mimeType: 'text/html;profile=mcp-app',
+    text: '<button>Select Pro plan</button>'
+  }
+  const allowedTools = ['select_plan']
+
+  const onMessage = (message) => {
+    if (!('jsonrpc' in message) || message.id === undefined) return
+    if (message.method === 'ui/initialize') {
+      frame.value?.post({
+        jsonrpc: '2.0',
+        id: message.id,
+        result: { protocolVersion: '2026-01-26', hostInfo: { name: 'Acme console', version: '1.0.0' }, hostCapabilities: {}, hostContext: {} }
+      })
+    } else if (message.method === 'tools/call') {
+      const allowed = allowedTools.includes(String(message.params?.name))
+      frame.value?.post(
+        allowed
+          ? { jsonrpc: '2.0', id: message.id, result: { content: [{ type: 'text', text: 'Pro plan selected.' }] } }
+          : { jsonrpc: '2.0', id: message.id, error: { code: -32000, message: 'This tool is not available.' } }
+      )
+    }
+  }
+</script>
+
+<template>
+  <McpAppFrame
+    ref="frame"
+    :resource="resource"
+    title="Plan picker from the billing tool"
+    @message="onMessage"
+  />
+</template>
+```
+
+## When to use
+
+- A tool call returns a UI resource (an MCP app: `text/html;profile=mcp-app`, `text/html`, or a `ui://` resource the app can resolve) and the answer should show it working inside the message.
+- Any HTML or remote app produced at run time that the reader should use without it getting access to the page.
+
+## When not to use
+
+- A third-party page an author places on purpose (a demo, a player, a form): `embed`.
+- A remote multi-page site: the frame blocks a widget that navigates.
+- Live Azion UI components shown in the documentation: `browser-frame`.
+- A generated file the reader may copy, download or open: `artifact-preview`.
+- The record of what the tool did (name, input, output, status): `tool-call`; the app frame sits after it in the same message.
+
+## Do
+
+- Write a `title` that says what the widget is (`Plan picker from the billing tool`); it is the frame's accessible name.
+- Loading pattern: when the structure of what will render is known, a loading state draws `Skeleton` in that shape; when it is not, it draws a `Spinner` with a short label. The frame cannot know the layout of the app it embeds before the app loads, so it shows the `Spinner` and `Loading app`, never a `Skeleton` that would promise a shape the app may not have.
+- Handle `message` with an allow-list: answer only the methods and types you support, check the tool name and its arguments, and route a sensitive tool through `tool-approval`. Never deep-merge a payload into your own objects: nested values are structured clones and may carry an own `__proto__` key.
+- Answer with `post()`; never reach into the frame. An MCP Apps widget waits for the reply to its `ui/initialize` request before it starts; an MCP-UI widget that sends `ui-lifecycle-iframe-ready` or `ui-request-data` waits for its data.
+- Treat everything you `post()` as disclosed to the widget's author, and limit how often the handler acts on a widget's messages.
+- Show where a widget comes from right before it (its `tool-call` row) and never ask the reader for credentials inside one.
+- Resolve `ui://` and `https` resources only from servers you trust, and only to `https:` URLs; return `''` to block one.
+- Set the app's own Content Security Policy: `frame-src` limited to the origins `resolveUrl` returns, so a widget cannot navigate its frame elsewhere. An inline widget inherits the app's policy as well as its own: with a nonce, a hash or `'strict-dynamic'` in the page's `script-src` its scripts never run, so such an app resolves widgets to an https origin of its own through `resolveUrl` rather than loosening its policy.
+
+## Related
+
+- [tool-call](tool-call.md): the row that records the call the widget belongs to; render the frame right after it.
+- [tool-approval](tool-approval.md): ask the reader before acting on a widget's tool request when the tool changes something.
+- [chat-message](chat-message.md): the message the frame sits in.
+- [embed](embed.md): the author-placed, trusted counterpart.
+
+## API
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `resource` | `McpAppFrameResource` |  | **Required.** The UI resource the tool returned: its `uri`, `mimeType`, and the HTML as `text` or base64 `blob`. |
+| `title` | `string` |  | **Required.** Accessible name of the widget, announced before its content. |
+| `resolveUrl` | `(resource: McpAppFrameResource) => string \| Promise<string>` | `undefined` | Turns a resource that is not inline HTML into an https URL the frame may load; return an empty string to block it. Without it such resources are blocked. |
+| `maxHeight` | `number` | `640` | Largest height in pixels the widget may grow the frame to; 48 is the floor. |
+
+### Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `message` | `(message: McpAppFrameMessage)` | A message the widget sent (a tool call, a prompt, a link, a notification, the start handshake), validated and rebuilt from its known keys. Not a user activation, so it carries no DOM event. Size messages are handled by the frame and not emitted. |
+
+## States
+
+- Visual states: `loading`, `ready`, `error` (blocked). The frame has no `disabled`, `readonly`, `invalid`, `empty` or open/closed state.
+- Header: the one part the frame draws itself, shown in `loading` and `ready` and replaced by the `Alert` in `error`. It holds the app icon (`az az-app-window`, `aria-hidden`), the `title` (truncated on one line) and, when the resource has a `uri`, the `uri` in code type, capped at `max-w-56` and hidden in a container narrower than the `sm` container step. It carries `${testId}__header` and is not focusable.
+- Messages are accepted from the moment the `iframe` exists, before its `load`, because a widget sends its handshake while it starts; early size messages apply too.
+- `ready` follows the first `load` of the current `iframe`: the loading cover goes.
+- `error` (`data-error` on the root) replaces the `iframe` with an `Alert` (`severity="warning"`) naming the app that cannot be shown; the root then drops its own border and fill so the Alert's frame is the only line. Recovery (a retry) belongs to the app, next to the `tool-call` row. It happens when the resource is not inline HTML and there is no `resolveUrl`; when `resolveUrl` returns an empty string or a URL that is not absolute `https:`, throws, or rejects; when a `blob` is not valid base64 UTF-8; and on a second `load` of the same `iframe` (the widget navigated). A resolved URL that fails on the network cannot be detected (an `iframe` fires no `error` event), so its failure shows inside the frame and does not become `error`.
+- Inline: a resource is shown inline when its `mimeType` is `text/html` (with any parameters, such as `;profile=mcp-app`) and it carries `text` or a base64 `blob`; every other resource goes through `resolveUrl`.
+- Height: the frame starts at `max(48, min(240, maxHeight))` px and follows the widget's size message (MCP-UI `ui-size-change` with `payload.height`, MCP Apps `ui/notifications/size-changed` with `params.height`), a finite number clamped between 48 px and `max(48, maxHeight)` (48 px is the floor even when `maxHeight` is smaller), written to `--mcp-app-frame-view-height`; the widget scrolls inside beyond that. A size message whose height is not a finite number is dropped. Size messages are not emitted. A smaller `maxHeight` clamps the current height again.
+- Accepted messages: `source` is the current `iframe`'s window, `origin` is `null`, and the data is a plain object that is either an MCP-UI message (a string `type` of 1 to 128 characters, an optional plain-object `payload`, an optional string `messageId`) or a JSON-RPC 2.0 message (`jsonrpc: '2.0'` with a string `method` or a string or number `id`; optional plain-object or array `params`, any `result`, plain-object `error`). Everything else is dropped silently.
+
+## Accessibility
+
+- Keyboard map: `Tab` moves into the widget and on through it; the frame intercepts no key.
+- ARIA: `title` renders as the `iframe`'s `title`; the root carries `aria-busy="true"` while loading; the loading text goes through the page's one polite region (`useAnnouncer`), never a live region of the frame's own; the blocked state is an `Alert`.
+- Contrast: the `iframe` element keeps the page's `color-scheme` (the theme sets `light` or `dark`). A widget that declares no `color-scheme` gets the browser's opaque light canvas with dark default text in the dark theme (the two schemes differ), and is transparent over `var(--bg-surface)` with dark default text in the light theme, so a default-styled widget reads in both. A widget that declares `color-scheme: light dark` is transparent over `var(--bg-surface)` with the browser's matching default text. Loading (`var(--text-muted)` on `var(--bg-surface)`) and blocked (`Alert`) keep their own token contrast; the frame adds only its border. The header uses documented pairs: the `title` in `--text-default` and the `uri` and the app icon in `--text-muted` on `--bg-surface`, divided by `--border-default`.
+
+## Right-to-left
+
+- Layout: the frame is a full-width block; no physical utility. The header is a flex row, so the icon and title sit at the inline start and the `uri` at the inline end.
+- Icons: `az az-app-window` is not directional and is not mirrored; the Alert's icon is not directional either.
+- Header text: the `title` is wrapped in `bdi`, so a title in one direction keeps its own order beside the icon; the resource `uri` is isolated with `dir="ltr"`, so `ui://billing/plan-picker` never reorders on a right-to-left page and truncates at its end.
+- Keyboard: none.
+- User data: the widget renders its own document and sets its own direction.
+
+## Responsive
+
+- Container queries: none; the frame always fills the width of its message, and the `width` of a size message is ignored.
+- Narrow: the widget reflows inside the frame's width; the height follows its size messages within 48 px to `maxHeight`. In the header the `title` truncates and the `uri` is capped at `max-w-56`; the frame is a container (`@container/mcp-app-frame`) and the `uri` is hidden when that container is narrower than the `sm` step (`@max-sm/mcp-app-frame:hidden`), because the frame sits in a message column or a chat drawer whose width, not the viewport's, decides whether the `uri` fits.
+- Touch: the widget's own targets.
+- Reflow: at 320 px and 200 % zoom the frame causes no horizontal scroll; a widget wider than the frame, or taller than `maxHeight`, scrolls inside it.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `mcpAppFrame.loading` | `Loading {title}` | — |
+| `mcpAppFrame.loadingLabel` | `Loading app` | — |
+| `mcpAppFrame.errorTitle` | `{title} can't be shown` | — |
+| `mcpAppFrame.errorDescription` | `The app was blocked or couldn't be loaded here.` | — |
+
+- Formatting: none. The widget's own text is the widget's.
+
+## Examples
+
+Each example ships in `@aziontech/ui`: open its file for the code.
+
+### Default
+
+Use it to show the widget an MCP tool returns as inline HTML. A plan picker starts with ui/initialize and asks for a tool call. The page answers the handshake, checks the tool against an allow-list and replies with post(); `maxHeight` caps how tall the widget may grow the frame.
+
+File: `examples/mcp-app-frame/default.vue`
+
+### States
+
+#### Loading
+
+Use it to see the frame while it waits for the widget. A resource whose `resolveUrl` has not settled yet, so the frame keeps its loading state: a Spinner with a short label, centred in the frame, because the app's layout is not known before it loads.
+
+File: `examples/mcp-app-frame/loading.vue`
+
+#### Blocked
+
+Use it to see what the reader gets when the app does not know a resource. A ui:// resource with no inline HTML that `resolveUrl` does not find in the app's table: it returns an empty string, so the frame blocks it and shows the blocked state.
+
+File: `examples/mcp-app-frame/blocked.vue`
+
+### Behavior
+
+#### Resolved URL
+
+Use `resolveUrl` when a resource carries no inline HTML. It looks the uri up in a table the app owns and loads the known widget from its https URL.
+
+File: `examples/mcp-app-frame/resolved-url.vue`

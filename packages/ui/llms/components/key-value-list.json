@@ -1,0 +1,156 @@
+{
+ "name": "key-value-list",
+ "binding": "KeyValueList",
+ "import": "@aziontech/ui/key-value-list",
+ "treeShakeableImport": "@aziontech/ui/key-value-list-root",
+ "category": "content",
+ "surface": "app",
+ "structure": "composition",
+ "compoundRoot": true,
+ "subcomponents": [
+  "@aziontech/ui/key-value-list-item",
+  "@aziontech/ui/key-value-list-group"
+ ],
+ "purpose": "Use KeyValueList to show read-only label/value facts about one resource, including its tags; rows with their own actions are Item rows. A grid of labelled facts about one subject: each pair is a key (the term) and its value, which may be plain text or a composed component such as a `TableCellLink`, `Tag`, `CopyButton` or `StatusIndicator`. It renders a native description list laid out in 1 to 4 responsive columns, optionally split into titled groups, and owns its loading and empty-value surfaces. It replaces the hand-rolled label/value grids the resource detail templates (`ResourceSummary`, the detail Overview tabs) draw today.",
+ "setup": null,
+ "useWhen": [
+  "The facts band of a resource detail or Overview page: ID, status, region, created at, domain.",
+  "A read-only summary of settings before a confirm step (review step, deploy summary).",
+  "Any set of named attributes of a single subject where the reader scans keys to find a value.",
+  "Facts that fall into named clusters (General, Networking, Source) shown side by side as titled columns.",
+  "The rows of a summary card, label on the left and value on the right (a subscription plan: Plan Price, Billing Period, Next Invoice): `variant=\"split\"`."
+ ],
+ "avoidWhen": [
+  "Rows of many subjects compared attribute by attribute: use `table`.",
+  "Editable fields: use the form field components (`field` with `input`, `select`, …); this component is read-only.",
+  "A single headline figure with a trend: use `stat-tile`.",
+  "A list of items with no key/value relation: use a plain list or `item`."
+ ],
+ "related": [
+  "`table`: many subjects, one row each; KeyValueList describes one subject.",
+  "`card`: the surface a KeyValueList usually sits in; KeyValueList brings no surface of its own.",
+  "`copy-button`: the trailing copy affordance for IDs and keys inside a value.",
+  "`status-indicator`, `tag`: status and category values.",
+  "`table-cell-link`: a value that opens another page or resource (a domain, a linked resource, an ID): `var(--text-default)` with no underline at rest, underlined on hover only, never the link colour, led by the muted glyph of its resource type (`icon`), with its own tooltip and the external-link glyph for an absolute address (LNK-1, LNK-2, DL7). Never a blue `Link` or a `Button variant=\"link\"` as a value.",
+  "`link`: a standalone call to action beside the list (View all, Open in Deployments), never a value.",
+  "`hint`: the info glyph composed into an Item's `info` slot.",
+  "`skeleton`: rendered in place of each value while the root is `loading`."
+ ],
+ "bestPractices": [
+  "Keep keys short nouns in sentence case (\"Created\", \"Region\"), never sentences or trailing colons.",
+  "Order pairs by what the reader looks for first: identity, status, then the rest.",
+  "Pick `variant` by the box: `stacked` (label over value) for a facts band that spans a page; `split` (label at the start, value at the end of one row) for a narrow summary card where each row reads as a line of a receipt. Do not hand-write a `<dl>` with `justify-between` for it.",
+  "Use `columns` for width, not for grouping; use `KeyValueList.Group` when the facts form named clusters, one group per column.",
+  "Do not mix bare Items and Groups at the same level; pick one shape per instance.",
+  "Leave the value slot out (or render nothing in it) when a value is absent; the component shows the em dash and its accessible \"Not set\". Do not type your own \"-\", \"N/A\" or \"None\".",
+  "Put a `CopyButton` after an ID or key, never in place of the visible value.",
+  "Use the `info` slot for a short `Hint` that explains the key; long explanations belong in the page, not in a tooltip.",
+  "Drive `loading` from the data request so the labels stay in place and only the values shimmer."
+ ],
+ "props": [
+  {
+   "name": "variant",
+   "type": "'stacked' | 'split'",
+   "default": "'stacked'",
+   "required": "false",
+   "doc": "How each pair is laid out: `stacked` puts the label over the value, `split` puts the label at the start and the value at the end of one row."
+  },
+  {
+   "name": "columns",
+   "type": "1 | 2 | 3 | 4",
+   "default": "1",
+   "required": "false",
+   "doc": "Columns at full width; fewer columns when a cell would get narrower than `--container-3xs`."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Replaces every value with a skeleton while the data loads; labels stay visible."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the list when no visible heading names it."
+  }
+ ],
+ "events": [],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "`KeyValueList.Item` children, or `KeyValueList.Group` children — one shape per instance."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use the default `stacked` list for the facts band of a resource detail page: an ID with its copy button, a status, the creation date, a region and a linked domain, in one column, each label over its value.",
+   "file": "examples/key-value-list/default.vue"
+  },
+  {
+   "name": "Split",
+   "title": "Split",
+   "group": "Variants",
+   "summary": "Use `variant=\"split\"` in a summary card, such as a subscription plan: each label at the start and its value at the end of one row. The payment method is not set, so it shows the empty-value marker.",
+   "file": "examples/key-value-list/split.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use `loading` while the data loads: every value becomes a skeleton and the labels stay in place, so the layout does not jump when the values arrive.",
+   "file": "examples/key-value-list/loading.vue"
+  },
+  {
+   "name": "EmptyValue",
+   "title": "Empty value",
+   "group": "States",
+   "summary": "Leave an item without a value when a setting is not set: it shows the empty-value marker, a hidden dash with Not set announced to screen readers.",
+   "file": "examples/key-value-list/empty-value.vue"
+  },
+  {
+   "name": "WithHint",
+   "title": "With hint",
+   "group": "Content",
+   "summary": "Use the `info` slot with a `Hint` when a key needs a short explanation, such as where a workload's region comes from.",
+   "file": "examples/key-value-list/with-hint.vue"
+  },
+  {
+   "name": "Columns",
+   "title": "Columns",
+   "group": "Layout",
+   "summary": "Use `columns` to spread many facts across a wide page: the same facts at 2, 3 and 4 columns, stacked to compare. Below md every grid collapses to one column, and 3 or 4 columns fall back to two at md.",
+   "file": "examples/key-value-list/columns.vue"
+  },
+  {
+   "name": "Groups",
+   "title": "Groups",
+   "group": "Layout",
+   "summary": "Use `KeyValueList.Group` to split many facts into titled columns, one group per column. The Region key carries an info hint, and the custom certificate has no value, so it shows the empty-value marker.",
+   "file": "examples/key-value-list/groups.vue"
+  },
+  {
+   "name": "Markdown",
+   "title": "Markdown",
+   "group": "Compositions",
+   "summary": "Use this in a docs page: `DocMarkdown` turns a `<KeyValueList>` tag with `<KeyValueListItem label=\"…\">` tags inside into a real `KeyValueList`. Each value is the text between the item tags, with inline Markdown (`**bold**`, `` `code` ``, links); an empty item shows the empty-value marker.",
+   "file": "examples/key-value-list/markdown.vue"
+  },
+  {
+   "name": "PageJson",
+   "title": "Page JSON",
+   "group": "Compositions",
+   "summary": "Use this in the marketing site's page JSON: `KeyValueList` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"`). Its items are the scene's `children`, and each item's value is a text child.",
+   "file": "examples/key-value-list/page-entry.vue"
+  }
+ ],
+ "docs": "components/key-value-list.md"
+}

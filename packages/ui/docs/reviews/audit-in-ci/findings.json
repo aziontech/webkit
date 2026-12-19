@@ -1,0 +1,7625 @@
+[
+  [
+    "A5-001",
+    "P1",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "Accept example ships a dropzone with no Browse button: no keyboard or touch path to add a file"
+  ],
+  [
+    "A5-002",
+    "P1",
+    "dead-or-fake-control",
+    "judgment",
+    "",
+    "judgment",
+    "Per-card and per-group Save fakes success: a 900 ms setTimeout then \"<card> saved.\" toast, with no emit, no error path and no dirty tracking"
+  ],
+  [
+    "A5-003",
+    "P1",
+    "performance",
+    "existing",
+    "Lighthouse",
+    "existing",
+    "Illustration still renders nothing until its scene chunk loads, so content below jumps (CLS 2.37 on the assets example)"
+  ],
+  [
+    "A5-004",
+    "P1",
+    "performance",
+    "existing",
+    "editor-chunks",
+    "existing",
+    "Every foundations page loads the Monaco editor again (~1 MB gzip): the namespace helper landed in the Monaco chunk"
+  ],
+  [
+    "A5-005",
+    "P1",
+    "performance",
+    "existing",
+    "table-scroll-performance",
+    "existing",
+    "The 10k-row virtual DataTable janks on a phone again after the scroll-cue restructure: style recalc 15x, 0 -> 15 frames over 50 ms"
+  ],
+  [
+    "A5-006",
+    "P1",
+    "code-quality-tooling",
+    "existing",
+    "governance CI",
+    "existing",
+    "CI is red on e106f1a04: the types and toolkit jobs import the icons dist, which only the tests job builds, so nothing past the first stage ran"
+  ],
+  [
+    "A5-007",
+    "P1",
+    "security-supply-chain",
+    "new",
+    "check:gh-settings ruleset",
+    "proposed",
+    "npm publish gate is in the workflow files only: the `npm` environment and a tag ruleset still do not exist (deferred on purpose to the last step of the 6.0 release), so a write-access account can still publish unreviewed code with valid provenance"
+  ],
+  [
+    "A5-008",
+    "P1",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone table cells still clip mid-value under the new end fade: IDs read as other numbers and Status tags as two letters"
+  ],
+  [
+    "A5-009",
+    "P1",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "On phones the 'Application sent' dialog's two actions collapse to 17px and 15px tall"
+  ],
+  [
+    "A5-010",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "component test",
+    "existing",
+    "Alert with life auto-dismisses on a fixed timer with no pause on hover or focus"
+  ],
+  [
+    "A5-011",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "A popover with dismissible=false ignores Escape, so the filter builder dialog cannot be cancelled with the expected key"
+  ],
+  [
+    "A5-012",
+    "P2",
+    "accessible-name",
+    "new",
+    "lint:field-without-label",
+    "proposed",
+    "19 copyable field examples have no label and no aria-label: the placeholder is the only name and the only instruction"
+  ],
+  [
+    "A5-013",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "Password rules are not tied to the password field and their changes are not announced"
+  ],
+  [
+    "A5-014",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "component test",
+    "existing",
+    "Opening the calendar puts focus on 'Previous month', four Tabs away from the selected day"
+  ],
+  [
+    "A5-015",
+    "P2",
+    "accessible-name",
+    "existing",
+    "axe harness",
+    "existing",
+    "Search box inside the Select list has no accessible name, and Tab from it drops focus on the page body"
+  ],
+  [
+    "A5-016",
+    "P2",
+    "new-tab-link",
+    "new",
+    "probe:new-tab-unannounced",
+    "gated-r1",
+    "New-tab links show an external glyph to sighted users but say nothing to screen-reader users"
+  ],
+  [
+    "A5-017",
+    "P2",
+    "example-content",
+    "new",
+    "example-data:placeholder-copy",
+    "gated-r1",
+    "Severity and variant examples still tell eight states apart only by colour: every Tag reads Label, every Badge 99"
+  ],
+  [
+    "A5-018",
+    "P2",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "Every sort button is still announced 'Sort column', with no column and no state"
+  ],
+  [
+    "A5-019",
+    "P2",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "Each row's actions button is named 'Row actions' without the row"
+  ],
+  [
+    "A5-020",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "Move all disables the focused button and keyboard focus falls to the page body"
+  ],
+  [
+    "A5-021",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "Every drag handle is named 'Move card', has no key hint, and a keyboard move is silent"
+  ],
+  [
+    "A5-022",
+    "P2",
+    "contrast-theme",
+    "existing",
+    "APCA test",
+    "existing",
+    "Level dots in the filter chips use text tokens: near-black in light, near-white pink for error in dark"
+  ],
+  [
+    "A5-023",
+    "P2",
+    "contrast-theme",
+    "existing",
+    "APCA test",
+    "existing",
+    "In dark the bars are a 24% blue tint on black, so the bar length (the data) barely shows"
+  ],
+  [
+    "A5-024",
+    "P2",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "Account avatar shows the first two letters of the name ('JA' for Jane Doe) and the account button is named 'JA, account menu'"
+  ],
+  [
+    "A5-025",
+    "P2",
+    "aria-keyboard-focus",
+    "new",
+    "probe:focus-ring-clipped",
+    "proposed",
+    "The focused tab's ring is cut off top and bottom by the tablist's own overflow, leaving two thin brackets"
+  ],
+  [
+    "A5-026",
+    "P2",
+    "new-tab-link",
+    "new",
+    "probe:new-tab-unannounced",
+    "gated-r1",
+    "Link with target=_blank tells sighted users with an icon but says nothing to a screen reader"
+  ],
+  [
+    "A5-027",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "Arrow keys in the menu bar cycle Solutions ↔ Products and never reach the Pricing link or Contact"
+  ],
+  [
+    "A5-028",
+    "P2",
+    "accessible-name",
+    "existing",
+    "axe harness",
+    "existing",
+    "The focusable scroll region carries aria-label on a div with no role, so its name is not exposed"
+  ],
+  [
+    "A5-029",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "component test",
+    "existing",
+    "A blocked Next leaves focus on Next and the invalid Name field is not tied to the error message"
+  ],
+  [
+    "A5-030",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "Keyboard focus falls to the page body after Approve, and after stepping the branch pager to its first or last version"
+  ],
+  [
+    "A5-031",
+    "P2",
+    "contrast-theme",
+    "existing",
+    "status-fill-as-text",
+    "existing",
+    "Error text on the page uses --danger-foreground, so errors read near-black in light and pale pink in dark instead of red"
+  ],
+  [
+    "A5-032",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "axe harness",
+    "existing",
+    "The / and @ menus use aria-activedescendant on a plain textarea with no combobox role or aria-expanded, so screen readers are not told a list opened"
+  ],
+  [
+    "A5-033",
+    "P2",
+    "new-tab-link",
+    "new",
+    "probe:new-tab-unannounced",
+    "gated-r1",
+    "Links that open a new tab do not say so, except inside DocMarkdown prose"
+  ],
+  [
+    "A5-034",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "'Show more / Show less' on a capped prompt exposes no expanded state and no controlled region"
+  ],
+  [
+    "A5-035",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "DocSteps is a div of divs: no list, no step numbers and no headings for assistive tech"
+  ],
+  [
+    "A5-036",
+    "P2",
+    "contrast-theme",
+    "existing",
+    "axe styled (docs smoke)",
+    "existing",
+    "A link in a DocFrame caption looks exactly like the caption text"
+  ],
+  [
+    "A5-037",
+    "P2",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "Diagram tiles are bare icons whose names live in a hover-only tooltip on a non-focusable span"
+  ],
+  [
+    "A5-038",
+    "P2",
+    "contrast-theme",
+    "judgment",
+    "",
+    "judgment",
+    "Full-colour customer logos keep their light-theme colours on the dark cells, so the Netshoes wordmark nearly disappears"
+  ],
+  [
+    "A5-039",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "In the default 'always' layout the story text is hidden from screen readers; the only focusable link is named with the client name alone"
+  ],
+  [
+    "A5-040",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "MediaTabs rows are plain buttons with aria-current and no link to the media they switch; screen-reader users are not told a diagram changed"
+  ],
+  [
+    "A5-041",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "Filtering or searching to fewer (non-zero) results changes the list silently; only the zero-result empty state is announced"
+  ],
+  [
+    "A5-042",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "The job title is a paragraph: the posting has no heading naming the role"
+  ],
+  [
+    "A5-043",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "'Load more' still drops keyboard focus to the page body and announces nothing"
+  ],
+  [
+    "A5-044",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "A failed submit by click still leaves focus on the submit button; the first invalid field is not focused or scrolled into view"
+  ],
+  [
+    "A5-045",
+    "P2",
+    "aria-keyboard-focus",
+    "new",
+    "lint:required-field-marker",
+    "proposed",
+    "Required fields are still unmarked wherever the form uses SettingsRow, while the other drawers in the same block mark them '* (Required)'"
+  ],
+  [
+    "A5-046",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "Single-choice pick lists are built as clickable Items with aria-pressed (toggle buttons), and the policy/service lists show no affordance at rest"
+  ],
+  [
+    "A5-047",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "Column Type list traps the keyboard in its search field: Escape does not close it and ArrowDown never reaches an option"
+  ],
+  [
+    "A5-048",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "A locked-on Switch looks like a disabled off Switch: checked+disabled drops the accent fill, so 'Global' (on, cannot be turned off) and the off scopes differ only by knob side"
+  ],
+  [
+    "A5-049",
+    "P2",
+    "contrast-theme",
+    "judgment",
+    "",
+    "judgment",
+    "The locked Phase shows its current value in disabled grey on the selected tint, so 'Request phase' — the one fact the section states — is barely readable"
+  ],
+  [
+    "A5-050",
+    "P2",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "The destination filter has no visible label: its only text is the placeholder \"api.example.com\", which reads as an applied filter value"
+  ],
+  [
+    "A5-051",
+    "P2",
+    "contrast-theme",
+    "existing",
+    "APCA test",
+    "existing",
+    "Locked fields (Time, Level, Source, Event) still read as unchecked in dark: the disabled-checked mark is near invisible"
+  ],
+  [
+    "A5-052",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The row whose event is open in the side pane is still not marked: same background, no selected state, only the chevron turns"
+  ],
+  [
+    "A5-053",
+    "P2",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "Row checkboxes are all named 'Select row', so a screen-reader user cannot tell which WAF rule or table row they are ticking before 'Allow selected' or 'Delete rows'"
+  ],
+  [
+    "A5-054",
+    "P2",
+    "new-tab-link",
+    "new",
+    "probe:new-tab-unannounced",
+    "gated-r1",
+    "Links that open a new tab still do not say so"
+  ],
+  [
+    "A5-055",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Read-only version switches look fully interactive: a disabled fieldset does not restyle Switch"
+  ],
+  [
+    "A5-056",
+    "P2",
+    "contrast-theme",
+    "existing",
+    "APCA test",
+    "existing",
+    "Failed and succeeded notification icons still nearly vanish in dark"
+  ],
+  [
+    "A5-057",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "Continuing from the email step to the password step drops keyboard focus to body"
+  ],
+  [
+    "A5-058",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "Task screens open with focus on body: sign-in email, personal-token field, MFA setup code and the ai-chat composer are not focused on entry"
+  ],
+  [
+    "A5-059",
+    "P2",
+    "aria-keyboard-focus",
+    "new",
+    "probe:page-has-h1",
+    "proposed",
+    "Resource detail has no h1 and on a phone never shows the resource name; edit is headed \"Settings\""
+  ],
+  [
+    "A5-060",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "After a delete (both paths) and after Escape on the delete route, focus falls to the document body"
+  ],
+  [
+    "A5-061",
+    "P2",
+    "aria-keyboard-focus",
+    "new",
+    "probe:focus-after-navigation",
+    "proposed",
+    "After a client-side navigation focus stays on the body and nothing announces the new page"
+  ],
+  [
+    "A5-062",
+    "P2",
+    "accessible-name",
+    "existing",
+    "axe harness",
+    "existing",
+    "Header, top navigation and sidebar are three landmarks named \"Documentation\", plus unnamed nav and aside"
+  ],
+  [
+    "A5-063",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "A disabled ToggleGroup option is painted as a filled pill and reads as a second selected option"
+  ],
+  [
+    "A5-064",
+    "P2",
+    "example-content",
+    "new",
+    "example-data:placeholder-copy",
+    "gated-r1",
+    "EmptyState examples rank a placeholder 'Secondary Item' above the real 'Create Item' action"
+  ],
+  [
+    "A5-065",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "List error state says 'Try again' but gives no way to try again"
+  ],
+  [
+    "A5-066",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Price tags in card radios stretch to the description width and read as progress bars"
+  ],
+  [
+    "A5-067",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The two date pickers commit differently: DatePicker has an outline 'Apply' with an enter-arrow icon and no Cancel; DateRangePicker has Cancel + primary Apply"
+  ],
+  [
+    "A5-068",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "Media error states still say try again but offer nothing to press"
+  ],
+  [
+    "A5-069",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "PricingCard still reserves ~160px of empty slot under the CTA, keeps every plan CTA outline (even the Popular one), labels its CTA Label, and abbreviates per month as mon"
+  ],
+  [
+    "A5-070",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "DataGrid paints its first cell as selected at rest, before the user touches the grid"
+  ],
+  [
+    "A5-071",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Multi-series chart cards show 3 and 9 coloured lines with no legend and no time axis"
+  ],
+  [
+    "A5-072",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The log-level histograms paint Error, Warning, Info and Debug with categorical colours and no legend"
+  ],
+  [
+    "A5-073",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Metric panel still nests a bordered StatTile card inside each ChartCard"
+  ],
+  [
+    "A5-074",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Medium and large gauges still set the unit in the display numeral face, so 'ms' reads 'MS'"
+  ],
+  [
+    "A5-075",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Each dashboard widget is a framed StatTile inside a framed ChartCard: a card inside a card, two concentric borders per tile"
+  ],
+  [
+    "A5-076",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Split-panel header is sized with the marketing band gap token, so it is 96px tall on desktop around a 14px title"
+  ],
+  [
+    "A5-077",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Headings in model output are no bigger or bolder than the body; on a phone a top-level heading is smaller than the paragraph under it"
+  ],
+  [
+    "A5-078",
+    "P2",
+    "new-tab-link",
+    "new",
+    "probe:external-glyph-same-tab",
+    "gated-r1",
+    "\"Open\" shows the external-link icon but opens the side canvas in the same page"
+  ],
+  [
+    "A5-079",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Card title is the smallest text in the card and tool/agent name chips clip their descenders"
+  ],
+  [
+    "A5-080",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Callout body is set in a 14px UI label style with tight tracking, so a reading-length note looks cramped"
+  ],
+  [
+    "A5-081",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "DocHeading examples render outside DocProse, so every level is the same small body-size text"
+  ],
+  [
+    "A5-082",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The page-opening h1 is body-sized on phones (~20px) and the Default hero ships with no action"
+  ],
+  [
+    "A5-083",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "The product scene, the proof the band exists for, renders as a small picture in the middle of a large pane, with unreadable labels on phones"
+  ],
+  [
+    "A5-084",
+    "P2",
+    "data-integrity",
+    "new",
+    "unit test: avatar initials",
+    "proposed",
+    "Author avatars show the first two letters of the name instead of initials (Jane Doe -> JA)"
+  ],
+  [
+    "A5-085",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "In the facets layout the row description (text-body-lg) is set larger than the row title (text-heading-sm)"
+  ],
+  [
+    "A5-086",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "Submitted state is still a one-line 'We will be in touch.' banner over an empty half-page column"
+  ],
+  [
+    "A5-087",
+    "P2",
+    "layout-lines",
+    "new",
+    "probe:touching-controls",
+    "proposed",
+    "Quote's two actions still touch with no gap, and the attribution is indented 4px off the quote's edge"
+  ],
+  [
+    "A5-088",
+    "P2",
+    "layout-lines",
+    "existing",
+    "doubled-lines",
+    "existing",
+    "Illustration media still draws its own rounded border flush against the band frame, and is clipped at the right on phones"
+  ],
+  [
+    "A5-089",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "'Included' and 'not included' still differ only by a small grey glyph (check vs minus in the same circle)"
+  ],
+  [
+    "A5-090",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "A blank grey block still fills the third column, 410x664px, beside the subjects and the call to action"
+  ],
+  [
+    "A5-091",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Progress dialog still gives two counts for one moment: title 'Deploying 2 of 5…' while the filter says 'Deploying 3' and the line under the bar names the third setting"
+  ],
+  [
+    "A5-092",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "Function select opens already in an error state: the helper text is a red FieldError (role=alert, alert glyph) and the Select border is red before the user did anything"
+  ],
+  [
+    "A5-093",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Add column Type trigger still fuses the type and its description into one word: 'varcharVariable-length string with a limit' (fixed only in Create Table)"
+  ],
+  [
+    "A5-094",
+    "P2",
+    "contrast-theme",
+    "judgment",
+    "",
+    "judgment",
+    "Empty Key field shows 'API_TOKEN' as a near-black placeholder, so after submit it reads as filled while the error under it says 'This field is required.'"
+  ],
+  [
+    "A5-095",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "First-use skeleton rows overlap themselves: the description bar runs under the title bar and under the action placeholder, so the loading state looks broken"
+  ],
+  [
+    "A5-096",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Upload screen tells three progress stories at once and keeps saying 'Initializing' after a file failed; units switch between kB and KB"
+  ],
+  [
+    "A5-097",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "One failed period request renders a wall of red: every region repeats its own danger Alert and Retry (5 on Alerts, 6 on Configurable, 5 on Health score) plus a \"Couldn't load\" badge on every tile"
+  ],
+  [
+    "A5-098",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Home usage deltas (+12.4%, +3.8%, +6.2%, -1.5%) have no comparison label, unlike every other dashboard (\"vs previous 24 hours\")"
+  ],
+  [
+    "A5-099",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "Refetching dims only the charts; KPI tiles, their change tags and the Top hosts table keep the old period at full strength, with no spinner or \"Updating\" signal anywhere"
+  ],
+  [
+    "A5-100",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The same series changes colour across one block: Status 5xx is orange in the Analytics Status codes legend and red in the Metrics overview Status 5xx chart"
+  ],
+  [
+    "A5-101",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "An empty folder never shows its empty state: the '..' parent row counts as content, so the page reads 'Showing 1 to 1 of 1 entries' with no message"
+  ],
+  [
+    "A5-102",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Inverted hierarchy on the integration page is still there: the DocProse 'What it needs' h2 is about 1.5x the page title 'Waiting Room', and the overview repeats the header description word for word"
+  ],
+  [
+    "A5-103",
+    "P2",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "The required Reason field's placeholder is an unrelated sentence ('Search accepts quotes in free-text queries.'), and the error state shows the field empty although the failed submit needed a reason"
+  ],
+  [
+    "A5-104",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Every invocation log line still prints its level twice (INFO  INFO Invocation started)"
+  ],
+  [
+    "A5-105",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Every code block inside the docs prose paints a grey inline-code pill behind each line"
+  ],
+  [
+    "A5-106",
+    "P2",
+    "data-integrity",
+    "new",
+    "unit test: avatar initials",
+    "proposed",
+    "Avatars still show the first two letters of a full name, not initials"
+  ],
+  [
+    "A5-107",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Plan step prints every plan description twice, and the Enterprise card's tag and price float mid-card"
+  ],
+  [
+    "A5-108",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Chart images in the answer's ImageGallery are cropped to square tiles, cutting labels off the charts"
+  ],
+  [
+    "A5-109",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Deleting from the row menu and from the delete route still shows two different dialogs"
+  ],
+  [
+    "A5-110",
+    "P2",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Create Resource still describes a DNS domain and its primary action is \"Save\""
+  ],
+  [
+    "A5-111",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Each plan card still prints its description twice"
+  ],
+  [
+    "A5-112",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The right-to-left toggle uses an align-right icon that reads as a second menu button"
+  ],
+  [
+    "A5-113",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "The block preview is still below the fold, after the install command, intro prose, When-to-use cards and Related"
+  ],
+  [
+    "A5-114",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Example headings are smaller than the summaries under them"
+  ],
+  [
+    "A5-115",
+    "P2",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Block cards carry 40-80-word implementation inventories and no preview"
+  ],
+  [
+    "A5-116",
+    "P2",
+    "contrast-theme",
+    "judgment",
+    "",
+    "judgment",
+    "Shadow samples do not show the shadow in dark"
+  ],
+  [
+    "A5-117",
+    "P2",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Token pages list names and values but never say when to use each token; Z-index has no guidance at all"
+  ],
+  [
+    "A5-118",
+    "P2",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "Password example caps the password at 8 characters, a weak policy an app will copy"
+  ],
+  [
+    "A5-119",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "Copied examples delete rows and unbind a policy instantly, with no confirmation, undo or count"
+  ],
+  [
+    "A5-120",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "A falling Data offload is still painted green because the example sets inverse"
+  ],
+  [
+    "A5-121",
+    "P2",
+    "new-tab-link",
+    "new",
+    "probe:new-tab-unannounced",
+    "gated-r1",
+    "External links in model output and source lists open a new tab with no visual or spoken notice"
+  ],
+  [
+    "A5-122",
+    "P2",
+    "example-content",
+    "existing",
+    "example-copy test",
+    "existing",
+    "Doc examples use deprecated Azion product names (Edge Functions, Edge SQL, Edge Cache, Edge Application)"
+  ],
+  [
+    "A5-123",
+    "P2",
+    "other",
+    "new",
+    "lint:stretched-link-without-positioned-root",
+    "proposed",
+    "A linked FeatureItem stretches its click area and focus ring over the nearest positioned ancestor, and the examples hide it by wrapping it in div.relative"
+  ],
+  [
+    "A5-124",
+    "P2",
+    "new-tab-link",
+    "new",
+    "probe:new-tab-unannounced",
+    "gated-r1",
+    "'See success stories' opens a new tab with no visual or spoken notice"
+  ],
+  [
+    "A5-125",
+    "P2",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "Example uses real people's names as authors (Patrick Menoti, Marilia Bafutto Costa, Vitor Eltz)"
+  ],
+  [
+    "A5-126",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "The copied text is clipped in a one-line readonly input: the agent prompt shows 'Deploy this repository to Azion and g…' and the command 'npm create azion@' at 320"
+  ],
+  [
+    "A5-127",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "Danger-zone row clamps its description to two lines, so on a phone the resource name is cut to 'resource-…' and 'This cannot be undone.' never shows"
+  ],
+  [
+    "A5-128",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "Only the unsaved-changes state guards dirty edits; every other edit page with a SaveBar (and the whole function editor) loses unsaved work on a tab change, route change or reload"
+  ],
+  [
+    "A5-129",
+    "P2",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "Custom headers show an 'Authorization: Bearer' credential in clear text in a plain Textarea, visible to anyone looking at the screen and copied as-is into apps"
+  ],
+  [
+    "A5-130",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Each vital shows two different numbers under the same name and period: Page load time 1.24 s in the tile row and 2.34 s in the trend card below, both \"Last 24 hours\""
+  ],
+  [
+    "A5-131",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Same metric, two figures on one screen: the Status 5xx tile says 78.2K while the Status codes legend says Status 5xx 69.4K for the same 24 hours (Metrics overview: 76.6K vs 78.3K)"
+  ],
+  [
+    "A5-132",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "While events load, and after they fail to load, the Fields rail still claims a value count of 0 for every field"
+  ],
+  [
+    "A5-133",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "The no-match state still filters by a search the user cannot see: the filter field is empty while 'No integration matches this search' shows"
+  ],
+  [
+    "A5-134",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "The 'Edit rule' state still shows no rule editor: the builder drawer starts closed, so the frame is pixel-identical to the plain application list"
+  ],
+  [
+    "A5-135",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "The InCreateFlow state still renders an empty card: only \"Deployment · Cloning…\""
+  ],
+  [
+    "A5-136",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "Inline Teams picker commits a permission change on every click and stacks one toast per click"
+  ],
+  [
+    "A5-137",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Invite asks for email and teams only; every invitee silently becomes a Developer, while the page says access comes from teams"
+  ],
+  [
+    "A5-138",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "Turning 'Require MFA' off is instant, with no confirmation, toast or undo, while turning it on asks first"
+  ],
+  [
+    "A5-139",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "Create Team and Edit Team: Cancel and the breadcrumb leave without an unsaved-changes guard"
+  ],
+  [
+    "A5-140",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "'Apply to existing Deployment Settings' rewrites every setting's binding policy on Save with no count or confirmation"
+  ],
+  [
+    "A5-141",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "The 503 notice says \"Your credentials are fine\", which the app cannot know because the server never checked them"
+  ],
+  [
+    "A5-142",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "Sign-up answers \"This email is already registered\", letting anyone test which addresses have an account"
+  ],
+  [
+    "A5-143",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "After a failed production deployment a bare \"Retry\" next to Copy re-runs the approved deploy in one tap without restating what will run"
+  ],
+  [
+    "A5-144",
+    "P2",
+    "dead-or-fake-control",
+    "judgment",
+    "",
+    "judgment",
+    "Account menu items, most sidebar items, row-menu \"Clone\" and the focused-shell avatar still do nothing when chosen"
+  ],
+  [
+    "A5-145",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Profile shows a different person than the account menu and opens with required Email empty, so the first save always fails"
+  ],
+  [
+    "A5-146",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "A resource created seconds ago shows \"Created last week\", a Production deployment 1213275262 and framework Next.js"
+  ],
+  [
+    "A5-147",
+    "P2",
+    "code-quality-tooling",
+    "new",
+    "check:summary-prop-names",
+    "proposed",
+    "The DataTable default example tells readers to use a `border` prop; the prop is `bordered`"
+  ],
+  [
+    "A5-148",
+    "P2",
+    "example-content",
+    "new",
+    "example-data:placeholder-copy",
+    "gated-r1",
+    "The HeroSection example tells readers to \"Edit the props in the Controls panel\", which the docs site does not have"
+  ],
+  [
+    "A5-149",
+    "P2",
+    "performance",
+    "new",
+    "probe:dom-node-budget",
+    "proposed",
+    "A 13-logo marquee builds ~3,600 DOM nodes, 3,444 of them SVG, and animates the whole subtree"
+  ],
+  [
+    "A5-150",
+    "P2",
+    "performance",
+    "new",
+    "probe:dom-node-budget",
+    "proposed",
+    "The default band ships ~11,400 DOM nodes (10,536 SVG paths): the world-map illustrations draw every dot as a path, and the mobile and desktop layouts each mount their own copy"
+  ],
+  [
+    "A5-151",
+    "P2",
+    "performance",
+    "new",
+    "probe:docs-scroll-jank",
+    "proposed",
+    "Scrolling the DataTable docs page on a phone got worse: previews now mount during the scroll, 36 of 131 frames over 50 ms"
+  ],
+  [
+    "A5-152",
+    "P2",
+    "performance",
+    "existing",
+    "Lighthouse",
+    "existing",
+    "The docs catalog chunk (182 KB gzip) is preloaded on every page and every frame, 44% of initial JS"
+  ],
+  [
+    "A5-153",
+    "P2",
+    "performance",
+    "existing",
+    "Lighthouse",
+    "existing",
+    "Example frames are still a client-rendered SPA shell: FCP 2.6-3.2 s on a phone for a 200-node example"
+  ],
+  [
+    "A5-154",
+    "P2",
+    "performance",
+    "new",
+    "test:ssr-layout",
+    "proposed",
+    "AppLayout still paints the desktop rail first in a server-rendered app; the round-3 fix covers SPAs only"
+  ],
+  [
+    "A5-155",
+    "P2",
+    "performance",
+    "existing",
+    "Lighthouse",
+    "existing",
+    "Layout shifts remain on the dashboard block (CLS 0.163) and the DataTable docs page at desktop (CLS 0.176)"
+  ],
+  [
+    "A5-156",
+    "P2",
+    "performance",
+    "existing",
+    "Lighthouse",
+    "existing",
+    "foundations/color still blocks a phone for 1.6 s in one task"
+  ],
+  [
+    "A5-157",
+    "P2",
+    "performance",
+    "new",
+    "probe:dom-node-budget",
+    "proposed",
+    "Dotted-map illustrations still draw every dot as its own SVG path (about 5,100 nodes each)"
+  ],
+  [
+    "A5-158",
+    "P2",
+    "performance",
+    "new",
+    "check:svg-path-budget",
+    "proposed",
+    "The America Movil logo is still 1,603 paths and 258 KB, drawn twice by the marquee"
+  ],
+  [
+    "A5-159",
+    "P2",
+    "performance",
+    "existing",
+    "size",
+    "existing",
+    "DatePicker costs 42.3 KB gzip and DateRangePicker 53.2 KB"
+  ],
+  [
+    "A5-160",
+    "P2",
+    "performance",
+    "existing",
+    "Lighthouse",
+    "existing",
+    "Docs pages still use under 10% of the CSS they load"
+  ],
+  [
+    "A5-161",
+    "P2",
+    "code-quality-tooling",
+    "existing",
+    "naming (testid)",
+    "existing",
+    "14 public sub-components still derive their test id from the parent (open since round 3)"
+  ],
+  [
+    "A5-162",
+    "P2",
+    "code-quality-tooling",
+    "new",
+    "check:pack-license",
+    "proposed",
+    "@aziontech/webkit and @aziontech/webkit-mcp still publish without a LICENSE file (open since round 3)"
+  ],
+  [
+    "A5-163",
+    "P2",
+    "code-quality-tooling",
+    "judgment",
+    "",
+    "judgment",
+    "HoverCard tests still race real timers and the shared pointer (open since round 4)"
+  ],
+  [
+    "A5-164",
+    "P2",
+    "code-quality-tooling",
+    "existing",
+    "check:blocks variant-fork",
+    "existing",
+    "Sibling block variants still copy each other; the new variant-fork check compares only with the primary (partly fixed)"
+  ],
+  [
+    "A5-165",
+    "P2",
+    "rtl-bidi",
+    "new",
+    "probe:unisolated-value",
+    "gated-r1",
+    "Under dir=rtl the URL addons render as '//:https' and 'com.'"
+  ],
+  [
+    "A5-166",
+    "P2",
+    "rtl-bidi",
+    "new",
+    "probe:unisolated-value",
+    "gated-r1",
+    "In right-to-left the price flips to 20$ with the period before it (mon / 20$)"
+  ],
+  [
+    "A5-167",
+    "P2",
+    "rtl-bidi",
+    "existing",
+    "rtl suite",
+    "existing",
+    "In right-to-left the audio time labels swap sides around a seek bar that stays left-to-right (0:01 ... 0:00)"
+  ],
+  [
+    "A5-168",
+    "P2",
+    "rtl-bidi",
+    "existing",
+    "rtl suite",
+    "existing",
+    "A ConfigProvider used only for now/timeZone stamps dir=ltr and turns a right-to-left page back to left-to-right"
+  ],
+  [
+    "A5-169",
+    "P2",
+    "rtl-bidi",
+    "new",
+    "probe:unisolated-value",
+    "gated-r1",
+    "In right-to-left durations read backwards, span names lose their start, and log lines show only their ends"
+  ],
+  [
+    "A5-170",
+    "P2",
+    "rtl-bidi",
+    "new",
+    "probe:unisolated-value",
+    "gated-r1",
+    "In right-to-left the figure, its prefix and its unit swap places and the '<' mirrors into '>', inverting the claim"
+  ],
+  [
+    "A5-171",
+    "P2",
+    "rtl-bidi",
+    "new",
+    "probe:unisolated-value",
+    "gated-r1",
+    "Signed deltas, \"x of y\" ratios, units and wildcard hosts still reorder under dir=rtl: \"+10.5%\" reads \"10.5%+\", \"110 GB\" reads \"GB 110\", \"18 of 30\" reads \"of 30 18\", \"*.preview.example.com\" reads \"preview.example.com.*\""
+  ],
+  [
+    "A5-172",
+    "P2",
+    "rtl-bidi",
+    "new",
+    "probe:unisolated-value",
+    "gated-r1",
+    "In right-to-left, folder names, sizes and the path crumb are reordered by bidi ('/logs', '/20260610093012', 'B 64', '…e-assets'), and the Last modified column is cut at its start"
+  ],
+  [
+    "A5-173",
+    "P2",
+    "rtl-bidi",
+    "existing",
+    "rtl suite",
+    "existing",
+    "In right-to-left on a phone, log lines open scrolled to their end and step summaries lose their start"
+  ],
+  [
+    "A5-174",
+    "P2",
+    "rtl-bidi",
+    "new",
+    "probe:unisolated-value",
+    "gated-r1",
+    "Numbers flip in right-to-left: '184.20 $' amounts and 'weeks ago 2' / 'months ago 2' relative times"
+  ],
+  [
+    "A5-175",
+    "P2",
+    "rtl-bidi",
+    "existing",
+    "rtl suite",
+    "existing",
+    "In right-to-left the navigation drawer opens from the left edge while its menu button sits on the right"
+  ],
+  [
+    "A5-176",
+    "P2",
+    "security-supply-chain",
+    "new",
+    "check:gh-settings ruleset",
+    "proposed",
+    "SECURITY.md still sends reporters to private vulnerability reporting, which is off; Dependabot alerts still off and npm dependencies have no Dependabot entry (both deferred into the 6.0 release step)"
+  ],
+  [
+    "A5-177",
+    "P2",
+    "security-supply-chain",
+    "existing",
+    "check:workflows",
+    "existing",
+    "Deploy job still downloads and runs the Azion CLI with no checksum or version pin, then hands it the personal token inline"
+  ],
+  [
+    "A5-178",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "A field's format hint disappears when its error appears, leaving only 'This value doesn't match the expected format.'"
+  ],
+  [
+    "A5-179",
+    "P2",
+    "accessible-name",
+    "new",
+    "lint:field-without-label",
+    "proposed",
+    "Slider examples show no label and no current value: dragging gives no number to read"
+  ],
+  [
+    "A5-180",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "A region view keeps the region's aspect ratio at any width: South America at 1280 is 2,077 px tall, legend two screens down"
+  ],
+  [
+    "A5-181",
+    "P2",
+    "contrast-theme",
+    "new",
+    "lint:text-input-border-token",
+    "proposed",
+    "Type-to-confirm field is a hand-rolled input with a near-invisible outline in dark and no mismatch message"
+  ],
+  [
+    "A5-182",
+    "P2",
+    "responsive-layout",
+    "new",
+    "probe:line-length",
+    "proposed",
+    "At 1920 the reading column is about 876px, well over 100 characters per line of 16px prose"
+  ],
+  [
+    "A5-183",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On wide screens the CTA buttons sit ~700px away from the promise they answer"
+  ],
+  [
+    "A5-184",
+    "P2",
+    "responsive-layout",
+    "new",
+    "probe:line-length",
+    "proposed",
+    "FeatureItem and Quote body copy runs the full container width, ~130-150 characters a line on desktop"
+  ],
+  [
+    "A5-185",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "On desktop the hover layout shows three bare logo tiles; the customer claims and 'Read story' only appear on hover or focus, with no cue that anything is there"
+  ],
+  [
+    "A5-186",
+    "P2",
+    "overflow-clipped",
+    "new",
+    "probe:clipped-content",
+    "proposed",
+    "At 1280 the workload console scene is clipped at the bottom: the second Domain and the Firewall cards are cut mid-row"
+  ],
+  [
+    "A5-187",
+    "P2",
+    "overflow-clipped",
+    "new",
+    "probe:offscreen-control",
+    "gated-r1",
+    "With reduced motion on desktop, stages 4 and 5 still sit off-screen in a strip with no scrollbar and no peek"
+  ],
+  [
+    "A5-188",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "A failed create is still reported only by a toast, and the same error twice raises nothing"
+  ],
+  [
+    "A5-189",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "The failure toast lands on top of the docked deploy bar's Cancel and Deploy release buttons, and on a phone the bar takes 145-190px"
+  ],
+  [
+    "A5-190",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Step 1's search and policy list are still centred in a narrow column off the step heading's edge, and Next sits below the fold at 1280x800"
+  ],
+  [
+    "A5-191",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Protocol usage's three card radios are squeezed into the 256px field cell, making a 300px-tall row with an empty left half"
+  ],
+  [
+    "A5-192",
+    "P2",
+    "overflow-clipped",
+    "new",
+    "probe:clipped-content",
+    "proposed",
+    "At 1280 the Recent activity table clips its last column mid-word (\"jane.doe@exampl\") at the card edge, on desktop"
+  ],
+  [
+    "A5-193",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "Folder path breadcrumb still truncates to 'acme-ass…' even on a 1920 screen with the row empty"
+  ],
+  [
+    "A5-194",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "'/' focuses the search on five view blocks (card, table, file browser, marketplace, template browser) but does nothing on four that also have a search field"
+  ],
+  [
+    "A5-195",
+    "P2",
+    "aria-keyboard-focus",
+    "new",
+    "probe:nav-current-marked",
+    "proposed",
+    "The docs rail still does not mark the page you are on"
+  ],
+  [
+    "A5-196",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "'Compare what each tier includes' drawer stacks the tiers vertically at every width, so comparing means scrolling and remembering"
+  ],
+  [
+    "A5-197",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "At 1280 the non-modal drawer still covers the right column of the workload page it is meant to sit beside"
+  ],
+  [
+    "A5-198",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "With a key saved the key field is empty with no placeholder and Save key stays the orange primary, even while Testing, so the screen reads as unsaved"
+  ],
+  [
+    "A5-199",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "Unknown URLs still redirect silently to /resources: no not-found page, and the mistyped URL is lost"
+  ],
+  [
+    "A5-200",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "Ctrl/Cmd+S does nothing on the edit page although Profile settings honours it"
+  ],
+  [
+    "A5-201",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "At 1280 the sidebar plus the On-this-page column leave a 578px article: tables truncate and block previews render their phone layout"
+  ],
+  [
+    "A5-202",
+    "P2",
+    "responsive-layout",
+    "new",
+    "probe:active-nav-in-view",
+    "proposed",
+    "The sidebar never scrolls to the current page, so the active item is off-screen"
+  ],
+  [
+    "A5-203",
+    "P2",
+    "responsive-layout",
+    "new",
+    "probe:line-length",
+    "proposed",
+    "Foundation prose runs ~111 characters per line at 1280"
+  ],
+  [
+    "A5-204",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "Long foundation pages have no \"On this page\", no heading anchors and no copy button on code fences; component pages lose their TOC below xl"
+  ],
+  [
+    "A5-205",
+    "P2",
+    "truncation",
+    "new",
+    "probe:mid-word-break",
+    "proposed",
+    "Icon names break at arbitrary letters: \"applicatio-n-accelerato-r\", \"certificat e-manager\", \"orchestrat or\""
+  ],
+  [
+    "A5-206",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "ToggleGroup truncates option labels on a phone instead of wrapping or stacking"
+  ],
+  [
+    "A5-207",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "HighlightButton has no touch-target extension: small is 28 px and medium 32 px tall on a phone"
+  ],
+  [
+    "A5-208",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone every dialog becomes a full-height page, even a two-line confirmation"
+  ],
+  [
+    "A5-209",
+    "P2",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "On a touch phone the dropzone leads with 'Drop files to upload', a gesture the phone cannot do"
+  ],
+  [
+    "A5-210",
+    "P2",
+    "dead-or-fake-control",
+    "judgment",
+    "",
+    "judgment",
+    "Tapping a Hint on a touch phone shows nothing: the info glyph is a dead button on mobile"
+  ],
+  [
+    "A5-211",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "On touch, each segment's 44px hit area overlaps its neighbour, so tapping the edge of 'System' selects 'Dark'"
+  ],
+  [
+    "A5-212",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Monospace zone file wraps mid-record on a phone, breaking the columns it exists to show"
+  ],
+  [
+    "A5-213",
+    "P2",
+    "other",
+    "new",
+    "lint:identifier-input-autocapitalize",
+    "proposed",
+    "Key and identifier fields leave autocapitalize on, so phones type 'Team' for a 'team' tag key"
+  ],
+  [
+    "A5-214",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "+33 trigger is a 31x20 target on a phone, and a tap moves focus into the search so the keyboard covers the list"
+  ],
+  [
+    "A5-215",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "AvatarGroup +N is 32x32 (24x24 small) on a phone with no coarse hit area, and small two-letter initials are clipped by the next avatar"
+  ],
+  [
+    "A5-216",
+    "P2",
+    "dead-or-fake-control",
+    "judgment",
+    "",
+    "judgment",
+    "A tap on the Hint glyph shows nothing on a phone; the help text needs a long press nobody knows about"
+  ],
+  [
+    "A5-217",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "application-version mockup breaks at phone width: breadcrumb wraps one syllable per line and tab labels spill out of their pills"
+  ],
+  [
+    "A5-218",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "On a phone a folder opens only from its 16 x 30 px chevron; tapping the folder row does nothing"
+  ],
+  [
+    "A5-219",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Page buttons on a phone are 28 px wide and abut each other; the touch span only grows them vertically"
+  ],
+  [
+    "A5-220",
+    "P2",
+    "overflow-clipped",
+    "new",
+    "probe:offscreen-control",
+    "gated-r1",
+    "On a phone the chart tooltip runs off the left edge: the time and the series swatches are cut"
+  ],
+  [
+    "A5-221",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone the metric names still truncate to 'Blocked …', 'Cache …', 'Origin la…' while the sparkline keeps its width"
+  ],
+  [
+    "A5-222",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the 90-day tracker is a field of 3 px hairlines with no dates, and the empty tracker is a wordless grey bar"
+  ],
+  [
+    "A5-223",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "The split diff keeps two ~150 px columns on a phone, so the changed values themselves are cut"
+  ],
+  [
+    "A5-224",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Stacked on a phone, the editor diff splits one fixed height into two ~55 px panes that cut the changed lines"
+  ],
+  [
+    "A5-225",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone span names truncate to 4-10 characters, so the waterfall cannot be read without opening each span"
+  ],
+  [
+    "A5-226",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone the parent crumb shrinks to 2-3 letters ('Pag…', 'Bu…') while the current page keeps the width, so the way back is unreadable"
+  ],
+  [
+    "A5-227",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the actions slot keeps its width and leaves the section tabs about 160px: one and a half tabs visible"
+  ],
+  [
+    "A5-228",
+    "P2",
+    "touch-target",
+    "new",
+    "lint:drag-handle-touch-action",
+    "proposed",
+    "Split-panel resize handle has no touch-action: none and only a 20px hit band, so a finger drag pans the page instead of resizing"
+  ],
+  [
+    "A5-229",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "SettingsGroup's collapse toggle is 19px tall and its copy-link button 20x20 on a touch phone"
+  ],
+  [
+    "A5-230",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone a sub-menu has no room beside its parent and is drawn on top of it, hiding the item that opened it"
+  ],
+  [
+    "A5-231",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Shell controls that are not IconButtons are still 16-32px on a phone"
+  ],
+  [
+    "A5-232",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "At 768 the compact Console header still hides the breadcrumb trail and the Agent button though most of the bar is empty"
+  ],
+  [
+    "A5-233",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Disclosure triggers are 18px tall and citation markers 16x12 on touch"
+  ],
+  [
+    "A5-234",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "Enter always sends on a phone, so a multi-line prompt cannot be typed on a soft keyboard"
+  ],
+  [
+    "A5-235",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "History rows are 32px tall on touch"
+  ],
+  [
+    "A5-236",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the editable JSON arguments soft-wrap, losing indentation and splitting URLs mid-word"
+  ],
+  [
+    "A5-237",
+    "P2",
+    "overflow-clipped",
+    "new",
+    "probe:clipped-content",
+    "proposed",
+    "At 320 the 'DOCS' badge is clipped under the search button"
+  ],
+  [
+    "A5-238",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Below 1280 the 'On this page' outline and the aside slot (call to action) disappear with nothing in their place"
+  ],
+  [
+    "A5-239",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "On a phone most docs controls are 26-32px, under the WebKit 40px touch floor"
+  ],
+  [
+    "A5-240",
+    "P2",
+    "overflow-clipped",
+    "new",
+    "probe:clipped-content",
+    "proposed",
+    "On a phone the Hero bottom window collapses to a sliver and cuts its own text in half"
+  ],
+  [
+    "A5-241",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone ~250px of decorative dots push the customer proof below the first screen, and the logos fall into uneven pairs"
+  ],
+  [
+    "A5-242",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "MediaSplit examples teach 28px band actions, under the 40px floor and smaller than every other marketing CTA"
+  ],
+  [
+    "A5-243",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the console mock-ups reflow into a cramped, clipped screen instead of scaling as a picture"
+  ],
+  [
+    "A5-244",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "The only way to stop moving content on touch is a 28x28 pause button"
+  ],
+  [
+    "A5-245",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "The showcase view switcher is still 30px tall on phones"
+  ],
+  [
+    "A5-246",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Below lg the share links, community links, Copy page menu and table of contents disappear entirely"
+  ],
+  [
+    "A5-247",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "At 768 the second story cell is ~180px wide: the claim wraps to six lines and the 'Read the case study' chevron runs into the cell border"
+  ],
+  [
+    "A5-248",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "Support glyphs (check, half circle, dash) have no visible legend; their meaning lives only in a tooltip on a non-focusable icon that touch and keyboard users cannot open"
+  ],
+  [
+    "A5-249",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "On phones the category filter buttons are 22px tall and touch each other, under the 24px WCAG 2.2 minimum; the search field is 30px"
+  ],
+  [
+    "A5-250",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Tablet (768) gets the phone layout: one full-width column with a ~380px-tall cover per article, so three articles take ~1,900px"
+  ],
+  [
+    "A5-251",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On phones the edge fade lies over the only visible card and washes out the end of its lines ('faster', 'size'), and no next card peeks in"
+  ],
+  [
+    "A5-252",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "At 320 the view switcher truncates its own labels to 'Worklo…' and 'Deploy…'"
+  ],
+  [
+    "A5-253",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On phones the lead form still starts ~650px down, below the four feature rows"
+  ],
+  [
+    "A5-254",
+    "P2",
+    "other",
+    "new",
+    "lint:autocomplete-tokens",
+    "proposed",
+    "First name, last name and company fields still carry no autocomplete token"
+  ],
+  [
+    "A5-255",
+    "P2",
+    "overflow-clipped",
+    "new",
+    "probe:clipped-content",
+    "proposed",
+    "Topology scene is still cropped on phones: side nodes cut at both screen edges"
+  ],
+  [
+    "A5-256",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Below lg the posting still loses its title, facts and Apply link; the phone page opens on 'About Acme'"
+  ],
+  [
+    "A5-257",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On phones the templates still sit in a fixed 576px inner scroll box; the third card fades out mid-sentence"
+  ],
+  [
+    "A5-258",
+    "P2",
+    "keyboard-hint-touch",
+    "new",
+    "probe:kbd-on-touch",
+    "gated-r1",
+    "The CTRL ENTER keycap is still printed inside primary buttons on touch phones and stays full-contrast on disabled buttons (fixed only in create-release-impact)"
+  ],
+  [
+    "A5-259",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Several controls in the create flows are under 24px tall on a phone"
+  ],
+  [
+    "A5-260",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone the header breadcrumb truncates both crumbs to a few letters ('St… › N…', 'Doma… › Create Do…'), so the page title is unreadable"
+  ],
+  [
+    "A5-261",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone the environment-variable Key/Value rows still squeeze the label into the addon and truncate the key"
+  ],
+  [
+    "A5-262",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "Arguments field card header squeezes the field's own name to nothing: at 320/390 'defaultFormat' disappears, at 768 it reads 'defaul…' while five actions and a Required tag keep full width"
+  ],
+  [
+    "A5-263",
+    "P2",
+    "other",
+    "new",
+    "lint:identifier-input-autocapitalize",
+    "proposed",
+    "Typed-name confirmation field has no autocapitalize=off / autocorrect=off, so a phone keyboard turns 'resource-01' into 'Resource-01' and Delete stays disabled with no hint why"
+  ],
+  [
+    "A5-264",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "On touch screens every section heading gets a 20x20 'Copy link' button 4px from the 20x20 Hint glyph, whose 44px coarse-pointer hit area covers it"
+  ],
+  [
+    "A5-265",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Test run result is trapped in a fixed-height inner pane: on a phone only the 'Trace' label shows and the page below it is empty; at 1280 the trace shows two rows"
+  ],
+  [
+    "A5-266",
+    "P2",
+    "responsive-layout",
+    "new",
+    "probe:active-tab-in-view",
+    "proposed",
+    "On a phone the active 'Settings' tab is scrolled out of the tab strip, so the page never shows where the user is"
+  ],
+  [
+    "A5-267",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Outcome toast repeats the on-page Alert (same message, same Edit / Redeploy actions) and on a phone sits on top of the failed 'Routing rules' step and its error log"
+  ],
+  [
+    "A5-268",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the dashboard tables still show only the first one to three columns; the deciding figure (Risk score, Requests, Amount, Verdict, Blocked requests) is off-screen or cut mid-glyph"
+  ],
+  [
+    "A5-269",
+    "P2",
+    "responsive-layout",
+    "new",
+    "probe:overlapping-axis-labels",
+    "proposed",
+    "X-axis month labels still collide at phone width: \"Oct 2025Feb 2026\" in LTR and \"Jan 2026Oct 2025\" in RTL"
+  ],
+  [
+    "A5-270",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Edit layout on a phone: every card is full width, yet edit mode shows \"8/12\" span tags and 24 px corner resize handles that change nothing visible, and the drag handle still relies on native HTML drag and drop"
+  ],
+  [
+    "A5-271",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the error toast sits on top of the sticky SaveBar and covers both Save and Discard, the two actions the user needs next"
+  ],
+  [
+    "A5-272",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Touch targets stay below the WebKit 40 px floor on a phone, and the 1h/6h/24h ToggleGroup items (37x22) also miss WCAG 24 px with no spacing"
+  ],
+  [
+    "A5-273",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Below xl the Open alerts rail drops to the very bottom, after six service tiles and both charts, so an on-call engineer on a phone scrolls past everything to reach the open alerts"
+  ],
+  [
+    "A5-274",
+    "P2",
+    "overflow-clipped",
+    "new",
+    "probe:page-overflow",
+    "gated-r1",
+    "Floating upload card on a phone still runs past the right screen edge: border, padding and the cancel (x) buttons are cut"
+  ],
+  [
+    "A5-275",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "Opening an event on a phone still moves focus into 'Search in this event', which pops the keyboard over the event"
+  ],
+  [
+    "A5-276",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the query field is still squeezed to half width beside the action icons, so the query 'level = Error AND host = api.example.com' shows only 'level = Error'"
+  ],
+  [
+    "A5-277",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "The install error toast still lands on top of the open drawer: on a phone it hides the Application field, on desktop it covers the field and the footer"
+  ],
+  [
+    "A5-278",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone the primary 'Run query' button is still clipped to 'Run qu' while History, Prettify and Templates keep full labels; the Results search collapses to a 30px icon box"
+  ],
+  [
+    "A5-279",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the resource table still shows Name and a clipped sliver of Domains; Status and Last modified sit off-screen behind a horizontal scroll"
+  ],
+  [
+    "A5-280",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "At tablet width the WAF tuning table truncates IP addresses, countries and paths inside their chips ('198.51.100…', 'United …', '/api/v1/se…'), so the operator cannot read what they are about to allow"
+  ],
+  [
+    "A5-281",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "'+N' chips that reveal the rest of a cell are still 23-30 x 20 px on a touch phone, wedged between a link and a copy button"
+  ],
+  [
+    "A5-282",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone the trace span names cut to 6-8 characters, so the waterfall cannot be read"
+  ],
+  [
+    "A5-283",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "The Skipped tag is still squeezed to \"kippe\" on a phone"
+  ],
+  [
+    "A5-284",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone the checklist drawer still cuts each step explanation to two lines with an ellipsis"
+  ],
+  [
+    "A5-285",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the version-history pane still splits the screen and crushes the page to ~80px"
+  ],
+  [
+    "A5-286",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "Creation top bar still truncates both crumbs on a phone"
+  ],
+  [
+    "A5-287",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Upgrade checkout opens scrolled past its order summary: the price is off-screen when the user lands"
+  ],
+  [
+    "A5-288",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the account tables show the name and one clipped column: status, amount, date and role sit off-screen"
+  ],
+  [
+    "A5-289",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Touch targets stay desktop-sized on phones: 32px toolbar icons, 28px sort, copy, row-menu and pager buttons"
+  ],
+  [
+    "A5-290",
+    "P2",
+    "other",
+    "new",
+    "probe:password-without-username-field",
+    "proposed",
+    "The password step has no username field, so password managers cannot pair the saved password with the account"
+  ],
+  [
+    "A5-291",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone MFA setup only says \"scan this code\"; the otpauth URI it already builds is never offered as a link to an authenticator on the same device"
+  ],
+  [
+    "A5-292",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Standalone link-style actions are 17-19 px tall on a phone, under the WebKit 40 px floor"
+  ],
+  [
+    "A5-293",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone and a tablet the list shows only Name and Domains; Status and Last modified are gone and the +N domain chip is clipped to a sliver"
+  ],
+  [
+    "A5-294",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "The floating demo-controls button still covers real controls: the sidebar account trigger on desktop and Discard on Settings on a phone"
+  ],
+  [
+    "A5-295",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Below 640px the language switch disappears and the navigation drawer does not offer it"
+  ],
+  [
+    "A5-296",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Touch header controls are 32x32, under the WebKit 40px floor"
+  ],
+  [
+    "A5-297",
+    "P2",
+    "overflow-clipped",
+    "new",
+    "probe:overlapping-header-items",
+    "proposed",
+    "At 320 the WEBKIT brand chip runs under the search button"
+  ],
+  [
+    "A5-298",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "The blocks filter shows a blank page when nothing matches"
+  ],
+  [
+    "A5-299",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Search on a phone uses less than half the sheet, and title matches in Blocks sit below every weak component match"
+  ],
+  [
+    "A5-300",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone, markdown tables break code tokens one or two letters per line"
+  ],
+  [
+    "A5-301",
+    "P3",
+    "accessible-name",
+    "existing",
+    "axe harness",
+    "existing",
+    "Command listbox has no accessible name, and keyboard hints (ESC, CTRL K) show on touch phones"
+  ],
+  [
+    "A5-302",
+    "P3",
+    "aria-keyboard-focus",
+    "new",
+    "probe:focus-order-vs-visual",
+    "proposed",
+    "On a narrow bar Save is drawn above Discard but Tab reaches Discard first"
+  ],
+  [
+    "A5-303",
+    "P3",
+    "aria-keyboard-focus",
+    "new",
+    "probe:error-without-aria-invalid",
+    "proposed",
+    "The error example shows 'This field is required.' under an input that is not marked invalid and whose placeholder looks like a typed value"
+  ],
+  [
+    "A5-304",
+    "P3",
+    "new-tab-link",
+    "new",
+    "probe:new-tab-unannounced",
+    "gated-r1",
+    "Links that open a new tab do not say so: article share/community links, contact-hub channel tiles, external links in FAQ answers"
+  ],
+  [
+    "A5-305",
+    "P3",
+    "aria-keyboard-focus",
+    "existing",
+    "component test",
+    "existing",
+    "Menu button gives no expanded/popup state, and the banner and both navs are all named 'Azion'"
+  ],
+  [
+    "A5-306",
+    "P3",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "Each band still gives two tab stops to the same URL; the five actions are all named 'Learn more'"
+  ],
+  [
+    "A5-307",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "'Name is required.' is a Field.Description tinted red, while the criteria error below is a Field.Error with an icon: two error looks in one drawer"
+  ],
+  [
+    "A5-308",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The read-only Client ID looks exactly like an editable field and has no copy action, though its description says to quote it in support tickets; Manage GitHub opens a new tab with no notice"
+  ],
+  [
+    "A5-309",
+    "P3",
+    "new-tab-link",
+    "new",
+    "probe:new-tab-unannounced",
+    "gated-r1",
+    "The Documentation header button still opens a new tab without saying so, while the table's domain links do announce '(opens in a new tab)'"
+  ],
+  [
+    "A5-310",
+    "P3",
+    "aria-keyboard-focus",
+    "existing",
+    "axe harness",
+    "existing",
+    "On desktop the resource name lives only in the breadcrumb; the page starts at its tabs"
+  ],
+  [
+    "A5-311",
+    "P3",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "The \"+7\" domains trigger is a 22x24 span button"
+  ],
+  [
+    "A5-312",
+    "P3",
+    "aria-keyboard-focus",
+    "existing",
+    "component test",
+    "existing",
+    "Inline card edit ignores Esc, and the disabled Change button gives no reason"
+  ],
+  [
+    "A5-313",
+    "P3",
+    "new-tab-link",
+    "new",
+    "probe:new-tab-unannounced",
+    "gated-r1",
+    "Documentation buttons open a new tab with no visible or announced warning"
+  ],
+  [
+    "A5-314",
+    "P3",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "An empty submit on Create leaves focus on the Save button instead of the first invalid field"
+  ],
+  [
+    "A5-315",
+    "P3",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "Table rows ignore arrow keys; moving through 8 rows takes ~4 Tab stops per row"
+  ],
+  [
+    "A5-316",
+    "P3",
+    "new-tab-link",
+    "new",
+    "probe:new-tab-unannounced",
+    "gated-r1",
+    "Links that open a new tab do not say so"
+  ],
+  [
+    "A5-317",
+    "P3",
+    "aria-keyboard-focus",
+    "new",
+    "probe:toc-target-not-heading",
+    "proposed",
+    "\"How it is built\" is in the On-this-page list but is a details summary, not a heading"
+  ],
+  [
+    "A5-318",
+    "P3",
+    "example-content",
+    "new",
+    "example-data:placeholder-copy",
+    "gated-r1",
+    "Placeholder and Title Case copy still ships in copyable examples"
+  ],
+  [
+    "A5-319",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Disabled CopyPromptButton keeps its dark fill while every other disabled button turns grey"
+  ],
+  [
+    "A5-320",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Multi-line tooltip text is centred, which makes a three-line message ragged on both sides"
+  ],
+  [
+    "A5-321",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Empty file size reads '0 byte' instead of '0 bytes'"
+  ],
+  [
+    "A5-322",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Placements example puts the hints in the top-left corner, so 'top' and 'start' flip and the labels contradict where the tooltip appears"
+  ],
+  [
+    "A5-323",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Compact language switcher labels languages with country codes (US, BR, SA)"
+  ],
+  [
+    "A5-324",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Repeat section's add button says 'Add new item' instead of naming the thing ('Add rule')"
+  ],
+  [
+    "A5-325",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Required marker shows in the stacked phone layout but not in the desktop column header"
+  ],
+  [
+    "A5-326",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Disabled theme switcher looks the same as the enabled one"
+  ],
+  [
+    "A5-327",
+    "P3",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "Invalid examples show a red border and no message"
+  ],
+  [
+    "A5-328",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Tutorial example shows three orange primary buttons at once (New service, Deploy, Start tutorial)"
+  ],
+  [
+    "A5-329",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Mockup and example copy still in Title Case (Create Workload, Last Modified, Main Settings)"
+  ],
+  [
+    "A5-330",
+    "P3",
+    "example-content",
+    "new",
+    "example-data:placeholder-copy",
+    "gated-r1",
+    "Card examples still ship placeholder copy (Card Title, Card body content) and a footer whose Save is the same outline as Cancel"
+  ],
+  [
+    "A5-331",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Currency symbol is spaced from the figure at small and medium ($ 20) but tight at large ($20)"
+  ],
+  [
+    "A5-332",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Log viewer inside the accordion reserves about 240px of empty space under 4 lines, and the copy button sits over the first log line"
+  ],
+  [
+    "A5-333",
+    "P3",
+    "example-content",
+    "new",
+    "example-data:placeholder-copy",
+    "gated-r1",
+    "Eyebrow examples still label themselves OVERLINE TEXT; Impeccable bans eyebrows above headings outright"
+  ],
+  [
+    "A5-334",
+    "P3",
+    "example-content",
+    "new",
+    "example-data:placeholder-copy",
+    "gated-r1",
+    "Item examples still read Basic Item / A simple item with title and description with an Action button; others use Title Case (Customize Domain, Security Alert)"
+  ],
+  [
+    "A5-335",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "KeyValueList shows the same workload three ways: the Domain link is smaller than every other value, Status loses its dot in Markdown and page JSON, and split labels are Title Case"
+  ],
+  [
+    "A5-336",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Property suggestions repeat 'Properties' on every row and, at desktop width, sit ~900 px from their name"
+  ],
+  [
+    "A5-337",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The applied-count badge still sits on the last letter of the small Filter button"
+  ],
+  [
+    "A5-338",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The four move controls are bare arrows, and 'move all' uses the download glyph"
+  ],
+  [
+    "A5-339",
+    "P3",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "Chart and bar-list errors offer no retry, and the two look unrelated"
+  ],
+  [
+    "A5-340",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The 'Normal range' band label is still crossed by the series line"
+  ],
+  [
+    "A5-341",
+    "P3",
+    "example-content",
+    "new",
+    "example-data:placeholder-copy",
+    "gated-r1",
+    "Example tabs still read 'Javascript' / 'Typescript' and the file is 'file name.js'"
+  ],
+  [
+    "A5-342",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "In a disabled filter the Match all / Match any toggle keeps full-contrast text and looks operable"
+  ],
+  [
+    "A5-343",
+    "P3",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "The empty table says 'Get started by creating your first resource' but offers no way to create one"
+  ],
+  [
+    "A5-344",
+    "P3",
+    "example-content",
+    "existing",
+    "example-data:retired-product-name",
+    "existing",
+    "Footer example uses retired product names and Title Case status copy"
+  ],
+  [
+    "A5-345",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "'Copy link to this section' uses the copy glyph in Subheader but the link glyph in SettingsGroup"
+  ],
+  [
+    "A5-346",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "An inline sub-menu trigger never shows its icon, so its label starts 32px before the labels of the icon rows around it"
+  ],
+  [
+    "A5-347",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "In edit mode each widget's move handle is the hamburger 'menu' icon, and the '6/12' span badge still shows on a phone where every widget is one column"
+  ],
+  [
+    "A5-348",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "NavigationMenu example: the Solutions panel is a two-column grid with one column, leaving half the 640px panel empty; triggers are 37px tall on touch"
+  ],
+  [
+    "A5-349",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The same 'Preview' tag on SQL Database is a solid orange pill in the Sidebar examples and a blue info pill in ConsoleLayout"
+  ],
+  [
+    "A5-350",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The collapse example toggles the pane with a bare unstyled <button>, reading as plain centered text"
+  ],
+  [
+    "A5-351",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "A citation marker wraps onto a line of its own, away from the claim it supports"
+  ],
+  [
+    "A5-352",
+    "P3",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "The empty history is a single muted line that teaches nothing"
+  ],
+  [
+    "A5-353",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Three small polish defects still render: prompt first-line indent, 'Last updated Updated this morning', full-width rail CTA"
+  ],
+  [
+    "A5-354",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Callout 'note' and 'info' render identically, while the example calls note 'a neutral aside'"
+  ],
+  [
+    "A5-355",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The quote's name and role sit ~4px inside the text edge and 16px apart, reading as two separate items"
+  ],
+  [
+    "A5-356",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "When an eyebrow label wraps on a phone, its cursor bar detaches to the far end of the row"
+  ],
+  [
+    "A5-357",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Typographic fallback marks are a third the height of artwork marks in the same strip, so the strip reads half-loaded"
+  ],
+  [
+    "A5-358",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "On phones the MediaSplit heading and its description are both 16px regular, so only colour separates them"
+  ],
+  [
+    "A5-359",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "'Teams use it to:' ends on a colon, then a Docs button interrupts before the list it introduces"
+  ],
+  [
+    "A5-360",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "The Alignment and Widths examples do not show what they name"
+  ],
+  [
+    "A5-361",
+    "P3",
+    "contrast-theme",
+    "judgment",
+    "",
+    "judgment",
+    "The Network backdrop draws faint vertical banding stripes across its left half in light"
+  ],
+  [
+    "A5-362",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Nearly every band opens with a '// LABEL' eyebrow, and names, roles and stat labels are set in spaced uppercase mono"
+  ],
+  [
+    "A5-363",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Logo tiles mix three fills (pure white, canvas, two full brand-orange tiles), so the mosaic reads as random accents and a white block glares in dark"
+  ],
+  [
+    "A5-364",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Centered closing headlines use text-heading-2xl at -0.053em tracking; on phones word gaps nearly close ('youragents', 'yourfirst')"
+  ],
+  [
+    "A5-365",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Example description is a dangling lead-in, 'Teams use it to:', followed by a button instead of a list"
+  ],
+  [
+    "A5-366",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Default scenes do not match their captions: 'Every workload on one list' shows a traffic/cost chart, 'Read the deployment topology' a world map, while the intro promises 'each screen is the one you get, not a picture of it'"
+  ],
+  [
+    "A5-367",
+    "P3",
+    "small-text",
+    "new",
+    "probe:small-text",
+    "gated-r1",
+    "Live console scenes are scaled so far down at 1280 that their text (~6px) cannot be read, undercutting 'the one you get, not a picture of it'"
+  ],
+  [
+    "A5-368",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The terminal tile's scene runs into the cell frame: the window crosses the top border and the logo column sits flush on the left edge, unlike the two centred scenes beside it"
+  ],
+  [
+    "A5-369",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "When an eyebrow wraps, its blinking cursor still detaches to the far edge; nearly every band opens with the same '// LABEL ▌' eyebrow"
+  ],
+  [
+    "A5-370",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Display headings track at -0.053em, so word spaces nearly vanish on phones ('Delivercontent', 'salesteam')"
+  ],
+  [
+    "A5-371",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "Location still truncates ('San Francisco / New …') and a no-match search still titles 'Nothing here yet'"
+  ],
+  [
+    "A5-372",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Language switcher still names the language by a US flag and 'US'; the no-results example still shows empty search with both filters on 'All'"
+  ],
+  [
+    "A5-373",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Success page leads with an empty preview box, still clips next-step text, and cli-created ends on 'Manage service' when no service exists"
+  ],
+  [
+    "A5-374",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Section labels sit 8px inside the content edge in some create screens and flush in others; the GitHub connect error is squeezed to the button width"
+  ],
+  [
+    "A5-375",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Monospace kickers ('STEP 1 OF 4', 'IN THE HEADER') and API names in UI copy ('name', 'type', 'items', 'modules.ip_filtering')"
+  ],
+  [
+    "A5-376",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The organization Mark is still six full-width swatch cards on a phone and a 4+2 grid with two double-width orphans on desktop; the Name placeholder is a name the form rejects"
+  ],
+  [
+    "A5-377",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Fixed resource names are readonly Inputs that look editable, and the kept Storage version is a disabled Select the user has to squint at"
+  ],
+  [
+    "A5-378",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Small copy defects remain: '68B' next to '4.2 kB', and a '${host}' placeholder described as a default"
+  ],
+  [
+    "A5-379",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "'Last used' Tag stretches into a full-width bar, resource rows sit flush to their card border, and the Building row wraps '2 s' and pushes its Spinner to the edge"
+  ],
+  [
+    "A5-380",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "After a partial failure the bar is full brand orange and 'Close' is the primary action while 'Retry failed' is secondary"
+  ],
+  [
+    "A5-381",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Primary action placement and weight vary inside one block: full-width in item-rows/nested-drawer, end-aligned in default/function-instance; Deploy jumps to the start edge when disabled; wizard Previous is a filled black button beside Next"
+  ],
+  [
+    "A5-382",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "PEM certificate and key textareas still render the base64 block in the proportional UI font"
+  ],
+  [
+    "A5-383",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Visitor-facing error page still names the data center only as 'IAD' and draws editor-style blue anchor squares on the request path; it also mounts the diagram twice"
+  ],
+  [
+    "A5-384",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "File sizes under 1 KB read '412 byte' (singular): Intl's short unit for byte is not pluralised"
+  ],
+  [
+    "A5-385",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Paste-env and network-list states render only their trigger, flush against the top-left edge with no page gutter (full-bleed at 390)"
+  ],
+  [
+    "A5-386",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "NOT NULL email field shows 'NULL' as its placeholder right above 'email cannot be NULL. Enter a value.'"
+  ],
+  [
+    "A5-387",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Cache TTLs are raw seconds (604800, 2592000; 'Up to 31536000 seconds') with no human-readable equivalent"
+  ],
+  [
+    "A5-388",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Title Case action labels and drawer titles break the sentence-case rule: 'Add Rule', 'Edit Rule', 'Create Table', 'Create Variable', 'Create Network List', 'Add Domain'"
+  ],
+  [
+    "A5-389",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Latency reads \"142 MS\" (unit in the value string, capitalised by the mono figure face) and the Down service shows a green \"better\" -12.04% chip"
+  ],
+  [
+    "A5-390",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "The period select says \"Last 12 months\" while the tiles, donut and table are \"this month vs previous month\"; that scope lives only in hint tooltips"
+  ],
+  [
+    "A5-391",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Goal bars are all brand orange whether On track, At risk or Off track, and two commentary avatars show initials that do not match the name (Emma Wilson \"MS\", Daniel Moore \"LM\")"
+  ],
+  [
+    "A5-392",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Overall score is a bordered StatTile nested inside the Overall score card, repeating its title; Video calls scores 48 (Poor by the page's own rule) but its Hourly score row is badged Fair; hourly cells have no hour axis"
+  ],
+  [
+    "A5-393",
+    "P3",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "Empty dashboards disagree and do not teach: most print \"–\" + \"No data\" in every tile and repeat the same empty card in every region (6 x \"No requests yet\" on Configurable), while Scan results shows honest zeros"
+  ],
+  [
+    "A5-394",
+    "P3",
+    "dead-or-fake-control",
+    "judgment",
+    "",
+    "judgment",
+    "The bordered \"Sum\" Tag with a calculator icon looks like a button but does nothing, and on phones the header actions wrap onto their own left-aligned row under the title"
+  ],
+  [
+    "A5-395",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The ghost period Select sits in a fixed w-44 box, so its label floats 60-100 px away from the page edge or from the Export button beside it"
+  ],
+  [
+    "A5-396",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Status codes plots 4xx and 5xx on the 2xx scale, so the error series a reader looks for are flat lines on the zero axis"
+  ],
+  [
+    "A5-397",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "File sizes are written three ways across the view blocks: '389 byte' (singular), '64 B' / '6.03 KB', and '6 kB' / '242.5 kB'"
+  ],
+  [
+    "A5-398",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Every rule row carries three reorder controls at once on desktop (drag handle, a position number field, up and down buttons) and two on a phone (drag handle and a Move button)"
+  ],
+  [
+    "A5-399",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Empty list pages repeat their header actions: Create Resource and Documentation appear twice within 300px on a phone"
+  ],
+  [
+    "A5-400",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The finished step still carries the orange fill while the next step to do looks inert"
+  ],
+  [
+    "A5-401",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The pasted BIND zone file is still set in a proportional font"
+  ],
+  [
+    "A5-402",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Sample comments still lose the space before a quote"
+  ],
+  [
+    "A5-403",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "\"Routing Rules\" is the only Title Case step, so the outcome tag reads \"Failed on Routing Rules\" here and \"Failed on routing rules\" in the create flow"
+  ],
+  [
+    "A5-404",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Avatars show the first two letters of the first name (Jordan Reyes → 'JO', Marco Bianchi → 'MA') instead of initials"
+  ],
+  [
+    "A5-405",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Two access models disagree: Teams says 'nothing is granted per person' while Users assigns a per-person Role"
+  ],
+  [
+    "A5-406",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Billing error and loading keep 'Updated Nov 10, 2026, 12:00 PM UTC'; loading leaves the plan values blank"
+  ],
+  [
+    "A5-407",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Resource tree footer says 'Showing 1 to 2 of 2 entries' while seven rows are on screen"
+  ],
+  [
+    "A5-408",
+    "P3",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "When the resources fail to load, the details panel still says 'Select a resource' with nothing to select"
+  ],
+  [
+    "A5-409",
+    "P3",
+    "overflow-clipped",
+    "new",
+    "probe:text-overflows-box",
+    "proposed",
+    "Deployment settings repeats its intro and clips the '4 on a shared setting' tag on a phone"
+  ],
+  [
+    "A5-410",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Token names render smaller than their descriptions, and Expires is the brightest column"
+  ],
+  [
+    "A5-411",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Event categories use status colours: Security reads as a warning and Billing is a solid brand-orange fill"
+  ],
+  [
+    "A5-412",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The monochrome Mastercard mark in a rounded pill reads as a toggle switch"
+  ],
+  [
+    "A5-413",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "A denied call keeps its in-progress title \"Deploying storefront to production\" next to Denied"
+  ],
+  [
+    "A5-414",
+    "P3",
+    "new-tab-link",
+    "new",
+    "probe:external-glyph-same-tab",
+    "gated-r1",
+    "\"Open\" on the artifact preview carries an external-link icon although it opens the canvas in the same page"
+  ],
+  [
+    "A5-415",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The full-page composer shows \"0/4,000\" at rest; the drawer composer hides its counter"
+  ],
+  [
+    "A5-416",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "The three AI blocks carry three different composer disclaimers"
+  ],
+  [
+    "A5-417",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Password rules list in an arbitrary order (8-128 characters, Uppercase, Special, Number, Lowercase)"
+  ],
+  [
+    "A5-418",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Guidelines section C has a dropped word: \"A medium right-side Drawer with no so the resource page…\""
+  ],
+  [
+    "A5-419",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Deploy hides the resource behind \"…\" in the breadcrumb at 1280, uses a display-size title, states two durations and stretches the Idle tag full width on a phone"
+  ],
+  [
+    "A5-420",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Mark swatch names do not match their colours: \"Orange\" is a blue-to-orange gradient and \"Green\" reads blue"
+  ],
+  [
+    "A5-421",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Same thing, different names: avatar \"NA\" in the focused shell vs \"AM\"; \"Agent\" opens \"AI assistant\"; nav \"AI provider keys\" vs h1 \"Model provider keys\"; nav \"General\" vs h1 \"Profile\""
+  ],
+  [
+    "A5-422",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The home spends its first screen on padding; the four ways in start at the fold"
+  ],
+  [
+    "A5-423",
+    "P3",
+    "copy",
+    "new",
+    "test:acronym-title-casing",
+    "proposed",
+    "Block names lose their acronyms: \"Ai Chat\", \"Ai Api Key\", \"Account Mfa Settings\""
+  ],
+  [
+    "A5-424",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Copy written for skills leaks into docs pages: \"This skill fixes all three\", \"Webkit components\"; Accessibility says 44px touch targets while WebKit's floor is 40px"
+  ],
+  [
+    "A5-425",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Color group heading uses the raw abbreviation \"Bg\""
+  ],
+  [
+    "A5-426",
+    "P3",
+    "copy",
+    "new",
+    "probe:toc-label-matches-heading",
+    "proposed",
+    "On-this-page labels show raw example names (\"FormSubmit\", \"CompactHeaderWithStickyColumn\") while the headings read \"Form Submit\""
+  ],
+  [
+    "A5-427",
+    "P3",
+    "other",
+    "new",
+    "check:docs-hard-coded-strings",
+    "proposed",
+    "Page leads and Copy-for-AI tips are hard-coded English on a site with a language switch"
+  ],
+  [
+    "A5-428",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "A one-time token is shown in an editable, masked field with no copy action"
+  ],
+  [
+    "A5-429",
+    "P3",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "Examples print raw emitted JSON / ISO strings under the picker"
+  ],
+  [
+    "A5-430",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "naming",
+    "existing",
+    "Example summaries still name the retired prefix / suffix slots"
+  ],
+  [
+    "A5-431",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Error example says access is denied (403) while Download stays live"
+  ],
+  [
+    "A5-432",
+    "P3",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "Layout examples use copy that narrates their own props instead of realistic page content"
+  ],
+  [
+    "A5-433",
+    "P3",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "ScrollArea example content is the 'Jokester' court-jester story copied from shadcn's demo"
+  ],
+  [
+    "A5-434",
+    "P3",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "Create wizard examples open with the Name already typed ('storefront-api') and Region preselected to South America"
+  ],
+  [
+    "A5-435",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "'Delete' in the menus looks and behaves like every other item"
+  ],
+  [
+    "A5-436",
+    "P3",
+    "other",
+    "new",
+    "test:markdown-link-parsing",
+    "proposed",
+    "A rejected javascript: link leaves a stray \")\" in the text"
+  ],
+  [
+    "A5-437",
+    "P3",
+    "other",
+    "new",
+    "static:block-slot-inside-p",
+    "proposed",
+    "The #answer slot the spec offers for 'rich answers' is rendered inside a p, so a list, code block or second paragraph breaks out of the answer padding"
+  ],
+  [
+    "A5-438",
+    "P3",
+    "new-tab-link",
+    "new",
+    "probe:external-glyph-same-tab",
+    "gated-r1",
+    "Linked FeatureItems mark same-site links with an up-right arrow, the glyph the system uses for 'opens elsewhere'"
+  ],
+  [
+    "A5-439",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Scenes uppercase case-sensitive code identifiers, so the APIs and CLI commands they advertise are spelled wrong"
+  ],
+  [
+    "A5-440",
+    "P3",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "A cover image that fails to load shows the browser's broken-image glyph on white, with no fallback"
+  ],
+  [
+    "A5-441",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "naming",
+    "existing",
+    "Copy label i18n key is 'copyCommandSection.copyCommandSection' (a rename artifact) next to 'copyPrompt'"
+  ],
+  [
+    "A5-442",
+    "P3",
+    "new-tab-link",
+    "new",
+    "probe:new-tab-unannounced",
+    "gated-r1",
+    "Social icons open a new tab without saying so, while the Status text link does"
+  ],
+  [
+    "A5-443",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Irreversible Change type ('rebuilds the table… can't be undone') confirms with the primary orange button, while Truncate in the same block uses the danger look"
+  ],
+  [
+    "A5-444",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "The running Build step already prints \"Build completed successfully!\" while its spinner still turns"
+  ],
+  [
+    "A5-445",
+    "P3",
+    "dead-or-fake-control",
+    "judgment",
+    "",
+    "judgment",
+    "\"Copy API token\" still copies the label \"analytics-app build token\", not a token"
+  ],
+  [
+    "A5-446",
+    "P3",
+    "dead-or-fake-control",
+    "judgment",
+    "",
+    "judgment",
+    "Visit stays a primary, enabled action on a service that is still deploying its first build and on an inactive one"
+  ],
+  [
+    "A5-447",
+    "P3",
+    "new-tab-link",
+    "new",
+    "probe:new-tab-unannounced",
+    "gated-r1",
+    "Terms of service, privacy policy and \"How to create a personal token\" open a new tab with no notice"
+  ],
+  [
+    "A5-448",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone the \"Signed in as\" email is truncated (\"jane.doe@example…\") on the screen whose job is to confirm which account is granting access"
+  ],
+  [
+    "A5-449",
+    "P3",
+    "new-tab-link",
+    "new",
+    "probe:new-tab-unannounced",
+    "gated-r1",
+    "The Documentation buttons open a new tab with no notice, while the domain links next to them announce it"
+  ],
+  [
+    "A5-450",
+    "P3",
+    "performance",
+    "new",
+    "static:infinite-filter-animation",
+    "proposed",
+    "CopyPromptButton runs an endless 8 s rotation of a blur(12px) gradient layer on every instance"
+  ],
+  [
+    "A5-451",
+    "P3",
+    "performance",
+    "new",
+    "probe:img-without-dimensions",
+    "proposed",
+    "Zoom on a phone shows the image at almost its inline size; frame images have no width, height or lazy loading"
+  ],
+  [
+    "A5-452",
+    "P3",
+    "performance",
+    "judgment",
+    "",
+    "judgment",
+    "Loading layouts shift on arrival: KPI skeleton rows are about 80 px shorter than the loaded tiles with sparklines, and table skeletons use different column widths and row counts (Highest risk 10 skeleton rows vs 6 rows)"
+  ],
+  [
+    "A5-453",
+    "P3",
+    "performance",
+    "judgment",
+    "",
+    "judgment",
+    "Loading skeletons do not match the loaded layout, so the page jumps when data lands"
+  ],
+  [
+    "A5-454",
+    "P3",
+    "performance",
+    "judgment",
+    "",
+    "judgment",
+    "Loading tables draw 25 skeleton rows and a different column layout than the loaded table"
+  ],
+  [
+    "A5-455",
+    "P3",
+    "performance",
+    "existing",
+    "size",
+    "existing",
+    "Budgets keep rising: 24 more raised (+5.3 KB) and none lowered since round 4; many Budget-raise lines give no reason"
+  ],
+  [
+    "A5-456",
+    "P3",
+    "performance",
+    "judgment",
+    "",
+    "judgment",
+    "The new keyboard code is cheap, but there are two shortcut registries and per-instance document listeners"
+  ],
+  [
+    "A5-457",
+    "P3",
+    "performance",
+    "new",
+    "size:demos-css-budget",
+    "proposed",
+    "The demos still import every component's styles, so they do not model the recommended app setup"
+  ],
+  [
+    "A5-458",
+    "P3",
+    "performance",
+    "new",
+    "token:layout-property-transition",
+    "gated-r1",
+    "Autoplay progress bars still tick at 10 Hz, animate width and run off-screen"
+  ],
+  [
+    "A5-459",
+    "P3",
+    "performance",
+    "new",
+    "token:layout-property-transition",
+    "gated-r1",
+    "A few components still animate width, height, left or top"
+  ],
+  [
+    "A5-460",
+    "P3",
+    "performance",
+    "new",
+    "size:docs-html-budget",
+    "proposed",
+    "Prerendered docs HTML is smaller but 7 pages are still over 1 MB"
+  ],
+  [
+    "A5-461",
+    "P3",
+    "performance",
+    "new",
+    "static:font-display-missing",
+    "proposed",
+    "The icon font still has no font-display, and nothing is preloaded"
+  ],
+  [
+    "A5-462",
+    "P3",
+    "performance",
+    "new",
+    "static:image-format",
+    "proposed",
+    "Client photos still ship as JPEG and PNG only"
+  ],
+  [
+    "A5-463",
+    "P3",
+    "performance",
+    "new",
+    "check:deploy-cache-headers",
+    "proposed",
+    "The icons-gallery deploy config still caches hashed assets for 2 hours"
+  ],
+  [
+    "A5-464",
+    "P3",
+    "performance",
+    "new",
+    "lint:passive-scroll-listener",
+    "proposed",
+    "The overlay placement scroll listener is still registered without passive"
+  ],
+  [
+    "A5-465",
+    "P3",
+    "performance",
+    "judgment",
+    "",
+    "judgment",
+    "FlowDiagram fit doubles the layout work on resize and runs a forced layout synchronously in its MutationObserver"
+  ],
+  [
+    "A5-466",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "color-logo-interpolated",
+    "existing",
+    "A colour logo named at runtime now renders blank, and nothing catches it"
+  ],
+  [
+    "A5-467",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "gates",
+    "existing",
+    "The gate script still leaves out lint, typecheck and SSR, and both pushes since round 4 were red"
+  ],
+  [
+    "A5-468",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "size ratchet",
+    "existing",
+    "24 budgets were raised in this push; the reasons are only in the PR body, and the ratchet accepts any single Budget-raise line"
+  ],
+  [
+    "A5-469",
+    "P3",
+    "code-quality-tooling",
+    "judgment",
+    "",
+    "judgment",
+    "The DataTable PropertyFilter tests wait on a lazily loaded chunk with the 1 s default timeouts"
+  ],
+  [
+    "A5-470",
+    "P3",
+    "code-quality-tooling",
+    "judgment",
+    "",
+    "judgment",
+    "The card-carousel keyboard sweep depends on scroll timing: Previous/Next switch `disabled` while Tab moves the strip"
+  ],
+  [
+    "A5-471",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "asset-sfcs test",
+    "existing",
+    "The exported asset and SVG SFCs skip the component conventions (open since round 4)"
+  ],
+  [
+    "A5-472",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "look-alikes",
+    "existing",
+    "Select/MultiSelect and Dialog/Drawer still share most of their code"
+  ],
+  [
+    "A5-473",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "toolkit tests",
+    "existing",
+    "Catalog tests still skipped as pending (open since round 3)"
+  ],
+  [
+    "A5-474",
+    "P3",
+    "code-quality-tooling",
+    "judgment",
+    "",
+    "judgment",
+    "Vitest shard 4 takes 4.1x the fastest shard; two tests passed only on retry"
+  ],
+  [
+    "A5-475",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "naming",
+    "existing",
+    "DashboardGridItem still registers as 'BoardItem'"
+  ],
+  [
+    "A5-476",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "naming",
+    "existing",
+    "Two block summaries still cite a retired Templates path"
+  ],
+  [
+    "A5-477",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "7 entry-focus entries remain in the keyboard baseline"
+  ],
+  [
+    "A5-478",
+    "P3",
+    "code-quality-tooling",
+    "new",
+    "check:docs-drift",
+    "proposed",
+    "Contributor docs still disagree with the code"
+  ],
+  [
+    "A5-479",
+    "P3",
+    "code-quality-tooling",
+    "new",
+    "check:migration-appendix",
+    "proposed",
+    "Migration guide still has no appendix generated from the maps"
+  ],
+  [
+    "A5-480",
+    "P3",
+    "code-quality-tooling",
+    "new",
+    "check:event-test-coverage",
+    "proposed",
+    "PromptInput's voice-start event still has no test"
+  ],
+  [
+    "A5-481",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "sfc-type-coverage",
+    "existing",
+    "type-coverage 99.96% still counts only .ts files"
+  ],
+  [
+    "A5-482",
+    "P3",
+    "rtl-bidi",
+    "existing",
+    "rtl suite",
+    "existing",
+    "In right-to-left the artifact title sits away from its icon while the subtitle hugs it"
+  ],
+  [
+    "A5-483",
+    "P3",
+    "rtl-bidi",
+    "new",
+    "probe:unisolated-value",
+    "gated-r1",
+    "In right-to-left the truncated domain link loses its start ('…ject-1.example.com') instead of its end"
+  ],
+  [
+    "A5-484",
+    "P3",
+    "rtl-bidi",
+    "new",
+    "probe:unisolated-value",
+    "gated-r1",
+    "In right-to-left the Avg request time reads 'ms 479'"
+  ],
+  [
+    "A5-485",
+    "P3",
+    "rtl-bidi",
+    "existing",
+    "no-physical-direction",
+    "existing",
+    "Organization mark names do not match their swatches; the preview fade uses a physical side in RTL"
+  ],
+  [
+    "A5-486",
+    "P3",
+    "rtl-bidi",
+    "new",
+    "probe:unisolated-value",
+    "gated-r1",
+    "Message timestamps are not bidi-isolated: under dir=rtl \"03:02 PM\" renders as \"PM 03:02\""
+  ],
+  [
+    "A5-487",
+    "P3",
+    "rtl-bidi",
+    "new",
+    "probe:unisolated-value",
+    "gated-r1",
+    "In RTL, LTR values truncate at their start (\"…ce-01.example.com\", \"…eek by Ben Carter\")"
+  ],
+  [
+    "A5-488",
+    "P3",
+    "security-supply-chain",
+    "new",
+    "static:iframe-sandbox-escape",
+    "proposed",
+    "Embed sandbox combines allow-scripts with allow-same-origin and accepts http:, so a same-origin URL escapes the sandbox"
+  ],
+  [
+    "A5-489",
+    "P3",
+    "security-supply-chain",
+    "new",
+    "check:security-headers",
+    "proposed",
+    "Still no CSP or security headers anywhere the repo controls, and no CSP guidance for the inline colorModeScript"
+  ],
+  [
+    "A5-490",
+    "P3",
+    "security-supply-chain",
+    "new",
+    "check:dist-leaks",
+    "proposed",
+    "Docs dist still serves .vite/ssr-manifest.json (1.2 MB) with absolute build-host paths"
+  ],
+  [
+    "A5-491",
+    "P3",
+    "security-supply-chain",
+    "judgment",
+    "",
+    "judgment",
+    "`webkit remove` still deletes manifest paths without checking they stay inside the project"
+  ],
+  [
+    "A5-492",
+    "P3",
+    "security-supply-chain",
+    "new",
+    "static:unpinned-npx",
+    "proposed",
+    "init still writes unpinned `npx -y @aziontech/webkit-mcp`, and the package is still not on npm"
+  ],
+  [
+    "A5-493",
+    "P3",
+    "security-supply-chain",
+    "existing",
+    "check:workflows",
+    "existing",
+    "Usage check still installs an unpinned Claude Code CLI and runs it with --dangerously-skip-permissions"
+  ],
+  [
+    "A5-494",
+    "P3",
+    "security-supply-chain",
+    "existing",
+    "check:workflows",
+    "existing",
+    "Container images still pinned by tag; one checkout SHA still commented # v4; trufflehog commented # main; assign-author still on pull_request_target"
+  ],
+  [
+    "A5-495",
+    "P3",
+    "security-supply-chain",
+    "existing",
+    "security job",
+    "existing",
+    "Four advisories still ignored with no review date"
+  ],
+  [
+    "A5-496",
+    "P3",
+    "security-supply-chain",
+    "new",
+    "check:docs-leaks",
+    "proposed",
+    "Public review docs still carry azion.com personal-name emails and absolute host paths"
+  ],
+  [
+    "A5-497",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Some examples stretch a single field across the whole 1232px frame while sibling examples cap at 280-320px"
+  ],
+  [
+    "A5-498",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "Long CopyText value is end-truncated (acme-store-production.ex...) even at 1280, so the user cannot verify what they copy"
+  ],
+  [
+    "A5-499",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "When the flow stays vertical on a wide screen each node stretches to ~1000 px, so a status sits a whole screen width from its name"
+  ],
+  [
+    "A5-500",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On wide containers the donut legend stretches so each value sits ~900 px from its country"
+  ],
+  [
+    "A5-501",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "A queued prompt is clamped to two lines with no way to read the rest before it is sent"
+  ],
+  [
+    "A5-502",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "A linked DocCard without linkLabel looks the same as a non-link card"
+  ],
+  [
+    "A5-503",
+    "P3",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "Create pages render a SaveBar but bind only Cmd/Ctrl+Enter, not Cmd/Ctrl+S"
+  ],
+  [
+    "A5-504",
+    "P3",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "The integration drawer opens scrolled past its top: focus jumps to the Application select, so Version and Updated are cut off"
+  ],
+  [
+    "A5-505",
+    "P3",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "The value-count buttons that open each field's top values are 7 x 12 px digits with no visible affordance until hover"
+  ],
+  [
+    "A5-506",
+    "P3",
+    "overflow-clipped",
+    "new",
+    "probe:page-overflow",
+    "gated-r1",
+    "At 1280 the last column (Remote address) is cut at the screen edge while the Event column already truncates; only 1920 shows every shown field"
+  ],
+  [
+    "A5-507",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "DNSSEC Algorithm and Digest values are still cut off at desktop width while the row has ~700px free"
+  ],
+  [
+    "A5-508",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Onboarding steps 1 and 3 push Previous/Next below the fold at 1280, the preview is clipped at the right edge, and a filled Previous competes with Next"
+  ],
+  [
+    "A5-509",
+    "P3",
+    "other",
+    "new",
+    "test:theme-menu-system",
+    "proposed",
+    "Choosing \"System\" in the account menu never stays selected"
+  ],
+  [
+    "A5-510",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "At wide widths the copy button sits ~420 px from the domain it copies"
+  ],
+  [
+    "A5-511",
+    "P3",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "Sidebar \"Home\" still drops a signed-in user into the onboarding wizard outside the console shell"
+  ],
+  [
+    "A5-512",
+    "P3",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "The not-found page offers only \"Back to the start\""
+  ],
+  [
+    "A5-513",
+    "P3",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Chip's remove button touch area is clipped to the chip height by overflow-hidden"
+  ],
+  [
+    "A5-514",
+    "P3",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Phone number field is a raw input without the 44px touch area every other WebKit input gets on touch"
+  ],
+  [
+    "A5-515",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "FilePreview truncates the file size first on a phone (application/json - 1...) and still reads 182 byte / 768 byte"
+  ],
+  [
+    "A5-516",
+    "P3",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Timestamp triggers are 19px-tall buttons on a phone with no coarse hit area"
+  ],
+  [
+    "A5-517",
+    "P3",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "The Transcript disclosure is an 18px-tall summary on a phone"
+  ],
+  [
+    "A5-518",
+    "P3",
+    "other",
+    "new",
+    "probe:control-covers-text",
+    "gated-r1",
+    "The floating copy button sits on top of the first code / log lines on a phone"
+  ],
+  [
+    "A5-519",
+    "P3",
+    "keyboard-hint-touch",
+    "new",
+    "probe:kbd-on-touch",
+    "gated-r1",
+    "Save button shows a 'CTRL S' keyboard chip on a touch phone"
+  ],
+  [
+    "A5-520",
+    "P3",
+    "aria-keyboard-focus",
+    "new",
+    "probe:focused-fully-visible",
+    "proposed",
+    "Arrowing to a tab near the end leaves it partly under the end fade, not scrolled fully into view"
+  ],
+  [
+    "A5-521",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the command title and command detail break inside a flag (\"-\" / \"-env\", \"--\" / \"workload\")"
+  ],
+  [
+    "A5-522",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "At 320 the tool name chip is still truncated beside the status (\"create_cache_ru…\", \"get_cache_settin…\")"
+  ],
+  [
+    "A5-523",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Square logo cells make a 12-logo wall ~1,070px tall on a phone, and the link cue is hover-only"
+  ],
+  [
+    "A5-524",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "Mobile breadcrumb truncates the first crumb to 'Suc…' and the current page to 'Magalu Ensures High A…'"
+  ],
+  [
+    "A5-525",
+    "P3",
+    "other",
+    "new",
+    "probe:control-covers-text",
+    "gated-r1",
+    "On phones the copy button sits on top of the first command line and the long commands are cut at the window edge"
+  ],
+  [
+    "A5-526",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On phones an odd logo run before a story cell leaves an empty half-row hole with a broken frame"
+  ],
+  [
+    "A5-527",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On phones the competitor column header is a 12px-tall logo; the Cloudflare wordmark is illegible"
+  ],
+  [
+    "A5-528",
+    "P3",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Small icon controls stay 28x28 on touch: 22 capability info buttons, copy buttons, autoplay pause buttons and the 'Play animation' replay"
+  ],
+  [
+    "A5-529",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Run status Tag is placed in PageHeader #actions, so below md it stretches to a full-width bar that reads like a button"
+  ],
+  [
+    "A5-530",
+    "P3",
+    "keyboard-hint-touch",
+    "new",
+    "probe:kbd-on-touch",
+    "gated-r1",
+    "Keyboard keycaps ('CTRL S', 'CTRL ENTER') are drawn inside Save / Run test on touch phones, and while saving the bar still says 'You have unsaved changes.'"
+  ],
+  [
+    "A5-531",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Support reference line wraps with the separator bullet orphaned at the end of the first line ('Code SESSION_EXPIRED •' / 'ID req_…')"
+  ],
+  [
+    "A5-532",
+    "P3",
+    "keyboard-hint-touch",
+    "new",
+    "probe:kbd-on-touch",
+    "gated-r1",
+    "On a phone the full-width Save button shows a \"Ctrl S\" key hint, and Select / LanguageSelect values stay at 12 px while Inputs render at 16 px"
+  ],
+  [
+    "A5-533",
+    "P3",
+    "keyboard-hint-touch",
+    "new",
+    "probe:kbd-on-touch",
+    "gated-r1",
+    "The submit button still prints 'CTRL ENTER' on a touch phone, where there is no keyboard shortcut to press"
+  ],
+  [
+    "A5-534",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the Response phase table still lets the Description column peek out between Name and Status ('Des', 'Kee'), while the Request phase table above hides it"
+  ],
+  [
+    "A5-535",
+    "P3",
+    "other",
+    "new",
+    "probe:control-covers-text",
+    "gated-r1",
+    "On a phone the log copy button sits on top of the second log line"
+  ],
+  [
+    "A5-536",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the pinned row-actions button still sits over the Environment tag"
+  ],
+  [
+    "A5-537",
+    "P3",
+    "other",
+    "new",
+    "probe:control-covers-text",
+    "gated-r1",
+    "Copy buttons float over log and code text on a phone"
+  ],
+  [
+    "A5-538",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "At 768 the 300px rail stays open and the page collapses to its phone layout beside it"
+  ],
+  [
+    "A5-539",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone the logs heading truncates to \"Deployme…\" / \"Deploy…\" beside its toolbar"
+  ],
+  [
+    "A5-540",
+    "P3",
+    "keyboard-hint-touch",
+    "new",
+    "probe:kbd-on-touch",
+    "gated-r1",
+    "The Save button shows a \"CTRL S\" shortcut chip on a touch phone"
+  ],
+  [
+    "A5-541",
+    "P3",
+    "keyboard-hint-touch",
+    "new",
+    "probe:kbd-on-touch",
+    "gated-r1",
+    "Save bars show 'CTRL S' / 'CTRL ENTER' keyboard chips on touch phones"
+  ],
+  [
+    "A5-542",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "At 320 the ToolCall title and its code-name chip still truncate (\"Reading the latest build …\", \"get_bui…\")"
+  ],
+  [
+    "A5-543",
+    "P3",
+    "keyboard-hint-touch",
+    "new",
+    "probe:kbd-on-touch",
+    "gated-r1",
+    "Phones show \"CTRL ENTER\" / \"CTRL S\" key hints inside the Save buttons"
+  ],
+  [
+    "A6-001",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "The first Command example has no Empty part, so a search with no match leaves a blank panel and nothing is announced"
+  ],
+  [
+    "A6-002",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "The disabled reason is only a native title, so keyboard and touch users never see why the button is disabled"
+  ],
+  [
+    "A6-003",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the command palette opens as a bottom sheet with an empty 56 px header band holding only the close button"
+  ],
+  [
+    "A6-004",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Filter builder: the \"New Filter\" legend hugs the header divider, labels are Title Case, and focus lands on Close instead of the first field"
+  ],
+  [
+    "A6-005",
+    "P3",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Small grouped icon buttons stay 28 px wide on a touch phone (the touch target only grows in height)"
+  ],
+  [
+    "A6-006",
+    "P3",
+    "aria-keyboard-focus",
+    "existing",
+    "component test",
+    "existing",
+    "With a custom fallback, focus is dropped to the page body when the region fails"
+  ],
+  [
+    "A6-007",
+    "P3",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "Every Progress example falls back to the generic name \"Progress\", so copied bars are announced without saying what is progressing"
+  ],
+  [
+    "A6-008",
+    "P3",
+    "responsive-layout",
+    "new",
+    "scan:fixed-edge-without-safe-area",
+    "proposed",
+    "The toast region offsets 16 px from the screen edge and ignores the safe-area insets"
+  ],
+  [
+    "A6-009",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Toast examples reuse one borrowed message, so the error and warning toasts both say \"Event has been created\""
+  ],
+  [
+    "A6-010",
+    "P3",
+    "example-content",
+    "new",
+    "example-data:placeholder-copy",
+    "gated-r1",
+    "Placeholder and Title Case copy still ships in copyable overlay examples"
+  ],
+  [
+    "A6-011",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The split-button menu is pushed 15 px past the start of the button it belongs to"
+  ],
+  [
+    "A6-012",
+    "P3",
+    "code-quality-tooling",
+    "new",
+    "token-check:raw-spacing-in-examples",
+    "proposed",
+    "Copyable examples lay out with raw Tailwind spacing (gap-4, gap-2, w-64, max-w-3xl) instead of spacing tokens"
+  ],
+  [
+    "A6-013",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the top trigger buttons sit on top of the auto-placement explanation, hiding half of it"
+  ],
+  [
+    "A6-014",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "On phones the confirm action is on top in ConfirmDialog but at the bottom in Dialog and Drawer footers"
+  ],
+  [
+    "A6-015",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Clickable and selectable chips stay 32px tall on touch; only the remove button gets the 44px hit area"
+  ],
+  [
+    "A6-016",
+    "P2",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "Country list pins 12 countries (Brazil second, then UK, Portugal, Spain, Argentina, Mexico...) above the A-Z list with no group label or divider"
+  ],
+  [
+    "A6-017",
+    "P3",
+    "example-content",
+    "existing",
+    "example-data",
+    "existing",
+    "Phone number placeholder is the national mask '(999) 999-9999'"
+  ],
+  [
+    "A6-018",
+    "P2",
+    "layout-lines",
+    "new",
+    "probe:control-taller-than-group",
+    "proposed",
+    "Read-only command field with copy button renders without its frame: the 40px input spills over the 32px InputGroup border"
+  ],
+  [
+    "A6-019",
+    "P2",
+    "layout-lines",
+    "new",
+    "probe:control-taller-than-group",
+    "proposed",
+    "Button inside an InputGroup is 40px tall in a 32px group: it sticks out above and below the field frame"
+  ],
+  [
+    "A6-020",
+    "P2",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "Six DatePicker examples ship a date field with no label or aria-label: a screen reader hears only 'Oct 8, 2026, button'"
+  ],
+  [
+    "A6-021",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Clear (x) icon in the date trigger is visibly larger than the calendar and chevron icons"
+  ],
+  [
+    "A6-022",
+    "P3",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "Row remove buttons are named by position ('Remove tag 1', 'Remove variable 2') instead of by the row's key"
+  ],
+  [
+    "A6-023",
+    "P3",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "OTP example prints the full authentication code back on the page ('Code 123456 entered.')"
+  ],
+  [
+    "A6-024",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Example field copy describes the demo instead of the field: 'With the show and hide toggle (default).', 'Without the toggle.', 'Small (28px)'"
+  ],
+  [
+    "A6-025",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "While the form saves, each field's hint gains a lock icon, which reads as 'this field can never change'"
+  ],
+  [
+    "A6-026",
+    "P3",
+    "contrast-theme",
+    "judgment",
+    "",
+    "judgment",
+    "Text selection in fields uses the browser's default blue highlight in both themes"
+  ],
+  [
+    "A6-027",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Folders example still leads with 'Drop files or folders to upload' on a touch phone, and offers 'Browse folder', which phones cannot do"
+  ],
+  [
+    "A6-028",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Two password policies in one system: PasswordRequirements' default rule says '8-128 characters' while PasswordInput's examples ask for 12"
+  ],
+  [
+    "A6-029",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Two looks for a selected choice card: RadioGroup cards fill orange-tinted, Field choice cards fill gray"
+  ],
+  [
+    "A6-030",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Limit text says 'You can add 4 more items.' under 'Add rule' and 'Add variable'"
+  ],
+  [
+    "A6-031",
+    "P3",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "SchemaForm default example renders the raw JSON model under the form"
+  ],
+  [
+    "A6-032",
+    "P3",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "Choice-control examples render bare controls named only by aria-label, sometimes with the state in the name ('Disabled checked', 'Region (loading)')"
+  ],
+  [
+    "A6-033",
+    "P3",
+    "contrast-theme",
+    "existing",
+    "APCA test",
+    "existing",
+    "In dark theme a disabled ON switch or checked checkbox is nearly invisible, so on and off read the same"
+  ],
+  [
+    "A6-034",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Combobox option description is set larger than the option itself (14px 'Suggested' beside a 12px 'API_URL')"
+  ],
+  [
+    "A6-035",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Rating stars stay 28x28px on a touch phone: the pointer-coarse:size-11 hit area never applies"
+  ],
+  [
+    "A6-036",
+    "P3",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "Read-only Markdown editor opens on the Write tab, so the reader sees raw '**Jane**' and '[the dashboard](https://...)' source"
+  ],
+  [
+    "A6-037",
+    "P3",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "While a file uploads its x button is still named 'Remove app.js', and the progress bar shows no amount"
+  ],
+  [
+    "A6-038",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Countdown ticket-list example hides the First reply countdown off-screen on a phone"
+  ],
+  [
+    "A6-039",
+    "P2",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "Media error states still offer no way to recover"
+  ],
+  [
+    "A6-040",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The same badge renders orange in a featured card and blue in a regular card"
+  ],
+  [
+    "A6-041",
+    "P3",
+    "small-text",
+    "new",
+    "probe:small-text",
+    "gated-r1",
+    "Extended lockup at the default size prints an illegible tagline, and the treatment tiles are not captioned"
+  ],
+  [
+    "A6-042",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Every thread and timeline row prints a full date with seconds and zone, even under a date header"
+  ],
+  [
+    "A6-043",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Item examples use two different glyphs for the same go-to affordance"
+  ],
+  [
+    "A6-044",
+    "P3",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "Texture examples show stacks of patterns with no label, so a reader cannot map a pattern to its prop value"
+  ],
+  [
+    "A6-045",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Regions example shows asia and oceania maps with nothing lit"
+  ],
+  [
+    "A6-046",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The price is barely larger than the billing note at the default size"
+  ],
+  [
+    "A6-047",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a 320px phone the video control bar wraps volume, CC and fullscreen onto a loosely spaced second row"
+  ],
+  [
+    "A6-048",
+    "P3",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "The interactive function-code mockup shrinks its file tab and copy button below the 40px floor"
+  ],
+  [
+    "A6-049",
+    "P3",
+    "responsive-layout",
+    "new",
+    "probe:control-covers-text",
+    "gated-r1",
+    "LogViewer copy button still sits over the first log line on a phone, and its search field is 26px tall"
+  ],
+  [
+    "A6-050",
+    "P3",
+    "responsive-layout",
+    "new",
+    "probe:control-covers-text",
+    "gated-r1",
+    "The bottom resize grip is drawn over the last line of the preview on a 320px phone"
+  ],
+  [
+    "A6-051",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Eyebrows above headings are an Impeccable absolute ban; WebKit ships them as a component and in every page-entry band"
+  ],
+  [
+    "A6-052",
+    "P1",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Stacked (phone) layout drops branch edges, hides the danger 840 ms edge and draws a connection that does not exist"
+  ],
+  [
+    "A6-053",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Page buttons stay 28px wide on touch; the touch-target slot only grows them vertically"
+  ],
+  [
+    "A6-054",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Default example says 20 entries at 10 per page but renders pages 1, 2, 3 and an ellipsis"
+  ],
+  [
+    "A6-055",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Each bar ends in a 2px edge stroke that cuts through the row label"
+  ],
+  [
+    "A6-056",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Reference band label 'Normal range' sits on top of the data line"
+  ],
+  [
+    "A6-057",
+    "P2",
+    "responsive-layout",
+    "new",
+    "probe:control-covers-text",
+    "gated-r1",
+    "The pinned copy button covers log text on phones"
+  ],
+  [
+    "A6-058",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "Problem messages are truncated with an ellipsis and cannot be read in full on a phone"
+  ],
+  [
+    "A6-059",
+    "P3",
+    "layout-lines",
+    "judgment",
+    "",
+    "judgment",
+    "Row dividers break at the sticky actions column, and the scroll fade covers empty-state copy"
+  ],
+  [
+    "A6-060",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Two error patterns and two retry labels across the chart family"
+  ],
+  [
+    "A6-061",
+    "P2",
+    "rtl-bidi",
+    "new",
+    "probe:unisolated-value",
+    "gated-r1",
+    "LTR data values are not bidi-isolated, so RTL reorders them ('home/', 'ms 6', 'KB 248') and truncates emails from the wrong end"
+  ],
+  [
+    "A6-062",
+    "P2",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "Every sort button is still named 'Sort column' with no column name"
+  ],
+  [
+    "A6-063",
+    "P3",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Several small touch targets remain in data and code toolbars on phones"
+  ],
+  [
+    "A6-064",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone a tap on the tracker shows nothing: the day readout only follows pointermove"
+  ],
+  [
+    "A6-065",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "While loading, the header still reports '4 lines · warn 1' and offers the warn filter over an empty body"
+  ],
+  [
+    "A6-066",
+    "P1",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "Console header breadcrumb folds the parent crumb behind '…' at every width, even 1920, because it measures its own shrink-to-fit box"
+  ],
+  [
+    "A6-067",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone a two-crumb trail always hides the parent ('… > web-app-prod') though 'Services > web-app-prod' fits"
+  ],
+  [
+    "A6-068",
+    "P3",
+    "example-content",
+    "new",
+    "example-data:placeholder-copy",
+    "gated-r1",
+    "First examples ship placeholder or off-standard copy that gets copied: 'Create Resource' in Title Case, three tabs all named 'Tab Item', 'Login' as a verb, an account menu behind a '+' icon"
+  ],
+  [
+    "A6-069",
+    "P2",
+    "accessible-name",
+    "new",
+    "probe:aria-label-not-applied",
+    "proposed",
+    "Avatar used as a DropdownMenu trigger is announced as 'IB' instead of 'Account menu', and is a 32x32 target on touch"
+  ],
+  [
+    "A6-070",
+    "P3",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Widget move handle is 24x24 on a touch phone, below the 40px WebKit floor"
+  ],
+  [
+    "A6-071",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Example headings and labels in Title Case ('Build and Run Applications', 'Observe Every Request', 'Company Name') next to sentence-case siblings"
+  ],
+  [
+    "A6-072",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "An inline sub-menu trigger still shows no icon, so 'Functions' starts 32px left of the labels of the icon rows around it"
+  ],
+  [
+    "A6-073",
+    "P2",
+    "keyboard-hint-touch",
+    "new",
+    "probe:kbd-on-touch",
+    "gated-r1",
+    "Menu shortcut hint is a literal '⌘P' that only matches the Meta key, so on Windows and Linux it shows a Mac glyph and the shortcut never fires; it also shows on a touch phone"
+  ],
+  [
+    "A6-074",
+    "P1",
+    "overflow-clipped",
+    "new",
+    "probe:clipped-content",
+    "proposed",
+    "On a phone the Solutions and Products panels clip their second column: 'Retail and e-commerce', 'Financial services', 'Media and entertainment' are cut to 'Ret', 'Fin', 'Me' and cannot be scrolled into view"
+  ],
+  [
+    "A6-075",
+    "P2",
+    "contrast-theme",
+    "judgment",
+    "",
+    "judgment",
+    "The wizard rail draws every step not yet reached as disabled text (about 2.5:1), so the path ahead ('Settings', 'Rules', 'Review') is hard to read"
+  ],
+  [
+    "A6-076",
+    "P3",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "Layout examples still describe their own props instead of showing page content, and the CardGrid default renders as three floating sentences"
+  ],
+  [
+    "A6-077",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "The phone navigation drawer spends a 56px row on a lone close button, then repeats the wordmark in a second row below it"
+  ],
+  [
+    "A6-078",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "In the history toolbar the search trigger label is cut to \"Searc…\" because the Ctrl K hint keeps its full width in a 256px sidebar"
+  ],
+  [
+    "A6-079",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "The command the user is asked to approve reads \"--env production--workload storefront\" (the space is lost) and at 320 the unbreakable run pushes the card 3px past the screen"
+  ],
+  [
+    "A6-080",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a narrow screen a wrapped tool status drops to the start of the next line, under the wrench column, and reads as its own list item"
+  ],
+  [
+    "A6-081",
+    "P1",
+    "responsive-layout",
+    "new",
+    "probe:min-field-width",
+    "proposed",
+    "On common phone widths the empty composer squeezes the text field to 30px, so \"Ask a question\" stacks one letter per line and the box grows to 180px"
+  ],
+  [
+    "A6-082",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "axe harness",
+    "existing",
+    "The / and @ menus still open with no combobox role or aria-expanded on the textarea"
+  ],
+  [
+    "A6-083",
+    "P3",
+    "overflow-clipped",
+    "new",
+    "probe:clipped-descenders",
+    "proposed",
+    "The resource URI in the frame header clips its descenders"
+  ],
+  [
+    "A6-084",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "In the version pager the disabled arrow is the only filled control, so it reads as pressed or current rather than unavailable"
+  ],
+  [
+    "A6-085",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Light-theme callouts are full-saturation fills that shout inside the reading column"
+  ],
+  [
+    "A6-086",
+    "P2",
+    "rtl-bidi",
+    "new",
+    "probe:unisolated-value",
+    "gated-r1",
+    "Prompt text is not direction-isolated, so in RTL an English prompt reorders and the line variant opens on its last words"
+  ],
+  [
+    "A6-087",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the line prompt shows a third of each prompt, and Copy sends text the reader has not seen"
+  ],
+  [
+    "A6-088",
+    "P3",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "In a capped prompt Tab reaches Show more before the Copy button that sits above it"
+  ],
+  [
+    "A6-089",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The slots example paints three metadata chips in solid brand orange"
+  ],
+  [
+    "A6-090",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Examples use Title Case labels (\"Bug Fixes\", \"Agent Setup\") next to sentence-case ones"
+  ],
+  [
+    "A6-091",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The aside heading \"Prefer the guided route?\" always breaks after two words, even with 300px free"
+  ],
+  [
+    "A6-092",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Spaced monospace uppercase labels sit above headings and group titles across the docs parts"
+  ],
+  [
+    "A6-093",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "The docs search sheet on a phone opens with an empty header band above the field"
+  ],
+  [
+    "A6-094",
+    "P2",
+    "other",
+    "new",
+    "probe:reduced-motion-duplicate",
+    "proposed",
+    "On a phone with reduced motion the logo strip shows every customer logo twice, and the copies collide"
+  ],
+  [
+    "A6-095",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "A wrapping centered eyebrow strands its // prefix at the far start of the row"
+  ],
+  [
+    "A6-096",
+    "P3",
+    "dead-or-fake-control",
+    "judgment",
+    "",
+    "judgment",
+    "Below lg every MediaScroll heading is still a button that does nothing, adding three dead tab stops"
+  ],
+  [
+    "A6-097",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Product illustrations set case-sensitive commands and paths in uppercase (AZION DEPLOY, /API/BILLING)"
+  ],
+  [
+    "A6-098",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the four-view switcher wraps 3 + 1, leaving 'Settings' alone on a full-width second row"
+  ],
+  [
+    "A6-099",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Units render as MS and TBPS: the display face draws lowercase as capitals, so case-sensitive units lose their meaning"
+  ],
+  [
+    "A6-100",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the console mock-ups still cut through their own content"
+  ],
+  [
+    "A6-101",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "Three short breadcrumbs collapse the middle crumb into '…' even at 1280 and 1920 where the full trail fits"
+  ],
+  [
+    "A6-102",
+    "P3",
+    "overflow-clipped",
+    "new",
+    "probe:offscreen-control",
+    "gated-r1",
+    "On phones the category filter strip is cut mid-word ('Securit…') with no fade or arrow saying it scrolls"
+  ],
+  [
+    "A6-103",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "At 768 the 40:21 cover sits at the top of a taller row and leaves an empty block under it inside the frame"
+  ],
+  [
+    "A6-104",
+    "P3",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Facet select triggers stay 32px tall on touch, under the 40px WebKit floor, while the default layout's toggles grow to 40px+"
+  ],
+  [
+    "A6-105",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "At 768 the 4-column logo grid ends with two filled cells and two empty slots, leaving a hole in the framed mosaic"
+  ],
+  [
+    "A6-106",
+    "P3",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "Quote examples attribute testimonials to real-looking named people (Julian H, Fabio Ramos, Allan Monteiro, Mateus Leonardi…) with their real employers and job titles"
+  ],
+  [
+    "A6-107",
+    "P2",
+    "contrast-theme",
+    "existing",
+    "axe styled (docs smoke)",
+    "existing",
+    "The 'READ STORY' rest cue and revealed story text sit in near-white on bright brand fills (Agibank blue ~3.5:1), under 4.5:1 for 12px text"
+  ],
+  [
+    "A6-108",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "In the default layout each cell is a link but nothing at rest says so: no 'Read story' label or arrow under the story, unlike the hover layout's rest cue"
+  ],
+  [
+    "A6-109",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "In the panel layout the action buttons float right after the copy, so their position depends on the headline length (x≈842 for 'Build once…', x≈578 for 'Ready to join us?')"
+  ],
+  [
+    "A6-110",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On phones the three-view switcher wraps 'Logs' onto a second row inside the segmented box, so it reads as a 2+1 grid rather than one control"
+  ],
+  [
+    "A6-111",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The emergency path 'Under a cyberattack?' has the same quiet tile weight as 'Read the docs'; a visitor under attack must scan past Sales and Support to find it, fifth on a phone"
+  ],
+  [
+    "A6-112",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On phones the 23-character shell command is cut to 'npm create azion@' (fade mask) because the touch font steps up to text-label-code-lg in a one-line readonly input"
+  ],
+  [
+    "A6-113",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The eyebrow here renders without the '//' prefix ('SQL DATABASE▍') while every HeroTitle/ModuleHeader-based section shows '// PLATFORM▍', so two eyebrow styles sit on one page"
+  ],
+  [
+    "A6-114",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Default scenes still do not show their captions: 'Every workload on one list' pairs with a Traffic/Cost bar chart and 'Read the deployment topology' with a world map"
+  ],
+  [
+    "A6-115",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Below lg the five steps fall into a 2-column CardGrid, so the fifth step sits alone with an empty framed cell beside it"
+  ],
+  [
+    "A6-116",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Example headings use Title Case ('Everything You Need to Build and Deploy', 'Related Articles', 'How Do You Reduce AI Agent Latency?') against the sentence-case brand rule the other sections follow"
+  ],
+  [
+    "A6-117",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On phones each code window is inset ~24px on both sides inside its cell, so 9–14 line files show only ~30 columns and most lines are cut at the edge"
+  ],
+  [
+    "A6-118",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "The default tab scenes are small illustrations that do not show what the tabs say (Logs shows a traffic/cost bar chart announced as 'Structured logs filtered by level'), and the intro ends 'Pick a document to open it.' where there are no documents"
+  ],
+  [
+    "A6-119",
+    "P3",
+    "layout-lines",
+    "existing",
+    "text-on-line",
+    "existing",
+    "The coding-agent scene runs into the pane frame: tool cards and the composer touch the right and bottom borders, and the first transcript line is half-hidden behind the agent switcher"
+  ],
+  [
+    "A6-120",
+    "P2",
+    "other",
+    "new",
+    "probe:reduced-motion-duplicate",
+    "proposed",
+    "On phones with reduced motion the brand marquee shows every logo twice, and at 320 the wide marks are cut at both edges"
+  ],
+  [
+    "A6-121",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Under-attack example copy is off-standard: Title Case heading, 'Name' beside 'Last name', '+90%' claim"
+  ],
+  [
+    "A6-122",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "On phones word spaces in display headings still nearly vanish ('Pay forwhat runs', 'Yourteam', 'yourterminal', 'oursales')"
+  ],
+  [
+    "A6-123",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "A full-screen center hero puts its copy command ~250px below the description, with ~250px of blank band above the heading"
+  ],
+  [
+    "A6-124",
+    "P3",
+    "aria-keyboard-focus",
+    "new",
+    "probe:default-focus-outline",
+    "proposed",
+    "On phones a focused position link shows the browser's default 1px outline around the title only, not the WebKit ring around the clickable row"
+  ],
+  [
+    "A6-125",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "At 320 even the short search placeholder is cut ('Search posi'), and each row repeats its group name in the meta line"
+  ],
+  [
+    "A6-126",
+    "P3",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "The quote is wrapped in straight ASCII quotes under a drawn quote glyph, so it is quoted twice"
+  ],
+  [
+    "A6-127",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Three of the five stacked bands carry an eyebrow and the last two do not, and one eyebrow is Title Case ('AI Inference')"
+  ],
+  [
+    "A6-128",
+    "P3",
+    "layout-lines",
+    "judgment",
+    "",
+    "judgment",
+    "At 1280 the uppercase tagline runs over the network map's dots ('...AROUND YOUR DATA.' sits on the grid)"
+  ],
+  [
+    "A6-129",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The desktop mega-menu opens as an inverted near-white panel on the dark page, and Login is a second filled button beside the orange Start"
+  ],
+  [
+    "A6-130",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "The no-results example still shows 'No stories match these filters.' with an empty search and both filters on 'All'"
+  ],
+  [
+    "A6-131",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "With four templates the media cell keeps an empty framed panel under the cards (~155px at 1280, ~60px at 390)"
+  ],
+  [
+    "A6-132",
+    "P3",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "Every card's action is a link named only 'Deploy now', four times, because the card's own titled link is aria-hidden"
+  ],
+  [
+    "A6-133",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "Focusing the first invalid field auto-opens the Requester combobox, and its listbox covers the Requester error and the CC error"
+  ],
+  [
+    "A6-134",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the floating SaveBar stacks three full buttons and covers about a fifth of the screen while the form is filled"
+  ],
+  [
+    "A6-135",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "A failed create shows its danger Alert at the very end of a long form, out of view, and nothing scrolls or focuses it"
+  ],
+  [
+    "A6-136",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "While a version builds, Project, Environment and Projects impacted are inert but drawn at full strength, so they look usable and ignore taps"
+  ],
+  [
+    "A6-137",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Titles and commit buttons in the create flows are in Title Case and their verbs vary, while the same group's Create ticket is sentence case"
+  ],
+  [
+    "A6-138",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Stacked SettingsRow descriptions keep a narrow measure on phones and wrap at about 60% of the card width"
+  ],
+  [
+    "A6-139",
+    "P3",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "Closing the progress dialog with Escape drops focus to the page body"
+  ],
+  [
+    "A6-140",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Section labels still sit 8px inside the content edge in some create screens"
+  ],
+  [
+    "A6-141",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Success page ends on an 876px-wide Manage service button, and the summary mixes link sizes"
+  ],
+  [
+    "A6-142",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The docked deploy bar spans the whole window: its note starts at the window edge, away from the content column, and wraps into a cramped second row when a reason is shown"
+  ],
+  [
+    "A6-143",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Repository visibility is a bare switch inside the name field; its meaning is only a label word and a hover tooltip"
+  ],
+  [
+    "A6-144",
+    "P2",
+    "overflow-clipped",
+    "new",
+    "probe:page-overflow",
+    "gated-r1",
+    "CopyButton's sr-only status span escapes the inner scroll panes and stretches the page: the function editor scrolls into ~1,100 px of empty space on a phone (~300 px at 1280)"
+  ],
+  [
+    "A6-145",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "First-use method rows cut their one explaining sentence on a phone: 'Import a repository and deploy it on…', 'Point a domain at a service you…'"
+  ],
+  [
+    "A6-146",
+    "P2",
+    "contrast-theme",
+    "existing",
+    "APCA test",
+    "existing",
+    "A locked-on Switch still looks like a disabled off Switch: 'DDoS Protection' and 'Global' (on, cannot be turned off) differ from off switches only by knob side"
+  ],
+  [
+    "A6-147",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Variables table on a phone: the 186 px Key column fills the view, Value peeks as 1-2 characters, and scrolling sideways drops the Key so a value loses its name"
+  ],
+  [
+    "A6-148",
+    "P3",
+    "code-quality-tooling",
+    "new",
+    "probe:hydration-mismatch",
+    "proposed",
+    "Edit-variables hydrates with a mismatch on every load ('Hydration completed but contains mismatches')"
+  ],
+  [
+    "A6-149",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Visitor-facing error page still draws editor-style blue anchor squares on the request-path connectors"
+  ],
+  [
+    "A6-150",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Title Case headings and labels remain: 'Create Variable', 'Create Service', 'Protocol Usage', 'Main Settings', 'Allowed Rules', 'Deployment Settings'"
+  ],
+  [
+    "A6-151",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Address lists are typed in a proportional font, and the '--LT' syntax breaks across lines as '-' / '-LT' on a phone"
+  ],
+  [
+    "A6-152",
+    "P3",
+    "dead-or-fake-control",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the intake says 'Drop your project' and offers only 'Choose a folder', a directory picker iOS Safari does not have"
+  ],
+  [
+    "A6-153",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Paused upload card still reads 'Uploading 3 of 5 files · 60%' under the 'Upload paused' heading"
+  ],
+  [
+    "A6-154",
+    "P3",
+    "layout-lines",
+    "judgment",
+    "",
+    "judgment",
+    "The 'Via CLI' command shows only two vertical rules (before the text and before the copy button), so the code box looks half-drawn"
+  ],
+  [
+    "A6-155",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Header description repeats the empty state word for word, and after a failure still promises 'a deploy takes about half a minute'"
+  ],
+  [
+    "A6-156",
+    "P3",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Section 'Copy link' button is still a 20x20 target on touch, invisible until focus/hover, beside the Hint"
+  ],
+  [
+    "A6-157",
+    "P3",
+    "dead-or-fake-control",
+    "judgment",
+    "",
+    "judgment",
+    "Typing the wrong name and pressing Enter does nothing: Delete stays disabled with no message why"
+  ],
+  [
+    "A6-158",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "The New/Edit response drawer throws away a typed reply on Escape, an overlay click or the X, with no unsaved-changes guard"
+  ],
+  [
+    "A6-159",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "The Switch is a 36x20 target on a touch phone: below the WebKit 40 px floor and below WCAG 24 px in height, with no coarse-pointer hit area"
+  ],
+  [
+    "A6-160",
+    "P2",
+    "overflow-clipped",
+    "new",
+    "probe:clipped-content",
+    "proposed",
+    "At 1280 the Recent activity table still runs past its card: the Author email column is cut mid-address at the card edge (\"jane.doe@exampl\") with no ellipsis"
+  ],
+  [
+    "A6-161",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Goal progress bars are all brand orange whether the goal is On track, At risk or Off track"
+  ],
+  [
+    "A6-162",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "The period select says \"Last 12 months\" while every KPI tile, the donut and the table are \"this month vs previous month\""
+  ],
+  [
+    "A6-163",
+    "P3",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "While refetching, only the charts dim; the KPI figures, their change tags and the Top hosts rows stay at full strength"
+  ],
+  [
+    "A6-164",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Status codes stacks 4xx and 5xx on the 2xx scale, so the error series a reader opens this card for are 1-3 px slivers"
+  ],
+  [
+    "A6-165",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the Blocked requests by attack category header pushes its expand and menu buttons onto their own row under the title"
+  ],
+  [
+    "A6-166",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone the key placeholder is cut to \"Paste a new key to replac\", so the masked tail it was written to show (••••3f9a) never appears in the field"
+  ],
+  [
+    "A6-167",
+    "P3",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "The Saving and Save-error frames show an empty key field while Replace key spins, a state the block can never reach (an empty field never emits save)"
+  ],
+  [
+    "A6-168",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Client ID now has a copy button but still sits in a bordered input-like frame identical to the editable fields beside it"
+  ],
+  [
+    "A6-169",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "Cost per request reads \"0.0022\" with no currency, next to \"$4.82M\" revenue"
+  ],
+  [
+    "A6-170",
+    "P3",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Interactive chart legend items are 24 px tall and the MarkdownEditor toolbar buttons 28x28 on a touch phone, below the WebKit 40 px floor (they pass WCAG 24 px)"
+  ],
+  [
+    "A6-171",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Event field values that wrap (Event message, User agent) set in a leading-none mono label class, so their lines nearly touch"
+  ],
+  [
+    "A6-172",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Stacked volume chart has no legend: the four level colours are only named in a hover tooltip, which a touch user never sees"
+  ],
+  [
+    "A6-173",
+    "P3",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "Each row's open button is named by the internal event id ('Open event ev-006'), so a screen-reader user tabbing 25 identical-sounding buttons cannot tell which event they open"
+  ],
+  [
+    "A6-174",
+    "P3",
+    "overflow-clipped",
+    "new",
+    "probe:clipped-content",
+    "proposed",
+    "At 1280 the last shown column (Remote address) is still cut at the screen edge ('192.0.2.', '203.0.113') while the Event column truncates too"
+  ],
+  [
+    "A6-175",
+    "P3",
+    "layout-lines",
+    "existing",
+    "toolbar-heights",
+    "existing",
+    "The column-settings (gear) button is 32px in a toolbar row of 40px search, Refresh and Download controls, so the row's last control sits short and misaligned"
+  ],
+  [
+    "A6-176",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "Opening Move drops focus into the Destination combobox, which pops its folder list at once: on a phone the list covers the dialog title and the file summary, on desktop it covers Cancel and Move"
+  ],
+  [
+    "A6-177",
+    "P3",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "The install-failed alert offers only 'Reinstall', which repeats the same install on the same full application; the recovery the reason calls for (pick another application) is below the fold, and the footer shows a second, plain 'Install' for the same action"
+  ],
+  [
+    "A6-178",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the Featured row stacks three tall cards (about 960px) before All integrations, and all three repeat as the first three tiles of the list right after"
+  ],
+  [
+    "A6-179",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Integration page hierarchy is still flat-to-inverted: the h1 'Waiting Room' is 18px regular, the Overview body 16px, and the section heading 'What it needs' (h2) 14px, smaller than the text it heads"
+  ],
+  [
+    "A6-180",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "On a touch phone the SQL editor switches to 16px code with a 16px line height, so the query's lines and the gutter numbers touch each other"
+  ],
+  [
+    "A6-181",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone the current deployments lose their identifier: the 8-character version is cut to 'AY3M…' / 'A1VA…' to make room for the Current tag, while other rows show it whole"
+  ],
+  [
+    "A6-182",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The load-error state treats the search/filter differently on each list page: disabled on view-table, enabled on view-card, view-template-browser and view-events-explorer, removed entirely on view-file-browser"
+  ],
+  [
+    "A6-183",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the ticket list shows only Subject: Status, Priority, Assignee and the overdue Next SLA sit off-screen in a horizontal scroll with no visible edge or fade, so an agent triaging on a phone never sees 'Overdue by 20m' or Urgent"
+  ],
+  [
+    "A6-184",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "At tablet width the WAF tuning table still truncates the evidence the decision is made on: IPs, countries and paths inside their chips ('198.51.100…', 'United …', 'Singap…', '/api/v1/se…') and the threat name ('Unwanted ac…', 'Cross-site scr…')"
+  ],
+  [
+    "A6-185",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "'Merge (3)' and 'Close (3)' act on one click: no step to pick which ticket the others merge into, no confirmation, and the selection is cleared at once, so a mis-ticked row is merged or closed with nothing to undo it from"
+  ],
+  [
+    "A6-186",
+    "P3",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "The empty state removes the Time range and Minimum hits controls, so a user whose matches fall under the default 100-hit threshold or outside 24 hours cannot widen the search from here"
+  ],
+  [
+    "A6-187",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "The integration drawer prints its one-line description twice: under the header at 14px and again as the first Overview paragraph at a larger 17px, pushing the install form further below the fold"
+  ],
+  [
+    "A6-188",
+    "P2",
+    "aria-keyboard-focus",
+    "existing",
+    "keyboard visual",
+    "existing",
+    "Escape does not close the version picker, and arrow keys cannot leave its search field"
+  ],
+  [
+    "A6-189",
+    "P2",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "A version still being created carries the Deployed tag"
+  ],
+  [
+    "A6-190",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the customer header actions stack into three rows of different widths"
+  ],
+  [
+    "A6-191",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Data tables on a phone hide the column that carries the state"
+  ],
+  [
+    "A6-192",
+    "P3",
+    "responsive-layout",
+    "new",
+    "probe:control-covers-text",
+    "gated-r1",
+    "On a phone the copy button still sits on top of log and code lines"
+  ],
+  [
+    "A6-193",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The presence dot hides the second initial on small avatars"
+  ],
+  [
+    "A6-194",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "\"Failed on Routing rules\" capitalises the step name mid-sentence, unlike the create flow"
+  ],
+  [
+    "A6-195",
+    "P3",
+    "example-content",
+    "judgment",
+    "",
+    "judgment",
+    "Sample comments still lose the space before a quote"
+  ],
+  [
+    "A6-196",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "On a phone the version bar cuts its own state sentence"
+  ],
+  [
+    "A6-197",
+    "P3",
+    "code-quality-tooling",
+    "new",
+    "probe:hydration-mismatch",
+    "proposed",
+    "The Versions tab hydrates with a mismatch"
+  ],
+  [
+    "A6-198",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "The deployment topology is a narrow column in a full-width frame on desktop"
+  ],
+  [
+    "A6-199",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The Conversation heading is inset from the cards under it"
+  ],
+  [
+    "A6-200",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the function link runs into the separator slash"
+  ],
+  [
+    "A6-201",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "\"Rated ticket #4755 5 out of 5\" runs two numbers together"
+  ],
+  [
+    "A6-202",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "The stand-in guide says \"paste the handler below\" but nothing follows"
+  ],
+  [
+    "A6-203",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the summary still says \"drop your project anywhere on this page\""
+  ],
+  [
+    "A6-204",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the audit log hides who and from where, invoices hide Refunded, and teams hide Inactive"
+  ],
+  [
+    "A6-205",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Touch targets stay desktop-sized on phones: 28px row menus, sort, copy, pager and Teams pickers, 32px toolbar buttons"
+  ],
+  [
+    "A6-206",
+    "P2",
+    "code-quality-tooling",
+    "new",
+    "probe:hydration-mismatch",
+    "proposed",
+    "Personal tokens renders an empty table on the server and fills it on the client: hydration mismatch and a visible jump"
+  ],
+  [
+    "A6-207",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Upgrade checkout leads with a 15-line feature list; what you pay and the card sit below the fold, even at 1280"
+  ],
+  [
+    "A6-208",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On phones a clipped second column peeks out from under the row-menu column: tag slivers and stray letters"
+  ],
+  [
+    "A6-209",
+    "P3",
+    "performance",
+    "new",
+    "probe:layout-shift-on-load",
+    "proposed",
+    "Phone loading skeletons draw 3-4 columns while the loaded table shows 1-2, so the layout jumps when data arrives"
+  ],
+  [
+    "A6-210",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Tier cards print the plan name twice: a letter-spaced monospace 'FREE' eyebrow over the 'Free' price line"
+  ],
+  [
+    "A6-211",
+    "P3",
+    "overflow-clipped",
+    "new",
+    "probe:page-overflow",
+    "gated-r1",
+    "Right-to-left at 1280: the section Info buttons' touch-target spans push the page 2px wider than the viewport"
+  ],
+  [
+    "A6-212",
+    "P3",
+    "rtl-bidi",
+    "new",
+    "probe:unisolated-value",
+    "gated-r1",
+    "Service counts flip in right-to-left: 'services 2', 'service 1', 'services 4'"
+  ],
+  [
+    "A6-213",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Token names are still smaller than their descriptions"
+  ],
+  [
+    "A6-214",
+    "P3",
+    "keyboard-hint-touch",
+    "new",
+    "probe:kbd-on-touch",
+    "gated-r1",
+    "The SaveBar Save button still shows a 'CTRL S' key chip on a touch phone"
+  ],
+  [
+    "A6-215",
+    "P3",
+    "dead-or-fake-control",
+    "judgment",
+    "",
+    "judgment",
+    "Enter on a user row opens the profile, but clicking the same row does nothing"
+  ],
+  [
+    "A6-216",
+    "P3",
+    "dead-or-fake-control",
+    "judgment",
+    "",
+    "judgment",
+    "When resources fail to load, the 'Hide details' toggle stays although there are no details to hide"
+  ],
+  [
+    "A6-217",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Onboarding choices stack as full-width cards on a phone: 7 organization marks and 12 role cards make long scrolls"
+  ],
+  [
+    "A6-218",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The monochrome Mastercard mark in a rounded pill still reads as a toggle switch"
+  ],
+  [
+    "A6-219",
+    "P1",
+    "responsive-layout",
+    "new",
+    "probe:min-field-width",
+    "proposed",
+    "On a phone the empty composer squeezes its text field to a 20px sliver: the placeholder \"Ask a question\" stacks one letter per line"
+  ],
+  [
+    "A6-220",
+    "P1",
+    "overflow-clipped",
+    "new",
+    "probe:clipped-content",
+    "proposed",
+    "The recovery link \"The code does not match? Enter the code from your terminal\" is clipped by the card on a phone"
+  ],
+  [
+    "A6-221",
+    "P2",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the non-modal drawer covers the whole page, yet Tab walks to the hidden page behind it"
+  ],
+  [
+    "A6-222",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "Delete in the conversation More menu fires straight away; the block ships no confirmation"
+  ],
+  [
+    "A6-223",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "The phone history drawer drops the search field and project filter that the desktop panel and the guidelines promise"
+  ],
+  [
+    "A6-224",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Discard draft sits 12px from Snooze and Settle on touch, with no undo"
+  ],
+  [
+    "A6-225",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The Artifact state is a different chat shell: no history panel, a Preview tag header, another model and disclaimer"
+  ],
+  [
+    "A6-226",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The device code the reader must compare is set at label size, not \"shown large\""
+  ],
+  [
+    "A6-227",
+    "P2",
+    "other",
+    "new",
+    "probe:broken-image",
+    "gated-r1",
+    "When a source favicon fails to load the pill and citation chips show broken-image icons instead of the letter fallback"
+  ],
+  [
+    "A6-228",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The \"Signed in as\" email breaks in the middle of the domain (\"jane.doe@e / xample.com\")"
+  ],
+  [
+    "A6-229",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Inline code chips split across lines (\"b-\" / \"4821\")"
+  ],
+  [
+    "A6-230",
+    "P3",
+    "keyboard-hint-touch",
+    "new",
+    "probe:kbd-on-touch",
+    "gated-r1",
+    "The model menu on a touch phone shows keyboard shortcuts ⌘1-⌘8 and cuts the Thinking Level heading"
+  ],
+  [
+    "A6-231",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Two model pickers on one screen: the header title and the composer both choose the model"
+  ],
+  [
+    "A6-232",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Disabled ghost icon buttons draw as filled grey squares, louder than the enabled ones beside them"
+  ],
+  [
+    "A6-233",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "An empty email says \"This field is required.\" instead of naming what to enter"
+  ],
+  [
+    "A6-234",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Twenty saturated blue 'Soon' pills dominate the sidebar and out-shout the active item"
+  ],
+  [
+    "A6-235",
+    "P2",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "Breadcrumbs always fold every ancestor into '…', even at 1920, so the parent page is never visible"
+  ],
+  [
+    "A6-236",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "Profile settings silently drop unsaved edits when you leave; Edit resource asks first"
+  ],
+  [
+    "A6-237",
+    "P2",
+    "other",
+    "judgment",
+    "",
+    "judgment",
+    "Escape (or the close X) throws away a half-written canned response without asking"
+  ],
+  [
+    "A6-238",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "At 1280 the ticket's Properties (status, priority, assignee) drop below the whole conversation and composer"
+  ],
+  [
+    "A6-239",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the inbox shows only the subject: status, priority and the overdue SLA disappear"
+  ],
+  [
+    "A6-240",
+    "P2",
+    "overflow-clipped",
+    "new",
+    "probe:clipped-content",
+    "proposed",
+    "At 1280 the right-most columns are cut mid-word ('Upd', 'Every', 'Team') under the frozen actions column"
+  ],
+  [
+    "A6-241",
+    "P3",
+    "missing-state",
+    "judgment",
+    "",
+    "judgment",
+    "Customer not-found state has no page heading; the customer page only resolves slug ids"
+  ],
+  [
+    "A6-242",
+    "P2",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Two orange 'Create' buttons on every console page; on Support pages the header one creates a Resource"
+  ],
+  [
+    "A6-243",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "Detail and Edit disagree on the tab bar: Settings tab only exists on Edit, and the h1 sits above the tabs on one and below them on the other"
+  ],
+  [
+    "A6-244",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "The same feature is 'AI Copilot' in the nav, button and tab title but 'Agent' on the page and in the demo flows; focused shells show different avatars"
+  ],
+  [
+    "A6-245",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Onboarding step 1 keeps Next below the fold at 1280, leaves focus on Next after a failed submit, and greets 'Hello, myemail'"
+  ],
+  [
+    "A6-246",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the floating save bar stacks three full buttons over the form, covering the Subject field on first view"
+  ],
+  [
+    "A6-247",
+    "P3",
+    "data-integrity",
+    "judgment",
+    "",
+    "judgment",
+    "A resource created seconds ago with 'No deployment yet' is already shown as Live"
+  ],
+  [
+    "A6-248",
+    "P3",
+    "accessible-name",
+    "judgment",
+    "",
+    "judgment",
+    "The type-to-confirm field is named 'Type resource-01 Copy resource-01 to confirm.', and a copy button undoes the typing friction"
+  ],
+  [
+    "A6-249",
+    "P3",
+    "code-quality-tooling",
+    "new",
+    "scan:required-suffix-text",
+    "proposed",
+    "Profile marks required fields with '* (Required)', which REQ-1 removed; the demo copy has drifted from the block"
+  ],
+  [
+    "A6-250",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Deploy says the same thing twice: header and empty state both explain the half-minute run and leaving the page"
+  ],
+  [
+    "A6-251",
+    "P3",
+    "overflow-clipped",
+    "new",
+    "probe:page-overflow",
+    "gated-r1",
+    "In RTL the document is 1 px wider than the viewport, so the page can wiggle sideways on touch"
+  ],
+  [
+    "A6-252",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone each resource is a bordered card inside another bordered card, and the domain is cut to 'resource-01.e…'"
+  ],
+  [
+    "A6-253",
+    "P3",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "Resource rows still need five Tab stops each and ignore arrow keys"
+  ],
+  [
+    "A6-254",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "After a key is saved the monospace placeholder is cut to 'Paste a new key to replac' on phones"
+  ],
+  [
+    "A6-255",
+    "P2",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "Between 1280 and 1535 the article still reserves the On-this-page column that only shows from 2xl, leaving ~350px empty and the block preview at 578px"
+  ],
+  [
+    "A6-256",
+    "P2",
+    "touch-target",
+    "new",
+    "probe:tap-target",
+    "gated-r1",
+    "Touch header controls are still 32x32, under the 40px WebKit floor"
+  ],
+  [
+    "A6-257",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Foundation pages render rule and skill files verbatim: tooling notes (\"Enforcement\", \"Known no-hardcoded-motion gaps (review still owns these)\") and agent jargon (\"SD-01 to SD-25\", \"/webkit-product-screens\") reach docs readers"
+  ],
+  [
+    "A6-258",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the Container types table still wraps class and token names at every hyphen"
+  ],
+  [
+    "A6-259",
+    "P3",
+    "aria-keyboard-focus",
+    "new",
+    "probe:heading-without-id",
+    "proposed",
+    "Do and Don't headings on rule pages have no ids, and component pages tag \"When to use\" as h2 at 14px"
+  ],
+  [
+    "A6-260",
+    "P2",
+    "aria-keyboard-focus",
+    "new",
+    "probe:focus-steal-on-load",
+    "proposed",
+    "The Auth Sign In preview grabs focus on load and scrolls the docs page past its title and install command"
+  ],
+  [
+    "A6-261",
+    "P3",
+    "code-quality-tooling",
+    "new",
+    "probe:hydration-mismatch",
+    "proposed",
+    "A saved language or theme makes every page hydrate with mismatches: pt-BR and es readers see the page in English first"
+  ],
+  [
+    "A6-262",
+    "P3",
+    "example-content",
+    "new",
+    "scan:raw-identifier-label",
+    "proposed",
+    "Block state tabs show raw file names (\"RepositoriesLoading\", \"ConnectError\", \"LoadError\") and the viewport labels are English-only"
+  ],
+  [
+    "A6-263",
+    "P3",
+    "copy",
+    "judgment",
+    "",
+    "judgment",
+    "Component leads are long spec sentences that fill the first phone screen"
+  ],
+  [
+    "A6-264",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "Index cards clamp their one-line purpose to an ellipsis inside wide padding"
+  ],
+  [
+    "A6-265",
+    "P3",
+    "responsive-layout",
+    "judgment",
+    "",
+    "judgment",
+    "On a phone the icon gallery is a 2-column grid of 96px cells, 30,000px tall"
+  ],
+  [
+    "A6-266",
+    "P3",
+    "truncation",
+    "new",
+    "probe:truncated-label",
+    "gated-r1",
+    "Assets cuts the names readers are told to copy: \"<Bra… fault\" />\", \"automate-threat…tigation\", \"combine-data-…tor-search\""
+  ],
+  [
+    "A6-267",
+    "P3",
+    "visual-design",
+    "judgment",
+    "",
+    "judgment",
+    "The home still spends its first screen on padding; the four ways in start at the fold"
+  ],
+  [
+    "A6-268",
+    "P2",
+    "performance",
+    "existing",
+    "table-scroll-performance",
+    "existing",
+    "Horizontal scroll on a frozen-column table restyles every cell: the scroll wrapper carries the edge distance in pixels as a data attribute (style recalc 100 -> 588 ms, layouts 5 -> 72)"
+  ],
+  [
+    "A6-269",
+    "P2",
+    "performance",
+    "existing",
+    "table-scroll-performance",
+    "existing",
+    "The 10k-row virtual DataTable is only half fixed: style recalc 3,580 -> 1,851 ms (round 4: 228), still 14 frames over 50 ms on a phone"
+  ],
+  [
+    "A6-270",
+    "P2",
+    "performance",
+    "existing",
+    "Lighthouse",
+    "existing",
+    "The redesigned AI chat blocks a phone for 600 ms on load: TBT 238 -> 583 ms, longest task 288 -> 602 ms, DOM 515 -> 1,055 nodes"
+  ],
+  [
+    "A6-271",
+    "P2",
+    "performance",
+    "existing",
+    "size",
+    "existing",
+    "Budgets rose by 396 KB across 278 entries since round 5 (3 lowered), 288 of 528 entries have under 1% headroom, and the ConversationHistory budget silently lost entryOnly"
+  ],
+  [
+    "A6-272",
+    "P2",
+    "performance",
+    "existing",
+    "Lighthouse",
+    "existing",
+    "Example frames are still a client-rendered SPA shell: FCP 1.7-2.7 s on a phone for a 200-node example (bytes fell by two thirds)"
+  ],
+  [
+    "A6-273",
+    "P2",
+    "performance",
+    "new",
+    "budget:docs-stylesheet",
+    "proposed",
+    "Docs pages still use about 10% of the 135 KB stylesheet they load, and it grew 127 -> 135 KB"
+  ],
+  [
+    "A6-274",
+    "P3",
+    "performance",
+    "new",
+    "budget:docs-shared-chunk",
+    "proposed",
+    "The docs index chunk is smaller but still loads on every page and frame (75 KB gzip, was the 183 KB catalog chunk)"
+  ],
+  [
+    "A6-275",
+    "P3",
+    "performance",
+    "existing",
+    "Lighthouse",
+    "existing",
+    "Opening the demos AI Copilot route shifts the page (CLS 0.087 at 1280 px): the console navigation paints and then collapses"
+  ],
+  [
+    "A6-276",
+    "P3",
+    "performance",
+    "existing",
+    "Lighthouse",
+    "existing",
+    "Demos initial JS grew 234 -> 275 KB and Lighthouse mobile on /resources fell 75 -> 69 (LCP 4.6 s)"
+  ],
+  [
+    "A6-277",
+    "P3",
+    "performance",
+    "judgment",
+    "",
+    "judgment",
+    "FlowDiagram fit is cheaper but still does more layout than round 4 and still runs fit synchronously from its MutationObserver"
+  ],
+  [
+    "A6-278",
+    "P3",
+    "performance",
+    "new",
+    "probe:scroll-long-frames",
+    "proposed",
+    "Scrolling the DataTable docs page on a phone is much better (38 -> 4 slow frames) but four frames still exceed 100 ms"
+  ],
+  [
+    "A6-279",
+    "P3",
+    "performance",
+    "existing",
+    "Lighthouse",
+    "existing",
+    "Layout shifts are mostly gone; the view-table frame (0.081 phone) and the dashboard sparklines (0.051 desktop) remain"
+  ],
+  [
+    "A6-280",
+    "P3",
+    "code-quality-tooling",
+    "judgment",
+    "",
+    "judgment",
+    "There are still two shortcut registries and per-instance document keydown listeners"
+  ],
+  [
+    "A6-281",
+    "P3",
+    "performance",
+    "new",
+    "token:layout-property-transition",
+    "gated-r1",
+    "A few components still animate width, height or left"
+  ],
+  [
+    "A6-282",
+    "P3",
+    "performance",
+    "new",
+    "budget:prerendered-html-size",
+    "proposed",
+    "Seven docs HTML files are still over 1 MB"
+  ],
+  [
+    "A6-283",
+    "P3",
+    "performance",
+    "new",
+    "budget:asset-file-size",
+    "proposed",
+    "The America Movil SVG logo file is still 1,603 paths (252 KB); the brand component that the marquee uses is now 32 paths"
+  ],
+  [
+    "A6-284",
+    "P3",
+    "other",
+    "new",
+    "scan:page-json-color-logo-sources",
+    "proposed",
+    "A colour logo named only in page JSON still renders blank; the new lint covers interpolated classes in source only"
+  ],
+  [
+    "A6-285",
+    "P1",
+    "code-quality-tooling",
+    "existing",
+    "governance CI",
+    "existing",
+    "CI has not been green on any push since 2026-11-23: the last 13 Governance runs are 11 red and 2 cancelled, and the browser, visual and build jobs have been skipped on every one"
+  ],
+  [
+    "A6-286",
+    "P1",
+    "performance",
+    "existing",
+    "table-scroll-performance",
+    "existing",
+    "The committed tree fails 3 styled performance tests that reproduce on rerun: universal sibling utility `[&+*]:` in StreamingResponse (bisected to 431cd4373) and a per-item Intl call in ConversationHistory grouping"
+  ],
+  [
+    "A6-287",
+    "P2",
+    "code-quality-tooling",
+    "existing",
+    "token-check:universal-sibling-selector",
+    "existing",
+    "No token check blocks a utility whose subject is the universal selector (`[&+*]:`, `[&~*]:`); the only guard is a styled performance test that CI has not run since 2026-11-23"
+  ],
+  [
+    "A6-288",
+    "P2",
+    "code-quality-tooling",
+    "existing",
+    "check-size-ratchet",
+    "existing",
+    "Bundle budgets went up 278 times and down 3 times since round 5 (+396 KB gzip in total); the ratchet now records every raise but blocks none"
+  ],
+  [
+    "A6-289",
+    "P2",
+    "code-quality-tooling",
+    "judgment",
+    "",
+    "judgment",
+    "Tests wait for lazily loaded parts with Testing Library's 1 s default: 4 of the 7 local shard failures, and round 5's PropertyFilter flake, have this shape"
+  ],
+  [
+    "A6-290",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "maintainability",
+    "existing",
+    "Dialog and Drawer still share 75% of their root lines"
+  ],
+  [
+    "A6-291",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "asset-sfcs test",
+    "existing",
+    "The exported asset and SVG SFCs still skip the component conventions (open since round 4)"
+  ],
+  [
+    "A6-292",
+    "P3",
+    "code-quality-tooling",
+    "existing",
+    "sfc-type-coverage",
+    "existing",
+    "type-coverage (99.87%) still measures only .ts files"
+  ],
+  [
+    "A6-293",
+    "P3",
+    "code-quality-tooling",
+    "new",
+    "vitest:fail-on-console-noise",
+    "proposed",
+    "The 4 local Vitest shards print 1,501 'ResizeObserver loop' lines"
+  ],
+  [
+    "A6-294",
+    "P3",
+    "aria-keyboard-focus",
+    "judgment",
+    "",
+    "judgment",
+    "The card-carousel Previous/Next buttons still toggle `disabled` while Tab scrolls the strip"
+  ],
+  [
+    "A6-295",
+    "P1",
+    "security-supply-chain",
+    "new",
+    "check:repo-settings",
+    "proposed",
+    "npm publish gate is still in the workflow files only: the `npm` environment and a tag ruleset do not exist (deferred to the last step of the 6.0 release), so a write-access account can still publish unreviewed code with valid provenance"
+  ],
+  [
+    "A6-296",
+    "P3",
+    "security-supply-chain",
+    "new",
+    "check:repo-settings",
+    "proposed",
+    "Private vulnerability reporting is still off and Dependabot alerts still return 404, so the new npm Dependabot entry (security updates only) may never open a PR"
+  ],
+  [
+    "A6-297",
+    "P3",
+    "security-supply-chain",
+    "judgment",
+    "",
+    "judgment",
+    "AI chat blocks load model/tool-supplied media and document URLs automatically, and FilePreview puts its `src` straight into `<img src>` and `<object data>` with no scheme or origin check"
+  ],
+  [
+    "A6-298",
+    "P3",
+    "security-supply-chain",
+    "new",
+    "scan:location-assign-without-safehref",
+    "proposed",
+    "Two blocks follow any clicked link with `location.assign(link.href)` after the unsaved-changes confirm, without the safeHref check the rest of the package applies"
+  ],
+  [
+    "A6-299",
+    "P3",
+    "security-supply-chain",
+    "new",
+    "probe:security-headers",
+    "proposed",
+    "Security headers are partial: the docs server sends a CSP without script-src/default-src, and the demos have no repo-owned server or headers"
+  ],
+  [
+    "A6-300",
+    "P3",
+    "security-supply-chain",
+    "new",
+    "check:dist-no-dotfiles",
+    "proposed",
+    "Docs build still writes dist/.vite/ssr-manifest.json (1.4 MB) and chunk-graph.json; the repo server no longer serves them, but a host that uploads dist as-is would"
+  ],
+  [
+    "A6-301",
+    "P3",
+    "security-supply-chain",
+    "existing",
+    "security job",
+    "existing",
+    "Scorecard still scores SAST 0 although Semgrep runs on every pull request: SARIF reaches code scanning only from main"
+  ],
+  [
+    "A6-302",
+    "P3",
+    "security-supply-chain",
+    "new",
+    "scan:third-party-image-in-sample",
+    "proposed",
+    "Sample data in the AI chat block and the demos loads third-party images (github.com and w3.org favicons) on every view"
+  ],
+  [
+    "A6-303",
+    "P2",
+    "code-quality-tooling",
+    "existing",
+    "token-check:universal-sibling-selector",
+    "existing",
+    "No token check blocks a utility whose subject is a universal sibling selector ([&+*], [&~*])"
+  ],
+  [
+    "A6-304",
+    "P2",
+    "code-quality-tooling",
+    "judgment",
+    "",
+    "judgment",
+    "Tests wait for lazily loaded parts with Testing Library's 1 s default and flake under load"
+  ]
+]

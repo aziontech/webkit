@@ -1,0 +1,60 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use to show a client or partner logo in its own colours, such as on a customer wall: a client from the asset registry, `variant=\"color\"` (the default), which keeps each file's colours. Its dark-theme file and its light-theme file both render, and the theme reveals one.",
+   "file": "examples/third-party-logo/default.vue"
+  },
+  {
+   "name": "Monochrome",
+   "title": "Monochrome",
+   "group": "Variants",
+   "summary": "Use when a row of logos must read as one, such as a logo wall in a quiet band: `variant=\"monochrome\"` paints one silhouette per theme, black on light and white on dark. A light/dark pair draws one file in this ink.",
+   "file": "examples/third-party-logo/monochrome.vue"
+  },
+  {
+   "name": "TextInk",
+   "title": "Text ink",
+   "group": "Variants",
+   "summary": "Use when the logo should match the text around it: `variant=\"current\"` takes the surface's text colour, here `--text-muted`.",
+   "file": "examples/third-party-logo/text-ink.vue"
+  },
+  {
+   "name": "Knockout",
+   "title": "Knockout",
+   "group": "Variants",
+   "summary": "Use for a logo set on a coloured fill, such as an orange `--primary` band: `variant=\"knockout\"` pins the mark black.",
+   "file": "examples/third-party-logo/knockout.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` (16 px), `medium` (24 px, the default) and `large` (32 px), on the same client pair and on a wordmark with no file. The width follows each file's aspect ratio.",
+   "file": "examples/third-party-logo/sizes.vue"
+  },
+  {
+   "name": "LightArtwork",
+   "title": "Light artwork",
+   "group": "Content",
+   "summary": "Use when a vendor ships only one file, drawn for dark surfaces: `artwork=\"light\"` keeps it as is on the dark theme and inverts it on the light theme.",
+   "file": "examples/third-party-logo/light-artwork.vue"
+  },
+  {
+   "name": "Wordmark",
+   "title": "Wordmark",
+   "group": "Content",
+   "summary": "Use when there is no logo file for the company: a name with no `src` draws its wordmark in type.",
+   "file": "examples/third-party-logo/wordmark.vue"
+  },
+  {
+   "name": "Markdown",
+   "title": "Markdown",
+   "group": "Compositions",
+   "summary": "Use to put a logo in a docs page, here the colour symbol of a coding agent, Claude: `DocMarkdown` turns a `<ThirdPartyLogo name=\"…\" src=\"…\" />` tag into a real `ThirdPartyLogo`. `src` is the URL of the logo file, the same value the props and page JSON take.",
+   "file": "examples/third-party-logo/markdown.vue"
+  }
+ ]
+}

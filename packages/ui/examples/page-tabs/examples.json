@@ -1,0 +1,23 @@
+{
+  "component": "page-tabs",
+  "title": "Components/Navigation/PageTabs",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use it for the second-level navigation of a resource detail page: a full-bleed strip ruled at the bottom, its tabs at the page boundary inset (`column=\"full\"`, the default).",
+      "file": "default.vue"
+    },
+    {
+      "name": "WithActions",
+      "group": "Content",
+      "summary": "Use the `actions` slot when the resource owns actions that apply to every tab, such as a service's staged-changes Tag and the outlined medium Deploy button at the end of the strip.",
+      "file": "with-actions.vue"
+    },
+    {
+      "name": "FormColumn",
+      "group": "Layout",
+      "summary": "Use `column=\"form\"` over a settings form, such as account settings: the strip stays full bleed while the tab row starts at the edge of the form column below it.",
+      "file": "form-column.vue"
+    }
+  ]
+}

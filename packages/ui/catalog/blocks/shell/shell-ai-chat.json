@@ -1,0 +1,6 @@
+{
+ "variants": [],
+ "sfcFile": "blocks/shell/shell-ai-chat/shell-ai-chat.vue",
+ "guidelinesFile": "blocks/shell/shell-ai-chat/guidelines.md",
+ "fileSources": ["sample.ts","shell-ai-chat-copy.ts","parts/shell-ai-chat-welcome.vue"]
+}

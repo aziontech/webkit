@@ -1,0 +1,53 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Severities",
+   "summary": "`severity=\"success\"` (the default) with a label, for a resource that is working, such as Healthy. The severity colours the dot; the label always says the state in words.",
+   "file": "examples/status-indicator/default.vue"
+  },
+  {
+   "name": "Neutral",
+   "title": "Neutral",
+   "group": "Severities",
+   "summary": "`severity=\"neutral\"` for a resource that is off on purpose, such as Stopped.",
+   "file": "examples/status-indicator/neutral.vue"
+  },
+  {
+   "name": "Info",
+   "title": "Info",
+   "group": "Severities",
+   "summary": "`severity=\"info\"` for a resource that is changing but needs no action, such as Updating.",
+   "file": "examples/status-indicator/info.vue"
+  },
+  {
+   "name": "Warning",
+   "title": "Warning",
+   "group": "Severities",
+   "summary": "`severity=\"warning\"` for a resource that works but needs attention, such as Degraded.",
+   "file": "examples/status-indicator/warning.vue"
+  },
+  {
+   "name": "Danger",
+   "title": "Danger",
+   "group": "Severities",
+   "summary": "`severity=\"danger\"` for a resource that is down, such as Failed.",
+   "file": "examples/status-indicator/danger.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use `loading` while a resource moves between states, such as Deploying: a spinner replaces the dot and the label appends an ellipsis, so pass the bare verb.",
+   "file": "examples/status-indicator/loading.vue"
+  },
+  {
+   "name": "Live",
+   "title": "Live",
+   "group": "States",
+   "summary": "Use `live` for a state that lasts while it is watched, such as Streaming: the dot pulses for as long as the state lasts, with no ellipsis.",
+   "file": "examples/status-indicator/live.vue"
+  }
+ ]
+}

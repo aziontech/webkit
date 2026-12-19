@@ -1,0 +1,32 @@
+{
+ "variants": [
+  {
+   "name": "Empty",
+   "summary": "No key saved: every provider offers Add key.",
+   "file": "blocks/settings/settings-api-key/variants/empty.vue"
+  },
+  {
+   "name": "Saving",
+   "summary": "A replacement key is saving: the drawer locks and Replace key spins.",
+   "file": "blocks/settings/settings-api-key/variants/saving.vue"
+  },
+  {
+   "name": "Testing",
+   "summary": "A key test runs: its row reads Testing and Test key locks.",
+   "file": "blocks/settings/settings-api-key/variants/testing.vue"
+  },
+  {
+   "name": "SaveError",
+   "summary": "The save failed: the drawer keeps the typed key and an Alert gives the reason; Replace key retries.",
+   "file": "blocks/settings/settings-api-key/variants/save-error.vue"
+  },
+  {
+   "name": "NoAccess",
+   "summary": "The keys did not load with a 403: the permission state replaces the sections.",
+   "file": "blocks/settings/settings-api-key/variants/no-access.vue"
+  }
+ ],
+ "sfcFile": "blocks/settings/settings-api-key/settings-api-key.vue",
+ "guidelinesFile": "blocks/settings/settings-api-key/guidelines.md",
+ "fileSources": ["sample.ts","api-key-copy.ts","parts/provider-row.vue","parts/key-drawer.vue"]
+}

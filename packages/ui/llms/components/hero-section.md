@@ -1,0 +1,243 @@
+---
+title: "Hero Section"
+description: "The opening band of a marketing page: the page `h1` with its overline, accent phrase, sentence and up to two actions, full width above the page column, with an optional client strip on the floor."
+import: "@aziontech/ui/hero-section"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/hero-section
+md_url: https://design.azion.run/components/hero-section.md
+json_url: https://design.azion.run/components/hero-section.json
+---
+
+# Hero Section
+
+> The opening band of a marketing page: the page `h1` with its overline, accent phrase, sentence and up to two actions, full width above the page column, with an optional client strip on the floor. It is a page section: the site places it from a `{ _id: 'hero-section', props }` entry and binds `props` straight onto it, and it composes `hero`, `hero-title`, `button` and `illustration`, plus `flow-diagram` and `tag` for the topology and `container`, `module`, `registration-frame`, `card-grid`, `feature-item` and `spacer` for the argument grid.
+
+- Import: `import HeroSection from '@aziontech/ui/hero-section'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- API as JSON: [hero-section.json](hero-section.json)
+
+`variant` picks the layout only: `center` fills a screen over a dot field with the copy centered, `title-band` is a padded band with the copy centered, `copy-beside-art` sets an illustration (or an `image`) beside the copy, sized from that illustration's own drawn bounds so it bleeds past the column edge and trims its empty top and bottom, and `copy-on-top-art` fills a screen with the copy centered over a scene in its `top` or `bottom` slot, unpadded so the scene reaches the band's edges, and draws a `FlowDiagram` topology from `levels` in the bottom window when neither slot is given, so page JSON can carry the scene as data; every layout takes the same copy, actions and client strip, and any layout can set a framed grid of arguments (`items`, three to a row, each a `FeatureItem`) under the band. The client strip's overline falls back to the locale catalog (`Proven on mission-critical workloads`).
+
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [Assets](#assets) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
+
+## Usage
+
+```vue
+<script setup>
+  import HeroSection from '@aziontech/ui/hero-section'
+</script>
+
+<template>
+  <HeroSection
+    variant="title-band"
+    size="large"
+    eyebrow="Cache"
+    title="Deliver content fast, worldwide"
+    description="Serve cached content close to users."
+    :primary-action="{ label: 'Start for free', href: '/signup' }"
+    :secondary-action="{ label: 'Docs', href: '/docs', trailing: true }"
+  />
+</template>
+```
+
+## When to use
+
+- Use HeroSection for every marketing page opening; pick the layout with `variant`.
+- To open a home, solution, product, listing or contact page with its headline and main actions; add `items` for a grid of arguments under it, or `levels` with `variant="copy-on-top-art"` for a topology under the copy.
+- Rendering page JSON, or you need a whole band with no custom content: the section (`hero-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`hero`).
+- Pick the layout by page type (azion.com):
+- Home and the product index page: `center` with the client marquee (`marqueeMarks`). No other page type opens with it.
+- Every product page: `title-band` with `size="large"`.
+- Compliance, Recognitions, Support, Careers and Resource Hub: `center-band`.
+- Blog: `title-band` with `size="medium"`, followed by a `small` `spacer`.
+- Any other page: `title-band`.
+
+## When not to use
+
+- When the page exists to capture a lead and the form sits above the fold: use `hero-form-section`.
+- `center` with the client marquee on any page other than Home and the product index page: use `title-band` (or `center-band` on the pages listed under When to use).
+- In a hand-built SFC that needs slots HeroSection does not offer: use the `hero` primitive.
+- For a band inside the page column: use `module` or a sibling section.
+
+## Do
+
+- Use `title-band` with `size="large"` for a product page and `size="medium"` for a page whose bands start right under the headline.
+- Give `illustration` and `illustrationAriaLabel` only to the `copy-beside-art` layout; the other layouts ignore them.
+- A headline holds one or two lines at 1280 and 1440 px, never three (Web Design Guide SD-07). Leave `titleLength` at `short` for a headline of up to 45 characters: the `center`, `title-band` and `center-band` layouts set it on a measure derived from its length, so "Contact us" stays on one line while "Certifications and Compliance" and "Close the gap between unknown, found and fixed" both break over two balanced lines. Use `long` for 46 to 55 characters, set on the whole column in two lines. `title-band` holds up to 65 characters in two lines with either length, `copy-on-top-art` up to 45 and `copy-beside-art`, whose column shares the row with the art, up to 28. Rewrite a longer headline; count the string as rendered (the highlight, a space and the title), in each locale.
+- Keep the description to two lines (SD-24): up to 160 characters on a `--container-2xl` copy column, 190 on `--container-3xl` (`titleLength: 'long'`), 220 in `title-band` and 110 in `copy-beside-art`.
+- Leave `headerOffset` at its default under `SiteHeaderSection`: it takes the bar's `--layout-header-height` out of a band that fills a screen, so the band fills exactly the first screen with it. Set it empty only on a page with no header above the band; never a literal length.
+
+## Common mistakes
+
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `carouselMarks` is now `marqueeMarks`.
+- `carouselLabel` is now `marqueeLabel`.
+- `highlight` is now `titleHighlight`.
+- `kind` is now `variant`; values: `centered` → `center`, `centered-band` → `center-band`, `pixel-floor` → `title-band`.
+- `variant` values: `pixel-floor` → `title-band`.
+- `tickerLabel` is now `marqueeLabel`.
+- `tickerMarks` is now `marqueeMarks`.
+- `illustration` values: `build-databases-from-code` → `sql-sdk-code-cards`, `distributed-sql-for-resilient-global-reads` → `globe-with-sql-nodes`, `enable-owasp-protection-with-customizable-rules` → `waf-threat-families-panel`, `reputation-intelligence-for-enhanced-protection` → `reputation-rings-hub`, `saas-platforms` → `azion-to-commerce-tiles`, `stay-in-control` → `traffic-and-cost-bar-chart`, `stream-security-events-for-investigation-and-response` → `data-stream-destinations-map`, `white-gloves-when-it-matters` → `chat-and-headset-tiles`.
+
+## Related
+
+- [hero](hero.md): the band primitive every layout is rendered with.
+- `hero-title`: the headline block rendered inside it.
+- [hero-form-section](hero-form-section.md): the opening band with a lead form beside the copy.
+- [flow-diagram](flow-diagram.md): the diagram primitive the `levels` topology is drawn with.
+- [feature-item](feature-item.md): the icon, heading and sentence each argument of `items` is rendered with.
+
+## API
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'center' \| 'title-band' \| 'center-band' \| 'compact-band' \| 'copy-beside-art' \| 'copy-on-top-art'` | `'title-band'` | Layout of the band: `center` fills a screen over a dot field, `title-band` is a padded band, `center-band` is a large site-wide band with the copy centered, `compact-band` is a short site-wide band with the copy at the start, `copy-beside-art` sets an illustration or an image beside the copy, `copy-on-top-art` fills a screen with the copy centered over a scene in the `top` or `bottom` slot. |
+| `size` | `'medium' \| 'large'` | `'medium'` | Vertical rhythm of the band; `large` is the opening a product page leads with. |
+| `eyebrow` | `string` | `''` | Short overline above the headline. |
+| `titleHighlight` | `string` | `''` | Opening words of the headline, painted in the brand accent; reads as one sentence with `title`. |
+| `title` | `string` | `''` | Page headline, rendered as the page `h1`; the band renders nothing when empty. |
+| `description` | `string` | `''` | Sentence under the headline. |
+| `primaryAction` | `ModuleHeaderAction` | `undefined` | First button under the headline; `{ label, href, trailing?, target? }`. Shown only with a label and a link. |
+| `secondaryAction` | `ModuleHeaderAction` | `undefined` | Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a label and a link. |
+| `marqueeLabel` | `string` | `''` | Eyebrow above the client marquee; empty uses the locale catalog (`Proven on mission-critical workloads`). |
+| `marqueeMarks` | `string[]` | `[]` | Registry names of the client marks on the band floor, in order; the marquee renders only when it has marks. |
+| `illustration` | `string` | `''` | Registry name of the illustration set beside the copy in the `copy-beside-art` layout. |
+| `illustrationAriaLabel` | `string` | `''` | Accessible description of the illustration. |
+| `image` | `HeroSectionImage` | `undefined` | Image set beside the copy in the `copy-beside-art` layout when no `illustration` is given; `{ src, alt, width, height }`. A portrait image (taller than wide) is drawn at half width, centered, below `md`. |
+| `eyebrowPrefix` | `'' \| '//' \| '<>' \| '</>'` | `'//'` | Mark set before the eyebrow (`//`, `<>`, `</>`, or empty for none); drawn only with an eyebrow. |
+| `anchor` | `string` | `''` | In-page id set on the band so a `#hash` link can scroll to it. |
+| `headerOffset` | `string` | `'var(--layout-header-height)'` | Height of the site header above the band, taken out of a band that fills a screen; defaults to the `SiteHeaderSection` bar's token, any CSS length, empty for a page with no header above it. |
+| `titleLength` | `'short' \| 'long'` | `'short'` | Length of the headline: `short` (up to 45 characters) sets it on a measure derived from its length in the centered layouts, so it breaks over two balanced lines while the sentence under it keeps the full column; `long` (46 to 55 characters) lets the headline take the whole column, still in two lines. |
+| `plain` | `boolean` | `false` | Drops the dot texture of the `center` layout. |
+| `levels` | `HeroSectionLevel[]` | `[]` | Columns of the topology the `copy-on-top-art` layout draws under the copy when neither scene slot is given, left to right; each is `{ nodes }`, the cards top to bottom, each `{ eyebrow, icon, title, label, severity, lit? }`. A card without `title` is skipped. |
+| `items` | `HeroSectionItem[]` | `[]` | Arguments in a framed grid under the band, three to a row; each is `{ icon, title, description }`. The grid renders only when there are items. |
+
+### Slots
+
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `top` | — | A scene in the window above the copy (`ConsoleMockup`, a diagram). The design sample's hero scenes render here. |
+| `bottom` | — | A scene in the window under the copy; it enters after the copy (`animate-content-enter`, off under reduced motion) and fades at the inline edges on narrow containers. In the `center` layout the band then sizes to its content instead of filling a screen, so the scene sits right under the actions rather than at the foot of the screen. |
+
+## Assets
+
+- Illustrations: every valid name is in [illustrations.md](../foundations/illustrations.md) (MCP `list_assets({ kind: "illustrations" })`). An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console.
+- Brand marks: every valid name is in [brand-marks.md](../foundations/brand-marks.md) (MCP `list_assets({ kind: "brandMarks" })`). An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark.
+- Backdrops: every valid name is in [backdrops.md](../foundations/backdrops.md) (MCP `list_assets({ kind: "backdrops" })`). An unknown variant falls back to the component default.
+
+## States
+
+- Visual states: `default`
+- `data-variant` mirrors the `variant` prop and drives the hero's height, width, backdrop and the copy alignment
+- Empty: when `title` is empty the band renders nothing but its root
+- The client strip renders only when `marqueeMarks` has marks; each action renders only with a label and a link; the art renders only in the `copy-beside-art` layout with `illustration` or `image` set (`illustration` wins when both are given)
+- `data-orientation="portrait"` on an `image` taller than it is wide
+- Topology: in `copy-on-top-art` with no `top` or `bottom` slot, `levels` draws a `FlowDiagram` in the bottom window, one column per level and one card per node with a title; a level left with no card is dropped, and with none left the window is not drawn. A lit node carries `data-lit` and a brand glow, accent at its start and primary at its end, mirrored in right-to-left. Other layouts ignore `levels`, and a slotted scene wins over it
+- Dots behind text only: the `center` dot field stays behind the copy; a diagram, chart or stat in the `top` or `bottom` scene (or a page-JSON content scene, which `SitePage` marks `data-plain-ground`) gets no dots under it, because `hero` stops its backdrop above a marked `bottom` window and drops it for a marked `top` window. A console window, illustration or globe scene keeps the dots under it
+- Argument grid: `items` renders a framed three-column `CardGrid` of `FeatureItem`s (headings at level 2) inside a site-wide `Container` under the hero, closed by a hatched `Spacer`; only with a title and at least one item
+
+## Accessibility
+
+- Keyboard map: `Tab` moves through the actions; the client strip is not focusable.
+- ARIA: the hero `<section>` is named by the full headline (`aria-label`); the headline is the page `h1`; the illustration is named by `illustrationAriaLabel`, decorative when empty; an `image` carries its `alt`. The topology cards are static text (eyebrow, title, status tag), not focusable; each argument heading is an `h2` under the page `h1`. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
+
+## Right-to-left
+
+- Icons: the action chevrons mirror with `button`; illustrations, images and client marks are not mirrored.
+
+## Responsive
+
+- Container queries: the `bottom` scene window reads its container (`@max-2xl` fades its inline edges); the layouts switch at viewport breakpoints.
+- Topology: in a scene window narrower than 42rem the `levels` topology draws as a vertical rail (columns top to bottom), so no card is cut by the screen edge; from 42rem it is the row, 40rem wide, and `var(--container-3xl)` from 56rem. Both layouts are in the server HTML and a container query shows one, so nothing shifts on load.
+- Narrow (below `md`): in `copy-beside-art` the copy centres and stacks over the art, which takes the column width with no bleed or trim; a portrait image takes half the width, centered.
+- Touch: the large buttons extend to 44 × 44 px on a coarse pointer; nothing depends on hover.
+- Headline measure: set in `ch` of the headline's own type, so it scales with `text-heading-3xl` at every breakpoint; the two-line budget is checked at 1280 and 1440 px (`hero-headline-lines` suite) and only reported at phone widths, where most headlines wrap further.
+- Reflow: no horizontal scroll at 320 px and 200 % zoom; the art bleed applies from `md` only and is clipped by the hero.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `heroSection.carouselLabel` | Proven on mission-critical workloads | `marqueeLabel` |
+
+- Formatting: none; every other text is a prop from the page JSON.
+
+## Examples
+
+Each example ships in `@aziontech/ui`: open its file for the code.
+
+### Variants
+
+#### Default
+
+Use `variant="title-band"` (the default) at `size="large"` to open a product page: the overline, headline, sentence and both actions centered in a padded band. A band with no title renders nothing, and one with no marks has no client strip.
+
+File: `examples/hero-section/default.vue`
+
+#### Center
+
+Use `variant="center"` to open the home page: it fills a screen over the dot field with the copy centered and the client strip on the floor.
+
+File: `examples/hero-section/center.vue`
+
+#### Center band
+
+Use `variant="center-band"` for a large, site-wide opening with the copy centered, such as the pricing page. Its height is fixed at large, so `size` does not apply.
+
+File: `examples/hero-section/center-band.vue`
+
+#### Compact band
+
+Use `variant="compact-band"` for a short, site-wide opening with the copy at the start, such as a changelog. Here `title-length="long"` widens the headline for a long title. Its height is fixed at medium, so `size` does not apply.
+
+File: `examples/hero-section/compact-band.vue`
+
+#### Copy beside art
+
+Use `variant="copy-beside-art"` when an illustration explains the page: the illustration sits beside the copy, with the client strip on the floor.
+
+File: `examples/hero-section/copy-beside-art.vue`
+
+#### Copy on top art
+
+Use `variant="copy-on-top-art"` when a product scene is the argument: the copy is centered over a scene in the window under it.
+
+File: `examples/hero-section/copy-on-top-art.vue`
+
+### Sizes
+
+#### Sizes
+
+The `title-band` at `size="medium"` (the default) and `size="large"`, one above the other. Use `large` for the opening a product page leads with, `medium` for a quieter page.
+
+File: `examples/hero-section/sizes.vue`
+
+### Content
+
+#### With bottom scene
+
+Use the `bottom` slot to put a picture under the copy, here a console scene under a `center-band`. The window is for a picture, never a control.
+
+File: `examples/hero-section/with-bottom-scene.vue`
+
+#### Image
+
+Use `image` instead of an illustration on `copy-beside-art` when the page opens on a photograph: it fills the media column, and a portrait one is drawn at half width, centered, on narrow screens. The eyebrow takes the `</>` prefix.
+
+File: `examples/hero-section/image.vue`
+
+#### Topology
+
+Use `levels` on `copy-on-top-art` with no scene slot to draw the Workloads topology from data under the centered copy: two domains feed the lit workload, which binds an application and a firewall. A card with no title is skipped, and a band with no levels drops the scene.
+
+File: `examples/hero-section/topology.vue`
+
+#### Arguments
+
+Use `items` to frame one row of three arguments under the hero floor, as the Firewall opening does with the large title band, a long headline (`title-length="long"`) and both actions. A band with no items drops the grid.
+
+File: `examples/hero-section/arguments.vue`

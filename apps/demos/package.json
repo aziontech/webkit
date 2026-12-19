@@ -1,0 +1,34 @@
+{
+  "name": "@aziontech/ui-demos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Azion UI demos: routed console flows assembled from blocks with `azion-ui add`, on mock data",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node ../../scripts/timed.mjs demos-build vite build",
+    "build:docs": "DEMOS_BASE=/demos/ node ../../scripts/timed.mjs demos-build vite build --outDir dist-docs",
+    "preview": "node ../docs/scripts/serve.mjs --root dist --spa --port 4174",
+    "lint": "eslint . --max-warnings 0",
+    "check:format": "oxfmt --check \"**/*.{js,mjs,ts,vue,css,json,md}\""
+  },
+  "dependencies": {
+    "@aziontech/icons": "workspace:*",
+    "@aziontech/theme": "workspace:*",
+    "@aziontech/ui": "workspace:*",
+    "@aziontech/ui-mcp": "workspace:*",
+    "@tanstack/ai": "1.15.0",
+    "@tanstack/ai-vue": "1.5.0",
+    "monaco-editor": "0.58.0",
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "6.0.3",
+    "vite": "^8.4.4"
+  }
+}

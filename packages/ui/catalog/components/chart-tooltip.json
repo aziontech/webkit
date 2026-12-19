@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "total",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Adds a Total row that sums the visible series at the active index."
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "props": [
+  {
+   "name": "value",
+   "type": "CommandItemValue",
+   "default": "—",
+   "required": "true",
+   "doc": "Identifier emitted on the root `select` event when this item is activated."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables interaction; the item is skipped by roving navigation and never activates."
+  },
+  {
+   "name": "disabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the item is disabled: it stays reachable by arrow keys, still never activates, and carries the reason as its description."
+  },
+  {
+   "name": "keywords",
+   "type": "string[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Extra search terms matched as substrings of the query; never shown."
+  },
+  {
+   "name": "page",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Name of a Command.Page this item opens instead of selecting."
+  },
+  {
+   "name": "shortcut",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "A `'+'`-delimited shortcut hint (e.g. `'meta+d'`) rendered on the right via `Kbd`. Display only."
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+  "component": "feature-scroll-section",
+  "title": "Components/Marketing/Sections/FeatureScrollSection",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use it to walk through a product's features one screen at a time, as the Workloads page does: the product name as overline, the headline and lead over five feature screens, each with its own illustration and a link out to the documentation. From the large breakpoint up the features run through the sticky stack with the illustration pinned; below it they fall into a three-column grid of media tiles. A band with no items renders nothing at all.",
+      "file": "default.vue"
+    },
+    {
+      "name": "LiveScenes",
+      "group": "Content",
+      "summary": "Use a `scene` per item to show each feature as a live console fragment: every item names a `ConsoleMockup`, so the pinned stage plays the open step's screen and the small-screen grid shows each one still. An item's `scene` wins over its `illustration`. Each workload screen takes `width: 600`, so it fills the pinned pane near its true size and its table stays readable.",
+      "file": "live-scenes.vue"
+    },
+    {
+      "name": "Code",
+      "group": "Content",
+      "summary": "Use `code` per item when each capability is best shown as code, as the Web Apps page does: five capabilities, from deploying with the CLI to querying metrics over GraphQL, each pinning a one-file sample (`{ fileName, code, language?, fileIcon?, copyAriaLabel? }`) with a docs button under the open step. An item's `scene` wins over its `code`, and `code` over its `illustration`. The GraphQL action opens the docs in a new tab (`target: '_blank'`).",
+      "file": "code.vue"
+    }
+  ],
+  "site": [
+    {
+      "name": "Default",
+      "summary": "The Workloads band: five features, each shown by its own illustration, with a docs button under the open step.",
+      "file": "site-default.vue",
+      "json": "site-default.json"
+    },
+    {
+      "name": "Code",
+      "summary": "The Web Apps band: five capabilities, each with a one-file code sample and a docs button under the open one.",
+      "file": "site-code.vue",
+      "json": "site-code.json"
+    }
+  ],
+  "sitePreview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "siteStories": ["Default", "DefaultJson", "Code", "CodeJson"]
+}

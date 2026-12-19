@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "keepMounted",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Keeps content mounted when closed."
+  }
+ ]
+}

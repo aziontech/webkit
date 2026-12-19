@@ -1,0 +1,90 @@
+{
+ "name": "stat-tile-group",
+ "binding": "StatTileGroup",
+ "import": "@aziontech/ui/stat-tile-group",
+ "treeShakeableImport": "@aziontech/ui/stat-tile-group",
+ "category": "chart",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "Use StatTileGroup for the strip of related metrics at the top of a product overview; one metric on its own is a StatTile. One card split into cells, one `StatTile` per cell: the KPI strip at the top of an overview (data transferred, requests per second, bandwidth saving, data offload). The group draws the card (surface, border, radius) and the grid; each tile inside it drops its own card and draws its end and bottom edges as the dividers, with its delta aligned to the end of the figure row. The cells sit one per row in a narrow box, two per row from the group's `@md`, and all in one row from its `@3xl`.",
+ "setup": null,
+ "useWhen": [
+  "The usage or KPI row of an overview, where the figures read as one band.",
+  "Two to six related figures for the same period."
+ ],
+ "avoidWhen": [
+  "Figures that stand alone or carry their own sparkline history at different periods: separate `StatTile`s in a grid.",
+  "Marketing figures on a site band: use `stats`.",
+  "Label/value details of one resource: use `key-value-list`."
+ ],
+ "related": [
+  "`stat-tile`: the cell; the group changes its chrome through an injected context, so the tiles take no extra prop.",
+  "`card`: a plain surface; do not hand-build a strip by putting tiles in a `Card` grid.",
+  "`key-value-list`: static label/value details."
+ ],
+ "bestPractices": [
+  "Put only `StatTile`s in the default slot, in reading order.",
+  "Name the strip with `aria-label` when the page has more than one (`Usage`, `Traffic`).",
+  "Give every tile in a strip the same `variant` and the same period.",
+  "Prefer four cells: they fill one row on a desktop and two rows of two on a tablet.",
+  "Next to a taller card in a row (a dashboard's usage band beside a chart), let the row stretch the group: it fills the height and the cells grow with it. Do not pin a height. Inside a wrapper element, give the group `h-full` (or make the wrapper a flex column) so the stretch reaches it."
+ ],
+ "props": [
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the strip, such as Usage; empty leaves the group unnamed."
+  }
+ ],
+ "events": [],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The StatTile cells, in reading order."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "An overview's usage strip: four StatTiles in one card, split by dividers, each delta aligned to the end of its cell. One cell per row in a narrow box, two from the group's medium size, all four in a row on a wide one.",
+   "file": "examples/stat-tile-group/default.vue"
+  },
+  {
+   "name": "MissingData",
+   "title": "Missing data",
+   "group": "States",
+   "summary": "A row where some cells have no history. A cell with no trend draws the same gray placeholder curve as soon as a sibling draws a sparkline, so every label and figure stays on one line: Not enough data when the value is there, No data when it is missing, Couldn't load when the request failed.",
+   "file": "examples/stat-tile-group/missing-data.vue"
+  },
+  {
+   "name": "BesideCard",
+   "title": "Beside card",
+   "group": "Layout",
+   "summary": "A dashboard row: the usage strip beside a taller card. The row stretches the group to the card's height and the cells share it, so no empty band sits under the tiles.",
+   "file": "examples/stat-tile-group/beside-card.vue"
+  },
+  {
+   "name": "Markdown",
+   "title": "Markdown",
+   "group": "Compositions",
+   "summary": "For a docs page: the same data written as a `<StatTileGroup>` tag with `<StatTile label value unit delta />` tags inside, which `DocMarkdown` turns into a real `StatTileGroup` of `StatTile`s. The attribute values are JSON, so a docs author copies them from the props or a page entry.",
+   "file": "examples/stat-tile-group/markdown.vue"
+  },
+  {
+   "name": "PageJson",
+   "title": "Page JSON",
+   "group": "Compositions",
+   "summary": "For the marketing site: the same data in the page JSON. `StatTileGroup` is a scene and its tiles are the scene's `children` (each a `StatTile` scene with its own `props`). A band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"`) and `SitePage` renders the entry with no code.",
+   "file": "examples/stat-tile-group/page-entry.vue"
+  }
+ ],
+ "docs": "components/stat-tile-group.md"
+}

@@ -1,0 +1,117 @@
+{
+ "name": "diagram",
+ "binding": "Diagram",
+ "import": "@aziontech/ui/diagram",
+ "treeShakeableImport": "@aziontech/ui/diagram",
+ "category": "marketing",
+ "surface": "site",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "A node-and-connector diagram for marketing pages: the request path of an architecture, a routing policy, a product's place in the platform. The consumer names one of the official diagrams with `name` (the closed library of 29 drawings in Azion UI's assets, one starter architecture per Azion product plus the page diagrams the product pages tab through) or passes a one-off `spec`: the nodes, how they are arranged, and the edges between them. The component lays the nodes out with real CSS (rows, branches, grids and framed groups), then measures the laid-out nodes and draws every connector, port and edge label on top. Nothing is drawn on a fixed canvas: the layout reflows below its container breakpoint into a stacked column (centred on one axis, or an indented tree where the row branches) and the connectors are re-measured, so a diagram stays legible from a phone to a wide band.",
+ "setup": null,
+ "useWhen": [
+  "Use Diagram for one of the official marketing architecture drawings.",
+  "Showing how a request travels through Azion: client, application, the product the page is about, and its outcomes.",
+  "Showing a routing or failover policy as nodes and labelled edges, with the path a request takes highlighted.",
+  "Filling the media cell of a marketing band (`media-tabs`, `media-split`) with an architecture instead of a picture."
+ ],
+ "avoidWhen": [
+  "For decorative product art: use `illustration`.",
+  "For a world map of data centers: use `network-map`.",
+  "For a sequence of steps the reader follows in order: use `stepper` or an ordered list.",
+  "For live data or anything the reader operates: a diagram is a figure, not a control."
+ ],
+ "related": [
+  "`illustration`: the drawn scene library; a diagram is generated from data, an illustration is authored art. Both pick an official drawing by `name`.",
+  "`media-tabs`: hosts one diagram per tab in its media column; key each `Diagram` by its tab so it re-measures.",
+  "`registration-frame`: the registration frame a diagram's groups and tiles are drawn in.",
+  "`tag`: the status chip a card or item node carries."
+ ],
+ "bestPractices": [
+  "Keep a diagram to about four columns in the wide layout so it fits a band's media cell; split a larger story into several diagrams.",
+  "Light exactly one node with `lit` (the product the diagram is about) and mark the request path with `active` on its nodes and edges.",
+  "Use `gap: 'wide'` on a row whose edges carry labels, so the chips have room between the nodes.",
+  "Name an official diagram instead of rebuilding its `spec`, so the same architecture is the same drawing on every page. Reach for `spec` only for a diagram the library does not have.",
+  "Every named diagram carries its own one-sentence description. Give a `spec` diagram an `ariaLabel` (in the prop or in the spec) that states what it shows; the drawing itself is hidden from assistive technology.",
+  "Do: for a vertical flow in a docs column (a command: the CLI: the API: the resources), use one `row`. In the column it stacks centred, every connector runs through the horizontal centre of both nodes and an edge label sits centred on its line.",
+  "Don't: nudge nodes or labels with wrappers, margins or spacer nodes to centre a flow; the layout does it.",
+  "Reach for `card` for platform pieces, `item` for models and providers, `pill` for a client, `tile` for an icon-only grid cell, and `app` for the consumer's own application."
+ ],
+ "props": [
+  {
+   "name": "name",
+   "type": "'ai-gateway' | 'ai-gateway-latency-routing' | 'ai-gateway-model-routing' | 'ai-gateway-provider-failover' | 'ai-gateway-response-cache' | 'ai-inference' | 'application-accelerator' | 'applications' | 'bot-manager' | 'cache' | 'data-stream' | 'ddos-protection' | 'edge-dns' | 'firewall' | 'functions' | 'image-processor' | 'kv-store' | 'load-balancer' | 'network-shield' | 'object-storage' | 'real-time-events' | 'real-time-metrics' | 'sql-database' | 'web-application-firewall' | 'workloads' | 'workloads-gradual-rollout' | 'workloads-isolate-per-request' | 'workloads-saas-users-to-database' | 'workloads-security'",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Name of an official diagram in the asset library; ignored when spec is set."
+  },
+  {
+   "name": "spec",
+   "type": "DiagramSpec",
+   "default": "undefined",
+   "required": "false",
+   "doc": "The nodes, their layout and the edges between them, for a diagram the library does not have."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible description of the whole diagram; empty uses the description the spec carries."
+  }
+ ],
+ "events": [],
+ "slots": [],
+ "styleSeam": false,
+ "assets": [
+  {
+   "kind": "diagrams",
+   "page": "foundations/diagrams.md"
+  }
+ ],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use `name` when the library already has the diagram you need, here the AI Gateway cost routing. It carries its own description, so it needs no `aria-label`. Switch `name` in Controls to see every registered diagram.",
+   "file": "examples/diagram/default.vue"
+  },
+  {
+   "name": "Nodes",
+   "title": "Nodes",
+   "group": "Types",
+   "summary": "Use it to pick the node `type` for each part of a diagram. `app` is the quiet window of the consumer application; `pill` is the client; `card` is a platform piece with its eyebrow, icon and status; `item` is a model or provider with a mono line under its title; `tile` is an icon-only cell whose name shows on hover.",
+   "file": "examples/diagram/nodes.vue"
+  },
+  {
+   "name": "Spec",
+   "title": "Spec",
+   "group": "Content",
+   "summary": "Pass a `spec` for a one-off diagram the library does not have, here the request path of a workload. The workload is the one `lit` node, the path the request takes is `active` on its nodes and edges, and the row is `wide` so the `hit` and `miss` chips have room. Narrow the canvas and the row stacks, the branches indent under the workload, and the connectors follow.",
+   "file": "examples/diagram/spec.vue"
+  },
+  {
+   "name": "Groups",
+   "title": "Groups",
+   "group": "Layout",
+   "summary": "Use a group to frame part of the layout under a small label; edges can reach a group as a whole. The platform group holds a `grid` of tiles; the backend group is `dashed` and tinted with the secondary mask to mark it as outside the platform.",
+   "file": "examples/diagram/groups.vue"
+  },
+  {
+   "name": "Flow",
+   "title": "Flow",
+   "group": "Layout",
+   "summary": "Use it for a vertical flow in a docs column: one `row` that stacks below the wide breakpoint. The nodes sit centred on one axis, each connector runs from the bottom centre of a node to the top centre of the next, and the `azion deploy` chip sits centred on its line.",
+   "file": "examples/diagram/flow.vue"
+  },
+  {
+   "name": "Markdown",
+   "title": "Markdown",
+   "group": "Compositions",
+   "summary": "Use it to put the Default diagram in a docs page: `DocMarkdown` turns a `<Diagram>` tag into a real `Diagram`. Braced attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.",
+   "file": "examples/diagram/markdown.vue"
+  }
+ ],
+ "docs": "components/diagram.md"
+}

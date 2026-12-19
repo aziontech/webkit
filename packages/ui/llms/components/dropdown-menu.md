@@ -1,0 +1,251 @@
+---
+title: "Dropdown Menu"
+description: "Overlay menu that opens from a consumer-supplied trigger and renders a list of selectable options grouped into named sections."
+import: "@aziontech/ui/dropdown-menu"
+structure: composition
+stability: ga
+url: https://design.azion.run/components/dropdown-menu
+md_url: https://design.azion.run/components/dropdown-menu.md
+json_url: https://design.azion.run/components/dropdown-menu.json
+---
+
+# Dropdown Menu
+
+> Overlay menu that opens from a consumer-supplied trigger and renders a list of selectable options grouped into named sections. The root `DropdownMenu` owns open/closed state, positioning, focus return and keyboard navigation; `DropdownMenu.Trigger` wires `aria-haspopup`/`aria-expanded`/`aria-controls` onto whatever element the consumer passes through its slot; `DropdownMenu.Group` groups options under an optional label; `DropdownMenu.Item` (the shadcn / Radix name) is the selectable row with leading/trailing/command affordances, and with `type="checkbox"`, `type="switch"` or `type="radio"` it becomes a checkable item (`menuitemcheckbox` / `menuitemradio`).
+
+- Import (dot notation): `import DropdownMenu from '@aziontech/ui/dropdown-menu'`
+- Root only (tree-shakeable): `import DropdownMenuRoot from '@aziontech/ui/dropdown-menu-root'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- API as JSON: [dropdown-menu.json](dropdown-menu.json)
+
+How it works, in full: [dropdown-menu/api.md](dropdown-menu/api.md#overview).
+
+## Usage
+
+```vue
+<script setup>
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import Button from '@aziontech/ui/button'
+
+  const onSelect = (event, value) => {
+    console.log(value)
+  }
+</script>
+
+<template>
+  <DropdownMenu @select="onSelect">
+    <DropdownMenu.Trigger>
+      <Button variant="secondary">Open menu</Button>
+    </DropdownMenu.Trigger>
+
+    <DropdownMenu.Group label="Account">
+      <DropdownMenu.Item
+        value="profile"
+        label="Profile"
+        command="mod+P"
+      />
+      <DropdownMenu.Item
+        value="settings"
+        label="Settings"
+        command="mod+,"
+      />
+      <DropdownMenu.Item
+        value="billing"
+        label="Billing"
+        disabled
+      />
+    </DropdownMenu.Group>
+
+    <DropdownMenu.Group label="Workspace">
+      <DropdownMenu.Item
+        value="invite"
+        label="Invite members"
+      />
+      <DropdownMenu.Item
+        value="logs"
+        label="Audit log"
+        selected
+      />
+    </DropdownMenu.Group>
+  </DropdownMenu>
+</template>
+```
+
+Tree-shaking alternative: the same sub-components as standalone imports:
+
+```vue
+<script setup>
+  import DropdownMenu from '@aziontech/ui/dropdown-menu-root'
+  import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
+  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
+  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
+  import DropdownMenuSub from '@aziontech/ui/dropdown-menu-sub'
+  import DropdownMenuSubTrigger from '@aziontech/ui/dropdown-menu-sub-trigger'
+  import DropdownMenuSubContent from '@aziontech/ui/dropdown-menu-sub-content'
+</script>
+```
+
+Sub-menus and checkable options:
+
+```vue
+<template>
+  <DropdownMenu @select="onSelect">
+    <DropdownMenu.Trigger>
+      <Button variant="secondary">View</Button>
+    </DropdownMenu.Trigger>
+
+    <DropdownMenu.Group label="Columns">
+      <DropdownMenu.Item
+        value="status"
+        label="Status"
+        type="checkbox"
+        :selected="columns.status"
+      />
+    </DropdownMenu.Group>
+
+    <DropdownMenu.Group>
+      <DropdownMenu.Sub>
+        <DropdownMenu.SubTrigger label="Sort by" />
+        <DropdownMenu.SubContent>
+          <DropdownMenu.Group>
+            <DropdownMenu.Item
+              value="name"
+              label="Name"
+              type="radio"
+              :selected="sort === 'name'"
+            />
+            <DropdownMenu.Item
+              value="updated"
+              label="Last updated"
+              type="radio"
+              :selected="sort === 'updated'"
+            />
+          </DropdownMenu.Group>
+        </DropdownMenu.SubContent>
+      </DropdownMenu.Sub>
+    </DropdownMenu.Group>
+  </DropdownMenu>
+</template>
+```
+
+## When to use
+
+- Use DropdownMenu for a list of actions opened from a button (row actions, kebab, More); for the same actions on right-click or long-press use ContextMenu, and for a searchable palette use Command.
+- A menu of actions opened from a button: row actions, an account menu, an overflow ("more") menu.
+- Options grouped under section labels, optionally with keyboard-shortcut hints.
+
+## When not to use
+
+- Choosing a value that a form submits: use `select` (inside a `field` for a label).
+- A primary action joined to a menu of alternatives: use `split-button`.
+- A searchable palette of commands: use `command`.
+- Free-form or interactive content such as forms or filters: use `popover`.
+- Vertical application navigation: use `sidebar-menu`.
+
+## Do
+
+- Give every `DropdownMenu.Item` a unique `value` and handle the root `select` event as `(event, value)`. The panel closes and focus returns to the trigger on its own.
+- `selected` is a display flag. The dropdown never sets it, so derive it from your own state.
+- Use the `command` prop or the `trailing` slot on an option, not both. A `command` shortcut is live while its option is mounted: an option at the top level or in a `DropdownMenu.Group` is mounted while the panel is closed too (a closed group keeps its options mounted inside a `hidden` element, with no markup of their own), an option in a sub-menu only while that sub-menu is open. Every menu on the page shares one `window` listener, so a shortcut fires one option only: the one in the open menu, else the one whose trigger has focus, else the first registered.
+- Write `DropdownMenu.Item` (also exported as `DropdownMenuItem`); 6.0 removed the `DropdownMenu.Option` alias and the `left` / `right` slots. Items may sit directly in the root: an item outside a group renders inside the panel like a grouped one.
+- Add a `label` to each `DropdownMenu.Group` when there is more than one group. Put search in the root `header` slot and footer actions in `footer`; those regions stay outside the scrolling list.
+- Nest at most two levels of sub-menus; deeper menus are hard to steer with a pointer. Put the `DropdownMenu.Sub` inside a `DropdownMenu.Group`, and the sub-menu's options inside a `DropdownMenu.Group` in `DropdownMenu.SubContent`, the same way as the top level.
+- Use `type="checkbox"` for independent on/off settings (`type="switch"` when the setting is a mode the reader turns on, such as Auto-refresh, drawn as a switch at the row's end) and `type="radio"` for one choice among the options of one `DropdownMenu.Group`. Drive `selected` from your own state in the `select` handler; checkable options keep the panel open so several can be toggled in a row.
+- For a plain list of actions, pass `items` (an array of `DropdownMenuItemData`): each entry renders as a `DropdownMenu.Item`, entries with the same `group` sit under one `DropdownMenu.Group` labelled by it. Compose the parts by hand for checkable items, sub-menus and rich labels.
+- When the actions load from the server, drive `loading`, `error`, `moreRows` and `loadingMore` and answer `retry` and `load-more`; the panel shows the states through `ListState`. Set `noMatch` only while a search in the `header` slot narrows `items`.
+- Give a disabled item a `disabledReason` (`"Only owners can delete a workspace."`) so people learn why it is off; the item stays reachable by the arrow keys and reads the reason as its description.
+- Bind the open state with `v-model:open`, or `:open` plus an `@update:open` handler typed `(open: boolean) => void`. The payload is always a `boolean`, so the handler needs no cast and no `Boolean(...)`.
+
+## Common mistakes
+
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- Slot `#top` is now `#header`.
+- Slot `#bottom` is now `#footer`.
+- `placement` is now `side`; values: `left` → `start`, `right` → `end`; a combined value splits into props (`top-start` → `side="top"` `align="start"`).
+- `offset` is now `sideOffset`.
+- On `DropdownMenu.Group`: Slot `#top` is now `#header`.
+- On `DropdownMenu.Group`: Slot `#bottom` is now `#footer`.
+- On `DropdownMenu.Item`: `kind` is now `type`.
+
+## Related
+
+- [split-button](split-button.md): composes `DropdownMenu` for its chevron menu.
+- [select](select.md): form control with a field trigger and a bound value.
+- [popover](popover.md): same trigger and anchoring model, with free-form content instead of option rows.
+- [command](command.md): modal ⌘K palette with search and filtering.
+
+## API
+
+Props, events and slots, with their types and defaults: [dropdown-menu/api.md](dropdown-menu/api.md).
+
+- Props: `side`, `align`, `sideOffset`, `disabled`, `defaultOpen`, `items`, `loading`, `error`, `moreRows`, `loadingMore`, `moreCount`, `emptyTitle`, `emptyDescription`, `noMatch`, `open`
+- Events: `select`, `retry`, `load-more`
+- Slots: `default`, `header`, `footer`
+
+### Parts
+
+- `DropdownMenu.Trigger`: `@aziontech/ui/dropdown-menu-trigger`
+- `DropdownMenu.Group`: `@aziontech/ui/dropdown-menu-group`
+- `DropdownMenu.Item`: `@aziontech/ui/dropdown-menu-item`
+- `DropdownMenu.Sub`: `@aziontech/ui/dropdown-menu-sub`
+- `DropdownMenu.SubContent`: `@aziontech/ui/dropdown-menu-sub-content`
+- `DropdownMenu.SubTrigger`: `@aziontech/ui/dropdown-menu-sub-trigger`
+
+## v-model
+
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model:open` | `boolean` | `undefined` | `update:open` | Open state via `defineModel('open')`, the only declaration of `open`, so `@update:open` is typed `(value: boolean) => void` and fires once per open/closed transition (trigger, option activation, `Esc`, outside click). While unbound the menu is uncontrolled and starts at `defaultOpen`. |
+
+## States
+
+- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`, `selected`
+- `data-state` values (root + trigger): `open` | `closed`
+- `data-disabled` mirrors the `disabled` prop on root, trigger, and option
+- `data-selected` on option mirrors the `selected` prop
+- `data-type` on option mirrors the `type` prop (`default` | `checkbox` | `switch` | `radio`)
+- `data-description` on option when `description` is set (the row grows to fit two lines)
+- `data-severity` on option mirrors the `severity` prop (`neutral` | `danger`)
+- `data-state` on sub, sub-trigger and sub-panel: `open` | `closed`; `data-disabled` on sub-trigger mirrors its `disabled` prop
+- `data-side` / `data-align` on the sub-panel mirror its resolved side and alignment (`end` or `start`, after flipping)
+- `data-side` / `data-align` on the root mirror the `side` / `align` props (`'auto'` stays as `'auto'`)
+- `data-side` / `data-align` on the panel mirror the resolved side and alignment after flipping
+- `start` and `end` follow the text direction: under `dir="rtl"`, `align="start"` lines the panel up with the trigger's right edge and `side="end"` opens on the left
+- Anchor: when an element marked `data-slot="dropdown-menu-anchor"` inside the root wraps the trigger, the panel is positioned against that element instead of the trigger (the nearest one to the trigger), so a menu opened by one segment of a compound control lines up with the whole control (`SplitButton`). Focus still returns to the trigger
+- Extension points: every part's root carries `data-slot` with its own name (`dropdown-menu`, `dropdown-menu-trigger`, `dropdown-menu-group`, `dropdown-menu-item`, `dropdown-menu-sub`, `dropdown-menu-sub-trigger`, `dropdown-menu-sub-content`); the compound exports `useDropdownMenuContext` and the `DropdownMenuContext` type for a custom part.
+- Disabled with a reason: `data-disabled-reason` on an item whose `disabled` and `disabledReason` are both set.
+- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, an option's `command` registers nothing and its key hint is not drawn; the `trailing` slot shows instead when the option has one.
+
+## Accessibility
+
+- Keyboard map:
+  - On the trigger: `Enter` / `Space` opens the panel and focuses the first enabled option; `Down` opens and focuses the first option; `Up` opens and focuses the last option.
+  - On a sub-trigger: `ArrowRight` (`ArrowLeft` under rtl), `Enter` or `Space` opens the sub-menu and focuses its first enabled item.
+  - Inside a sub-menu: `Down` / `Up` / `Home` / `End` move within it; `ArrowLeft` (`ArrowRight` under rtl) or `Esc` closes it and returns focus to its sub-trigger; `Enter` / `Space` activate; a printable character moves to the matching item (the same typeahead as the panel); `Tab` closes the whole menu and moves on to the control after the trigger (`Shift+Tab` leaves focus on the trigger). Every move scrolls the item it lands on into view.
+  - Inside the panel: `Down` / `Up` move between enabled options (wrap-around); `Home` / `End` jump to first/last enabled option; a printable character moves to the next enabled option whose label starts with it (typeahead: characters typed within 500 ms accumulate, a repeated character cycles); `Enter` / `Space` activate the focused option; `Esc` closes the panel and returns focus to the trigger; `Tab` closes the panel and lets focus proceed to the next focusable element after the trigger; `Shift+Tab` closes it and returns focus to the trigger.
+  - Header and footer regions: when the `header` slot holds a focusable control, the panel opens with focus on it instead of the first option. When the header, the list state or the `footer` holds focusable controls, `Tab` / `Shift+Tab` move between them and the list in panel order (header controls, the list, the list state's buttons, footer controls) and keep the panel open; entering the list focuses the active option, else the one last focused, else the first. `Tab` past the last region closes the panel and moves on past the trigger, `Shift+Tab` before the first closes it and returns focus to the trigger. In a text field of a region (a search input), `Down` / `Up` move the active option without moving focus: the option gets `data-highlighted` (the hover background) and the field's `aria-activedescendant` points at its `id`, like `Command`; `Enter` activates the active option; printable characters type into the field (no typeahead) and `Home` / `End` keep the caret. From a button in a region the arrows move focus into the list. `Esc` closes from any region and returns focus to the trigger.
+  - Nested overlays: the open panel joins the shared overlay layer stack (`useOverlayLayer`), so inside a `Popover`, `Dialog` or `Drawer` activating an option or pressing `Esc` closes only the menu; a pointer-down inside a higher layer (a `Select` list opened from the header slot) does not close the menu.
+- ARIA: the slotted control (or the wrapper, when the slot has none) exposes `aria-haspopup="menu"`, `aria-expanded`, `aria-controls`, with a single tab stop; the panel's `aria-labelledby` follows the control's `id`; the `role="menu"` element wraps only the groups and options, and the optional header and footer slots (search fields, footers with buttons) sit beside it inside the floating panel, because a `menu` may own only menu items, groups and separators (`aria-required-children`); each group uses `role="group"` + `aria-labelledby` pointing at its label id (when `label` is set); each option uses `role="menuitem"`, `aria-disabled` mirrors `disabled`; a selected option is `role="menuitemradio"` with `aria-checked="true"` and a visible check mark; `type="checkbox"` / `type="switch"` / `type="radio"` options are `menuitemcheckbox` / `menuitemcheckbox` / `menuitemradio` with `aria-checked` mirroring `selected` (the switch drawing is `aria-hidden`, never a second control); a sub-trigger is a `menuitem` with `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`, and its sub-panel is a `role="menu"` labelled by it. The check and chevron glyphs are `aria-hidden`. Options are `tabindex="-1"` (roving focus through the arrows), so `Tab` leaves the menu, or moves to the header, list-state and footer controls when the panel has them; every option carries an `id` so a header search field can point `aria-activedescendant` at the active one. While closed, a menu attaches no `document` listener; the outside-`mousedown` listener lives only while the panel is open.
+- Teleported panel: the `role="menu"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it lays out and is announced in the provider's direction and language although it renders under `body`.
+- Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): renders a plain item.
+- A `target="_blank"` link is announced with the `common.newTab` hint; the glyph is `aria-hidden`.
+- Disabled items: `aria-disabled="true"` (never native `disabled`); per the WAI-ARIA menu pattern a disabled item stays focusable, and one with a `disabledReason` is described by the reason (`aria-describedby` to a visually hidden span, plus `title`).
+- List state: the `ListState` row and its Try again / Load more buttons sit outside the `role="menu"` element, inside the panel; `aria-busy` marks the menu while it loads.
+- WAI-ARIA patterns: `menu-button`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+
+## Right-to-left
+
+- Icons: the sub-trigger chevron mirrors (`rtl:-scale-x-100`); the check and radio dot do not. A switch item's thumb moves to the inline end when on (`rtl:` translates it the other way).
+- Keyboard: under rtl `ArrowLeft` opens a sub-menu and `ArrowRight` closes it; the sub-panel opens on the inline end (the left) and flips to the right when it does not fit. `Up` / `Down` are unchanged.
+
+## Responsive
+
+- Container queries: none; panels are sized between `--container-3xs` and `--container-2xs`, and a sub-panel never wider than the viewport less `--spacing-xs` on each side (its minimum fits a 320px screen).
+- Narrow (≤ 640 px or a narrow container): the placement keeps every panel inside the viewport. A sub-panel tries the trailing side, then the leading side; when neither has room (a phone) it opens below its row (above when below has no room), starting at the row's leading edge and shifted back inside the screen, so it never leaves the viewport and the rows above its trigger stay visible; labels truncate.
+- Touch: rows are 44 px on a coarse pointer (32 px on a fine one); a sub-menu opens on tap (click) as well as hover, so nothing is hover-only.
+- Reflow: no horizontal scroll at 320 px and 200 % zoom.
+
+## Examples
+
+23 examples: Default, Checkbox, Switch, Radio, Selected, Disabled, Loading, Error, Empty, Load more, With icon, With command, With trailing tag, Groups, With links, With items, With header and footer, Groups with header and footer, Sub menus, Placements, Auto placement, Custom triggers, Profile. Each one with its summary and code: [dropdown-menu/examples.md](dropdown-menu/examples.md).

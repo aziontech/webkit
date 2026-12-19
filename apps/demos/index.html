@@ -1,0 +1,42 @@
+<!doctype html>
+<html
+  lang="en"
+  class="azion"
+  data-type-set="console"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <meta
+      name="color-scheme"
+      content="dark light"
+    />
+    <title>Azion UI demos</title>
+    <link
+      rel="icon"
+      href="data:,"
+    />
+    <script>
+      ;(function () {
+        var root = document.documentElement
+        var mode
+        try {
+          mode =
+            new URLSearchParams(location.search).get('theme') ||
+            localStorage.getItem('azion-ui-color-mode')
+        } catch (e) {}
+        root.setAttribute('data-theme', mode === 'light' || mode === 'dark' ? mode : 'system')
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script
+      type="module"
+      src="/src/main.ts"
+    ></script>
+  </body>
+</html>

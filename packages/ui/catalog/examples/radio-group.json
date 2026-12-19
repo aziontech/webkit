@@ -1,0 +1,53 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Variants",
+   "summary": "Use to pick exactly one of a few short options, such as a billing cycle: a stacked group bound with `v-model`, one tab stop, the arrow keys move the selection, and the disabled option is skipped.",
+   "file": "examples/radio-group/default.vue"
+  },
+  {
+   "name": "Card",
+   "title": "Card",
+   "group": "Variants",
+   "summary": "Use when each option needs a description or card weight, such as plans or roles: `variant=\"card\"` with `options` draws each option as a bordered card, and the `tag` slot adds a `CurrencyAmount` price that sits at the foot of the card, so every price lines up across the row whatever the description length. The cards share a row that wraps.",
+   "file": "examples/radio-group/card.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use when the choice cannot change right now: `disabled` on the group disables every option and keeps the selection visible.",
+   "file": "examples/radio-group/disabled.vue"
+  },
+  {
+   "name": "Readonly",
+   "title": "Readonly",
+   "group": "States",
+   "summary": "Use when the person may see the choice but someone else sets it: `readonly` keeps the selection and the focus, and a click or an arrow key changes nothing. The description says who sets it.",
+   "file": "examples/radio-group/readonly.vue"
+  },
+  {
+   "name": "Invalid",
+   "title": "Invalid",
+   "group": "States",
+   "summary": "Use when a required choice was left empty: the enclosing `Field`'s `invalid` sets `aria-invalid` on the group and every radio, and `Field.Error` says what to choose and describes the group.",
+   "file": "examples/radio-group/invalid.vue"
+  },
+  {
+   "name": "Horizontal",
+   "title": "Horizontal",
+   "group": "Layout",
+   "summary": "Use for two or three short options that read well in a row, such as a protocol: `orientation=\"horizontal\"` lays them in a row that wraps in a narrow container.",
+   "file": "examples/radio-group/horizontal.vue"
+  },
+  {
+   "name": "InField",
+   "title": "In field",
+   "group": "Compositions",
+   "summary": "Use in a form: inside `Field.Set` the legend names the group, the description describes it, and `required` on the group makes a native form refuse an empty submit; the value posts under `name`.",
+   "file": "examples/radio-group/in-field.vue"
+  }
+ ]
+}

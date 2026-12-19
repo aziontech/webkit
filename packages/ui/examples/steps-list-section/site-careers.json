@@ -1,0 +1,36 @@
+{
+  "_id": "steps-list-section",
+  "props": {
+    "eyebrow": "How we hire",
+    "title": "Hiring process",
+    "description": "Every role goes through the same five stages, from the first request to the offer.",
+    "ariaLabel": "Hiring process stages",
+    "steps": [
+      {
+        "title": "Role request",
+        "description": "A hiring manager requests a new role."
+      },
+      {
+        "title": "Scope and posting",
+        "description": "We define the role’s scope, write the job description, and post the opening on selected channels."
+      },
+      {
+        "title": "Recruiting and interviews",
+        "description": "We source and screen candidates, then schedule interviews and, when the role needs one, a technical assessment."
+      },
+      {
+        "title": "Calibration",
+        "description": "Interviewers meet to compare feedback and choose the candidate."
+      },
+      {
+        "title": "Offer letter",
+        "description": "We prepare the offer and send it to the chosen candidate."
+      }
+    ]
+  },
+  "scenes": {
+    "scene": {
+      "component": "BrandGlobeScene"
+    }
+  }
+}

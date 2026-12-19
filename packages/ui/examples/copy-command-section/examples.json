@@ -1,0 +1,17 @@
+{
+  "component": "copy-command-section",
+  "title": "Components/Marketing/Sections/CopyCommandSection",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use it in a hero's actions row to hand over one shell command: the `$` prompt and a copy button.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Prompt",
+      "group": "Content",
+      "summary": "Turn `shell` off when the line is a prompt for an AI agent: no `$`, and the field and copy button are named Prompt.",
+      "file": "prompt.vue"
+    }
+  ]
+}

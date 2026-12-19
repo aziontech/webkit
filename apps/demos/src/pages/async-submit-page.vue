@@ -1,0 +1,81 @@
+<script setup lang="ts">
+  import ConsoleLayout from '@aziontech/ui/console-layout'
+  import { computed } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
+
+  import ResourceNotFound from '../blocks/detail-resource-resource-not-found.vue'
+  import { asyncSubmitServiceLabels } from '../blocks/state-async-submit.async-submit-run'
+  import {
+    sampleError,
+    sampleFailedSteps,
+    sampleRunningSteps
+  } from '../blocks/state-async-submit.sample'
+  import AsyncSubmit, { type AsyncSubmitStep } from '../blocks/state-async-submit.vue'
+  import { deployRun } from '../lib/deploy-run'
+  import { findResource } from '../lib/store'
+
+  const route = useRoute()
+  const router = useRouter()
+  const resource = computed(() => findResource(route.params.id))
+
+  const breadcrumb = computed(() => [
+    { label: 'Resources', href: '/console/resources' },
+    ...(resource.value
+      ? [
+          { label: resource.value.name, href: `/console/resources/${resource.value.id}` },
+          { label: 'Deploy' }
+        ]
+      : [{ label: 'Not found' }])
+  ])
+
+  const labels = computed(() => asyncSubmitServiceLabels({ name: resource.value?.name ?? '' }))
+
+  const status = computed(() => (resource.value ? deployRun.statusOf(resource.value.id) : 'idle'))
+
+  const finishedSteps: AsyncSubmitStep[] = sampleRunningSteps.map((step) => ({
+    ...step,
+    status: 'success'
+  }))
+
+  const steps = computed<AsyncSubmitStep[]>(() => {
+    if (status.value === 'running') return sampleRunningSteps
+    if (status.value === 'error') return sampleFailedSteps
+    if (status.value === 'success') return finishedSteps
+    return []
+  })
+
+  const deployment = computed(() =>
+    status.value === 'success' && resource.value
+      ? { domain: resource.value.domain, attempts: 1 }
+      : undefined
+  )
+
+  const deploy = () => {
+    if (!resource.value) return
+    const { id, name, domain } = resource.value
+    deployRun.start({ id, name, domain })
+  }
+</script>
+
+<template>
+  <ConsoleLayout.Breadcrumb :items="breadcrumb" />
+  <AsyncSubmit
+    v-if="resource"
+    :show-toasts="false"
+    :labels="labels"
+    :loading="status === 'running'"
+    :error="status === 'error' ? sampleError : ''"
+    :deployment="deployment"
+    :steps="steps"
+    @deploy="deploy"
+    @redeploy="deploy"
+    @edit="deployRun.edit"
+    @open-service="router.push(`/console/resources/${resource?.id}`)"
+  />
+  <ResourceNotFound
+    v-else
+    :name="String(route.params.id)"
+    resources-href="/console/resources"
+    :show-breadcrumb="false"
+  />
+</template>

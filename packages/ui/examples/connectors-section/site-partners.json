@@ -1,0 +1,33 @@
+{
+  "_id": "connectors-section",
+  "props": {
+    "anchor": "cloud-marketplaces",
+    "eyebrow": "Azion on cloud marketplaces",
+    "title": "Azion where your customers already buy cloud",
+    "description": "Your customers can buy the Azion Platform through Microsoft Marketplace with the Azure budget they already approved, and run it in front of applications hosted on any cloud to cut latency and block attacks.",
+    "primaryAction": {
+      "label": "Become a partner",
+      "href": "#apply",
+      "trailing": true
+    },
+    "marks": [
+      {
+        "name": "Microsoft Azure",
+        "logo": "/marketing-components/logos/azure-symbol-color.svg"
+      },
+      {
+        "name": "Amazon Web Services",
+        "logo": "/marketing-components/logos/aws-extended-reversed.svg",
+        "logoLight": "/marketing-components/logos/aws-extended-color.svg"
+      },
+      {
+        "name": "Google Cloud",
+        "logo": "/marketing-components/logos/gcp-symbol-color.svg"
+      },
+      {
+        "name": "Magalu Cloud",
+        "logo": "/marketing-components/logos/magalu-extended-color.svg"
+      }
+    ]
+  }
+}

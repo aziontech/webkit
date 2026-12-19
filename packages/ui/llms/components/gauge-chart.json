@@ -1,0 +1,225 @@
+{
+ "name": "gauge-chart",
+ "binding": "GaugeChart",
+ "import": "@aziontech/ui/gauge-chart",
+ "treeShakeableImport": "@aziontech/ui/gauge-chart",
+ "category": "chart",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "Use GaugeChart for one value against a known range with thresholds; for threshold lines or bands inside a Chart use Chart.Reference, and for one headline metric with a delta use StatTile. Both thresholds share one model, `ChartThreshold`. One reading against a known range, drawn as a half-circle dial with the value under the arc and the scale ends beside it. Bands (thresholds) name what the value means and color the arc. It shares the chart palette, the loading, empty and error surface and the `ChartCard` naming with the rest of the chart family, and is rendered in-house SVG.",
+ "setup": null,
+ "useWhen": [
+  "A utilization or ratio with a fixed range: CPU, memory, cache hit ratio, quota used.",
+  "A latency or score against a target, where bands (healthy, busy, critical) carry the meaning.",
+  "A headline reading on a detail page or in a dashboard card, beside the time series that explains it."
+ ],
+ "avoidWhen": [
+  "A number with a change against a period and a trend: use `stat-tile`.",
+  "A value over time: use `chart` (line or area).",
+  "Progress of a task toward done: use `progress`.",
+  "Several readings to compare with each other: use `bar-list` or `chart` with horizontal bars; dials side by side compare badly."
+ ],
+ "related": [
+  "`stat-tile`: one figure with a delta and a sparkline, for a KPI row.",
+  "`chart-card`: the box a dashboard gauge sits in; the gauge takes its accessible name from the card title.",
+  "`progress`: completion of a task, not a reading."
+ ],
+ "bestPractices": [
+  "Give the range that means something for the reading (0 to 100 for a ratio, 0 to the quota for usage); the dial is meaningless without it.",
+  "Add bands only when the range has agreed limits (a quota, an SLO, a CPU ceiling); without them the arc draws in `--chart-series-1`, the default chart color, and the reading carries no judgment.",
+  "Name every band (`label`) so the value is read with its meaning, not only with a color.",
+  "Use status severities for bands (`success`, `warning`, `danger`) and the findings levels (`severity-critical` … `severity-info`) only when the reading is a severity.",
+  "Put the unit in `formatValue` (`74%`, `92 ms`) and what is measured in `label`. A unit word after a space (`92 ms`) is set apart in the muted sans text face, so the display figure face never turns it into capitals."
+ ],
+ "props": [
+  {
+   "name": "value",
+   "type": "number | null",
+   "default": "null",
+   "required": "false",
+   "doc": "The reading. Null or absent renders the empty state."
+  },
+  {
+   "name": "min",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Start of the scale."
+  },
+  {
+   "name": "max",
+   "type": "number",
+   "default": "100",
+   "required": "false",
+   "doc": "End of the scale."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Caption under the reading: what is measured, or the unit."
+  },
+  {
+   "name": "thresholds",
+   "type": "ChartThreshold[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Bands from low to high; the arc takes the color of the band the value falls in, and each band start is marked on the track."
+  },
+  {
+   "name": "formatValue",
+   "type": "(value: number) => string",
+   "default": "formatCompact",
+   "required": "false",
+   "doc": "Formats the reading and the scale ends."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Width of the dial: 160, 224 or 288 pixels."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Renders a Skeleton sized to the dial."
+  },
+  {
+   "name": "refetching",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Holds the previous reading while new data loads; only the arc dims, the text keeps full contrast."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Error message; when set, the failed placeholder (danger label, message, Try again) replaces the dial."
+  },
+  {
+   "name": "emptyTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Title of the empty state shown when there is no reading. Empty uses the locale catalog (`No data available`)."
+  },
+  {
+   "name": "emptyDescription",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting line under the empty title: why there is no reading, or what to do next."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the meter when it is not inside a ChartCard with a title."
+  }
+ ],
+ "events": [
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here."
+  }
+ ],
+ "slots": [
+  {
+   "name": "value",
+   "scope": "{ value: number; text: string; status: string }",
+   "notes": "Replaces the reading and caption under the arc."
+  },
+  {
+   "name": "empty",
+   "scope": "—",
+   "notes": "Replaces the label card of the empty placeholder."
+  },
+  {
+   "name": "empty-actions",
+   "scope": "—",
+   "notes": "Actions on the label card of the empty placeholder."
+  },
+  {
+   "name": "error",
+   "scope": "—",
+   "notes": "Replaces the label card of the failed placeholder."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "One reading against its range, when the number has no good or bad zones. With no bands the arc takes the first categorical slot, the same color as the first series of a Chart.",
+   "file": "examples/gauge-chart/default.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `small` (160 pixels wide) for a KPI row, `medium` (224, the default) for a card, `large` (288) for a detail page.",
+   "file": "examples/gauge-chart/sizes.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "While the reading loads: a Skeleton holds the dial footprint, so nothing moves when the data lands. Name it with `aria-label` while there is no label to read.",
+   "file": "examples/gauge-chart/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "When there is no reading: a gray half ring, and `empty-description` says why there is no reading.",
+   "file": "examples/gauge-chart/empty.vue"
+  },
+  {
+   "name": "Error",
+   "title": "Error",
+   "group": "States",
+   "summary": "When the reading failed to load: the same gray ring with a danger Couldn't load label and the cause. Listen to `retry` to show Try again, which loads the reading again.",
+   "file": "examples/gauge-chart/error.vue"
+  },
+  {
+   "name": "Refetching",
+   "title": "Refetching",
+   "group": "States",
+   "summary": "While a new range loads over a reading already on screen: `refetching` holds the previous dial and dims only the arc, so the value and label keep their full contrast, and the figure is marked busy for assistive tech.",
+   "file": "examples/gauge-chart/refetching.vue"
+  },
+  {
+   "name": "Bands",
+   "title": "Bands",
+   "group": "Content",
+   "summary": "Status colors, when the reading means a state. The bands name what CPU usage means: the arc takes the color of the band the value falls in, each band start is marked on the track, and the band name is read after the value.",
+   "file": "examples/gauge-chart/bands.vue"
+  },
+  {
+   "name": "Markdown",
+   "title": "Markdown",
+   "group": "Compositions",
+   "summary": "For a docs page: the same data written as a `<GaugeChart value={74} />` tag, which `DocMarkdown` turns into a real `GaugeChart`. The attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.",
+   "file": "examples/gauge-chart/markdown.vue"
+  },
+  {
+   "name": "PageJson",
+   "title": "Page JSON",
+   "group": "Compositions",
+   "summary": "For the marketing site: the same data in the page JSON. `GaugeChart` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"`) and `SitePage` renders the entry with no code.",
+   "file": "examples/gauge-chart/page-entry.vue"
+  }
+ ],
+ "docs": "components/gauge-chart.md"
+}

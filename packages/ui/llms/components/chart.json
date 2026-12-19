@@ -1,0 +1,410 @@
+{
+ "name": "chart",
+ "binding": "Chart",
+ "import": "@aziontech/ui/chart",
+ "treeShakeableImport": "@aziontech/ui/chart-root",
+ "category": "chart",
+ "surface": "app",
+ "structure": "composition",
+ "compoundRoot": true,
+ "subcomponents": [
+  "@aziontech/ui/chart-area",
+  "@aziontech/ui/chart-axis",
+  "@aziontech/ui/chart-bar",
+  "@aziontech/ui/chart-brush",
+  "@aziontech/ui/chart-crosshair",
+  "@aziontech/ui/chart-grid",
+  "@aziontech/ui/chart-legend",
+  "@aziontech/ui/chart-line",
+  "@aziontech/ui/chart-reference",
+  "@aziontech/ui/chart-scatter",
+  "@aziontech/ui/chart-tooltip"
+ ],
+ "purpose": "A cartesian chart (lines, areas, stacked areas, bars, mixed bars and lines, and scatter dots over one category axis) composed from parts the consumer places by hand. The root owns the data model (series + labels), the scales, the hover/keyboard state and the loading / empty / error surface; each part (`Chart.Grid`, `Chart.Axis`, `Chart.Brush`, `Chart.Line`, `Chart.Area`, `Chart.Bar`, `Chart.Scatter`, `Chart.Reference`, `Chart.Crosshair`, `Chart.Tooltip`, `Chart.Legend`) reads that state through context, so the consumer wires nothing. Rendering is in-house SVG and every color comes from the `--chart-*` role, so a chart re-themes with no per-theme code and adds no charting dependency.",
+ "setup": null,
+ "useWhen": [
+  "A measure over time: requests, threats, bandwidth per bucket, as one or more lines or areas.",
+  "Comparing magnitudes across ordered categories (top countries, attack families) as vertical or horizontal bars.",
+  "Parts of a total over time (allowed / blocked / logged) as stacked areas or stacked bars.",
+  "Any chart that must read the same as Azion Console Real-Time Metrics: crosshair, one tooltip listing every series, legend toggles, totals.",
+  "Two measures of one unit where one is the total and one a part: requests as bars, cached requests as a line (mixed).",
+  "How one measure spreads against another (response time by object size) as scatter dots on a `linear` label scale.",
+  "A volume histogram that filters a log or a table to a time span: add `Chart.Brush` and read `v-model:range`.",
+  "A measure against the limit it must stay under or the range it should stay in: a quota, an SLO, an alert threshold, a normal band: add `Chart.Reference` with a `value` (a line) or `from` and `to` (a band)."
+ ],
+ "avoidWhen": [
+  "A single headline number with a delta: use `stat-tile`.",
+  "Share of a small whole (six slices or fewer) with the total in the center: use `donut-chart`.",
+  "More than about seven classes that all carry meaning: use `table`; color stops separating past the eight series slots.",
+  "Two measures on different scales: two charts side by side; this component never draws a second value axis.",
+  "One reading against its range (CPU, cache hit ratio): use `gauge-chart`.",
+  "Values by country or location: use `map-chart`."
+ ],
+ "related": [
+  "`chart-card`: the box a dashboard chart sits in: title, description, controls, drag and resize.",
+  "`donut-chart`: part-to-whole at a glance, sharing this chart's palette, legend and states.",
+  "`stat-tile`: one figure with a delta and a sparkline, for a KPI row above the charts.",
+  "`table`: the exact numbers; a chart's own table view is the accessible twin, a `table` is the primary surface."
+ ],
+ "bestPractices": [
+  "Pass series in a stable order: the slot follows the series position, so color follows the entity. A filter that hides a series keeps the others' colors.",
+  "Keep one value axis. Index two measures to a common base or split them into two charts.",
+  "Let the legend carry identity for two or more series; a single series needs no legend, its title names it.",
+  "Leave `color` unset by default: each series takes the next categorical slot (`--chart-series-1` … `-8`) in order, and the palette follows the theme. Most series name an entity (a host, a country, a metric), not a state.",
+  "Set a status `color` only when the series itself means a state, and keep it to that series: blocked requests or an error rate take `color: 'danger'`, while the series around it keep their categorical slots. Never reuse a status color as series 4.",
+  "Color a series that counts one severity level with `color: 'severity-critical'` (`-high`, `-medium`, `-low`, `-info`) so stacked bars and legends match the `SeverityTag` in the table below the chart.",
+  "Keep filters and the time range in one row above the dashboard, never inside a chart.",
+  "While data reloads, set `refetching` so the previous marks hold at reduced opacity instead of flashing a skeleton. Only the SVG marks dim (`data-[refetching]:[&_svg]:opacity-60`); legend values and other text stay at full contrast, because text at 60% opacity drops `--text-muted` under 4.5:1 (2.78:1 light, 3.14:1 dark).",
+  "Place `Chart.Brush` before the marks so the selection band sits under them. The page owns what a range means: bind `range` to `null` and filter on `update:range` when the data changes with the selection.",
+  "Use `labelScale=\"linear\"` only with numeric or Date labels; keep `category` for buckets that are evenly spaced.",
+  "Name every `Chart.Reference` with a `label` (`SLO 300 ms`, `Quota`): the label is drawn at the inline end of the line and read in the chart summary, so the limit never rests on a dashed line alone. Color it with a `severity` only when crossing it means that state (`danger` for a hard limit, `warning` for an alert threshold); a plain target stays `neutral`. Place a labelled `Chart.Reference` after the series it frames: parts paint in order, so the label's canvas halo then sits over the line instead of under it, and the band's light tint does not hide the line.",
+  "Place a band (`from` + `to`) before the marks so it sits under them, and a line after the marks so it stays readable over them.",
+  "Draw event volume over contiguous time buckets (a log's histogram, requests per minute) with `Chart.Bar type=\"histogram\"`: solid columns that touch, segments without gaps, the tallest column at the top. Keep the default bars for separate categories that are compared one against another."
+ ],
+ "props": [
+  {
+   "name": "series",
+   "type": "ChartSeries[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Series to plot, each `{ id, name, values, color?, dashed? }`. The first eight take the fixed categorical slots in order; the rest fold into Other."
+  },
+  {
+   "name": "labels",
+   "type": "ChartLabel[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "One category label per index: a string, a number, or a Date."
+  },
+  {
+   "name": "orientation",
+   "type": "'vertical' | 'horizontal'",
+   "default": "'vertical'",
+   "required": "false",
+   "doc": "Value axis direction. Horizontal lays categories down the side, for ordered bars."
+  },
+  {
+   "name": "labelScale",
+   "type": "'category' | 'linear'",
+   "default": "'category'",
+   "required": "false",
+   "doc": "How categories sit along their axis. `linear` places numeric or Date labels by value, for scatter plots and uneven time buckets."
+  },
+  {
+   "name": "min",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Floor of the value axis. Marks grow from one baseline."
+  },
+  {
+   "name": "max",
+   "type": "number",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Ceiling of the value axis. When absent, the nice ceiling of the visible data."
+  },
+  {
+   "name": "cap",
+   "type": "number",
+   "default": "8",
+   "required": "false",
+   "doc": "Series kept before the rest fold into Other."
+  },
+  {
+   "name": "otherLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Name of the folded series. Empty uses the locale catalog (`Other`)."
+  },
+  {
+   "name": "formatValue",
+   "type": "(value: number) => string",
+   "default": "formatCompact",
+   "required": "false",
+   "doc": "Formats ticks, tooltip values and legend totals."
+  },
+  {
+   "name": "formatLabel",
+   "type": "(label: ChartLabel) => string",
+   "default": "formatLabel",
+   "required": "false",
+   "doc": "Formats category labels on the axis and in the tooltip."
+  },
+  {
+   "name": "timeZone",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "IANA time zone the default label format prints Date labels in. Empty prints UTC on the server and in the first client render, then the runtime's zone."
+  },
+  {
+   "name": "height",
+   "type": "number",
+   "default": "240",
+   "required": "false",
+   "doc": "Minimum plot height in pixels; the plot grows to fill a taller container."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Renders a Skeleton sized to the plot and suppresses interaction."
+  },
+  {
+   "name": "refetching",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Holds the previous render at reduced opacity while new data loads."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks."
+  },
+  {
+   "name": "emptyTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Title of the empty state shown when no series has a value. Empty uses the locale catalog (`No data available`)."
+  },
+  {
+   "name": "emptyDescription",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting line under the empty title: why the range is empty, or what to do next."
+  },
+  {
+   "name": "tableView",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows the data table in place of the marks. The table is always present for assistive tech."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the chart when it is not inside a ChartCard with a title."
+  },
+  {
+   "name": "activeIndex",
+   "type": "number | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model:activeIndex`)."
+  },
+  {
+   "name": "hiddenSeries",
+   "type": "string[]",
+   "default": "() => []",
+   "required": "false",
+   "doc": "Two-way value (`v-model:hiddenSeries`)."
+  },
+  {
+   "name": "range",
+   "type": "ChartRange | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model:range`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "point-click",
+   "payload": "(event: MouseEvent | KeyboardEvent, point: ChartPoint)",
+   "notes": "Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). A drag that selected a span with a `Chart.Brush` does not fire it, as Enter on a drafted span does not. `point` carries the index, the label and every visible series value."
+  },
+  {
+   "name": "legend-toggle",
+   "payload": "(event: MouseEvent, series: ChartSeries)",
+   "notes": "A legend entry toggled; `series` is the consumer's own series object."
+  },
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The parts: Grid, Axis, Brush, Line, Area, Bar, Scatter, Reference, Crosshair, Tooltip, Legend, in paint order."
+  },
+  {
+   "name": "empty",
+   "scope": "—",
+   "notes": "Replaces the label card of the empty placeholder."
+  },
+  {
+   "name": "empty-actions",
+   "scope": "—",
+   "notes": "Actions on the label card of the empty placeholder, such as a Clear filters button or a setup link. Ignored when `empty` replaces it."
+  },
+  {
+   "name": "error",
+   "scope": "—",
+   "notes": "Replaces the label card of the failed placeholder."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Start here for a measure over time: the Threats vs requests chart, with allowed requests as an area and blocked and threat requests as lines. Lines and areas share a point scale, so mix them freely. No series sets a color, so each takes the next categorical slot in order and the palette follows the theme. Hover, or focus the plot and use the arrow keys, to read every series at one point.",
+   "file": "examples/chart/default.vue"
+  },
+  {
+   "name": "SeverityColors",
+   "title": "Severity colors",
+   "group": "Severities",
+   "summary": "Use when each series counts one findings level. Each level takes its color from the severity ramp (`color: 'severity-critical'`, `-high`, `-medium`, `-low`), so its bars match the SeverityTag of the same level in a findings table. Any other series stays on the categorical slots.",
+   "file": "examples/chart/severity-colors.vue"
+  },
+  {
+   "name": "StatusColors",
+   "title": "Status colors",
+   "group": "Statuses",
+   "summary": "Use when one series means a state. Set a color only then: blocked requests take `color: 'danger'`, while allowed keeps its categorical slot. Any other series stays on the categorical slots.",
+   "file": "examples/chart/status-colors.vue"
+  },
+  {
+   "name": "Bars",
+   "title": "Bars",
+   "group": "Types",
+   "summary": "Use grouped bars to compare the same series at each category. Any bar switches the category axis to bands, so every mark sits on a band center.",
+   "file": "examples/chart/bars.vue"
+  },
+  {
+   "name": "StackedAreas",
+   "title": "Stacked areas",
+   "group": "Types",
+   "summary": "Use stacked areas for parts of a total over time, when the trend of the total matters more than each bucket.",
+   "file": "examples/chart/stacked-areas.vue"
+  },
+  {
+   "name": "StackedBars",
+   "title": "Stacked bars",
+   "group": "Types",
+   "summary": "Use stacked bars for parts of a total in each bucket. Stacked bars keep a 2px surface gap between segments and round only the top of each column.",
+   "file": "examples/chart/stacked-bars.vue"
+  },
+  {
+   "name": "Horizontal",
+   "title": "Horizontal",
+   "group": "Types",
+   "summary": "Use ordered horizontal bars with the value at each bar end for a top-N list. One series means one color for every bar; bar length already carries the magnitude.",
+   "file": "examples/chart/horizontal.vue"
+  },
+  {
+   "name": "Mixed",
+   "title": "Mixed",
+   "group": "Types",
+   "summary": "Use bars and a line on one value axis when one measure is the total and the other a part of it: requests as bars, the part served from cache as a line. The bar sets the axis to bands, so the line points sit on the bar centers.",
+   "file": "examples/chart/mixed.vue"
+  },
+  {
+   "name": "Scatter",
+   "title": "Scatter",
+   "group": "Types",
+   "summary": "Use dots with no connecting line, on a linear label scale, to show how one measure spreads against another: each object size sits at its own distance along the axis, so the spacing reads as the measure it is.",
+   "file": "examples/chart/scatter.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use while the first response loads: a Skeleton fills the plot.",
+   "file": "examples/chart/loading.vue"
+  },
+  {
+   "name": "Empty",
+   "title": "Empty",
+   "group": "States",
+   "summary": "Use when no series has a value: a gray placeholder of the plot fills the plot height under a neutral label and the dashboard keeps its rhythm. Name the reason in the copy, here nothing in the range. When a source is not set up yet, say so and put the setup action in `empty-actions`.",
+   "file": "examples/chart/empty.vue"
+  },
+  {
+   "name": "NoMatch",
+   "title": "No match",
+   "group": "States",
+   "summary": "Use when filters match nothing. It is the empty state with its own copy: a no-match title and a Clear filters action in `empty-actions`.",
+   "file": "examples/chart/no-match.vue"
+  },
+  {
+   "name": "ErrorState",
+   "title": "Error state",
+   "group": "States",
+   "summary": "Use when the request failed. The gray placeholder of the plot carries a danger Couldn't load label with the cause, and Try again shows because the page listens to `retry`; it is never drawn as an empty chart. The card around it keeps its title and controls.",
+   "file": "examples/chart/error-state.vue"
+  },
+  {
+   "name": "Refetching",
+   "title": "Refetching",
+   "group": "States",
+   "summary": "Use while a new range loads. The previous render holds at reduced opacity instead of flashing a skeleton.",
+   "file": "examples/chart/refetching.vue"
+  },
+  {
+   "name": "TableView",
+   "title": "Table view",
+   "group": "States",
+   "summary": "Use to show the exact numbers in place of the marks: the accessible twin of the chart, made visible, with every label by every series. It is always present for assistive tech.",
+   "file": "examples/chart/table-view.vue"
+  },
+  {
+   "name": "Threshold",
+   "title": "Threshold",
+   "group": "Content",
+   "summary": "Use to show a measure against its limits: p95 latency with the normal range as a neutral band under the line and the SLO as a danger line over it. The value axis grows to show the SLO above the data, and the chart summary reads both references.",
+   "file": "examples/chart/threshold.vue"
+  },
+  {
+   "name": "TooltipTotal",
+   "title": "Tooltip total",
+   "group": "Content",
+   "summary": "Use when the tooltip should sum the series, as for event volume by level. The tooltip adds a Total row that sums the visible levels in the bucket and a footer hint that says what a click or a drag on the plot does.",
+   "file": "examples/chart/tooltip-total.vue"
+  },
+  {
+   "name": "MultiSeries",
+   "title": "Multi series",
+   "group": "Behavior",
+   "summary": "Use when there are more series than color slots: of ten hosts, the first eight take the eight series slots in order and the last two fold into Other, so no hue is ever generated or reused. Toggle a host in the legend: the others keep their colors.",
+   "file": "examples/chart/multi-series.vue"
+  },
+  {
+   "name": "Brush",
+   "title": "Brush",
+   "group": "Behavior",
+   "summary": "Use when a histogram filters a log or a table to a time span. `Chart.Bar type=\"histogram\" stacked` draws solid columns that touch, with no gap between levels and the busiest bucket at the top. Drag across the plot, or hold Shift with the arrow keys and press Enter, to select a span. The chart reports it through v-model:range; the page filters to it. Escape clears it.",
+   "file": "examples/chart/brush.vue"
+  },
+  {
+   "name": "Markdown",
+   "title": "Markdown",
+   "group": "Compositions",
+   "summary": "Use to put the same data in a docs page: `DocMarkdown` turns a `<Chart labels={[…]} series={[…]}>` tag into a real `Chart`, and the tags inside it (`<ChartGrid />`, `<ChartAxis type=\"x\" />`, `<ChartLine ids={[…]} />` …) are its marks, as `Chart.Grid`, `Chart.Axis` and `Chart.Line` are in Vue. The attribute values are JSON.",
+   "file": "examples/chart/markdown.vue"
+  },
+  {
+   "name": "PageJson",
+   "title": "Page JSON",
+   "group": "Compositions",
+   "summary": "Use to put the same data in the marketing site's page JSON: `Chart` is a scene, and its marks are the scene's `children` (`ChartGrid`, `ChartAxis`, `ChartArea`, `ChartLine` …, each a scene with its own `props`). A band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"`) and `SitePage` renders the entry with no code.",
+   "file": "examples/chart/page-entry.vue"
+  }
+ ],
+ "docs": "components/chart.md"
+}

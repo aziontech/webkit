@@ -1,0 +1,31 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use it for one claim in a band of claims: a glyph, a headline and one sentence, the unit a claim grid repeats.",
+   "file": "examples/feature-item/default.vue"
+  },
+  {
+   "name": "WithoutIcon",
+   "title": "Without icon",
+   "group": "Icons",
+   "summary": "Leave out `icon` for a band whose claims are not glyph-led, rather than reaching for a glyph that says nothing. Without it the headline leads.",
+   "file": "examples/feature-item/without-icon.vue"
+  },
+  {
+   "name": "Linked",
+   "title": "Linked",
+   "group": "Behavior",
+   "summary": "Set `href` when the claim has a page of its own: the whole claim is the link and its headline closes on an arrow, so a band of claims carries no row of \"learn more\" buttons under it. The link covers the nearest positioned ancestor, so the cell it sits in is the hover and click target.",
+   "file": "examples/feature-item/linked.vue"
+  },
+  {
+   "name": "InGrid",
+   "title": "In grid",
+   "group": "Compositions",
+   "summary": "Use it for a row of claims in a `CardGrid`, the division of labour the component exists for: the grid rules the cells with its own hairline gaps, each cell paints the fill and the padding, and the topic carries only the copy and its link.",
+   "file": "examples/feature-item/in-grid.vue"
+  }
+ ]
+}

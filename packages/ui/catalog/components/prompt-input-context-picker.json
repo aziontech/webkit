@@ -1,0 +1,33 @@
+{
+ "models": ["modelValue"],
+ "props": [
+  {
+   "name": "options",
+   "type": "PromptInputMenuOption[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The contexts to choose from, such as projects or folders."
+  },
+  {
+   "name": "placeholder",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text shown while nothing is chosen, such as `Choose project`. Empty uses the locale catalog (`Choose context`)."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class shown when the chosen option has none. Empty uses `az az-folder`."
+  },
+  {
+   "name": "modelValue",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ]
+}

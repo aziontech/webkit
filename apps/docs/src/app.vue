@@ -1,0 +1,73 @@
+<script setup lang="ts">
+  import ConfigProvider from '@aziontech/ui/config-provider'
+  import { useHead } from '@unhead/vue'
+  import { computed, defineAsyncComponent, onMounted, watch } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
+
+  import { azionUiCatalogs as catalogs, loadAzionUiCatalog } from './lib/azion-ui-catalogs'
+  import { isClientRoute } from './lib/client-link'
+  import { loadDocsShell } from './lib/docs-shell-loader'
+  import { persistSettings, restoreSettings, settings } from './lib/settings'
+
+  const DocsShell = defineAsyncComponent(loadDocsShell)
+
+  watch(
+    () => settings.locale,
+    (locale) => void loadAzionUiCatalog(locale),
+    { immediate: true }
+  )
+  const route = useRoute()
+  useHead({
+    htmlAttrs: {
+      lang: computed(() => settings.locale),
+      'data-frame': computed(() => (route.meta.bare === true ? '' : undefined))
+    }
+  })
+
+  const router = useRouter()
+
+  function onClick(event: MouseEvent) {
+    if (event.defaultPrevented || event.button !== 0) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const anchor = (event.target as HTMLElement | null)?.closest('a')
+    if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return
+    const href = anchor.getAttribute('href')
+    if (!isClientRoute(href)) return
+    event.preventDefault()
+    router.push(href)
+  }
+
+  let restored = false
+
+  function restore() {
+    if (restored) return
+    restored = true
+    const isFrame = route.meta.bare === true
+    restoreSettings(isFrame ? new URLSearchParams(location.search) : null)
+    if (!isFrame) persistSettings()
+  }
+
+  if (!import.meta.env.SSR && route.meta.bare === true) restore()
+
+  onMounted(() => {
+    document.addEventListener('click', onClick)
+  })
+</script>
+
+<template>
+  <ConfigProvider
+    :locale="settings.locale"
+    :catalogs="catalogs"
+    :dir="settings.dir"
+    :keyboard-shortcuts="settings.shortcuts"
+    class="min-h-screen bg-(--bg-canvas) text-(--text-default)"
+  >
+    <RouterView v-if="route.meta.bare" />
+    <DocsShell
+      v-else
+      @hydrated="restore"
+    >
+      <RouterView />
+    </DocsShell>
+  </ConfigProvider>
+</template>

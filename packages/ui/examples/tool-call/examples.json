@@ -1,0 +1,59 @@
+{
+  "component": "tool-call",
+  "title": "Components/AI/ToolCall",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Use one row for each tool an agent calls, shown while the tool works: `status=\"running\"` is the default, the tool name sits in code and the title says what the call does. The status cards that follow go in the order an agent goes through them, each with its status in text.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Pending",
+      "group": "Statuses",
+      "summary": "Use `status=\"pending\"` while the call waits for the reader to authorize it, before it starts. The status reads Waiting.",
+      "file": "pending.vue"
+    },
+    {
+      "name": "Streaming",
+      "group": "Statuses",
+      "summary": "Use `status=\"streaming\"` while the arguments of the call still arrive. The status reads Preparing, so the reader tells it apart from a call that already runs.",
+      "file": "streaming.vue"
+    },
+    {
+      "name": "Success",
+      "group": "Statuses",
+      "summary": "Use `status=\"success\"` once the tool answered. The status reads Completed.",
+      "file": "success.vue"
+    },
+    {
+      "name": "Error",
+      "group": "Statuses",
+      "summary": "Use `status=\"error\"` when the tool failed. The status reads Failed; put the error in the `output` slot so the reader can see why, as WithDetails does.",
+      "file": "error.vue"
+    },
+    {
+      "name": "Canceled",
+      "group": "Statuses",
+      "summary": "Use `status=\"canceled\"` when the call was stopped before it finished.",
+      "file": "canceled.vue"
+    },
+    {
+      "name": "Denied",
+      "group": "Statuses",
+      "summary": "Use `status=\"denied\"` when the reader refused the call, such as a request to delete a domain.",
+      "file": "denied.vue"
+    },
+    {
+      "name": "WithDetails",
+      "group": "Content",
+      "summary": "Use when the reader may need to check what the tool received and returned: a completed call whose input and output open under the row as code, and a failed call opened by default so the reader sees the error.",
+      "file": "with-details.vue"
+    },
+    {
+      "name": "Controlled",
+      "group": "Behavior",
+      "summary": "Use `v-model:open` when the page owns which details are open: two calls whose details open from the parent, so one button shows or hides every input at once. The first call has no title and shows only the tool name.",
+      "file": "controlled.vue"
+    }
+  ]
+}

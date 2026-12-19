@@ -1,0 +1,149 @@
+---
+title: "Avatar Group"
+description: "Shows the people behind one thing as a row of overlapping avatars: the members of a team, the owners of a resource, who is viewing a page now."
+import: "@aziontech/ui/avatar-group"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/avatar-group
+md_url: https://design.azion.run/components/avatar-group.md
+json_url: https://design.azion.run/components/avatar-group.json
+---
+
+# Avatar Group
+
+> Shows the people behind one thing as a row of overlapping avatars: the members of a team, the owners of a resource, who is viewing a page now. It shows up to `max` avatars, each named by its person, and counts the rest in a `+N` button that opens a list of their names. It draws its avatars with the same tokens as `avatar` but without importing it, and opens the list with the native popover, so the whole group stays under 5 KB gzip.
+
+- Import: `import AvatarGroup from '@aziontech/ui/avatar-group'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
+- API as JSON: [avatar-group.json](avatar-group.json)
+
+## Usage
+
+```vue
+<script setup>
+  import AvatarGroup from '@aziontech/ui/avatar-group'
+
+  const team = [
+    { name: 'Jane Doe', src: 'https://example.com/avatars/jane.jpg' },
+    { name: 'John Smith' },
+    { name: 'Alex Morgan' },
+    { name: 'Sam Lee' },
+    { name: 'Priya Patel' }
+  ]
+</script>
+
+<template>
+  <AvatarGroup
+    :items="team"
+    :max="3"
+    aria-label="Team members"
+  />
+</template>
+```
+
+## When to use
+
+- A table cell, card or header that names the people on something: team members, owners, reviewers, collaborators.
+- A presence bar showing who else has the page open.
+
+## When not to use
+
+- One person: use `avatar` beside their name.
+- The people are the content of the page (a members list you edit): use a `table` or an `item` list.
+- A count with no people behind it: use `badge`.
+- A long list of things that are not people: use `overflow-count`.
+
+## Do
+
+- Pass the full name in `name` ("Jane Doe"): it is the accessible name, the pointer hint and the source of the initials ("JD"). Pass `label` only to override the initials, and `src` for a photo.
+- Keep `max` small (3 to 5): the group is a glance, not a list. The `+N` button opens the full list of the rest.
+- Order `items` by relevance (owner first, or most recent viewer first); the first `max` are the ones shown.
+- Use `size="small"` in table cells, `medium` in cards and headers.
+- Use `orientation="vertical"` only in a narrow side rail; the horizontal row is the default.
+- Give the group an `aria-label` when "5 people" says less than the context ("Owners", "Viewing now").
+
+## Related
+
+- [avatar](avatar.md): one person; the group draws each entry with the same shape, sizes and tokens.
+- [overflow-count](overflow-count.md): a `+N` chip for any list, with search and paging; the group's own `+N` list is lighter and names people only.
+- [tooltip](tooltip.md): a styled hint; the group names each avatar with the native `title` instead, so it carries no overlay code.
+
+## API
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `AvatarGroupItem[]` | `() => []` | The people, in display order: `{ name, src?, label? }`; `name` is the accessible name, the hint and the initials. |
+| `max` | `number` | `4` | Avatars shown before the rest collapse into the `+N` button; `0` shows every avatar. |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | Size of each avatar (24 / 32 / 48 px), the same steps as `Avatar`. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Direction the avatars stack and overlap in. |
+| `ariaLabel` | `string` | `''` | Accessible name of the group; empty uses the catalog count (`5 people`). |
+
+## States
+
+- Visual states: `default`; each avatar `hover` (raised above its neighbours, `z-1`); the `+N` button `hover`, `focus-visible`, and `data-state="open|closed"` while its list is shown.
+- `data-orientation` on the root mirrors `orientation`: horizontal overlaps each avatar onto the previous one's end edge, vertical onto its bottom edge.
+- Overflow: when `max` is above 0 and `items` holds more than `max` people, the first `max` render and a `+N` button (`__overflow`) closes the stack. It toggles a native popover (`__list`) anchored below it that lists the names of the rest, scrolling past `var(--container-3xs)` of height. With `max` 0 or few enough items, no button renders.
+- Empty: with no `items` the group renders nothing but its empty `group` root.
+
+## Accessibility
+
+- Keyboard map: `Tab` reaches the `+N` button; `Enter` / `Space` opens and closes the list; `Tab` from the button moves into the list when it scrolls; `Esc` closes it and returns focus to the button; a click outside closes it.
+- ARIA: the root is `role="group"` named by `ariaLabel` or the catalog count. Each avatar is named by `name` (the image `alt`, or `role="img"` with `aria-label`), so a screen reader hears every visible name; the `title` repeats it for pointer users. The `+N` button is named `2 more people`, carries `aria-expanded` and `aria-controls`, and the list is a `ul` named the same.
+
+## Right-to-left
+
+- Icons: none.
+- User data: names are text in the accessible name, the hint and the list; no wrapper needed.
+- Overflow count: the `+N` sits in a `dir="ltr"` span, so it never reads `N+`.
+
+## Responsive
+
+- Container queries: none: the group is as wide as `max` avatars plus the button.
+- Narrow (≤ 640 px or a narrow container): nothing changes; lower `max` for a narrow cell. The list sits in the top layer, so a clipping cell does not cut it, and it flips above or to the other side when it would leave the viewport.
+- Touch: avatars are not interactive, so their hint is a pointer convenience (the names stay in the accessible name); the `+N` button is the touch target and lists the hidden names.
+- Reflow: no horizontal scroll at 320 px and 200 % zoom for `max` ≤ 5 at `medium`.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `avatarGroup.people` | `{count} person` / `{count} people` (plural) | `ariaLabel` |
+| `avatarGroup.more` | `{count} more person` / `{count} more people` | — |
+
+- Formatting: the plural form is chosen with `Intl.PluralRules` and the counts in the names are formatted with `Intl.NumberFormat`, in the provider's locale; the visible `+N` is the bare count; names come from the consumer.
+
+## Examples
+
+Each example ships in `@aziontech/ui`: open its file for the code.
+
+### Default
+
+A few people on a card or a row, such as a team: five people, three shown overlapping and a `+2` button that lists the other names.
+
+File: `examples/avatar-group/default.vue`
+
+### Sizes
+
+#### Sizes
+
+The whole scale side by side: `small` for table cells, `medium` (the default) for cards and headers, `large` for a profile band.
+
+File: `examples/avatar-group/sizes.vue`
+
+### Layout
+
+#### Vertical
+
+`orientation="vertical"` stacks the avatars down a narrow rail, such as who is viewing a page now.
+
+File: `examples/avatar-group/vertical.vue`
+
+### Behavior
+
+#### Overflow
+
+A large team, here 40 people: `max` keeps four avatars, and the `+36` button opens a list that scrolls through the hidden names.
+
+File: `examples/avatar-group/overflow.vue`

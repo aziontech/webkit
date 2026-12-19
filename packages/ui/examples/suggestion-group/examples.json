@@ -1,0 +1,30 @@
+{
+  "component": "suggestion-group",
+  "title": "Components/AI/SuggestionGroup",
+  "examples": [
+    {
+      "name": "Default",
+      "group": "Variants",
+      "summary": "Use under a response for the follow-up questions the reader may ask next: `variant=\"outline\"` and `orientation=\"horizontal\"`, the defaults, draw three wrapping chips ordered by likelihood; choosing one sends it as the next prompt.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Ghost",
+      "group": "Variants",
+      "summary": "Use `variant=\"ghost\"` in a narrow drawer or on a phone, where framed chips crowd the empty conversation: the prompts become a light list of muted text, here the support prompts of an empty assistant, stacked vertically.",
+      "file": "ghost.vue"
+    },
+    {
+      "name": "Disabled",
+      "group": "States",
+      "summary": "Use `disabled` while the next response is being generated: every follow-up question is turned off until it ends.",
+      "file": "disabled.vue"
+    },
+    {
+      "name": "SupportPrompts",
+      "group": "Layout",
+      "summary": "Use `orientation=\"vertical\"` on an empty assistant: three support prompts stacked vertically, each with an icon that tells the jobs apart, show what the assistant can do before the first message.",
+      "file": "support-prompts.vue"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use a breadcrumb to show where a page sits in a hierarchy and link back up it: a multi-level trail rendered from an `items` array; the last entry is the current page.",
+   "file": "examples/breadcrumb/default.vue"
+  },
+  {
+   "name": "Depths",
+   "title": "Depths",
+   "group": "Content",
+   "summary": "Compare how the trail reads at each depth before you pick how much of the path to show: a single current page, a two-level path, and a full five-level trail.",
+   "file": "examples/breadcrumb/depths.vue"
+  },
+  {
+   "name": "LongLabel",
+   "title": "Long label",
+   "group": "Layout",
+   "summary": "Check a trail whose segment is far wider than the row, such as a long resource name. It ellipsizes only once the row runs out of space, and the row stays a single line; widen the viewport and the label grows back. Collapsing cannot help here: there are no middle segments to hide.",
+   "file": "examples/breadcrumb/long-label.vue"
+  },
+  {
+   "name": "WithSwitchers",
+   "title": "With switchers",
+   "group": "Compositions",
+   "summary": "Use it when the last crumbs switch a context, such as the environment and the version of an application: the trail is composed by hand and ends in two switchers, each a small ghost Select with a search field and an add action, at the height of the crumbs.",
+   "file": "examples/breadcrumb/with-switchers.vue"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+# ViewEventsExplorer code (`view/view-events-explorer`)
+
+> Every file of [ViewEventsExplorer](../view-events-explorer.md), on 2 pages; each page holds whole files.
+
+- [Page 1](code-1.md): `view-events-explorer.vue` (`Default`), `sample.ts`, `composables/use-event-query-range.ts`, `composables/use-event-query.ts`, `composables/use-events-explorer-columns.ts`, `composables/use-events-explorer-document.ts`, `composables/use-events-explorer-filter.ts`, `composables/use-events-explorer-format.ts`, `composables/use-events-explorer-layout.ts`, `composables/use-events-explorer-log.ts`, `composables/use-events-explorer-selection.ts`, `composables/use-events-explorer-volume.ts`, `composables/use-fields-fold.ts`, `composables/use-investigation-sessions.ts`, `composables/use-saved-queries.ts`, `lib/event-filter-query.ts`, `lib/event-log.ts`, `lib/event-query.ts`
+- [Page 2](code-2.md): `lib/events-explorer-copy.ts`, `lib/time-zones.ts`, `parts/document-panel.vue`, `parts/document-field-search.vue`, `parts/event-document.vue`, `parts/events-table.vue`, `parts/events-toolbar.vue`, `parts/field-row.vue`, `parts/fields-panel.vue`, `parts/investigation-tabs.vue`, `parts/query-toolbar.vue`, `parts/log-summary.vue`, `parts/recent-queries.vue`, `parts/saved-queries.vue`, `parts/events-error.vue`

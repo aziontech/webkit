@@ -1,0 +1,125 @@
+{
+ "name": "status-indicator",
+ "binding": "StatusIndicator",
+ "import": "@aziontech/ui/status-indicator",
+ "treeShakeableImport": "@aziontech/ui/status-indicator",
+ "category": "feedback",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "Use StatusIndicator for the current state of one resource (Active, Failed, Deploying) in a table column or detail header: the default answer for 'status'. A category or outcome word is a Tag, a number is a Badge, a level on the critical: info scale is a SeverityTag, and an HTTP code is a StatusCode. Shows the settled or transitional state of one resource as a colored dot (or a spinner while `loading`) beside a short label: Active, Failed, Paused, Deploying. It is the status column of tables and lists and the status line of a detail header, so it is static text, not a live region.",
+ "setup": null,
+ "useWhen": [
+  "The state of a resource in a table cell, a list row or a detail header: Active, Failed, Paused.",
+  "A transitional state such as Deploying or Propagating, with `loading`.",
+  "A live state that lasts while you watch it, such as Streaming, Listening or Recording, with `live`: the dot pulses for as long as the state lasts."
+ ],
+ "avoidWhen": [
+  "A count or a very short label attached to another element: use `badge`.",
+  "A category or result word with an optional icon (Production, Allowed, Owner): use `tag`.",
+  "A page or section notice with copy and actions: use `alert`.",
+  "Measurable progress: use `progress`."
+ ],
+ "related": [
+  "`badge`: filled count indicator, usually overlaid on an icon or avatar.",
+  "`tag`: labelled chip for categories and results; never the state of a resource.",
+  "`table`: its `TableCellStatus` preset draws this component in a table cell, with the muted dash for an empty value.",
+  "`spinner`: replaces the dot while `loading` is true.",
+  "`response-loading`: the pulsing dots of a reply on its way, which use the same `status-pulse` motion as `live`.",
+  "`progress`: continuous progress instead of a discrete state."
+ ],
+ "bestPractices": [
+  "Always pass `label`. The default is the literal `'Status'`, and the color alone does not carry the meaning.",
+  "Map `severity` to meaning and keep it consistent across the app: `success`, `info`, `warning` and `danger` follow their tokens and `neutral` is muted.",
+  "With `loading`, pass the bare verb (`\"Deploying\"`). The component appends the ellipsis character (`…`, not three periods) and swaps the dot for a spinner. A label that already ends in `…` or `...` (copy pasted from a design: `\"Building...\"`) is trimmed first, so it renders `Building…`, never `Building......`.",
+  "`loading` is a wait that ends (Deploying, Building); `live` is a state you are watching (Streaming, Listening). With `live`, pass the label as is: no ellipsis is added. When both are set, `loading` wins.",
+  "It is a non-interactive element with no role, no click and no keyboard behavior. Don't attach handlers to it. When a status change must be announced (a single deploy you are watching), announce it through a toast or a live region the page owns, not by making every indicator live."
+ ],
+ "props": [
+  {
+   "name": "severity",
+   "type": "`Severity` (`'neutral' | 'info' | 'success' | 'warning' | 'danger'`)",
+   "default": "'success'",
+   "required": "false",
+   "doc": "Severity token driving the status dot color. `Severity` is the shared status scale, exported from this component (and from `badge` and `tag`)."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Transitional state: a spinner replaces the dot and the label gains a trailing ellipsis (`…`), so pass the bare verb; a trailing `…` or `...` already in the label is not doubled."
+  },
+  {
+   "name": "live",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Live state that lasts while it is watched (Streaming, Listening): the dot pulses until it turns false. Ignored while `loading`."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible label text. Empty uses the locale catalog (`Status`)."
+  }
+ ],
+ "events": [],
+ "slots": [],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Severities",
+   "summary": "`severity=\"success\"` (the default) with a label, for a resource that is working, such as Healthy. The severity colours the dot; the label always says the state in words.",
+   "file": "examples/status-indicator/default.vue"
+  },
+  {
+   "name": "Neutral",
+   "title": "Neutral",
+   "group": "Severities",
+   "summary": "`severity=\"neutral\"` for a resource that is off on purpose, such as Stopped.",
+   "file": "examples/status-indicator/neutral.vue"
+  },
+  {
+   "name": "Info",
+   "title": "Info",
+   "group": "Severities",
+   "summary": "`severity=\"info\"` for a resource that is changing but needs no action, such as Updating.",
+   "file": "examples/status-indicator/info.vue"
+  },
+  {
+   "name": "Warning",
+   "title": "Warning",
+   "group": "Severities",
+   "summary": "`severity=\"warning\"` for a resource that works but needs attention, such as Degraded.",
+   "file": "examples/status-indicator/warning.vue"
+  },
+  {
+   "name": "Danger",
+   "title": "Danger",
+   "group": "Severities",
+   "summary": "`severity=\"danger\"` for a resource that is down, such as Failed.",
+   "file": "examples/status-indicator/danger.vue"
+  },
+  {
+   "name": "Loading",
+   "title": "Loading",
+   "group": "States",
+   "summary": "Use `loading` while a resource moves between states, such as Deploying: a spinner replaces the dot and the label appends an ellipsis, so pass the bare verb.",
+   "file": "examples/status-indicator/loading.vue"
+  },
+  {
+   "name": "Live",
+   "title": "Live",
+   "group": "States",
+   "summary": "Use `live` for a state that lasts while it is watched, such as Streaming: the dot pulses for as long as the state lasts, with no ellipsis.",
+   "file": "examples/status-indicator/live.vue"
+  }
+ ],
+ "docs": "components/status-indicator.md"
+}

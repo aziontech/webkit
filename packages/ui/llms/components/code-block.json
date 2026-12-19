@@ -1,0 +1,311 @@
+{
+ "name": "code-block",
+ "binding": "CodeBlock",
+ "import": "@aziontech/ui/code-block",
+ "treeShakeableImport": "@aziontech/ui/code-block",
+ "category": "code",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "Use CodeBlock to show code, config or JSON the person reads or copies, including read-only diffs (a tab's `original`); for code the person edits use CodeEditor, and for build, deploy or runtime log lines use LogViewer. Read-only code viewer for docs, API examples, and configuration previews. Supports four layouts that share one monolithic shell: 1. **Language switcher** ([4567:33761](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761)): tabbed snippets with a sliding pill, optional filename bar, syntax highlighting, and copy. 2. **Show filename** ([4567:30198](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-30198)): single snippet with a raised filename bar (language icon + name), no tabs. 3. **Diff** ([4567:29012](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-29012)): per-line added/removed markers (`+`/`-`), semantic row backgrounds, and a 2 px leading bar; no tabs or filename bar. 4. **Highlighted line** ([4567:31473](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-31473)): one active line with info background and leading bar; no tabs or filename bar. Two more regions serve docs: a **label header**, a 40 px bar naming the block (`</>` + \"Shell\", \"JavaScript\", from the active tab's label or the language's readable name, or `title`) when `showLabel` is on and there is no tab strip or filename bar, and the **output** type (`type=\"output\"`): what a command prints, drawn flat in `--text-muted` on `--bg-canvas` under an \"Output\" label, with no copy control by default. A command block and its output are always two blocks. The **label header holds the copy control** at its end, and so does the tab strip, or the filename bar when there is one, so the control never covers the first lines of code on a phone (`data-copy-gutter` marks the root only while the block has no header at all and the copy sits in a column of its own at the end of the code instead, so no line runs under it; a one-line block is the exception: its row runs the full width under the copy, so the row's hover fill reaches the edge, and the line keeps the copy's width free at its end, so short code never sits under the control) and is `sticky` at the top of the nearest scroller, so a long block keeps its language and copy in view. Its divider shows only when `bordered`; unbordered, header and code share one fill (the `StreamingResponse` look). The other regions render conditionally from tab data. Tab header appears when `tabs.length > 1`. Filename bar appears when the active tab sets `fileName`. Diff and highlight decorations come from `lineChanges` and `highlightedLine` on the active tab. **Syntax highlighting** is driven by the active tab's `language` and resolves to one of these tokenisers, all of which emit the same seven token types (`keyword`, `string`, `function`, `type`, `punctuation`, `identifier`, `comment`) so every language shares the one `--code-syntax-*` palette:",
+ "setup": null,
+ "useWhen": [
+  "Read-only code in docs, API examples or configuration previews that readers copy from.",
+  "The same snippet in several languages, switched by tabs (one `tabs` entry per language).",
+  "Showing a change as a diff (`lineChanges`) or pointing at one line (`highlightedLine`) on the active tab.",
+  "Showing what changed between two versions of a file (a configuration before and after a deploy, the code a release replaces) by passing the previous version as the tab's `original`: the block computes the line diff itself and draws it unified or side by side (`diffView`)."
+ ],
+ "avoidWhen": [
+  "The content is build or deploy output with timestamps and log levels: use `log-viewer`.",
+  "It is a marketing band that pairs a claim with its code: use `feature-scroll-section` with code items.",
+  "It is a terminal session of CLI commands on a product page: use `cli-terminal-section`.",
+  "You only need to copy one short value (a token, an ID) without showing a block: use `copy-button`.",
+  "The reader edits the new version beside the old one: use `code-editor` in diff mode. A read-only diff is always this block with `original`, never a read-only code editor."
+ ],
+ "related": [
+  "`copy-button`: the copy control CodeBlock embeds; use it alone for one-line values.",
+  "`code-editor`: the editable surface; its diff mode is for editing beside an original, while a read-only diff is this block.",
+  "`log-viewer`: terminal-style viewer for CI and deploy logs.",
+  "`feature-scroll-section`: page section whose steps can each pin a code sample (`code`).",
+  "`scroll-area`: the scroll container the code region runs in."
+ ],
+ "bestPractices": [
+  "Put the source on each tab's `code`. There is no top-level `code` prop, and a tab without a `value` or a `code` is dropped.",
+  "Set `language` on every tab. JavaScript/TypeScript, shell, HCL, GraphQL, Markdown, JSON/JSONC, SQL, Python, CSS (SCSS, Less) and markup (Vue, HTML, XML, SVG) are tokenised; anything else, and a block with no `language`, renders as flat text with its line comments marked (a `#` or `//` line comment takes the comment colour), and its label header reads `codeBlock.plainText` (\"Text\").",
+  "Use `default-value` for the initial tab, and `v-model` only when something outside the block must follow the selected tab.",
+  "Prefer `original` to a hand-written `lineChanges` list whenever both versions are at hand: the diff stays right when either version changes. Keep `unified` in narrow columns and use `split` where the block has room for two columns of code.",
+  "Set `:copyable=\"false\"` on decorative blocks, and `:bordered=\"false\"` when the block sits inside a surface that already frames it.",
+  "Keep `animate-lines` for marketing layouts; leave it off in docs and console screens.",
+  "Do: keep a command block to what the reader runs, the copy control copies exactly that. Put what it prints in a second block with `type=\"output\"` (or in prose).",
+  "Don't: write expected output into the command, as a `# HTTP/2 200` comment or as unprompted lines after a `$ ` prompt, the reader pastes it into the terminal. The `azion-ui/no-output-in-command` lint warns on it.",
+  "Do: set `fill` and `:bordered=\"false\"` when the block reads a whole file in a pane that has its own height (a source viewer, a full-page diff); the block then takes the pane's height instead of stopping at 320 px.",
+  "Do: turn `show-label` on in docs (`DocCodeGroup` does by default) so every block is titled with its language; set `title` only when the language name is not the right title."
+ ],
+ "props": [
+  {
+   "name": "tabs",
+   "type": "CodeBlockTab[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Tab definitions with label, value, code, and optional language, filename, diff, or highlight metadata."
+  },
+  {
+   "name": "defaultValue",
+   "type": "string",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Initial active tab when uncontrolled."
+  },
+  {
+   "name": "code",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Code of a single snippet, used when `tabs` is empty."
+  },
+  {
+   "name": "language",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Language of the single `code` snippet (highlighting and the label header)."
+  },
+  {
+   "name": "showLineNumbers",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Shows a gutter with zero-padded line numbers, as wide as the widest number (at least two digits, right-aligned, tabular figures), before each code line (the same name as `code-editor`)."
+  },
+  {
+   "name": "copyAriaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the copy control (forwarded to CopyButton's aria-label). Empty uses the locale catalog (`Copy code`)."
+  },
+  {
+   "name": "copyable",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Shows the copy control. Unset, a `code` block shows it and an `output` block does not; turn it off for a decorative block nobody copies from."
+  },
+  {
+   "name": "type",
+   "type": "'code' | 'output'",
+   "default": "'code'",
+   "required": "false",
+   "doc": "What the block holds: `code` the reader runs or reads, or `output` — what a command prints — drawn flat and muted under an \"Output\" label, without a copy control."
+  },
+  {
+   "name": "showLabel",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows a header naming the block when there is no tab strip or file name: the active tab's label, else the language's readable name (Shell, JavaScript). Docs blocks show it."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text of the label header; empty uses the tab label or the language name, or \"Output\" for an `output` block."
+  },
+  {
+   "name": "animateLines",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Staggered line entrance for website layouts: each line slides from `-8px` with opacity `0 → 1`, `40ms` apart."
+  },
+  {
+   "name": "bordered",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Draw the outer card border around the block. On by default; set `:bordered=\"false\"` to render the block flush when it sits inside a surface that already frames it. Internal dividers (tab header, filename bar) are unaffected; the label header's divider goes with the border."
+  },
+  {
+   "name": "diffView",
+   "type": "'unified' | 'split'",
+   "default": "'unified'",
+   "required": "false",
+   "doc": "How a tab with an `original` draws the diff the block computes: `unified` (one column) or `split` (side by side)."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'small'",
+   "required": "false",
+   "doc": "Size of the code text and its rows: `small` (12 px on 20 px rows) or `medium` (14 px on 22 px rows, for a chat answer)."
+  },
+  {
+   "name": "fill",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Fills a flex column that has its own height: no height cap, and the code scrolls inside the column."
+  },
+  {
+   "name": "modelValue",
+   "type": "string | undefined",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "copy",
+   "payload": "(event: MouseEvent, code: string)",
+   "notes": "Fires after the active tab code is copied to the clipboard."
+  }
+ ],
+ "slots": [
+  {
+   "name": "tab-icon",
+   "scope": "{ tab: CodeBlockTab }",
+   "notes": "Leading mark before a tab's label in the tab strip; falls back to the file icon when the tab names a file (`fileIcon`, `fileName`, or a label with an extension), and to nothing otherwise."
+  }
+ ],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Types",
+   "summary": "Code a reader runs or reads, in more than one language, such as one function in JavaScript and TypeScript: two tabs over a filename bar, with syntax highlighting, line numbers and copy. `type=\"code\"` is the default.",
+   "file": "examples/code-block/default.vue"
+  },
+  {
+   "name": "Output",
+   "title": "Output",
+   "group": "Types",
+   "summary": "What a command prints, on its own: `type=\"output\"` draws the block flat and muted under an \"Output\" label, with no copy control unless `copyable` turns it on.",
+   "file": "examples/code-block/output.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "The whole scale side by side: `size=\"small\"` (12 px code on 20 px rows, the default) for docs pages, and `size=\"medium\"` (14 px on 22 px rows) for a chat answer.",
+   "file": "examples/code-block/sizes.vue"
+  },
+  {
+   "name": "WithTabIcons",
+   "title": "With tab icons",
+   "group": "Icons",
+   "summary": "One tab per coding agent, each opening its own config file with the agent mark beside its name. The `tab-icon` slot receives the tab, so the mark is chosen from `tab.value`; the marks are drawn as a mask, so they take the tab text colour in both themes.",
+   "file": "examples/code-block/with-tab-icons.vue"
+  },
+  {
+   "name": "WithFileName",
+   "title": "With file name",
+   "group": "Content",
+   "summary": "One snippet that lives in a known file: a raised filename bar names it, with no tab header.",
+   "file": "examples/code-block/with-file-name.vue"
+  },
+  {
+   "name": "WithDiff",
+   "title": "With diff",
+   "group": "Content",
+   "summary": "A change you describe line by line: the active tab’s `lineChanges` draws added and removed markers per line.",
+   "file": "examples/code-block/with-diff.vue"
+  },
+  {
+   "name": "ComputedDiff",
+   "title": "Computed diff",
+   "group": "Content",
+   "summary": "Two versions of one file, such as a cache configuration before and after an edit: pass them as `original` and `code` and the block computes the line diff itself. The unified view, the default, lists the removed lines before the added ones, each numbered on its own side.",
+   "file": "examples/code-block/computed-diff.vue"
+  },
+  {
+   "name": "SplitDiff",
+   "title": "Split diff",
+   "group": "Content",
+   "summary": "The same computed diff with `diff-view=\"split\"`, for a wide review pane: the original and the modified file side by side, each change paired line for line. Below 640 px of content it draws unified.",
+   "file": "examples/code-block/split-diff.vue"
+  },
+  {
+   "name": "WithHighlightedLine",
+   "title": "With highlighted line",
+   "group": "Content",
+   "summary": "A walkthrough that points at one line: `highlightedLine` gives it an info background and a leading bar.",
+   "file": "examples/code-block/with-highlighted-line.vue"
+  },
+  {
+   "name": "Shell",
+   "title": "Shell",
+   "group": "Content",
+   "summary": "A CLI snippet, under `language: \"bash\"`; `sh`, `shell`, `zsh` and `console` resolve here too. A command line is read as one: the first word is the program being run, flags modify it, an operator hands off to the next program, and the rest is data. It uses the same code-syntax palette as JavaScript, with no new syntax token.",
+   "file": "examples/code-block/shell.vue"
+  },
+  {
+   "name": "WithoutLineNumbers",
+   "title": "Without line numbers",
+   "group": "Layout",
+   "summary": "A short snippet where line numbers add nothing: the same language switcher with the gutter hidden.",
+   "file": "examples/code-block/without-line-numbers.vue"
+  },
+  {
+   "name": "Borderless",
+   "title": "Borderless",
+   "group": "Layout",
+   "summary": "A block inside a surface that already frames it: `:bordered=\"false\"` drops the outer card border. Internal dividers stay.",
+   "file": "examples/code-block/borderless.vue"
+  },
+  {
+   "name": "SingleLine",
+   "title": "Single line",
+   "group": "Layout",
+   "summary": "One command to copy, the smallest block there is: one line, no tabs, no filename bar. The copy control is centred on that row instead of pinned to a top inset it would overshoot, and the line keeps the control’s width free, so a long command scrolls under nothing.",
+   "file": "examples/code-block/single-line.vue"
+  },
+  {
+   "name": "Fill",
+   "title": "Fill",
+   "group": "Layout",
+   "summary": "A block inside a pane of fixed height, here 384 px: `fill` with `:bordered=\"false\"` takes the pane’s height instead of stopping at 320 px. The CSS grammar colours the stylesheet’s selectors, properties, at-rules and values.",
+   "file": "examples/code-block/fill.vue"
+  },
+  {
+   "name": "WithoutCopy",
+   "title": "Without copy",
+   "group": "Behavior",
+   "summary": "A decorative block nobody copies from: `:copyable=\"false\"` removes the copy control from the language switcher.",
+   "file": "examples/code-block/without-copy.vue"
+  },
+  {
+   "name": "WithAnimatedLines",
+   "title": "With animated lines",
+   "group": "Behavior",
+   "summary": "A website layout where the code enters line by line: `animateLines` staggers the entrance.",
+   "file": "examples/code-block/with-animated-lines.vue"
+  },
+  {
+   "name": "UnevenTabs",
+   "title": "Uneven tabs",
+   "group": "Behavior",
+   "summary": "Tabs that hold a different number of lines, the only case where the block changes height on a swap. It animates between the two heights while the new snippet enters line by line, so neither the block nor the page under it jumps a whole row set in one frame.",
+   "file": "examples/code-block/uneven-tabs.vue"
+  },
+  {
+   "name": "CommandAndOutput",
+   "title": "Command and output",
+   "group": "Compositions",
+   "summary": "A docs command and what it prints, as two blocks. The command block is titled \"Shell\" by its label header and copies only the command (the `$ ` prompt is drawn, not copied); the printout sits in a second, muted block with `type=\"output\"`, labelled \"Output\" and without a copy control.",
+   "file": "examples/code-block/command-and-output.vue"
+  },
+  {
+   "name": "PageJson",
+   "title": "Page JSON",
+   "group": "Compositions",
+   "summary": "A code sample on a marketing page, with no code: `CodeBlock` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"` and `texture: \"none\"`, so nothing is painted behind it) and `SitePage` renders the entry.",
+   "file": "examples/code-block/page-entry.vue"
+  }
+ ],
+ "docs": "components/code-block.md"
+}

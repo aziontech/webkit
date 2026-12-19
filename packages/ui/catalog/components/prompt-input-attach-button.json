@@ -1,0 +1,33 @@
+{
+ "models": ["modelValue"],
+ "props": [
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the control. Empty uses the locale catalog (`Attach files`)."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class of the glyph. Empty uses `az az-plus`."
+  },
+  {
+   "name": "tools",
+   "type": "PromptInputMenuOption[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Tools the reader can turn on for the next prompt, such as web search. Given, the control opens a menu of Camera (touch screens), Photos and Files, then these tools."
+  },
+  {
+   "name": "modelValue",
+   "type": "string[]",
+   "default": "() => []",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "name": "outcome-icon",
+ "binding": "OutcomeIcon",
+ "import": "@aziontech/ui/outcome-icon",
+ "treeShakeableImport": "@aziontech/ui/outcome-icon",
+ "category": "feedback",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "Use OutcomeIcon for the bare round glyph that says how one run ended, or whether a value is set: a setting on or off, a certificate issued or not. The live state of a resource with a label (Active, Running) is a StatusIndicator. A small round mark that states how something ended: a check for success, a cross for danger, an exclamation for warning and a dash for neutral (not set, not run). With `animated` the disc scales in and the glyph draws itself when the mark appears and every time its severity changes, so an outcome screen or a finished row can mark the moment a run lands; under reduced motion it shows at once.",
+ "setup": null,
+ "useWhen": [
+  "At the head of an outcome screen (deploy succeeded or failed), at the large size, animated.",
+  "In a checklist of finished items, at the small size, to say one is done or not set.",
+  "Beside a label that reports a finished run, when the run's state turns from running to an outcome.",
+  "Beside a value that is on or off, or set or missing, at the small size: `success` when it is on or set, `neutral` when it is off or missing. A capability of a deployment setting reads Enabled or Disabled; a domain's certificate reads its name, or No certificate."
+ ],
+ "avoidWhen": [
+  "A state that is still running: use `spinner` or `status-indicator` with `loading`.",
+  "Steps that can still be running, or a static icon: an `az-circle-*` icon in `-mark`.",
+  "A labelled status pill in a table cell: use `tag` or `status-indicator`. A cell that holds a value set or missing (a certificate) is the exception: the mark beside the value, never a `tag`.",
+  "A value that is simply off or missing: never `danger`; danger is a run that failed.",
+  "A message with text and actions: use `alert` or `toast`."
+ ],
+ "related": [
+  "`status-indicator`: a coloured dot with a label, for live states.",
+  "`tag`: a labelled pill for a state.",
+  "`toast`: reports the outcome of an async action wherever the user is."
+ ],
+ "bestPractices": [
+  "Pair the mark with words that say the same thing; the mark is not the only cue.",
+  "Animate only the mark that just changed; a list of animated marks on load is noise.",
+  "Give a specific `ariaLabel` (`Deployed`, `Done`) when the catalog name is too generic.",
+  "On or off, set or missing: the check (`success`) for on or set, the dash (`neutral`) for off or missing, the label in `--text-default` for on and `--text-muted` for off, with `--spacing-xs` between the mark and the label.",
+  "When the label already states the outcome (Enabled, Disabled, No certificate), hide the mark with `aria-hidden=\"true\"`; when the label only names the value (a certificate's name), name the mark with the outcome (`aria-label=\"Verified\"`)."
+ ],
+ "props": [
+  {
+   "name": "severity",
+   "type": "'success' | 'danger' | 'warning' | 'neutral'",
+   "default": "'success'",
+   "required": "false",
+   "doc": "The outcome the mark shows: a check, a cross, an exclamation or a dash."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token: 16, 20 or 48 px."
+  },
+  {
+   "name": "animated",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Scales the disc in and draws the glyph when it appears or its severity changes; static under reduced motion."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name. Empty uses the locale catalog name of the severity."
+  }
+ ],
+ "events": [],
+ "slots": [],
+ "styleSeam": false,
+ "assets": [],
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "group": "Severities",
+   "summary": "`severity=\"success\"` (the default) at the medium size: a check for something that finished well. The locale catalog names it Succeeded. Each severity draws its own glyph, so the outcome never rests on colour alone.",
+   "file": "examples/outcome-icon/default.vue"
+  },
+  {
+   "name": "Danger",
+   "title": "Danger",
+   "group": "Severities",
+   "summary": "`severity=\"danger\"` for something that failed: a cross, named Failed by the locale catalog.",
+   "file": "examples/outcome-icon/danger.vue"
+  },
+  {
+   "name": "Warning",
+   "title": "Warning",
+   "group": "Severities",
+   "summary": "`severity=\"warning\"` for something that finished but needs attention: an exclamation, named Needs attention by the locale catalog.",
+   "file": "examples/outcome-icon/warning.vue"
+  },
+  {
+   "name": "Neutral",
+   "title": "Neutral",
+   "group": "Severities",
+   "summary": "`severity=\"neutral\"` for something off, missing or not run yet: a dash, named Not set by the locale catalog.",
+   "file": "examples/outcome-icon/neutral.vue"
+  },
+  {
+   "name": "Sizes",
+   "title": "Sizes",
+   "group": "Sizes",
+   "summary": "Pick the size by where the mark sits: small (16 px) for rows and checklists, medium (20 px) beside a label, large (48 px) at the head of an outcome screen.",
+   "file": "examples/outcome-icon/sizes.vue"
+  },
+  {
+   "name": "Animated",
+   "title": "Animated",
+   "group": "Behavior",
+   "summary": "Use `animated` when the outcome arrives while the person watches. It scales the disc in and draws the glyph when the mark appears and every time its severity changes; under reduced motion it shows at once. Here a deploy finishes and the mark turns from neutral to success or danger.",
+   "file": "examples/outcome-icon/animated.vue"
+  },
+  {
+   "name": "WithLabel",
+   "title": "With label",
+   "group": "Compositions",
+   "summary": "Use it for a value that is on or off, or set or missing: the check for Enabled or a certificate's name, the dash for Disabled or No certificate. The label is muted when off, and the mark is hidden from screen readers when the label already says the outcome, as deployment settings and the Domains certificate column use it.",
+   "file": "examples/outcome-icon/with-label.vue"
+  }
+ ],
+ "docs": "components/outcome-icon.md"
+}

@@ -1,0 +1,100 @@
+export const CONSOLE_COPY = {
+  create: 'Create',
+  agent: 'Agent',
+  agentChats: 'Agent chats',
+
+  recents: 'Recents',
+  actions: 'Actions',
+  createApplication: 'Create application',
+  switchTheme: 'Switch theme',
+
+  aiChats: 'AI chats',
+
+  profile: 'Your profile',
+  accountSettings: 'Account settings',
+  personalTokens: 'Personal tokens',
+  theme: 'Theme',
+  docs: 'Docs',
+  logOut: 'Log out',
+  upgradeToPro: 'Upgrade to Pro',
+  systemsOperational: 'All systems operational',
+
+  organization: 'Organization',
+  organizations: 'Organizations',
+  workspaceSuffix: (name: string) => ` · ${name}`,
+  manageResources: 'Manage resources',
+  createOrganization: 'Create organization',
+
+  setUpAgent: 'Set up your coding agent',
+  promptCopied: 'Prompt copied',
+  promptCopyFailed: 'Could not copy',
+  copySetupPrompt: 'Copy the setup prompt',
+  copyAgentPrompt: 'Copy the coding agent setup prompt',
+  dismiss: 'Dismiss',
+  dismissAgentSetup: 'Dismiss agent setup',
+
+  planUsage: 'Plan usage',
+  withinLimits: 'All products within limits',
+  nearLimitSummary: (count: number) =>
+    count === 1 ? '1 product near the limit' : `${count} products near the limit`,
+  nearLimitTag: (count: number) => `${count} near limit`,
+  planUsageTrigger: (summary: string) => `Plan usage: ${summary}`,
+  planUsageList: (summary: string) => `Plan usage, ${summary}`,
+  limitOf: ' of ',
+  limitUsed: (percent: number, near: boolean) =>
+    near ? `, ${percent}% used, near the limit` : `, ${percent}% used`,
+  upgradePlan: 'Upgrade plan',
+
+  pageTitle: 'Applications',
+  pageDescription: 'Build, deploy, and manage your applications.',
+  documentation: 'Documentation',
+  documentationNewTab: 'Documentation (opens in a new tab)',
+  pageBodyPlaceholder: 'The page body: view/view-table',
+
+  switchAccount: 'Switch account',
+  switchAccountShortcut: (shortcut: string) => `Switch account (${shortcut})`,
+  accountTrigger: (name: string) => `Account: ${name}. Switch account`,
+  switchAccountDescription:
+    'Pick the account to work in. Search matches a name, an ID or a client ID.',
+  searchAccounts: 'Search accounts',
+  retry: 'Retry',
+  currentAccountLine: (id: string, clientId: string) => `Current, ID ${id}, Client ID ${clientId}`,
+  alreadyOnAccount: (name: string) => `You are already on ${name}.`,
+
+  accounts: 'Accounts',
+  columnName: 'Name',
+  columnType: 'Type',
+  columnId: 'ID',
+  columnClientId: 'Client ID',
+  expandAccount: (name: string) => `Expand ${name}`,
+  collapseAccount: (name: string) => `Collapse ${name}`,
+  currentTag: 'Current',
+  noAccountsTitle: 'No accounts match your search',
+  noAccountsDescription: (query: string) => `Nothing in this tree matches “${query}”.`,
+  clearSearch: 'Clear search',
+
+  switchEnvironment: 'Switch environment',
+  noEnvironments: (query: string) => `No environments match “${query}”.`,
+  searchEnvironments: 'Search environments',
+  environments: 'Environments',
+  addEnvironment: 'Add environment',
+  policySingle: 'Single',
+  policyVersioned: 'Versioned',
+
+  notificationList: 'Notification list',
+  notifications: 'Notifications',
+  unreadCount: (count: number) => `${count} unread`,
+  markAllRead: 'Mark all as read',
+  clearAll: 'Clear all',
+  unreadPrefix: 'Unread: ',
+  newTag: 'New',
+  edit: 'Edit',
+  redeploy: 'Redeploy',
+  showOlder: (count: number) => `Show ${count} older`,
+  notificationsCleared: 'Notifications cleared.',
+  undo: 'Undo',
+  caughtUpTitle: 'You are all caught up',
+  caughtUpDescription: 'Deploys, invitations and alerts for this account show up here.'
+}
+
+export type ConsoleCopy = typeof CONSOLE_COPY

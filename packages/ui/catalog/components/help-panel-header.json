@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "The topic's name, rendered as the panel's heading."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "One line under the title saying what the topic covers; not rendered when empty."
+  }
+ ]
+}

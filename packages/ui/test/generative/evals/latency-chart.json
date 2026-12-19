@@ -1,0 +1,74 @@
+{
+  "id": "latency-chart",
+  "prompt": "Chart p50 and p95 latency for the last six hours.",
+  "tree": [
+    {
+      "component": "Chart",
+      "key": "latency",
+      "props": {
+        "ariaLabel": "Latency in milliseconds",
+        "labels": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00"],
+        "series": [
+          {
+            "id": "p50",
+            "name": "p50",
+            "values": [22, 24, 23, 27, 25, 24]
+          },
+          {
+            "id": "p95",
+            "name": "p95",
+            "values": [80, 92, 88, 140, 97, 90]
+          }
+        ],
+        "height": 240
+      },
+      "children": [
+        {
+          "component": "ChartGrid",
+          "key": "grid"
+        },
+        {
+          "component": "ChartAxis",
+          "key": "x",
+          "props": {
+            "type": "x"
+          }
+        },
+        {
+          "component": "ChartAxis",
+          "key": "y",
+          "props": {
+            "type": "y",
+            "ticks": 4
+          }
+        },
+        {
+          "component": "ChartLine",
+          "key": "lines",
+          "props": {
+            "ids": ["p50", "p95"],
+            "curve": "monotone"
+          }
+        },
+        {
+          "component": "ChartReference",
+          "key": "slo",
+          "props": {
+            "value": 120,
+            "label": "SLO",
+            "severity": "warning"
+          }
+        },
+        {
+          "component": "ChartLegend",
+          "key": "legend"
+        },
+        {
+          "component": "ChartTooltip",
+          "key": "tooltip"
+        }
+      ]
+    }
+  ],
+  "expect": "valid"
+}

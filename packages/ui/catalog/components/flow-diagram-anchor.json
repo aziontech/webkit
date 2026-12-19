@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "side",
+   "type": "FlowDiagramAnchorSide",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Which connector attaches here: end is the incoming one, start the outgoing one; empty marks both."
+  }
+ ]
+}

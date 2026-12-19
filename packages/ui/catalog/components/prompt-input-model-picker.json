@@ -1,0 +1,75 @@
+{
+ "models": ["modelValue","mode","favoriteKeys","toggleKeys"],
+ "props": [
+  {
+   "name": "models",
+   "type": "PromptInputMenuOption[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The models to choose from, each with an optional provider, icon, shortcut or description."
+  },
+  {
+   "name": "providers",
+   "type": "PromptInputMenuOption[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Providers shown as a filter rail at the inline start of the panel and as the sections of the phone dialog."
+  },
+  {
+   "name": "modes",
+   "type": "PromptInputMenuOption[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The modes of the chosen model, such as thinking level or reasoning effort. Empty hides the mode column."
+  },
+  {
+   "name": "modeLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Label of the mode column, such as `Thinking Level` or `Effort`. Empty uses the locale catalog (`Mode`)."
+  },
+  {
+   "name": "modeDescription",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "A sentence at the top of the mode column that says what the modes trade off."
+  },
+  {
+   "name": "toggles",
+   "type": "PromptInputMenuOption[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "On/off settings drawn as switch rows under the modes, such as Ultracode or Fast mode."
+  },
+  {
+   "name": "modelValue",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  },
+  {
+   "name": "mode",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Two-way value (`v-model:mode`)."
+  },
+  {
+   "name": "favoriteKeys",
+   "type": "string[]",
+   "default": "() => []",
+   "required": "false",
+   "doc": "Two-way value (`v-model:favoriteKeys`)."
+  },
+  {
+   "name": "toggleKeys",
+   "type": "string[]",
+   "default": "() => []",
+   "required": "false",
+   "doc": "Two-way value (`v-model:toggleKeys`)."
+  }
+ ]
+}

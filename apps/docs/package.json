@@ -1,0 +1,49 @@
+{
+  "name": "@aziontech/ui-docs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Azion UI documentation site: components, blocks and foundations rendered from the real files",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs",
+    "build:logo-files": "node scripts/build-logo-files.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:external-links": "node scripts/check-external-links.mjs",
+    "check:dist": "node scripts/check-dist.mjs",
+    "check:editor-chunks": "node scripts/check-editor-chunks.mjs",
+    "check:lighthouse": "node scripts/check-lighthouse.mjs",
+    "generate:block-thumbnails": "node scripts/generate-block-thumbnails.mjs",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "test:smoke": "node scripts/test-smoke.mjs",
+    "test:shell": "node scripts/test-shell.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "vue-tsc --noEmit",
+    "format": "oxfmt --write \"**/*.{js,mjs,ts,vue,css,json,md}\"",
+    "check:format": "oxfmt --check \"**/*.{js,mjs,ts,vue,css,json,md}\"",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "dependencies": {
+    "@aziontech/icons": "workspace:*",
+    "@aziontech/theme": "workspace:*",
+    "@aziontech/ui": "workspace:*",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@unhead/vue": "^3.5.5",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "axe-core": "^4.14.1",
+    "markdown-it": "^15.1.0",
+    "playwright": "1.66.0",
+    "postcss": "^8.5.35",
+    "postcss-selector-parser": "^7.2.1",
+    "shiki": "^4.6.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.4",
+    "vue-router": "^5.7.2",
+    "vue-tsc": "^3.4.2"
+  }
+}

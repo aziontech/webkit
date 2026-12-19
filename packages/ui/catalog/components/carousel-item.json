@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "size",
+   "type": "CarouselItemSize",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Width of the card: `small`, `medium` or `large` on the container scale, each at most 85% of the viewport below the small breakpoint."
+  }
+ ]
+}

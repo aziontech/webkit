@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "itemId",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "The `id` of this item's entry in the board's layout."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "The name the live region announces when the item moves or resizes. Empty uses `Item <position>`."
+  }
+ ]
+}

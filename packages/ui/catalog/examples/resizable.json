@@ -1,0 +1,31 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "title": "Default",
+   "summary": "Use to let a reader size two panes side by side, such as code beside its logs: one flexible pane and one sized pane, divided by a handle. Drag the edge, or focus it and use the arrow keys. `orientation=\"horizontal\"`, the default, divides the panes with a vertical rail.",
+   "file": "examples/resizable/default.vue"
+  },
+  {
+   "name": "Collapsed",
+   "title": "Collapsed",
+   "group": "States",
+   "summary": "Use `collapsible` with `v-model:open` for a pane the reader can hide, such as a preview. A collapsed pane renders at zero length and stays mounted, so its content keeps its state. The control that brings it back lives outside it: a control that only exists inside the thing it hides cannot reopen it.",
+   "file": "examples/resizable/collapsed.vue"
+  },
+  {
+   "name": "Disabled",
+   "title": "Disabled",
+   "group": "States",
+   "summary": "Use `disabled` on a handle while a layout must hold still. A disabled handle stays in place and stays announced, so the edge does not vanish from under a reader; it simply no longer moves.",
+   "file": "examples/resizable/disabled.vue"
+  },
+  {
+   "name": "Vertical",
+   "title": "Vertical",
+   "group": "Layout",
+   "summary": "Use `orientation=\"vertical\"` to stack panes, such as an editor over a terminal: the rail runs across. The axis is this component's only variant.",
+   "file": "examples/resizable/vertical.vue"
+  }
+ ]
+}
