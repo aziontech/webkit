@@ -358,7 +358,7 @@
       <div
         v-if="!readonly || slots.footer"
         data-slot="actions"
-        class="@container/markdown-editor-actions flex min-w-0 flex-wrap items-center gap-(--spacing-2xs) pointer-coarse:gap-x-(--spacing-sm) pointer-coarse:gap-y-(--spacing-md) px-(--spacing-2xs) pb-(--spacing-2xs)"
+        class="@container/markdown-editor-actions flex min-w-0 flex-wrap items-center gap-(--spacing-2xs) px-(--spacing-2xs) pb-(--spacing-2xs) pointer-coarse:gap-(--spacing-md)"
         :data-testid="`${testId}__actions`"
       >
         <MarkdownEditorToolbar
