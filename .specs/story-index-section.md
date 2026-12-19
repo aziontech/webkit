@@ -7,7 +7,7 @@ spec_version: 9
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: 633de50766a2415a10e20fc076a6df79a656e396ea8bace360fa3482b735fab3
+checksum: 0d44940915c99313c2f5bd6e53bc7c2ee3a5859a2c57d259b62235fe666b53a5
 ---
 
 # StoryIndexSection — Component Spec
@@ -127,7 +127,7 @@ Every success story of a company as one filterable library. A left-aligned title
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
 | hover color of the read cue                          | `transition-colors duration-fast-02 ease-productive-entrance`                           | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 | hover and focus fill of a card (shared `linkedCell`) | `before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:before:transition-none` |
-| hover nudge of the read arrow                        | `transition-transform duration-moderate-02 ease-expressive-entrance`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| hover nudge of the read arrow                        | `transition-transform duration-moderate-02 ease-expressive-entrance`                    | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 
 ## Tokens
 
@@ -152,7 +152,7 @@ Every success story of a company as one filterable library. A left-aligned title
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the toolbar is a `search` landmark; the field is named by `searchAriaLabel` and each select trigger by its facet `label`; the list is named by `ariaLabel`; the filter button reports `aria-expanded` and controls the selects; each applied chip's remove button is named by the chip; each card link is named `client name, category, description, linkLabel`, which holds the words the card shows in their order so speech input reaches it by what it reads, followed by `(opens in a new tab)` when its `target` is `_blank`, its mark decorative (`alt=""`) and its read cue `aria-hidden`; an option search with no match shows the select panel's no-match state outside the listbox (the show-all option hides while nothing matches); after a filter or a search the match count is spoken through the page announcer (`useAnnouncer`), `No results` at zero.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted`.
 - `motion-reduce:transition-none` on every transition.
-- Touch target ≥40×40 px: every card is a full-cell link.
+- Touch target: every card is a full-cell link.
 
 ## Internationalization
 
@@ -172,7 +172,7 @@ Every success story of a company as one filterable library. A left-aligned title
 ## Right-to-left
 
 - Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
-- Icons: the external-link arrow does not mirror; its hover nudge moves toward the end edge (`rtl:` flips the `translate-x`).
+- Icons: the external-link arrow (`az-arrow-up-right`) is mirrored under `dir="rtl"` by the stylesheet; its hover nudge moves toward the end edge (`rtl:` flips the `translate-x`).
 - Keyboard: no horizontal arrow-key logic.
 - User data: none.
 
@@ -205,7 +205,7 @@ Every success story of a company as one filterable library. A left-aligned title
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

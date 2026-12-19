@@ -7,7 +7,7 @@ spec_version: 6
 template: 2
 created: 2026-11-15
 last_updated: 2026-12-11
-checksum: 89c871c1e8cc496c695b5be79fa861cb90d74f22c4b444a50e54b2b476ff8284
+checksum: 2d595f8ee818df9b2a21036d0a4dbe75afd83691fbd1613ed32478b7e8f805a7
 ---
 
 # ArticleIndexSection — Component Spec
@@ -155,10 +155,10 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 
 ## Motion & Animations
 
-| Trigger                                                 | Animation / Transition                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
-| hover and focus fill of a row (shared linked-cell fill) | `transition-colors duration-moderate-01 ease-productive-entrance`              | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| read cue rising in on hover or focus                    | `transition duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                                                 | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| hover and focus fill of a row (shared linked-cell fill) | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| read cue rising in on hover or focus                    | `transition duration-moderate-01 ease-productive-entrance`        | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -186,7 +186,7 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 - ARIA: the band is a `<section>` named by `title` (`aria-label`) when one is set, with the title as its `h2`; the filter controls (category picker, field, dropdowns) are a `search` landmark, rendered only when there is a control, and the title `h2` sits outside it; the category picker is a radio group named by `categoryAriaLabel`, the field named by `searchAriaLabel`, each dropdown trigger named by its facet `label`; the list is named by `ariaLabel`; each row is an `article` whose headline (`h3`) link covers it; the cover is decorative (`alt=""`), a client mark is named by the client, and the read cue `aria-hidden`; a `_blank` row appends the visually hidden `(opens in a new tab)` to its link; the empty state is a `status`; an option search with no match announces itself as a `status`; after a filter or a search the match count is spoken through the page announcer (`useAnnouncer`), `No results` at zero.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted`.
 - `motion-reduce:transition-none` on every transition.
-- Touch target ≥40×40 px: every row is a full-row link.
+- Touch target: every row is a full-row link.
 
 ## Internationalization
 
@@ -204,7 +204,7 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 ## Right-to-left
 
 - Layout: logical utilities only (`border-e`, `ps-`/`pe-`); the cover cell sits at the inline start.
-- Icons: the read cue's `az-arrow-up-right` and the search glyph do not mirror; client marks never mirror.
+- Icons: the read cue's `az-arrow-up-right` is mirrored under `dir="rtl"` by the stylesheet; the search glyph and client marks do not mirror.
 - Keyboard: the category picker and the dropdowns own their keyboard maps under `rtl`.
 - User data: none.
 
@@ -238,7 +238,7 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

@@ -7,7 +7,7 @@ spec_version: 24
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10801
   node_id: 3714:10801
-checksum: 1e156cd6f6225e8b05758303dde9a1f3a6bf3ac87be67ac0995344cea67bf532
+checksum: 6b01fd74fe8fc63d79fd691bb38640beed0b23a0b67b8171c2bcb4fd10de43dc
 created: 2026-06-15
 last_updated: 2026-12-18
 ---
@@ -16,9 +16,9 @@ last_updated: 2026-12-18
 
 ## Purpose
 
-Select control for choosing exactly one option from a list; several values are `multi-select`. The trigger field mirrors `Input`'s visual API (size, hover/focus/filled/disabled/invalid/required states) so a Select sits next to a TextInput without visual drift. The dropdown panel is teleported to `body` and anchored to the trigger by the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback (no `@floating-ui` runtime). A selected option shows a trailing check (`az az-check`) (the shadcn pattern), optionally a leading slot/icon and a trailing tag. The trigger shows the selected option's label (each option records its text, as Radix `SelectValue` does), not its raw value. Search and "Create new" footer are exposed as slots on `<SelectContent>`. The options come either as `Select.Item` children or as an `options` data list the content renders through its own `Select.Item` and `Select.Group` parts; the content also owns the list states (loading, failed, no data, no match, load more) through the shared `ListState` part.
+Select control for choosing exactly one option from a list; several values are `multi-select`. The trigger field mirrors `Input`'s visual API (size, hover/focus/filled/disabled/invalid/required states) so a Select sits next to a TextInput without visual drift. The dropdown panel is teleported to `body` and anchored to the trigger. A selected option shows a trailing check (`az az-check`) (the shadcn pattern), optionally a leading slot/icon and a trailing tag. The trigger shows the selected option's label (each option records its text, as Radix `SelectValue` does), not its raw value. Search and "Create new" footer are exposed as slots on `<SelectContent>`. The options come either as `Select.Item` children or as an `options` data list the content renders through its own `Select.Item` and `Select.Group` parts; the content also owns the list states (loading, failed, no data, no match, load more) through the shared `ListState` part.
 
-Aligned with Figma frames `3714:10801` (trigger states) and `3899:29361` (options panel).
+**Positioning.** The panel is placed by the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning it is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback.
 
 ## When to use
 
@@ -90,19 +90,19 @@ Aligned with Figma frames `3714:10801` (trigger states) and `3899:29361` (option
 - `select-trigger/select-trigger.vue`: Bordered trigger field (its value text carries `data-slot="value"`, so a composing component can style it) with an optional `#leading` slot before the value and an optional `#trailing` slot after it (both typed with `defineSlots`; `#trailing` sits at the inline end, before the chevron, and never shrinks while the value truncates), selected-value label, and chevron-down. Mirrors `Input` size/state visuals. The selected value renders inside a `<bdi>`, so its own direction is isolated from the trigger's: an English value on a right-to-left page, or an Arabic value on a left-to-right one, keeps its character order and truncates at its own end while the label still aligns to the inline start. Prop `valueDir?: 'ltr' | 'rtl' | 'auto'` (default `undefined`, i.e. the `<bdi>` follows the value's first strong character) sets the `<bdi>`'s `dir`; pass `ltr` for values with no strong character whose order matters, such as a bare dial code (`+1` never reads `1+`).
 - `select-content/select-content.vue`: Popover panel teleported to `body` and anchored with `useAnchoredPopover`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrolls its option list when content exceeds `max-h-[320px]`. With no `default` slot it renders the root's `options` as `Select.Item` rows (the `label` as the row text, `icon` and `disabled` passed on), entries that share a `group` inside one `Select.Group` headed by that text, in the order each group first appears. It owns the list state contract, rendered by the shared `ListState` part (`size="small"`) placed in the panel after the list element, outside `role="listbox"`: `loading` and a non-empty `error` replace the options; no option rows show `emptyTitle` (and `emptyDescription`), or `noMatch` when the `#search` slot is used (the footer action row is not counted); `moreRows` adds a Load more button that emits `load-more`, `loadingMore` its loading row; the failed state's Try again button emits `retry`. The list carries `aria-busy="true"` while `loading` or `loadingMore`. `ListState` speaks each state through the page's one announcer (`useAnnouncer`); the panel writes no live region of its own. Content props (the list state contract lives on the part that renders the list, the same for `MultiSelect.Content`):
 
-  | Prop               | Type      | Default | JSDoc                                                                                    |
-  | ------------------ | --------- | ------- | ---------------------------------------------------------------------------------------- |
-  | `loading`          | `boolean` | `false` | The options are loading: a loading row stands in for them.                               |
-  | `error`            | `string`  | `''`    | Message of a failed load; non-empty replaces the options with it and a Try again button. |
-  | `moreRows`         | `boolean` | `false` | More options exist after the last one: a Load more button emits `load-more`.             |
-  | `loadingMore`      | `boolean` | `false` | The next options are loading: a loading row replaces the Load more button.               |
-  | `moreCount`        | `number`  | `0`     | Options the next load brings. Above zero Load more reads Load N more.                    |
-  | `emptyTitle`       | `string`  | `''`    | Text shown when there are no options. Empty uses the locale catalog.                     |
-  | `emptyDescription` | `string`  | `''`    | Supporting line under the empty title.                                                   |
-  | `noMatch`          | `string`  | `''`    | Text shown when a search leaves no options. Empty uses the locale catalog.               |
-  | `actionLabel`          | `string`  | `''`                  | Text of the footer action row, such as Create domain; non-empty renders the row, which emits `action`.                  |
-  | `actionIcon`           | `string`  | `'az az-circle-plus'` | Azion icon class drawn in the action row's leading column.                                                               |
-  | `actionDisabledReason` | `string`  | `''`                  | Why the footer action is unavailable; non-empty disables the row and shows the reason as its title.                      |
+  | Prop                   | Type      | Default               | JSDoc                                                                                                  |
+  | ---------------------- | --------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
+  | `loading`              | `boolean` | `false`               | The options are loading: a loading row stands in for them.                                             |
+  | `error`                | `string`  | `''`                  | Message of a failed load; non-empty replaces the options with it and a Try again button.               |
+  | `moreRows`             | `boolean` | `false`               | More options exist after the last one: a Load more button emits `load-more`.                           |
+  | `loadingMore`          | `boolean` | `false`               | The next options are loading: a loading row replaces the Load more button.                             |
+  | `moreCount`            | `number`  | `0`                   | Options the next load brings. Above zero Load more reads Load N more.                                  |
+  | `emptyTitle`           | `string`  | `''`                  | Text shown when there are no options. Empty uses the locale catalog.                                   |
+  | `emptyDescription`     | `string`  | `''`                  | Supporting line under the empty title.                                                                 |
+  | `noMatch`              | `string`  | `''`                  | Text shown when a search leaves no options. Empty uses the locale catalog.                             |
+  | `actionLabel`          | `string`  | `''`                  | Text of the footer action row, such as Create domain; non-empty renders the row, which emits `action`. |
+  | `actionIcon`           | `string`  | `'az az-circle-plus'` | Azion icon class drawn in the action row's leading column.                                             |
+  | `actionDisabledReason` | `string`  | `''`                  | Why the footer action is unavailable; non-empty disables the row and shows the reason as its title.    |
 
   Content events: `retry` `(event: MouseEvent)`: the Try again button of the failed state; `load-more` `(event: MouseEvent)`: the Load more button. `action` `(event: MouseEvent | KeyboardEvent)`: the footer action row (`actionLabel`), on click, `Enter` or `Space`; the panel closes and focus returns to the field before it fires, so a handler can open a drawer.
 
@@ -136,12 +136,12 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 
 ## v-model
 
-| Model     | Type     | Default     | Emits               | Notes                                                                                                                                                                         |
-| --------- | -------- | ----------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model` | `TValue` | `undefined` | `update:modelValue` | The selection via `defineModel`: the one picked value. Its type flows to `displayValue` and `update:modelValue`. Fires when an option is selected. Uncontrolled when unbound. |
+| Model          | Type      | Default     | Emits               | Notes                                                                                                                                                                         |
+| -------------- | --------- | ----------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v-model`      | `TValue`  | `undefined` | `update:modelValue` | The selection via `defineModel`: the one picked value. Its type flows to `displayValue` and `update:modelValue`. Fires when an option is selected. Uncontrolled when unbound. |
+| `v-model:open` | `boolean` | `undefined` | `update:open`       | Open state of the dropdown via `defineModel`. Fires when the dropdown opens or closes. Unbound, the dropdown keeps its own state, seeded by `defaultOpen`.                    |
 
 **Empty value.** `undefined` and `null` mean no selection: the trigger shows the placeholder. `''` is a selection when an option has `value=""` (an `Auto` or `Any` choice): the trigger shows that option's label (or `displayValue('')`), `data-filled` is set and a named field submits `''`. With no such option, `''` means no selection, so a model seeded with `ref('')` still shows the placeholder.
-| `v-model:open` | `boolean` | `undefined` | `update:open` | Open state of the dropdown via `defineModel`. Fires when the dropdown opens or closes. Unbound, the dropdown keeps its own state, seeded by `defaultOpen`. |
 
 ## Events
 
@@ -173,11 +173,11 @@ _none_
 
 ## Motion & Animations
 
-| Trigger                                  | Animation / Transition                                                             | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
-| ---------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| dropdown open (on `SelectContent` only)  | `animate-popup-scale-in` (origin from `--popup-origin`)                            | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
-| dropdown close (on `SelectContent` only) | `animate-popup-scale-out`                                                          | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
-| trigger state change (border/ring/bg)    | `transition-colors duration-moderate-01 ease-productive-entrance`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| Trigger                                  | Animation / Transition                                                              | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
+| dropdown open (on `SelectContent` only)  | `animate-popup-scale-in` (origin from `--popup-origin`)                             | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
+| dropdown close (on `SelectContent` only) | `animate-popup-scale-out`                                                           | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
+| trigger state change (border/ring/bg)    | `transition-colors duration-moderate-01 ease-productive-entrance`                   | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 | chevron turns on open                    | `transition-transform duration-moderate-01 ease-productive-entrance` (`rotate-180`) | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 
 ## Tokens
@@ -232,7 +232,7 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on trigger and on every option row.
+- Visible focus: `focus-ring-offset` on the trigger and `focus-ring-inset` on every option row.
 - Keyboard map (trigger): `Tab` focuses; `Space`/`Enter`/`ArrowDown` opens the panel; `Escape` closes it.
 - Keyboard map (closed trigger): `Enter`, `Space`, `ArrowDown` and `ArrowUp` open the list (focus lands as described below); `Home` opens it on the first enabled option and `End` on the last; typing a printable character opens it on the first enabled option whose label starts with that character (with a search field, focus goes to the search field instead). Clicking the trigger while the list is open closes it. `⌘ Enter` (`Ctrl Enter` off Apple) on the trigger never opens the list, with or without a page shortcut: the trigger prevents the press (so the button's own activation never fires) and dispatches a copy of it from the trigger's parent, which bubbles to the page, so a form dialog, drawer or create page that binds `meta+enter` (rule `azion-ui-keyboard`) submits from the trigger as it does from any other field. Tests: `select.test.ts` › Select keyboard and naming (APG select-only combobox).
 - Keyboard map (open panel): opening focuses the search field when there is one, else the selected option, else the first enabled option; `ArrowDown`/`ArrowUp` move the active option and wrap; `Home`/`End` jump to first/last; `Enter`/`Space` select, close and return focus to the trigger; typing a printable character moves focus to the next enabled option whose label starts with the typed text (characters typed within 500 ms add up, and a repeated character cycles through the options that start with it; ignored while the search field has focus); `Escape` closes and returns focus to the trigger; `Tab` closes and moves focus to the control after the trigger; `Shift+Tab` closes and returns focus to the trigger. Tests: `select.test.ts` › keyboard map (spec).
@@ -277,7 +277,7 @@ _none_
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

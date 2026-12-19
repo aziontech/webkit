@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: c2fbfdeb79737ca292f72d8170aab1580d20092ae2f2b932bc7ab07c39472265
+checksum: bb8226ab24746932c96a886176a88acf524e0c45ef2b25da7029725ad37a3c6e
 created: 2026-11-11
 last_updated: 2026-12-17
 ---
@@ -84,10 +84,10 @@ _none_
 
 ## Motion & Animations
 
-| Trigger              | Animation / Transition                                                 | Token                    | Reduced-motion fallback                  |
-| -------------------- | ---------------------------------------------------------------------- | ------------------------ | ---------------------------------------- |
-| popover open / close | inherited from `Popover` (its scale-in and scale-out popup animations) | `semantic/animations.js` | inherited (`motion-reduce` on the panel) |
-| entry hover          | `transition-colors duration-fast-02`                                   | `semantic/animations.js` | `motion-reduce:transition-none`          |
+| Trigger              | Animation / Transition                                                 | Token                              | Reduced-motion fallback                  |
+| -------------------- | ---------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------- |
+| popover open / close | inherited from `Popover` (its scale-in and scale-out popup animations) | `primitives/animations/animate.js` | inherited (`motion-reduce` on the panel) |
+| entry hover          | `transition-colors duration-fast-02`                                   | `duration-fast-02`                 | `motion-reduce:transition-none`          |
 
 ## Tokens
 
@@ -166,7 +166,7 @@ _none_
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

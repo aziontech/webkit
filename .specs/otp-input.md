@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 4e3b6a2ac0927041d8fcb1afe1b079bd3462e62a81f9cb9069fb596f9214a8f8
+checksum: ddd93fdf74523cc8e0d9e56494a363591f7aeb1fac30048a483b3f9f81f8d99c
 created: 2026-11-11
 last_updated: 2026-12-17
 ---
@@ -100,9 +100,9 @@ _none_
 
 ## Motion & Animations
 
-| Trigger            | Animation / Transition               | Token                    | Reduced-motion fallback         |
-| ------------------ | ------------------------------------ | ------------------------ | ------------------------------- |
-| box becomes active | `transition-colors duration-fast-02` | `semantic/animations.js` | `motion-reduce:transition-none` |
+| Trigger            | Animation / Transition               | Token              | Reduced-motion fallback         |
+| ------------------ | ------------------------------------ | ------------------ | ------------------------------- |
+| box becomes active | `transition-colors duration-fast-02` | `duration-fast-02` | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -177,7 +177,7 @@ _none_
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

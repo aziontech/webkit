@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 7
 template: 2
-checksum: 2750c593812f72c9fd140389bae839edddf7e39c0f3f86b4db09a8de7e959acd
+checksum: 7a520606cbab9e69f5b3cd5cd51269e31f72163fc77f0ddb43b5568585bbba7e
 created: 2026-11-11
 last_updated: 2026-12-18
 ---
@@ -61,12 +61,12 @@ Asks why an assistant response was not helpful, right after Bad response in `Cha
 
 ## Props
 
-| Prop          | Type                                 | Default | Required | JSDoc                                                                                                                                    |
-| ------------- | ------------------------------------ | ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `reasons`     | `FeedbackReasonDialogReason[]`       | `[]`    | false    | Reasons offered, in order. Empty uses the catalog's five: inaccurate, not helpful, did not follow the request, unsafe or harmful, other. |
-| `loading`     | `boolean`                            | `false` | false    | The feedback is being sent: Send feedback shows a spinner and the form is locked.                                                        |
-| `title`       | `string`                             | `''`    | false    | Dialog title. Empty uses the locale catalog (`What went wrong?`).                                                                        |
-| `defaultOpen` | `boolean`                            | `false` | false    | Initial open state when uncontrolled (`v-model:open` unbound).                                                                           |
+| Prop          | Type                           | Default | Required | JSDoc                                                                                                                                    |
+| ------------- | ------------------------------ | ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `reasons`     | `FeedbackReasonDialogReason[]` | `[]`    | false    | Reasons offered, in order. Empty uses the catalog's five: inaccurate, not helpful, did not follow the request, unsafe or harmful, other. |
+| `loading`     | `boolean`                      | `false` | false    | The feedback is being sent: Send feedback shows a spinner and the form is locked.                                                        |
+| `title`       | `string`                       | `''`    | false    | Dialog title. Empty uses the locale catalog (`What went wrong?`).                                                                        |
+| `defaultOpen` | `boolean`                      | `false` | false    | Initial open state when uncontrolled (`v-model:open` unbound).                                                                           |
 
 `FeedbackReasonDialogReason` is `{ value: string; label: string }`, exported with `FeedbackReasonDialogProps` and `FeedbackReasonDialogPayload` (`{ reason: string; details: string }`, the `submit` payload). A consumer `class` and attributes reach the `Dialog` root (`display: contents`), the root carries `data-slot="feedback-reason-dialog"`, and a consumer `data-testid` wins over the `feedback-reason-dialog` fallback.
 
@@ -97,9 +97,9 @@ _none_
 
 ## Motion & Animations
 
-| Trigger      | Animation / Transition | Token                    | Reduced-motion fallback |
-| ------------ | ---------------------- | ------------------------ | ----------------------- |
-| open / close | owned by `Dialog`      | `semantic/animations.js` | handled by `Dialog`     |
+| Trigger      | Animation / Transition | Token                              | Reduced-motion fallback |
+| ------------ | ---------------------- | ---------------------------------- | ----------------------- |
+| open / close | owned by `Dialog`      | `primitives/animations/animate.js` | handled by `Dialog`     |
 
 ## Tokens
 
@@ -175,7 +175,7 @@ _none_
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 8222a8e00ea0eb72794ed54684b6738aad91571863b3b9d22f003648facd0033
+checksum: b2ff71c333966584feb23d2555100ec529311c24e2cf40d3cfda1b5230c41e39
 created: 2026-12-05
 last_updated: 2026-12-16
 ---
@@ -101,8 +101,8 @@ The numbered-stages band of a marketing page: a header, then a framed ordered li
 
 ## Motion & Animations
 
-| Trigger                                          | Animation / Transition                                                                                                                                                                                                                              | Token                                          | Reduced-motion fallback                                 |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------- |
+| Trigger                                          | Animation / Transition                                                                                                                                                                                                                                | Token                                          | Reduced-motion fallback                                 |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------- |
 | `card` list enters the viewport (`data-started`) | each joining rule's fill scales from 0 to full width along the inline axis: `transition-transform duration-slow-01 ease-productive-entrance`, staggered one `duration-slow-01` per rule through `--steps-list-section-rule-delay` set inline per rule | `duration-slow-01`, `ease-productive-entrance` | `motion-reduce:transition-none`: the rules fill at once |
 
 ## Tokens
@@ -136,7 +136,7 @@ The numbered-stages band of a marketing page: a header, then a framed ordered li
 - ARIA: the root `<section>` (from `SectionBand`) is the band's one region, named by `title` through `SectionBand`'s `label`; the stages are an `<ol>` (named by `ariaLabel` when set), each stage an `<li>` with its name as an `h3`. The two-digit number is `aria-hidden`, since the list already announces the position; the joining rules of the `card` variant are `aria-hidden` too.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): muted text on canvas and default text on canvas meet AA in both themes.
 - `motion-reduce:transition-none` on every rule fill of the `card` variant; the `list` variant adds no motion.
-- Touch target ≥40×40 px: the header button is a large button.
+- Touch target: the header button is a large button.
 
 ## Internationalization
 
@@ -185,7 +185,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Variants + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Variants/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

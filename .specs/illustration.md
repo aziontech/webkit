@@ -7,7 +7,7 @@ spec_version: 3
 figma:
   url: https://www.figma.com/design/aerxJReCkLz3x3z29IERE9/Assets?node-id=1901-225133
   node_id: 1901:225133
-checksum: c77e09b30ba0e4384640ac2600a891779dd879feef4fee68bed53d3f92eb11d5
+checksum: c39eda65a7829924bb79e1faea7a2161565e6a099e20cbdc9d2ca2236f7d2b78
 created: 2026-08-05
 last_updated: 2026-12-11
 ---
@@ -176,7 +176,7 @@ export palette in `src/assets/illustrations/palette.ts`. Each role aliases a glo
 - Keyboard map: _none_: no interactive elements, nothing in the tab order.
 - ARIA: the root is an inline `<svg>`. With no `ariaLabel` it carries `aria-hidden="true"` and no role, so assistive tech skips a purely decorative graphic; with an `ariaLabel` it carries `role="img"` and the label as its `aria-label`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the component declares no text and no colour. An exported scene is decorative shape, not information: no meaning is conveyed by the artwork alone, so the copy beside it must carry the claim.
-- Touch target ≥40×40 px: _not applicable_, nothing here is a target.
+- Touch target: _not applicable_, nothing here is a target.
 
 ## Examples
 
@@ -199,7 +199,7 @@ There is no `Types` or `Sizes` story: the root declares neither `kind` nor `size
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

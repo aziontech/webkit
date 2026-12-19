@@ -7,7 +7,7 @@ spec_version: 4
 template: 2
 created: 2026-11-19
 last_updated: 2026-12-11
-checksum: 23ef182cfd25dc704c5ac07e7b1b8a6acee3dc890f9376292231610628c43cef
+checksum: 7ecbe6efef212da4ef24d6cbedf9a83cec15c359d5b8367db55c41c2efaec11e
 ---
 
 # ImageGallery — Component Spec
@@ -81,13 +81,13 @@ The images of one response: a responsive grid of thumbnails that opens one image
 
 `ImageGalleryItem` (exported type):
 
-| Field      | Type     | Notes                                                                                                         |
-| ---------- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| `key`      | `string` | Optional stable identity; the position is used when it is missing.                                            |
-| `src`      | `string` | Optional URL of the image (`https:`, `blob:` or a `data:` URL).                                               |
-| `data`     | `string` | Optional base64 image data, used when `src` is empty; a value that already starts with `data:` is used as is. |
-| `mimeType` | `string` | Optional media type of `data` (`image/png`, `image/jpeg`); empty means `image/png`.                           |
-| `alt`      | `string` | Optional alternative text; empty uses the position (`Image 2 of 4`).                                          |
+| Field      | Type     | Notes                                                                                                                                                                                                           |
+| ---------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `key`      | `string` | Optional stable identity; the position is used when it is missing.                                                                                                                                              |
+| `src`      | `string` | Optional URL of the image (`https:`, `blob:` or a `data:` URL).                                                                                                                                                 |
+| `data`     | `string` | Optional base64 image data, used when `src` is empty; a value that already starts with `data:` is used as is.                                                                                                   |
+| `mimeType` | `string` | Optional media type of `data` (`image/png`, `image/jpeg`); empty means `image/png`.                                                                                                                             |
+| `alt`      | `string` | Optional alternative text; empty uses the position (`Image 2 of 4`).                                                                                                                                            |
 | `fileName` | `string` | Optional name the download is saved under; empty uses the file name at the end of `src` (decoded, or as written when its percent-encoding is malformed), else `image-<position>.<extension of the media type>`. |
 
 ## Events
@@ -149,7 +149,7 @@ _No slots: the images come from `items`._
 - Download is a `Button` with a visible label and the `az az-download` glyph; it renders as a link and the `download` attribute reaches the anchor through its attributes (no prop).
 - Keyboard: `Tab` moves through thumbnails; `Enter`/`Space` opens one; in the viewer `ArrowLeft`/`ArrowRight` go to the previous/next image (mirrored under `rtl`) and `Home`/`End` to the first/last; `Tab` follows the `Dialog` order (Close in the header, then Previous, Next and Download) and wraps; `Esc` closes.
 - Live announcements: the page announcer (`useAnnouncer`) says `Generating images` while `loading`, and `Images ready` once `loading` turns false with images to show; the error state is a `role="alert"` region, so a failed generation is announced. Placeholders are `aria-hidden`.
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on each thumbnail.
+- Visible focus: `focus-ring-offset` on each thumbnail.
 - Contrast ≥4.5:1 for the counter text; ≥3:1 for the broken glyph and the tile border on hover.
 - Touch target: see Responsive.
 
@@ -213,7 +213,7 @@ The component has no `variant` or `size`; its axes are the number of images and 
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

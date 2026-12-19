@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 17
 template: 2
-checksum: ca6ee0a8a39dca971d624414b81a51e23d8ed207df09df4a633f20b15333176f
+checksum: 4827d44025c41b9d968d260402602455bf3e3cc834d7ce4412763e0349ce31ef
 created: 2026-05-22
 last_updated: 2026-12-18
 ---
@@ -82,22 +82,22 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 
 ## Props
 
-| Prop             | Type                                                                     | Default     | Required | JSDoc                                                                                                                                                |
-| ---------------- | ------------------------------------------------------------------------ | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`          | `string`                                                                 | `''`        | false    | Visible label text, the fallback of the default slot (pass one or the other). Use `IconButton` for icon-only controls.                               |
-| `variant`        | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger' \| 'link'` | `'primary'` | false    | Visual variant. `link` draws an inline text action in the link colour, with no box.                                                                  |
-| `size`           | `'small' \| 'medium' \| 'large'`                                         | `'large'`   | false    | Size token; affects height, padding, and typography. Does not apply to `variant="link"`.                                                             |
-| `disabled`       | `boolean`                                                                | `false`     | false    | Disables interaction and applies disabled tokens.                                                                                                    |
-| `loading`        | `boolean`                                                                | `false`     | false    | Shows loading state and disables activation.                                                                                                         |
-| `icon`           | `string`                                                                 | `''`        | false    | Azion icon class for the icon drawn beside the label.                                                                                                |
-| `iconPosition`   | `'leading' \| 'trailing'`                                                | `'leading'` | false    | Which side of the label the icon sits on. `leading` is a glyph that names the action; `trailing` is a glyph that points at where it goes.            |
-| `animated`       | `boolean`                                                                | `false`     | false    | Nudges a trailing icon along its axis on hover. Off by default; marketing CTAs opt in.                                                               |
-| `inline`         | `boolean`                                                                | `false`     | false    | With `variant="link"`, sets the action inside a sentence: it takes the sentence's size, underlined at rest, like an inline `Link`.                   |
-| `href`           | `string`                                                                 | `''`        | false    | When set to a safe URL, renders as a link (`<a>`); an unsafe URL is ignored, and a `download` attribute keeps `blob:` / `data:` (see Accessibility). |
-| `target`         | `'_blank' \| '_self'`                                                    | `'_self'`   | false    | Link target when `href` is set.                                                                                                                      |
-| `type`           | `'button' \| 'submit' \| 'reset'`                                        | `'button'`  | false    | Native button type. `submit` lets the control submit its form; `disabled` and `loading` still block it. Ignored when `href` is set.                  |
-| `disabledReason` | `string`                                                                 | `''`        | false    | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover. |
-| `loadingLabel`   | `string`                                                                 | `''`        | false    | What a screen reader hears when `loading` starts, such as `Saving changes`. Empty announces nothing.                                                 |
+| Prop             | Type                                                                     | Default     | Required | JSDoc                                                                                                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------ | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`          | `string`                                                                 | `''`        | false    | Visible label text, the fallback of the default slot (pass one or the other). Use `IconButton` for icon-only controls.                                                                                     |
+| `variant`        | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger' \| 'link'` | `'primary'` | false    | Visual variant. `link` draws an inline text action in the link colour, with no box.                                                                                                                        |
+| `size`           | `'small' \| 'medium' \| 'large'`                                         | `'large'`   | false    | Size token; affects height, padding, and typography. Does not apply to `variant="link"`.                                                                                                                   |
+| `disabled`       | `boolean`                                                                | `false`     | false    | Disables interaction and applies disabled tokens.                                                                                                                                                          |
+| `loading`        | `boolean`                                                                | `false`     | false    | Shows loading state and disables activation.                                                                                                                                                               |
+| `icon`           | `string`                                                                 | `''`        | false    | Azion icon class for the icon drawn beside the label.                                                                                                                                                      |
+| `iconPosition`   | `'leading' \| 'trailing'`                                                | `'leading'` | false    | Which side of the label the icon sits on. `leading` is a glyph that names the action; `trailing` is a glyph that points at where it goes.                                                                  |
+| `animated`       | `boolean`                                                                | `false`     | false    | Nudges a trailing icon along its axis on hover. Off by default; marketing CTAs opt in.                                                                                                                     |
+| `inline`         | `boolean`                                                                | `false`     | false    | With `variant="link"`, sets the action inside a sentence: it takes the sentence's size, underlined at rest, like an inline `Link`.                                                                         |
+| `href`           | `string`                                                                 | `''`        | false    | When set to a safe URL, renders as a link (`<a>`); a `javascript:`, `data:` or other unsafe URL is ignored and the control stays a button. With a `download` attribute, `blob:` and `data:` URLs are kept. |
+| `target`         | `'_blank' \| '_self'`                                                    | `'_self'`   | false    | Link target when `href` is set.                                                                                                                                                                            |
+| `type`           | `'button' \| 'submit' \| 'reset'`                                        | `'button'`  | false    | Native button type. `submit` lets the control submit its form; `disabled` and `loading` still block it. Ignored when `href` is set.                                                                        |
+| `disabledReason` | `string`                                                                 | `''`        | false    | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover.                                                       |
+| `loadingLabel`   | `string`                                                                 | `''`        | false    | What a screen reader hears when `loading` starts, such as `Saving changes`. Empty announces nothing.                                                                                                       |
 
 ## Events
 
@@ -131,26 +131,26 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 
 ## Motion & Animations
 
-| Trigger                                            | Animation / Transition                                                                                                           | Token                                                  | Reduced-motion fallback                |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| hover (state layer fade, `::before`)               | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance`                                              | `--duration-fast-02`, `--ease-productive-entrance`     | `motion-reduce:before:transition-none` |
-| active, pressed (state layer fade, `::after`)      | `after:transition-opacity after:duration-fast-02 after:ease-productive-entrance`                                                 | `--duration-fast-02`, `--ease-productive-entrance`     | `motion-reduce:after:transition-none`  |
+| Trigger                                            | Animation / Transition                                                                                                         | Token                                                  | Reduced-motion fallback                |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------- |
+| hover (state layer fade, `::before`)               | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance`                                            | `--duration-fast-02`, `--ease-productive-entrance`     | `motion-reduce:before:transition-none` |
+| active, pressed (state layer fade, `::after`)      | `after:transition-opacity after:duration-fast-02 after:ease-productive-entrance`                                               | `--duration-fast-02`, `--ease-productive-entrance`     | `motion-reduce:after:transition-none`  |
 | hover, with `iconPosition="trailing"` + `animated` | the glyph nudges along its own axis — `transition-transform duration-moderate-02 ease-expressive-entrance` + `translate-x-0.5` | `--duration-moderate-02`, `--ease-expressive-entrance` | `motion-reduce:transition-none`        |
-| hover, `variant="link"` (colour change)            | `transition-colors duration-fast-02 ease-productive-entrance`                                                                    | `--duration-fast-02`, `--ease-productive-entrance`     | `motion-reduce:transition-none`        |
+| hover, `variant="link"` (colour change)            | `transition-colors duration-fast-02 ease-productive-entrance`                                                                  | `--duration-fast-02`, `--ease-productive-entrance`     | `motion-reduce:transition-none`        |
 
 ## Tokens
 
-| Region       | Token (TOKENS.md)                                             |
-| ------------ | ------------------------------------------------------------- |
-| typography   | `.text-button-lg` (large); `.text-button-md` (medium and small) |
-| link variant | `.text-body-sm`, `var(--text-link)`, `var(--text-link-hover)` |
-| surface      | `var(--bg-surface)`                                           |
-| text         | `var(--text-default)`                                         |
-| spacing      | `var(--spacing-xs)` gap; `var(--spacing-xs)`, `var(--spacing-sm)`, `var(--spacing-md)` inline padding (small, medium, large) |
-| shape        | `var(--shape-button)`                                         |
-| ring         | `var(--ring-color)`                                           |
-| hover layer  | `var(--bg-hover)`, `var(--bg-mask)` (outline, ghost), `var(--secondary-foreground)` (secondary) |
-| pressed layer | `var(--bg-hover)`, `var(--secondary-foreground)` (secondary) |
+| Region        | Token (TOKENS.md)                                                                                                            |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| typography    | `.text-button-lg` (large); `.text-button-md` (medium and small)                                                              |
+| link variant  | `.text-body-sm`, `var(--text-link)`, `var(--text-link-hover)`                                                                |
+| surface       | `var(--bg-surface)`                                                                                                          |
+| text          | `var(--text-default)`                                                                                                        |
+| spacing       | `var(--spacing-xs)` gap; `var(--spacing-xs)`, `var(--spacing-sm)`, `var(--spacing-md)` inline padding (small, medium, large) |
+| shape         | `var(--shape-button)`                                                                                                        |
+| ring          | `var(--ring-color)`                                                                                                          |
+| hover layer   | `var(--bg-hover)`, `var(--bg-mask)` (outline, ghost), `var(--secondary-foreground)` (secondary)                              |
+| pressed layer | `var(--bg-hover)`, `var(--secondary-foreground)` (secondary)                                                                 |
 
 ## Theme gaps
 
@@ -228,7 +228,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Variants + Sizes + one example per state the component declares (`Loading`, `Disabled`, or another state its States section lists), unless the spec's "Examples" section explicitly justifies the addition. Do not split Variants/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

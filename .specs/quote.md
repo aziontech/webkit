@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: e941e566a1c2e54669af06d43d9759efec854fe80161d4a3e3adf8bf14f7cc11
+checksum: 703247d9a97d9b1ad1e66cee9e805cd8f5378647eca8d701ebb557a06963aeb6
 created: 2026-09-22
 last_updated: 2026-12-17
 ---
@@ -125,7 +125,7 @@ _none_
 | quotation text (highlighted, outside a phrase)   | `var(--text-muted)`                                                    |
 | highlighted phrase                               | `var(--text-default)`                                                  |
 | quotation glyph                                  | `var(--text-muted)`                                                    |
-| attribution name                                 | `var(--primary)`, the logo orange (EB-2)                                |
+| attribution name                                 | `var(--primary)`, the logo orange (EB-2)                               |
 | attribution role                                 | `var(--text-muted)`                                                    |
 | quotation measure (every variant)                | `var(--container-2xl)`                                                 |
 | spacing (mark to quotation, `inline`)            | `var(--spacing-lg)`                                                    |
@@ -151,7 +151,7 @@ _none_
 - ARIA: the quotation is a real `blockquote` inside a `figure`, and the attribution is its `figcaption`, so the statement and its source are announced as one unit; the mark carries `logoAlt`, falling back to `jobTitle`, and is never left with an empty accessible name while it conveys the company.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the quotation is `var(--text-default)`, or, with `highlights`, `var(--text-muted)` around phrases in `var(--text-default)`; the attribution name is the logo orange `var(--primary)`, AA in dark and an owner-accepted exception in light (owner decision EB-2, 2026-12-10); the job title uses `var(--text-muted)`, which clears AA on the dark canvas and is a known theme-level shortfall on the light one (see `stats`).
 - `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the block is static.
-- Touch target ≥40×40 px, not applicable, no interactive target.
+- Touch target: not applicable, no interactive target.
 
 ## Examples
 
@@ -172,7 +172,7 @@ _none_
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

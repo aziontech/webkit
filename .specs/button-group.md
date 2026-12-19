@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 13
 template: 2
-checksum: 3d4ac7d9a02713684d2ed3cc562b4f3e87a55a57e4547db5c084fe4cc42c54d9
+checksum: e8a1452e3957845c971479dc6fcc7637f19762303740f7133e61b68d80335d7f
 created: 2026-11-11
 last_updated: 2026-12-18
 ---
@@ -98,14 +98,14 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 
 ## Props
 
-| Prop            | Type                             | Default     | Required | JSDoc                                                                                                                                                     |
-| --------------- | -------------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `items`         | `ButtonGroupItem[]`              | `[]`        | false    | Actions, toggles and menus, in reading order.                                                                                                             |
-| `ariaLabel`     | `string`                         | `''`        | false    | Accessible name of the toolbar, written as the `aria-label` attribute. Empty only when `aria-labelledby` names the toolbar; then no `aria-label` renders. |
-| `variant`       | `'ghost' \| 'outline' \| 'contained'` | `'ghost'`   | false    | Visual variant: `ghost` or `outline` buttons, or `contained`, one framed box with dividers between the buttons.                                         |
-| `size`          | `'small' \| 'medium' \| 'large'` | `'large'`   | false    | Size token of every button.                                                                                                                               |
-| `visibleCount`  | `number`                         | `undefined` | false    | Items shown as buttons; the rest go into the More actions menu. Unset shows every item.                                                                   |
-| `overflowLabel` | `string`                         | `''`        | false    | Label of the overflow button. Empty uses the locale catalog (`More actions`).                                                                             |
+| Prop            | Type                                  | Default     | Required | JSDoc                                                                                                                                                     |
+| --------------- | ------------------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`         | `ButtonGroupItem[]`                   | `[]`        | false    | Actions, toggles and menus, in reading order.                                                                                                             |
+| `ariaLabel`     | `string`                              | `''`        | false    | Accessible name of the toolbar, written as the `aria-label` attribute. Empty only when `aria-labelledby` names the toolbar; then no `aria-label` renders. |
+| `variant`       | `'ghost' \| 'outline' \| 'contained'` | `'ghost'`   | false    | Visual variant: `ghost` or `outline` buttons, or `contained`, one framed box with dividers between the buttons.                                           |
+| `size`          | `'small' \| 'medium' \| 'large'`      | `'large'`   | false    | Size token of every button.                                                                                                                               |
+| `visibleCount`  | `number`                              | `undefined` | false    | Items shown as buttons; the rest go into the More actions menu. Unset shows every item.                                                                   |
+| `overflowLabel` | `string`                              | `''`        | false    | Label of the overflow button. Empty uses the locale catalog (`More actions`).                                                                             |
 
 `contained` is a public value of `variant` (decision CR-ACT-3, F15-SP-6), added in a minor release: no existing value changes, and a consumer that passes `ghost` or `outline` is unaffected.
 
@@ -136,13 +136,13 @@ _none_: tooltips, menus and the loading spinner bring their own motion with `mot
 
 ## Tokens
 
-| Region              | Token (TOKENS.md)                            |
-| ------------------- | -------------------------------------------- |
-| gap between buttons | `var(--spacing-2xs)`   |
+| Region              | Token (TOKENS.md)                                                   |
+| ------------------- | ------------------------------------------------------------------- |
+| gap between buttons | `var(--spacing-2xs)`                                                |
 | contained frame     | `var(--border-default)`, `var(--bg-surface)`, `var(--shape-button)` |
-| contained divider   | `var(--border-default)`                      |
-| pressed fill / text | `var(--bg-selected)` / `var(--text-default)` |
-| overflow check      | `var(--text-default)`                        |
+| contained divider   | `var(--border-default)`                                             |
+| pressed fill / text | `var(--bg-selected)` / `var(--text-default)`                        |
+| overflow check      | `var(--text-default)`                                               |
 
 ## Theme gaps
 
@@ -174,7 +174,7 @@ _none_: tooltips, menus and the loading spinner bring their own motion with `mot
 ## Right-to-left
 
 - Layout: the row follows the inline direction; the overflow button is always last (inline end).
-- Icons: not mirrored (the consumer passes a directional icon when meaning depends on direction).
+- Icons: ButtonGroup adds no mirror class; a directional glyph in a slotted control is mirrored under `dir="rtl"` by the stylesheet.
 - Keyboard: arrows follow the visual order under `dir="rtl"`.
 
 ## Responsive
@@ -216,7 +216,7 @@ Justification: each example is the only one that shows its anatomy. Default is t
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

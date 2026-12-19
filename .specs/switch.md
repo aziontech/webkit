@@ -7,7 +7,7 @@ spec_version: 20
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2027-1247
   node_id: 2027:1247
-checksum: b3c3a6d0e4021532f959185cb30e59f711b6f190121103ab8c7989b60c21758c
+checksum: f6a6b2ed33a7b604ff6c11393c6df4af8174064f62af6b255c17fba5ff3b8fa9
 created: 2026-05-22
 last_updated: 2026-12-04
 ---
@@ -102,33 +102,33 @@ _none_
 
 ## Motion & Animations
 
-| Trigger            | Animation / Transition                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                      |
-| ------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
-| track color change | `transition-colors duration-moderate-01 ease-productive-entrance`      | inline (matches catalog)                               | `motion-reduce:transition-none`                              |
+| Trigger            | Animation / Transition                                               | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                      |
+| ------------------ | -------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
+| track color change | `transition-colors duration-moderate-01 ease-productive-entrance`    | inline (matches catalog)                               | `motion-reduce:transition-none`                              |
 | handle slide       | `transition-transform duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none motion-reduce:transform-none` |
 
 The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, `-translate-x-3.5` under `rtl:`, so on a right-to-left page the on position is the left end.
 
 ## Tokens
 
-| Region                        | Token (TOKENS.md)                                                                                    |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------- |
-| track (off) — background      | `var(--bg-surface)`                                                                                  |
-| track (off) — border          | `var(--border-input)`                                                                                |
-| track (on) — background       | `var(--accent)`                                                                                      |
-| handle (off) — fill           | `var(--text-muted)`                                                                                  |
-| handle (on) — fill            | `var(--accent-foreground)` (the ink paired with `--accent`, so the knob reads on the on track)       |
-| lock icon (off)               | `var(--bg-surface)`                                                                                  |
-| lock icon (on)                | `var(--accent)` (the track colour cut into the knob)                                                 |
-| lock icon (disabled, on)      | `var(--bg-surface)`, as the off lock, so a locked-on switch never shows an active accent              |
-| track (hover) — overlay       | `var(--bg-hover)` (applies to both off and on tracks)                                                |
-| track (disabled) — background | `var(--bg-disabled)` off; `var(--accent-mask)` on, so a locked-on switch keeps its on reading        |
-| track (disabled) — border     | `var(--border-input)`, off and on, so a locked-on track keeps its frame on a dark surface            |
-| handle (disabled) — fill      | `var(--text-disabled)` off; `var(--text-muted)` on                                                   |
-| disabled — cursor             | `cursor-not-allowed`                                                                                 |
-| focus-visible ring            | `var(--ring-color)`                                                                                  |
-| shape — track                 | `rounded-(--shape-control)` (6px)                                                                    |
-| shape — handle                | `rounded-(--radius)` (4px — concentric with the track: track 6px − `px-0.5` inset 2px)               |
+| Region                        | Token (TOKENS.md)                                                                              |
+| ----------------------------- | ---------------------------------------------------------------------------------------------- |
+| track (off) — background      | `var(--bg-surface)`                                                                            |
+| track (off) — border          | `var(--border-input)`                                                                          |
+| track (on) — background       | `var(--accent)`                                                                                |
+| handle (off) — fill           | `var(--text-muted)`                                                                            |
+| handle (on) — fill            | `var(--accent-foreground)` (the ink paired with `--accent`, so the knob reads on the on track) |
+| lock icon (off)               | `var(--bg-surface)`                                                                            |
+| lock icon (on)                | `var(--accent)` (the track colour cut into the knob)                                           |
+| lock icon (disabled, on)      | `var(--bg-surface)`, as the off lock, so a locked-on switch never shows an active accent       |
+| track (hover) — overlay       | `var(--bg-hover)` (applies to both off and on tracks)                                          |
+| track (disabled) — background | `var(--bg-disabled)` off; `var(--accent-mask)` on, so a locked-on switch keeps its on reading  |
+| track (disabled) — border     | `var(--border-input)`, off and on, so a locked-on track keeps its frame on a dark surface      |
+| handle (disabled) — fill      | `var(--text-disabled)` off; `var(--text-muted)` on                                             |
+| disabled — cursor             | `cursor-not-allowed`                                                                           |
+| focus-visible ring            | `var(--ring-color)`                                                                            |
+| shape — track                 | `rounded-(--shape-control)` (6px)                                                              |
+| shape — handle                | `rounded-(--radius)` (4px — concentric with the track: track 6px − `px-0.5` inset 2px)         |
 
 ## Theme gaps
 
@@ -139,7 +139,7 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`.
+- Visible focus: `focus-ring-offset`.
 - Keyboard map: `Tab` focuses; `Space` / `Enter` toggles. When `disabled`, the native `<button disabled>` root is skipped by `Tab` and both keys are inert; when `readonly`, it is focusable and both keys are inert.
 - ARIA: `role="switch"` on the root; `aria-checked` mirrors `data-checked`; `aria-disabled` mirrors `data-disabled`; `aria-readonly` mirrors `data-readonly`. The lock icon in `variant="privacy"` is decorative: `aria-hidden="true"`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
@@ -169,7 +169,7 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

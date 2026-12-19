@@ -7,7 +7,7 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4281-4543
   node_id: 4281:4543
-checksum: be676acf8dc616393e5be1f15263a2e6491753aaede538f4016a3e12914a78c1
+checksum: da480c309bcc40c122d93e1502a9ab4e2e6a1a4af60cdd330824117034953d07
 created: 2026-06-02
 last_updated: 2026-12-16
 ---
@@ -110,10 +110,10 @@ _No events of its own: `v-model:open` emits `update:open` (6.0 removed the `show
 
 ## Motion & Animations
 
-| Trigger                                      | Animation / Transition                                                                       | Token                                           | Reduced-motion fallback                |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------- |
-| open                                         | `animate-popup-scale-in`                                                                     | semantic (150ms · cubic-bezier)                 | `motion-reduce:animate-none` (instant) |
-| close                                        | `animate-popup-scale-out`                                                                    | semantic (110ms · cubic-bezier)                 | `motion-reduce:animate-none` (instant) |
+| Trigger                                      | Animation / Transition                                                                     | Token                                           | Reduced-motion fallback                |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------- | -------------------------------------- |
+| open                                         | `animate-popup-scale-in`                                                                   | semantic (150ms · cubic-bezier)                 | `motion-reduce:animate-none` (instant) |
+| close                                        | `animate-popup-scale-out`                                                                  | semantic (110ms · cubic-bezier)                 | `motion-reduce:animate-none` (instant) |
 | re-anchor while open (the text changed size) | `transition-transform duration-fast-02 ease-productive-entrance`, gated on `data-anchored` | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:transition-none`        |
 
 `--popup-origin` is set per instance from the resolved side and alignment (e.g. `top` > `bottom center`).
@@ -142,7 +142,7 @@ The panel is positioned with the standalone **`translate`** property, never `top
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on the trigger wrapper.
+- Visible focus: `focus-ring-offset` on the trigger wrapper.
 - Hoverable (WCAG 1.4.13): the panel takes the pointer. Leaving the trigger closes the tooltip after a 100 ms grace, and entering the panel within the grace keeps it open (so text can be read under magnification); leaving the panel closes it after the same grace. Tests: `tooltip.test.ts` › hoverable content.
 - Touch: a long-press (500 ms `pointerdown` with `pointerType` `touch`) opens the tooltip; it hides 1.5 s after the finger lifts. A mouse press never opens it.
 - Keyboard map: `Tab` onto the trigger opens the tooltip at once (no hover delay); `Escape` closes it and focus stays on the trigger; pressing the trigger (a click, or `Enter`/`Space` on a button) closes it, and it stays closed until the pointer leaves; `Tab` away closes it; the tooltip never takes or traps focus. Only keyboard focus opens it, decided by the browser's own modality: focus that does not match `:focus-visible` (a pointer press, or a script after one) does not open it, and a pointer press on the trigger is the fallback where `:focus-visible` is unsupported (the hover delay still applies); nor does focus a popup that does not hold the trigger (a `Popover`, `Dialog`, menu or list) hands back to a control that opens a popup (`aria-haspopup`, or `aria-expanded`), as when the popup closes with `Escape`. A `Tab` out of an inline listbox, a menu or a non-modal panel onto any other trigger opens it as usual. `Escape` is taken only while the tooltip is open: closing removes the trigger's `aria-describedby` at once, and a page that reads open overlays (`useEscapeToCancel`) counts a tooltip only while a control still points to it, so the next `Escape` reaches the page even while the leave animation runs. A tooltip closed by `Escape` stays closed while the pointer rests on the trigger (a browser fires `mouseenter` when the panel disappears under a still pointer); it opens on hover again only after the pointer leaves the trigger and comes back, and on the next focus as usual. Tests: `tooltip.test.ts` › keyboard map (spec), focus that is not keyboard focus.
@@ -151,7 +151,7 @@ The panel is positioned with the standalone **`translate`** property, never `top
 - ARIA: `role="tooltip"` on the panel; the slotted control references the panel via `aria-describedby` (merged into an Azion UI `Button` / `IconButton` or native control at render, otherwise forwarded onto the first focusable element in the slot after mount; on the wrapper only when the slot has none). The wrapper itself has no `role` and no tab stop. `aria-hidden="true"` when `data-state="closed"`.
 - Contrast ≥4.5:1: text against surface verified in both light and dark modes.
 - `motion-reduce:animate-none` on the panel; reduced-motion users get instant show/hide.
-- Touch target ≥40×40 px on the trigger (the consumer's responsibility: flag in docs).
+- Touch target: the trigger is the consumer's control and keeps its own target.
 - Teleported content: the teleported `role="tooltip"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 - WAI-ARIA patterns: `tooltip`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
@@ -169,7 +169,7 @@ The panel is positioned with the standalone **`translate`** property, never `top
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

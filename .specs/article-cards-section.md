@@ -7,7 +7,7 @@ spec_version: 7
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-17
-checksum: 3372119bb67817000bc007d1a2e11bf2b589248ab40b7e7e0a36379bda6e9ae9
+checksum: b155a06257e3dfddc15889ed34c34d1fd1f596cb2d50f6d5d0231fca193f4c36
 ---
 
 # ArticleCardsSection — Component Spec
@@ -94,9 +94,9 @@ A titled row of three linked article cards on one hairline frame grid with no gu
 
 ## Motion & Animations
 
-| Trigger                     | Animation / Transition                                             | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| --------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
-| hover fill change on a card | `transition-colors duration-fast-02 ease-productive-entrance`      | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                     | Animation / Transition                                               | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| --------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| hover fill change on a card | `transition-colors duration-fast-02 ease-productive-entrance`        | inline (matches catalog)                               | `motion-reduce:transition-none` |
 | hover scale of the media    | `transition-transform duration-moderate-02 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
@@ -122,7 +122,7 @@ A titled row of three linked article cards on one hairline frame grid with no gu
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the grid is a `group` named by `ariaLabel` when set; the headline is the section title's `h2` and each card's headline an `h3`; a cover is decorative (`alt=""`), a client mark is named by the client; a `_blank` card appends the visually hidden `(opens in a new tab)` to its name.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted` on the canvas.
 - `motion-reduce:transition-none` on every transition.
-- Touch target ≥40×40 px: the whole card is the target.
+- Touch target: the whole card is the target.
 
 ## Internationalization
 
@@ -167,7 +167,7 @@ A titled row of three linked article cards on one hairline frame grid with no gu
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

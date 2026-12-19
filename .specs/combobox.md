@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 11
 template: 2
-checksum: 7c207b481dea73e48915af2eb0ff0a149109547919c28d3b81794448f5e48906
+checksum: faaf6d5a85ddf9cf4b9b3c9a696f8dc8b7722445e5a9230b175c6837c499ec7e
 created: 2026-11-11
 last_updated: 2026-12-18
 ---
@@ -42,7 +42,7 @@ A text field with a list of suggestions under it: typing filters the options, pi
 
 ## Best practices
 
-- Put the Combobox in a `Field` so it gets a visible label; use `ariaLabel` only where no label can be shown.
+- Put the Combobox in a `Field` so it gets a visible label; use `aria-label` only where no label can be shown.
 - Keep `allowCustom` on only when a new value is genuinely valid; with it off, the field restores the last valid value when the typed text matches nothing.
 - Give options a `description` for what tells them apart (a scope, a count), not a second copy of the label.
 - For server data set `filter` to `false`, listen to `search` (debounce on your side), and drive `loading` from the request; on a failed request set `error` and repeat it on `retry`; for paged results place `ComboboxLoadMore` in the `load-more` slot, set its `more-rows` (and `more-count` when the next page size is known) and append the next page on its `load-more`.
@@ -112,18 +112,18 @@ The list is rendered by the component itself (teleported to `body`, positioned w
 
 ## v-model
 
-| Model          | Type      | Default     | Emits               | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| -------------- | --------- | ----------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model`      | `string`  | `''`        | `update:modelValue` | The committed value via `defineModel`. Changes on pick, Enter, Tab, blur and clear, not on each keystroke.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Model          | Type      | Default     | Emits               | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| -------------- | --------- | ----------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v-model`      | `string`  | `''`        | `update:modelValue` | The committed value via `defineModel`. Changes on pick, Enter, Tab, blur and clear, not on each keystroke.                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `v-model:open` | `boolean` | `undefined` | `update:open`       | Whether the list is open, via `defineModel('open')`: focus, typing, ArrowDown / ArrowUp, Alt+ArrowDown / ArrowUp, Escape, pick and blur update it. The list shows while it is open and has rows, is loading, has an error, has a no-match row, or has an `emptyTitle` / `emptyDescription` to show. Unbound, the field keeps it itself and starts at `defaultOpen`; bound, the parent can open or close it, and every open and close the combobox makes emits `update:open`. Opening is refused while `disabled` or `readonly`. |
 
 ## Events
 
-| Event       | Payload                                                             | Notes                                                                      |
-| ----------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `search`    | `string`                                                            | The typed text, on each keystroke while the list is open (server filters). |
-| `create`    | `(event: MouseEvent \| KeyboardEvent \| FocusEvent, value: string)` | A value that matches no option was committed (`allowCustom`).              |
-| `retry`     | `(event: MouseEvent)`                                               | Try again was pressed in the failed state (`error`); repeat the request.   |
+| Event    | Payload                                                             | Notes                                                                      |
+| -------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `search` | `string`                                                            | The typed text, on each keystroke while the list is open (server filters). |
+| `create` | `(event: MouseEvent \| KeyboardEvent \| FocusEvent, value: string)` | A value that matches no option was committed (`allowCustom`).              |
+| `retry`  | `(event: MouseEvent)`                                               | Try again was pressed in the failed state (`error`); repeat the request.   |
 
 ## Slots
 
@@ -258,7 +258,7 @@ Justification: Combobox has no `variant`. Groups and Server show the two data sh
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 7
 template: 2
-checksum: a1d9fd820c04ea82267dcefaadbb382aca4ea534273a284e289dfbc88f8f5d4e
+checksum: 16c0b75d72c75402e0042bad8b6494eb24e4ba9f7085f350889a1345a430383c
 created: 2026-11-19
 last_updated: 2026-12-18
 ---
@@ -110,23 +110,23 @@ _No slots._
 
 ## Motion & Animations
 
-| Trigger            | Animation / Transition                                                                                                                                                                         | Token     | Reduced-motion fallback                                           |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------- |
-| running step       | `Spinner` component                                                                                                                                                                            | spinner   | the Spinner's own `motion-reduce` fallback; `aria-hidden` glyph   |
-| running step title | `animate-shimmer` on a `text-muted` to `text-default` gradient clipped to the text, under `motion-safe:`                                                                                       | `shimmer` | `motion-reduce:animate-none`; the title stays in `--text-default` |
-| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` on `az-chevron-right`, which turns 90° open (mirrored in right-to-left), the same disclosure as `Reasoning` and `SubagentCard` | `fast-02` | `motion-reduce:transition-none`                                   |
-| toggle color hover | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                  | `fast-02` | `motion-reduce:transition-none`                                   |
-| step row enter/leave | `TransitionGroup` with `transition-all duration-fast-02`, `ease-productive-entrance` in and `ease-productive-exit` out, between `grid-rows-[0fr] opacity-0` and `grid-rows-[1fr] opacity-100` | `fast-02` | `motion-reduce:transition-none` |
+| Trigger              | Animation / Transition                                                                                                                                                                          | Token     | Reduced-motion fallback                                           |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------- |
+| running step         | `Spinner` component                                                                                                                                                                             | spinner   | the Spinner's own `motion-reduce` fallback; `aria-hidden` glyph   |
+| running step title   | `animate-shimmer` on a `text-muted` to `text-default` gradient clipped to the text, under `motion-safe:`                                                                                        | `shimmer` | `motion-reduce:animate-none`; the title stays in `--text-default` |
+| chevron open/close   | `transition-transform duration-fast-02 ease-productive-entrance` on `az-chevron-right`, which turns 90° open (mirrored in right-to-left), the same disclosure as `Reasoning` and `SubagentCard` | `fast-02` | `motion-reduce:transition-none`                                   |
+| toggle color hover   | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                   | `fast-02` | `motion-reduce:transition-none`                                   |
+| step row enter/leave | `TransitionGroup` with `transition-all duration-fast-02`, `ease-productive-entrance` in and `ease-productive-exit` out, between `grid-rows-[0fr] opacity-0` and `grid-rows-[1fr] opacity-100`   | `fast-02` | `motion-reduce:transition-none`                                   |
 
 ## Tokens
 
 | Region           | Token                                                                                                                                                                                 |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| step title       | `.text-body-sm`, `var(--text-default)`; pending, success, canceled, skipped `var(--text-muted)`                                                                                              |
+| step title       | `.text-body-sm`, `var(--text-default)`; pending, success, canceled, skipped `var(--text-muted)`                                                                                       |
 | step description | `.text-body-xs`, `var(--text-muted)`                                                                                                                                                  |
 | toggle           | `.text-body-xs`, `var(--text-muted)` → hover `var(--text-default)`                                                                                                                    |
 | glyphs           | `az-circle-check` `var(--success-mark)`, `az-circle-x` `var(--danger-mark)`; `az-circle-stop`, `az-circle-minus`, the running Spinner and the pending ring border `var(--text-muted)` |
-| step list frame  | `ol`: `var(--bg-surface)` fill, `1px var(--border-default)` border, `var(--shape-card)` radius, `var(--spacing-md)` inline and `var(--spacing-sm)` block padding                    |
+| step list frame  | `ol`: `var(--bg-surface)` fill, `1px var(--border-default)` border, `var(--shape-card)` radius, `var(--spacing-md)` inline and `var(--spacing-sm)` block padding                      |
 | gaps             | `var(--spacing-2xs)`, `var(--spacing-xs)`                                                                                                                                             |
 | ring             | `var(--ring-color)`                                                                                                                                                                   |
 
@@ -136,7 +136,7 @@ _None._
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the toggle.
+- Visible focus: `focus-ring` on the toggle.
 - Pattern: the toggle and the step list follow the WAI-ARIA APG Disclosure (Show/Hide) pattern; the step list is a static ordered list.
 - Keyboard map: `Tab` to the toggle, `Enter` / `Space` expands or collapses the step list. The steps are not focusable.
 - ARIA: the root is a `role="group"` named by `ariaLabel`; the steps are an ordered list (`ol`); the current step has `aria-current="step"`; each glyph is `aria-hidden` and a visually hidden status word (`Done`, `Failed`, …) follows each title; the toggle is a `button` with `aria-expanded` and `aria-controls`, which always targets the step list `ol` (rendered in both states).
@@ -200,7 +200,7 @@ The outcome examples are justified because the component has a closed `status` s
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

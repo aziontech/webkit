@@ -6,7 +6,7 @@ status: implemented
 spec_version: 10
 created: 2026-11-05
 last_updated: 2026-12-17
-checksum: 4f45c7f8fd0427774093ddc35804a619209feba8270015b81e9082a752647674
+checksum: 4bb83424d7476a9ec5d4052b5306837d4af4e0f3386101f648dfa57a6391f531
 template: 2
 ---
 
@@ -106,11 +106,11 @@ The last ask at the end of a landing page, followed by a hatched closing frame w
 
 ## Motion & Animations
 
-| Trigger                       | Animation / Transition                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| audience switch (swapped row) | `animate-fade-in`                                                              | semantic                                               | `motion-reduce:animate-none`                                                              |
+| Trigger                       | Animation / Transition                                     | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                                                   |
+| ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| audience switch (swapped row) | `animate-fade-in`                                          | semantic                                               | `motion-reduce:animate-none`                                                              |
 | each typed character enters   | `transition duration-moderate-01 ease-productive-entrance` | semantic                                               | `motion-reduce:transition-none`                                                           |
-| typed-line cursor             | `animate-blink`                                                                | semantic                                               | `motion-reduce:animate-none`: a solid caret (and the word list is shown whole, not typed) |
+| typed-line cursor             | `animate-blink`                                            | semantic                                               | `motion-reduce:animate-none`: a solid caret (and the word list is shown whole, not typed) |
 
 ## Tokens
 
@@ -134,7 +134,7 @@ The last ask at the end of a landing page, followed by a hatched closing frame w
 - ARIA: the `call-to-action` renders the band's `<section>` named by its title; the root is a plain `div` so the band has one landmark. The closing frame is decorative. An action whose `target` is `_blank` opens a new tab (the button adds `rel="noopener noreferrer"`) and is named by its label followed by the locale's `common.newTab` words.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `call-to-action` and `button`.
 - `motion-reduce:transition-none motion-reduce:transform-none`: see the Motion table; under reduced motion nothing types or blinks, and the texture and the buttons carry their own fallback.
-- Touch target ≥40×40 px: the actions are large buttons.
+- Touch target: the actions are large buttons.
 
 ## Internationalization
 
@@ -182,7 +182,7 @@ One built-in string pair: the typed line's pause control reads `common.pauseAnim
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

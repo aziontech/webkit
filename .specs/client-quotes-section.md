@@ -6,7 +6,7 @@ status: implemented
 spec_version: 9
 created: 2026-11-04
 last_updated: 2026-12-11
-checksum: ba0ffb081d15d578c713560a82592022da2b068bb35c680596a40c67f1ba54bf
+checksum: bdfac00e4700f5b33c5084507c8f82fed9247cdeaa8452e181a7c078c59758d4
 ---
 
 # ClientQuotesSection — Component Spec
@@ -126,7 +126,7 @@ _none_
 - Visible focus: owned by the composed components.
 - Keyboard map: `Tab` reaches each link or button; `Enter` follows it.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
-- Touch target ≥40×40 px: every affordance is a large `button` or spans its cell.
+- Touch target: every affordance is a large `button` or spans its cell.
 - ARIA: without a title the band is an unnamed `section`; `ariaLabel` names `quote-tabs`' tablist, which is not a landmark. With a `title` the band root is a region named by it (`SectionBand` `label`), its one landmark, with the headline as its `h2`. An action whose `target` is `_blank` opens a new tab (the button adds `rel="noopener noreferrer"`) and is named by its label followed by the locale's `common.newTab` words.
 - `motion-reduce:transition-none motion-reduce:transform-none`: the tab transition belongs to `quote-tabs`; this band adds no motion.
 
@@ -146,7 +146,7 @@ _none_
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

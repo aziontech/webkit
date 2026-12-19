@@ -7,7 +7,7 @@ spec_version: 11
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: 4e7204c433671dc30eb669a6df98873056766d21920cb714d396c01cd7755ec6
+checksum: f45a99330a4ab7ee9dbbbed7662062c61c1cbf879585eb36f536d77fccdc64b6
 ---
 
 # SiteFooterSection — Component Spec
@@ -65,18 +65,18 @@ The footer under every marketing page: the link columns, then the social row bes
 
 ## Props
 
-| Prop                | Type                        | Default  | Required | JSDoc                                                                                                                                                                            |
-| ------------------- | --------------------------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant`           | `SiteFooterSectionVariant`  | `'site'` | false    | Where the footer sits: `site` spans the page like the site header under its own top rule, `content` runs the bands full bleed under a hairline.                                  |
-| `ariaLabel`         | `string`                    | `''`     | false    | Accessible name of the footer landmark. Empty uses the locale catalog (`Footer`).                                                                                                |
-| `home`              | `string`                    | `''`     | false    | Destination of the Azion mark; the mark is not rendered when empty.                                                                                                              |
-| `homeAriaLabel`     | `string`                    | `''`     | false    | Accessible name of the Azion mark link. Empty uses the locale catalog (`Azion home`).                                                                                            |
-| `columns`           | `SiteFooterSectionColumn[]` | `[]`     | false    | The link columns, in order; each is `{ title, links }` where every link is `{ label, href, target? }`; a `_blank` link opens in a new tab and closes on the external-link glyph. |
-| `socials`           | `SiteFooterSectionSocial[]` | `[]`     | false    | The profile icon buttons, in order; each is `{ icon, label, href }` where `label` names the button for assistive tech. They open in a new tab, and each name ends with the `common.newTab` notice.                                   |
-| `statusLabel`       | `string`                    | `''`     | false    | Line of the system status indicator; the indicator is not rendered when empty.                                                                                                   |
-| `statusSeverity`    | `StatusIndicatorSeverity`   | `undefined` | false | The live system status, drawn as a coloured dot beside `statusLabel`. Omitted, the line shows a neutral glyph and claims no status. |
-| `languages`         | `string[]`                  | `[]`     | false    | BCP 47 tags of the languages offered (`EN`, `PT-BR`, `ES`); each shows its round flag and its name in its own language, and the first one is selected until `v-model:language` holds another. The language select is not rendered when empty. |
-| `languageAriaLabel` | `string`                    | `''`     | false    | Accessible name of the language select, also its placeholder. Empty uses the locale catalog (`Language`).                                                                        |
+| Prop                | Type                        | Default     | Required | JSDoc                                                                                                                                                                                                                                         |
+| ------------------- | --------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant`           | `SiteFooterSectionVariant`  | `'site'`    | false    | Where the footer sits: `site` spans the page like the site header under its own top rule, `content` runs the bands full bleed under a hairline.                                                                                               |
+| `ariaLabel`         | `string`                    | `''`        | false    | Accessible name of the footer landmark. Empty uses the locale catalog (`Footer`).                                                                                                                                                             |
+| `home`              | `string`                    | `''`        | false    | Destination of the Azion mark; the mark is not rendered when empty.                                                                                                                                                                           |
+| `homeAriaLabel`     | `string`                    | `''`        | false    | Accessible name of the Azion mark link. Empty uses the locale catalog (`Azion home`).                                                                                                                                                         |
+| `columns`           | `SiteFooterSectionColumn[]` | `[]`        | false    | The link columns, in order; each is `{ title, links }` where every link is `{ label, href, target? }`; a `_blank` link opens in a new tab and closes on the external-link glyph.                                                              |
+| `socials`           | `SiteFooterSectionSocial[]` | `[]`        | false    | The profile icon buttons, in order; each is `{ icon, label, href }` where `label` names the button for assistive tech. They open in a new tab, and each name ends with the `common.newTab` notice.                                            |
+| `statusLabel`       | `string`                    | `''`        | false    | Line of the system status indicator; the indicator is not rendered when empty.                                                                                                                                                                |
+| `statusSeverity`    | `StatusIndicatorSeverity`   | `undefined` | false    | The live system status, drawn as a coloured dot beside `statusLabel`. Omitted, the line shows a neutral glyph and claims no status.                                                                                                           |
+| `languages`         | `string[]`                  | `[]`        | false    | BCP 47 tags of the languages offered (`EN`, `PT-BR`, `ES`); each shows its round flag and its name in its own language, and the first one is selected until `v-model:language` holds another. The language select is not rendered when empty. |
+| `languageAriaLabel` | `string`                    | `''`        | false    | Accessible name of the language select, also its placeholder. Empty uses the locale catalog (`Language`).                                                                                                                                     |
 
 ## v-model
 
@@ -107,8 +107,8 @@ The footer under every marketing page: the link columns, then the social row bes
 ## Motion & Animations
 
 | Trigger          | Animation / Transition                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ---------------- | -------------------------------------------------------------- | ------------------------------------------------- | ------------------------------- |
-| Azion mark hover | `transition-opacity duration-fast-02 ease-productive-entrance` | semantic                                          | `motion-reduce:transition-none` |
+| ---------------- | -------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| Azion mark hover | `transition-opacity duration-fast-02 ease-productive-entrance` | semantic                                               | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -127,7 +127,7 @@ The footer under every marketing page: the link columns, then the social row bes
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: the mark link carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`; links, icon buttons and the select own theirs.
+- Visible focus: the mark link carries `focus-ring-offset`; links, icon buttons and the select own theirs.
 - Keyboard map: `Tab` moves through the column links, the mark, the social buttons and the language select; the select opens with `Enter` / `Space` and moves with the arrows, owned by `language-select`.
 - ARIA: the `footer` is the `contentinfo` landmark named by `ariaLabel`; each column is titled; the mark link is named by `homeAriaLabel`, each social button by its `label`, the select by `languageAriaLabel`; an external link's name ends with “(opens in a new tab)” from the locale catalog.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
@@ -181,7 +181,7 @@ The footer under every marketing page: the link columns, then the social row bes
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

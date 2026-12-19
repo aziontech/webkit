@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 6
-checksum: 547e6e51e1ba2300fda42e827e7971cda7a4764cbb5d1aa700267c8b6dc2f0b3
+checksum: 17b0fc1538b2ec59f47c8c96f36d6419d4c1f5c72cf2712a455e5a954fab4b08
 created: 2026-09-25
 last_updated: 2026-12-15
 ---
@@ -112,11 +112,11 @@ A band that pins to the viewport and is read by scrolling through it: a stack of
 
 ## Slots
 
-| Slot       | Scope                                                       | Notes                                                                                                                                                                                                                                                                              |
-| ---------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Slot       | Scope                                                       | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `media`    | `{ item: MediaScrollItem, index: number, active: boolean }` | The claim's medium; replaces the image built from the item's own source. From `lg` up every claim's medium is mounted once in the media frame and kept, and `active` says which one shows, so a medium replays its entrance when `active` turns on (a scene's `active`, a code block's `animateLines`) and focus inside it is never dropped when the open claim changes. Its root fills the media frame's width (and never its height), so a scene sizes to the cell instead of keeping its phone size. |
-| `actions`  | `{ item: MediaScrollItem, index: number, active: boolean }` | The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are `inert` while it is collapsed, so they leave the tab order the moment the claim closes and join it the moment it opens; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty.         |
-| `backdrop` | —                                                           | Fills the media frame behind every claim's medium, from `lg` up. Mounted once and never swapped, so a texture or an animated surface placed here holds still while the media change over it. Nothing renders when the slot is empty.                                               |
+| `actions`  | `{ item: MediaScrollItem, index: number, active: boolean }` | The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are `inert` while it is collapsed, so they leave the tab order the moment the claim closes and join it the moment it opens; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty.                                                                                                                                                  |
+| `backdrop` | —                                                           | Fills the media frame behind every claim's medium, from `lg` up. Mounted once and never swapped, so a texture or an animated surface placed here holds still while the media change over it. Nothing renders when the slot is empty.                                                                                                                                                                                                                                                                    |
 
 ## States
 
@@ -134,13 +134,13 @@ A band that pins to the viewport and is read by scrolling through it: a stack of
 
 ## Motion & Animations
 
-| Trigger                                                | Animation / Transition                                                                                                              | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| a claim opens or collapses as the scroll moves         | `transition-all duration-moderate-01 ease-productive-entrance`                                                     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
-| a claim dims as it is read past                        | `transition-colors duration-moderate-01 ease-out`                                                                                   | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| the open claim's description arrives, after its title  | `transition duration-moderate-02 ease-productive-entrance [transition-delay:var(--transition-duration-fast-02)]` while open     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
-| the open claim's actions arrive, after its description | `transition duration-moderate-02 ease-productive-entrance [transition-delay:var(--transition-duration-moderate-02)]` while open | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
-| the medium for the newly open claim fades in, and the one for the claim just closed fades out | `transition-opacity duration-moderate-01 ease-in-out` on `data-active`                                                     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
+| Trigger                                                                                       | Animation / Transition                                                                                                          | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| a claim opens or collapses as the scroll moves                                                | `transition-all duration-moderate-01 ease-productive-entrance`                                                                  | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
+| a claim dims as it is read past                                                               | `transition-colors duration-moderate-01 ease-out`                                                                               | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| the open claim's description arrives, after its title                                         | `transition duration-moderate-02 ease-productive-entrance [transition-delay:var(--transition-duration-fast-02)]` while open     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
+| the open claim's actions arrive, after its description                                        | `transition duration-moderate-02 ease-productive-entrance [transition-delay:var(--transition-duration-moderate-02)]` while open | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
+| the medium for the newly open claim fades in, and the one for the claim just closed fades out | `transition-opacity duration-moderate-01 ease-in-out` on `data-active`                                                          | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -170,7 +170,7 @@ _none_
 - Every claim's description stays in the accessibility tree while collapsed (clipped, never `display: none`), so the whole run is readable without scrolling through it
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the muted tone a read claim rests at
 - `motion-reduce:transition-none` / `motion-reduce:animate-none` on every animated state; the pin itself is not motion and stays
-- Touch target ≥40×40 px: each claim's control spans its whole row
+- Touch target: each claim's control spans its whole row
 
 ## Examples
 
@@ -186,7 +186,7 @@ The band is read by scrolling, and an example preview is short, so the docs page
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

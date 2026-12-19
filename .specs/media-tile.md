@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 9da2f3637a658c88771ee1d58d574057d75b4ef4bc51dcae26ee2dbbb2dc0064
+checksum: 5dfcd514ebeef17d9aa9615c08959b57a561f218b6c68ae726b48a0c1ae6e7f4
 created: 2026-09-25
 last_updated: 2026-12-17
 ---
@@ -88,17 +88,17 @@ One cell of a media band: a scene above, and under it a run-in caption whose lea
 
 ## Props
 
-| Prop          | Type               | Default   | Required | JSDoc                                                                                                                                                                                                                 |
-| ------------- | ------------------ | --------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant`     | `MediaTileVariant` | `'frame'` | false    | Register of the tile: `frame` draws the page's frame around the media alone, `plain` draws no rules and makes the tile itself the cell a `divider` grid separates.                                                    |
-| `title`       | `string`           | `—`       | true     | The caption's run-in lead, naming what the panel above it shows.                                                                                                                                                      |
-| `description` | `string`           | `''`      | false    | The sentence continuing the caption after the lead; overridden by the default slot.                                                                                                                                   |
-| `src`         | `string`           | `''`      | false    | URL of the tile's media image; ignored when the `media` slot is filled.                                                                                                                                               |
-| `alt`         | `string`           | `''`      | false    | Alternative text describing what the image shows; empty keeps it decorative.                                                                                                                                          |
-| `fetchPriority` | `MediaTileFetchPriority` | `'auto'` | false | Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. |
-| `padded`      | `boolean`          | `true`    | false    | Inset the media — inside the frame in the `frame` register, from the cell's edges in `plain`. Turn it off for an asset that should run to the cell's edges; the caption keeps its own inset either way.               |
-| `fluid`       | `boolean`          | `false`   | false    | Stretch the media to the frame's full width with its aspect ratio locked, so it grows and shrinks with the tile; off, slotted media keeps its own size, centred.                                                      |
-| `mediaScale`  | `number`           | `1`       | false    | Scale of the media inside its frame, around its centre. The frame keeps its size and clips whatever grows past it, so a scene drawn small on its canvas can be fitted to the tile without changing the band's rhythm. |
+| Prop            | Type                     | Default   | Required | JSDoc                                                                                                                                                                                                                 |
+| --------------- | ------------------------ | --------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant`       | `MediaTileVariant`       | `'frame'` | false    | Register of the tile: `frame` draws the page's frame around the media alone, `plain` draws no rules and makes the tile itself the cell a `divider` grid separates.                                                    |
+| `title`         | `string`                 | `—`       | true     | The caption's run-in lead, naming what the panel above it shows.                                                                                                                                                      |
+| `description`   | `string`                 | `''`      | false    | The sentence continuing the caption after the lead; overridden by the default slot.                                                                                                                                   |
+| `src`           | `string`                 | `''`      | false    | URL of the tile's media image; ignored when the `media` slot is filled.                                                                                                                                               |
+| `alt`           | `string`                 | `''`      | false    | Alternative text describing what the image shows; empty keeps it decorative.                                                                                                                                          |
+| `fetchPriority` | `MediaTileFetchPriority` | `'auto'`  | false    | Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep it lazy.                        |
+| `padded`        | `boolean`                | `true`    | false    | Inset the media — inside the frame in the `frame` register, from the cell's edges in `plain`. Turn it off for an asset that should run to the cell's edges; the caption keeps its own inset either way.               |
+| `fluid`         | `boolean`                | `false`   | false    | Stretch the media to the frame's full width with its aspect ratio locked, so it grows and shrinks with the tile; off, slotted media keeps its own size, centred.                                                      |
+| `mediaScale`    | `number`                 | `1`       | false    | Scale of the media inside its frame, around its centre. The frame keeps its size and clips whatever grows past it, so a scene drawn small on its canvas can be fitted to the tile without changing the band's rhythm. |
 
 ## Events
 
@@ -148,12 +148,12 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: not applicable: the tile carries no control of its own; anything composed into its media keeps its own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
+- Visible focus: not applicable: the tile carries no control of its own; anything composed into its media keeps its own focus ring.
 - Keyboard map: none: the tile is static content and takes no focus, so `Tab` order runs through whatever a band composes around it.
 - ARIA: the caption is one paragraph whose lead is a `strong`, so the lead is read in flow rather than announced as a heading, the band's `module-header` carries the outline. An image given no `alt` is marked `aria-hidden="true"` and stays decorative.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the lead takes `var(--text-default)` and the body `var(--text-muted)`, both measured against the page canvas the band sits on.
 - `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the component is static.
-- Touch target ≥40×40 px, not applicable, the tile declares no interactive control.
+- Touch target: not applicable, the tile declares no interactive control.
 
 ## Examples
 
@@ -173,7 +173,7 @@ _none_
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

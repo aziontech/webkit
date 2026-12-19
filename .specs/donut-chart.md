@@ -3,7 +3,7 @@ name: donut-chart
 category: chart
 structure: monolithic
 status: implemented
-checksum: 156ba630107378fdbf30180a2ab333b990a832d41cf0c84c91bc87cef69c0813
+checksum: 8fff1e3532ab319fafdc88e82388c08f014a0d39b331f0158f0fc652b68e2a1e
 spec_version: 5
 created: 2026-10-20
 last_updated: 2026-12-11
@@ -130,11 +130,11 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Motion & Animations
 
-| Trigger                       | Animation / Transition                                                                                                                                                          | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| Trigger                       | Animation / Transition                                                                                                                                   | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | slice sweep on entrance       | `transition-all duration-slow-02 ease-productive-entrance`, each arc grows from zero length on `data-entered`, staggered per slice by `transition-delay` | `slow-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
-| active slice lift, others dim | `transition-all duration-fast-02 ease-productive-entrance`                                                                                                   | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
-| refetch hold                  | `transition-opacity duration-moderate-01`                                                                                                                                       | `moderate-01`                                          | `motion-reduce:transition-none` |
+| active slice lift, others dim | `transition-all duration-fast-02 ease-productive-entrance`                                                                                               | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
+| refetch hold                  | `transition-opacity duration-moderate-01`                                                                                                                | `moderate-01`                                          | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -163,7 +163,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 - The active slice name, value and share are announced through the page's one polite live region (`useAnnouncer`).
 - A data table twin is always rendered, visually hidden unless `tableView`.
 - The ring SVG is `aria-hidden`; the legend names every slice with its value and share, so identity never rests on color.
-- Legend entries are buttons with `aria-pressed`, at least 24px tall; visible focus ring `focus-visible:ring-(--ring-color)`.
+- Legend entries are buttons with `aria-pressed`, at least 24px tall; visible focus ring (`focus-ring`).
 - `motion-reduce:transition-none` on every transition.
 
 ## Examples
@@ -188,7 +188,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

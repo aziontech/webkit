@@ -3,7 +3,7 @@ name: icon-button
 category: action
 structure: monolithic
 status: implemented
-checksum: 76d2c06219ffcc339593e1d433d56689e36756d60a476d166bb690c8415943e2
+checksum: 2bc3df7236992fc487698c5594f5769ca99a7fd30505c140b09a52f3fc2c9bb1
 spec_version: 11
 template: 2
 created: 2026-05-22
@@ -73,20 +73,20 @@ A square control that triggers an action with a glyph and no visible text: close
 
 ## Props
 
-| Prop             | Type                                                           | Default     | Required | JSDoc                                                                                                                                                                       |
-| ---------------- | -------------------------------------------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `icon`           | `string`                                                       | `—`         | true     | Azion icon class for the glyph.                                                                                                                                             |
-| `ariaLabel`      | `string`                                                       | `''`        | false    | Accessible name for the icon-only control, written as the `aria-label` attribute. Empty only when `aria-labelledby` names the button; then no `aria-label` renders.         |
-| `variant`        | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger'` | `'primary'` | false    | Visual variant.                                                                                                                                                             |
-| `size`           | `'small' \| 'medium' \| 'large'`                               | `'large'`   | false    | Size token; affects height and typography.                                                                                                                                  |
-| `disabled`       | `boolean`                                                      | `false`     | false    | Disables interaction and applies disabled tokens.                                                                                                                           |
-| `loading`        | `boolean`                                                      | `false`     | false    | Shows loading state and disables activation.                                                                                                                                |
-| `href`           | `string`                                                       | `''`        | false    | When set to a safe URL, renders as a link (`<a>`); an unsafe URL is ignored, and a `download` attribute keeps `blob:` / `data:` (see Accessibility).                        |
-| `target`         | `'_blank' \| '_self'`                                          | `'_self'`   | false    | Link target when `href` is set.                                                                                                                                             |
-| `iconTransition` | `boolean`                                                      | `false`     | false    | Animates icon swaps with enter/leave transitions.                                                                                                                           |
-| `iconClass`      | `string`                                                       | `''`        | false    | Extra classes applied to the icon glyph.                                                                                                                                    |
-| `type`           | `'button' \| 'submit' \| 'reset'`                              | `'button'`  | false    | Native button type. `submit` lets an icon-only control submit its form (a search submit, a chat send); `disabled` and `loading` still block it. Ignored when `href` is set. |
-| `disabledReason` | `string`                                                       | `''`        | false    | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover.                        |
+| Prop             | Type                                                           | Default     | Required | JSDoc                                                                                                                                                                                                      |
+| ---------------- | -------------------------------------------------------------- | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `icon`           | `string`                                                       | `—`         | true     | Azion icon class for the glyph.                                                                                                                                                                            |
+| `ariaLabel`      | `string`                                                       | `''`        | false    | Accessible name for the icon-only control, written as the `aria-label` attribute. Empty only when `aria-labelledby` names the button; then no `aria-label` renders.                                        |
+| `variant`        | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger'` | `'primary'` | false    | Visual variant.                                                                                                                                                                                            |
+| `size`           | `'small' \| 'medium' \| 'large'`                               | `'large'`   | false    | Size token; affects height and typography.                                                                                                                                                                 |
+| `disabled`       | `boolean`                                                      | `false`     | false    | Disables interaction and applies disabled tokens.                                                                                                                                                          |
+| `loading`        | `boolean`                                                      | `false`     | false    | Shows loading state and disables activation.                                                                                                                                                               |
+| `href`           | `string`                                                       | `''`        | false    | When set to a safe URL, renders as a link (`<a>`); a `javascript:`, `data:` or other unsafe URL is ignored and the control stays a button. With a `download` attribute, `blob:` and `data:` URLs are kept. |
+| `target`         | `'_blank' \| '_self'`                                          | `'_self'`   | false    | Link target when `href` is set.                                                                                                                                                                            |
+| `iconTransition` | `boolean`                                                      | `false`     | false    | Animates icon swaps with enter/leave transitions.                                                                                                                                                          |
+| `iconClass`      | `string`                                                       | `''`        | false    | Extra classes applied to the icon glyph.                                                                                                                                                                   |
+| `type`           | `'button' \| 'submit' \| 'reset'`                              | `'button'`  | false    | Native button type. `submit` lets an icon-only control submit its form (a search submit, a chat send); `disabled` and `loading` still block it. Ignored when `href` is set.                                |
+| `disabledReason` | `string`                                                       | `''`        | false    | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover.                                                       |
 
 ## Events
 
@@ -113,24 +113,24 @@ A square control that triggers an action with a glyph and no visible text: close
 
 ## Motion & Animations
 
-| Trigger                           | Animation / Transition                                                                                                                      | Token                                        | Reduced-motion fallback                |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------- |
-| hover (state layer fade, `::before`) | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance`                                                      | `--duration-fast-02`, `--ease-productive-entrance` | `motion-reduce:before:transition-none` |
-| active, pressed (state layer fade, `::after`) | `after:transition-opacity after:duration-fast-02 after:ease-productive-entrance`                                                | `--duration-fast-02`, `--ease-productive-entrance` | `motion-reduce:after:transition-none` |
-| icon swap (enter / leave)         | the two glyphs cross-fade in place with a blur: the new one from `scale-50 opacity-0 blur-xs` to rest (`transition duration-moderate-02 ease-productive-entrance`), the old one to `scale-50 opacity-0 blur-xs` (`duration-moderate-01 ease-productive-exit`), inline on the `Transition` | `@aziontech/theme` semantic duration + curve | `motion-reduce:transition-none` (the glyph swaps at once, unblurred) |
+| Trigger                                       | Animation / Transition                                                                                                                                                                                                                                                                    | Token                                              | Reduced-motion fallback                                              |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------- |
+| hover (state layer fade, `::before`)          | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance`                                                                                                                                                                                                       | `--duration-fast-02`, `--ease-productive-entrance` | `motion-reduce:before:transition-none`                               |
+| active, pressed (state layer fade, `::after`) | `after:transition-opacity after:duration-fast-02 after:ease-productive-entrance`                                                                                                                                                                                                          | `--duration-fast-02`, `--ease-productive-entrance` | `motion-reduce:after:transition-none`                                |
+| icon swap (enter / leave)                     | the two glyphs cross-fade in place with a blur: the new one from `scale-50 opacity-0 blur-xs` to rest (`transition duration-moderate-02 ease-productive-entrance`), the old one to `scale-50 opacity-0 blur-xs` (`duration-moderate-01 ease-productive-exit`), inline on the `Transition` | `@aziontech/theme` semantic duration + curve       | `motion-reduce:transition-none` (the glyph swaps at once, unblurred) |
 
 ## Tokens
 
-| Region     | Token (TOKENS.md)     |
-| ---------- | --------------------- |
-| typography | `.text-button-lg` (large); `.text-button-md` (medium and small) |
-| surface    | `var(--bg-surface)`   |
-| text       | `var(--text-default)` |
-| spacing    | none: a square box per `size` (28, 32 or 40 px) |
-| shape      | `var(--shape-button)` |
-| ring       | `var(--ring-color)`   |
-| hover layer | `var(--bg-hover)`, `var(--bg-mask)` (outline, ghost), `var(--secondary-foreground)` (secondary) |
-| pressed layer | `var(--bg-hover)`, `var(--secondary-foreground)` (secondary) |
+| Region        | Token (TOKENS.md)                                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------- |
+| typography    | `.text-button-lg` (large); `.text-button-md` (medium and small)                                 |
+| surface       | `var(--bg-surface)`                                                                             |
+| text          | `var(--text-default)`                                                                           |
+| spacing       | none: a square box per `size` (28, 32 or 40 px)                                                 |
+| shape         | `var(--shape-button)`                                                                           |
+| ring          | `var(--ring-color)`                                                                             |
+| hover layer   | `var(--bg-hover)`, `var(--bg-mask)` (outline, ghost), `var(--secondary-foreground)` (secondary) |
+| pressed layer | `var(--bg-hover)`, `var(--secondary-foreground)` (secondary)                                    |
 
 ## Theme gaps
 
@@ -196,7 +196,7 @@ A square control that triggers an action with a glyph and no visible text: close
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

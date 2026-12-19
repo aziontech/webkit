@@ -6,7 +6,7 @@ status: implemented
 spec_version: 6
 created: 2026-11-04
 last_updated: 2026-12-17
-checksum: e4190897d94f8160768055cc7db40c922344c69b4cd11829cfd9a1bcb7d0ab32
+checksum: ceeaba93d3e6a0aab527fc41b22d3ba3b2ea24e3503ee03c4f5c993d0b5206d5
 ---
 
 # FeatureTilesSection — Component Spec
@@ -67,13 +67,13 @@ The reasons band of a marketing page: an optional centered section title over a 
 
 ## Props
 
-| Prop          | Type                         | Default     | Required | JSDoc                                                                                                                                                                                                    |
-| ------------- | ---------------------------- | ----------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant`     | `FeatureTilesSectionVariant` | `'artwork'` | false    | Layout of the grid: `artwork` is four columns with marks on every corner, `illustrated` three columns with marks on the bottom rule.                                                                     |
-| `anchor`      | `string`                     | `''`        | false    | In-page id set on the band so a `#hash` link can scroll to it.                                                                                                                                           |
-| `eyebrow`     | `string`                     | `''`        | false    | Eyebrow above the section title.                                                                                                                                                                         |
-| `title`       | `string`                     | `''`        | false    | Headline of the band, rendered by the centered section title as its `h2`; the band renders no header when empty.                                                                                         |
-| `description` | `string`                     | `''`        | false    | Supporting sentence under the headline.                                                                                                                                                                  |
+| Prop          | Type                         | Default     | Required | JSDoc                                                                                                                                                                                                                                                                                                             |
+| ------------- | ---------------------------- | ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant`     | `FeatureTilesSectionVariant` | `'artwork'` | false    | Layout of the grid: `artwork` is four columns with marks on every corner, `illustrated` three columns with marks on the bottom rule.                                                                                                                                                                              |
+| `anchor`      | `string`                     | `''`        | false    | In-page id set on the band so a `#hash` link can scroll to it.                                                                                                                                                                                                                                                    |
+| `eyebrow`     | `string`                     | `''`        | false    | Eyebrow above the section title.                                                                                                                                                                                                                                                                                  |
+| `title`       | `string`                     | `''`        | false    | Headline of the band, rendered by the centered section title as its `h2`; the band renders no header when empty.                                                                                                                                                                                                  |
+| `description` | `string`                     | `''`        | false    | Supporting sentence under the headline.                                                                                                                                                                                                                                                                           |
 | `tiles`       | `FeatureTilesSectionTile[]`  | `[]`        | false    | The tiles rendered as frame cells, in order; each is `{ title, description, widget?, illustration?, scale? }` where `widget` is a `ConsoleMockup` name drawn above the caption, `illustration` a registry name drawn fluid above the caption when there is no widget, and `scale` the illustration's media scale. |
 
 ## Events
@@ -117,7 +117,7 @@ _none_ of its own: a tile's widget plays the beat `console-mockup` owns, with th
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the headline is the section title's `h2` and each tile's heading is `media-tile`'s; illustrations are decorative and named by the tile's heading; a widget is an inert, `aria-hidden` picture of the console, so the tile's heading and sentence carry its meaning.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header` and `media-tile`.
 - `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion; a widget's beat belongs to `console-mockup`, which holds its finished state under reduced motion.
-- Touch target ≥40×40 px, not applicable, nothing is interactive.
+- Touch target: not applicable, nothing is interactive.
 
 ## Examples
 
@@ -135,7 +135,7 @@ _none_ of its own: a tile's widget plays the beat `console-mockup` owns, with th
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

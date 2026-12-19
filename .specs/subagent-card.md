@@ -3,7 +3,7 @@ name: subagent-card
 category: ai
 structure: monolithic
 status: implemented
-checksum: 85c00001e6ab77e631a400f527da4ed854cf8819aeeb577ef951e93c7ed80225
+checksum: 9440de9c1f92c52f12e45802fda8bfca8792ac996059ebe9453535abfc6fdc39
 stability: preview
 spec_version: 7
 template: 2
@@ -86,7 +86,6 @@ never uses.
 
 _None. Exports: `"./subagent-card"`; types `SubagentCardStatus` and `SubagentCardProps`. Composed DS components: `status-indicator`, `button`._
 
-
 | Prop          | Type                                                           | Default     | Required | JSDoc                                                                                                                                                   |
 | ------------- | -------------------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`        | `string`                                                       | —           | true     | The helper agent's identifier, shown in code font (`researcher`).                                                                                       |
@@ -130,12 +129,12 @@ _None. Exports: `"./subagent-card"`; types `SubagentCardStatus` and `SubagentCar
 
 ## Motion & Animations
 
-| Trigger            | Animation / Transition                                                                                                                                                                                         | Token     | Reduced-motion fallback         |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------- |
-| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` on the chevron, which turns 90° (mirrored in right-to-left), the same disclosure as `Reasoning`                                                | `fast-02` | `motion-reduce:transition-none` |
+| Trigger            | Animation / Transition                                                                                                                                                                                                                                                                      | Token     | Reduced-motion fallback         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------- |
+| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` on the chevron, which turns 90° (mirrored in right-to-left), the same disclosure as `Reasoning`                                                                                                                            | `fast-02` | `motion-reduce:transition-none` |
 | body open / close  | Vue `<Transition>` on the `v-show` body: `transition-all` from `grid-rows-[0fr]` to `grid-rows-[1fr]`, its child fading `opacity-0` to `opacity-100` with `*:transition-opacity`, `ease-productive-entrance` in and `ease-productive-exit` out (the inline disclosure fold, as `Reasoning`) | `fast-02` | `motion-reduce:transition-none` |
-| header hover       | `transition-colors` on the title and the chevron                                                                                                                                                               | `fast-02` | `motion-reduce:transition-none` |
-| running spinner    | `Spinner` inside `StatusIndicator`                                                                                                                                                                             | component | handled by `Spinner`            |
+| header hover       | `transition-colors` on the title and the chevron                                                                                                                                                                                                                                            | `fast-02` | `motion-reduce:transition-none` |
+| running spinner    | `Spinner` inside `StatusIndicator`                                                                                                                                                                                                                                                          | component | handled by `Spinner`            |
 
 ## Tokens
 
@@ -155,7 +154,7 @@ _None._
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the toggle; `Button` owns its own ring.
+- Visible focus: `focus-ring` on the toggle; `Button` owns its own ring.
 - Keyboard map: `Tab` to the toggle, `Enter` / `Space` opens or closes the messages; `Tab` to `Stop`, `Enter` / `Space` stops. The toggle and `Stop` are siblings, never nested.
 - ARIA: the toggle is a `button` with `aria-expanded` / `aria-controls`; the status is a `StatusIndicator` inside a `role="status"` region the card owns, so a change from Running to Completed is announced; the live elapsed time sits outside that region so its ticking is not announced; the `Stop` button's name includes the helper (`Stop researcher`); Task and Activity are `section`s labelled by their `h4`.
 - Status is conveyed in text, never by color alone.
@@ -229,7 +228,7 @@ Controlled is justified because it is the only example with no `duration`: it sh
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Variants + Sizes + one example per state the component declares (`Loading`, `Disabled`, or another state its States section lists), unless the spec's "Examples" section explicitly justifies the addition. Do not split Variants/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

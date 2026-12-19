@@ -4,7 +4,7 @@ category: layout
 structure: composition
 status: implemented
 spec_version: 3
-checksum: c8ebe8cf0fdbc69b1004bb6eef1e7252008280cd862530d24eafe807f64d9e65
+checksum: 5df743573fe110b92ef63e76f8d134b25786b8eff6ec0c69e36909ba7b1e6622
 created: 2026-09-22
 last_updated: 2026-11-21
 ---
@@ -138,12 +138,12 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: a cell with `href` is a native anchor with an inset `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring, drawn inside the cell so the shared rules stay one line. Otherwise the grid and its cells are containers and are not focusable; controls composed inside a cell keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
+- Visible focus: a cell with `href` is a native anchor with the inset `focus-ring-inset` ring, drawn inside the cell so the shared rules stay one line. Otherwise the grid and its cells are containers and are not focusable; controls composed inside a cell keep their own focus ring.
 - Keyboard map: none of its own, `Tab` follows DOM order through whatever the cells contain. The grid is not a composite widget, so it declares no arrow-key model.
 - ARIA: the grid is a plain container named by `ariaLabel` when set; cells add no role, so headings composed inside them keep the document outline the page intends.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the cells provide `var(--bg-surface)` or `var(--bg-canvas)`; a `variant="none"` cell hands both the fill and its contrast to the composed content.
 - `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the grid is static.
-- Touch target ≥40×40 px: a linked cell is the whole tile; otherwise the grid holds no interactive target of its own.
+- Touch target: a linked cell is the whole tile; otherwise the grid holds no interactive target of its own.
 - A linked cell's name is its text, so put the claim first.
 
 ## Examples
@@ -162,7 +162,7 @@ _none_
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

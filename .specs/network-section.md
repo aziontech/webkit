@@ -7,7 +7,7 @@ status: implemented
 spec_version: 8
 created: 2026-11-04
 last_updated: 2026-12-07
-checksum: cf40be484de59137d715562f028d47a9f625c5ea6c8230f35ad4ba3d2d947646
+checksum: 3fe7568f001bfc67d31e15fd663ab970477a879d10e1c0e63bfce1d525e25cdb
 ---
 
 # NetworkSection — Component Spec
@@ -128,12 +128,12 @@ The infrastructure band of a marketing page: a tall framed panel with the world 
 
 ## Motion & Animations
 
-| Trigger                          | Animation / Transition                                                                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                                                          |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Trigger                          | Animation / Transition                                                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | globe stage scrolls into view    | `transition duration-slow-02 ease-productive-entrance` (`scale-96` → `scale-100`, `opacity-0` → `opacity-100`) | semantic                                               | `motion-reduce:transition-none motion-reduce:scale-100 motion-reduce:opacity-100`: shown at once |
-| benefit card enters              | `animate-fade-in`                                                                                                              | semantic                                               | `motion-reduce:animate-none`                                                                     |
-| benefit card leaves              | `animate-fade-out`                                                                                                             | semantic                                               | `motion-reduce:animate-none`; the cards also stop rotating                                       |
-| globe turns, hubs pulse (canvas) | `requestAnimationFrame` drawing, one turn per 40 s                                                                             | —                                                      | one still frame, no pulse                                                                        |
+| benefit card enters              | `animate-fade-in`                                                                                              | semantic                                               | `motion-reduce:animate-none`                                                                     |
+| benefit card leaves              | `animate-fade-out`                                                                                             | semantic                                               | `motion-reduce:animate-none`; the cards also stop rotating                                       |
+| globe turns, hubs pulse (canvas) | `requestAnimationFrame` drawing, one turn per 40 s                                                             | —                                                      | one still frame, no pulse                                                                        |
 
 ## Tokens
 
@@ -180,7 +180,7 @@ The infrastructure band of a marketing page: a tall framed panel with the world 
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): on the `globe` layout the card is opaque `var(--bg-canvas)`, so its `feature-item` text and icon sit on the documented canvas pairs and never over the globe's dots; claims eyebrow `var(--text-muted)`, claims `var(--text-default)` on a tinted canvas; the map sits at low opacity behind the copy and never under the text column on large screens.
 - `motion-reduce:transition-none motion-reduce:transform-none`: the map animation belongs to `network-map`, which carries its own reduced-motion fallback. On the `globe` layout the globe draws one still frame, its entrance shows at once and the cards stop rotating under reduced motion.
 - Globe layout: the globe canvas is decorative and hidden from assistive technology. The rotating card is hidden from assistive technology too; every benefit is also rendered, in order, as a visually hidden list of topics with `h3` titles, so a screen reader reads all of them once and nothing is announced as the cards change (no live region of its own). Autoplay (WCAG 2.2.2): a visible pause control stops and resumes the rotation and the globe's turn for keyboard, touch and screen-reader users; the rotation also holds while the pointer is over the stage or keyboard focus is inside it and while the stage is off screen, and never runs under `prefers-reduced-motion: reduce`.
-- Touch target ≥40×40 px: not applicable on the outcomes, benefits and stats layouts, nothing is interactive; on the `globe` layout the small `IconButton` pause control draws at 28 px and its `[data-slot=touch-target]` span grows the hit area to at least 44 × 44 px on a coarse pointer.
+- Touch target: not applicable on the outcomes, benefits and stats layouts, nothing is interactive; on the `globe` layout the small `IconButton` pause control draws at 28 px and its `[data-slot=touch-target]` span grows the hit area to at least 44 × 44 px on a coarse pointer.
 
 ## Internationalization
 
@@ -231,7 +231,7 @@ The infrastructure band of a marketing page: a tall framed panel with the world 
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

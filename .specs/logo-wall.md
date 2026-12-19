@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 8fc843e1dc5a84235e909ba4552ef7f8cea715f3ae961a5cfeb48f0432f62f21
+checksum: 70ae80726115f84acebdeb3794aa9469852eb5876ef9adb566eca0b84aae4f6e
 created: 2026-09-22
 last_updated: 2026-12-17
 ---
@@ -125,8 +125,8 @@ The cells are `card-grid` frame cells, so the wall draws the same hairlines and 
 | Trigger                                           | Animation / Transition                                                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
 | hover / focus on a linked cell — the wash         | `before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance` | `duration-moderate-01` + `ease-productive-entrance`    | `motion-reduce:before:transition-none` |
-| hover / focus on a linked cell — the mark lift    | `transition-transform duration-moderate-01 ease-productive-entrance`                  | `duration-moderate-01` + `ease-productive-entrance`    | `motion-reduce:transition-none`        |
-| hover / focus on a linked cell — the label reveal | `transition duration-moderate-01 ease-productive-entrance`          | `duration-moderate-01` + `ease-productive-entrance`    | `motion-reduce:transition-none`        |
+| hover / focus on a linked cell — the mark lift    | `transition-transform duration-moderate-01 ease-productive-entrance`                    | `duration-moderate-01` + `ease-productive-entrance`    | `motion-reduce:transition-none`        |
+| hover / focus on a linked cell — the label reveal | `transition duration-moderate-01 ease-productive-entrance`                              | `duration-moderate-01` + `ease-productive-entrance`    | `motion-reduce:transition-none`        |
 
 ## Tokens
 
@@ -151,12 +151,12 @@ The cells are `card-grid` frame cells, so the wall draws the same hairlines and 
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: a linked cell carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`, inset so the ring stays inside the cell's rules; focus also lifts the mark and reveals the label, exactly as hover does. An unlinked cell is not focusable.
+- Visible focus: a linked cell carries `focus-ring-inset`, inset so the ring stays inside the cell's rules; focus also lifts the mark and reveals the label, exactly as hover does. An unlinked cell is not focusable.
 - Keyboard map: `Tab` reaches each linked cell in DOM order; `Enter` follows it. Unlinked cells are skipped. No arrow-key model: this is a list, not a composite widget.
 - ARIA: the grid is `role="list"` of `role="listitem"` cells so the count is announced, inside a `section` named by `ariaLabel` when set. A linked cell's name is `"<linkLabel>, <alt>"`; the visible label is `aria-hidden` so it is not read twice. An unlinked cell's `alt` carries the company name. A mark supplied through the `mark` slot owns that name itself on an unlinked cell: the component cannot add it.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the label is `--text-default` on `--bg-hover` over `--bg-surface`. The marks are consumer-supplied images; WCAG 1.4.11 exempts logotypes from the contrast minimum, and the component adds no colour filter, so a mark must carry its own legibility against `var(--bg-surface)`. Anything in `aside` is ordinary content and is bound by the minimum in full.
 - `motion-reduce:transition-none` / `motion-reduce:before:transition-none` on every hover transition. The band never auto-scrolls, so WCAG 2.2.2 (pause, stop, hide) does not apply.
-- Touch target ≥40×40 px: a linked cell's anchor is its whole square.
+- Touch target: a linked cell's anchor is its whole square.
 
 ## Examples
 
@@ -175,7 +175,7 @@ The cells are `card-grid` frame cells, so the wall draws the same hairlines and 
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

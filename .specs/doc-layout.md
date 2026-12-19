@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 12
 template: 2
-checksum: 22ed68236e9395b8a002a3f3b4c4b6971e7e60d676c60f5fb93047c36b5123fa
+checksum: 309faf1ffabadca3a7b6b75e6f25cee0e5c607dd5c693c9d3fc898612b7702a9
 created: 2026-11-12
 last_updated: 2026-12-17
 ---
@@ -142,7 +142,7 @@ A page (the route's component) is only its article; its anchored headings fill t
 | outline jump                  | smooth window scroll                                                                              | browser                                                | instant scroll under `prefers-reduced-motion` |
 | brand hover                   | `transition-opacity` on the `AppHeader.Brand` link                                                | `duration-fast-02` · `ease-productive-entrance`        | `motion-reduce:transition-none`               |
 | drawer, palette               | `Drawer`, `Command`                                                                               | component                                              | handled by those components                   |
-| outline disclosure open       | `transition-transform` on the chevron (`rotate-180`)                                               | `duration-fast-02` · `ease-productive-entrance`        | `motion-reduce:transition-none`               |
+| outline disclosure open       | `transition-transform` on the chevron (`rotate-180`)                                              | `duration-fast-02` · `ease-productive-entrance`        | `motion-reduce:transition-none`               |
 
 ## Tokens
 
@@ -169,7 +169,7 @@ A page (the route's component) is only its article; its anchored headings fill t
 - Skip link: the first `Tab` stop is a `SkipLink` (`Skip to content`, visible on focus); it moves focus to the `<main>` (given a generated `id`), past the header and the rail.
 - Keyboard map: `Tab` runs skip link: header: rail: article: end rail: footer; the rail's resize handle is a focusable `separator` (`Resize navigation`) moved with `ArrowLeft` / `ArrowRight`, its collapse button (`Collapse navigation`) folds the rail and the edge affordance's button (`Expand navigation`) brings it back, all owned by `Sidebar`; `⌘K` / `Ctrl K` opens the palette (`Command`); the compact menu button opens the drawer, `Escape` closes it and returns focus. Choosing an outline entry moves focus to its heading (made focusable with `tabindex="-1"`).
 - Names: the mark link (`Azion Docs home`), the compact menu button (`Open documentation navigation`) and the search (`Search docs`) come from the locale catalog.
-- Visible focus: composed controls own their rings; the mark link uses `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
+- Visible focus: composed controls own their rings; the mark link uses `focus-ring`.
 
 ## Internationalization
 
@@ -227,7 +227,7 @@ A page (the route's component) is only its article; its anchored headings fill t
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

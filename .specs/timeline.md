@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 7
 template: 2
-checksum: 1e6f3388556001171f3f788993bae5dd1a0c39c6dcecd188353622a306d9b336
+checksum: 2a38ed3823ca6685d443be0945e68783e2a7210b6fa1114e1f8f94f4ee8d3629
 created: 2026-11-23
 last_updated: 2026-12-18
 ---
@@ -166,14 +166,14 @@ The same change rewrites the `timeline` entry of `packages/ui/src/cli/migrations
 | ------------------ | -------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `size`             | `'small' \| 'medium'`            | `'medium'` | false    | Density of every item: `small` for a side panel or drawer, `medium` for a page body.                                                                                                                   |
 | `timeFormat`       | `'relative' \| 'local' \| 'utc'` | `'local'`  | false    | How every item's `time` reads, passed to `Timestamp` as its `format`; inside a `Timeline.Group`, `local` reads as Timestamp's `time` (hour and minute only), because the group label carries the date. |
-| `loading`          | `boolean`                        | `false`    | false    | Renders `loadingCount` placeholder items in place of the slot while the history loads; sets `aria-busy`.                                                                                                        |
-| `loadingCount`     | `number`                         | `3`        | false    | How many placeholder items `loading` draws (at least one); match the usual first page so the loaded list does not grow when it arrives. |
+| `loading`          | `boolean`                        | `false`    | false    | Renders `loadingCount` placeholder items in place of the slot while the history loads; sets `aria-busy`.                                                                                               |
+| `loadingCount`     | `number`                         | `3`        | false    | How many placeholder items `loading` draws (at least one); match the usual first page so the loaded list does not grow when it arrives.                                                                |
 | `loadingLabel`     | `string`                         | `''`       | false    | What a screen reader hears while loading. Empty uses the locale catalog (`Loading activity`).                                                                                                          |
 | `ariaLabel`        | `string`                         | `''`       | false    | Accessible name of the list. Empty uses the locale catalog (`Activity`).                                                                                                                               |
 | `emptyTitle`       | `string`                         | `''`       | false    | Title shown when the slot renders no item. Empty uses the locale catalog (`No activity yet`).                                                                                                          |
 | `emptyDescription` | `string`                         | `''`       | false    | Description under the empty title. Empty uses the locale catalog.                                                                                                                                      |
 | `error`            | `string`                         | `''`       | false    | Message of a load that failed. When set, a danger state with this message replaces the items, never the empty state.                                                                                   |
-| `headingLevel`     | `TimelineHeadingLevel`           | `2`        | false    | Heading level of the empty and failed state titles: 2 under the page heading, 3 inside a section or card with its own h2.                                                                             |
+| `headingLevel`     | `TimelineHeadingLevel`           | `2`        | false    | Heading level of the empty and failed state titles: 2 under the page heading, 3 inside a section or card with its own h2.                                                                              |
 
 ## Events
 
@@ -239,7 +239,7 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: the timeline adds no focusable element; the `Timestamp` buttons and slotted controls keep their own ring (`focus-visible:ring-(--ring-color)`).
+- Visible focus: the timeline adds no focusable element; the `Timestamp` buttons and slotted controls keep their own focus ring.
 - Keyboard map: `Tab` moves through each item's `Timestamp` and any interactive slotted content, in reading order. No roving focus and no arrow keys: it is a list, not a widget.
 - ARIA: the root is an `<ol>` named by `aria-label` (default `Activity`), so a screen reader announces "list, N items". Each Group is an `<li>` with a nested `<ol aria-labelledby>` pointing at its label. Markers and the connector are `aria-hidden="true"`; the severity is carried by the title text, never by colour alone (WCAG 1.4.1). While `loading`, the root has `aria-busy="true"` and `ListState` announces the loading label; the failed, empty and loaded counts are announced the same way, through the one page announcer.
 - Contrast: text uses `--text-default` / `--text-muted` on the canvas or surface; markers use the documented `-mark` tokens (OI-02) and `--text-muted`, which meet 3:1 for graphics and APCA Lc 30 for marks; the connector is a border (`--border-default`, Lc 15) and carries no meaning.
@@ -302,7 +302,7 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Variants + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Variants/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

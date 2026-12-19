@@ -4,7 +4,7 @@ category: data
 structure: composition
 status: implemented
 spec_version: 8
-checksum: b63b4f1c0a3eaccce64f9e70d9e347f251a5f792b48c4cc172908bd77fefb558
+checksum: 64b231625346fa3602ab5efd3025ccf1975ea4180467dc16d4810528a7a09382
 created: 2026-06-25
 last_updated: 2026-12-17
 ---
@@ -13,7 +13,7 @@ last_updated: 2026-12-17
 
 ## Purpose
 
-Dual-list transfer control: a labelled **source** listbox and a labelled **target** listbox with a control column to move items between them. Use it when the consumer needs to build a subset from a pool of options where both the chosen set and the remaining pool stay visible. Named after the MUI Transfer List (Ant Design calls it Transfer; it was PickList before 6.0), written to our conventions (no Figma); the visual surface is a best-effort first draft to validate.
+Dual-list transfer control: a labelled **source** listbox and a labelled **target** listbox with a control column to move items between them. Use it when the consumer needs to build a subset from a pool of options where both the chosen set and the remaining pool stay visible. Named after the MUI Transfer List (Ant Design calls it Transfer; it was PickList before 6.0). It has no Figma source: the visual surface is a first draft to validate.
 
 Compound, composition API: the root (`<TransferList>`) owns the bound data (`v-model` = `[sourceItems, targetItems]`) and the shared selection/move state, and provides it through `provide`/`inject`. The consumer composes the anatomy (`<TransferList.Source>`, `<TransferList.Controls>`, `<TransferList.Target>`) and the context-aware `<TransferList.Controls>` wires the move buttons with no props. Each list is data-driven: items come from the root's bound pair and render through the list's `#item` slot (repeated data stays as props, not hand-authored rows). For the common case of picking values from a known set, the root also takes `options` (the full list of choices, `{ value, label }`) with `v-model:targetKeys` (the values on the target side): the source is every option whose value is not in `targetKeys`, in `options` order; the target is the options of `targetKeys`, in that order; each row shows the option's label when no `#item` slot is given. Each list renders the list state contract (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `retry`, `load-more`) through the shared `ListState` part, so a list loaded from the server shows its failed, empty and load-more states the same way as every other list in the library. Double-clicking an option moves it to the opposite list (emitting `item-double-click`); this auto-move can be turned off with `move-on-double-click`. The two lists sit side by side on wider viewports and stack vertically (with the controls as a horizontal row between them) on narrow ones; the move arrows point left/right side-by-side and up/down when stacked.
 
@@ -228,12 +228,12 @@ The root also **exposes** `move`, `moveAll`, `hasSelection`, and `count` on its 
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on each option and on every move control.
+- Visible focus: `focus-ring-offset` on each option and on every move control.
 - Keyboard map: `Tab` moves between the two listboxes and the control column, one tab stop per listbox (roving `tabindex`: the last focused option, the first by default); within a listbox `ArrowDown`/`ArrowUp` move focus, `Home`/`End` go to the first and last option, `Space`/`Enter` toggle the focused option's selection, `Shift`+`ArrowDown`/`ArrowUp` extend the selection to the next option, and typing a printable character moves focus to the next option whose label starts with what was typed in the last half second (a repeated letter cycles through the options with that letter; the shared listbox typeahead, R2-A-10); the move controls are activated with `Enter`/`Space`. Double-click on an option is a pointer affordance for moving it to the opposite list; the same move is reachable via select + the move controls (no keyboard-only feature is double-click-only).
 - ARIA: each list is `role="listbox"` with `aria-label` from its title text; options are `role="option"` with `aria-selected`; the source/target listboxes set `aria-multiselectable="true"`; every move control is an icon-only button with an explicit `aria-label`; `aria-disabled` mirrors `disabled` on both listboxes, and a disabled root becomes `role="group"` with `aria-disabled="true"`, so the titles dimmed by the root's `opacity-60` belong to a disabled control (WCAG 1.4.3 inactive-component exemption) instead of reading as low-contrast live text.
 - Contrast ≥4.5:1 (text) / ≥3:1 (borders + icons), including the disabled state.
 - A loading list (`loading` or `loadingMore`) sets `aria-busy="true"`; the state part sits outside the listbox, its Try again and Load more are buttons reached by `Tab` after the list, and each state change is spoken once through the shared announcer (no `aria-live` in the component). Control hover transitions pair with `motion-reduce:transition-none`.
-- Touch target ≥40×40 px for every move control (large icon-button height).
+- Touch target: every move control is a `large` `IconButton`, at least 24 × 24 px with a fine pointer and 44 × 44 px on a coarse pointer.
 - WAI-ARIA patterns: `listbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
@@ -256,7 +256,7 @@ The root also **exposes** `move`, `moveAll`, `hasSelection`, and `count` on its 
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

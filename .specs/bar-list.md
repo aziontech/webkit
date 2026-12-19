@@ -6,7 +6,7 @@ status: implemented
 spec_version: 7
 created: 2026-11-10
 last_updated: 2026-12-18
-checksum: 4c63302982d81e43bab83cba36ed0105fd1df77fc13badf1964cda39ef00563d
+checksum: 01642d90f846932565f550fc5979d0e48eaca36712ddbdda52eb3eb04feff7bd
 ---
 
 # BarList — Component Spec
@@ -120,11 +120,11 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 
 ## Motion & Animations
 
-| Trigger                   | Animation / Transition                                                                                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| entrance and value change | bar `transition duration-slow-01 ease-productive-entrance`, grows from `scale: 0 1`       | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none` |
-| row hover                 | `transition-colors duration-fast-02 ease-productive-entrance`                                             | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
-| refetching                | bar `transition duration-slow-01`, to 60% opacity                                         | `slow-01`                                              | `motion-reduce:transition-none` |
+| Trigger                   | Animation / Transition                                                              | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| entrance and value change | bar `transition duration-slow-01 ease-productive-entrance`, grows from `scale: 0 1` | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none` |
+| row hover                 | `transition-colors duration-fast-02 ease-productive-entrance`                       | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
+| refetching                | bar `transition duration-slow-01`, to 60% opacity                                   | `slow-01`                                              | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -149,7 +149,7 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 - The root is an `<ol>` named by `ariaLabel`; each row is an `<li>` whose text reads "name, value" in order. The bar is decorative.
 - A link row is a native `<a>`; a clickable row is a native `<button>`; a static row is neither, and is not focusable.
 - Keyboard map: Tab moves between interactive rows; Enter activates (Space too on buttons).
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-surface)` on interactive rows (the offset takes the surface color, so it never shows as a white gap in the dark theme).
+- Visible focus: `focus-ring` with a 1px `--bg-surface` offset on interactive rows (the offset takes the surface color, so it never shows as a white gap in the dark theme).
 - `aria-busy` on the root while `loading` or `refetching`.
 - Name and value text clear 4.5:1 on the tinted fill and on the bare surface in both themes.
 - The bar is underlined by a 2px rule in the full hue along its bottom edge (a solid mark, APCA Lc 30 or more on the surface in both themes), so the length reads in dark, where the tint alone stays under the mark target, and the rule never crosses the row label the way an inline-end cap did on short bars. The name and the value are `dir="auto"`, so a path or a number keeps its own order in right-to-left.
@@ -178,7 +178,7 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

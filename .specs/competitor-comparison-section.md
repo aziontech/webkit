@@ -7,7 +7,7 @@ spec_version: 9
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-15
-checksum: 502714252454295280268149bafeb7c333d73e30f5c71777b1f0b899387b6280
+checksum: 536c094e33a606cc91fbe1763927cfa4a1c957f9e6047b80276a4e11d9192093
 ---
 
 # CompetitorComparisonSection — Component Spec
@@ -124,7 +124,7 @@ _none_
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | typography (column heads, category heads)    | `.text-overline-md`                                                                                                |
 | typography (row heads)                       | `.text-label-md`                                                                                                   |
-| category head text                           | `var(--primary)`, the logo orange (`competitor-comparison-section__group-title`, EB-2)                            |
+| category head text                           | `var(--primary)`, the logo orange (`competitor-comparison-section__group-title`, EB-2)                             |
 | column head text (aligned to the start)      | `var(--text-muted)`                                                                                                |
 | row head text                                | `var(--text-default)`                                                                                              |
 | full / partial / none glyph                  | `var(--success-mark)` / `var(--text-muted)` / `var(--text-muted)`                                                  |
@@ -148,7 +148,7 @@ _none_
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text and glyph colours are the tokens above. The glyphs on `--bg-canvas`: `--success-mark` Lc 67.0 / 4.43:1 (light) and Lc 49.6 / 7.69:1 (dark); `--text-muted` Lc 80.8 / 7.06:1 (light) and Lc 60.7 / 9.90:1 (dark). The category heads are the logo orange `--primary`: AA in dark and an owner-accepted exception in light (owner decision EB-2, 2026-12-10).
 - Never colour alone: each level has its own glyph and its label as tooltip and `sr-only` text, and the legend above the table pairs each glyph with its label for every reader.
 - `motion-reduce:transition-none motion-reduce:transform-none`: the hint and tooltip carry their own reduced-motion fallback; this band adds no motion.
-- Touch target ≥40×40 px: the hint glyph is small and extends its touch target to the pointer size, a secondary affordance next to the capability name.
+- Touch target: the hint glyph is small and extends its touch target to the pointer size, a secondary affordance next to the capability name.
 
 ## Internationalization
 
@@ -194,7 +194,7 @@ _none_
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 5d5221cbdb080e0197778d5f6835088adf29372b168a8ff8dd6cc7e4449600c0
+checksum: 20d1a22351e23ad4f10a03c6945b0387b0a487a3330abb1f2f8771b6c65ca418
 created: 2026-12-16
 last_updated: 2026-12-16
 ---
@@ -69,14 +69,14 @@ The "where we connect" band of a marketing page: a centered statement with an op
 
 ## Props
 
-| Prop            | Type                      | Default     | Required | JSDoc                                                                                                                                                                       |
-| --------------- | ------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prop            | Type                      | Default     | Required | JSDoc                                                                                                                                                                           |
+| --------------- | ------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `marks`         | `ConnectorsSectionMark[]` | `[]`        | false    | The marks set on tiles, in order, the first half at the inline start and the rest at the inline end; each is `{ name, logo, logoLight? }`. The band renders nothing when empty. |
-| `anchor`        | `string`                  | `''`        | false    | In-page id set on the band so a `#hash` link can scroll to it.                                                                                                              |
-| `eyebrow`       | `string`                  | `''`        | false    | Eyebrow above the statement.                                                                                                                                                |
-| `title`         | `string`                  | `''`        | false    | The statement the connectors dock into, rendered as the band's `h2` and naming its region.                                                                                  |
-| `description`   | `string`                  | `''`        | false    | Supporting sentence under the statement.                                                                                                                                    |
-| `primaryAction` | `ModuleHeaderAction`      | `undefined` | false    | Large button under the statement; `{ label, href, trailing?, target? }`. Shown only with a label and a link.                                                                |
+| `anchor`        | `string`                  | `''`        | false    | In-page id set on the band so a `#hash` link can scroll to it.                                                                                                                  |
+| `eyebrow`       | `string`                  | `''`        | false    | Eyebrow above the statement.                                                                                                                                                    |
+| `title`         | `string`                  | `''`        | false    | The statement the connectors dock into, rendered as the band's `h2` and naming its region.                                                                                      |
+| `description`   | `string`                  | `''`        | false    | Supporting sentence under the statement.                                                                                                                                        |
+| `primaryAction` | `ModuleHeaderAction`      | `undefined` | false    | Large button under the statement; `{ label, href, trailing?, target? }`. Shown only with a label and a link.                                                                    |
 
 ## Events
 
@@ -98,8 +98,8 @@ The "where we connect" band of a marketing page: a centered statement with an op
 
 ## Motion & Animations
 
-| Trigger          | Animation / Transition                                                                                                                                                                          | Token                              | Reduced-motion fallback                                                                                                                        |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trigger          | Animation / Transition                                                                                                                                                                                   | Token                                | Reduced-motion fallback                                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | mounted, looping | a short packet travels each connector from its tile to the statement, then the connector glows on arrival; SVG `<animate>` on `stroke-dashoffset` and `opacity`, one 3.6 s cycle staggered per connector | none in the catalog (see Theme gaps) | the `<animate>` elements and the packet paths are not rendered while `prefers-reduced-motion: reduce` matches; the connectors stay drawn |
 
 ## Tokens
@@ -111,17 +111,17 @@ The "where we connect" band of a marketing page: a centered statement with an op
 | packet core on dark              | `var(--illustration-ink)`                                                                            |
 | tile                             | `var(--illustration-surface-raised)` + `var(--illustration-line-muted)` border + `var(--shape-card)` |
 | statement cell                   | `var(--bg-canvas)`                                                                                   |
-| gaps and padding                 | `var(--spacing-md)`, `var(--spacing-lg)`, `var(--spacing-2xl)`                                      |
+| gaps and padding                 | `var(--spacing-md)`, `var(--spacing-lg)`, `var(--spacing-2xl)`                                       |
 | frame rules and marks            | `var(--border-default)` (owned by `registration-frame`)                                              |
 | statement, action                | owned by `module-header` and `button`                                                                |
 | anchor scroll offset             | `var(--spacing-2xl)`                                                                                 |
 
 ## Theme gaps
 
-| Figma variable                                                | Temporary primitive                                      | Follow-up                                                                                |
-| ------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| connector packet travel (dash offset along a path, `in-out`)  | SVG `<animate>` with a cubic spline, 3.6 s cycle         | add a packet-travel animation to the theme catalog and move the connectors onto it       |
-| connector arrival glow (opacity pulse)                        | SVG `<animate>` on `opacity`, same cycle                 | same follow-up                                                                           |
+| Figma variable                                               | Temporary primitive                              | Follow-up                                                                          |
+| ------------------------------------------------------------ | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| connector packet travel (dash offset along a path, `in-out`) | SVG `<animate>` with a cubic spline, 3.6 s cycle | add a packet-travel animation to the theme catalog and move the connectors onto it |
+| connector arrival glow (opacity pulse)                       | SVG `<animate>` on `opacity`, same cycle         | same follow-up                                                                     |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -130,7 +130,7 @@ The "where we connect" band of a marketing page: a centered statement with an op
 - ARIA: the root `<section>` (from `SectionBand`) is the band's one region, named by `title`; the statement is its `h2`; each mark is an image named by its `name`; the glow, the side frames and the connector `svg` are `aria-hidden="true"`. An action whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text is owned by `module-header`; marks are logos and carry their own colours.
 - No CSS transition or animation classes; the SVG motion is not rendered under reduced motion.
-- Touch target ≥40×40 px: the action is a large button.
+- Touch target: the action is a large button.
 
 ## Internationalization
 
@@ -173,7 +173,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 7
 template: 2
-checksum: f84543543e5a804646d7e649241f465d5e39bd4fd8825ecf4587888f621494d9
+checksum: 2ba73d0fb1b0cb583537bf0b81a6d5a6d46b2063f73aaa1beb2a9e0f0f4e9a83
 created: 2026-11-19
 last_updated: 2026-12-18
 ---
@@ -153,7 +153,6 @@ the title and description render through the shared `ai/lib/markdown-inline` ren
 `parseInline` from `ai/lib/parse-markdown` (the ones `tool-approval` uses), so backticks render as code
 (no HTML). Exposes `focus()`, which moves focus to the heading._
 
-
 | Prop             | Type                                                                        | Default     | Required | JSDoc                                                                                                                                      |
 | ---------------- | --------------------------------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `title`          | `string`                                                                    | —           | true     | The question the agent asks, ending with a question mark. Backticks render as code.                                                        |
@@ -216,16 +215,16 @@ picked option (the picked values, in option order, when `multiple`), the typed t
 
 ## Tokens
 
-| Region       | Token                                                                                                                                                                                                         |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| frame        | drawn by the card: `var(--bg-surface)`, a 1 px `var(--border-default)` border, `var(--shape-card)`; the footer (actions, or the outcome) ruled from the body                                                  |
-| title        | `.text-heading-xs`, `var(--text-default)`                                                                                                                                                                     |
-| description  | `.text-body-sm`, `var(--text-muted)`                                                                                                                                                                          |
-| counter      | `.text-body-sm`, `var(--text-muted)`, tabular figures, on the title's first line                                                                                                                              |
-| option card  | from `RadioGroup` (`card`) and the `Field` choice card; the letter `Kbd` sits `var(--spacing-sm)` from the card's top and inline end, and the label keeps `var(--spacing-xl)` clear of it                     |
-| error        | `FieldError`'s own tokens                                                                                                                                                                                     |
-| review position | `.text-body-sm`, `var(--text-muted)`, tabular figures, `3 of 3` before the review buttons in the footer |
-| padding/gaps | `var(--spacing-md)` around the body and inline in the footer, `var(--spacing-xs)` above and below the footer buttons, `var(--spacing-sm)` between the body's parts, `var(--spacing-xs)`, `var(--spacing-2xs)` |
+| Region          | Token                                                                                                                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| frame           | drawn by the card: `var(--bg-surface)`, a 1 px `var(--border-default)` border, `var(--shape-card)`; the footer (actions, or the outcome) ruled from the body                                                  |
+| title           | `.text-heading-xs`, `var(--text-default)`                                                                                                                                                                     |
+| description     | `.text-body-sm`, `var(--text-muted)`                                                                                                                                                                          |
+| counter         | `.text-body-sm`, `var(--text-muted)`, tabular figures, on the title's first line                                                                                                                              |
+| option card     | from `RadioGroup` (`card`) and the `Field` choice card; the letter `Kbd` sits `var(--spacing-sm)` from the card's top and inline end, and the label keeps `var(--spacing-xl)` clear of it                     |
+| error           | `FieldError`'s own tokens                                                                                                                                                                                     |
+| review position | `.text-body-sm`, `var(--text-muted)`, tabular figures, `3 of 3` before the review buttons in the footer                                                                                                       |
+| padding/gaps    | `var(--spacing-md)` around the body and inline in the footer, `var(--spacing-xs)` above and below the footer buttons, `var(--spacing-sm)` between the body's parts, `var(--spacing-xs)`, `var(--spacing-2xs)` |
 
 ## Theme gaps
 
@@ -233,7 +232,7 @@ _None._
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: an option card shows the focus ring of `RadioGroup` or `Checkbox` while its control has keyboard focus; the field and the buttons keep their own rings; the heading shows `focus-visible:ring-2 focus-visible:ring-(--ring-color)` when `focus()` moves focus to it.
+- Visible focus: an option card shows the focus ring of `RadioGroup` or `Checkbox` while its control has keyboard focus; the field and the buttons keep their own rings; the heading shows `focus-ring` when `focus()` moves focus to it.
 - Keyboard map: `Tab` through the body slot, the control, Back, Skip and Submit; arrow keys move the choice inside the radio group (Tab walks the checkboxes when `multiple`); a letter key (`A`, `B`, `C`…) picks that option while focus is in the options, when keyboard shortcuts are on; `Space` on a focused option picks it and does not submit; `Enter` in the text field or on a focused option submits the answer through the card's form (the browser's implicit submission, with the same check as Submit: an empty answer shows its `FieldError` instead of sending, and nothing is sent while the card is `running`); `Enter` / `Space` activates a button. In a resolved run's review, `Tab` reaches the answers toolbar (one tab stop); `ArrowRight` / `ArrowLeft` move between Previous answer and Next answer (swapped under `dir="rtl"`), `Enter` / `Space` page, and when the pressed button becomes disabled at an end, focus moves to the other one. No focus trap, no initial focus.
 - Focus across status changes: while `running`, the pressed button keeps focus (its loading state is `aria-disabled`, not native `disabled`). When a status change disables or removes the control that holds focus (`Enter` in the field, then `running`; the receipt replacing the buttons on `success`, `skipped` or `canceled`), focus moves to the heading, never to the body.
 - ARIA: the root is a `section` with `role="group"`, labelled by its `h3` title (`aria-labelledby`) and described by the description (`aria-describedby`). The control and the buttons sit in an unnamed `form` (no accessible name, so no form landmark per card), which gives `Enter` in the field its submit. The `h3` carries `tabindex="-1"`: the target of `focus()`, kept out of the Tab order. The option cards are `label`s around native radios (a `radiogroup`) or checkboxes (a `group`), each named by its label and described by its description; the letter `Kbd` is `aria-hidden`, and a checkbox carries `aria-keyshortcuts` while shortcuts are on. Back is `type="button"`. The option group and the text field are labelled by the title; the `FieldError` is linked with `aria-describedby` and the control is `aria-invalid` (the radio group on `choice`, each checkbox when `multiple`, the field on `text`; on `confirm`, which has no field, the root group's `aria-describedby` adds the `FieldError` and the No and Yes buttons are not marked invalid); Back, Skip and No are `type="button"`, so implicit submission only ever uses Submit; `aria-busy` while `running`; the outcome and the error are announced through `useAnnouncer`; each page of the review is announced the same way (`Question 2 of 3: Which paths? Answered: /login, /api`); the review buttons sit in a `toolbar` named `Your answers`; outcomes are text, never color alone.
@@ -308,7 +307,7 @@ _Examples in `packages/ui/examples/agent-question/`:_
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

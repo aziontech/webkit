@@ -4,7 +4,7 @@ category: marketing
 structure: composition
 status: implemented
 spec_version: 9
-checksum: 2e04f08e01d6584ab62af4e53a55c0b03514488fc6330525a49adf5392bc6c4d
+checksum: 7e59781df4695d2175c1c347bbff02760cca576a78be4dcad32108ce224364a3
 created: 2026-09-22
 last_updated: 2026-12-17
 ---
@@ -107,7 +107,7 @@ The standalone imports stay available and are the tree-shaking path: `@aziontech
 | `align`            | `HeroAlign`      | `'center'` | false    | Where the content column sits vertically when the band fills a screen (`start` is the top, `end` the bottom).                                                          |
 | `mediaAlign`       | `HeroMediaAlign` | `'center'` | false    | Where the `media` slot sits in its column: `center` balances it in the column, `end` sets its end edge on the container boundary, past the inline inset, from `md` up. |
 | `offset`           | `string`         | `''`       | false    | Height of the fixed chrome above the band, subtracted from the viewport when `variant` is `screen`; any CSS length.                                                    |
-| `bottomHeight`     | `string`         | `''`       | false    | Height of the window under the content, where the brand strip and the floor texture stand; a CSS length, never a percentage (it collapses the window).                                                             |
+| `bottomHeight`     | `string`         | `''`       | false    | Height of the window under the content, where the brand strip and the floor texture stand; a CSS length, never a percentage (it collapses the window).                 |
 | `marquee`          | `boolean`        | `false`    | false    | Stand the brand marquee on the band's floor, under the `bottom` window.                                                                                                |
 | `marqueeMarks`     | `string[]`       | `[]`       | false    | Registry names of the marks the marquee shows, in order.                                                                                                               |
 | `marqueeLabel`     | `string`         | `''`       | false    | Eyebrow above the brand marquee, stating the claim the marks make.                                                                                                     |
@@ -162,27 +162,27 @@ _none_
 
 ## Tokens
 
-| Region                             | Token (TOKENS.md)                                                                                                                                    |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| band fill                          | `var(--bg-canvas)`                                                                                                                                   |
-| band floor ground                  | `var(--hero-banner-floor-bg, transparent)` — set by the consumer                                                                                     |
-| floor strip ground                 | `var(--hero-banner-floor-bg, var(--bg-canvas))`                                                                                                      |
-| floor strip rhythm                 | `var(--spacing-xl)`                                                                                                                                  |
-| floor texture ink                  | `var(--hero-banner-floor-ink, 0.6)`                                                                                                                  |
-| band rule                          | `var(--border-default)`                                                                                                                              |
-| band inset                         | `var(--spacing-xl)`, the inset of every framed band                                                                                                  |
-| band rhythm (`size` medium)        | `var(--spacing-2xl)`                                                                                                                                 |
-| band rhythm (`size` large)         | `calc(var(--spacing-2xl) * 2)`                                                                                                                       |
-| media column gap                   | `var(--spacing-xl)` from `md` up, `var(--spacing-2xl)` stacked                                                                                       |
-| media end bleed (`mediaAlign` end) | `var(--spacing-xl)`                                                                                                                                  |
-| copy block rhythm                  | `var(--spacing-md)`                                                                                                                                  |
-| headline                           | `.text-heading-3xl` (`size` large) or `.text-heading-2xl` (`size` medium, about 30px on a phone), `var(--text-default)`                              |
+| Region                             | Token (TOKENS.md)                                                                                                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| band fill                          | `var(--bg-canvas)`                                                                                                                          |
+| band floor ground                  | `var(--hero-banner-floor-bg, transparent)` — set by the consumer                                                                            |
+| floor strip ground                 | `var(--hero-banner-floor-bg, var(--bg-canvas))`                                                                                             |
+| floor strip rhythm                 | `var(--spacing-xl)`                                                                                                                         |
+| floor texture ink                  | `var(--hero-banner-floor-ink, 0.6)`                                                                                                         |
+| band rule                          | `var(--border-default)`                                                                                                                     |
+| band inset                         | `var(--spacing-xl)`, the inset of every framed band                                                                                         |
+| band rhythm (`size` medium)        | `var(--spacing-2xl)`                                                                                                                        |
+| band rhythm (`size` large)         | `calc(var(--spacing-2xl) * 2)`                                                                                                              |
+| media column gap                   | `var(--spacing-xl)` from `md` up, `var(--spacing-2xl)` stacked                                                                              |
+| media end bleed (`mediaAlign` end) | `var(--spacing-xl)`                                                                                                                         |
+| copy block rhythm                  | `var(--spacing-md)`                                                                                                                         |
+| headline                           | `.text-heading-3xl` (`size` large) or `.text-heading-2xl` (`size` medium, about 30px on a phone), `var(--text-default)`                     |
 | accent phrase                      | `var(--primary)` text with a 30% `--primary` glow (`hero-title__highlight`; AA large text in dark, owner-accepted exception in light, EB-2) |
-| description                        | `.text-body-lg`, `var(--text-muted)`                                                                                                                 |
-| headline to description            | `var(--spacing-md)` gap plus `var(--spacing-md)` margin                                                                                              |
-| asset window clip                  | — (geometry, set by the consumer's `--hero-banner-*` properties)                                                                                     |
-| width cap                          | `var(--container-3xl)` … `var(--container-7xl)`                                                                                                      |
-| content column (`maxWidth` site)   | `.layout-column-site`, the box `Container` draws at the same width                                                                                   |
+| description                        | `.text-body-lg`, `var(--text-muted)`                                                                                                        |
+| headline to description            | `var(--spacing-md)` gap plus `var(--spacing-md)` margin                                                                                     |
+| asset window clip                  | — (geometry, set by the consumer's `--hero-banner-*` properties)                                                                            |
+| width cap                          | `var(--container-3xl)` … `var(--container-7xl)`                                                                                             |
+| content column (`maxWidth` site)   | `.layout-column-site`, the box `Container` draws at the same width                                                                          |
 
 ## Theme gaps
 
@@ -192,12 +192,12 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: not applicable to the band, it is a container; controls composed into it keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
+- Visible focus: not applicable to the band, it is a container; controls composed into it keep their own focus ring.
 - Keyboard map: none: the band is not focusable; `Tab` order is decided entirely by the slotted content.
 - ARIA: the root renders a `section` and adds no role; the backdrop and the top asset window are wrapped `aria-hidden="true"` so decoration never reaches the accessibility tree. `Hero.Title` renders a `header` holding the page's single `h1`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the backdrop is decoration and the slotted copy owns its own contrast against the canvas.
 - `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the component is static.
-- Touch target ≥40×40 px, not applicable to the band; the actions row in `Hero.Title` stacks full-width below `@2xs` (300 px) so each control clears the target.
+- Touch target: not applicable to the band; the actions row in `Hero.Title` stacks full-width below `@2xs` (300 px) so each control clears the target.
 
 ## Examples
 
@@ -225,7 +225,7 @@ _none_
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

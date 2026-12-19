@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=562-6473
   node_id: 562:6473
-checksum: 2941a706b0cec545f510ded3c0045460a6381de7d32593c9ef525eec1d633c56
+checksum: 8ee326a22bf334a5f53c47cd32190e099965552e34e4eef8e167f65f12e5de41
 created: 2026-05-22
 last_updated: 2026-12-16
 ---
@@ -87,12 +87,12 @@ A bordered surface that groups related content under a title, with a header, a b
 
 ## Props
 
-| Prop     | Type      | Default | Required | JSDoc                                                                                                                                 |
-| -------- | --------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`  | `string`  | `''`    | false    | Heading rendered in the header when the `header` slot is empty.                                                                       |
-| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `2` | false | Heading level of the title, so a card under a section heading keeps the page outline. |
-| `padded` | `boolean` | `true`  | false    | Pads the content region. Set `false` for flush, edge-to-edge content such as an `ItemList` with full-width dividers.                  |
-| `href`   | `string`  | `''`    | false    | When set, the whole card is one link to this URL: the root renders as an anchor. Keep other interactive content out of a linked card. |
+| Prop           | Type                    | Default | Required | JSDoc                                                                                                                                 |
+| -------------- | ----------------------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`        | `string`                | `''`    | false    | Heading rendered in the header when the `header` slot is empty.                                                                       |
+| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `2`     | false    | Heading level of the title, so a card under a section heading keeps the page outline.                                                 |
+| `padded`       | `boolean`               | `true`  | false    | Pads the content region. Set `false` for flush, edge-to-edge content such as an `ItemList` with full-width dividers.                  |
+| `href`         | `string`                | `''`    | false    | When set, the whole card is one link to this URL: the root renders as an anchor. Keep other interactive content out of a linked card. |
 
 ## Events
 
@@ -144,12 +144,12 @@ A bordered surface that groups related content under a title, with a header, a b
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
+- Visible focus: `focus-ring-offset` with `href`
 - Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
 - ARIA: the root is a `section`; with `href` it is a native anchor whose name is the card's text, so the title comes first in the content.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
-- Touch target ≥40×40 px where the control is interactive.
+- Touch target: with `href` the whole card is the hit area; otherwise the card has no control of its own.
 
 ## Internationalization
 
@@ -195,7 +195,7 @@ A bordered surface that groups related content under a title, with a header, a b
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

@@ -3,7 +3,7 @@ name: command
 category: overlay
 structure: composition
 status: implemented
-checksum: f71cacada49e1d8c76bcbed5a429e0dd8ca61e27b3cc286f079d488d2805f70c
+checksum: 42e99d96c8cd556124895e536f3c1980825343b2c3d5e19c5894d90777f815f1
 spec_version: 17
 template: 2
 created: 2026-07-23
@@ -239,35 +239,35 @@ The palette panel's open/close scale animation is owned by the wrapped `Dialog` 
 
 ## Tokens
 
-| Region                                                    | Token (TOKENS.md)                                                                                                                                       |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| panel surface / border / shape / shadow                   | inherited from `Dialog` (`var(--bg-surface)`, `var(--border-default)`, `var(--shape-card)`, `var(--shadow-sm)`)                                         |
-| input header divider                                      | `border-b border-(--border-default)`                                                                                                                    |
-| search bar | row `border-b var(--border-default)`, `px-(--spacing-md)`, icon box `size-4` + `var(--spacing-xs)` gap; field `bg-transparent`, `.text-body-md`, `var(--text-default)`, placeholder and icon `var(--text-muted)` |
-| input placeholder / search icon                           | `var(--text-muted)`                                                                                                                                     |
-| group heading typography                                  | `.text-label-sm` + `text-(--text-muted)`                                                                                                                |
-| item label typography                                     | `.text-label-sm` + `text-(--text-default)`                                                                                                              |
-| item shape                                                | `var(--shape-button)`                                                                                                                                   |
-| item min-height                                           | `min-h-8` (32px)                                                                                                                                        |
-| item spacing.x                                            | `var(--spacing-sm)`                                                                                                                                     |
-| item spacing.y                                            | `var(--spacing-2xs)`                                                                                                                                    |
-| item gap                                                  | `var(--spacing-xs)`                                                                                                                                     |
-| item icon box                                             | `size-4` (16px), rendered only on an item that carries a `leading`                                                                                      |
-| list spacing.x / spacing.y                                | `var(--spacing-2xs)` / `var(--spacing-xs)` — the vertical seam is one step up from the row inset, matching the DropdownMenu panel                       |
-| item active surface                                       | `var(--bg-selected)`                                                                                                                                    |
-| item hover surface                                        | `var(--bg-hover)`                                                                                                                                       |
-| row fill inset (2px gap)                                  | `border-y border-transparent bg-clip-padding`                                                                                                           |
-| item disabled text                                        | `var(--text-disabled)`                                                                                                                                  |
-| item match highlight                                      | `font-semibold` on a transparent `<mark>`, `text-inherit` (inherits the row's color)                                                                    |
-| item page chevron                                         | `az az-chevron-right` in `text-(--text-muted)`, `rtl:-scale-x-100`                                                                                      |
-| back control                                              | `.text-label-sm` + `text-(--text-default)`, `var(--shape-control)`, `h-8`, `px-(--spacing-xs)`, hover `var(--bg-hover)`, focus ring `var(--ring-color)` |
-| back control glyph                                        | `az az-chevron-left` in `text-(--text-muted)`, `rtl:-scale-x-100`                                                                                       |
-| separator                                                 | `border-t border-(--border-default)`                                                                                                                    |
-| separator spacing.above                                   | `var(--spacing-sm)`                                                                                                                                     |
-| separator spacing.below                                   | `var(--spacing-xs)`                                                                                                                                     |
-| group spacing (after another group)                       | `var(--spacing-sm)`                                                                                                                                     |
-| empty-state text                                          | `.text-label-sm` + `text-(--text-muted)`                                                                                                                |
-| focus ring                                                | `var(--ring-color)`                                                                                                                                     |
+| Region                                  | Token (TOKENS.md)                                                                                                                                                                                                |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| panel surface / border / shape / shadow | inherited from `Dialog` (`var(--bg-surface)`, `var(--border-default)`, `var(--shape-card)`, `var(--shadow-sm)`)                                                                                                  |
+| input header divider                    | `border-b border-(--border-default)`                                                                                                                                                                             |
+| search bar                              | row `border-b var(--border-default)`, `px-(--spacing-md)`, icon box `size-4` + `var(--spacing-xs)` gap; field `bg-transparent`, `.text-body-md`, `var(--text-default)`, placeholder and icon `var(--text-muted)` |
+| input placeholder / search icon         | `var(--text-muted)`                                                                                                                                                                                              |
+| group heading typography                | `.text-label-sm` + `text-(--text-muted)`                                                                                                                                                                         |
+| item label typography                   | `.text-label-sm` + `text-(--text-default)`                                                                                                                                                                       |
+| item shape                              | `var(--shape-button)`                                                                                                                                                                                            |
+| item min-height                         | `min-h-8` (32px)                                                                                                                                                                                                 |
+| item spacing.x                          | `var(--spacing-sm)`                                                                                                                                                                                              |
+| item spacing.y                          | `var(--spacing-2xs)`                                                                                                                                                                                             |
+| item gap                                | `var(--spacing-xs)`                                                                                                                                                                                              |
+| item icon box                           | `size-4` (16px), rendered only on an item that carries a `leading`                                                                                                                                               |
+| list spacing.x / spacing.y              | `var(--spacing-2xs)` / `var(--spacing-xs)` — the vertical seam is one step up from the row inset, matching the DropdownMenu panel                                                                                |
+| item active surface                     | `var(--bg-selected)`                                                                                                                                                                                             |
+| item hover surface                      | `var(--bg-hover)`                                                                                                                                                                                                |
+| row fill inset (2px gap)                | `border-y border-transparent bg-clip-padding`                                                                                                                                                                    |
+| item disabled text                      | `var(--text-disabled)`                                                                                                                                                                                           |
+| item match highlight                    | `font-semibold` on a transparent `<mark>`, `text-inherit` (inherits the row's color)                                                                                                                             |
+| item page chevron                       | `az az-chevron-right` in `text-(--text-muted)`, `rtl:-scale-x-100`                                                                                                                                               |
+| back control                            | `.text-label-sm` + `text-(--text-default)`, `var(--shape-control)`, `h-8`, `px-(--spacing-xs)`, hover `var(--bg-hover)`, focus ring `var(--ring-color)`                                                          |
+| back control glyph                      | `az az-chevron-left` in `text-(--text-muted)`, `rtl:-scale-x-100`                                                                                                                                                |
+| separator                               | `border-t border-(--border-default)`                                                                                                                                                                             |
+| separator spacing.above                 | `var(--spacing-sm)`                                                                                                                                                                                              |
+| separator spacing.below                 | `var(--spacing-xs)`                                                                                                                                                                                              |
+| group spacing (after another group)     | `var(--spacing-sm)`                                                                                                                                                                                              |
+| empty-state text                        | `.text-label-sm` + `text-(--text-muted)`                                                                                                                                                                         |
+| focus ring                              | `var(--ring-color)`                                                                                                                                                                                              |
 
 ## Theme gaps
 
@@ -275,7 +275,7 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on the input; items use the roving `data-active` highlight (the input keeps DOM focus).
+- Visible focus: the input keeps DOM focus and draws no ring; items use the roving `data-active` highlight (the input keeps DOM focus).
 - Keyboard map:
   - Global: the `shortcut` combo (⌘K / Ctrl+K) toggles the palette open from anywhere.
   - Inside the palette: `ArrowDown` / `ArrowUp` move the active item in the order the list shows (ranked order while searching; skipping disabled, wrap-around); `Home` / `End` jump to first/last enabled item; `Enter` activates the active item (opening its page when it names one); `Backspace` in an empty field returns to the previous page; `Esc` first clears a typed query, then returns to the previous page on a nested page; going back (either key or the back control) restores the query that page had when it was left, so a reader who searched, opened a page and came back finds the same results, and closes (via `Dialog`) on the first page with an empty field; `Tab` is trapped within the panel (via `Dialog`) and reaches the back control.
@@ -293,9 +293,9 @@ _none_
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | `command.title`                                                                      | `Command menu`                                                                                                | —                                              |
 | `command.placeholder`                                                                | `Search everything`                                                                                           | `placeholder` (Input)                          |
-| `command.noMatch` | `No results found` | `noMatch` (root), search empty state title |
-| `command.noMatchDescription` | `Try another word or check the spelling.` | search empty state description |
-| `command.clearSearch` | `Clear search` | Clear search action of the search empty state |
+| `command.noMatch`                                                                    | `No results found`                                                                                            | `noMatch` (root), search empty state title     |
+| `command.noMatchDescription`                                                         | `Try another word or check the spelling.`                                                                     | search empty state description                 |
+| `command.clearSearch`                                                                | `Clear search`                                                                                                | Clear search action of the search empty state  |
 | `listState.*` (loading, loadingMore, errorTitle, retry, loadMore, emptyTitle, count) | `Loading`, `Loading more`, `Could not load the list`, `Try again`, `Load more`, `No items`, `{count} results` | `emptyTitle` (root); the rest from the catalog |
 | `command.back`                                                                       | `Back from {page}`                                                                                            | —                                              |
 
@@ -346,7 +346,7 @@ Composition component with no `variant`/`size` axis. Every story starts **closed
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

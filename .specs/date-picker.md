@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5087-17336
   node_id: 5087:17336
-checksum: a3eeef3c7d64f3daa57d996b208b5fcf6ae18b9bf3fa49385dde8ce87ad5c385
+checksum: 4c161dfaf090bb203a8111f5653e28aea2e612973af0ce47cefffefbc8d24ee6
 created: 2026-06-25
 last_updated: 2026-12-18
 ---
@@ -134,9 +134,9 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 
 ## Slots
 
-| Slot      | Scope                           | Notes                                                                                              |
-| --------- | ------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `trigger` | `{ open, value, displayValue }` | Replaces the default trigger button; scope exposes the open state, raw value, and formatted label. |
+| Slot      | Scope                           | Notes                                                                                                                                                                                     |
+| --------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trigger` | `{ open, value, displayValue }` | Replaces the default trigger button; scope exposes the open state, raw value, and formatted label.                                                                                        |
 | `footer`  | —                               | Custom footer content (e.g. `<DatePicker.Clear>`), on the date field's row at its trailing end, bottom-aligned with the field; it wraps below when the row has no room (with `showTime`). |
 
 ## Exposed
@@ -168,40 +168,40 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 | popover close                  | `animate-popup-scale-out`                                                                                                                                                                                                                                                                                                                                                                                                          | semantic (110ms · cubic-bezier)                                                                                               | `motion-reduce:animate-none` (instant)                                                                  |
 | phone backdrop open / close    | Vue `<Transition>`: `animate-fade-in` / `animate-fade-out`                                                                                                                                                                                                                                                                                                                                                                         | `animate-fade-in` / `animate-fade-out`                                                                                        | `motion-reduce:animate-none`                                                                            |
 | hover/focus state change       | `transition-colors duration-moderate-01 ease-productive-entrance`                                                                                                                                                                                                                                                                                                                                                                  | inline (matches catalog)                                                                                                      | `motion-reduce:transition-none`                                                                         |
-| trigger chevron on open        | `transition-transform duration-moderate-01 ease-productive-entrance` + `data-[state=open]:rotate-180`                                                                                                                                                                                                                                                                                                                               | inline (matches catalog)                                                                                                      | `motion-reduce:transition-none`                                                                         |
+| trigger chevron on open        | `transition-transform duration-moderate-01 ease-productive-entrance` + `data-[state=open]:rotate-180`                                                                                                                                                                                                                                                                                                                              | inline (matches catalog)                                                                                                      | `motion-reduce:transition-none`                                                                         |
 | month change (next / previous) | only the **month strip** slides horizontally — next enters from `translate-x-full` and the outgoing leaves to `-translate-x-full`, previous mirrors it; both strips are on screen at once so it reads as a continuous scroll rather than a fade. The month label and the prev/next controls are **outside** the transition and never move, so the control the user just pressed stays put (and keeps focus) while the days travel. | `duration['moderate-02']` + `curve['productive-entrance']` from the theme animation catalog, via the shared Tabs panel preset | `motion-safe:` gates both the offset and the fade, so a reduced-motion swap is instant with no movement |
 
 ## Tokens
 
-| Region                                  | Token (TOKENS.md)             |
-| --------------------------------------- | ----------------------------- |
-| popover surface                         | `var(--bg-surface-raised)`    |
-| popover border                          | `var(--border-default)`       |
-| popover shape                           | `var(--shape-card)`           |
-| popover elevation                       | `var(--shadow-md)`            |
-| trigger / field surface                 | `var(--bg-surface)`           |
-| trigger / field surface (disabled)      | `var(--bg-disabled)`          |
+| Region                                  | Token (TOKENS.md)                                                                              |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| popover surface                         | `var(--bg-surface-raised)`                                                                     |
+| popover border                          | `var(--border-default)`                                                                        |
+| popover shape                           | `var(--shape-card)`                                                                            |
+| popover elevation                       | `var(--shadow-md)`                                                                             |
+| trigger / field surface                 | `var(--bg-surface)`                                                                            |
+| trigger / field surface (disabled)      | `var(--bg-disabled)`                                                                           |
 | trigger / field border                  | `var(--border-input)`; `var(--border-default)` inside a `header` or `role="toolbar"` (F14-C-3) |
-| trigger / field border (hover)          | `var(--border-strong)`        |
-| trigger / field shape                   | `var(--shape-control)`        |
-| section divider                         | `var(--border-default)`       |
-| label typography                        | `.text-label-sm`              |
-| trigger / field value typography        | `.text-label-sm`              |
-| weekday typography                      | `.text-label-sm`              |
-| day typography (small)                  | `.text-body-xs`               |
-| day typography (medium)                 | `.text-body-sm`               |
-| day typography (large)                  | `.text-body-md`               |
-| month header typography                 | `.text-body-sm`               |
-| header / muted text, adjacent-month day | `var(--text-muted)`           |
-| default text                            | `var(--text-default)`         |
-| disabled text                           | `var(--text-disabled)`        |
-| selected day surface                    | `var(--secondary)`            |
-| selected day text                       | `var(--secondary-foreground)` |
-| hover surface                           | `var(--bg-hover)`             |
-| spacing (padding)                       | `var(--spacing-sm)`           |
-| spacing (gap)                           | `var(--spacing-2xs)`          |
-| spacing (sections)                      | `var(--spacing-md)`           |
-| ring                                    | `var(--ring-color)`           |
+| trigger / field border (hover)          | `var(--border-strong)`                                                                         |
+| trigger / field shape                   | `var(--shape-control)`                                                                         |
+| section divider                         | `var(--border-default)`                                                                        |
+| label typography                        | `.text-label-sm`                                                                               |
+| trigger / field value typography        | `.text-label-sm`                                                                               |
+| weekday typography                      | `.text-label-sm`                                                                               |
+| day typography (small)                  | `.text-body-xs`                                                                                |
+| day typography (medium)                 | `.text-body-sm`                                                                                |
+| day typography (large)                  | `.text-body-md`                                                                                |
+| month header typography                 | `.text-body-sm`                                                                                |
+| header / muted text, adjacent-month day | `var(--text-muted)`                                                                            |
+| default text                            | `var(--text-default)`                                                                          |
+| disabled text                           | `var(--text-disabled)`                                                                         |
+| selected day surface                    | `var(--secondary)`                                                                             |
+| selected day text                       | `var(--secondary-foreground)`                                                                  |
+| hover surface                           | `var(--bg-hover)`                                                                              |
+| spacing (padding)                       | `var(--spacing-sm)`                                                                            |
+| spacing (gap)                           | `var(--spacing-2xs)`                                                                           |
+| spacing (sections)                      | `var(--spacing-md)`                                                                            |
+| ring                                    | `var(--ring-color)`                                                                            |
 
 ## Theme gaps
 
@@ -211,14 +211,14 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on the trigger and `focus-visible:ring-offset-(--bg-surface-raised)` inside the popover. The date and time fields reuse `input`, whose ring offset resolves `var(--input-ring-offset, var(--bg-canvas))`; the fields container declares `--input-ring-offset: var(--bg-surface-raised)` once and it inherits to every field.
+- Visible focus: `focus-ring` on the trigger and the controls inside the popover. The date and time fields reuse `input`, whose ring offset resolves `var(--input-ring-offset, var(--bg-canvas))`; the fields container declares `--input-ring-offset: var(--bg-surface-raised)` once and it inherits to every field.
 - Field labels: the visible Date label is a `<label for>` bound to its date field through `useId()`; the time field beside it carries its own `aria-label` (`Time`), so every field has a programmatic accessible name.
 - Keyboard map: the trigger toggles the popover with `Enter`/`Space` and exposes `aria-haspopup`/`aria-expanded`; `Escape` and click-outside close it and return focus to the trigger; focus is trapped in the open popover. Opening focuses the selected day (else today, else the first enabled day); `Shift+Tab` reaches the month controls. In the grid, `Tab` enters at the focused day, `Arrow` keys move focus (paging the visible month when crossing its first/last day), `Enter`/`Space` selects, `Home`/`End` move to the first/last day of the week (the grid starts on Sunday; logical, so the same under `dir="rtl"`), `PageUp`/`PageDown` change month, `Shift+PageUp`/`Shift+PageDown` change year, keeping the day of the month (clamped to the last day of a shorter month); a move that would land before `min` or after `max` leaves focus and the shown month where they are. The previous and next month arrows are disabled when that month lies wholly outside `min`/`max`, so the grid never shows a month with no day to focus. When the arrow that was pressed becomes disabled at the bound, focus moves to the grid's focused day instead of dropping to `body`. A date typed in the date field outside `min`/`max` is refused: the field returns to the staged date and nothing reaches `v-model`. The weekday column headers show the narrow letter and give screen readers the full weekday name (`Intl` `weekday: 'long'`). Every part of the grid, the fields and the time zone selector derives its test id from the root's (`${testId}__day`, `${testId}__grid`), so a consumer `data-testid` reaches them. A day outside `min`/`max` is unavailable but stays a focusable button marked `aria-disabled="true"` (never native `disabled`, which would drop focus to `body` if a bound moved under it); pressing it does nothing. In range mode (`date-range-picker`), once a start is picked the arrow keys preview the range: the band runs from the start to the focused day until `Enter`/`Space` sets the end, and `Escape` first drops that unfinished range and restores the one it replaced, closing the popover only on the next press. Tests: `date-picker.test.ts` › disables days out of the [min, max] bounds; PageUp at min and the next arrow at max keep the month and focus; moves focus to the grid when the arrow it pressed reaches the bound; refuses a typed date outside min and max; `date-range-picker.test.ts` › R2-A-6. Picking a day that closes the calendar, and `Apply`, return focus to the trigger; so does the trigger's clear control (`clearable`), which unmounts once the value is empty. The caption's Month and Year selects keep the `select` keyboard map (`Enter`/`Space`/`ArrowDown` open the list, the arrows move, typing jumps to an option, `Escape` closes only the list and leaves the popover open). Tests: `date-picker.test.ts` › Home and End, Shift+PageDown and Shift+PageUp; jumps to the month and year picked in the caption selects; bounds the year list by min and max. Cancel, Apply, Clear and the fields are all reachable by `Tab`.
 - ARIA: the month grid uses `role="grid"` with `role="row"` and `role="gridcell"` descendants; the selected cell sets `aria-selected="true"`; the current date sets `aria-current="date"`; navigation buttons carry `aria-label`; the caption's Month and Year selects are `combobox` buttons named `Month` and `Year` from the catalog, showing the visible month and year; the popover is a `dialog` named by the catalog (`Choose date`); decorative icons are `aria-hidden="true"`.
 - In a required `Field`, the trigger's `aria-describedby` adds the Field's `requiredTextId` (the hidden "Required" text, only while a `Field.Label` renders it).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:animate-none` on the popover and `motion-reduce:transition-none` on animated states.
-- Touch target ≥40×40 px (or justified deviation): day cells use at least a 32×32 px (`small`), 36×36 px (`medium`), or 40×40 px (`large`) hit area, and widen when the grid's container is wider (the seven columns share its width); `small`/`medium` are a justified deviation for dense month-grid layouts, `large` meets the 40 px target.
+- Touch target: day cells use at least a 32×32 px (`small`), 36×36 px (`medium`), or 40×40 px (`large`) hit area, and widen when the grid's container is wider (the seven columns share its width); `small`/`medium` are a justified deviation for dense month-grid layouts, `large` meets the 40 px target.
 - WAI-ARIA patterns: `grid`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
@@ -272,7 +272,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

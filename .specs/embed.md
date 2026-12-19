@@ -4,7 +4,7 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: 6256b86dcb520b01599e19da61d6067dc8d2fa1d37dc8a8a325bc523cc3ec4a2
+checksum: ceff9ff097e7c1a5b7c840b791df30012a045a1d8030bddfa1f5a3c6c1a27c2e
 created: 2026-09-22
 last_updated: 2026-12-17
 ---
@@ -63,11 +63,11 @@ A responsive `iframe` for third-party content (a demo, a player, a status page, 
 
 ## Props
 
-| Prop    | Type                            | Default   | Required | JSDoc                                                                    |
-| ------- | ------------------------------- | --------- | -------- | ------------------------------------------------------------------------ |
+| Prop    | Type                            | Default   | Required | JSDoc                                                                                                          |
+| ------- | ------------------------------- | --------- | -------- | -------------------------------------------------------------------------------------------------------------- |
 | `src`   | `string`                        | `—`       | true     | URL of the document to embed. Only an absolute `https` URL is framed; anything else renders the title as text. |
-| `title` | `string`                        | `—`       | true     | Accessible name for the embedded document, announced before its content. |
-| `ratio` | `'video' \| 'square' \| 'wide'` | `'video'` | false    | Aspect ratio the frame holds while it scales.                            |
+| `title` | `string`                        | `—`       | true     | Accessible name for the embedded document, announced before its content.                                       |
+| `ratio` | `'video' \| 'square' \| 'wide'` | `'video'` | false    | Aspect ratio the frame holds while it scales.                                                                  |
 
 ## Events
 
@@ -107,7 +107,7 @@ _none_
 - ARIA: `title` is required and renders as the `iframe`'s `title` attribute, an `iframe` without one is announced as an unnamed frame, which is why the prop is not optional here.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the embedded document carries its own contrast; the frame contributes only its border.
 - `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the frame is static.
-- Touch target ≥40×40 px, not applicable; any control belongs to the embedded document.
+- Touch target: not applicable; any control belongs to the embedded document.
 - The frame grants `allow="fullscreen; picture-in-picture; encrypted-media"`, so an embedded player can go full screen (which low-vision readers rely on), float in picture-in-picture and play protected video; the permissions widen no `sandbox` flag.
 - Only an absolute `https` `src` is framed, always with a fixed `sandbox` (no top-level navigation); any other `src`, `http:` included, shows the `title` as text.
 - The frame is rendered once the component is mounted in the browser, where the page origin is known: a `src` of another origin gets `allow-same-origin` so the embedded page keeps its own storage, while a `src` of the embedding page's own origin is framed without it, because `allow-scripts` with `allow-same-origin` would let a same-origin page remove its own sandbox. On the server the reserved box renders empty.
@@ -131,7 +131,7 @@ _none_
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

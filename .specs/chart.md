@@ -3,7 +3,7 @@ name: chart
 category: chart
 structure: composition
 status: implemented
-checksum: b27b087e835640469c41f09ff95c40886e88ec8fc1f6f1f4bbb7cadcd736138d
+checksum: 3533c20e0c4beed550cf843777aea3fdb21b8af6d1ecbf446c7690f97d1e620b
 spec_version: 18
 template: 2
 created: 2026-10-20
@@ -267,13 +267,13 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
 
 ## Motion & Animations
 
-| Trigger                           | Animation / Transition                                                                                                                                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                         |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------- |
+| Trigger                           | Animation / Transition                                                                                                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                         |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------- |
 | line and area edge entrance       | `transition-all duration-slow-02 ease-productive-entrance`, `pathLength="1"`, dash offset 1 to 0 on `data-entered`, staggered per series by `transition-delay` | `slow-02` · `productive-entrance`                      | `motion-reduce:transition-none` (drawn at once) |
-| area wash entrance                | `transition-opacity duration-slow-01 ease-productive-entrance`, opacity 0 to 1 on `data-entered`                                                                                       | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none`                 |
-| bar entrance                      | `transition duration-slow-01 ease-productive-entrance`, grows from the baseline on `data-entered`                                                                      | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none`                 |
-| crosshair and tooltip follow      | `transition duration-fast-02 ease-productive-entrance`                                                                                                             | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none`                 |
-| legend emphasis dim, refetch hold | `transition-opacity duration-moderate-01`                                                                                                                                              | `moderate-01`                                          | `motion-reduce:transition-none`                 |
+| area wash entrance                | `transition-opacity duration-slow-01 ease-productive-entrance`, opacity 0 to 1 on `data-entered`                                                               | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none`                 |
+| bar entrance                      | `transition duration-slow-01 ease-productive-entrance`, grows from the baseline on `data-entered`                                                              | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none`                 |
+| crosshair and tooltip follow      | `transition duration-fast-02 ease-productive-entrance`                                                                                                         | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none`                 |
+| legend emphasis dim, refetch hold | `transition-opacity duration-moderate-01`                                                                                                                      | `moderate-01`                                          | `motion-reduce:transition-none`                 |
 
 The entrance is a composition assembling on first paint with a per-series stagger, so it is the `data-entered` transition recipe from the animation-add skill, not a catalog keyframe. No component-local `@keyframes`.
 
@@ -315,7 +315,7 @@ The entrance is a composition assembling on first paint with a per-series stagge
 - A data table twin (labels by series) is always rendered, visually hidden unless `tableView`; every value is reachable without hover. Above 1,000 categories the hidden twin keeps an even sample of at most 1,000 rows (the first and last category included) so a 10k-point chart mounts within its runtime budget; every value stays reachable with the arrow keys and the announcements, and `tableView` shows every row.
 - Every SVG part is `aria-hidden`; a `Chart.Reference` reaches assistive tech through the chart summary, which appends each reference (`Rate limit at 1.5K.`, `Normal range from 200 to 400.`); identity never rests on color alone: the legend names each series and the tooltip pairs each value with its name.
 - Legend entries are buttons with `aria-pressed`, at least 24px tall.
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the plot and every legend button.
+- Visible focus: `focus-ring` on the plot and every legend button.
 - Series colors clear 3:1 on the chart surfaces and on the tooltip in both themes (pinned by `packages/theme/test/chart-role.test.mjs`).
 - `motion-reduce:transition-none` on every transition.
 - Forced colors: SVG marks keep their series colours (Chromium does not force `fill`/`stroke`); the legend key keeps its colour too (`forced-color-adjust: none`), so the legend still maps names to series (`src/test/forced-colors-charts.test.ts`).
@@ -400,7 +400,7 @@ Justification: a chart has no `type` / `size` axis; its axes are the mark form a
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

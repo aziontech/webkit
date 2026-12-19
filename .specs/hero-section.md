@@ -6,7 +6,7 @@ status: implemented
 spec_version: 17
 created: 2026-11-05
 last_updated: 2026-12-17
-checksum: bc4bcce627ee6c184cbb353a1f61d9f60b30712cecda1f7f4f9f7fbbf7f03e60
+checksum: dc3a13e0600603b17dddddc88e13cbc66af7285cd3e4ec940bc388bc7a3129ca
 template: 2
 ---
 
@@ -147,7 +147,7 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 - ARIA: the hero `<section>` is named by the full headline (`aria-label`); the headline is the page `h1`; the illustration is named by `illustrationAriaLabel`, decorative when empty; an `image` carries its `alt`. The topology cards are static text (eyebrow, title, status tag), not focusable; each argument heading is an `h2` under the page `h1`. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `hero-title` and `button`.
 - `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion; the client strip stops under reduced motion in `marquee`.
-- Touch target ≥40×40 px: the large buttons meet it.
+- Touch target: the large buttons are at least 24 × 24 px with a fine pointer and 44 × 44 px on a coarse pointer.
 
 ## Internationalization
 
@@ -169,7 +169,7 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 - Container queries: the `bottom` scene window reads its container (`@max-2xl` fades its inline edges); the layouts switch at viewport breakpoints.
 - Topology: in a scene window narrower than 42rem the `levels` topology draws as a vertical rail (columns top to bottom), so no card is cut by the screen edge; from 42rem it is the row, 40rem wide, and `var(--container-3xl)` from 56rem. Both layouts are in the server HTML and a container query shows one, so nothing shifts on load.
 - Narrow (below `md`): in `copy-beside-art` the copy centres and stacks over the art, which takes the column width with no bleed or trim; a portrait image takes half the width, centered.
-- Touch: the large buttons meet 40 px; nothing depends on hover.
+- Touch: the large buttons extend to 44 × 44 px on a coarse pointer; nothing depends on hover.
 - Headline measure: set in `ch` of the headline's own type, so it scales with `text-heading-3xl` at every breakpoint; the two-line budget is checked at 1280 and 1440 px (`hero-headline-lines` suite) and only reported at phone widths, where most headlines wrap further.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the art bleed applies from `md` only and is clipped by the hero.
 
@@ -203,7 +203,7 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

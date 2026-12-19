@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 2
 template: 2
-checksum: a34c5fe1ea37d592c95b4b8634d5994925432cd3b479bd00e34b0fe90d854bba
+checksum: d7ac59ca18b0b912006c5df6f6cc98d376c68d43753f04c90dd683eb095c2fb8
 created: 2026-11-14
 last_updated: 2026-12-11
 ---
@@ -125,7 +125,7 @@ _No slots._
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: the avatars are not focusable; the `+N` button shows `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`.
+- Visible focus: the avatars are not focusable; the `+N` button shows `focus-ring-offset`.
 - Keyboard map: `Tab` reaches the `+N` button; `Enter` / `Space` opens and closes the list; `Tab` from the button moves into the list when it scrolls; `Esc` closes it and returns focus to the button; a click outside closes it.
 - ARIA: the root is `role="group"` named by `ariaLabel` or the catalog count. Each avatar is named by `name` (the image `alt`, or `role="img"` with `aria-label`), so a screen reader hears every visible name; the `title` repeats it for pointer users. The `+N` button is named `2 more people`, carries `aria-expanded` and `aria-controls`, and the list is a `ul` named the same.
 - Contrast ≥4.5:1 for the initials, the button and the names (`--text-default` on `--bg-surface-raised`); the separator ring is decorative.
@@ -178,7 +178,7 @@ _No slots._
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

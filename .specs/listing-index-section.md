@@ -7,7 +7,7 @@ spec_version: 11
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-11
-checksum: 3c01dea5322b6213195f0c3f4baeb3f268b4811c75fe8cea78d5ded8cf1bbc97
+checksum: da207088f30c753fe84016b2a31873c93b17f9a7e74c4ca021bcde9e18996369
 ---
 
 # ListingIndexSection — Component Spec
@@ -171,12 +171,12 @@ The full, browsable listing of a page such as the Careers jobs list: a headline 
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: owned by the composed `input`, `select` and `button`; each row link draws `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
+- Visible focus: owned by the composed `input`, `select` and `button`; each row link draws `focus-ring`.
 - Keyboard map: `Tab` moves through the filter button (below the large breakpoint), the search field, the selects, the applied-filter chips and the row links in reading order; a select opens on `Enter`, `Space` or `ArrowDown`, moves with the arrows and closes on `Escape` (all `select`'s own); `Enter` follows a row link.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the toolbar is a `role="search"` region; the search field is named by `searchAriaLabel`, each facet select by its `label` and the order select by `sortAriaLabel`; the filter button reports `aria-expanded` and controls the selects; each applied chip's remove button is named by the chip; a client mark is named by the client; each group is an `h3` inside a `scope="rowgroup"` header cell that spans every column, so the rows under it are read with their group; the table is `table`'s `role="table"`, and the phone list is `item`'s `role="list"` of `role="listitem"` rows; an option search with no match shows the select panel's no-match state outside the listbox (the show-all option hides while nothing matches); after a filter, a sort or a search the match count is spoken through the page announcer (`useAnnouncer`), `No results` at zero.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): row links and group headings `var(--text-default)`, headers and meta `var(--text-muted)`.
 - `motion-reduce:transition-none motion-reduce:transform-none`: the field, select and button transitions belong to the composed components, which carry their own reduced-motion fallback; this band adds no motion.
-- Touch target ≥40×40 px: the search field, selects and empty-state button are large; each phone row link stretches over its whole item and each table row is a whole-row target.
+- Touch target: the search field, selects and empty-state button are large; each phone row link stretches over its whole item and each table row is a whole-row target.
 
 ## Internationalization
 
@@ -229,7 +229,7 @@ The full, browsable listing of a page such as the Careers jobs list: a headline 
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

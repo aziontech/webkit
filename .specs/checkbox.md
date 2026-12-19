@@ -4,16 +4,19 @@ category: input
 structure: monolithic
 status: implemented
 spec_version: 10
-checksum: e58fe8ff4b9b4db190acc2e679df9088e1560ddf12bf98bb06514d284577a1d6
+checksum: a7d4486a730247b8f6bb9d2a9844b71032311bd21ff56a2dcde86b97237e7924
 created: 2026-05-22
 last_updated: 2026-12-18
+figma:
+  url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2027-7311
+  node_id: 2027:7311
 ---
 
 # Checkbox — Component Spec
 
 ## Purpose
 
-Binary selection control. Supports a single boolean (no `value`), a scalar paired with `value`, and array-based multi-select (adds or removes its `value` in the `modelValue` array) (used by `MultiSelect` and `DataTable` to drive bulk selection). The new `indeterminate` prop renders a third visual state (horizontal bar) and sets the native `indeterminate` property, which exposes the mixed state: used by parents that own a partial-selection summary (e.g. "select all" rows where some children are selected). Aligned with Figma frame `2027:7311`.
+Binary selection control. Supports a single boolean (no `value`), a scalar paired with `value`, and array-based multi-select (adds or removes its `value` in the `modelValue` array) (used by `MultiSelect` and `DataTable` to drive bulk selection). The new `indeterminate` prop renders a third visual state (horizontal bar) and sets the native `indeterminate` property, which exposes the mixed state: used by parents that own a partial-selection summary (e.g. "select all" rows where some children are selected).
 
 ## When to use
 
@@ -103,12 +106,12 @@ The checkbox is a leaf primitive: no slots. Label/description live in the enclos
 
 ## Motion & Animations
 
-| Trigger                            | Animation / Transition                                            | Token                    | Reduced-motion fallback         |
-| ---------------------------------- | ----------------------------------------------------------------- | ------------------------ | ------------------------------- |
-| check / indeterminate on (fill, border, mark colour) | `transition-colors duration-fast-02 ease-productive-entrance` on the root | `duration-fast-02`, `ease-productive-entrance` | `motion-reduce:transition-none` |
-| check / indeterminate off (fill, border, mark colour) | same transition, `duration-fast-01 ease-productive-exit` | `duration-fast-01`, `ease-productive-exit` | `motion-reduce:transition-none` |
-| mark appears (check or bar) | `transition` from `scale-50 opacity-0` to `scale-100 opacity-100`, `duration-fast-02 ease-productive-entrance` | `duration-fast-02`, `ease-productive-entrance` | `motion-reduce:transition-none` |
-| mark disappears (check or bar) | same transition back to `scale-50 opacity-0`, `duration-fast-01 ease-productive-exit` | `duration-fast-01`, `ease-productive-exit` | `motion-reduce:transition-none` |
+| Trigger                                               | Animation / Transition                                                                                         | Token                                          | Reduced-motion fallback         |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------- |
+| check / indeterminate on (fill, border, mark colour)  | `transition-colors duration-fast-02 ease-productive-entrance` on the root                                      | `duration-fast-02`, `ease-productive-entrance` | `motion-reduce:transition-none` |
+| check / indeterminate off (fill, border, mark colour) | same transition, `duration-fast-01 ease-productive-exit`                                                       | `duration-fast-01`, `ease-productive-exit`     | `motion-reduce:transition-none` |
+| mark appears (check or bar)                           | `transition` from `scale-50 opacity-0` to `scale-100 opacity-100`, `duration-fast-02 ease-productive-entrance` | `duration-fast-02`, `ease-productive-entrance` | `motion-reduce:transition-none` |
+| mark disappears (check or bar)                        | same transition back to `scale-50 opacity-0`, `duration-fast-01 ease-productive-exit`                          | `duration-fast-01`, `ease-productive-exit`     | `motion-reduce:transition-none` |
 
 Both marks stay in the DOM, stacked in the box, and switch on `data-state`, so a toggle that is interrupted reverses from where it is. Only the visible mark carries the `__icon` test id.
 
@@ -136,7 +139,7 @@ Both marks stay in the DOM, stacked in the box, and switch on `data-state`, so a
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
+- Visible focus: a 2px ring in `--ring-color` with a 1px `--bg-canvas` offset on the box while its native input has keyboard focus (`has-[:focus-visible]`)
 - Keyboard map: `Tab` focuses; `Space` toggles. (The native `<input type="checkbox">` carries the semantics.) When `readonly`, `disabled`, or the parent refuses the change, the native `checked` is put back to the model's state, so assistive tech never announces a state the model does not hold; `readonly` also sets `aria-readonly` and cancels the click.
 - ARIA: native `<input type="checkbox">` is the source of truth. No `aria-checked` is set on it: the checked state comes from `checked`, and the mixed state from the `indeterminate` DOM property, which browsers expose as mixed (an `aria-checked` on a native checkbox conflicts with its real state, axe `aria-conditional-attr`). The wrapping `<span>` is decorative.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons + borders), including disabled state.
@@ -162,7 +165,7 @@ Both marks stay in the DOM, stacked in the box, and switch on `data-state`, so a
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

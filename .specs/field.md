@@ -4,7 +4,7 @@ category: input
 structure: composition
 status: implemented
 spec_version: 16
-checksum: 763e862f7866b06e8987c9b026efe19b6043a1ce4fe264e3ec3a99fa88c7c5a1
+checksum: 702cde933c55a1357a6a067d96e2bf332ccf8fb6c239da62756066b9e64cf19a
 created: 2026-11-10
 last_updated: 2026-12-18
 ---
@@ -27,7 +27,7 @@ One composable form field that wraps **any** control (`Input`, `Textarea`, `Sele
 ## When NOT to use
 
 - A control with no visible label inside a toolbar or a table cell: render the control alone with an `aria-label`.
-- A group of mutually exclusive cards with icons: use `radio-group` with `type="card"`.
+- A group of mutually exclusive cards with icons: use `radio-group` with `variant="card"`.
 - A static key/value read-out: use `key-value-list`.
 
 ## Related
@@ -207,37 +207,37 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 
 ## Motion & Animations
 
-| Trigger                 | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ----------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| choice card hover/focus | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| collapsible set chevron | `transition duration-fast-02 ease-productive-entrance`, the chevron turns 90° (`rtl:` -90°) | `fast-02` | `motion-reduce:transition-none` |
-| collapsible set open / close | Vue `<Transition>` on the `v-show` group: `transition-all` from `grid-rows-[0fr]` to `grid-rows-[1fr]`, its child fading `opacity-0` to `opacity-100` with `*:transition-opacity` (the inline disclosure fold), `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none` |
+| Trigger                      | Animation / Transition                                                                                                                                                                                                                                                       | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| choice card hover/focus      | `transition-colors duration-moderate-01 ease-productive-entrance`                                                                                                                                                                                                            | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| collapsible set chevron      | `transition duration-fast-02 ease-productive-entrance`, the chevron turns 90° (`rtl:` -90°)                                                                                                                                                                                  | `fast-02`                                              | `motion-reduce:transition-none` |
+| collapsible set open / close | Vue `<Transition>` on the `v-show` group: `transition-all` from `grid-rows-[0fr]` to `grid-rows-[1fr]`, its child fading `opacity-0` to `opacity-100` with `*:transition-opacity` (the inline disclosure fold), `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02`                                              | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region                | Token (TOKENS.md)                                               |
-| --------------------- | --------------------------------------------------------------- |
-| field gap             | `var(--spacing-xs)`                                             |
-| group gap             | `var(--spacing-lg)`                                             |
+| Region                | Token (TOKENS.md)                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| field gap             | `var(--spacing-xs)`                                                                                          |
+| group gap             | `var(--spacing-lg)`                                                                                          |
 | set gap               | `var(--spacing-md)` through `--field-set-gap` (`var(--spacing-sm)` after a legend followed by a description) |
-| content gap           | `var(--spacing-2xs)`                                            |
-| label typography      | `.text-label-sm`                                                |
-| legend typography     | `.text-label-md`                                                |
-| legend gap            | `var(--spacing-2xs)` before a `Field.Description`, `var(--spacing-md)` before anything else |
-| title typography      | `.text-body-sm`                                                 |
-| label text            | `var(--text-default)`                                           |
-| muted text            | `var(--text-muted)`                                             |
-| required marker       | `var(--text-default)`                                           |
-| error text            | `var(--text-danger)`                                            |
-| card border           | `var(--border-muted)`                                           |
-| card selected border  | `var(--border-selected)`                                        |
-| card selected surface | `var(--primary-selected)` (the RadioGroup card's selected fill) |
-| card surface          | `var(--bg-surface)`                                             |
-| card hover            | `var(--bg-hover)`                                               |
-| card shape            | `var(--shape-button)`                                           |
-| card padding          | `var(--spacing-sm)`                                             |
-| separator line        | `var(--border-default)`                                         |
-| focus ring            | `var(--ring-color)`                                             |
+| content gap           | `var(--spacing-2xs)`                                                                                         |
+| label typography      | `.text-label-sm`                                                                                             |
+| legend typography     | `.text-label-md`                                                                                             |
+| legend gap            | `var(--spacing-2xs)` before a `Field.Description`, `var(--spacing-md)` before anything else                  |
+| title typography      | `.text-body-sm`                                                                                              |
+| label text            | `var(--text-default)`                                                                                        |
+| muted text            | `var(--text-muted)`                                                                                          |
+| required marker       | `var(--text-default)`                                                                                        |
+| error text            | `var(--text-danger)`                                                                                         |
+| card border           | `var(--border-muted)`                                                                                        |
+| card selected border  | `var(--border-selected)`                                                                                     |
+| card selected surface | `var(--primary-selected)` (the RadioGroup card's selected fill)                                              |
+| card surface          | `var(--bg-surface)`                                                                                          |
+| card hover            | `var(--bg-hover)`                                                                                            |
+| card shape            | `var(--shape-button)`                                                                                        |
+| card padding          | `var(--spacing-sm)`                                                                                          |
+| separator line        | `var(--border-default)`                                                                                      |
+| focus ring            | `var(--ring-color)`                                                                                          |
 
 ## Theme gaps
 
@@ -281,7 +281,7 @@ The field's examples live in `packages/ui/examples/field/` and render on the doc
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

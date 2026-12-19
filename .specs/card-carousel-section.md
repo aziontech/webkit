@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: cd139d78777258959e3593638546694b8119d1d9993cbc60044431b47d1df06b
+checksum: 17c872689d7afb04427b2f2c167f8abfe6f617ae97cf35cf22a462a86a071e7d
 created: 2026-11-12
 last_updated: 2026-12-17
 ---
@@ -109,7 +109,7 @@ It is a page section (the site places it from a `{ _id: 'card-carousel-section',
 
 | Trigger                   | Animation / Transition                                                                                      | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                     |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------- |
-| linked card hover         | `transition-transform duration-moderate-02 ease-expressive-entrance` on the arrow                         | catalog duration and easing                            | `motion-reduce:transition-none`             |
+| linked card hover         | `transition-transform duration-moderate-02 ease-expressive-entrance` on the arrow                           | catalog duration and easing                            | `motion-reduce:transition-none`             |
 | linked card hover         | `transition-colors duration-fast-02 ease-productive-entrance` on the link label                             | catalog duration and easing                            | `motion-reduce:transition-none`             |
 | linked card hover / focus | `transition-colors duration-moderate-01 ease-productive-entrance` on the card fill (`LINKED_SURFACE_CLASS`) | catalog duration and easing                            | `motion-reduce:transition-none`             |
 | step control pressed      | the carousel's native smooth scroll                                                                         | owned by `carousel`                                    | `motion-reduce:scroll-auto` (in `carousel`) |
@@ -145,7 +145,7 @@ It is a page section (the site places it from a `{ _id: 'card-carousel-section',
 - Visible focus: card links draw `focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-(--ring-color)` around the whole card (the shared `STRETCHED_LINK_CLASS`), and the card fills with `var(--bg-hover)` while its link has focus; the controls and track carry the carousel's ring.
 - Contrast ≥4.5:1: copy is `var(--text-muted)` on `var(--bg-surface)`; the link label is `var(--text-muted)` at rest; the arrow is `var(--primary)`, the logo orange as a decorative glyph.
 - `motion-reduce:transition-none` on every transition; the track never auto-advances (WCAG 2.2.2 does not apply).
-- Touch target ≥40×40 px: the controls are 40×40; a card link spans its whole card.
+- Touch target: the controls are 40×40; a card link spans its whole card.
 
 ## Internationalization
 
@@ -187,7 +187,7 @@ It is a page section (the site places it from a `{ _id: 'card-carousel-section',
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

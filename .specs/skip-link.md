@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 2
 template: 2
-checksum: 2a0a1ed67dfaa82043880285ce9a019382436c3be8f40535a53ebd957c29f13d
+checksum: 934b7d73b27159a547b82dd2dfbfbbdedad63072327af2342c460f081a958652
 created: 2026-11-16
 last_updated: 2026-12-04
 ---
@@ -107,7 +107,7 @@ The link appears and disappears instantly on focus and blur; no transition or an
 ## Accessibility (WCAG 2.1 AA)
 
 - Pattern: a native `a href` (no ARIA role); its accessible name is the visible label. It is the first focusable element so it is reached by the first `Tab` (WCAG 2.4.1 Bypass Blocks).
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`; the link is fully shown on any focus (`:focus`), so it is never focused while invisible (WCAG 2.4.7), and the border keeps the outline in forced-colors mode.
+- Visible focus: `focus-ring-offset`; the link is fully shown on any focus (`:focus`), so it is never focused while invisible (WCAG 2.4.7), and the border keeps the outline in forced-colors mode.
 - Keyboard map: `Tab` (first in the page) focuses and reveals it; `Enter` activates: the page jumps to the target and focus moves into it; `Tab` from there continues inside the main content; `Shift+Tab` / moving focus away hides it again.
 - ARIA: none needed; the hidden state is visual only (clipped, not `display: none`, not `aria-hidden`), so screen readers list it.
 - Contrast: `--text-default` on `--bg-surface` ≥ 4.5:1 in light and dark; the ring token ≥ 3:1 against `--bg-canvas`.
@@ -156,7 +156,7 @@ The link appears and disappears instantly on focus and blur; no transition or an
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

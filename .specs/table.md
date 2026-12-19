@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: f3ea96f5884e4827e5ce0a198cf1f0d2843831cf87475ea514f74d90f66dd083
+checksum: d2040a281842091c9e576dd953b2fe9580a885ab2b461c3889ac612e6b048af8
 created: 2026-06-16
 last_updated: 2026-12-15
 ---
@@ -40,7 +40,7 @@ The table's parts and its markup-only root. Compose the anatomy by hand (`Table.
 - A short titled preview of a longer listing on a marketing page: use `listing-table-section`.
 - A feature-by-feature comparison of Azion with a competitor: use `competitor-comparison-section`.
 - Rows of mixed content (media, title, description, actions) that do not share columns: use `item`.
-- A grid of selectable cards or options: use `radio-group` with `type="card"`.
+- A grid of selectable cards or options: use `radio-group` with `variant="card"`.
 - The same records as a grid of cards: use `card-list` (same collection, card layout).
 
 ## Related
@@ -244,13 +244,13 @@ Sort comes from `Table.HeadCell` (`sort`) and row clicks fall through on `Table.
 
 ## Motion & Animations
 
-| Trigger                            | Animation / Transition                                                 | Token  | Reduced-motion fallback         |
-| ---------------------------------- | ---------------------------------------------------------------------- | ------ | ------------------------------- |
-| row hover / selected               | `transition-colors duration-moderate-01 ease-productive-entrance`      | inline | `motion-reduce:transition-none` |
-| sortable header hover              | `transition-colors duration-moderate-01 ease-out`                      | inline | `motion-reduce:transition-none` |
-| grip hover                         | `transition-colors duration-moderate-01 ease-out`                      | inline | `motion-reduce:transition-none` |
+| Trigger                            | Animation / Transition                                               | Token  | Reduced-motion fallback         |
+| ---------------------------------- | -------------------------------------------------------------------- | ------ | ------------------------------- |
+| row hover / selected               | `transition-colors duration-moderate-01 ease-productive-entrance`    | inline | `motion-reduce:transition-none` |
+| sortable header hover              | `transition-colors duration-moderate-01 ease-out`                    | inline | `motion-reduce:transition-none` |
+| grip hover                         | `transition-colors duration-moderate-01 ease-out`                    | inline | `motion-reduce:transition-none` |
 | column slide while a column moves  | `transition-transform duration-moderate-01 ease-productive-entrance` | inline | `motion-reduce:transition-none` |
-| live dot (`TableLiveButton`, live) | `animate-status-pulse`                                                 | inline | `motion-reduce:animate-none`    |
+| live dot (`TableLiveButton`, live) | `animate-status-pulse`                                               | inline | `motion-reduce:animate-none`    |
 
 The root itself is static. `TableFilter` animates through the `FilterMenu` or `PropertyFilter` it hosts (owned by those specs); DataTable's own motion (body enter, row drag) is in [`data-table`](./data-table.md).
 
@@ -288,7 +288,7 @@ The root itself is static. `TableFilter` animates through the `FilterMenu` or `P
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on the sort button and any interactive cell content.
+- Visible focus: the sort button is an `IconButton` with `focus-ring-offset`, a link cell draws `focus-ring`, and other interactive cell content keeps its own focus ring.
 - Keyboard map: `Tab` focuses the sort button of each sortable column (one tab stop per column, as in the APG sortable table: the header cell itself is not focusable and carries `aria-sort`) and interactive cell content; `Enter`/`Space` on the sort button moves the sort one step (ascending, descending, then unsorted); on a movable column `Tab` reaches the grip before the sort button, and `Arrow Left` / `Arrow Right` (inline start / inline end, so they swap under `rtl`) and `Home` / `End` on it ask to move the column (`move-keydown`); row click is mouse/touch (no keyboard trap). Body rows are not focusable, so `row-click` is never the only way to open a record: the principal column carries a real link or button (`TableCellLink`, or the `cell-<id>` slot with an anchor, as the Default example does), which keyboard and screen-reader users reach instead (WCAG 2.1.1).
 - ARIA and markup (`CODE_QUALITY.md` § 3.10, decision R1-TABLE-1): the parts are native table elements. The grid element inside the scroll viewport (testid `<testid>__table`) is a `table`, not the root: the root also holds the toolbar band, the focusable scroll viewport and the footer, none of which may sit inside a `table`. Every `aria-*` attribute passed to `Table` (`aria-label`, `aria-labelledby`, `aria-describedby`…) is forwarded to that element; every other attribute stays on the root. `table-caption` is a `caption` that names the table, and the `table` also takes `aria-labelledby` to it unless the consumer names it with `aria-label`/`aria-labelledby`. The default slot is the table's content, so it holds `TableCaption`, `TableHeader` and `TableBody` only; anything else goes in `footer` or around the `Table`. `table-header` is a `thead`, `table-body` a `tbody`, `table-row` a `tr`, `table-head-cell` a `th` with `aria-sort` when sortable, `table-cell` a `td`; `table-footer` stays a `div` (it hosts pagination or an action, not rows); selected rows set `aria-selected`. Every part keeps its flex layout (`display: flex` on the native element), so column sizing, sticky header, frozen columns and stacked rows render as before.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including muted header text.
@@ -361,7 +361,7 @@ This component has no `type`/`size` on its root, so the canonical Types/Sizes ex
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

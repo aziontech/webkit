@@ -3,7 +3,7 @@ name: settings-group
 category: layout
 structure: monolithic
 status: implemented
-checksum: f53e36295434b87fba715f4b590514b53e04a72c233854d9533b378af0658bd7
+checksum: 3cdd47d5ce6a227d1001a7e768ddec5fd9211e342cf540c7ca1c3e5a914328d4
 spec_version: 13
 template: 2
 created: 2026-11-10
@@ -121,13 +121,13 @@ A band of a settings page: an h2 with a `Hint` glyph that opens the one-sentence
 
 ## Motion & Animations
 
-| Trigger                  | Animation / Transition                                                          | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| copy-link reveal         | `transition-opacity duration-fast-02 ease-productive-entrance`                  | semantic                                               | `motion-reduce:transition-none` |
-| disclosure hover         | `transition-colors duration-fast-02 ease-productive-entrance`                   | semantic                                               | `motion-reduce:transition-none` |
-| chevron rotate           | `transition-transform duration-fast-02 ease-productive-entrance`                 | semantic                                               | `motion-reduce:transition-none` |
-| body unfold (grid track) | `transition-all duration-moderate-02 ease-expressive-entrance` | semantic                                               | `motion-reduce:transition-none` |
-| body fade and lift       | `transition duration-moderate-02 ease-expressive-entrance`  | semantic                                               | `motion-reduce:transition-none` |
+| Trigger                  | Animation / Transition                                           | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| copy-link reveal         | `transition-opacity duration-fast-02 ease-productive-entrance`   | semantic                                               | `motion-reduce:transition-none` |
+| disclosure hover         | `transition-colors duration-fast-02 ease-productive-entrance`    | semantic                                               | `motion-reduce:transition-none` |
+| chevron rotate           | `transition-transform duration-fast-02 ease-productive-entrance` | semantic                                               | `motion-reduce:transition-none` |
+| body unfold (grid track) | `transition-all duration-moderate-02 ease-expressive-entrance`   | semantic                                               | `motion-reduce:transition-none` |
+| body fade and lift       | `transition duration-moderate-02 ease-expressive-entrance`       | semantic                                               | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -147,7 +147,7 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the copy-link and the disclosure button (plus `ring-offset` on the disclosure).
+- Visible focus: `focus-ring` on the copy-link and `focus-ring-offset` on the disclosure button.
 - Keyboard map: `Tab` reaches the copy-link, the disclosure, the `hint` glyph, the `info` slot's controls and then the body; `Enter`/`Space` toggles the disclosure.
 - ARIA: the `info` slot sits outside the h2, so its button's name never joins the heading's name or the disclosure's; name it after the topic (`Help: Advanced`).
 - ARIA: the disclosure is a `button` inside the h2 with `aria-expanded` and `aria-controls` pointing at the body (`useId`); a folded body is `inert` and `aria-hidden`. The copy-link button is named "Copy section link" and described by its heading (`aria-describedby` on the h2 id), so its name never repeats the band label: on a collapsible band named "Advanced" the disclosure is the one control whose name holds "Advanced", and a voice command or a test that asks for that name finds one control (F12-PV-7, console review V2.1); after a successful copy its glyph turns into a check and its name into "Link copied" for two seconds, then both return.
@@ -200,7 +200,7 @@ _none_
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

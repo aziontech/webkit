@@ -6,7 +6,7 @@ status: implemented
 spec_version: 5
 created: 2026-11-04
 last_updated: 2026-12-11
-checksum: 6732ad8fb682f941e03ad8932ae277ae9155bba92967bad236731e8f3fce0a46
+checksum: 98950c07684558e04d6ea7d81f6584058d5fba99097b04369e0066f6f18e28a1
 template: 2
 ---
 
@@ -91,8 +91,8 @@ The investors band: a centered section title over a two-column bento grid where 
 | Trigger                               | Animation / Transition                                                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
 | ------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
 | hover / focus fill on a cell          | `before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:before:transition-none` |
-| hover / focus lift of the mark        | `transition-transform duration-moderate-01 ease-productive-entrance`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| hover / focus reveal of the link line | `transition duration-moderate-01 ease-productive-entrance`          | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| hover / focus lift of the mark        | `transition-transform duration-moderate-01 ease-productive-entrance`                    | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| hover / focus reveal of the link line | `transition duration-moderate-01 ease-productive-entrance`                              | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 
 ## Tokens
 
@@ -117,12 +117,12 @@ The investors band: a centered section title over a two-column bento grid where 
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: each cell link carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset` and shows the same reveal as hover.
+- Visible focus: each cell link carries `focus-ring-inset` and shows the same reveal as hover.
 - Keyboard map: `Tab` moves between investor links; `Enter` follows one (opens in a new tab).
 - ARIA: the band is a `<section>` named by its title (`aria-label`); each link's accessible name is "`linkLabel`, `name` (opens in a new tab)", or "`name` (opens in a new tab)" when `linkLabel` is empty; the revealed line is `aria-hidden` since the name already carries it; the two theme marks share the investor's name as `alt`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): link line `var(--text-default)` on `var(--bg-hover)`.
 - `motion-reduce:transition-none motion-reduce:transform-none` on every transition above.
-- Touch target ≥40×40 px: each link is a full 12rem-tall cell.
+- Touch target: each link is a full 12rem-tall cell.
 
 ## Internationalization
 
@@ -135,7 +135,7 @@ The investors band: a centered section title over a two-column bento grid where 
 ## Right-to-left
 
 - Layout: logical utilities only; the two-column grid mirrors under `dir="rtl"`.
-- Icons: the arrow-up-right glyph and the investor marks are not mirrored.
+- Icons: the `az-arrow-up-right` glyph is mirrored under `dir="rtl"` by the stylesheet; the investor marks are not mirrored.
 - Keyboard: no arrow-key handling; `Tab` order follows the grid.
 - User data: investor names render as given.
 
@@ -166,7 +166,7 @@ The investors band: a centered section title over a two-column bento grid where 
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

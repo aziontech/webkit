@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: 1ee891bbbaddb30c9410908c74bbd7c84e2b2c84634231b43c45355461e617b2
+checksum: 24f91264ab9a5dca5b2f378dee41f544067fed6f690a67cd771ce1998fcd5e02
 created: 2026-06-26
 last_updated: 2026-12-18
 ---
@@ -17,7 +17,9 @@ last_updated: 2026-12-18
 
 ## Purpose
 
-Overlay menu that opens from a consumer-supplied trigger and renders a list of selectable options grouped into named sections. The root `DropdownMenu` owns open/closed state, positioning (the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback), focus return, and keyboard navigation; `DropdownMenu.Trigger` wires `aria-haspopup`/`aria-expanded`/`aria-controls` onto whatever element the consumer passes through its slot; `DropdownMenu.Group` groups options under an optional label; `DropdownMenu.Item` (the shadcn / Radix name) is the selectable row with leading/trailing/command affordances, and with `type="checkbox"`, `type="switch"` or `type="radio"` it becomes a checkable item (`menuitemcheckbox` / `menuitemradio`). `DropdownMenu.Sub`, `DropdownMenu.SubTrigger` and `DropdownMenu.SubContent` nest a sub-menu that opens on hover or with `ArrowRight` and nests to any depth. Replaces and removes the legacy monolithic input `dropdown` and the previous `dropdown-menu` composition: there is one `DropdownMenu` in the project, in `navigation/`.
+Overlay menu that opens from a consumer-supplied trigger and renders a list of selectable options grouped into named sections. The root `DropdownMenu` owns open/closed state, positioning, focus return and keyboard navigation; `DropdownMenu.Trigger` wires `aria-haspopup`/`aria-expanded`/`aria-controls` onto whatever element the consumer passes through its slot; `DropdownMenu.Group` groups options under an optional label; `DropdownMenu.Item` (the shadcn / Radix name) is the selectable row with leading/trailing/command affordances, and with `type="checkbox"`, `type="switch"` or `type="radio"` it becomes a checkable item (`menuitemcheckbox` / `menuitemradio`). `DropdownMenu.Sub`, `DropdownMenu.SubTrigger` and `DropdownMenu.SubContent` nest a sub-menu that opens on hover or with `ArrowRight` and nests to any depth. Replaces and removes the legacy monolithic input `dropdown` and the previous `dropdown-menu` composition: there is one `DropdownMenu` in the project, in `navigation/`.
+
+**Positioning.** The panel is placed by the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning it is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback.
 
 ## When to use
 
@@ -271,12 +273,12 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
 
 ## Motion & Animations
 
-| Trigger                        | Animation / Transition                                  | Token (see `contributing/docs/TOKENS.md` § Animations)     | Reduced-motion fallback                |
-| ------------------------------ | ------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------- |
-| panel open                     | `animate-popup-scale-in` (origin from `--popup-origin`) | semantic (`moderate-01` · `productive-entrance`)           | `motion-reduce:animate-none` (instant) |
-| panel close                    | `animate-popup-scale-out`                               | semantic (`fast-02` · `productive-exit`)                   | `motion-reduce:animate-none` (instant) |
-| option hover / selected change | `transition-colors duration-moderate-01 ease-productive-entrance`       | inline (matches catalog)                                   | `motion-reduce:transition-none`        |
-| switch item on / off           | thumb `transition-transform duration-moderate-01`     | inline (a lighter `Switch`: no ease, instant track colour) | `motion-reduce:transition-none`        |
+| Trigger                        | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations)     | Reduced-motion fallback                |
+| ------------------------------ | ----------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------- |
+| panel open                     | `animate-popup-scale-in` (origin from `--popup-origin`)           | semantic (`moderate-01` · `productive-entrance`)           | `motion-reduce:animate-none` (instant) |
+| panel close                    | `animate-popup-scale-out`                                         | semantic (`fast-02` · `productive-exit`)                   | `motion-reduce:animate-none` (instant) |
+| option hover / selected change | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                                   | `motion-reduce:transition-none`        |
+| switch item on / off           | thumb `transition-transform duration-moderate-01`                 | inline (a lighter `Switch`: no ease, instant track colour) | `motion-reduce:transition-none`        |
 
 ## Tokens
 
@@ -320,7 +322,7 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on trigger and option.
+- Visible focus: `focus-ring-inset` on every item; the trigger is the host control and keeps its own focus ring.
 - Keyboard map:
   - On the trigger: `Enter` / `Space` opens the panel and focuses the first enabled option; `Down` opens and focuses the first option; `Up` opens and focuses the last option.
   - On a sub-trigger: `ArrowRight` (`ArrowLeft` under rtl), `Enter` or `Space` opens the sub-menu and focuses its first enabled item.
@@ -332,7 +334,7 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including the disabled state (validated via `--text-disabled` token).
 - `motion-reduce:animate-none` on `animate-popup-scale-*`; `motion-reduce:transition-none` on `transition-colors` for hover/selected states.
 - Teleported panel: the `role="menu"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it lays out and is announced in the provider's direction and language although it renders under `body`.
-- Touch target ≥40×40 px on the trigger; option and sub-menu rows are 32 px tall on a fine pointer and 44 px (`pointer-coarse:min-h-11`) on a coarse pointer, full-row click targets whose fills stay inset 1 px so two filled rows never touch.
+- Touch target: the trigger is the host control and keeps its own target; option and sub-menu rows are 32 px tall on a fine pointer and 44 px (`pointer-coarse:min-h-11`) on a coarse pointer, full-row click targets whose fills stay inset 1 px so two filled rows never touch.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): renders a plain item.
 - A `target="_blank"` link is announced with the `common.newTab` hint; the glyph is `aria-hidden`.
 - Disabled items: `aria-disabled="true"` (never native `disabled`); per the WAI-ARIA menu pattern a disabled item stays focusable, and one with a `disabledReason` is described by the reason (`aria-describedby` to a visually hidden span, plus `title`).
@@ -392,7 +394,7 @@ Labels come from the consumer (`label` props, `items` and slots); the one built-
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

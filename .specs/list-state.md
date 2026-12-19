@@ -3,7 +3,7 @@ name: list-state
 category: feedback
 structure: monolithic
 status: implemented
-checksum: 8a28acb9e856acefe2dafe11b1371e358e5095ec0451e94def33e4cfd3555f67
+checksum: e1a26a014ec0e2af48a6ac5313aadf465a53e766d3566455acdfbe5cc7d38546
 stability: preview
 spec_version: 3
 template: 2
@@ -20,10 +20,7 @@ MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and Data
 rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7). It takes the contract's props (`loading`, `error`, `moreRows`,
 `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `noMatchDescription`) plus the number of rows the list shows
 (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it
-and announces it through the page's one live region (`useAnnouncer`, through the shared
-`useListState` composable in `src/composables/use-list-state`, delivered with this part:
-`useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only
-`view` (`loading`, `error`, `empty`, `no-match` or `ready`) and speaks each change). It shows, in this order: the loading row, the failed row with Try again
+and announces it through the page's one live region. It shows, in this order: the loading row, the failed row with Try again
 (`retry`), the no-data or no-match message (the no-match one with the host's way out, such as Clear
 search or Clear filters, in the `no-match-actions` slot), and after the rows the loading-more row or a Load more
 button (`load-more`). It fetches nothing: the app owns the data and answers the two events.
@@ -39,6 +36,8 @@ Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the picke
 no-match block with Clear filters renders through it (run R2, `no-match-actions`); `DataTableLoadMore` keeps
 its scroll-triggered loading and its end line, which a click-only part does not cover, and is the
 one load-more part a virtual table uses.
+
+**Logic.** The decision lives in the shared `useListState` composable, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` (`loading`, `error`, `empty`, `no-match` or `ready`) and speaks each change through `useAnnouncer`.
 
 ## When to use
 
@@ -61,16 +60,16 @@ one load-more part a virtual table uses.
 
 ### ListState or EmptyState
 
-| You have                                                                 | Use                                                         |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| A list whose state depends on `loading`, `error`, a row count or a search | `ListState` (it decides, renders and announces the state)  |
-| A search or filter over a list that matched nothing                       | `ListState` with `filtered` and `no-match-actions`          |
-| A list that failed to load                                                | `ListState` with `error` and a `retry` listener (Try again)|
-| Placeholder rows that keep the list's shape while it loads                | `ListState`'s `loading` slot holding `Skeleton` rows        |
-| A list's no-data state that needs a Create action                         | the `empty` slot holding an `EmptyState` with `role="none"`  |
-| A whole page with nothing yet (first run), or a not-found page            | `EmptyState`                                                |
-| A region that is not a list (a chart box, a chat before its first message) | `EmptyState`                                               |
-| A Table or DataTable whose first-run empty needs its own call to action   | `EmptyState` in the table's `#empty` slot                   |
+| You have                                                                   | Use                                                         |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| A list whose state depends on `loading`, `error`, a row count or a search  | `ListState` (it decides, renders and announces the state)   |
+| A search or filter over a list that matched nothing                        | `ListState` with `filtered` and `no-match-actions`          |
+| A list that failed to load                                                 | `ListState` with `error` and a `retry` listener (Try again) |
+| Placeholder rows that keep the list's shape while it loads                 | `ListState`'s `loading` slot holding `Skeleton` rows        |
+| A list's no-data state that needs a Create action                          | the `empty` slot holding an `EmptyState` with `role="none"` |
+| A whole page with nothing yet (first run), or a not-found page             | `EmptyState`                                                |
+| A region that is not a list (a chart box, a chat before its first message) | `EmptyState`                                                |
+| A Table or DataTable whose first-run empty needs its own call to action    | `EmptyState` in the table's `#empty` slot                   |
 
 EmptyState is the block (adornment, title, description, actions) and decides nothing. ListState is
 the state of a list: it reads the list's values, picks one state, draws it (with an EmptyState at
@@ -132,24 +131,24 @@ the state of a list: it reads the list's values, picks one state, draws it (with
 
 ## Props
 
-| Prop                 | Type                  | Default    | Required | JSDoc                                                                                                                      |
-| -------------------- | --------------------- | ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `loading`            | `boolean`             | `false`    | false    | The list is loading: the loading row (or the `loading` slot) stands in for every other state.                              |
-| `loadingLabel`       | `string`              | `''`       | false    | Text of the loading row and of its announcement. Empty uses the locale catalog.                                            |
-| `error`              | `string`              | `''`       | false    | Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`.                     |
-| `errorTitle`         | `string`              | `''`       | false    | Title of the failed state at `medium`, such as what failed to load. Empty uses the locale catalog.                         |
-| `moreRows`           | `boolean`             | `false`    | false    | More rows exist after the last one: a Load more button emits `load-more`.                                                  |
-| `loadingMore`        | `boolean`             | `false`    | false    | The next rows are loading: a loading-more row replaces the Load more button.                                               |
-| `moreCount`          | `number`              | `0`        | false    | Rows the next load brings. Above zero the button reads Load N more; zero reads Load more.                                  |
-| `emptyTitle`         | `string`              | `''`       | false    | Title shown when the list has no rows and no search narrows it. Empty uses the locale catalog.                             |
-| `emptyDescription`   | `string`              | `''`       | false    | Supporting line under the empty title.                                                                                     |
-| `emptyIcon`          | `string`              | `''`       | false    | Azion icon class of the empty state at `medium`, such as `az az-comments`. Empty shows no adornment.                       |
-| `noMatch`            | `string`              | `''`       | false    | Text shown when a search or filter leaves no rows. Empty uses the locale catalog.                                          |
-| `noMatchDescription` | `string`              | `''`       | false    | Supporting line under the no-match text, such as how to widen the search.                                                  |
-| `count`              | `number`              | `0`        | false    | Rows the list shows now. Zero shows the empty or no-match state; a change while filtered is announced as a result count.   |
-| `filtered`           | `boolean`             | `false`    | false    | A search or filter narrows the list, so zero rows reads as no match and a new count is announced.                          |
-| `headingLevel`       | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | false | Heading level of the state titles at `medium`: 2 under the page heading, 3 inside a section or card with its own h2. |
-| `size`               | `'small' \| 'medium'` | `'medium'` | false    | Size token: `small` is one line per state for a picker panel, `medium` the centred `EmptyState` block for a table or tree. |
+| Prop                 | Type                         | Default    | Required | JSDoc                                                                                                                      |
+| -------------------- | ---------------------------- | ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `loading`            | `boolean`                    | `false`    | false    | The list is loading: the loading row (or the `loading` slot) stands in for every other state.                              |
+| `loadingLabel`       | `string`                     | `''`       | false    | Text of the loading row and of its announcement. Empty uses the locale catalog.                                            |
+| `error`              | `string`                     | `''`       | false    | Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`.                     |
+| `errorTitle`         | `string`                     | `''`       | false    | Title of the failed state at `medium`, such as what failed to load. Empty uses the locale catalog.                         |
+| `moreRows`           | `boolean`                    | `false`    | false    | More rows exist after the last one: a Load more button emits `load-more`.                                                  |
+| `loadingMore`        | `boolean`                    | `false`    | false    | The next rows are loading: a loading-more row replaces the Load more button.                                               |
+| `moreCount`          | `number`                     | `0`        | false    | Rows the next load brings. Above zero the button reads Load N more; zero reads Load more.                                  |
+| `emptyTitle`         | `string`                     | `''`       | false    | Title shown when the list has no rows and no search narrows it. Empty uses the locale catalog.                             |
+| `emptyDescription`   | `string`                     | `''`       | false    | Supporting line under the empty title.                                                                                     |
+| `emptyIcon`          | `string`                     | `''`       | false    | Azion icon class of the empty state at `medium`, such as `az az-comments`. Empty shows no adornment.                       |
+| `noMatch`            | `string`                     | `''`       | false    | Text shown when a search or filter leaves no rows. Empty uses the locale catalog.                                          |
+| `noMatchDescription` | `string`                     | `''`       | false    | Supporting line under the no-match text, such as how to widen the search.                                                  |
+| `count`              | `number`                     | `0`        | false    | Rows the list shows now. Zero shows the empty or no-match state; a change while filtered is announced as a result count.   |
+| `filtered`           | `boolean`                    | `false`    | false    | A search or filter narrows the list, so zero rows reads as no match and a new count is announced.                          |
+| `headingLevel`       | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2`        | false    | Heading level of the state titles at `medium`: 2 under the page heading, 3 inside a section or card with its own h2.       |
+| `size`               | `'small' \| 'medium'`        | `'medium'` | false    | Size token: `small` is one line per state for a picker panel, `medium` the centred `EmptyState` block for a table or tree. |
 
 ## Events
 
@@ -199,14 +198,14 @@ the state of a list: it reads the list's values, picks one state, draws it (with
 
 ## Tokens
 
-| Region            | Token (TOKENS.md)                                                                                                                                                                                                                                                                                                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| small row         | `min-h-8`, padding `var(--spacing-xs)`, gap `var(--spacing-xs)`                                                                                                                                                                                                                                                                                                                      |
-| small text        | `.text-body-sm`, `var(--text-muted)`; the error message `var(--text-default)`                                                                                                                                                                                                                                                                                                        |
-| small error glyph | `az az-circle-alert`, `var(--danger-mark)`                                                                                                                                                                                                                                                                                                                                           |
+| Region            | Token (TOKENS.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| small row         | `min-h-8`, padding `var(--spacing-xs)`, gap `var(--spacing-xs)`                                                                                                                                                                                                                                                                                                                                                                                                                |
+| small text        | `.text-body-sm`, `var(--text-muted)`; the error message `var(--text-default)`                                                                                                                                                                                                                                                                                                                                                                                                  |
+| small error glyph | `az az-circle-alert`, `var(--danger-mark)`                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | medium block      | `EmptyState` `size="small"` (ListState's `medium` is EmptyState's `small`, on purpose: it sits inside a list's frame); failed `severity="danger"` with `az az-circle-alert`, `errorTitle` over the message and a `secondary` small Try again (`az az-refresh`), the same anatomy as DataTable's failed load; no data `emptyIcon` as its adornment (none when empty); no match with no adornment, `noMatchDescription` as its description and `no-match-actions` as its actions |
-| load more row     | top divider `border-t` `var(--border-default)` across the row, padding `var(--spacing-2xs)` on every side, a full-width `Button` `ghost` `small` (`w-full`)                                                                                                                                                                                                                         |
-| focus ring (root) | `focus-visible:ring-2 ring-inset ring-(--ring-color)`                                                                                                                                                                                                                                                                                                                                |
+| load more row     | top divider `border-t` `var(--border-default)` across the row, padding `var(--spacing-2xs)` on every side, a full-width `Button` `ghost` `small` (`w-full`)                                                                                                                                                                                                                                                                                                                    |
+| focus ring (root) | `focus-ring-inset`                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ## Theme gaps
 
@@ -233,17 +232,17 @@ _None._
 
 ## Internationalization
 
-| Key                     | English source                                                                                           | Override prop  |
-| ----------------------- | -------------------------------------------------------------------------------------------------------- | -------------- |
-| `listState.loading`     | `Loading`                                                                                                | `loadingLabel` |
-| `listState.loadingMore` | `Loading more` (spoken by the Load more button when `loadingMore` turns on)                              | —              |
-| `listState.errorTitle`  | `Could not load the list` (the `medium` title over the `error` message; `small` shows the message alone) | `errorTitle`   |
-| `listState.retry`       | `Try again`                                                                                              | `error` slot   |
-| `listState.loadMore`    | `Load more`                                                                                              | —              |
-| `listState.loadMoreCount` | `Load {count} more` (when `moreCount` is above zero)                                                   | `moreCount`    |
-| `listState.emptyTitle`  | `No items`                                                                                               | `emptyTitle`   |
-| `listState.noMatch`     | `No matches`                                                                                             | `noMatch`      |
-| `listState.count`       | `{ one: '{count} result', other: '{count} results' }`                                                    | —              |
+| Key                       | English source                                                                                           | Override prop  |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- | -------------- |
+| `listState.loading`       | `Loading`                                                                                                | `loadingLabel` |
+| `listState.loadingMore`   | `Loading more` (spoken by the Load more button when `loadingMore` turns on)                              | —              |
+| `listState.errorTitle`    | `Could not load the list` (the `medium` title over the `error` message; `small` shows the message alone) | `errorTitle`   |
+| `listState.retry`         | `Try again`                                                                                              | `error` slot   |
+| `listState.loadMore`      | `Load more`                                                                                              | —              |
+| `listState.loadMoreCount` | `Load {count} more` (when `moreCount` is above zero)                                                     | `moreCount`    |
+| `listState.emptyTitle`    | `No items`                                                                                               | `emptyTitle`   |
+| `listState.noMatch`       | `No matches`                                                                                             | `noMatch`      |
+| `listState.count`         | `{ one: '{count} result', other: '{count} results' }`                                                    | —              |
 
 - Formatting: `listState.count` is a plural forms object; `useTranslate` picks the form with
   `Intl.PluralRules` and writes `{count}` with `Intl.NumberFormat`, both in the provider locale.
@@ -305,7 +304,7 @@ _None._
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Variants + Sizes + state examples (`Loading`, `Disabled`) for the props the component actually declares, unless the spec's "Examples" section explicitly justifies the addition. Do not split Variants/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

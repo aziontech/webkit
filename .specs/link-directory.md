@@ -4,7 +4,7 @@ category: marketing
 structure: composition
 status: implemented
 spec_version: 5
-checksum: 0182ed6dc14f33732f4345be3760a84c232a0d1e4763d7b1bbd315472932749b
+checksum: 1c9ffd63d009ba7f2f3e26b28fec9cd3a6757632e001cef7347b93278915a26b
 created: 2026-09-24
 last_updated: 2026-12-17
 ---
@@ -41,7 +41,7 @@ A directory of destinations laid out in columns on one set of shared hairlines: 
 
 ## Best practices
 
-- Name the block with `ariaLabel`. It is a `nav` landmark, and a page carrying more than one needs every one of them named.
+- Name the block with `aria-label`. It is a `nav` landmark, and a page carrying more than one needs every one of them named.
 - Let the grid draw the rules: a column paints the page canvas and the 1px gaps between columns are the hairlines, so a border added inside a column doubles them.
 - Keep the column count and the number of groups in step: four groups in a three-column block wrap the fourth onto a row of its own, beside two tracks of bare canvas.
 - Give every row in a column a `description`, or give none of them one; a single row without its line reads as a mistake rather than as brevity.
@@ -134,28 +134,28 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Tokens
 
-| Region                              | Token (TOKENS.md)                                                              |
-| ----------------------------------- | ------------------------------------------------------------------------------ |
-| block rules (the grid's gaps)       | `var(--border-default)`                                                        |
-| column surface                      | `var(--bg-canvas)`                                                             |
-| column heading rule                 | `var(--border-default)`                                                        |
-| typography (column heading)         | `.text-overline-md`                                                            |
+| Region                              | Token (TOKENS.md)                                                           |
+| ----------------------------------- | --------------------------------------------------------------------------- |
+| block rules (the grid's gaps)       | `var(--border-default)`                                                     |
+| column surface                      | `var(--bg-canvas)`                                                          |
+| column heading rule                 | `var(--border-default)`                                                     |
+| typography (column heading)         | `.text-overline-md`                                                         |
 | column heading ink                  | `var(--primary)`, the logo orange (owner-accepted exception in light, EB-2) |
-| typography (row title)              | `.text-label-md`                                                               |
-| row title ink                       | `var(--text-default)`                                                          |
-| typography (row description)        | `.text-body-sm`                                                                |
-| row description ink                 | `var(--text-muted)`                                                            |
-| typography (row glyph)              | `text-(length:--size-5)`                                                       |
-| row glyph box                       | `var(--size-5)`                                                                |
-| row hover / focus plate             | `var(--bg-hover)`                                                              |
-| row hover glyph ink                 | `var(--primary)`                                                               |
-| shape (row hover plate)             | `var(--shape-card)`                                                            |
-| spacing (column inset)              | `var(--spacing-lg)`                                                            |
-| spacing (glyph to text)             | `calc(var(--spacing-md) + var(--spacing-2xs))`                                 |
-| spacing (row plate padding, inline) | `var(--spacing-md)`                                                            |
-| spacing (row plate padding, block)  | `var(--spacing-sm)`                                                            |
-| spacing (title to description)      | `calc(var(--spacing-2xs) / 2)`                                                 |
-| ring                                | `var(--ring-color)`                                                            |
+| typography (row title)              | `.text-label-md`                                                            |
+| row title ink                       | `var(--text-default)`                                                       |
+| typography (row description)        | `.text-body-sm`                                                             |
+| row description ink                 | `var(--text-muted)`                                                         |
+| typography (row glyph)              | `text-(length:--size-5)`                                                    |
+| row glyph box                       | `var(--size-5)`                                                             |
+| row hover / focus plate             | `var(--bg-hover)`                                                           |
+| row hover glyph ink                 | `var(--primary)`                                                            |
+| shape (row hover plate)             | `var(--shape-card)`                                                         |
+| spacing (column inset)              | `var(--spacing-lg)`                                                         |
+| spacing (glyph to text)             | `calc(var(--spacing-md) + var(--spacing-2xs))`                              |
+| spacing (row plate padding, inline) | `var(--spacing-md)`                                                         |
+| spacing (row plate padding, block)  | `var(--spacing-sm)`                                                         |
+| spacing (title to description)      | `calc(var(--spacing-2xs) / 2)`                                              |
+| ring                                | `var(--ring-color)`                                                         |
 
 ## Theme gaps
 
@@ -165,12 +165,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: a row with an `href` takes the shared linked-cell look (roadmap 2.13): keyboard focus fills it with the same `var(--bg-hover)` plate as hover and draws `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset` (`focus-ring-inset`) inside that plate, so the ring never spills onto the neighbouring rows; a row with nowhere to go is not a link and is not focusable.
+- Visible focus: a row with an `href` takes the shared linked-cell look (roadmap 2.13): keyboard focus fills it with the same `var(--bg-hover)` plate as hover and draws `focus-ring-inset` inside that plate, so the ring never spills onto the neighbouring rows; a row with nowhere to go is not a link and is not focusable.
 - Keyboard map: `Tab` moves through the rows in DOM order and `Enter` follows one. The block is a set of links, not a composite widget, so it declares no arrow-key model and traps nothing.
 - ARIA: the block is a `nav` landmark named by `ariaLabel`; each column's rows are a list named by that column's heading through `aria-labelledby` (id from `useId`), so the group and its length are announced before the rows; the glyph is `aria-hidden`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the row's title is `var(--text-default)` and its description `var(--text-muted)` on `var(--bg-canvas)`, and the hover plate keeps both on `var(--bg-hover)`.
 - `motion-reduce:transition-none` on the row's hover transition, on the same class string.
-- Touch target ≥40×40 px: a row is at least 44 px tall and spans the column's full width, and its hover plate is pulled past the text on both sides so the target is the row, not the words.
+- Touch target: a row is at least 44 px tall and spans the column's full width, and its hover plate is pulled past the text on both sides so the target is the row, not the words.
 
 ## Examples
 
@@ -189,7 +189,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

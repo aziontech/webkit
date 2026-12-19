@@ -6,7 +6,7 @@ status: implemented
 spec_version: 6
 created: 2026-11-04
 last_updated: 2026-12-11
-checksum: 896af673e1fae262435c5152ecb4e603a1d28fc1d1e8f2a99035464baf8aa9ef
+checksum: 19c1ef20ba55223e13e4b85c19ae7f8970be345b8205d37c1342b3502c8e77c3
 template: 2
 ---
 
@@ -84,7 +84,7 @@ The compliance band: a framed media split whose copy states the certifications a
 | Trigger                            | Animation / Transition                                                                                                                     | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
 | hover / focus on the see-more cell | `transition-colors` (label) and `before:transition-opacity` (the shared linked-cell fill), `duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| hover on the see-more chevron      | `transition-transform duration-moderate-02 ease-expressive-entrance`                                                                     | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| hover on the see-more chevron      | `transition-transform duration-moderate-02 ease-expressive-entrance`                                                                       | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -118,7 +118,7 @@ The compliance band: a framed media split whose copy states the certifications a
 - ARIA: the band is a plain `div`; the named landmark is `media-split`'s own section (labelled by `title`), so no second landmark is added; the badge grid is a list (`role="list"` named by `ariaLabel`) of list items; each badge image carries its `alt`; the check bubble and chevron are `aria-hidden`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): pill `var(--text-default)` on `var(--bg-surface-raised)`; see-more `var(--text-muted)` rising to `var(--text-default)` on hover.
 - `motion-reduce:transition-none motion-reduce:transform-none` on both transitions above.
-- Touch target ≥40×40 px: the see-more cell is a full grid cell.
+- Touch target: the see-more cell is a full grid cell.
 
 ## Internationalization
 
@@ -160,7 +160,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

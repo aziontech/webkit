@@ -3,7 +3,7 @@ name: highlight-button
 category: action
 structure: monolithic
 status: implemented
-checksum: b7fff1421595d8f3400e77b06111d6c5951b9b5e83aa8186581035f429da240a
+checksum: ae97cf2f3dffd22daf1ff93996a55aab0d20058707616a724be081e762081a33
 spec_version: 16
 template: 2
 figma:
@@ -68,7 +68,7 @@ Visually emphasized action trigger built on a violet gradient with a multicolor 
 | `disabled`       | `boolean`                        | `false`   | false    | Disables interaction and applies disabled tokens.                                                                                                    |
 | `loading`        | `boolean`                        | `false`   | false    | Shows loading state and disables activation.                                                                                                         |
 | `icon`           | `string`                         | `''`      | false    | Azion icon class for the leading icon.                                                                                                               |
-| `href`           | `string`                         | `''`      | false    | When set to a safe URL, renders as an anchor link; an unsafe URL is ignored (see Accessibility).                                                     |
+| `href`           | `string`                         | `''`      | false    | When set to a safe URL, renders as an anchor link; a `javascript:`, `data:` or other unsafe URL is ignored and the control stays a button.           |
 | `target`         | `'_blank' \| '_self'`            | `'_self'` | false    | Link target when `href` is set.                                                                                                                      |
 | `disabledReason` | `string`                         | `''`      | false    | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover. |
 
@@ -96,47 +96,47 @@ Visually emphasized action trigger built on a violet gradient with a multicolor 
 
 ## Motion & Animations
 
-| Trigger                                                                                    | Animation / Transition                                                                          | Token                                                           | Reduced-motion fallback         |
-| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------- |
-| hover / focus state change (border, text)                                                  | `transition-colors duration-fast-02 ease-productive-entrance`                                   | semantic (110ms · productive-entrance)                          | `motion-reduce:transition-none` |
-| press (the `--bg-hover` layer fades in)                                                    | `transition-opacity duration-fast-02 ease-productive-entrance` | semantic (fast-02 · productive-entrance) | `motion-reduce:transition-none` |
-| hover sweep (a gradient band crosses the surface start to end)                             | `transition-transform duration-slow-02 ease-productive-entrance` while hovered, from `-translate-x-full` to `translate-x-full` | semantic (slow-02 · productive entrance) | `motion-reduce:hidden` on the band; the scrim fades instead (`transition-opacity duration-moderate-02`, `motion-reduce:transition-none`) |
-| ambient glow behind the surface (decorative), on mount                                     | `animate-spin-settle` on a blurred multicolor gradient layer behind the surface: one eased turn | catalog `spin-settle` (4.2s, one run, rests on the static glow) | `motion-reduce:animate-none`    |
+| Trigger                                                        | Animation / Transition                                                                                                         | Token                                                           | Reduced-motion fallback                                                                                                                  |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| hover / focus state change (border, text)                      | `transition-colors duration-fast-02 ease-productive-entrance`                                                                  | semantic (110ms · productive-entrance)                          | `motion-reduce:transition-none`                                                                                                          |
+| press (the `--bg-hover` layer fades in)                        | `transition-opacity duration-fast-02 ease-productive-entrance`                                                                 | semantic (fast-02 · productive-entrance)                        | `motion-reduce:transition-none`                                                                                                          |
+| hover sweep (a gradient band crosses the surface start to end) | `transition-transform duration-slow-02 ease-productive-entrance` while hovered, from `-translate-x-full` to `translate-x-full` | semantic (slow-02 · productive entrance)                        | `motion-reduce:hidden` on the band; the scrim fades instead (`transition-opacity duration-moderate-02`, `motion-reduce:transition-none`) |
+| ambient glow behind the surface (decorative), on mount         | `animate-spin-settle` on a blurred multicolor gradient layer behind the surface: one eased turn                                | catalog `spin-settle` (4.2s, one run, rests on the static glow) | `motion-reduce:animate-none`                                                                                                             |
 
 ## Tokens
 
-| Region                    | Token (TOKENS.md)                |
-| ------------------------- | -------------------------------- |
-| typography (large)        | `.text-button-lg`                |
-| typography (medium/small) | `.text-button-md`                |
+| Region                    | Token (TOKENS.md)                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| typography (large)        | `.text-button-lg`                                                                                             |
+| typography (medium/small) | `.text-button-md`                                                                                             |
 | text                      | `var(--text-default)` in the page theme (dark ink on the light surface in light mode, light ink in dark mode) |
-| text (disabled)           | `var(--text-disabled)`           |
-| surface (disabled)        | `var(--bg-disabled)`             |
-| surface scrim             | `var(--bg-surface)` at 70 %      |
-| pressed layer             | `var(--bg-hover)`                |
-| hover sweep               | `--chart-series-3` at 20 % (light) and 45 % (dark), the violet of the chart series, emitted by every page |
-| gradient (base layer)     | `--chart-series-3` stops at 50 % opacity (violet; the gradient is a theme gap, see Theme gaps) |
-| gradient stop 2           | `color-mix(in oklab, var(--chart-series-3) 70 %, white)` |
-| gradient stop 3           | `--chart-series-3` |
-| glow stop 1 (decorative)  | `var(--chart-series-3)`          |
-| glow stop 2 (decorative)  | `var(--brand-blue)`              |
-| glow stop 3 (decorative)  | `var(--primary)`                 |
-| border                    | `var(--secondary-mask)`          |
-| border width              | `var(--border-width-default)`    |
-| shape                     | `var(--shape-button)`            |
-| spacing.x (large)         | `var(--spacing-md)`              |
-| spacing.x (medium)        | `var(--spacing-sm)`              |
-| spacing.x (small)         | `var(--spacing-xs)`              |
-| gap                       | `var(--spacing-xs)`              |
-| ring                      | `var(--ring-color)`              |
-| ring offset surface       | `var(--bg-canvas)`               |
+| text (disabled)           | `var(--text-disabled)`                                                                                        |
+| surface (disabled)        | `var(--bg-disabled)`                                                                                          |
+| surface scrim             | `var(--bg-surface)` at 70 %                                                                                   |
+| pressed layer             | `var(--bg-hover)`                                                                                             |
+| hover sweep               | `--chart-series-3` at 20 % (light) and 45 % (dark), the violet of the chart series, emitted by every page     |
+| gradient (base layer)     | `--chart-series-3` stops at 50 % opacity (violet; the gradient is a theme gap, see Theme gaps)                |
+| gradient stop 2           | `color-mix(in oklab, var(--chart-series-3) 70 %, white)`                                                      |
+| gradient stop 3           | `--chart-series-3`                                                                                            |
+| glow stop 1 (decorative)  | `var(--chart-series-3)`                                                                                       |
+| glow stop 2 (decorative)  | `var(--brand-blue)`                                                                                           |
+| glow stop 3 (decorative)  | `var(--primary)`                                                                                              |
+| border                    | `var(--secondary-mask)`                                                                                       |
+| border width              | `var(--border-width-default)`                                                                                 |
+| shape                     | `var(--shape-button)`                                                                                         |
+| spacing.x (large)         | `var(--spacing-md)`                                                                                           |
+| spacing.x (medium)        | `var(--spacing-sm)`                                                                                           |
+| spacing.x (small)         | `var(--spacing-xs)`                                                                                           |
+| gap                       | `var(--spacing-xs)`                                                                                           |
+| ring                      | `var(--ring-color)`                                                                                           |
+| ring offset surface       | `var(--bg-canvas)`                                                                                            |
 
 ## Theme gaps
 
-| Figma variable | Temporary primitive | Follow-up |
-| -------------- | ------------------- | --------- |
+| Figma variable                                     | Temporary primitive                                                                                                  | Follow-up                                                                                                                                                                                                                                   |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Brand gradient stops 1, 2, 3 (the Copilot surface) | `--chart-series-3` (violet, `#6D28D9` light, `#8B5CF6` dark) with a 70 % tint of it toward white for the middle stop | TODO: tokenize a semantic brand-gradient set. The `--color-brand-accent-*` primitives the surface used were emitted by no page of the docs site, so the base layer painted nothing there; the violet series token is emitted by every page. |
-| Hover sweep band | `--chart-series-3` at 20 % (light) and 45 % (dark) | TODO: tokenize with the gradient set. The band was measured in the browser at its peak (see Accessibility). |
+| Hover sweep band                                   | `--chart-series-3` at 20 % (light) and 45 % (dark)                                                                   | TODO: tokenize with the gradient set. The band was measured in the browser at its peak (see Accessibility).                                                                                                                                 |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -194,7 +194,7 @@ Visually emphasized action trigger built on a violet gradient with a multicolor 
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
-- Do not add examples beyond Default + Variants + Sizes + one example per state the component declares (`Loading`, `Disabled`, or another state its States section lists), unless the spec's "Examples" section explicitly justifies the addition. Do not split Variants/Sizes into one-example-per-variant — the composite examples are the canonical pattern.
+- Do not add examples beyond those `contributing/rules/naming.md` § 4 lists (`default.vue` first, one file per value of a meaning axis, one comparison file per ordered scale, one file per state the component declares), unless the spec's "Examples" section explicitly justifies the addition.
 - Do not edit `contributing/docs/TOKENS.md` or `contributing/docs/COMPONENT_REQUIREMENTS.md`.
 - Do not edit the root `package.json` or `.github/workflows/*`.
 - Do not export composition sub-components without attaching them to the root compound (`index.ts` via `Object.assign`; vue-tsc generates `index.d.ts` — never hand-write it); the root export points at `index.ts`, and a standalone `./<name>-root` export points at the root `.vue` (tree-shaking). Do not invent overlay part names (`Trigger` / `Content`) on a component with no `data-state=open|closed`, and do not collapse a slot-shaped concern into a config-array prop. See `contributing/rules/compound-api.md`.

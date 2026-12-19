@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: c90372cb77e30b195058af14042c66c392710a43eb08a18664f8be885a60c36c
+checksum: 9370e3e2cb2b39ffe3b9a60b450dcee6427961199ad9637d1d2a3589fd4939fb
 created: 2026-11-16
 last_updated: 2026-12-17
 ---
@@ -91,7 +91,7 @@ CopyText shows one code value (a CSS custom property, a utility class, a CNAME, 
 | Trigger                         | Animation / Transition                                    | Token                                        | Reduced-motion fallback                     |
 | ------------------------------- | --------------------------------------------------------- | -------------------------------------------- | ------------------------------------------- |
 | copy button hover and icon swap | inherited from `CopyButton` / `IconButton`                | `@aziontech/theme` semantic duration + curve | `motion-reduce:transition-none` (inherited) |
-| tooltip open / close            | owned by the composed `Tooltip` (see `.specs/tooltip.md`) | `semantic/animations.js`                     | handled by `Tooltip`                        |
+| tooltip open / close            | owned by the composed `Tooltip` (see `.specs/tooltip.md`) | `primitives/animations/animate.js`           | handled by `Tooltip`                        |
 
 ## Tokens
 
@@ -116,7 +116,7 @@ CopyText shows one code value (a CSS custom property, a utility class, a CNAME, 
 ## Accessibility (WCAG 2.1 AA)
 
 - Pattern: static text plus a native `button` (WAI-ARIA APG Button pattern, provided by `CopyButton`). The value is plain text, readable and selectable; only the copy button is interactive, so there is one tab stop.
-- Visible focus: inherited from `IconButton` (`focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`).
+- Visible focus: inherited from `IconButton` (`focus-ring-offset`).
 - Keyboard map: `Tab` focuses the copy button; `Enter` / `Space` copies; `Esc` closes the manual-copy popover when the clipboard is blocked (owned by `CopyButton`).
 - ARIA: the copy button's name is `ariaLabel` or `Copy {value}` (it carries the full value even when the visible text truncates); `Copied` replaces it for 2 s and is announced through CopyButton's `role="status"` region. The value has `title` set to the full value.
 - Attributes: consumer `class`, `id` and listeners land on the root `span` (`inheritAttrs: false` + `v-bind="$attrs"`).
@@ -171,7 +171,7 @@ CopyText shows one code value (a CSS custom property, a utility class, a CNAME, 
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

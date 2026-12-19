@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 11
 template: 2
-checksum: 2022becd8d8cc5660c2e6f7afbe478b7b6532541c5b825206f08394db364e7e5
+checksum: 480286d319a411b894baa32b52de45af482da2b5beddee4f51cdd342b3ebe229
 created: 2026-11-14
 last_updated: 2026-12-17
 ---
@@ -206,14 +206,14 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## Motion & Animations
 
-| Trigger                                 | Animation / Transition                                                                                   | Token                                                                                                  | Reduced-motion fallback                                                                    |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| open / close the panel                  | `Popover` owns its open and close motion on `Popover.Content`                                            | semantic                                                                                               | handled by `Popover`                                                                       |
-| count badge appears / goes              | `transition` from `scale-75 opacity-0`                                         | `duration-fast-02` · `ease-productive-entrance` / `ease-productive-exit`                               | `motion-reduce:transition-none`                                                            |
-| level change (fields ↔ values ↔ custom) | `transition`, entering from 12 % toward the direction of travel (mirrored under rtl) | `duration-moderate-01` · `ease-productive-entrance`; leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none`                                                            |
-| panel height between levels             | none: the region takes the new level's height in one step, so no layout property animates (R1-F9-2)      | —                                                                                                      | —                                                                                          |
-| row hover / focus                       | `transition-colors`                                                                                      | `duration-fast-02` · `ease-productive-entrance`                                                        | `motion-reduce:transition-none`                                                            |
-| chip enters / leaves / reflows          | `TransitionGroup`: `transition` from `scale-90 opacity-0`            | `duration-moderate-01` · `ease-productive-entrance`; leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none`                                                            |
+| Trigger                                 | Animation / Transition                                                                              | Token                                                                                                  | Reduced-motion fallback         |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------- |
+| open / close the panel                  | `Popover` owns its open and close motion on `Popover.Content`                                       | semantic                                                                                               | handled by `Popover`            |
+| count badge appears / goes              | `transition` from `scale-75 opacity-0`                                                              | `duration-fast-02` · `ease-productive-entrance` / `ease-productive-exit`                               | `motion-reduce:transition-none` |
+| level change (fields ↔ values ↔ custom) | `transition`, entering from 12 % toward the direction of travel (mirrored under rtl)                | `duration-moderate-01` · `ease-productive-entrance`; leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none` |
+| panel height between levels             | none: the region takes the new level's height in one step, so no layout property animates (R1-F9-2) | —                                                                                                      | —                               |
+| row hover / focus                       | `transition-colors`                                                                                 | `duration-fast-02` · `ease-productive-entrance`                                                        | `motion-reduce:transition-none` |
+| chip enters / leaves / reflows          | `TransitionGroup`: `transition` from `scale-90 opacity-0`                                           | `duration-moderate-01` · `ease-productive-entrance`; leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -243,7 +243,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - Pattern: a disclosure button that opens a non-modal dialog (`Popover`, named by a visually hidden `Popover.Title` with the trigger label). Fields are buttons; a `multiple` field's values are `role="checkbox"` buttons with `aria-checked` inside a `role="group"` named by the field; a `single` or `date` field's values are `role="radio"` buttons with `aria-checked` inside a `role="radiogroup"`. The Custom range row is a plain button.
 - Trigger name: the label, plus the count when filters apply (`Filter, 2 applied`); the badge is `aria-hidden`. Field rows read `<field> <summary>`.
 - Keyboard map: `Enter` / `Space` on the trigger toggles the panel; `ArrowDown` / `ArrowUp` move between the rows of the current level and wrap; `Enter` / `Space` on a field row opens its values, on a value row toggles it; focus moves to the first row of every new level; `Tab` / `Shift+Tab` cycle the search box, rows, Back and Clear inside the panel (Popover's trap); `Escape` closes the panel and returns focus to the trigger, or to the chip that opened it while that chip still exists. While the custom range calendar is open, `Escape` closes the calendar first. On a chip, `Enter` / `Space` reopen the menu at its field and the remove button clears it.
-- Visible focus: rows and Back use `focus-visible:ring-2 focus-visible:ring-(--ring-color)`; the trigger, search box, chips and calendar carry their own rings.
+- Visible focus: rows and Back use `focus-ring`; the trigger, search box, chips and calendar carry their own rings.
 - Contrast: row text `--text-default` and muted summaries `--text-muted` on the raised surface meet 4.5:1; the check glyph and chevrons are text-colored (3:1 or more).
 - `motion-reduce:transition-none` on every transition above.
 - Touch target: rows are full-width and at least 32 px tall; on `pointer: coarse` they grow to 44 px (`pointer-coarse:min-h-11`).
@@ -315,7 +315,7 @@ The table pairing (`TableFilter type="menu"` with `FilterMenu.ChipGroup` in the 
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

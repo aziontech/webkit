@@ -6,7 +6,7 @@ status: implemented
 spec_version: 9
 created: 2026-11-05
 last_updated: 2026-12-05
-checksum: ce1aa7ea44f5e0024a3348b19bdedcc1dfe28dc4d1661803c96ef195e97df934
+checksum: 37639f1173d035b235f01f673af23b91f8800c574b18f7314d9efd779e4aa6bf
 template: 2
 ---
 
@@ -97,7 +97,7 @@ The marketing site's own navigation: a sticky bar with the Azion mark, the mega-
 | `links`                   | `SiteHeaderSectionLink[]` | `[]`        | false    | Bar entries that open no panel, after the menus; each is `{ label, href }`.                                                                                                                                       |
 | `contact`                 | `SiteHeaderSectionLink`   | `undefined` | false    | Contact link set in the bar from `xl` up and last in the sheet's tree; `{ label, href }`.                                                                                                                         |
 | `primaryAction`           | `SiteHeaderSectionLink`   | `undefined` | false    | The sign-up button, filled, in the bar and in the sheet footer; `{ label, href }`.                                                                                                                                |
-| `secondaryAction`         | `SiteHeaderSectionLink`   | `undefined` | false    | The login button beside it, outlined so the sign-up button is the one filled action, in the bar from `sm` up and in the sheet footer; `{ label, href }`.                                                                                                                   |
+| `secondaryAction`         | `SiteHeaderSectionLink`   | `undefined` | false    | The login button beside it, outlined so the sign-up button is the one filled action, in the bar from `sm` up and in the sheet footer; `{ label, href }`.                                                          |
 | `secondaryActionOnPhones` | `boolean`                 | `false`     | false    | Keeps the login button in the bar below `sm` too; off, it steps out on phones, as on azion.com, and stays in the sheet footer.                                                                                    |
 
 ## Events
@@ -123,8 +123,8 @@ The marketing site's own navigation: a sticky bar with the Azion mark, the mega-
 ## Motion & Animations
 
 | Trigger    | Animation / Transition                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ---------- | -------------------------------------------------------------- | ------------------------------------------------- | ------------------------------- |
-| mark hover | `transition-opacity duration-fast-02 ease-productive-entrance` | inline (matches catalog)                          | `motion-reduce:transition-none` |
+| ---------- | -------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| mark hover | `transition-opacity duration-fast-02 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -147,7 +147,7 @@ The marketing site's own navigation: a sticky bar with the Azion mark, the mega-
 - ARIA: the bar is the `app-header` landmark named "Azion", so the root is a plain `div`; the mark link is named "Azion home"; the bar's mega-menu navigation is named "Main" and the sheet's tree "Main menu", so no landmark repeats the banner's name; the menu button "Open navigation" is an icon button with a name that declares `aria-haspopup="dialog"` and mirrors the sheet in `aria-expanded`; the search trigger is named "Search" and announces `aria-keyshortcuts` (`Meta+K Control+K`); the sheet is titled "Menu".
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
 - `motion-reduce:transition-none` on the mark link; the sheet and the panels own their reduced-motion fallbacks.
-- Touch target ≥40×40 px: the medium buttons and icon buttons meet it.
+- Touch target: the medium buttons and icon buttons are at least 24 × 24 px with a fine pointer and 44 × 44 px on a coarse pointer.
 
 ## Internationalization
 
@@ -175,7 +175,7 @@ The marketing site's own navigation: a sticky bar with the Azion mark, the mega-
 - Container queries: none; the bar switches at viewport breakpoints.
 - Narrow (below `xl`, 80rem): the menus, links and contact leave the bar for the sheet behind the menu button; below `sm` the secondary action steps out unless `secondaryActionOnPhones`. When the bar's content box is under 20rem (a 320 px phone) the AZION wordmark gives way to the reduced "A" mark, so the sign-up button never covers it. Reaching `xl` while the sheet is open closes it.
 - Search: the `search-trigger` is first in the end group at every width. While the bar's content box is 47rem (752 px) or wider it is the field: magnifier, `Search` and the `⌘K` keycap (`Ctrl K` off Apple platforms, drawn by `kbd`); narrower (tablet and phone) it folds to a 32 × 32 px magnifier button named "Search", with the label as a tooltip and a 44 px touch area, beside the call to action. It never moves into the sheet. On a touch screen (`pointer: coarse`) the keycap is hidden at every width, since there is no keyboard to press it; the field keeps its label. Every form opens the same palette: the click and ⌘K / Ctrl K both emit `search`.
-- Touch: medium buttons and icon buttons meet 40 px; the home mark carries an invisible `aria-hidden` touch target that extends its hit area to 44×44 px on a coarse pointer; the phone navigation rows are `SidebarMenu` rows (44 px on a coarse pointer); the mega-menu opens on click as well as hover.
+- Touch: medium buttons and icon buttons extend to 44 × 44 px on a coarse pointer; the home mark carries an invisible `aria-hidden` touch target that extends its hit area to 44×44 px on a coarse pointer; the phone navigation rows are `SidebarMenu` rows (44 px on a coarse pointer); the mega-menu opens on click as well as hover.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the sheet scrolls inside `scroll-area`.
 
 ## Performance
@@ -198,7 +198,7 @@ The marketing site's own navigation: a sticky bar with the Azion mark, the mega-
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

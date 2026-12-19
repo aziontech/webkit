@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 13
 template: 2
-checksum: a9c365346ac679883ebc7788c5714ac4acebd150f3215dc2dbb637d18f6305bd
+checksum: 3df42a108362bb3d8da005849ba83bfbe4a59961f32d15264e1fc11b587bfa44
 created: 2026-06-02
 last_updated: 2026-12-18
 ---
@@ -76,23 +76,23 @@ Icon-only control that copies a string to the clipboard and briefly confirms suc
 
 ## Motion & Animations
 
-| Trigger                      | Animation / Transition                                                                                         | Token                                        | Reduced-motion fallback                      |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------- |
+| Trigger                      | Animation / Transition                                                                                                                                                                                                                                       | Token                                        | Reduced-motion fallback                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- | -------------------------------------------- |
 | hover / active and icon swap | inherited from `IconButton` (`before:transition-opacity before:duration-fast-02`, and the copy-to-check swap: the two glyphs cross-fade with a blur, the check from `scale-50 opacity-0 blur-xs`, the same motion as the copy prompt in the console sidebar) | `@aziontech/theme` semantic duration + curve | `motion-reduce:transition-none`              |
-| tooltip open / close         | popup scale-in / scale-out, owned by the composed `Tooltip` (see `.specs/tooltip.md`)                          | `semantic/animations.js`                     | reduced-motion fallback handled by `Tooltip` |
+| tooltip open / close         | popup scale-in / scale-out, owned by the composed `Tooltip` (see `.specs/tooltip.md`)                                                                                                                                                                        | `primitives/animations/animate.js`           | reduced-motion fallback handled by `Tooltip` |
 
 ## Tokens
 
-| Region                 | Token (TOKENS.md)                                             |
-| ---------------------- | ------------------------------------------------------------- |
-| typography             | .text-button-lg                                               |
+| Region                   | Token (TOKENS.md)                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| typography               | .text-button-lg                                                                             |
 | surface (ghost, default) | none: transparent; `outline` draws `var(--bg-surface)` with a `var(--border-default)` frame |
-| text / icon            | `var(--text-default)`; `var(--text-disabled)` when disabled   |
-| hover / pressed layers | `var(--bg-mask)` / `var(--bg-hover)` (from `IconButton`)      |
-| spacing                | none: the square `IconButton` box per `size`                  |
-| shape                  | `var(--shape-button)`                                         |
-| ring                   | `var(--ring-color)`                                           |
-| tooltip surface / text | `var(--bg-contrast)` / `var(--text-contrast)` (via `Tooltip`) |
+| text / icon              | `var(--text-default)`; `var(--text-disabled)` when disabled                                 |
+| hover / pressed layers   | `var(--bg-mask)` / `var(--bg-hover)` (from `IconButton`)                                    |
+| spacing                  | none: the square `IconButton` box per `size`                                                |
+| shape                    | `var(--shape-button)`                                                                       |
+| ring                     | `var(--ring-color)`                                                                         |
+| tooltip surface / text   | `var(--bg-contrast)` / `var(--text-contrast)` (via `Tooltip`)                               |
 
 ## Theme gaps
 
@@ -136,14 +136,14 @@ Icon-only control that copies a string to the clipboard and briefly confirms suc
 
 ## Internationalization
 
-| Key             | English source | Override prop |
-| --------------- | -------------- | ------------- |
-| `common.copy`   | `Copy`         | `ariaLabel`   |
-| `common.copied` | `Copied`       | `copiedLabel` |
-| `copyButton.fallbackTitle` | `Copy manually` | none (provider messages) |
-| `copyButton.fallbackField` | `Value to copy` | none (provider messages) |
-| `copyButton.fallbackHint` | `Press Ctrl+C to copy.` (`Press ⌘C to copy.` on macOS) | none (provider messages) |
-| `copyButton.fallbackHintTouch` | `Touch and hold the text, then choose Copy.` | none (provider messages) |
+| Key                            | English source                                         | Override prop            |
+| ------------------------------ | ------------------------------------------------------ | ------------------------ |
+| `common.copy`                  | `Copy`                                                 | `ariaLabel`              |
+| `common.copied`                | `Copied`                                               | `copiedLabel`            |
+| `copyButton.fallbackTitle`     | `Copy manually`                                        | none (provider messages) |
+| `copyButton.fallbackField`     | `Value to copy`                                        | none (provider messages) |
+| `copyButton.fallbackHint`      | `Press Ctrl+C to copy.` (`Press ⌘C to copy.` on macOS) | none (provider messages) |
+| `copyButton.fallbackHintTouch` | `Touch and hold the text, then choose Copy.`           | none (provider messages) |
 
 ## Responsive
 
@@ -175,7 +175,7 @@ Icon-only control that copies a string to the clipboard and briefly confirms suc
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

@@ -3,7 +3,7 @@ name: help-panel
 category: content
 structure: composition
 status: implemented
-checksum: 93f9273f78d1d9eb32227ccd261c8e219d17ad53672e56a316faa38f15c59b11
+checksum: 28b530ad48b090c74e0e0fdcebf1095b9dd5fa5db103e1d1647112dacb8f34cd
 spec_version: 6
 created: 2026-11-10
 last_updated: 2026-12-11
@@ -212,11 +212,11 @@ name.
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: the panel itself is not focusable; focus rings belong to the composed `Link` / `Button` controls, which already carry `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`.
+- Visible focus: the panel itself is not focusable; focus rings belong to the composed `Link` / `Button` controls, which carry their own focus ring.
 - Keyboard map: `Tab` moves through the composed links and action buttons in reading order. The panel adds no key handling of its own: no roving tabindex, no arrow navigation. `Esc` and focus trap / restore are owned by the host (`Drawer`), not by the panel.
 - ARIA: the root is an `<aside>` (complementary landmark) named by `aria-label` from `ariaLabel`; `aria-busy="true"` while `loading`. Headings form an outline (`HelpPanel.Header` is `<h2>`, `Section` / `Links` titles are `<h3>`) and each `<section>` is `aria-labelledby` its heading via `useId()`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons)
-- Touch target ≥40×40 px, not applicable to the panel's own markup (nothing in it is interactive); the composed `Link` / `Button` controls meet it
+- Touch target: not applicable to the panel's own markup (nothing in it is interactive); the composed `Link` / `Button` controls keep their own target
 
 ## Examples
 
@@ -239,7 +239,7 @@ name.
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

@@ -4,7 +4,7 @@ category: navigation
 structure: composition
 status: implemented
 spec_version: 8
-checksum: 6269afd501fadb5064f00cba59bbb190241818bc0dc22ca610b9d050fa06943e
+checksum: 886cdf8bb358cc129b5a2355021c9b9be276a26fa3cfc08d6c1891bbd00f5163
 created: 2026-09-22
 last_updated: 2026-12-18
 ---
@@ -153,13 +153,13 @@ _No plain events: activation flows through `v-model`._
 
 The five dot looks, and what each one renders:
 
-| Look                    | When                                | Dot                                                         | Connector below      |
-| ----------------------- | ----------------------------------- | ----------------------------------------------------------- | -------------------- |
-| `data-status="pending"` | not reached, nothing known          | outlined, muted, shows its number                           | muted track          |
+| Look                    | When                                | Dot                                                                                                                              | Connector below      |
+| ----------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `data-status="pending"` | not reached, nothing known          | outlined, muted, shows its number                                                                                                | muted track          |
 | `data-active`           | `value` equals the root's `v-model` | outlined in `--secondary` with a filled inner disc and a soft `--primary` ring that radiates out and fades, one pulse every 2.4s | muted track          |
-| `data-completed`        | the owner set `status="success"`    | filled `--secondary`, `az az-check` glyph                   | filled `--secondary` |
-| `data-status="error"`   | the owner set `status="error"`      | filled `--danger`, `az az-x` glyph                          | muted track          |
-| `data-status="running"` | the owner set `status="running"`    | outlined in `--border-default`, `Spinner` in place of the number | muted track          |
+| `data-completed`        | the owner set `status="success"`    | filled `--secondary`, `az az-check` glyph                                                                                        | filled `--secondary` |
+| `data-status="error"`   | the owner set `status="error"`      | filled `--danger`, `az az-x` glyph                                                                                               | muted track          |
+| `data-status="running"` | the owner set `status="running"`    | outlined in `--border-default`, `Spinner` in place of the number                                                                 | muted track          |
 
 `error` and `running` outrank active: a step that is both on screen and wrong must say it is wrong.
 Active outranks `success`, so returning to an answered step shows where the reader is rather than
@@ -174,61 +174,61 @@ above the next dot.
 
 ## Motion & Animations
 
-| Trigger                        | Animation / Transition                                                                                                                                | Token (see `contributing/docs/TOKENS.md` § Animations)                                                                 | Reduced-motion fallback                |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| step becomes `success`         | connector fill `scale-y` 0 → 1 from `origin-top`, `transition-transform`                                                                                | inline · `duration-moderate-02` · `ease-productive-entrance`                                                           | `motion-reduce:transition-none`        |
-| step becomes active            | inner disc `scale` 0 → 1, `transition-transform`                                                                                                        | inline · `duration-fast-02` · `ease-productive-entrance`                                                               | `motion-reduce:transition-none`        |
-| step becomes active            | a `--primary` ring radiates out of the dot and fades (`box-shadow` spread 0 → 6px, alpha 45% → 0 by 70% of the cycle), one slow pulse every 2.4s while the step is active (exception CR-NAV-6, pending owner: F15-SP-4) | `animate-ring-pulse` (`primitives/animations/animate.js`, keyframe `ringPulse`)                                  | `motion-reduce:animate-none`           |
-| any dot state change           | `transition-colors` on the dot, the title and the connector track                                                                                     | inline · `duration-fast-02` · `ease-productive-entrance`                                                               | `motion-reduce:transition-none`        |
-| step is `running`              | `Spinner` component                                                                                                                                   | component                                                                                                              | `aria-hidden="true"` on the glyph slot |
-| `description` appears / leaves | `<Transition>` on a single-row grid: `grid-template-rows` `0fr` → `1fr` with `opacity` `0` → `1`, the text clipped by the inner `overflow-hidden` row | inline · enter `duration-moderate-01` · `ease-productive-entrance` / leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none`        |
+| Trigger                        | Animation / Transition                                                                                                                                                                                                  | Token (see `contributing/docs/TOKENS.md` § Animations)                                                                 | Reduced-motion fallback                |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| step becomes `success`         | connector fill `scale-y` 0 → 1 from `origin-top`, `transition-transform`                                                                                                                                                | inline · `duration-moderate-02` · `ease-productive-entrance`                                                           | `motion-reduce:transition-none`        |
+| step becomes active            | inner disc `scale` 0 → 1, `transition-transform`                                                                                                                                                                        | inline · `duration-fast-02` · `ease-productive-entrance`                                                               | `motion-reduce:transition-none`        |
+| step becomes active            | a `--primary` ring radiates out of the dot and fades (`box-shadow` spread 0 → 6px, alpha 45% → 0 by 70% of the cycle), one slow pulse every 2.4s while the step is active (exception CR-NAV-6, pending owner: F15-SP-4) | `animate-ring-pulse` (`primitives/animations/animate.js`, keyframe `ringPulse`)                                        | `motion-reduce:animate-none`           |
+| any dot state change           | `transition-colors` on the dot, the title and the connector track                                                                                                                                                       | inline · `duration-fast-02` · `ease-productive-entrance`                                                               | `motion-reduce:transition-none`        |
+| step is `running`              | `Spinner` component                                                                                                                                                                                                     | component                                                                                                              | `aria-hidden="true"` on the glyph slot |
+| `description` appears / leaves | `<Transition>` on a single-row grid: `grid-template-rows` `0fr` → `1fr` with `opacity` `0` → `1`, the text clipped by the inner `overflow-hidden` row                                                                   | inline · enter `duration-moderate-01` · `ease-productive-entrance` / leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none`        |
 
 ## Tokens
 
-| Region                                | Token (TOKENS.md)             |
-| ------------------------------------- | ----------------------------- |
-| typography (step title)               | `.text-label-md`              |
-| typography (step description)         | `.text-body-sm`               |
-| typography (dot number)               | `.text-label-sm`              |
-| dot surface (pending, active)         | `var(--bg-surface)`           |
-| dot surface (success)                 | `var(--secondary)`            |
-| dot ink (success)                     | `var(--secondary-foreground)` |
-| dot surface (error)                   | `var(--danger)`               |
-| dot ink (error)                       | `var(--danger-foreground)`    |
-| dot border (error)                    | `var(--danger-border)`        |
-| dot border (pending)                  | `var(--border-default)`       |
-| dot border (active, success)          | `var(--secondary)`            |
-| dot border (running)                  | `var(--border-default)`       |
-| active ring pulse                     | `var(--primary)` at 45% alpha, fading to 0 |
-| connector track                       | `var(--border-default)`       |
-| connector fill                        | `var(--secondary)`            |
-| title ink (active, success)           | `var(--text-default)`         |
-| title ink (pending)                   | `var(--text-muted)`           |
-| description ink                       | `var(--text-muted)`           |
-| disabled ink (not reachable yet)      | `var(--text-muted)`           |
-| hover surface                         | `var(--bg-hover)`             |
-| shape (dot)                           | `var(--radius-full)`          |
-| shape (row)                           | `var(--shape-control)`        |
-| spacing.x                             | `var(--spacing-sm)`           |
-| spacing.y                             | `var(--spacing-xs)`           |
-| ring                                  | `var(--ring-color)`           |
-| ring offset                           | `var(--bg-canvas)`            |
+| Region                           | Token (TOKENS.md)                          |
+| -------------------------------- | ------------------------------------------ |
+| typography (step title)          | `.text-label-md`                           |
+| typography (step description)    | `.text-body-sm`                            |
+| typography (dot number)          | `.text-label-sm`                           |
+| dot surface (pending, active)    | `var(--bg-surface)`                        |
+| dot surface (success)            | `var(--secondary)`                         |
+| dot ink (success)                | `var(--secondary-foreground)`              |
+| dot surface (error)              | `var(--danger)`                            |
+| dot ink (error)                  | `var(--danger-foreground)`                 |
+| dot border (error)               | `var(--danger-border)`                     |
+| dot border (pending)             | `var(--border-default)`                    |
+| dot border (active, success)     | `var(--secondary)`                         |
+| dot border (running)             | `var(--border-default)`                    |
+| active ring pulse                | `var(--primary)` at 45% alpha, fading to 0 |
+| connector track                  | `var(--border-default)`                    |
+| connector fill                   | `var(--secondary)`                         |
+| title ink (active, success)      | `var(--text-default)`                      |
+| title ink (pending)              | `var(--text-muted)`                        |
+| description ink                  | `var(--text-muted)`                        |
+| disabled ink (not reachable yet) | `var(--text-muted)`                        |
+| hover surface                    | `var(--bg-hover)`                          |
+| shape (dot)                      | `var(--radius-full)`                       |
+| shape (row)                      | `var(--shape-control)`                     |
+| spacing.x                        | `var(--spacing-sm)`                        |
+| spacing.y                        | `var(--spacing-xs)`                        |
+| ring                             | `var(--ring-color)`                        |
+| ring offset                      | `var(--bg-canvas)`                         |
 
 ## Theme gaps
 
 | Figma variable                         | Temporary primitive                                                                                        | Follow-up                                                                                          |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| ring-pulse animation | added to primitives/animations/animate.js + keyframes.js | done (this change) |
+| ring-pulse animation                   | added to primitives/animations/animate.js + keyframes.js                                                   | done (this change)                                                                                 |
 | — (documentation gap, not a token gap) | `var(--radius-full)` — ships in the theme as `9999px` and is what `DocSteps.Step` already uses for its dot | `TODO: document --radius-full in TOKENS.md § Shape; there is no --shape-* alias for a full circle` |
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
+- Visible focus: `focus-ring-offset`
 - Keyboard map: `Tab` moves to each enabled step in order; `Enter` / `Space` activates the focused step and updates `v-model`. A `disabled` step is skipped by `Tab`. No roving tabindex: the rail is a list of links to steps, not a tablist.
 - ARIA: the root is a `<nav>` with `aria-label` over an `<ol>`; each step is an `<li>` holding a `<button type="button">`. The active step's button carries `aria-current="step"`; a `running` step carries `aria-busy="true"`; a disabled step is natively `disabled`. The dot glyph and the connector are `aria-hidden="true"`, and each button carries an `sr-only` word naming its state so the rail reads as more than a list of titles.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state
 - `motion-reduce:transition-none` on every animated state
-- Touch target ≥40×40 px: the step button is a full-width row at least 40px tall
+- Touch target: the step button is a full-width row at least 40px tall
 
 ## Examples
 
@@ -246,7 +246,7 @@ above the next dot.
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.

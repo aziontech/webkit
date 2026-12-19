@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: 9f2c678305c86482feff92e1df80e397eb66f8dce9eac378e0fd910dc7c185b7
+checksum: 08aeec42d92fa5461bcef46c34d5fd266e7222c12c624b59ef41c248dcf7ff60
 created: 2026-11-12
 last_updated: 2026-12-11
 ---
@@ -42,7 +42,7 @@ The features a plan, product or upgrade includes, each behind a check mark, in o
 
 - Keep each label to a few words in title case or sentence case, one capability per row; put the detail in `description`, not in the label.
 - Use `columns: 2` for six or more short labels in a wide card; it falls back to one column in a narrow box on its own.
-- Name the list with `ariaLabel` (for example "Pro plan features") when no visible heading right above it says what the features belong to.
+- Name the list with `aria-label` (for example "Pro plan features") when no visible heading right above it says what the features belong to.
 - Do not hand-write the list with your own check icons: the check colour and spacing are part of the component.
 
 ## Usage
@@ -99,14 +99,14 @@ _none_
 
 ## Tokens
 
-| Region                  | Token (TOKENS.md)                          |
-| ----------------------- | ------------------------------------------ |
-| check glyph             | `az az-check`, `var(--success-mark)`       |
-| label                   | `.text-label-sm`, `var(--text-default)`    |
-| description             | `.text-body-xs`, `var(--text-muted)`       |
-| row gap / column gap    | `var(--spacing-sm)` / `var(--spacing-lg)`  |
-| check → text gap        | `var(--spacing-xs)`                        |
-| label → description gap | `var(--spacing-2xs)`                       |
+| Region                  | Token (TOKENS.md)                         |
+| ----------------------- | ----------------------------------------- |
+| check glyph             | `az az-check`, `var(--success-mark)`      |
+| label                   | `.text-label-sm`, `var(--text-default)`   |
+| description             | `.text-body-xs`, `var(--text-muted)`      |
+| row gap / column gap    | `var(--spacing-sm)` / `var(--spacing-lg)` |
+| check → text gap        | `var(--spacing-xs)`                       |
+| label → description gap | `var(--spacing-2xs)`                      |
 
 ## Theme gaps
 
@@ -182,7 +182,7 @@ Verdict: approve.
 - Do not invent imports. Every `@aziontech/ui/*` path must exist in `packages/ui/package.json#exports`. Every relative import must resolve to a real file. Every npm package must be installed.
 - Do not use HEX/RGB/HSL colors, Tailwind palette names (e.g. `bg-blue-500`), raw typography classes (e.g. `text-sm`), `any`, `@ts-ignore`, or `class` inside `defineProps`.
 - Do not install or import positioning/animation libraries (`@floating-ui/*`, `popper.js`, `tippy.js`, `gsap`, `framer-motion`, `motion`, `@vueuse/motion`, `@formkit/auto-animate`, drag-drop runtimes, scroll virtualization libs). Use CSS + Vue primitives (`<Teleport>`, `<Transition>`). See `contributing/rules/dependencies.md`.
-- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/semantic/animations.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
+- Do not improvise animations. Every `animate-*` / `transition-*` class must come from `packages/theme/src/tokens/primitives/animations/animate.js`; every motion-bearing class pairs with `motion-reduce:*` on the same class string; no component-local `@keyframes`.
 - Do not create class presets in JavaScript (`const kindClasses = {...}`, `const sharedClasses = [...]`, `const sizeClasses = {...}`, `const rootClasses = computed(...)`). Variants live on `data-*` attributes consumed by Tailwind `data-[attr=value]:`. All utilities live inline on the root element's `class` attribute. No `<style>` block, no component-local `.css`/`.scss`. See `contributing/rules/styling.md`.
 - Do not inherit artifacts as-is from another design system, Figma file, library, or pre-existing `CONTRACT.md` / `README.md`. Rewrite to our conventions. See `contributing/rules/migration.md`.
 - Do not add Figma references to examples. No Figma URLs or node IDs in `examples/<name>/` files or `examples.json`. The Figma link is owned by `<name>.figma.ts` (Code Connect). See `contributing/docs/COMPONENT_REQUIREMENTS.md`.
