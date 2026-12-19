@@ -21,7 +21,9 @@ test('a file the build writes is loaded by the browser, never routed', () => {
   for (const href of [
     '/llms.txt',
     '/llms-full.txt',
-    '/llms/components/button.md',
+    '/components/button.md',
+    '/blocks/view/view-table.md',
+    '/brand/color.md',
     '/docs/ai.md',
     '/catalog.json',
     '/sitemap.xml',

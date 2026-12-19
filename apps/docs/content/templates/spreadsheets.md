@@ -192,7 +192,7 @@ workbook:
   negatives: minus_sign
   chart: { series: ['#F3652B', '#121212', '#6F6F6F'], other: '#CBC7C8', text_pt: 9, title_pt: 11, gridline: { pt: 0.5, color: '#CBC7C8' } }
   print: { orientation: landscape, fit_width_pages: 1, repeat_header: true, footer_font: { name: Roboto Mono, pt: 8 } }
-  logo_source: https://design.azion.com/logos/
+  logo_source: https://design.azion.run/logos/
   file: { name: 'azion-<subject>-<kind>-<yyyy-mm-dd>.xlsx', opens_on: 'About!A1' }
 ```
 
@@ -200,7 +200,7 @@ workbook:
 
 Build every workbook with the generator in `apps/docs/templates-generator/` (its README says how): `make_sheet.py` already holds the named cell styles, the About sheet, the data tables, the summary chart and the print setup. Write a script that imports its helpers and fills in your content. Don't write the file from scratch or start from an old Azion file: the generator already overrides the defaults an Office library fills in on its own, and a file built without it drifts from this page.
 
-Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md), saved as `SKILL.md` in its skills folder, with this page's Markdown (View Markdown) saved beside it as `spreadsheets.md`: the skill makes the agent read the model before it writes anything, and it works the same for decks, documents and spreadsheets.
+Give the agent the [Azion office templates skill](/templates/agent-skill.md), saved as `SKILL.md` in its skills folder, with this page's Markdown (View Markdown) saved beside it as `spreadsheets.md`: the skill makes the agent read the model before it writes anything, and it works the same for decks, documents and spreadsheets.
 
 1. Read this page and Brand › Writing style. Settle what the workbook is for, who types in it, where its data comes from and who owns it.
 2. Plan the sheets: About, then the report sheets, then one data sheet per table, then the lists behind drop-downs.

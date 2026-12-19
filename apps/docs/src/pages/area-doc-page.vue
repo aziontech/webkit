@@ -56,7 +56,10 @@
     meta: [
       { name: 'description', content: summary },
       ...(page.value?.team ? [{ name: 'robots', content: 'noindex, nofollow' }] : [])
-    ]
+    ],
+    link: computed(() =>
+      page.value?.llms ? [{ rel: 'alternate', type: 'text/markdown', href: page.value.llms }] : []
+    )
   })
 </script>
 

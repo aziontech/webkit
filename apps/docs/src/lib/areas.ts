@@ -148,7 +148,7 @@ const SOURCE_PAGES: SourcePage[] = [
 ]
 
 function sourcePage({ source, ...page }: SourcePage): AreaPage {
-  return { ...page, markdown: `${CONTENT_ROOT}/${source}.md`, llms: `/llms/${source}.md` }
+  return { ...page, markdown: `${CONTENT_ROOT}/${source}.md`, llms: `/${source}.md` }
 }
 
 export type PageSource = { route: string; path: string; markdown: string }
@@ -225,7 +225,7 @@ export const AREA_PAGES: AreaPage[] = [
     title: 'Get started',
     summary: 'Install Azion UI, add the theme and render the first component.',
     markdown: 'packages/ui/README.md',
-    llms: '/llms/foundations/usage.md'
+    llms: '/foundations/usage.md'
   },
   {
     path: '/product-ui/build',
@@ -243,7 +243,7 @@ export const AREA_PAGES: AreaPage[] = [
     summary:
       'A model answers with Azion UI components: the levels side by side and when to pick each.',
     markdown: 'packages/ui/docs/GENERATIVE_UI.md',
-    llms: '/llms/foundations/generative-ui.md',
+    llms: '/foundations/generative-ui.md',
     copy: 'aiGenerativeUi'
   },
   ...GENERATIVE_UI_PAGES.map(({ slug, title, summary, copy }): AreaPage => ({
@@ -252,7 +252,7 @@ export const AREA_PAGES: AreaPage[] = [
     title,
     summary,
     markdown: `packages/ui/docs/generative-ui/${slug}.md`,
-    llms: `/llms/foundations/generative-ui-${slug}.md`,
+    llms: `/foundations/generative-ui-${slug}.md`,
     copy
   })),
   {
@@ -266,7 +266,7 @@ export const AREA_PAGES: AreaPage[] = [
     summary:
       'What an Azion web page may put on its column: sections, hero, frame, assets and copy.',
     markdown: 'rules/azion-ui-site-pages.md',
-    llms: '/llms/foundations/site-pages.md'
+    llms: '/foundations/site-pages.md'
   },
   fromPattern('microcopy', '/brand/interface-text', 'brand'),
   {
@@ -276,7 +276,7 @@ export const AREA_PAGES: AreaPage[] = [
     summary:
       'Where a component renders: a Vue app, Generative UI, a docs page in MDX and a site page in JSON.',
     markdown: 'packages/ui/docs/SURFACES.md',
-    llms: '/llms/foundations/surfaces.md',
+    llms: '/foundations/surfaces.md',
     copy: 'foundationsSurfaces'
   },
   {
@@ -294,7 +294,7 @@ export const AREA_PAGES: AreaPage[] = [
     summary:
       'How Azion shows its product, which patterns sit behind content, and where the asset library fits.',
     markdown: `${CONTENT_ROOT}/brand/imagery.md`,
-    llms: '/llms/brand/imagery.md'
+    llms: '/brand/imagery.md'
   },
   {
     path: '/foundations/sample-data',

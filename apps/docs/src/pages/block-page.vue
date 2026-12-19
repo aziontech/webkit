@@ -118,7 +118,10 @@
 
   useHead({
     title: computed(() => (block.value ? pageTitle(block.value.title) : pageTitle())),
-    meta: [{ name: 'description', content: computed(() => block.value?.summary ?? '') }]
+    meta: [{ name: 'description', content: computed(() => block.value?.summary ?? '') }],
+    link: computed(() =>
+      block.value?.llms ? [{ rel: 'alternate', type: 'text/markdown', href: block.value.llms }] : []
+    )
   })
 
   const toc = computed(() => {

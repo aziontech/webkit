@@ -5,6 +5,7 @@ import { gzipSync } from 'node:zlib'
 
 import { sizeProblem } from '../../../scripts/lib/build-budgets.mjs'
 import { FIRST_PAINT_SHEET, FULL_SHEET } from './lib/first-paint.mjs'
+import { markdownLinkProblems } from './lib/markdown-links.mjs'
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = resolve(APP, '../..')
@@ -99,6 +100,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   const docsDist = join(APP, 'dist')
   if (dists.includes(docsDist) && existsSync(join(docsDist, 'index.html'))) {
+    const broken = markdownLinkProblems(docsDist)
+    failed += broken.length
+    for (const problem of broken) console.error(`[link] ${problem}`)
     const metrics = distMetrics(docsDist)
     const problems = distSizeProblems(metrics)
     failed += problems.length

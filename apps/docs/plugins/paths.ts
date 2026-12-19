@@ -72,6 +72,7 @@ export const CATALOG = packageContent(AZION_UI, 'catalog.json')
 export const LLMS = packageContent(AZION_UI, 'llms')
 export const SPECS = repoContent('.specs/')
 export const SKILLS = repoContent('skills/')
+export const RULES = repoContent('rules/')
 
 const PACKAGE_DIRS: [string, string][] = [AZION_UI, THEME].map((root) => [
   `${manifest(root).repository?.directory ?? ''}/`,

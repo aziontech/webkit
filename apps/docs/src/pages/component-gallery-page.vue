@@ -32,15 +32,11 @@
   import { componentCrumbs, componentGroups } from '../lib/nav'
   import { restorePackageManager, syncPackageManager } from '../lib/settings'
   import type { ComponentDoc } from '../lib/types'
-  import { exampleStem, usageExampleCall } from '../lib/usage-example'
+  import { exampleStem } from '../lib/usage-example'
   import NotFound from './not-found-page.vue'
 
   const ApiTable = defineAsyncComponent({
     loader: afterIdle(() => import('../components/api-table.vue')),
-    hydrate: hydrateOnIdle()
-  })
-  const DoDont = defineAsyncComponent({
-    loader: afterIdle(() => import('../components/do-dont.vue')),
     hydrate: hydrateOnIdle()
   })
   const LaterProse = defineAsyncComponent({
@@ -72,7 +68,10 @@
 
   useHead({
     title: computed(() => (item.value ? pageTitle(item.value.title) : pageTitle())),
-    meta: [{ name: 'description', content: computed(() => item.value?.purpose ?? '') }]
+    meta: [{ name: 'description', content: computed(() => item.value?.purpose ?? '') }],
+    link: computed(() =>
+      item.value?.llms ? [{ rel: 'alternate', type: 'text/markdown', href: item.value.llms }] : []
+    )
   })
 
   const codeOpen = ref(false)
@@ -114,7 +113,7 @@
       ? [
           {
             value: 'markdown',
-            label: t.viewMarkdown,
+            label: t.viewFullMarkdown,
             icon: 'az az-file',
             href: item.value.llms,
             target: '_blank' as const
@@ -128,16 +127,6 @@
     await copyText(componentMarkdown(item.value, doc.value), item.value.llms)
   }
 
-  const agentRows = computed(() => [
-    { label: t.galleryAgentMarkdown, value: item.value?.llms ?? '' },
-    { label: t.galleryAgentMcp, value: `get_component({ name: "${name.value}" })` },
-    {
-      label: t.galleryAgentExample,
-      value: examples.value[0] ? usageExampleCall(name.value, examples.value[0].file) : ''
-    },
-    { label: t.galleryAgentInstall, value: 'npx @aziontech/ui init' }
-  ])
-
   const isPreview = computed(() => item.value?.stability === 'preview')
 
   const groupAnchor = (label: string) => `examples-${label.toLowerCase()}`
@@ -147,9 +136,6 @@
     { key: 'name', label: t.name, code: true },
     { key: 'type', label: t.type, code: true },
     { key: 'default', label: t.default, code: true },
-    ...(doc.value?.props.some((row) => 'required' in row)
-      ? [{ key: 'required', label: t.galleryRequired }]
-      : []),
     { key: 'doc', label: t.description, html: true }
   ])
 
@@ -157,32 +143,14 @@
   const hasApi = computed(() => {
     if (!doc.value) return false
     const { props: apiProps, events: apiEvents, slots: apiSlots, subcomponents } = doc.value
-    return Boolean(apiProps.length || apiEvents.length || apiSlots.length || subcomponents.length)
-  })
-  const hasUsage = computed(() =>
-    Boolean(
-      doc.value &&
-      (doc.value.useWhen.length || doc.value.avoidWhen.length || doc.value.related.length)
+    return Boolean(
+      apiProps.length ||
+      apiEvents.length ||
+      apiSlots.length ||
+      subcomponents.length ||
+      doc.value.schemaMapping
     )
-  )
-  const dontItems = computed(() => [...(doc.value?.avoidPractices ?? []), t.galleryTagRule])
-
-  const specBlocks = computed(() =>
-    [
-      { id: 'v-model', label: t.galleryVModel, key: 'v-model' },
-      { id: 'states', label: t.states, key: 'States' },
-      { id: 'accessibility', label: t.accessibility, key: 'Accessibility (WCAG 2.1 AA)' },
-      { id: 'rtl', label: t.rightToLeftSection, key: 'Right-to-left' },
-      {
-        id: 'internationalization',
-        label: t.galleryInternationalization,
-        key: 'Internationalization'
-      },
-      { id: 'responsive', label: t.galleryResponsive, key: 'Responsive' }
-    ]
-      .map((block) => ({ ...block, html: doc.value?.spec[block.key] ?? '' }))
-      .filter((block) => block.html)
-  )
+  })
 
   const toc = computed(() => {
     if (!doc.value) return []
@@ -192,12 +160,8 @@
       for (const group of groups.value)
         if (group.label) items.push({ id: groupAnchor(group.label), text: group.label, depth: 3 })
     }
-    if (hasUsage.value) items.push({ id: 'usage', text: t.usage, depth: 2 })
     if (hasApi.value) items.push({ id: 'api', text: t.api, depth: 2 })
-    items.push({ id: 'do-dont', text: `${t.do} / ${t.dont}`, depth: 2 })
-    if (doc.value.purposeRest) items.push({ id: 'how-it-is-built', text: t.howItIsBuilt, depth: 2 })
-    for (const block of specBlocks.value) items.push({ id: block.id, text: block.label, depth: 2 })
-    items.push({ id: 'for-agents', text: t.galleryForAgents, depth: 2 })
+    if (doc.value.states) items.push({ id: 'states', text: t.states, depth: 2 })
     return items
   })
 
@@ -325,39 +289,6 @@
       </section>
 
       <section
-        v-if="hasUsage"
-        class="flex min-w-0 scroll-mt-20 flex-col gap-(--spacing-md)"
-        aria-labelledby="usage"
-      >
-        <DocHeading anchor="usage">{{ t.usage }}</DocHeading>
-        <DoDont
-          v-if="doc.useWhen.length || doc.avoidWhen.length"
-          type="usage"
-          :level="3"
-          do-id="usage-do"
-          dont-id="usage-dont"
-          :do-items="doc.useWhen"
-          :dont-items="doc.avoidWhen"
-        />
-        <div
-          v-if="doc.related.length"
-          class="flex flex-col gap-(--spacing-xs)"
-        >
-          <h3 class="text-heading-sm">{{ t.related }}</h3>
-          <LaterProse>
-            <ul>
-              <RawHtml
-                v-for="line in doc.related"
-                :key="line"
-                tag="li"
-                :html="line"
-              />
-            </ul>
-          </LaterProse>
-        </div>
-      </section>
-
-      <section
         v-if="hasApi"
         class="flex min-w-0 scroll-mt-20 flex-col gap-(--spacing-md)"
         aria-labelledby="api"
@@ -404,6 +335,12 @@
             />
           </LaterProse>
         </template>
+        <template v-if="doc.schemaMapping">
+          <h3 class="text-heading-sm">{{ t.gallerySchemaMapping }}</h3>
+          <LaterProse class="max-w-3xl">
+            <DocHtml :html="doc.schemaMapping" />
+          </LaterProse>
+        </template>
         <template v-if="doc.subcomponents.length">
           <h3 class="text-heading-sm">{{ t.subcomponents }}</h3>
           <ul class="flex flex-wrap gap-(--spacing-xs)">
@@ -422,69 +359,14 @@
       </section>
 
       <section
+        v-if="doc.states"
         class="flex min-w-0 scroll-mt-20 flex-col gap-(--spacing-md)"
-        aria-labelledby="do-dont"
+        aria-labelledby="states"
       >
-        <DocHeading anchor="do-dont">{{ t.do }} / {{ t.dont }}</DocHeading>
-        <DoDont
-          :level="3"
-          do-id="do-dont-do"
-          dont-id="do-dont-dont"
-          :do-items="doc.bestPractices"
-          :dont-items="dontItems"
-        />
-      </section>
-
-      <section
-        v-if="doc.purposeRest"
-        class="flex min-w-0 scroll-mt-20 flex-col gap-(--spacing-md)"
-        aria-labelledby="how-it-is-built"
-      >
-        <DocHeading anchor="how-it-is-built">{{ t.howItIsBuilt }}</DocHeading>
+        <DocHeading anchor="states">{{ t.states }}</DocHeading>
         <LaterProse class="max-w-3xl">
-          <DocHtml :html="doc.purposeRest" />
+          <DocHtml :html="doc.states" />
         </LaterProse>
-      </section>
-
-      <section
-        v-for="block in specBlocks"
-        :key="block.id"
-        class="flex min-w-0 scroll-mt-20 flex-col gap-(--spacing-md)"
-        :aria-labelledby="block.id"
-      >
-        <DocHeading :anchor="block.id">{{ block.label }}</DocHeading>
-        <LaterProse class="max-w-3xl">
-          <DocHtml :html="block.html" />
-        </LaterProse>
-      </section>
-
-      <section
-        class="flex min-w-0 scroll-mt-20 flex-col gap-(--spacing-md)"
-        aria-labelledby="for-agents"
-      >
-        <DocHeading anchor="for-agents">{{ t.galleryForAgents }}</DocHeading>
-        <div
-          class="flex max-w-3xl flex-col rounded-(--shape-card) border-(length:--border-width-default) border-(--border-default) bg-(--bg-surface)"
-        >
-          <p class="p-(--spacing-md) text-body-sm text-(--text-muted)">
-            {{ t.galleryForAgentsLead }}
-          </p>
-          <dl class="m-0 flex flex-col">
-            <div
-              v-for="row in agentRows.filter((entry) => entry.value)"
-              :key="row.label"
-              class="grid min-w-0 grid-cols-[6rem_minmax(0,1fr)] items-center gap-(--spacing-sm) border-t-(length:--border-width-default) border-(--border-default) px-(--spacing-md) py-(--spacing-xs)"
-            >
-              <dt class="text-label-sm text-(--text-muted)">{{ row.label }}</dt>
-              <dd class="m-0 min-w-0">
-                <CopyText
-                  :value="row.value"
-                  size="small"
-                />
-              </dd>
-            </div>
-          </dl>
-        </div>
       </section>
 
       <DocPreviousNext

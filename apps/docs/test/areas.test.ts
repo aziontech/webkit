@@ -407,16 +407,17 @@ test('a written Brand page joins site search and llms', () => {
   const search = read('src/components/search-command.vue')
   assert.match(search, /writtenPages\('brand'\)/)
   assert.match(read('src/lib/nav-build.ts'), /export const searchableCards/)
-  const plugin = read('plugins/docs-plugin.ts')
-  assert.match(plugin, /prefix: `\/llms\/\$\{group\}\/`/)
-  assert.match(plugin, /cpSync\(join\(dir, name\), join\(out, 'llms', group, name\)\)/)
+  assert.match(
+    read('plugins/llms-pages.ts'),
+    /CONTENT_GROUPS\.flatMap\(\(group\) => contentPages\(group\)/
+  )
   assert.doesNotMatch(
     read('../../packages/ui/scripts/build-llms.mjs'),
     /apps\/docs/,
     'the package never reads apps/'
   )
   for (const page of AREA_PAGES.filter((item) => item.markdown.startsWith(CONTENT_ROOT)))
-    assert.equal(page.llms, `/llms/${page.markdown.slice(`${CONTENT_ROOT}/`.length)}`, page.path)
+    assert.equal(page.llms, `/${page.markdown.slice(`${CONTENT_ROOT}/`.length)}`, page.path)
 })
 
 test('Brand pages use American spelling, and the old colour address forwards', () => {
@@ -449,12 +450,13 @@ test('Brand and Content Markdown lives on the site, never in the npm package', (
     for (const name of readdirSync(new URL(`../content/${group}/`, import.meta.url)).filter(
       (file) => file.endsWith('.md')
     ))
-      assert.ok(index.includes(`(/llms/${group}/${name})`), `${group}/${name}`)
-  const plugin = read('plugins/docs-plugin.ts')
-  assert.match(plugin, /brandContentLlms\(\)/)
-  assert.match(plugin, /prefix: '\/logos\/'/)
-  assert.match(read('../../packages/ui/scripts/build-llms.mjs'), /design\.azion\.com/)
-  assert.match(read('../../packages/ui-mcp/src/server.js'), /design\.azion\.com\/llms\.txt/)
+      assert.ok(index.includes(`(/${group}/${name})`), `${group}/${name}`)
+  assert.match(read('plugins/llms-pages.ts'), /brandContentLlms\(\)/)
+  assert.match(read('plugins/docs-plugin.ts'), /prefix: '\/logos\/'/)
+  assert.match(read('../../packages/ui/scripts/build-llms.mjs'), /design\.azion\.run/)
+  const server = read('../../packages/ui-mcp/src/server.js')
+  assert.match(server, /const SITE_URL = 'https:\/\/design\.azion\.run'/)
+  assert.match(server, /\$\{SITE_URL\}\/llms\.txt/)
   assert.doesNotMatch(read('../../packages/ui/package.json'), /apps\/docs/)
 })
 

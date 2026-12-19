@@ -43,14 +43,34 @@ test('every element that opens a new tab says so in its accessible name', () => 
   assert.deepEqual(missing, [])
 })
 
-test('How it is built is an open section like Accessibility, never a disclosure', () => {
-  assert.doesNotMatch(read('pages/component-gallery-page.vue'), /<DocHeading[^>]*\bclass=/)
+test('States is an open section, never a disclosure', () => {
   const page = read('pages/component-gallery-page.vue')
+  assert.doesNotMatch(page, /<DocHeading[^>]*\bclass=/)
   assert.match(
     page,
-    /<DocHeading\s+anchor="how-it-is-built"\s*>\{\{ t\.howItIsBuilt \}\}<\/DocHeading\s*>\s*<LaterProse\b/
+    /<DocHeading\s+anchor="states"\s*>\{\{ t\.states \}\}<\/DocHeading\s*>\s*<LaterProse\b/
   )
   assert.doesNotMatch(page, /<details|<summary/)
+})
+
+test('a component page keeps the header, examples, API and States, and links its full Markdown', () => {
+  const page = read('pages/component-gallery-page.vue')
+  for (const gone of [
+    'anchor="usage"',
+    'anchor="do-dont"',
+    'anchor="how-it-is-built"',
+    'anchor="for-agents"',
+    't.related',
+    'galleryTagRule',
+    'DoDont'
+  ])
+    assert.ok(!page.includes(gone), gone)
+  for (const kept of ['anchor="examples"', 'anchor="api"', 'anchor="states"'])
+    assert.ok(page.includes(kept), kept)
+  assert.match(page, /label: t\.viewFullMarkdown/)
+  assert.match(page, /rel: 'alternate', type: 'text\/markdown', href: item\.value\.llms/)
+  for (const other of ['block-page', 'foundation-page', 'pattern-page', 'area-doc-page'])
+    assert.match(read(`pages/${other}.vue`), /rel: 'alternate', type: 'text\/markdown'/, other)
 })
 
 test('the not-found page offers search and the site areas, not only the start', () => {

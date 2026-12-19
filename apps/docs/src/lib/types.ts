@@ -39,10 +39,8 @@ export type ComponentDoc = {
   structure: string | null
   channels: ComponentChannel[]
   purpose: string
-  purposeRest: string
   useWhen: string[]
   avoidWhen: string[]
-  related: string[]
   bestPractices: string[]
   avoidPractices: string[]
   props: Row[]
@@ -52,7 +50,8 @@ export type ComponentDoc = {
   generative: boolean
   examples: ComponentExample[]
   exampleDir: string | null
-  spec: Record<string, string>
+  states: string
+  schemaMapping: string
 }
 
 export type ComponentIndexItem = {

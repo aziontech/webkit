@@ -699,7 +699,7 @@ function llmsFile(files: string[], kind: 'components' | 'blocks', id: string): s
     files.find((file) => file === `${kind}/${wanted}`) ??
     files.find((file) => file.endsWith(`/${wanted}`) && file.includes(kind.slice(0, -1))) ??
     files.find((file) => file === wanted)
-  return hit ? `/llms/${hit}` : null
+  return hit ? `/${hit}` : null
 }
 
 const FOUNDATION_LLMS: Record<string, string> = {
@@ -714,7 +714,7 @@ function foundationLlms(files: string[], slugs: string[]): Record<string, string
   const out: Record<string, string> = {}
   for (const slug of slugs) {
     const file = `foundations/${FOUNDATION_LLMS[slug] ?? slug}.md`
-    if (files.includes(file)) out[slug] = `/llms/${file}`
+    if (files.includes(file)) out[slug] = `/${file}`
   }
   return out
 }
@@ -750,7 +750,7 @@ export type BlockIndexItem = {
   demo: string | null
 }
 
-export function firstSentence(text: string): string {
+function firstSentence(text: string): string {
   const plain = text.replace(/`/g, '')
   const match = /^(.+?[.!?])(\s|$)/.exec(plain)
   return (match ? match[1] : plain).trim()
@@ -823,26 +823,6 @@ function demoRoutes(): Map<string, string> {
     for (const { id } of route.blocks) if (!byBlock.has(id)) byBlock.set(id, route.url)
   }
   return byBlock
-}
-
-const SENTENCE_END = /(?<!\b(?:e\.g|i\.e|vs|etc))[.!?](?=\s+[A-Z`*])/g
-
-export function paragraphs(text: string, sentences = 2): string[] {
-  const out: string[] = []
-  let start = 0
-  let count = 0
-  for (const match of text.matchAll(SENTENCE_END)) {
-    const before = text.slice(0, match.index)
-    if ((before.match(/`/g)?.length ?? 0) % 2) continue
-    count += 1
-    if (count < sentences) continue
-    out.push(text.slice(start, match.index + 1).trim())
-    start = match.index + 1
-    count = 0
-  }
-  const tail = text.slice(start).trim()
-  if (tail) out.push(tail)
-  return out
 }
 
 export function buildIndex(catalog: Catalog = readCatalog(), foundationSlugs: string[] = []) {
@@ -938,26 +918,14 @@ export function navIndex(index: ReturnType<typeof buildIndex>) {
   }
 }
 
-export const SPEC_SECTIONS = [
-  'Accessibility (WCAG 2.1 AA)',
-  'Right-to-left',
-  'Internationalization',
-  'Responsive',
-  'v-model',
-  'States'
-]
-
-function specSections(name: string): Record<string, string> {
-  const file = join(SPECS, `${name.replace(/\//g, '-')}.md`)
-  if (!existsSync(file)) return {}
-  const source = stripFrontMatter(readFileSync(file, 'utf8')).replace(/<!--[\s\S]*?-->\n?/g, '')
-  const out: Record<string, string> = {}
-  const parts = source.split(/^## /m).slice(1)
-  for (const part of parts) {
-    const heading = part.slice(0, part.indexOf('\n')).trim()
-    if (SPEC_SECTIONS.includes(heading)) out[heading] = part.slice(part.indexOf('\n') + 1).trim()
-  }
-  return out
+function llmsSection(name: string, heading: string): string {
+  const file = join(LLMS, 'components', `${name}.md`)
+  if (!existsSync(file)) return ''
+  const part = readFileSync(file, 'utf8')
+    .split(/^## /m)
+    .slice(1)
+    .find((chunk) => chunk.slice(0, chunk.indexOf('\n')).trim() === heading)
+  return part ? part.slice(part.indexOf('\n') + 1).trim() : ''
 }
 
 const WAYS_IN = ['app', 'docs', 'site', 'chat'] as const
@@ -988,7 +956,8 @@ export async function buildComponent(name: string, catalog: Catalog = readCatalo
   const subcomponents = Object.entries(catalog.imports)
     .filter(([, sub]) => sub.parent === name)
     .map(([subName, sub]) => ({ name: subName, import: sub.import, props: rows(sub.props) }))
-  const sections = specSections(name)
+  const states = llmsSection(name, 'States')
+  const schemaMapping = llmsSection(name, 'Schema mapping')
   const generative = waysIn(entry).includes('chat') && generativeEntry(name) !== null
   const practices = (entry.bestPractices as string[]) ?? []
   const found = readExampleDirs().find(({ data }) => data.component === name)
@@ -1006,14 +975,8 @@ export async function buildComponent(name: string, catalog: Catalog = readCatalo
     structure: entry.structure ?? null,
     channels: waysIn(entry),
     purpose: inline(entry.purpose),
-    purposeRest: paragraphs(splitLead(String(entry.purpose ?? '')).rest)
-      .map((text) => `<p>${inline(text)}</p>`)
-      .join(''),
     useWhen: ((entry.useWhen as string[]) ?? []).map(inline),
     avoidWhen: ((entry.avoidWhen as string[]) ?? []).map(inline),
-    related: ((entry.related as string[]) ?? []).map((item) =>
-      inline(item.startsWith('`') ? item : `\`${item}`)
-    ),
     bestPractices: practices.filter((line) => !DONT_PRACTICE.test(line)).map(inline),
     avoidPractices: practices.filter((line) => DONT_PRACTICE.test(line)).map(inline),
     props: rows(entry.props),
@@ -1031,9 +994,8 @@ export async function buildComponent(name: string, catalog: Catalog = readCatalo
     exampleDir: examplesDir
       ? relative(packageContent(AZION_UI, 'examples'), dirname(examplesDir.file))
       : null,
-    spec: Object.fromEntries(
-      Object.entries(sections).map(([heading, body]) => [heading, md.render(body)])
-    )
+    states: states ? md.render(states) : '',
+    schemaMapping: schemaMapping ? md.render(schemaMapping) : ''
   }
 }
 

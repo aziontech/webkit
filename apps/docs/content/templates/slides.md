@@ -181,7 +181,7 @@ deck:
     cover: { file: azion-logo-default-orange.svg, height_px: 40, at: [96, 96] }
     slide: { file: azion-logo-default-orange.svg, height_px: 24, at: [96, 1004] }
     closing: { file: azion-logo-tagline-orange-on-dark.svg, height_px: 56, align: center, y: 480 }
-    source: https://design.azion.com/logos/
+    source: https://design.azion.run/logos/
   layouts: [Cover, Agenda, Section, Title and body, Two columns, Statement, Big numbers, Product visual, Chart, Table, Quote, Closing, Blank]
   chart: { series: ['#F3652B', '#B8B5FF', '#F4F0F2', '#6F6F6F'], max_series: 4, gridline: '#6F6F6F', text_pt: 16 }
   table: { header: { font: Roboto Mono, weight: 500, pt: 14, caps: true, fill: '#121212', color: '#F4F0F2' }, row_divider: '#6F6F6F', max_rows: 6, max_columns: 5 }
@@ -192,7 +192,7 @@ deck:
 
 Build every deck with the generator in `apps/docs/templates-generator/` (its README says how): `make_deck.py` already holds one function per layout of the twelve. Write a script that imports its helpers and fills in your content. Don't write the file from scratch or start from an old Azion file: the generator already overrides the defaults an Office library fills in on its own, and a file built without it drifts from this page.
 
-Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md), saved as `SKILL.md` in its skills folder, with this page's Markdown (View Markdown) saved beside it as `slides.md`: the skill makes the agent read the model before it writes anything, and it works the same for decks, documents and spreadsheets.
+Give the agent the [Azion office templates skill](/templates/agent-skill.md), saved as `SKILL.md` in its skills folder, with this page's Markdown (View Markdown) saved beside it as `slides.md`: the skill makes the agent read the model before it writes anything, and it works the same for decks, documents and spreadsheets.
 
 1. Read this page and Brand › Writing style. Ask for the topic, the audience, the date and the owner if the request does not say.
 2. Outline the deck as a list of slides, each with its layout from the twelve and its one message. Open with Cover, close with Closing, put a Section before each part of a deck longer than ten slides.

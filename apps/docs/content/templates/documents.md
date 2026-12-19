@@ -243,7 +243,7 @@ document:
   logo: { file: azion-logo-default-orange.svg, place: page header top-left, pages: all, height_mm: 6, width_mm: 30, extended_lockup: never, in_body: never }
   header: { label: right margin, style: Footer, rule_below: { pt: 0.5, color: '#CBC7C8', space_pt: 6 }, cover: logo only }
   cover: { bar_mm: [24, 2], bar_top_mm: 120, control_grid: { columns: 3, fields: [Prepared for, Prepared by, Date, Version, Classification, Valid until] } }
-  logo_source: https://design.azion.com/logos/
+  logo_source: https://design.azion.run/logos/
   file: { name: 'azion-<kind>-<subject>-<yyyy-mm-dd>.docx', embed_fonts: true }
 ```
 
@@ -251,7 +251,7 @@ document:
 
 Build every document with the generator in `apps/docs/templates-generator/` (its README says how): `make_docs.py` already holds the theme, the named styles, the page header with the logo, the tables and the three sample kinds (`proposal()`, `contract()`, `policy()`). Write a script that imports its helpers and fills in your content. Don't write the file from scratch or start from an old Azion file: the generator already overrides the defaults an Office library fills in on its own, and a file built without it drifts from this page.
 
-Give the agent the [Azion office templates skill](/llms/templates/agent-skill.md), saved as `SKILL.md` in its skills folder, with this page's Markdown (View Markdown) saved beside it as `documents.md`: the skill makes the agent read the model before it writes anything, and it works the same for decks, documents and spreadsheets.
+Give the agent the [Azion office templates skill](/templates/agent-skill.md), saved as `SKILL.md` in its skills folder, with this page's Markdown (View Markdown) saved beside it as `documents.md`: the skill makes the agent read the model before it writes anything, and it works the same for decks, documents and spreadsheets.
 
 1. Read this page and Brand › Writing style. Settle the family (commercial, report, legal, corporate) and the kind, the language, the reader and the owner before writing.
 2. Write a script in the generator folder that imports `make_docs` and copies the sample of the nearest kind: `proposal()` for commercial and report, `contract()` for legal, `policy()` for corporate. It sets the theme, every named style, the cover, and the page header with the logo (6 mm, every page) and the footer; keep those calls.

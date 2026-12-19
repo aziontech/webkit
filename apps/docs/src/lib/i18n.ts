@@ -88,8 +88,6 @@ const en = {
   dont: "Don't",
   related: 'Related',
   accessibility: 'Accessibility',
-  rightToLeftSection: 'Right-to-left',
-  howItIsBuilt: 'How it is built',
   galleryExamples: '{count} examples',
   galleryLayout: 'Example layout',
   galleryTwoColumns: 'Two columns',
@@ -101,14 +99,6 @@ const en = {
   galleryCopyInstall: 'Copy the {manager} install command',
   galleryCopySetup: 'Copy the {manager} setup commands',
   galleryCopyExampleCode: 'Copy the {example} example code',
-  galleryForAgents: 'For AI agents',
-  galleryForAgentsLead:
-    'Hand your agent the Markdown page or the MCP call, not a screenshot. Both read the same catalog this page shows.',
-  galleryAgentMarkdown: 'Markdown',
-  galleryAgentMcp: 'MCP',
-  galleryAgentInstall: 'Install',
-  galleryAgentExample: 'Example',
-  galleryRequired: 'Required',
   availableIn: 'Available in',
   availableInHintLabel: 'Where {component} renders',
   availableInHint: '{component} renders when you {ways}.',
@@ -124,14 +114,11 @@ const en = {
   galleryAssets: 'Assets',
   galleryAssetsIcons:
     'Icons: every valid name is in the <a href="/foundations/icons">icon gallery</a> (MCP <code>list_assets({ kind: "icons" })</code>). An unknown class renders nothing.',
-  galleryTagRule:
-    'Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.',
-  galleryVModel: 'v-model',
-  galleryInternationalization: 'Internationalization',
-  galleryResponsive: 'Responsive',
   jumpToCategory: 'Jump to a category',
   copyForAi: 'Copy for AI',
   viewMarkdown: 'View as Markdown',
+  viewFullMarkdown: 'View full docs as Markdown',
+  gallerySchemaMapping: 'Schema mapping',
   openDemo: 'Open the demo',
   copied: 'Copied',
   install: 'Add to your project',
@@ -400,7 +387,7 @@ const en = {
   plannedNote: 'This page is being written. Its address and its place in the menu will not change.',
   aiBrandContentTitle: 'Brand and content for agents',
   aiBrandContentLead:
-    'The Brand pages, voice and writing included, are English only and change often, so they are not in the npm package. Agents read them from this site: /llms.txt lists them under Brand and content, each at /llms/brand/<page>.md or /llms/content/<page>.md. Logo use, colors, voice and product names come from there.',
+    'The Brand pages, voice and writing included, are English only and change often, so they are not in the npm package. Agents read them from this site: /llms.txt lists them under Brand and content, each at /brand/<page>.md or /content/<page>.md. Logo use, colors, voice and product names come from there.',
   planned: {
     brandOverview: {
       title: 'Overview',

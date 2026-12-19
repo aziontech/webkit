@@ -52,11 +52,7 @@ function routes(dir = DIST, out = []) {
   return out.sort()
 }
 
-const all = [
-  ...routes().filter((route) => !route.startsWith('/llms')),
-  ...blockFrameRoutes(),
-  ...exampleFrameRoutes()
-]
+const all = [...routes(), ...blockFrameRoutes(), ...exampleFrameRoutes()]
 const only = process.env.SMOKE_ONLY
   ? all.filter((route) => route.includes(process.env.SMOKE_ONLY))
   : all

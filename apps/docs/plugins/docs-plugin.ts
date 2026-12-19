@@ -27,18 +27,16 @@ import {
   renderGuidelinesFile,
   renderMarkdownFile
 } from './content.ts'
-import { inlineLlmsPages } from './llms-pages.ts'
+import { brandContentLlms, siteMarkdown, siteMarkdownPaths } from './llms-pages.ts'
 import {
   AZION_UI,
   CATALOG,
-  CONTENT_GROUPS,
   contentFile,
   DOCS_CONTENT,
-  LLMS,
   packageContent,
   readCatalog,
+  RULES,
   SKILLS,
-  TEAM_CONTENT_GROUPS,
   THEME,
   walk
 } from './paths.ts'
@@ -70,6 +68,7 @@ const GUIDELINES = '\0docs-guidelines:'
 
 const LOGO_FILES = join(DOCS_CONTENT, 'brand/logo-files')
 const LOGO_FILE = /^azion-logo-[a-z-]+\.svg$/
+const RULE_FILE = /^[a-z0-9-]+\.md$/
 
 export function logoFiles(): DocsLogoFile[] {
   if (!existsSync(LOGO_FILES)) return []
@@ -81,13 +80,8 @@ export function logoFiles(): DocsLogoFile[] {
 
 const STATIC_DIRS: { prefix: string; dir: string; only?: RegExp }[] = [
   { prefix: '/logos/', dir: LOGO_FILES, only: LOGO_FILE },
-  ...CONTENT_GROUPS.map((group) => ({
-    prefix: `/llms/${group}/`,
-    dir: join(DOCS_CONTENT, group),
-    only: /^[a-z-]+\.md$/
-  })),
-  { prefix: '/llms/', dir: LLMS },
-  { prefix: '/skills/', dir: SKILLS }
+  { prefix: '/skills/', dir: SKILLS },
+  { prefix: '/rules/', dir: RULES, only: RULE_FILE }
 ]
 
 const PROPOSALS: { route: string; file: string }[] = [
@@ -109,6 +103,8 @@ const PROPOSALS: { route: string; file: string }[] = [
   }
 ]
 
+const SITE_MARKDOWN = /^\/[a-z0-9][a-z0-9/._-]*\.(md|txt|json)$/
+
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
@@ -120,13 +116,6 @@ const MIME: Record<string, string> = {
   '.webp': 'image/webp',
   '.mp4': 'video/mp4'
 }
-
-const frontMatter = (text: string, key: string) =>
-  (text.split(/^---$/m)[1] ?? '')
-    .split('\n')
-    .find((line) => line.startsWith(`${key}: `))
-    ?.slice(key.length + 2)
-    .trim() ?? ''
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 
@@ -172,27 +161,7 @@ export function redirectPages(
   ]
 }
 
-export function brandContentLlms(): string {
-  const lines = [
-    '## Brand and content',
-    '',
-    'English only, and the text changes, so these pages live on this site and not in the npm package. Read them here, at their live address.',
-    ''
-  ]
-  for (const group of CONTENT_GROUPS.filter((name) => !TEAM_CONTENT_GROUPS.includes(name))) {
-    const dir = join(DOCS_CONTENT, group)
-    if (!existsSync(dir)) continue
-    for (const name of readdirSync(dir)
-      .filter((file) => file.endsWith('.md'))
-      .sort()) {
-      const text = readFileSync(join(dir, name), 'utf8')
-      lines.push(
-        `- [${frontMatter(text, 'title')}](/llms/${group}/${name}): ${frontMatter(text, 'description')}`
-      )
-    }
-  }
-  return `${lines.join('\n')}\n`
-}
+export { brandContentLlms }
 
 const exampleFiles = oncePerBuild((): Map<string, string[]> => {
   const byDir = new Map<string, string[]>()
@@ -409,10 +378,10 @@ export function docsPlugin(): Plugin {
           createReadStream(proposal.file).pipe(res)
           return
         }
-        const page = url.startsWith('/llms/') ? inlineLlmsPages()[url.slice('/llms/'.length)] : null
-        if (page) {
-          res.setHeader('Content-Type', MIME['.md'])
-          res.end(page)
+        const text = SITE_MARKDOWN.test(url) ? siteMarkdown(url) : null
+        if (text !== null) {
+          res.setHeader('Content-Type', MIME[extname(url)] ?? 'text/plain; charset=utf-8')
+          res.end(text)
           return
         }
         for (const { prefix, dir, only } of STATIC_DIRS) {
@@ -430,27 +399,21 @@ export function docsPlugin(): Plugin {
     writeBundle() {
       if (config.build.ssr) return
       const out = config.build.outDir
-      if (existsSync(LLMS)) {
-        cpSync(LLMS, join(out, 'llms'), { recursive: true })
-        for (const [file, text] of Object.entries(inlineLlmsPages()))
-          writeFileSync(join(out, 'llms', file), text)
-        if (existsSync(join(LLMS, 'llms.txt')))
-          writeFileSync(
-            join(out, 'llms.txt'),
-            `${readFileSync(join(LLMS, 'llms.txt'), 'utf8').trimEnd()}\n\n${brandContentLlms()}`
-          )
+      for (const path of siteMarkdownPaths()) {
+        const text = siteMarkdown(path)
+        if (text === null) continue
+        mkdirSync(dirname(join(out, path)), { recursive: true })
+        writeFileSync(join(out, path), text)
       }
       const logos = logoFiles()
       if (logos.length) mkdirSync(join(out, 'logos'), { recursive: true })
       for (const { name } of logos) cpSync(join(LOGO_FILES, name), join(out, 'logos', name))
-      for (const group of CONTENT_GROUPS) {
-        const dir = join(DOCS_CONTENT, group)
-        if (!existsSync(dir)) continue
-        mkdirSync(join(out, 'llms', group), { recursive: true })
-        for (const name of readdirSync(dir).filter((file) => file.endsWith('.md')))
-          cpSync(join(dir, name), join(out, 'llms', group, name))
-      }
       if (existsSync(SKILLS)) cpSync(SKILLS, join(out, 'skills'), { recursive: true })
+      if (existsSync(RULES)) {
+        mkdirSync(join(out, 'rules'), { recursive: true })
+        for (const name of readdirSync(RULES).filter((file) => RULE_FILE.test(file)))
+          cpSync(join(RULES, name), join(out, 'rules', name))
+      }
       for (const [from, to, byHash] of redirectPages()) {
         mkdirSync(join(out, from), { recursive: true })
         writeFileSync(join(out, from, 'index.html'), redirectPage(to, byHash))

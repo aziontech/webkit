@@ -1,4 +1,4 @@
-const STATIC_FOLDERS = /^\/(llms|docs|media|logos)\//
+const STATIC_FOLDERS = /^\/(docs|media|logos)\//
 const FILE_EXTENSION = /\.[a-z0-9]+$/i
 const DEMOS_APP = /^\/demos(\/|$)/
 

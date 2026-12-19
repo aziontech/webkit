@@ -64,7 +64,10 @@
 
   useHead({
     title: computed(() => (shown.value ? pageTitle(shown.value.title) : pageTitle())),
-    meta: [{ name: 'description', content: computed(() => shown.value?.summary ?? '') }]
+    meta: [{ name: 'description', content: computed(() => shown.value?.summary ?? '') }],
+    link: computed(() =>
+      llms.value ? [{ rel: 'alternate', type: 'text/markdown', href: llms.value }] : []
+    )
   })
 </script>
 

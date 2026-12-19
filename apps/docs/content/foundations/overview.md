@@ -37,7 +37,7 @@ Install the theme with the library, and `npx @aziontech/ui init` imports it in `
 
 ## How AI agents use them
 
-`npx @aziontech/ui init` writes the Azion UI block into the app's `AGENTS.md`, which points the agent to the shipped rules. The `azion-ui-tokens` rule tells it to use theme tokens and never a raw color or an off-scale number. The MCP server `@aziontech/ui-mcp` answers with `list_tokens`: every token with its light and dark value and a one-line purpose, by group (such as the background colors) or by one name such as `--bg-surface`. The foundations are also plain Markdown for agents, under `/llms/foundations/` (`tokens.md`, `color.md`, `spacing.md` and the rest).
+`npx @aziontech/ui init` writes the Azion UI block into the app's `AGENTS.md`, which points the agent to the shipped rules. The `azion-ui-tokens` rule tells it to use theme tokens and never a raw color or an off-scale number. The MCP server `@aziontech/ui-mcp` answers with `list_tokens`: every token with its light and dark value and a one-line purpose, by group (such as the background colors) or by one name such as `--bg-surface`. The foundations are also plain Markdown for agents, beside each foundation page, at `/foundations/<page>.md` (`tokens.md`, `color.md`, `spacing.md` and the rest).
 
 ## Where to start
 

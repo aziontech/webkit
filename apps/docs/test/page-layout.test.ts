@@ -51,18 +51,14 @@ test('a clamped text keeps its padding on a wrapper, so the clamp clips at the t
   }
 })
 
-test('the Related list of a component page and of a block page render through the same prose', () => {
-  const related = (page: string) => {
-    const markup = source(page)
-    const start = markup.indexOf('{{ t.related }}')
-    assert.ok(start > 0, `${page} has no Related heading`)
-    return markup.slice(start, markup.indexOf('</div>', start))
-  }
-  assert.match(related('pages/component-gallery-page.vue'), /<LaterProse\b/)
-  assert.match(related('pages/block-page.vue'), /<DocProse\b/)
+test('the Related list of a block page renders through prose, and a component page has none', () => {
+  const markup = source('pages/block-page.vue')
+  const start = markup.indexOf('{{ t.related }}')
+  assert.ok(start > 0, 'the block page has no Related heading')
+  assert.match(markup.slice(start, markup.indexOf('</div>', start)), /<DocProse\b/)
+  assert.ok(!source('pages/component-gallery-page.vue').includes('t.related'))
   assert.match(
     source('pages/component-gallery-page.vue'),
     /LaterProse = defineAsyncComponent\(\{\s*loader: afterIdle\(\(\) => import\('@aziontech\/ui\/doc-prose'\)\)/
   )
-  assert.doesNotMatch(related('pages/component-gallery-page.vue'), /text-body-sm/)
 })

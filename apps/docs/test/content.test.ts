@@ -9,14 +9,11 @@ import {
   buildTokens,
   dropToolingSections,
   fenceFile,
-  firstSentence,
   markdown,
   markdownParts,
   pairWord,
-  paragraphs,
   renderGuidelinesFile,
   renderMarkdownFile,
-  SPEC_SECTIONS,
   splitLead,
   stripReviewerNotes,
   waysIn
@@ -86,9 +83,7 @@ test('a Do and Don’t heading pair, and a labelled list, become one pair part',
 })
 
 test('a component page never renders the spec Constraints block written for agents', async () => {
-  assert.ok(!SPEC_SECTIONS.some((heading) => /constraints/i.test(heading)))
   const doc = await buildComponent('button')
-  assert.ok(!Object.keys(doc.spec).some((heading) => /constraints/i.test(heading)))
   const page = JSON.stringify(doc)
   assert.doesNotMatch(page, /Do not add props beyond the Props table/)
   assert.doesNotMatch(page, /Constraints — DO NOT/)
@@ -184,7 +179,7 @@ test('a block page header carries the guidelines lead, and the body goes on afte
   assert.deepEqual(findings, [])
 })
 
-test('a component page shows the purpose after the header sentence, never both', async () => {
+test('the header sentence is the first sentence of the purpose', () => {
   assert.deepEqual(splitLead('One [link](https://example.com) `x`. Two `a.b` here.'), {
     lead: 'One link x.',
     rest: 'Two `a.b` here.'
@@ -196,10 +191,6 @@ test('a component page shows the purpose after the header sentence, never both',
     lead: 'The composer of a chat.',
     rest: 'A text area that grows with the prompt, a toolbar under it, files attached by a button, a model picker, dictation and a Submit control that becomes Stop. More.'
   })
-  const doc = await buildComponent('button')
-  const lead = firstSentence(String(readCatalog().imports.button?.purpose ?? ''))
-  assert.ok(lead)
-  assert.doesNotMatch(doc.purposeRest, new RegExp(lead.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
 })
 
 test('no example on a component page is named like an API heading of that page', () => {
@@ -451,13 +442,6 @@ test('a reference page renders through the markdown pipeline with its links reso
     const html = JSON.stringify(doc.parts)
     assert.doesNotMatch(html, /references\/[a-z-]+\.md|SKILL\.md/, reference.path)
   }
-})
-
-test('How it is built splits into paragraphs of two sentences, never inside code or after e.g.', () => {
-  assert.deepEqual(paragraphs('One. Two `a. B` still two. Three, e.g. Four. Five.'), [
-    'One. Two `a. B` still two.',
-    'Three, e.g. Four. Five.'
-  ])
 })
 
 test('a component or block named in code becomes a link with its name, unless it is a value', async () => {

@@ -20,7 +20,7 @@ test('each office template is a written model page with a spec block and a share
   for (const name of MODELS) {
     const page = AREA_PAGES.find((item) => item.path === `/marketing/${name}`)
     assert.equal(page?.markdown, `apps/docs/content/templates/${name}.md`, name)
-    assert.equal(page?.llms, `/llms/templates/${name}.md`, name)
+    assert.equal(page?.llms, `/templates/${name}.md`, name)
     assert.ok(page?.team, `${name} is for the Azion team`)
     const text = read(`content/templates/${name}.md`)
     assert.match(text, new RegExp(`^page: /marketing/${name}$`, 'm'), name)
@@ -28,7 +28,7 @@ test('each office template is a written model page with a spec block and a share
     assert.match(text, /^```yaml$/m, name)
     assert.match(text, /^## Build it with an agent$/m, name)
     assert.match(text, /^## Before you share an? \w+$/m, name)
-    assert.match(text, /\(\/llms\/templates\/agent-skill\.md\)/, name)
+    assert.match(text, /\(\/templates\/agent-skill\.md\)/, name)
     assert.match(text, /Rubik/, name)
     assert.match(text, /Roboto Mono/, name)
   }
@@ -60,13 +60,13 @@ test('the agent skill sends the agent to every live model and carries no values 
   const skill = read('content/templates/agent-skill.md')
   assert.match(skill, /^name: azion-office-templates$/m)
   for (const name of MODELS)
-    assert.ok(skill.includes(`https://design.azion.com/llms/templates/${name}.md`), name)
+    assert.ok(skill.includes(`https://design.azion.run/templates/${name}.md`), name)
   assert.doesNotMatch(skill, /#[0-9A-Fa-f]{6}\b/)
   assert.doesNotMatch(skill, /^page: /m)
 })
 
 test('the office templates stay behind Azion SSO: noindex, not in site search or the public llms index', () => {
-  assert.doesNotMatch(brandContentLlms(), /\/llms\/templates\//)
+  assert.doesNotMatch(brandContentLlms(), /\/templates\//)
   assert.match(
     read('src/pages/area-doc-page.vue'),
     /page\.value\?\.team \? \[\{ name: 'robots', content: 'noindex, nofollow' \}\]/
