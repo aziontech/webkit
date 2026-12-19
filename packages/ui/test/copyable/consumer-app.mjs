@@ -17,7 +17,7 @@ import {
 } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { dirname, join, relative } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const PKG_DIR = fileURLToPath(new URL('../..', import.meta.url))
@@ -120,7 +120,12 @@ const errorLines = (output) =>
   output
     .split('\n')
     .filter((line) => /error TS\d+/.test(line))
-    .map((line) => line.replace(PKG_DIR, ''))
+    .map((line) => {
+      const file = line.match(/^(.+?)\(\d+,\d+\)/)?.[1]
+      const absolute =
+        file && !isAbsolute(file) ? resolve(PKG_DIR, file) + line.slice(file.length) : line
+      return absolute.replace(PKG_DIR, '')
+    })
 
 // Runs vue-tsc over absolute file paths with the consumer options (and no vueCompilerOptions,
 // as create-vue writes none) and returns the `error TS` lines, paths relative to the package.

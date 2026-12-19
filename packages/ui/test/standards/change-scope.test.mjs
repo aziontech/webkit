@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   analyzeScope,
+  freshestBase,
   hasScopeWideTrailer,
   ownerOf,
   ownersOf,
@@ -237,4 +238,22 @@ test('a Scope-wide trailer silences the spread warning only', () => {
   assert.equal(result.spread, false)
   assert.equal(result.scopeWide, 'one rename across components')
   assert.equal(result.warnings, 1)
+})
+
+test('freshestBase moves to a local base that is ahead of a stale origin ref', () => {
+  const base = { ref: 'origin/feat/webkit-ai-ready', commit: 'old' }
+  const ahead = freshestBase(base, {
+    localRef: 'refs/heads/feat/webkit-ai-ready',
+    mergeBaseOf: () => 'new',
+    isAncestor: (a, b) => a === 'old' && b === 'new'
+  })
+  assert.equal(ahead.commit, 'new')
+  assert.equal(ahead.ref, 'origin/feat/webkit-ai-ready')
+  const behind = freshestBase(base, {
+    localRef: 'refs/heads/feat/webkit-ai-ready',
+    mergeBaseOf: () => 'older',
+    isAncestor: () => false
+  })
+  assert.equal(behind.commit, 'old')
+  assert.equal(freshestBase(base, { localRef: null }).commit, 'old')
 })

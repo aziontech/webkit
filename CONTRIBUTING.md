@@ -61,6 +61,7 @@ Agents of any vendor start at the root [`AGENTS.md`](./AGENTS.md).
 ```bash
 # Node >= 24, pnpm 12.x (corepack will install the pinned version)
 pnpm install
+pnpm build:icons   # once per fresh clone or worktree: the gates read the built icon CSS
 pnpm dev:docs      # components, blocks, foundations from the files
 pnpm dev:demos     # routed flows assembled from blocks
 ```
@@ -408,7 +409,9 @@ regenerates them on a component branch.
   components. The list is `DERIVED_PATHS` and `RATCHET_PATHS` in
   `packages/ui/scripts/lib/derived-paths.mjs`, and `pnpm --filter @aziontech/ui check:change-scope`
   reports a branch that changes one of them, or that spreads over more than one component or block
-  (a `Scope-wide: <reason>` commit trailer silences the spread warning).
+  (a `Scope-wide: <reason>` commit trailer silences the spread warning). It fetches the base
+  first and, when your local base branch is ahead of `origin`, compares against it, so commits
+  that are only on your local base are not reported as yours (`--no-fetch` to work offline).
 - **Never run on a component branch:** `--update` or `--prune` on a ratchet, `pnpm format` or
   `lint:fix` over the whole tree (format only the files you changed), the root `pnpm gates` (it
   runs the audit), an audit fix, or a raise of another entry's budget. A raise of the component's

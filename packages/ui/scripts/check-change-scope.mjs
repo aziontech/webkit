@@ -215,6 +215,49 @@ function blockIdsOnDisk() {
   return ids
 }
 
+export function freshestBase(base, { localRef, mergeBaseOf, isAncestor }) {
+  if (!base || !localRef) return base
+  const local = mergeBaseOf(localRef)
+  if (!local || local === base.commit) return base
+  return isAncestor(base.commit, local) ? { ref: base.ref, commit: local, local: localRef } : base
+}
+
+function fetchBase(base) {
+  if (process.env.GITHUB_ACTIONS || !base.ref.startsWith('origin/')) return
+  try {
+    execFileSync('git', ['fetch', '--quiet', 'origin', base.ref.slice('origin/'.length)], {
+      cwd: REPO_ROOT,
+      stdio: 'ignore',
+      timeout: 30_000
+    })
+  } catch {
+    return
+  }
+}
+
+const isAncestor = (a, b) => {
+  try {
+    git(['merge-base', '--is-ancestor', a, b])
+    return true
+  } catch {
+    return false
+  }
+}
+
+function settleBase(base, { fetch = true } = {}) {
+  if (fetch) fetchBase(base)
+  const fresh = resolveBase({ against: base.ref }) ?? base
+  const name = fresh.ref.replace(/^origin\//, '')
+  const localRef = tryGit(['rev-parse', '--verify', '--quiet', `refs/heads/${name}`]).trim()
+    ? `refs/heads/${name}`
+    : null
+  return freshestBase(fresh, {
+    localRef,
+    mergeBaseOf: (ref) => tryGit(['merge-base', 'HEAD', ref]).trim() || null,
+    isAncestor
+  })
+}
+
 function collect(base) {
   const head = git(['rev-parse', 'HEAD']).trim()
   const branch = tryGit(['rev-parse', '--abbrev-ref', 'HEAD']).trim()
@@ -305,7 +348,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const strict = args.includes('--strict')
   const againstAt = args.indexOf('--against')
   const against = againstAt >= 0 ? args[againstAt + 1] : null
-  const base = resolveBase(against ? { against } : {})
+  const resolved = resolveBase(against ? { against } : {})
+  const base =
+    resolved && !against ? settleBase(resolved, { fetch: !args.includes('--no-fetch') }) : resolved
   const print = (text) => process.stdout.write(`${text}\n`)
   if (!base) {
     if (json) print(JSON.stringify({ skipped: 'no base found' }))
