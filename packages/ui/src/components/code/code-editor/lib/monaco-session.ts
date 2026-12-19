@@ -16,6 +16,7 @@ export interface MonacoSession {
   api: CodeEditorMonaco
   editor: CodeEditorMonacoEditor | null
   diffEditor: CodeEditorMonacoDiffEditor | null
+  diffViewModel?: CodeEditorDisposable
   mainModel: CodeEditorMonacoModel | null
   originalModel: CodeEditorMonacoModel | null
   editorValue: string | null
@@ -36,6 +37,7 @@ export const createSession = (api: CodeEditorMonaco): MonacoSession => ({
   api,
   editor: null,
   diffEditor: null,
+  diffViewModel: undefined,
   mainModel: null,
   originalModel: null,
   editorValue: null,
@@ -114,22 +116,19 @@ export function mountEditors(session: MonacoSession, mount: MonacoMount): CodeEd
     renderSideBySide: true,
     useInlineViewWhenSpaceIsLimited: true
   })
-  session.diffEditor.setModel({ original: session.originalModel, modified: main })
+  const sides = { original: session.originalModel, modified: main }
+  session.diffViewModel = session.diffEditor.createViewModel?.(sides)
+  session.diffEditor.setModel(session.diffViewModel ?? sides)
   session.editor = session.diffEditor.getModifiedEditor()
   return session.editor
 }
 
 export function disposeSession(session: MonacoSession, schemaUri: string): void {
-  const defaults = jsonDefaultsOf(session.api)
-  if (defaults) syncJsonSchema(defaults, schemaUri, null)
+  applySchema(session, schemaUri, undefined, '')
   session.disposables.splice(0).forEach((item) => item.dispose())
-  session.diffEditor?.dispose()
-  if (!session.diffEditor) session.editor?.dispose()
+  ;(session.diffEditor ?? session.editor)?.dispose()
+  session.diffViewModel?.dispose()
   session.mainModel?.dispose()
   session.originalModel?.dispose()
-  session.editor = null
-  session.diffEditor = null
-  session.editorValue = null
-  session.mainModel = null
-  session.originalModel = null
+  Object.assign(session, createSession(session.api))
 }

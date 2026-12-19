@@ -29,6 +29,7 @@ export interface CodeEditorMonacoEditor extends CodeEditorDisposable {
 /** The part of a Monaco diff editor CodeEditor uses. */
 export interface CodeEditorMonacoDiffEditor extends CodeEditorDisposable {
   setModel(model: object | null): void
+  createViewModel?(model: object): CodeEditorDisposable
   getModifiedEditor(): CodeEditorMonacoEditor
   getOriginalEditor?(): CodeEditorMonacoEditor
   updateOptions(options: Record<string, unknown>): void

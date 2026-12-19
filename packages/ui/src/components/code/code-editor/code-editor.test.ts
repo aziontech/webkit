@@ -710,6 +710,34 @@ describe('CodeEditor', () => {
     view.unmount()
   })
 
+  it('releases the diff view model after the editor and before its models', async () => {
+    const removeTokens = withTokens()
+    const fake = fakeMonaco()
+    const order: string[] = []
+    const viewModel = { dispose: () => order.push('view model') }
+    const create = fake.api.editor.createDiffEditor
+    const setModel = vi.fn()
+    fake.api.editor.createDiffEditor = (el, options) => ({
+      ...create(el, options),
+      createViewModel: () => viewModel,
+      setModel,
+      dispose: () => order.push('editor')
+    })
+    const view = render(CodeEditor, {
+      props: {
+        modelValue: 'let a = 1',
+        original: 'let a = 0',
+        diff: true,
+        loader: async () => ({ default: fake.api })
+      }
+    })
+    await waitFor(() => expect(setModel).toHaveBeenCalledWith(viewModel))
+    for (const model of fake.models) model.dispose = () => order.push('model')
+    view.unmount()
+    removeTokens()
+    expect(order).toEqual(['editor', 'view model', 'model', 'model'])
+  })
+
   it('carries the caret and the focus from the plain editor into Monaco', async () => {
     let resolve: (api: CodeEditorMonaco) => void = () => {}
     const fake = fakeMonaco()
