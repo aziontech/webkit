@@ -1669,7 +1669,7 @@ Done (CS-1 to CS-5): the 49 gates run side by side (1,110 → 181 s), the TypeSc
 | 9   | The docs deploy ran over its limit: v5-20261217071130 took 726 s against 633 s (goal 528 s) on 2026-12-17, while the build stayed within budget. A data point for item 7; re-measure the deploy goal after the adaptive upload lands                                                                                | Open                                                                                                                                                                                |
 | 10  | The DataTable docs page costs about 0.7 s of blocking time on the slower GitHub runner (BB-7): every DataTable lays out its cells on mount (container queries, column measuring), so each example mounts as a 100–200 ms task and opening the search restyles the whole page. Make the mount cheaper in the library |
 | 11  | Two browser-suite tests depend on the order they run in: the `hydration-node` shell blocks test (ThemeSwitcher `tabindex` "0" against "-1") and `SearchTrigger` CR-ACT-2 (outline colour `rgb(0, 0, 0)` against `rgb(255, 0, 3)`) failed Vitest shard 4 of push run 50460476732 at a7e84a1384 and passed in the PR run on the same commit and alone. Find the state they leak or read, and fix the test | Open |
-| 12  | Cross-browser, WebKit: the `Faq` test "starts with every answer closed" fails (`not.toBeVisible`) on #1170 and passes in Chromium; the job is not required, and the failure predates BB-7 and BB-8 | Open |
+| 12  | Cross-browser, the Safari engine: the `Faq` test "starts with every answer closed" fails (`not.toBeVisible`) on #1170 and passes in Chromium; the job is not required, and the failure predates BB-7 and BB-8 | Open |
 
 ## Dependency holds and web platform review (owner, 2026-12-16)
 
@@ -1773,17 +1773,17 @@ package's `llms/` layout on `https://design.azion.run`, no 404 in the package or
 a character budget per page (`check:llms-size`, `contributing/rules/bundle-budget.md` § Markdown page
 budget). The baseline is empty since LEAN-9 to LEAN-12 (code and examples on split pages, block
 reference on `api.md`, foundations split by topic, `llms.txt` as a 29.4k index with `blocks.md` and
-`components.md`); LEAN-10 mirrors `catalog/` on the site. Open:
+`components.md`); LEAN-10 mirrors `catalog/` on the site. Since LEAN-14 to LEAN-19 the target is the
+split point (no page over its target, site `/llms.txt` measured too, 16.4k package and 17.9k site),
+`llms.txt` lists each topic once and links the shipped skills, `catalog/demos.json` names no
+repository file, and the docs `dist` holds 9,105 files (BB-9). Open:
 
-1. `llms.txt` sits just under its 30k target (29.4k); the next growth goes to shorter Patterns notes
-   or names-only Foundations lines.
-2. 96 pages are over their target (20k package, 40k site) and under their limit, mostly block
-   guidelines (States, Variants) and component Accessibility and States sections; shorten the
-   guidance at the source, never by cutting it.
-3. The docs `dist` holds 11,314 files against its 11,512 limit (goal 9,594) after the `/catalog/` mirror and the split pages;
-   trim the dist or record a new measured goal before more pages split.
-4. `catalog/demos.json` `routes[].file` holds repo paths (`apps/demos/…`, `apps/visual/…`) that
-   resolve in no install; drop the field or make it a site URL.
+1. Owner review: States and Accessibility moved to `api.md` as reference on seven pages (data-table,
+   sidebar, sidebar-menu, console-layout; blocks auth-sign-in, detail-resource, detail-version) to
+   reach the target. If Accessibility counts as guidance, those pages need another move or a shorter
+   source.
+2. A shared `parkPointer` helper in `packages/ui/src/test` for the three styled suites that park the
+   mouse by hand (BB-10), and an audit of the other styled suites that read a hover-sensitive style.
 
 ## How to keep it current
 
