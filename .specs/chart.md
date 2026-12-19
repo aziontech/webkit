@@ -3,11 +3,11 @@ name: chart
 category: chart
 structure: composition
 status: implemented
-checksum: 3533c20e0c4beed550cf843777aea3fdb21b8af6d1ecbf446c7690f97d1e620b
-spec_version: 18
+checksum: 1c2e433cc9ff8252450628eedf4952f32edad64615afeb6914ceaaef57ff55de
+spec_version: 19
 template: 2
 created: 2026-10-20
-last_updated: 2026-12-06
+last_updated: 2026-12-19
 ---
 
 # Chart — Component Spec
@@ -52,7 +52,7 @@ A cartesian chart (lines, areas, stacked areas, bars, mixed bars and lines, and 
 - Set a status `color` only when the series itself means a state, and keep it to that series: blocked requests or an error rate take `color: 'danger'`, while the series around it keep their categorical slots. Never reuse a status color as series 4.
 - Color a series that counts one severity level with `color: 'severity-critical'` (`-high`, `-medium`, `-low`, `-info`) so stacked bars and legends match the `SeverityTag` in the table below the chart.
 - Keep filters and the time range in one row above the dashboard, never inside a chart.
-- While data reloads, set `refetching` so the previous marks hold at reduced opacity instead of flashing a skeleton. Only the SVG marks dim (`data-[refetching]:[&_svg]:opacity-60`); legend values and other text stay at full contrast, because text at 60% opacity drops `--text-muted` under 4.5:1 (2.78:1 light, 3.14:1 dark).
+- While data reloads, set `refetching` so the previous marks hold at reduced opacity instead of flashing a skeleton. Only the marks dim: an SVG part that draws text (`Chart.Axis`, `Chart.Bar`, `Chart.Reference`) carries `data-text` and dims everything in it but the text instead of itself. Axis labels, bar value labels, reference labels, legend values and other text stay at full contrast, because text at 60% opacity drops `--text-muted` under 4.5:1 (2.78:1 light, 3.14:1 dark).
 - Place `Chart.Brush` before the marks so the selection band sits under them. The page owns what a range means: bind `range` to `null` and filter on `update:range` when the data changes with the selection.
 - Use `labelScale="linear"` only with numeric or Date labels; keep `category` for buckets that are evenly spaced.
 - Name every `Chart.Reference` with a `label` (`SLO 300 ms`, `Quota`): the label is drawn at the inline end of the line and read in the chart summary, so the limit never rests on a dashed line alone. Color it with a `severity` only when crossing it means that state (`danger` for a hard limit, `warning` for an alert threshold); a plain target stays `neutral`. Place a labelled `Chart.Reference` after the series it frames: parts paint in order, so the label's canvas halo then sits over the line instead of under it, and the band's light tint does not hide the line.
@@ -217,7 +217,7 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
 | `timeZone`         | `string`                        | `''`            | false    | IANA time zone the default label format prints Date labels in. Empty prints UTC on the server and in the first client render, then the runtime's zone. |
 | `height`           | `number`                        | `240`           | false    | Minimum plot height in pixels; the plot grows to fill a taller container.                                                                              |
 | `loading`          | `boolean`                       | `false`         | false    | Renders a Skeleton sized to the plot and suppresses interaction.                                                                                       |
-| `refetching`       | `boolean`                       | `false`         | false    | Holds the previous render at reduced opacity while new data loads.                                                                                     |
+| `refetching`       | `boolean`                       | `false`         | false    | Holds the previous render while new data loads; only the marks dim, the axis labels, value labels and legend keep full contrast.                       |
 | `error`            | `string`                        | `''`            | false    | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks.                                                 |
 | `emptyTitle`       | `string`                        | `''`            | false    | Title of the empty state shown when no series has a value. Empty uses the locale catalog (`No data available`).                                        |
 | `emptyDescription` | `string`                        | `''`            | false    | Supporting line under the empty title: why the range is empty, or what to do next.                                                                     |
@@ -252,7 +252,7 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
 ## States
 
 - Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the plot (a soft line for a vertical chart, ranked bars for a horizontal one) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one labelled value still draws (one bar, one dot), so the chart has no separate not-enough-data state; a trend too short to read belongs to `spark-chart` inside a `stat-tile`. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
-- Visual states: `default`, `loading` (Skeleton), `error` (failed placeholder), `empty` (gray placeholder of the plot under the title, the optional description and actions, filling the plot height), `refetching` (marks at reduced opacity), `table-view`, `active` (an index is hovered or focused)
+- Visual states: `default`, `loading` (Skeleton), `error` (failed placeholder), `empty` (gray placeholder of the plot under the title, the optional description and actions, filling the plot height), `refetching` (marks at 60% opacity, every label at full contrast), `table-view`, `active` (an index is hovered or focused)
 - `data-loading`, `data-error`, `data-empty`, `data-refetching`, `data-table-view`, `data-active` on the root mirror the state; priority loading, then error, then empty, then marks
 - `data-orientation`: `vertical` | `horizontal`
 - `data-label-scale`: `category` | `linear`
@@ -382,7 +382,7 @@ The stories share one WAF fixture so every canvas tells the same story.
 - Empty: nothing in the range, with its own copy.
 - NoMatch: filters that match nothing, with a Clear filters action.
 - ErrorState: `error` set; Try again shows because the example listens to `retry`.
-- Refetching: `refetching`, the previous render held.
+- Refetching: `refetching`, the previous render held, only the marks dim.
 - TableView: `tableView`, the accessible twin made visible.
 
 Justification: a chart has no `type` / `size` axis; its axes are the mark form and the four mutually exclusive data states, and each state is its own story per the component-states rule.

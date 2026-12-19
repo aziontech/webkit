@@ -3,10 +3,10 @@ name: donut-chart
 category: chart
 structure: monolithic
 status: implemented
-checksum: 8fff1e3532ab319fafdc88e82388c08f014a0d39b331f0158f0fc652b68e2a1e
-spec_version: 5
+checksum: 6ee6acf23dba9ac2bc42f5171e361ac11dd0ea445586b16da3e35c28b406ada3
+spec_version: 6
 created: 2026-10-20
-last_updated: 2026-12-11
+last_updated: 2026-12-19
 ---
 
 # DonutChart — Component Spec
@@ -85,7 +85,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 | `totalLabel`       | `string`                         | `''`            | false    | Caption under the total in the center. Empty uses the locale catalog (`Total`).                                             |
 | `formatValue`      | `(value: number) => string`      | `formatCompact` | false    | Formats the center value and legend values.                                                                                 |
 | `loading`          | `boolean`                        | `false`         | false    | Renders a circular Skeleton and suppresses interaction.                                                                     |
-| `refetching`       | `boolean`                        | `false`         | false    | Holds the previous render at reduced opacity while new data loads.                                                          |
+| `refetching`       | `boolean`                        | `false`         | false    | Holds the previous render while new data loads; only the ring dims, the center and legend text keep full contrast.          |
 | `error`            | `string`                         | `''`            | false    | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the ring.                       |
 | `emptyTitle`       | `string`                         | `''`            | false    | Title of the empty state shown when every slice is zero. Empty uses the locale catalog (`No data available`).               |
 | `emptyDescription` | `string`                         | `''`            | false    | Supporting line under the empty title: why the range is empty, or what to do next.                                          |
@@ -119,7 +119,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 ## States
 
 - Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the ring (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one slice is a full ring and still reads as data, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
-- Visual states: `default`, `loading` (circular Skeleton), `error` (failed placeholder), `empty` (gray ring placeholder under the title, the optional description and actions, holding the ring's footprint), `refetching`, `table-view`, `active` (a slice hovered or focused)
+- Visual states: `default`, `loading` (circular Skeleton), `error` (failed placeholder), `empty` (gray ring placeholder under the title, the optional description and actions, holding the ring's footprint), `refetching` (the ring SVG at 60% opacity; the center and the legend stay at full contrast, because text at 60% opacity misses WCAG 2.1 AA), `table-view`, `active` (a slice hovered or focused)
 - `data-type`: `donut` | `pie`; `data-size`: `small` | `medium` | `large`
 - `data-loading`, `data-error`, `data-empty`, `data-refetching`, `data-table-view` mirror the state
 - `data-entered` on each slice flips after two animation frames to run the sweep
@@ -134,7 +134,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | slice sweep on entrance       | `transition-all duration-slow-02 ease-productive-entrance`, each arc grows from zero length on `data-entered`, staggered per slice by `transition-delay` | `slow-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
 | active slice lift, others dim | `transition-all duration-fast-02 ease-productive-entrance`                                                                                               | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
-| refetch hold                  | `transition-opacity duration-moderate-01`                                                                                                                | `moderate-01`                                          | `motion-reduce:transition-none` |
+| refetch hold                  | ring SVG `transition-opacity duration-moderate-01`                                                                                                       | `moderate-01`                                          | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -175,6 +175,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 - Empty: every slice zero, with its own copy.
 - NoMatch: filtered to nothing, with a Clear filters action.
 - Error: `error` set; Try again shows because the example listens to `retry`.
+- Refetching: `refetching` over a drawn ring, only the ring dims.
 - Markdown: the same data as a `<DonutChart>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
 - Page JSON: the same data as a `DonutChart` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 

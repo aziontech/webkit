@@ -27,7 +27,7 @@ function keep<T>(map: Map<symbol, T>, key: symbol, value: T): () => void {
 export function useChartRegistry(mounted: Readonly<Ref<boolean>>): UseChartRegistryReturn {
   const marks = shallowReactive(new Map<symbol, () => ChartMarkRegistration>())
   const axes = shallowReactive(new Map<symbol, () => ChartAxisType>())
-  const brushes = shallowReactive(new Set<symbol>())
+  const brushes = shallowReactive(new Map<symbol, true>())
   const references = shallowReactive(new Map<symbol, () => ChartReferenceRegistration | null>())
 
   return {
@@ -43,13 +43,7 @@ export function useChartRegistry(mounted: Readonly<Ref<boolean>>): UseChartRegis
     hasBrush: computed(() => brushes.size > 0),
     registerMark: (read) => keep(marks, Symbol('mark'), read),
     registerAxis: (read) => keep(axes, Symbol('axis'), read),
-    registerBrush: () => {
-      const key = Symbol('brush')
-      brushes.add(key)
-      return () => {
-        brushes.delete(key)
-      }
-    },
+    registerBrush: () => keep(brushes, Symbol('brush'), true),
     registerReference: (read) => keep(references, Symbol('reference'), read)
   }
 }

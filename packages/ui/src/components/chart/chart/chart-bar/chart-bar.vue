@@ -44,7 +44,6 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'chart-bar')
   const vertical = computed(() => ctx.orientation.value === 'vertical')
-  const histogram = computed(() => props.type === 'histogram')
 
   const layout = computed(() =>
     barLayout(
@@ -56,7 +55,7 @@
         count: ctx.labels.value.length,
         vertical: vertical.value,
         rtl: ctx.rtl.value,
-        histogram: histogram.value,
+        histogram: props.type === 'histogram',
         showLabels: props.showLabels,
         formatValue: ctx.formatValue
       },
@@ -89,6 +88,7 @@
     v-bind="$attrs"
     :data-testid="testId"
     data-slot="chart-bar"
+    data-text
     :data-type="type"
     aria-hidden="true"
     direction="ltr"
@@ -96,23 +96,25 @@
     :height="ctx.size.value.height"
     class="pointer-events-none col-start-1 row-start-1 overflow-visible"
   >
-    <g
-      v-for="bar in layout.bars"
-      :key="bar.key"
-      :data-series="bar.id"
-      :data-dimmed="dimmed(bar) || null"
-      class="transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none data-[dimmed]:opacity-40"
-    >
-      <path
-        :d="bar.d"
-        :fill="bar.color"
-        :data-orientation="ctx.orientation.value"
-        :data-entered="ctx.entered.value || null"
-        :style="{ '--chart-bar-from': growFrom, '--chart-bar-delay': bar.delay }"
-        :data-rtl="ctx.rtl.value || null"
-        :data-negative="bar.negative || null"
-        :class="BAR_CLASS"
-      />
+    <g>
+      <g
+        v-for="bar in layout.bars"
+        :key="bar.key"
+        :data-series="bar.id"
+        :data-dimmed="dimmed(bar) || null"
+        class="transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none data-[dimmed]:opacity-40"
+      >
+        <path
+          :d="bar.d"
+          :fill="bar.color"
+          :data-orientation="ctx.orientation.value"
+          :data-entered="ctx.entered.value || null"
+          :style="{ '--chart-bar-from': growFrom, '--chart-bar-delay': bar.delay }"
+          :data-rtl="ctx.rtl.value || null"
+          :data-negative="bar.negative || null"
+          :class="BAR_CLASS"
+        />
+      </g>
     </g>
     <text
       v-for="label in layout.labels"

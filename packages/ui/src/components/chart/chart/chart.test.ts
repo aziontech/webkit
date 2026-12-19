@@ -582,6 +582,38 @@ describe('Chart', () => {
     expect(view.getByTestId('chart__plot')).toBeTruthy()
   })
 
+  it.each(['vertical', 'horizontal'])(
+    'dims only the marks of a %s chart while refetching, so every label keeps its contrast',
+    async (orientation) => {
+      const view = mount({ orientation, refetching: true }, () => [
+        h(Chart.Grid),
+        h(Chart.Axis, { type: 'y' }),
+        h(Chart.Axis, { type: 'x' }),
+        h(Chart.Bar, { stacked: true, showLabels: true }),
+        h(Chart.Reference, { value: 100, label: 'Limit' }),
+        h(Chart.Legend)
+      ])
+      const root = view.getByTestId('chart')
+      const opacity = (element: Element | null) => {
+        let product = 1
+        for (let node = element; node && node !== root.parentElement; node = node.parentElement)
+          product *= Number(getComputedStyle(node).opacity)
+        return product
+      }
+      await vi.waitFor(() => {
+        expect(opacity(view.getByTestId('chart-bar').querySelector('path'))).toBeCloseTo(0.6)
+        expect(opacity(view.getByTestId('chart-reference__line'))).toBeCloseTo(0.6)
+        expect(opacity(view.getByTestId('chart-grid').querySelector('line'))).toBeCloseTo(0.6)
+      })
+      for (const part of ['chart-axis', 'chart-bar', 'chart-reference']) {
+        const labels = view.getAllByTestId(part).flatMap((svg) => [...svg.querySelectorAll('text')])
+        expect(labels.length).toBeGreaterThan(0)
+        expect(labels.map(opacity)).toEqual(labels.map(() => 1))
+      }
+      expect(opacity(view.getByTestId('chart-legend'))).toBe(1)
+    }
+  )
+
   it('keeps a table twin of every value and shows it in table view', () => {
     const chart = mount()
     const twin = chart.getByTestId('chart__twin')

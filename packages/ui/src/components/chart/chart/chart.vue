@@ -59,7 +59,7 @@
     height?: number
     /** Renders a Skeleton sized to the plot and suppresses interaction. */
     loading?: boolean
-    /** Holds the previous render at reduced opacity while new data loads. */
+    /** Holds the previous render while new data loads; only the marks dim, the axis labels, value labels and legend keep full contrast. */
     refetching?: boolean
     /** Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks. */
     error?: string
@@ -227,8 +227,8 @@
     entered,
     selection,
     brushing: computed(() => draft.value !== null),
-    formatValue: (value: number) => valueText(value),
-    formatLabel: (label: ChartLabel) => labelText(label),
+    formatValue: valueText,
+    formatLabel: labelText,
     resolveSeries,
     setActiveIndex,
     setEmphasized,
@@ -240,9 +240,9 @@
   })
 
   const ROOT_CLASS =
-    'relative m-0 grid h-full min-w-0 grid-cols-1 grid-rows-[minmax(var(--chart-plot-min),1fr)_auto] ' +
-    '[&_svg]:transition-opacity [&_svg]:duration-moderate-01 motion-reduce:[&_svg]:transition-none ' +
-    'data-[refetching]:[&_svg]:opacity-60'
+    'relative m-0 grid h-full min-w-0 grid-cols-1 grid-rows-[minmax(var(--chart-plot-min),1fr)_auto] [&_:is(svg,[data-text]>*):not([data-text],text)]:transition-opacity ' +
+    '[&_:is(svg,[data-text]>*):not([data-text],text)]:duration-moderate-01 motion-reduce:[&_:is(svg,[data-text]>*):not([data-text],text)]:transition-none ' +
+    'data-[refetching]:[&_:is(svg,[data-text]>*):not([data-text],text)]:opacity-60'
 </script>
 
 <template>

@@ -1,10 +1,11 @@
 import '../../../test/reflow.css'
 
 import { fireEvent, render, type RenderOptions } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { h } from 'vue'
 
+import Refetching from '../../../../examples/donut-chart/refetching.vue'
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import type { ChartSeries } from '../lib'
@@ -212,6 +213,24 @@ describe('DonutChart', () => {
     const table = mount({ tableView: true })
     expect(table.getByTestId('donut-chart__table').querySelectorAll('tbody tr')).toHaveLength(3)
     expect(table.queryByTestId('donut-chart__ring')).toBeNull()
+  })
+
+  it('dims only the ring while refetching, so the text keeps its contrast', async () => {
+    const view = render(Refetching)
+    const root = view.getByTestId('donut-chart')
+    expect(root.hasAttribute('data-refetching')).toBe(true)
+    expect(root.getAttribute('aria-busy')).toBe('true')
+    const ring = view.getByTestId('donut-chart__ring')
+    const svg = ring.querySelector('svg') as SVGSVGElement
+    await vi.waitFor(() => expect(getComputedStyle(svg).opacity).toBe('0.6'))
+    const solid = [
+      root,
+      ring,
+      view.getByTestId('donut-chart__center'),
+      view.getByTestId('donut-chart__legend')
+    ]
+    expect(solid.map((element) => getComputedStyle(element).opacity)).toEqual(['1', '1', '1', '1'])
+    await expectNoA11yViolations(view.container)
   })
 
   it('keeps a table twin of every slice', () => {

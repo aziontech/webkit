@@ -147,6 +147,7 @@
     v-bind="$attrs"
     :data-testid="testId"
     data-slot="chart-reference"
+    data-text
     :data-severity="severity"
     :data-type="shape ? (shape.band ? 'band' : 'line') : null"
     :data-axis="bounds?.axis"

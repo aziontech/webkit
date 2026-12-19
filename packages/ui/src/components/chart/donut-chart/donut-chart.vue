@@ -45,7 +45,7 @@
     formatValue?: (value: number) => string
     /** Renders a circular Skeleton and suppresses interaction. */
     loading?: boolean
-    /** Holds the previous render at reduced opacity while new data loads. */
+    /** Holds the previous render while new data loads; only the ring dims, the center and legend text keep full contrast. */
     refetching?: boolean
     /** Error message; when set, the failed placeholder (danger label, message, Try again) replaces the ring. */
     error?: string
@@ -270,7 +270,7 @@
     :summary="summary"
     :announcement="announcement"
     :test-id="testId"
-    class="flex flex-wrap items-center gap-(--spacing-md) transition-opacity duration-moderate-01 motion-reduce:transition-none data-[refetching]:opacity-60"
+    class="flex flex-wrap items-center gap-(--spacing-md) [&_svg]:transition-opacity [&_svg]:duration-moderate-01 motion-reduce:[&_svg]:transition-none data-[refetching]:[&_svg]:opacity-60"
   >
     <template #loading>
       <Skeleton

@@ -45,6 +45,12 @@
       "file": "error.vue"
     },
     {
+      "name": "Refetching",
+      "group": "States",
+      "summary": "Use `refetching` while a new range loads over a ring already on screen: the previous ring holds and only its slices dim, so the total and the legend keep their full contrast, and the figure is marked busy for assistive tech.",
+      "file": "refetching.vue"
+    },
+    {
       "name": "Markdown",
       "group": "Compositions",
       "summary": "Use to put the same data in a docs page: `DocMarkdown` turns a `<DonutChart series={[…]} />` tag into a real `DonutChart`. The attribute values are JSON, so a docs author copies them from the props or a page entry and never imports the component.",
