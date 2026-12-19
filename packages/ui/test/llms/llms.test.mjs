@@ -176,6 +176,17 @@ test('every component has a page and a JSON API, and every block and foundation 
   }
 })
 
+test('every component and block page keeps its standard sections (LEAN-20)', () => {
+  const standard =
+    /^## (States|Accessibility|v-model|Right-to-left|Responsive|Internationalization)\n\nIn full on the API page/m
+  const pages = Object.entries(files).filter(
+    ([path]) =>
+      /^(components|blocks)\/.+\.md$/.test(path) && !/\/(api|examples|code(-\d+)?)\.md$/.test(path)
+  )
+  assert.ok(pages.length > 300)
+  for (const [path, text] of pages) assert.doesNotMatch(text, standard, path)
+})
+
 test('a component page carries the API, guidance, accessibility and code', () => {
   for (const page of [files['components/button.md'], inlineFiles['components/button.md']]) {
     for (const heading of [

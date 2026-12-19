@@ -850,17 +850,7 @@ export const PAGE_LIMITS = {
   index: 50_000,
   split: 100_000
 }
-const COMPONENT_API_SECTIONS = [
-  'Internationalization',
-  'Right-to-left',
-  'Responsive',
-  'Schema mapping',
-  'ui options',
-  'v-model',
-  'Assets',
-  'States',
-  'Accessibility'
-]
+const COMPONENT_API_SECTIONS = ['Schema mapping', 'ui options', 'Assets']
 const PURPOSE_LEAD_MAX = 900
 const CONTENTS_AT = PAGE_LIMITS.target
 
@@ -1688,9 +1678,7 @@ const BLOCK_API_STEPS = [
   ['## Files'],
   ['## Variants'],
   ['## Asked as'],
-  ['## Data'],
-  ['## States'],
-  ['## Accessibility']
+  ['## Data']
 ]
 const BLOCK_PAGE_SECTIONS = new Set(['## Files', '## Variants', '## Asked as'])
 
