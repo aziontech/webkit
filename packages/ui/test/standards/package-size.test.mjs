@@ -78,5 +78,5 @@ test('the package ships no Brand or Content page: agents read them from the live
   assert.deepEqual(pages, [])
   const index = readFileSync(join(PKG, 'llms/llms.txt'), 'utf-8')
   assert.doesNotMatch(index, /\]\((?:\.?\/)?llms\/(brand|content)\//)
-  assert.match(index, /https:\/\/design\.azion\.com\/llms\.txt/)
+  assert.match(index, /https:\/\/design\.azion\.run\/llms\.txt/)
 })

@@ -257,14 +257,17 @@ test('getComponent for an unknown name returns suggestions', () => {
   assert.ok(res.suggestions.includes('button'))
 })
 
-test('getImport(table) returns the tree-shakeable -root import + compound alternative', () => {
+test('getImport(table) leads with the compound import and offers the -root import', () => {
   const res = getImport(catalog, 'table')
   assert.equal(res.found, true)
-  assert.equal(res.importPath, '@aziontech/ui/table-root')
-  assert.match(res.import, /@aziontech\/ui\/table-root/)
-  assert.equal(res.binding, 'TableRoot')
-  assert.ok(res.compoundAlternative, 'should surface the compound alternative')
-  assert.equal(res.compoundAlternative.importPath, '@aziontech/ui/table')
+  assert.equal(res.importPath, '@aziontech/ui/table')
+  assert.match(res.import, /import Table from '@aziontech\/ui\/table'/)
+  assert.equal(res.binding, 'Table')
+  assert.equal(res.treeShakeable, false)
+  assert.equal(res.rootAlternative.importPath, '@aziontech/ui/table-root')
+  assert.equal(res.rootAlternative.binding, 'TableRoot')
+  assert.equal(res.rootAlternative.treeShakeable, true)
+  assert.equal('compoundAlternative' in res, false)
 })
 
 test('getImport(button) returns the plain button import', () => {
@@ -273,7 +276,7 @@ test('getImport(button) returns the plain button import', () => {
   assert.equal(res.importPath, '@aziontech/ui/button')
   assert.equal(res.binding, 'Button')
   assert.match(res.import, /import Button from '@aziontech\/ui\/button'/)
-  assert.equal(res.compoundAlternative, undefined)
+  assert.equal(res.rootAlternative, undefined)
 })
 
 test('suggestComponent resolves a table-ish need to table', () => {

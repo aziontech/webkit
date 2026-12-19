@@ -163,21 +163,24 @@ function compoundImportNote(catalog, key, e, binding) {
   const compoundBinding = pascalCase(key)
   const part = pascalCase(subpathOf(catalog, subExample).replace(`${key}-`, ''))
   return {
-    compoundAlternative: {
-      import: `import ${compoundBinding} from '${e.import}'`,
-      importPath: e.import,
-      binding: compoundBinding,
-      note:
-        `The compound import (${e.import}) attaches every sub-component for dot-notation ` +
-        `(${compoundBinding}.${part}, …); it is the form the examples and blocks use. It keeps ` +
-        `every sub-component in the bundle even when you render only the root.`,
-      subcomponents: subs
-    },
+    binding: compoundBinding,
+    import: `import ${compoundBinding} from '${e.import}'`,
+    importPath: e.import,
+    treeShakeable: false,
     note:
-      `${key} is a compound root. When you render its parts with dot-notation, import the ` +
-      `compound (${compoundBinding}). The import above is the root alone, bound as ${binding}: ` +
-      `it has no dot-notation parts, so import each part you render from its own subpath ` +
-      `(e.g. ${subExample}).`
+      `${key} is a compound root: this import attaches every sub-component for dot-notation ` +
+      `(${compoundBinding}.${part}, …), the form the examples and blocks use. It keeps every ` +
+      `sub-component in the bundle; when you render only the root, use rootAlternative.`,
+    rootAlternative: {
+      import: `import ${binding} from '${e.treeShakeableImport}'`,
+      importPath: e.treeShakeableImport,
+      binding,
+      treeShakeable: true,
+      note:
+        `The root alone, bound as ${binding}, with no dot-notation parts: import each part you ` +
+        `render from its own subpath (e.g. ${subExample}).`
+    },
+    subcomponents: subs
   }
 }
 

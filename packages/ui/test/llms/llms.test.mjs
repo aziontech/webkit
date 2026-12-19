@@ -130,7 +130,14 @@ test('every component has a page and a JSON API, and every block and foundation 
 
 test('a component page carries the API, guidance, accessibility and code', () => {
   for (const page of [files['components/button.md'], inlineFiles['components/button.md']]) {
-    for (const heading of ['## When to use', '## Do', '## Don’t', '## Props', '## Accessibility']) {
+    for (const heading of [
+      '## When to use',
+      '## When not to use',
+      '## Do',
+      '## API',
+      '### Props',
+      '## Accessibility'
+    ]) {
       assert.ok(page.includes(`\n${heading}\n`), heading)
     }
     assert.match(page, /import Button from '@aziontech\/ui\/button'/)
@@ -196,7 +203,9 @@ test('llms-full.txt and llms-full-site.txt hold every page between them, split b
   for (const [file, budget] of Object.entries(FULL_BUDGETS)) {
     assert.ok(Buffer.byteLength(files[file]) <= budget, `${file} over ${budget}`)
   }
-  for (const file of Object.keys(files).filter((f) => f.endsWith('.md'))) {
+  for (const file of Object.keys(files).filter(
+    (f) => f.endsWith('.md') && !/^components\/[^/]+\/[^/]+\.md$/.test(f)
+  )) {
     const name = file.match(/^components\/([a-z0-9-]+)\.md$/)?.[1]
     const surface = name ? (catalog.imports[name]?.surface ?? 'app') : 'app'
     const [home, other] = surface === 'app' ? [full, site] : [site, full]
@@ -215,7 +224,10 @@ test('llms-full.txt cuts repeats and detail, the per-page files keep them', () =
   }
   const tagRule = 'Only layout utilities (margin, flex and grid placement'
   assert.equal(full.split(tagRule).length - 1, 1, 'the tag-class rule is stated once')
-  assert.ok(files['components/button.md'].includes(tagRule))
+  assert.ok(!files['components/button.md'].includes(tagRule), 'pages carry the short line')
+  assert.match(files['components/button.md'], /^- Classes on the tag: layout utilities only/m)
+  assert.doesNotMatch(entry('components/button.md'), /^## Common mistakes/m)
+  assert.match(files['components/button.md'], /^## Common mistakes/m)
   assert.doesNotMatch(full, /^- API as JSON:/m)
   assert.match(files['components/button.md'], /^- API as JSON: \[button\.json\]/m)
 
@@ -238,8 +250,8 @@ test('llms-full.txt cuts repeats and detail, the per-page files keep them', () =
   assert.doesNotMatch(activity, /^Then delete `sample\.ts`/m, 'the step after cut code goes too')
 
   const builtIn = /^- (?:Visible focus|Contrast|Touch target|`motion-reduce:)/m
-  assert.match(files['components/button.md'], builtIn)
-  assert.doesNotMatch(entry('components/button.md'), builtIn, 'built-in guarantees stay per page')
+  assert.doesNotMatch(files['components/button.md'], builtIn, 'built-in guarantees are dropped')
+  assert.doesNotMatch(entry('components/button.md'), builtIn)
   assert.match(
     entry('components/checkbox.md'),
     /^- Touch target: .*consumers should wrap it/m,
@@ -344,13 +356,10 @@ test('every composable export has an llms page built from its typed options', ()
     page,
     /## `UseCollectionOptions<T extends object, C extends CollectionColumn = CollectionColumn>`/
   )
+  assert.match(page, /\| `items` \| `MaybeRefOrGetter<readonly T\[\]>` \| Client mode: every item/)
   assert.match(
     page,
-    /\| `items` \| `MaybeRefOrGetter<readonly T\[\]>` \| no \| Client mode: every item/
-  )
-  assert.match(
-    page,
-    /\| `pagination` \| `\{ pageSize\?: number; pageSizeOptions\?: number\[\] \}` \| no \|/
+    /\| `pagination` \| `\{ pageSize\?: number; pageSizeOptions\?: number\[\] \}` \| (?!\*\*Required)/
   )
   assert.ok(page.indexOf('## `useCollection`') < page.indexOf('## `UseCollectionOptions'))
   assert.ok(page.indexOf('## `UseCollectionOptions') < page.indexOf('## `UseCollectionReturn'))
