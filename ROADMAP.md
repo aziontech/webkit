@@ -1694,6 +1694,16 @@ cost in budget or time; ask the owner when a cost crosses 5%.
 | 10  | Text inside closed Accordion and Tabs panels found by the browser's find (`hidden="until-found"`)                                                                                                                                                                                                                 | Done (2026-12-16 batch): Accordion and Tabs, with `beforematch` (OD-1216-6)                                                                                                                                                                                                                                    |
 | 11  | Lower priority: scroll-state container queries in place of `use-scroll-edges`, the `search` element, `field-sizing`, `:user-invalid`, view transitions                                                                                                                                                            | Done in part (2026-12-16 batch): `field-sizing` in PromptInput and view transitions on the docs site; scroll-state queries, `search` and `:user-invalid` stay open (OD-1216-6)                                                                                                                                 |
 
+## Open after the standard pass decisions (F16, 2026-12-19)
+
+F16 is on `feat/webkit-ai-ready` and live as `v5-20261219044748` (DECISIONS F16-1 to F16-17). Left:
+
+| #   | Item                                                                                                                                                                                                                       | Owner          |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| 1   | Sign the unsigned commits of the F15 and F16 lanes before the work goes into `main` (F16-17, git-workflow § Signed commits)                                                                                                | Owner          |
+| 2   | Touch-target findings of the visual audit that the base already had: the theme radio on the desktop surfaces page, the "W3C +2" citation chip, `SearchTrigger` inside `NavigationMenu` on touch, and the `MultiSelect` trigger input and chip remove buttons in create-ticket and detail-ticket on touch | Follow-up      |
+| 3   | The docs deploy took 1,485 s against its 633 s limit (reported only, the network sets it)                                                                                                                                  | Follow-up      |
+
 ## Open after the 2026-12-16 batch (2026-12-17)
 
 The batch is on `feat/webkit-ai-ready` and live as `v5-20261217023133`. These wait on the owner:
