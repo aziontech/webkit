@@ -250,8 +250,7 @@
         :aria-describedby="isNote ? noteId : undefined"
         :placeholder="isNote ? copy.notePlaceholder : copy.replyPlaceholder"
         :mentions="mentions"
-        :readonly="sending"
-        :disabled="disabled"
+        :disabled="busy"
         :min-rows="5"
       >
         <template #footer>

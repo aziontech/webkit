@@ -6,6 +6,8 @@ export type MarkdownFormat =
   | 'numbered-list'
   | 'quote'
   | 'code'
+  | 'code-block'
+  | 'rule'
 
 export interface MarkdownEdit {
   from: number
@@ -75,6 +77,12 @@ function code(selection: Selection): MarkdownEdit {
   const { value, start, end } = selection
   const selected = value.slice(start, end)
   if (!selected.includes('\n')) return wrap(selection, '`')
+  return fence(selection)
+}
+
+function fence(selection: Selection): MarkdownEdit {
+  const { value, start, end } = selection
+  const selected = value.slice(start, end)
   const lead = start > 0 && value[start - 1] !== '\n' ? '\n' : ''
   const open = `${lead}\`\`\`\n`
   return {
@@ -84,6 +92,18 @@ function code(selection: Selection): MarkdownEdit {
     selectStart: start + open.length,
     selectEnd: start + open.length + selected.length
   }
+}
+
+function ruleLead(value: string, start: number): string {
+  if (start === 0 || value.slice(start - 2, start) === '\n\n') return ''
+  return value[start - 1] === '\n' ? '\n' : '\n\n'
+}
+
+function rule({ value, start, end }: Selection): MarkdownEdit {
+  const trail = value[end] === '\n' ? '' : '\n'
+  const text = `${ruleLead(value, start)}---${trail}`
+  const caret = start + text.length
+  return { from: start, to: end, text, selectStart: caret, selectEnd: caret }
 }
 
 function lineRange({ value, start, end }: Selection): [number, number] {
@@ -125,6 +145,8 @@ export function formatMarkdown(
   if (format === 'italic') return wrap(selection, '_')
   if (format === 'link') return link(selection, linkPlaceholder)
   if (format === 'code') return code(selection)
+  if (format === 'code-block') return fence(selection)
+  if (format === 'rule') return rule(selection)
   return prefixLines(selection, format)
 }
 

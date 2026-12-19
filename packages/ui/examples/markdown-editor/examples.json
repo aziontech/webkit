@@ -4,31 +4,31 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Use it for a reply or a note that people write in Markdown. They format from the toolbar or with Ctrl/⌘+B, I and K, check the result on the Preview tab, and type @ to mention a teammate from `mentions`.",
+      "summary": "Use it for a reply or a note that people write in Markdown. One box holds the text and the toolbar: people format the selection from the buttons or with Ctrl/⌘+B, I and K, hide the buttons with Show formatting, and type @ to mention a teammate from `mentions`, each with an avatar. The `footer` slot holds attach, a reaction added through `insert()`, schedule and send; Enter sends and Shift+Enter adds a new line.",
       "file": "default.vue"
     },
     {
       "name": "Disabled",
       "group": "States",
-      "summary": "Use `disabled` when the note cannot be written right now. It turns off the field, the toolbar, the tabs and the mention menu.",
+      "summary": "Use `disabled` when the note cannot be written right now. It turns off the field, the toolbar, the Expand button and the mention menu.",
       "file": "disabled.vue"
     },
     {
       "name": "Readonly",
       "group": "States",
-      "summary": "Use `readonly` to show a note someone wrote. It opens on the Preview tab and hides the toolbar, so a reader sees the rendered note; Write still shows the source. This note uses every format.",
+      "summary": "Use `readonly` to show a note someone wrote. It renders the Markdown in place of the field and hides the toolbar, so a reader sees the formatted note. This note uses every format.",
       "file": "readonly.vue"
     },
     {
       "name": "Invalid",
       "group": "States",
-      "summary": "Use it inside a `Field` with an error when the text breaks a rule, such as an empty required reply. `invalid` draws the danger border on the field and the preview.",
+      "summary": "Use it inside a `Field` with an error when the text breaks a rule, such as an empty required reply. `invalid` draws the danger border on the editor box.",
       "file": "invalid.vue"
     },
     {
       "name": "WithFooter",
       "group": "Compositions",
-      "summary": "Use the `footer` slot for the composer of a ticket. It holds an attach button that lists the picked files and a Send reply button, disabled while the reply is empty, that posts the reply above and clears the field.",
+      "summary": "Use the `footer` slot for what the writer must know or do beside the formatting buttons. It renders on the toolbar row inside the box; here a line of muted text says who reads an internal note.",
       "file": "with-footer.vue"
     }
   ]

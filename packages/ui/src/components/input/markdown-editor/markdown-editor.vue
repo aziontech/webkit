@@ -6,8 +6,9 @@
   import { useShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
-  import Tabs from '../../navigation/tabs'
-  import type { TabsValue } from '../../navigation/tabs/injection-key'
+  import IconButton from '../../action/icon-button/icon-button.vue'
+  import type { PromptInputMenuOption } from '../../ai/prompt-input/types'
+  import Separator from '../../layout/separator/separator.vue'
   import Textarea from '../textarea/textarea.vue'
   import {
     type MarkdownEditorMention,
@@ -26,11 +27,11 @@
     placeholder?: string
     /** Accessible name of the field when no Field label or aria-labelledby names it; empty uses the built-in Message label. Write it as the aria-label attribute. */
     ariaLabel?: string
-    /** Disables the field, the toolbar, the tabs and the mention menu. */
+    /** Disables the field, the toolbar and the mention menu. */
     disabled?: boolean
-    /** Shows the value without letting it change: opens on the Preview tab, hides the toolbar and never opens the mention menu; the Write tab still shows the source. */
+    /** Shows the value without letting it change: renders the Markdown in place of the field, hides the toolbar and never opens the mention menu. */
     readonly?: boolean
-    /** Applies the invalid border to the field and the preview and sets aria-invalid on the field. */
+    /** Applies the invalid border to the editor box and sets aria-invalid on the field. */
     invalid?: boolean
     /** Marks the field as required and sets aria-required. */
     required?: boolean
@@ -62,7 +63,7 @@
   const model = defineModel<string>({ default: '' })
 
   const slots = defineSlots<{
-    /** A row under the field for attachments and actions. */
+    /** Attachments and actions on the toolbar row under the field, after the formatting buttons. */
     footer?(): unknown
   }>()
 
@@ -77,11 +78,13 @@
   })
 
   const textareaEl = ref<InstanceType<typeof Textarea> | null>(null)
-  const tab = ref<'write' | 'preview'>(props.readonly ? 'preview' : 'write')
+  const previewEl = ref<HTMLElement | null>(null)
+  const showFormatting = ref(true)
+  const expanded = ref(false)
   const previewReady = ref(false)
   const previewFailed = ref(false)
-  let leftSelection: [number, number] | undefined
 
+  const Avatar = defineAsyncComponent(() => import('../../content/avatar/avatar.vue'))
   const MentionList = defineAsyncComponent(
     () => import('../../ai/prompt-input/parts/prompt-input-menu-list.vue')
   )
@@ -106,7 +109,10 @@
   const listId = `${uid}-mentions`
   const editable = computed(() => !control.disabled.value && !props.readonly)
   const previewBusy = computed(
-    () => tab.value === 'preview' && !!model.value && !previewReady.value && !previewFailed.value
+    () => props.readonly && !!model.value && !previewReady.value && !previewFailed.value
+  )
+  const fieldRows = computed(() =>
+    expanded.value ? Math.max(props.minRows, props.maxRows || props.minRows * 3) : props.minRows
   )
 
   const fieldEl = (): HTMLTextAreaElement | null => {
@@ -170,25 +176,19 @@
     if (!MENU_KEYS.has(event.key)) mention.readQuery()
   }
 
-  function onSelect(event: Event, picked: MarkdownEditorMention): void {
-    if (event instanceof MouseEvent || event instanceof KeyboardEvent) mention.pick(event, picked)
+  function onSelect(event: MouseEvent | KeyboardEvent, picked: PromptInputMenuOption): void {
+    const match = mention.matches.value.find((option) => option.value === picked.value)
+    if (match) mention.pick(event, match)
   }
 
-  function onTabChange(next: TabsValue | null | undefined): void {
-    const field = fieldEl()
-    if (next === 'preview' && field) leftSelection = [field.selectionStart, field.selectionEnd]
-    if (next === 'write' || next === 'preview') tab.value = next
-    mention.close()
-  }
+  const avatarOf = (value: string) =>
+    mention.matches.value.find((option) => option.value === value)?.avatar ?? ''
 
   function insert(text: string): Promise<void> {
-    const kept = tab.value === 'preview' && leftSelection
     const run = text && editable.value
-    if (run) tab.value = 'write'
     return nextTick(() => {
       const field = fieldEl()
       if (!field || !run) return
-      if (kept) field.setSelectionRange(...kept)
       const from = field.selectionStart
       applyEdit(field, {
         from,
@@ -202,20 +202,31 @@
   }
 
   defineExpose({
-    /** Switches to the Write tab and moves focus to the field. */
+    /** Moves focus to the field, or to the rendered note when readonly. */
     focus: (): void => {
-      tab.value = 'write'
-      void nextTick(() => fieldEl()?.focus())
+      void nextTick(() => (fieldEl() ?? previewEl.value)?.focus())
     },
-    /** Inserts the text at the caret, or in place of the selection, as one undo step; switches to Write and keeps focus after the text. */
+    /** Inserts the text at the caret, or in place of the selection, as one undo step, and keeps focus after the text. */
     insert
   })
 
+  const BOX_CLASS =
+    'relative flex w-full min-w-0 flex-col rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) ' +
+    'transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
+    '[&:not(:focus-within):not([data-disabled]):not([data-readonly])]:hover:border-(--border-strong) ' +
+    'has-[[data-slot=textarea]:focus]:ring-2 has-[[data-slot=textarea]:focus]:ring-(--ring-color) has-[[data-slot=textarea]:focus]:ring-offset-2 ' +
+    'has-[[data-slot=textarea]:focus]:ring-offset-(--bg-canvas) ' +
+    'has-[[data-slot=preview]:focus-visible]:ring-2 has-[[data-slot=preview]:focus-visible]:ring-(--ring-color) ' +
+    'has-[[data-slot=preview]:focus-visible]:ring-offset-2 has-[[data-slot=preview]:focus-visible]:ring-offset-(--bg-canvas) ' +
+    'data-[invalid]:border-(--danger-border) data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled)'
+
+  const FIELD_CLASS =
+    'rounded-none! border-0! bg-transparent! pe-11! focus:ring-0! focus:ring-offset-0!'
+
   const PREVIEW_CLASS =
-    'min-h-[calc(var(--markdown-editor-preview-rows)*1lh+var(--spacing-sm)*2+2px)] w-full min-w-0 rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) ' +
+    'min-h-[calc(var(--markdown-editor-preview-rows)*1lh+var(--spacing-sm)*2)] w-full min-w-0 rounded-(--shape-control) outline-none ' +
     'px-(--spacing-sm) py-(--spacing-sm) text-body-xs pointer-coarse:text-body-md text-(--text-default) ' +
-    'focus-ring-offset ' +
-    'data-[invalid]:border-(--danger-border) data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled)'
+    'data-[disabled]:text-(--text-disabled)'
 </script>
 
 <template>
@@ -223,143 +234,160 @@
     :class="['flex w-full min-w-0 flex-col gap-(--spacing-xs)', attrs.class]"
     data-slot="markdown-editor"
     :data-testid="testId"
-    :data-tab="tab"
     :data-disabled="control.disabled.value || null"
     :data-readonly="readonly || null"
     :data-invalid="control.invalid.value || null"
     :data-mention-state="mention.open.value ? 'open' : 'closed'"
   >
-    <Tabs
-      :model-value="tab"
-      @update:model-value="onTabChange"
+    <div
+      data-slot="box"
+      :data-testid="`${testId}__box`"
+      :data-disabled="control.disabled.value || null"
+      :data-readonly="readonly || null"
+      :data-invalid="control.invalid.value || null"
+      :class="BOX_CLASS"
     >
       <div
-        data-slot="header"
-        class="flex w-full flex-wrap items-center gap-(--spacing-xs)"
+        v-if="!readonly"
+        class="relative"
       >
-        <div class="min-w-0">
-          <Tabs.List :data-testid="`${testId}__tabs`">
-            <Tabs.Trigger
-              value="write"
-              :label="t('markdownEditor.write')"
-              :disabled="control.disabled.value"
-              :data-testid="`${testId}__write`"
-            />
-            <Tabs.Trigger
-              value="preview"
-              :label="t('markdownEditor.preview')"
-              :disabled="control.disabled.value"
-              :data-testid="`${testId}__preview`"
-            />
-          </Tabs.List>
-        </div>
-        <span
-          aria-hidden="true"
-          class="h-0 min-w-0 flex-1"
+        <Textarea
+          ref="textareaEl"
+          v-model="model"
+          v-bind="fieldAttrs"
+          :placeholder="placeholder"
+          :disabled="disabled"
+          :readonly="readonly"
+          :invalid="invalid"
+          :required="required"
+          auto-resize
+          :min-rows="fieldRows"
+          :max-rows="expanded ? 0 : maxRows"
+          :data-testid="`${testId}__field`"
+          :class="FIELD_CLASS"
+          @keydown="onKeydown"
+          @keyup="onKeyup"
+          @input="mention.readQuery"
+          @click="mention.readQuery"
+          @blur="mention.close"
         />
+        <IconButton
+          :icon="expanded ? 'az az-chevron-down' : 'az az-chevron-up'"
+          :aria-label="expanded ? t('markdownEditor.collapse') : t('markdownEditor.expand')"
+          :aria-controls="fieldId"
+          variant="ghost"
+          size="medium"
+          :disabled="control.disabled.value"
+          class="absolute end-(--spacing-2xs) top-(--spacing-2xs)"
+          :data-testid="`${testId}__expand`"
+          @click="expanded = !expanded"
+        />
+        <MentionList
+          v-if="mention.open.value"
+          :id="listId"
+          :label="t('markdownEditor.mentionMenu')"
+          :options="mention.matches.value"
+          trigger="@"
+          :test-id="testId"
+          :active-index="mention.activeIndex.value"
+          @update:active-index="mention.setActiveIndex"
+          @select="onSelect"
+        >
+          <template #leading="{ option }">
+            <i
+              v-if="option.icon && !avatarOf(option.value)"
+              :class="option.icon"
+              class="shrink-0 text-(--text-muted)"
+              aria-hidden="true"
+            />
+            <Avatar
+              v-else
+              :src="avatarOf(option.value)"
+              :label="option.label"
+              alt=""
+              size="small"
+              variant="circle"
+              aria-hidden="true"
+              :data-testid="`${testId}__menu-avatar`"
+            />
+          </template>
+        </MentionList>
+      </div>
+      <div
+        v-else
+        ref="previewEl"
+        tabindex="0"
+        dir="auto"
+        data-slot="preview"
+        :aria-busy="previewBusy || undefined"
+        :data-loading="previewBusy || null"
+        :data-disabled="control.disabled.value || null"
+        :data-testid="`${testId}__preview-box`"
+        :style="{ '--markdown-editor-preview-rows': minRows }"
+        :class="PREVIEW_CLASS"
+      >
+        <p
+          v-if="!model"
+          class="m-0 text-(--text-muted)"
+          :data-testid="`${testId}__empty`"
+        >
+          {{ t('markdownEditor.emptyTitle') }}
+        </p>
+        <p
+          v-else-if="previewFailed"
+          class="m-0 whitespace-pre-wrap"
+          :data-testid="`${testId}__source`"
+        >
+          {{ model }}
+        </p>
+        <template v-else>
+          <p
+            v-if="!previewReady"
+            class="m-0 text-(--text-muted)"
+            :data-testid="`${testId}__loading`"
+          >
+            {{ t('markdownEditor.previewLoading') }}
+          </p>
+          <MarkdownPreview
+            :content="model"
+            class="text-body-xs pointer-coarse:text-body-md"
+            :data-testid="`${testId}__rendered`"
+          />
+        </template>
+      </div>
+      <div
+        v-if="!readonly || slots.footer"
+        data-slot="actions"
+        class="@container/markdown-editor-actions flex min-w-0 flex-wrap items-center gap-(--spacing-2xs) pointer-coarse:gap-y-(--spacing-md) px-(--spacing-2xs) pb-(--spacing-2xs)"
+        :data-testid="`${testId}__actions`"
+      >
         <MarkdownEditorToolbar
-          v-if="tab === 'write' && !readonly"
+          v-if="!readonly"
+          v-model:show-formatting="showFormatting"
           :controls="fieldId"
           :disabled="!editable"
           :test-id="testId"
           @format="(_event: MouseEvent, format: MarkdownFormat) => applyFormat(format)"
         />
-      </div>
-      <Tabs.Content
-        value="write"
-        tabindex="-1"
-        class="pt-(--spacing-xs)"
-        :data-testid="`${testId}__write-panel`"
-      >
-        <div class="relative">
-          <Textarea
-            ref="textareaEl"
-            v-model="model"
-            v-bind="fieldAttrs"
-            :placeholder="placeholder"
-            :disabled="disabled"
-            :readonly="readonly"
-            :invalid="invalid"
-            :required="required"
-            auto-resize
-            :min-rows="minRows"
-            :max-rows="maxRows"
-            :data-testid="`${testId}__field`"
-            @keydown="onKeydown"
-            @keyup="onKeyup"
-            @input="mention.readQuery"
-            @click="mention.readQuery"
-            @blur="mention.close"
-          />
-          <MentionList
-            v-if="mention.open.value"
-            :id="listId"
-            :label="t('markdownEditor.mentionMenu')"
-            trigger="@"
-            :options="mention.matches.value"
-            :test-id="testId"
-            :active-index="mention.activeIndex.value"
-            @update:active-index="mention.setActiveIndex"
-            @select="onSelect"
-          />
-        </div>
-      </Tabs.Content>
-      <Tabs.Content
-        value="preview"
-        tabindex="-1"
-        class="pt-(--spacing-xs)"
-        :data-testid="`${testId}__preview-panel`"
-      >
-        <div
-          tabindex="0"
-          dir="auto"
-          data-slot="preview"
-          :aria-busy="previewBusy || undefined"
-          :data-loading="previewBusy || null"
-          :data-invalid="control.invalid.value || null"
-          :data-disabled="control.disabled.value || null"
-          :data-testid="`${testId}__preview-box`"
-          :style="{ '--markdown-editor-preview-rows': minRows }"
-          :class="PREVIEW_CLASS"
+        <span
+          v-if="!readonly && slots.footer"
+          class="hidden h-5 px-(--spacing-2xs) @2xl/markdown-editor-actions:flex"
+          :data-testid="`${testId}__footer-separator`"
         >
-          <p
-            v-if="!model"
-            class="m-0 text-(--text-muted)"
-            :data-testid="`${testId}__empty`"
-          >
-            {{ t('markdownEditor.emptyTitle') }}
-          </p>
-          <p
-            v-else-if="previewFailed"
-            class="m-0 whitespace-pre-wrap"
-            :data-testid="`${testId}__source`"
-          >
-            {{ model }}
-          </p>
-          <template v-else>
-            <p
-              v-if="!previewReady"
-              class="m-0 text-(--text-muted)"
-              :data-testid="`${testId}__loading`"
-            >
-              {{ t('markdownEditor.previewLoading') }}
-            </p>
-            <MarkdownPreview
-              :content="model"
-              class="text-body-xs pointer-coarse:text-body-md"
-              :data-testid="`${testId}__rendered`"
-            />
-          </template>
+          <Separator
+            orientation="vertical"
+            decorative
+          />
+        </span>
+        <div
+          v-if="slots.footer"
+          data-slot="footer"
+          class="flex min-w-0 grow items-center gap-(--spacing-2xs)"
+          :data-testid="`${testId}__footer`"
+        >
+          <slot name="footer" />
         </div>
-      </Tabs.Content>
-    </Tabs>
-    <div
-      v-if="slots.footer"
-      data-slot="footer"
-      class="flex flex-wrap items-center gap-(--spacing-xs)"
-      :data-testid="`${testId}__footer`"
-    >
-      <slot name="footer" />
+      </div>
     </div>
   </div>
 </template>
