@@ -18,6 +18,7 @@ A design system is imported into every consumer, so its size is the consumer's s
 - **No external positioning/animation libs**: the biggest bundle regressions come from `floating-ui` / `gsap` / motion runtimes, which are already forbidden (see [`dependencies.md`](./dependencies.md)). This rule is the backstop that catches a size regression from any source.
 - **CSS is budgeted too.** An app's stylesheet holds the Tailwind classes of the Azion UI files it imports: `src/azion-ui.sources.css` lists them (written by the Vite plugin `@aziontech/ui/vite-plugin` or `npx @aziontech/ui css`), and neither `@aziontech/theme` nor `@aziontech/ui/styles` scans the package. `.size-limit-css.json` budgets the gzipped CSS of fixture apps (Button only; a console screen's set of components). A component that grows its classes grows every app that imports it.
 - **Budgets ratchet down, never up.** Raising a limit requires a written reason in the PR; the default move when an entry grows is to make it smaller, not to raise the ceiling. The reasons for a release's raises are also kept in the repo, one `Budget-raise:` line per entry: the 6.0 raises are in [`size-budgets-v6.md`](../../packages/ui/docs/reviews/size-budgets-v6.md), and the PR that merges 6.0 into `main` pastes its lines into the PR body.
+- **A component branch touches only its own entry.** A new component adds its own `.size-limit.json` entry; a change that grows its own entry puts one `Budget-raise:` line in the PR body. A branch never raises another entry's limit and never edits `size-budgets-v6.md`: when a merge moves another entry over its budget, the integrator settles it on the base with `pnpm sync:base` and records the line there (decision SRC-1). In the branch gate profile (`--profile branch`) the `size` gate only warns.
 
 ## Build time and build size
 
@@ -45,6 +46,7 @@ What it costs to build and ship the repository is budgeted the same way as what 
 - Do not add a public export without a `size-limit` entry.
 - Do not raise a budget to make a failing check pass without a written justification in the PR.
 - Do not justify a raise with a merge alone; name the feature that grew, or shrink the entry.
+- Do not raise another entry's budget, or edit `size-budgets-v6.md`, on a component or block branch; that is settled on the base after merge.
 - Do not break tree-shaking (e.g. a side-effect at module top level, or importing the compound `index.ts` from the root `.vue`).
 - Do not raise a build-time or build-size limit above 1.2 times its goal, or raise a goal without a measurement and a DECISIONS row.
 - Do not introduce a dependency to solve a problem CSS + tokens already solve (see [`dependencies.md`](./dependencies.md)).

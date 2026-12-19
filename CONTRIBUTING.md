@@ -11,7 +11,7 @@ contributing" card on the docs home page, and it must stay identical to
 ```text
 I want to contribute to Azion UI.
 
-1. Set up: clone `https://github.com/aziontech/webkit` and run `pnpm install`, which turns on the commit and push checks.
+1. Set up: clone `https://github.com/aziontech/webkit` and run `pnpm install`, which turns on the commit and push checks. Start every branch from the base branch and target it with the PR: `node packages/ui/scripts/lib/base-ref.mjs` prints it (today `feat/webkit-ai-ready`, `main` after 6.0). Update the branch with `git rebase`, never by merging the base in.
 2. Read before anything else, in this order: `AGENTS.md`, `contributing/AGENTS.md`, `contributing/rules/README.md` and `contributing/docs/BUILD_GUIDE.md`. Once you know the change, read every rule in `contributing/rules/` that applies to it.
 3. Skills and agents are not optional. Whenever a step names a skill, open `contributing/skills/<name>/SKILL.md` and follow it yourself, even if your tool did not load it. When a step names an agent, use `contributing/agents/<name>.md` as that agent's brief. Never skip a step because a command did not trigger it.
 4. Every change starts from a GitHub issue made with its template: New component, New block, New demo flow, Change a component or Visual bug.
@@ -19,16 +19,17 @@ I want to contribute to Azion UI.
    - New component: `contributing/commands/component-new.md`.
    - New block: `contributing/commands/block-new.md`.
    - Change or bug fix: the same flow from step 2 with the existing spec. Edit the spec first, as the "Change" section of `CONTRIBUTING.md` says (bump `spec_version`, recompute the checksum; only the sections you touch must meet today's template, and older gaps are listed in the PR, not fixed in it), then the code.
-   - Demo flow (`apps/demos`): the "Demo flow" section of `contributing/docs/BUILD_GUIDE.md`. Pages are made only from block copies (`npx @aziontech/ui add <block> --dest src/blocks`); never edit a copy: change the block in `packages/ui/blocks/`, run `pnpm --filter @aziontech/ui build:catalog` and copy it again with `--force`. Add the route to `flows.json` and a task to `agent-tasks.json`. If no block draws what a page needs, build that block first with `block-new`.
+   - Demo flow (`apps/demos`): the "Demo flow" section of `contributing/docs/BUILD_GUIDE.md`. Pages are made only from block copies (`npx @aziontech/ui add <block> --dest src/blocks`); never edit a copy: change the block in `packages/ui/blocks/`, run `pnpm --filter @aziontech/ui build:catalog` and copy it again with `--force` (commit the copies, not the catalog). Add the route to `flows.json` and a task to `agent-tasks.json`. If no block draws what a page needs, build that block first with `block-new`.
 6. Pick the release type honestly; the PR title is the commit release-please reads.
    - `fix(ui): …` is a patch: a bug fix that leaves the public API as it is.
    - `feat(ui): …` is a minor: a new component or block (it ships as preview), or a new optional prop, event or slot on an existing component.
    - A breaking change to a GA component (a removed or renamed prop, event, slot, value or export; a changed type, default or payload; a new required prop) is a major: put `!` in the title (`feat(ui)!: …`), ship the migration entry, and prefer a deprecation cycle. A preview component may still change its API in a minor.
    - `docs(ui): …` or `test(ui): …` releases nothing on its own: a change to examples, docs or tests only.
    - `check:api-diff` fails a `fix` that changes the API and a breaking change without `!`.
-7. Before the PR, all of these pass: `pnpm --filter @aziontech/ui run gates` (it also runs the browser tests of the components and blocks you touched); for a demo flow, `pnpm --filter @aziontech/ui check:demos`; the `ui-craft` review (`contributing/skills/ui-craft/SKILL.md`); and the usage check.
-8. Without Claude Code, run `node contributing/scripts/hooks-on-diff.mjs --base <the branch you started from>` after every write: it runs the same checks the Claude Code hooks run.
-9. Open the PR with the `contributing/commands/pr-open.md` flow (signed commits). Never use `--no-verify`. If a gate fails and you cannot fix it, stop and tell me.
+7. A component or block PR commits only hand-written source: the spec, the component or block folder, its examples, its test, its locale keys, and for a new component its exports entry, its own `.size-limit.json` entry and its own visual baselines. Never commit `catalog.json`, `catalog/`, `llms/`, demo copies, `*-baseline.json`, `api-snapshot.json`, another entry's budget, `MAX_ASSERTIONS` or another component's baselines, and never run `--update` or `--prune` on a ratchet: `pnpm sync:base` settles them on the base after merge.
+8. Before the PR, all of these pass: `pnpm --filter @aziontech/ui gates -- --profile branch` (the pre-push hook runs it; derived gates there only warn); `pnpm --filter @aziontech/ui check:change-scope`; for a demo flow, `pnpm --filter @aziontech/ui check:demos`; the `ui-craft` review (`contributing/skills/ui-craft/SKILL.md`); and the usage check. If a gate also fails on the merge base, do not fix it: list it in the PR under "Pre-existing failures (not fixed here)".
+9. Without Claude Code, run `node contributing/scripts/hooks-on-diff.mjs --base <the branch you started from>` after every write: it runs the same checks the Claude Code hooks run.
+10. Open the PR with the `contributing/commands/pr-open.md` flow (signed commits). Never use `--no-verify`. If a gate your change broke fails and you cannot fix it, stop and tell me.
 ```
 
 ## Before you start
@@ -83,7 +84,7 @@ An issue from **New demo flow** (a routed flow in `apps/demos`) runs the "Demo f
 [Build a component or a block](./contributing/docs/BUILD_GUIDE.md). Its pages are made only from
 block copies (`npx @aziontech/ui add <block> --dest src/blocks`). A copy is never edited: change the
 block in `packages/ui/blocks/`, run `pnpm --filter @aziontech/ui build:catalog` and copy it again
-with `--force`. The flow adds its route to `flows.json` and a task to `agent-tasks.json`, and
+with `--force` (commit the copies, not the catalog). The flow adds its route to `flows.json` and a task to `agent-tasks.json`, and
 `pnpm --filter @aziontech/ui check:demos` passes before the PR. When no block draws what a page
 needs, that block is built first with `/block-new`.
 
@@ -122,7 +123,7 @@ is `stability`, separate from the spec `status` (which tracks the authoring pipe
 - **GA**: the API is frozen. Change it under [Change](#change) and remove it only through
   [Deprecate](#deprecate) and [Remove](#remove). Every part that existed before 2026-11-23 is GA.
 - **Promote** a part with one PR titled `feat(ui): promote <Name> to GA`: set `stability: ga`
-  in its spec (or block.json) and rebuild the catalog and llms pages. Only the owner approves it.
+  in its spec (or block.json); `pnpm sync:base` rebuilds the catalog and llms pages after merge. Only the owner approves it.
   A part's sub-components follow their root.
 - **Never demote** GA to preview: `api-diff` fails, because it would unfreeze a stable API.
 
@@ -138,7 +139,10 @@ here)", not fixed in it, and the spec review does not fail the change over them.
 `template: 2` keeps its template: do not add `template: 2` on a change unless you fill all four
 template-2 sections.
 
-Edit an implemented spec in this order; there is no draft and approve round trip:
+Edit an implemented spec in this order; there is no draft and approve round trip. A fix that
+changes no spec section (a code-only bug fix, the spec already describes the right behavior)
+leaves the spec untouched: no `spec_version` bump, no new checksum. Go to step 6.
+
 
 1. Keep `status: implemented`. Never set it back to `draft` or `approved` (a `locked` spec is the
    one exception, below).
@@ -154,7 +158,8 @@ Edit an implemented spec in this order; there is no draft and approve round trip
    lists older gaps as pre-existing, not blocking.
 6. Change the code yourself: the build sub-agents of `/component-create` (scaffolder, Figma,
    token map, structure, Code Connect) are for a new component and do not run on a change. Then
-   re-run `/component-verify <name>`, the gates (`PR_TITLE` set) and the `ui-craft` review.
+   re-run `/component-verify <name>`, the branch gates with `PR_TITLE` set to the PR title (unset,
+   the runner checks the 6.0 release title) and the `ui-craft` review.
    The usage check needs an API key; without one, run it with `--dry-run`, say so in the PR and
    leave the PR as a draft.
 
@@ -198,8 +203,9 @@ break: it removed every old name outright, and apps migrate once with `MIGRATION
 Only after one major cycle in the deprecated state. Removal is a major: `!` in the PR title and a
 `BREAKING CHANGE:` footer. Remove everything together in one PR: the spec, the `.vue` and its
 test, the examples, the `package.json#exports` entries (and `-root`), the `.size-limit.json`
-entry and the visual baselines; regenerate the catalog and the llms pages; ship the codemod entry
-or the migration note that moves consumers to the replacement.
+entry and the visual baselines; ship the codemod entry or the migration note that moves consumers
+to the replacement. The catalog and the llms pages are regenerated on the base by `pnpm sync:base`
+after merge.
 
 ### What must ship with a component
 
@@ -220,8 +226,10 @@ Two more gates hold the Change and Remove stages to their rules:
 - The PR title must pass commitlint; CI checks it.
 - A `locked` spec passes CI but blocks edits to its component: bump `spec_version`, set it back
   to `approved`, re-validate, then edit. A shipped component's spec never goes back to `draft`.
-- The bundle budget only goes down. A PR that raises a limit in `.size-limit.json` needs a
-  `Budget-raise: <entry> <old> → <new> (measured <n>): <reason>` line per raised entry, in its body or in `packages/ui/docs/reviews/size-budgets-*.md`.
+- The bundle budget only goes down. A PR that raises its own component's limit in `.size-limit.json`
+  needs a `Budget-raise: <entry> <old> → <new> (measured <n>): <reason>` line in its body; it never
+  raises another entry, and the integrator copies the line into
+  `packages/ui/docs/reviews/size-budgets-*.md` after merge.
 
 ### For designers
 
@@ -276,9 +284,19 @@ component: fix that, not the prompt.
 One local runner prints the table the PR pastes:
 
 ```bash
-pnpm --filter @aziontech/ui run gates            # all fast gates, in order, pass/fail table
+pnpm --filter @aziontech/ui gates -- --profile branch        # on a branch and in pre-push: derived gates only warn
+pnpm --filter @aziontech/ui gates -- --profile integration   # the full set, on the base after merge (the default)
 pnpm --filter @aziontech/ui run gates -- --only naming,catalog --bail
+pnpm --filter @aziontech/ui check:change-scope               # derived files or other components in the diff
 ```
+
+**Two profiles.** The branch profile skips the full `browser` gate (the browser tests of the files
+you touched still run), and its derived gates (catalog, llms, js-dts, exports, demos, size and the
+advisory change-scope) print a warning instead of failing: `pnpm sync:base` settles them on the base
+after merge. Every gate runs with `GATES_PROFILE=branch`, so a ratchet does not ask the branch to
+prune an entry that got fixed or to lower an exact count (`MAX_ASSERTIONS`); a new violation or a
+count above its limit still fails in both profiles. The integration profile runs everything, on the
+base.
 
 The list of gates is `GATES` in
 [`packages/ui/scripts/run-gates.mjs`](./packages/ui/scripts/run-gates.mjs); read it there
@@ -306,11 +324,13 @@ Chromium (`pnpm --filter @aziontech/ui exec playwright install chromium`), takes
 cached like the others when `packages/` did not change, and is skipped only with `--no-browser`.
 Its time is printed on its own line and is not part of the `gates-total` budget. The two
 TypeScript checks keep an incremental cache in `node_modules/.cache`, so a second run checks only
-what changed. The Husky `pre-push` hook runs the gates with `--bail`, so a push cannot skip them (a
+what changed. The Husky `pre-push` hook runs the gates with `--profile branch --bail`, so a push cannot skip them (a
 push that only deletes branches skips them). The pre-push run also includes the Vitest browser
 tests of the components and blocks the branch touched, so a broken test fails before CI; set `AZION_UI_GATES_DONE=1` for one push when you have
 just run them yourself. The `toolkit` job of
-`.github/workflows/governance.yml` runs the same commands on **every** PR, except `check:size`, which
+`.github/workflows/governance.yml` runs the same commands on **every** PR (pull requests target
+`main` or `feat/webkit-ai-ready`, and use the branch profile: derived checks do not block; a push to
+the base runs everything), except `check:size`, which
 runs in the `build` job; the lint, type, size, Vitest browser (including
 `src/test/copyable-sfcs.test.ts`, which mounts every block and example) jobs run when
 `packages/ui` changes; the docs/demos build and the styled visual job run when `packages/` or
@@ -371,31 +391,81 @@ Components in [`contributing/hooks/lib/legacy-components.json`](./contributing/h
 
 ## What to update when Azion UI changes
 
-You only write the source. `build:catalog` and the package's `prepack` generate what AI agents read
-(`catalog.json`, its `blocks`, the packaged `skills/` and `rules/`), and CI fails the PR when the
-source and the generated files disagree. Nobody rewrites the AI files by hand.
+You only write the source. A component or block branch carries only its hand-written source;
+derived files and global ratchets are settled once, after merge, on the base branch, by
+`pnpm sync:base` (owner decision SRC-1). Nobody rewrites the AI files by hand, and nobody
+regenerates them on a component branch.
 
-| When you…                                         | You write                                                                                                               | Generated                                      | CI gate                                                                |
+### What a component or block pull request commits
+
+- **Commit:** the spec, the component or block folder, its examples, its test, its locale keys, and
+  for a new component its `package.json#exports` entry and its own `.size-limit.json` entry, and
+  its own visual baselines.
+- **Never commit:** `catalog.json`, `catalog/`, `llms/`, demo copies and
+  `apps/demos/azion-ui.blocks.json`, `azion-ui.sources.css`, any `packages/ui/scripts/*-baseline.json`,
+  `api-snapshot.json`, the budget of another entry, `size-budgets-v6.md`, `MAX_ASSERTIONS`,
+  `DECISIONS.md` and `ROADMAP.md` (unless the change is that decision), and the baselines of other
+  components. The list is `DERIVED_PATHS` and `RATCHET_PATHS` in
+  `packages/ui/scripts/lib/derived-paths.mjs`, and `pnpm --filter @aziontech/ui check:change-scope`
+  reports a branch that changes one of them, or that spreads over more than one component or block
+  (a `Scope-wide: <reason>` commit trailer silences the spread warning).
+- **Never run on a component branch:** `--update` or `--prune` on a ratchet, `pnpm format` or
+  `lint:fix` over the whole tree (format only the files you changed), the root `pnpm gates` (it
+  runs the audit), an audit fix, or a raise of another entry's budget. A raise of the component's
+  own entry goes in the PR body as a `Budget-raise:` line; the integrator records it.
+- **Pre-existing failures:** when a gate fails, run it on the merge base
+  (`git merge-base HEAD origin/<base branch>`). If it fails there too, do not fix it: list it in the
+  PR under "Pre-existing failures (not fixed here)". This is the "Pre-existing gaps" rule of the
+  spec review, applied to code, blocks and gates.
+- **Conflicts on rebase:** in a generated file, take the base version and do not regenerate it on
+  the branch; `pnpm sync:base` does it after merge.
+
+### What regenerates what
+
+The table says what you write and what is generated from it. The generated column is regenerated
+by the integrator on the base, after merge, with `pnpm sync:base`; on a branch the matching gates
+only warn (`--profile branch`).
+
+| When you…                                         | You write                                                                                                               | Generated (by `pnpm sync:base`, after merge)   | CI gate                                                                |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------- |
 | Create or change a component or a section         | `.specs/<name>.md` (with Purpose, When to use, When NOT to use), the `.vue` and its examples                            | `catalog.json` imports, with docs and examples | `check:catalog` (fails on a missing doc section), hooks                |
-| Create or change a block in `packages/ui/blocks/` | `block.json` (`intents` in English and pt-BR, `skills`, `files`), the `.vue`, `sample.ts`, `variants/`, `guidelines.md` | `catalog.json` `blocks`                        | `check:blocks` (G1)                                                    |
+| Create or change a block in `packages/ui/blocks/` | `block.json` (`intents` in English and pt-BR, `skills`, `files`), the `.vue`, `sample.ts`, `variants/`, `guidelines.md` | `catalog.json` `blocks`, the demo copies       | `check:blocks` (G1), `check:demos`                                     |
 | Rename, deprecate or remove a component           | The spec, with `deprecated: true` / `replaced_by`                                                                       | The catalog                                    | `cited-names` (G2)                                                     |
 | Create or change a skill or a rule                | `skills/<name>/SKILL.md` or `rules/<name>.md` at the repo root                                                          | The copy in the package (`prepack`)            | `cited-names` (G2), `authoring-docs`, `docs-markdown`, invariant tests |
 | Change a token                                    | `packages/theme`                                                                                                        | Tokens in the catalog                          | `validate-tokens`                                                      |
+| Add or move an export                             | The flat entry in `packages/ui/package.json#exports` (`build:exports` writes its typed shape on the branch)             | `typesVersions`, the runtime `.d.ts`           | `exports`, `js-dts`                                                    |
 | Open a new spec                                   | The spec in `status: draft`, `template: 2`, only on your branch                                                         | —                                              | `spec-status` (G3): no draft lands on `main`; `check:spec-template`    |
 | Release a version                                 | Nothing                                                                                                                 | The release, by release-please                 | —                                                                      |
 
-After any of these, run `pnpm --filter @aziontech/ui build:catalog` and commit `catalog.json`,
-`catalog/` and `llms/` (the same script writes the llms pages). After adding or moving an export, run
-`pnpm --filter @aziontech/ui build:exports` first: it writes the typed `{ "types", "default" }`
-shape and `typesVersions` that the `exports` gate checks.
+`pnpm --filter @aziontech/ui build:catalog` writes `catalog.json`, `catalog/` and `llms/`; you may
+run it on a branch to see the docs page, then restore those files before you commit. After adding
+or moving an export, run `pnpm --filter @aziontech/ui build:exports`: it writes the typed
+`{ "types", "default" }` shape the `exports` gate checks.
 A block's SFC must pass the consumer lint; legacy findings are frozen in
-`packages/ui/scripts/blocks-baseline.json` and can only go down
-(`pnpm --filter @aziontech/ui run check:blocks --update` after fixing some). A block also
+`packages/ui/scripts/blocks-baseline.json` and can only go down. A block also
 follows the data contract (`contributing/commands/block-new.md`, "The data contract"): typed props in,
 events out, sample records in `sample.ts` (listed in `block.json` `files`), and variants that
 import the primary instead of copying it. Blocks not yet on it are frozen in
-`packages/ui/scripts/blocks-data-baseline.json`, which the same `--update` shrinks.
+`packages/ui/scripts/blocks-data-baseline.json`. A ratchet baseline that a fix shrinks is pruned on
+the base by `pnpm sync:base`, not on the branch (in the branch profile a stale entry does not fail).
+
+### Integrate a pull request into the base
+
+The base branch is the one `node packages/ui/scripts/lib/base-ref.mjs` prints (today
+`feat/webkit-ai-ready`, `main` after 6.0). After merging a pull request into it, the integrator
+settles the derived files and ratchets once:
+
+1. On the base, run `pnpm sync:base` (or `pnpm sync:base -- --check` to see first whether anything
+   changed; `--patch <file>` writes the diff).
+2. Commit the result with `pnpm sync:base -- --commit` (the fixed message), and record any
+   `Budget-raise:` line of the merged PR in `packages/ui/docs/reviews/size-budgets-v6.md`.
+3. Push the merge and the sync commit together, so the base is never left out of sync.
+
+The full gates (`pnpm --filter @aziontech/ui gates -- --profile integration`) run on the base, not
+on the branch. The `sync-base` workflow runs `pnpm sync:base -- --check --patch` on every push to the
+base and opens one issue, "Base branch needs pnpm sync:base", when it is out of sync. Once the
+sync-base GitHub App exists, it opens a pull request "chore(ui): sync the base after <sha>" instead
+and merges it on its own.
 
 ### Translated messages
 
@@ -415,7 +485,9 @@ complete (OD-1201-13).
 
 ## Quality gates
 
-Before opening a PR, all of these must pass:
+Before opening a PR, run the branch profile of the gates
+(`pnpm --filter @aziontech/ui gates -- --profile branch`; see [Machine gates](#machine-gates)). The
+commands below are what it runs for the code:
 
 ```bash
 pnpm lint:ui            # ESLint, max-warnings 0
@@ -427,7 +499,8 @@ pnpm --filter @aziontech/ui test:ssr   # renders every block and example (SFC co
 pnpm build:docs             # the docs site, every route prerendered
 ```
 
-Or the aggregate:
+Or the aggregate, for the base branch and the integrator only (it runs the audit, whose failures
+are never fixed in a component PR):
 
 ```bash
 pnpm gates             # lint + Stylelint + format check + every typecheck + type coverage + audit
@@ -657,8 +730,8 @@ A signature is part of the commit object, so an existing branch has to be rewrit
 # one commit
 git commit --amend --no-edit -S
 
-# several commits — re-signs every commit on top of main
-git rebase --exec 'git commit --amend --no-edit -S' origin/main
+# several commits: re-signs every commit on top of the base branch
+git rebase --exec 'git commit --amend --no-edit -S' "origin/$(node packages/ui/scripts/lib/base-ref.mjs)"
 
 git push --force-with-lease
 ```
@@ -667,6 +740,8 @@ Two consequences worth planning for: the rewrite **dismisses existing approvals*
 
 ## Pull requests
 
+- Start the branch from the base branch and open the PR against it: `node packages/ui/scripts/lib/base-ref.mjs` prints it (today `feat/webkit-ai-ready`, `main` after 6.0). Update the branch with `git rebase`, never by merging the base in.
+- A component or block PR carries only its hand-written source (see [What a component or block pull request commits](#what-a-component-or-block-pull-request-commits)); failures the base already has go under "Pre-existing failures (not fixed here)".
 - Title mirrors the lead commit (Conventional Commits). Merges are squashed, so the **PR title is the commit** release-please parses — its type decides the release.
 - Body explains the **why** — screenshots for visual changes, before/after for behavior changes.
 - Link the spec (`.specs/<name>.md`) for component PRs.

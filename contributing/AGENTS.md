@@ -83,7 +83,7 @@ When changing UI components in `packages/ui`, update or add examples in the same
 example is enough: the docs page (`/components/<name>`, `/frame/example/<name>/<file>`) and the styled
 visual test of the first example follow from the files; refresh baselines with `/baselines-regenerate`.
 
-Changed a block in `packages/ui/blocks/` (its `.vue`, `variants/`, `block.json` or `guidelines.md`) or an example in `packages/ui/examples/`? They are what the AI copies: keep `block.json` intents and skills and `guidelines.md` current, run `pnpm --filter @aziontech/ui build:catalog`, then commit `catalog.json` and `catalog/` (`check:catalog` compares them). The docs pages and visual tests follow from the files. Consumer skills and rules live at the repo root in `skills/` and `rules/` (agents in `agents/`, the `AGENTS.md` block in `fragments/AGENTS.md`); `contributing/` is for people who maintain Azion UI. The full table is in CONTRIBUTING, "What to update when Azion UI changes".
+Changed a block in `packages/ui/blocks/` (its `.vue`, `variants/`, `block.json` or `guidelines.md`) or an example in `packages/ui/examples/`? They are what the AI copies: keep `block.json` intents and skills and `guidelines.md` current. Do not commit `catalog.json`, `catalog/` or `llms/` on the branch: they are derived, and `pnpm sync:base` regenerates them on the base after merge (`check:catalog` only warns in the branch profile). The docs pages and visual tests follow from the files. Consumer skills and rules live at the repo root in `skills/` and `rules/` (agents in `agents/`, the `AGENTS.md` block in `fragments/AGENTS.md`); `contributing/` is for people who maintain Azion UI. The full table is in CONTRIBUTING, "What to update when Azion UI changes".
 
 ## 5) Components, blocks and examples
 
@@ -99,7 +99,9 @@ the one guide; the rules in [`rules/`](rules/README.md) stay the source and the 
 
 ## 7) Git workflow and commits
 
+- Start every branch from the base branch and target it with the PR: `node packages/ui/scripts/lib/base-ref.mjs` prints it (today `feat/webkit-ai-ready`, `main` after 6.0). Update a branch with `git rebase`, never by merging the base in.
 - Create focused branches by context (examples: `feat/...`, `fix/...`, `docs/...`).
+- A component or block branch carries only hand-written source: its spec, folder, examples, test, locale keys, and for a new component its exports entry, its own `.size-limit.json` entry and its own baselines. Derived files and global ratchets (catalog, llms, demo copies, `*-baseline.json`, other entries' budgets, `MAX_ASSERTIONS`) are settled after merge by `pnpm sync:base` (decision SRC-1); `pnpm --filter @aziontech/ui check:change-scope` reports a branch that touches them.
 - Use conventional commit messages when possible:
   - `feat(...)`: new feature/enhancement
   - `fix(...)`: bug fix
@@ -110,7 +112,11 @@ the one guide; the rules in [`rules/`](rules/README.md) stay the source and the 
 
 ## 8) Validation checklist before push
 
-Run the minimum relevant validations for the scope of your change.
+Run the minimum relevant validations for the scope of your change. On a branch, the gates run as
+`pnpm --filter @aziontech/ui gates -- --profile branch` (the pre-push hook does it; derived gates
+only warn). A gate that also fails on the merge base is listed in the PR under "Pre-existing
+failures (not fixed here)", not fixed. The full set (`--profile integration`) runs on the base after
+merge.
 
 - Docs, examples or demos change:
   - `pnpm build:docs`, `pnpm build:demos`, `pnpm test:visual`

@@ -23,10 +23,22 @@ same on the issue (`gh issue comment`), and do nothing else.
   trigger it.
 - Every phase that writes runs in an isolated sub-agent with the universal envelope
   (`contributing/agents/_README.md`). The spec is the contract: no prop, event, slot or import beyond it.
-- Never weaken a gate to get through it: no `--update` on a baseline, no edited or skipped test,
-  no raised budget, no `--no-verify`, no `eslint-disable`. A failing gate sends you back to the
+- Never weaken a gate to get through it: no `--update` or `--prune` on a ratchet baseline, no
+  edited or skipped test, no raised budget of another entry, no edited `MAX_ASSERTIONS`, no
+  `--no-verify`, no `eslint-disable`. A failing gate sends you back to the
   step that owns the defect (spec → 3, code → 5), at most twice; the third failure stops the run.
 - Log one JSON line per step to `contributing/logs/<run-id>.jsonl` (gitignored).
+- **The branch carries only hand-written source** (decision SRC-1): the spec, the component
+  folder, its examples, its test, its locale keys, its exports entry, its own `.size-limit.json`
+  entry and its own visual baselines. Never commit `catalog.json`, `catalog/`, `llms/`, demo
+  copies or `apps/demos/azion-ui.blocks.json`, `azion-ui.sources.css`, a `*-baseline.json`,
+  `api-snapshot.json`, another entry's budget, `size-budgets-v6.md`, `MAX_ASSERTIONS`,
+  `DECISIONS.md`, `ROADMAP.md` or another component's baselines: `pnpm sync:base` settles them on
+  the base after merge.
+- **Pre-existing failures are not yours.** When a gate fails, run it on the merge base
+  (`git merge-base HEAD origin/<base branch>`). If it fails there too, do not fix it: list it in the
+  PR under "Pre-existing failures (not fixed here)". No sweeps of other components, no audit fixes,
+  no `pnpm format` or `lint:fix` over the whole tree (format only the files you changed).
 - Changing an existing component runs the same flow from step 2 with the existing spec, edited
   in place as the "Change" section of `CONTRIBUTING.md` lists: the spec stays `implemented`, you
   edit only the sections the change touches (each to today's template), bump `spec_version`,
@@ -113,13 +125,15 @@ same on the issue (`gh issue comment`), and do nothing else.
    every state, the keyboard map, axe and `dir="rtl"`; every built-in string in the three
    catalogs; the example set the spec lists, `default.vue` first, closed on load).
 4. Budget: an entry in `packages/ui/.size-limit.json` with the spec's `## Performance` budget.
-5. Regenerate: `pnpm --filter @aziontech/ui build:catalog` (it writes `catalog.json`,
-   `catalog/` and `llms/`; commit all three). The docs page
+5. Do not commit the catalog: `catalog.json`, `catalog/` and `llms/` are derived and are
+   regenerated on the base by `pnpm sync:base` after merge (you may run `build:catalog` locally to
+   see the docs page, then restore those files). The docs page
    (`/components/<name>`, `/frame/example/<name>/<file>`) and the visual test of the first example follow
    from the files; its baseline comes from the `Visual baselines` workflow (`/baselines-regenerate`, skill
    `contributing/skills/baselines-regenerate/SKILL.md`).
    `check:complete` fails until `apps/visual/baselines/examples/<name>/default--light-1280.png`
-   is committed, so dispatch it as soon as the examples are final.
+   is committed, so dispatch it as soon as the examples are final, scoped to this component's
+   examples.
 6. Exit condition: `/component-create` finished with `status: implemented` and the echo verdict
    is `parity`.
 
@@ -128,7 +142,8 @@ same on the issue (`gh issue comment`), and do nothing else.
 Run, from the repository root, and keep the output for the PR:
 
 ```bash
-pnpm --filter @aziontech/ui run gates          # every gate in scripts/run-gates.mjs (GATES) → table
+pnpm --filter @aziontech/ui gates -- --profile branch   # the branch profile of scripts/run-gates.mjs → table
+pnpm --filter @aziontech/ui check:change-scope          # derived files or other components in the diff
 pnpm --filter @aziontech/ui lint
 pnpm --filter @aziontech/ui lint:style
 pnpm --filter @aziontech/ui typecheck
@@ -139,16 +154,21 @@ pnpm --filter @aziontech/ui test:ssr
 cd packages/ui && pnpm exec vitest run <name>.test copyable-sfcs   # filters by file path
 ```
 
-Exit condition: every command exits 0. The same gates run in `.github/workflows/governance.yml`,
-so a skipped one fails the PR anyway.
+Exit condition: every command exits 0, and `check:change-scope` reports no derived file and no
+other component. In the branch profile the derived gates (catalog, llms, js-dts, exports, demos,
+size, change-scope) only warn: `pnpm sync:base` settles them after merge, so do not regenerate them
+here. A failure that also happens on the merge base goes in the PR as pre-existing. The full set
+(`--profile integration`) runs on the base, not on the branch. The pull request run of
+`.github/workflows/governance.yml` uses the same branch profile.
 
 ## Step 7 — `ui-craft` review (mandatory)
 
 1. Run `/ui-craft <file>` (`contributing/skills/ui-craft/SKILL.md`) on the component, each example, and
    every block that imports it (`catalog.json#blocks[*].imports`). Output each child skill's
    findings under its own heading.
-2. Fix every finding you can (back to step 5, then step 6). What stays open is listed with its
-   reason.
+2. Fix every finding you can in the component and its examples (back to step 5, then step 6).
+   The blocks that import it are read-only: fix only a regression this change caused, and list
+   every other finding with its reason. What stays open is listed with its reason.
 3. Exit condition: no open finding of severity "blocker"; the report is saved for the PR.
 
 ## Step 8 — Usage check
@@ -169,7 +189,10 @@ so a skipped one fails the PR anyway.
 1. Commit by context (Conventional Commits, `feat(ui): <name>`), push, and open the PR with
    `/pr-open` (`contributing/commands/pr-open.md`), body generated from `.github/pull_request_template.md`:
    - `Closes #<n>`, the spec path, the spec-reviewer checklist and verdict;
-   - the gates table printed by `gates` and the results of the other step-6 commands;
+   - the gates table printed by `gates -- --profile branch`, the `check:change-scope` report and
+     the results of the other step-6 commands;
+   - "Pre-existing failures (not fixed here)": each gate that fails on the merge base too;
+   - a `Budget-raise:` line when this component's own entry grows;
    - the `ui-craft` report and the open findings;
    - the usage-check report;
    - the screenshot checklist (light, dark, RTL, mobile 320 px, wide 1920 px) with the images.

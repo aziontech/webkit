@@ -23,6 +23,7 @@ Scope discipline: `--audit-level=high` ignores `low` / `moderate`. Those stay re
 
 - CI's "Audit dependencies" step fails, or `pnpm run check:audit` exits non-zero locally.
 - A dependency review surfaces a new high/critical advisory you want remediated.
+- Never inside a component or block PR: an audit failure there is pre-existing (it fails on the base too), so the PR lists it and the fix goes in its own PR against the base branch.
 
 ## Inputs
 

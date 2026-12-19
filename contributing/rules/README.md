@@ -21,7 +21,7 @@ This table is the human-readable summary of that registry; when in doubt, the re
 | [dependencies](./dependencies.md)       | ui      | No external positioning/animation libs                                 | references · type-check (CI)                                         |
 | [migration](./migration.md)             | ui      | Rewrite inherited artifacts, never copy as-is                          | output checks · ratchet · review                                     |
 | [release-types](./release-types.md)     | ui      | Commit type → bump identical across 4 sources                          | commitlint                                                           |
-| [git-workflow](./git-workflow.md)       | ui      | Branch/PR via command, based on `main`                                 | commitlint · branch-protection                                       |
+| [git-workflow](./git-workflow.md)       | ui      | Branch/PR via command, from the base branch; source only               | commitlint · branch-protection                                       |
 
 ## Construction (18)
 

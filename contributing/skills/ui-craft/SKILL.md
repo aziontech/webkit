@@ -2,7 +2,7 @@
 name: ui-craft
 description: Contributor review gate for Azion UI itself — required on every new or changed component, example and block before its PR opens. Umbrella for UI taste and PRO UX on @aziontech/ui. Explains the 3 principles and the non-negotiable rules, then routes to the focused skills — mechanics (usage), structure (ux-heuristics, ui-states, form, create-surface, errors, tables, lists, navigation, microcopy), layout (the page container system), foundation (quick-cleanup), cross-cutting quality (theming-dark-mode, data-viz), polish (motion-polish, final-polish), verification (ui-verify), and adoption.
 status: active
-last_updated: 2026-11-20
+last_updated: 2026-12-19
 scope: ui
 enforced_by: [review]
 ---
@@ -23,7 +23,10 @@ consuming projects (they start from `azion-ui-usage`). Every new or changed comp
 runs the full progression below before its PR opens; the findings go into the PR description. The
 child skills are the consumer skills at the repository root: read them from `skills/azion-ui-<name>/SKILL.md` (the route `/azion-ui-states` is
 `skills/azion-ui-states/SKILL.md`). A changed component's review covers every block that imports
-it: find them with `grep -rl "@aziontech/ui/<name>" packages/ui/blocks`.
+it: find them with `grep -rl "@aziontech/ui/<name>" packages/ui/blocks`. On those blocks the review is read-only:
+fix only a regression this change caused (a block that looked right on the base and looks wrong
+with the change), and list every other finding in the PR with its reason, for its own issue. A
+component PR never edits a block to clear an older finding.
 
 ## Start here: a screen begins from a block
 
@@ -67,7 +70,7 @@ block (rule `azion-ui-sections`).
 2. **Tokens only**: color, typography, shape, spacing, shadow come from `@aziontech/theme`; no hex,
    `rgb`, `hsl`, or Tailwind palette. See `/azion-ui-quick-cleanup`.
 3. **Typography hierarchy**: only the `text-*` tokens, never inverted (`text-heading-* >
-text-body-* > text-label-* > text-overline-*`). See `/azion-ui-quick-cleanup`.
+   text-body-* > text-label-* > text-overline-*`). See `/azion-ui-quick-cleanup`.
 4. **Spacing rhythm**: one `--spacing-*` step, applied consistently. See `/azion-ui-quick-cleanup`.
 5. **One content column**: inside a vertical list (nav rail, menu, settings list, any stack of rows),
    **every row's content starts on the same x**, whatever the row is. A section title's text, a row's

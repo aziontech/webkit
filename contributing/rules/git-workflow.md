@@ -11,12 +11,14 @@ These commands are the **source of truth** for the process. This rule exists onl
 
 ## Conventions (already embedded in the flows — repeated here because they are non-negotiable)
 
-- **Always base on `main`.** The branch comes off `origin/main`, the PR targets `main`.
+- **Always start from the base branch.** The branch comes off `origin/<base branch>` and the PR targets it. Print it with `node packages/ui/scripts/lib/base-ref.mjs` (today `feat/webkit-ai-ready`, `main` after 6.0).
+- **Rebase, never merge the base in.** Update the branch with `git rebase origin/<base branch>`. On a conflict in a generated file, take the base version and do not regenerate it on the branch.
+- **The branch carries only hand-written source.** A component or block branch commits its spec, its folder, its examples, its test, its locale keys, and for a new component its exports entry, its own `.size-limit.json` entry and its own baselines. Derived files (`catalog.json`, `catalog/`, `llms/`, demo copies, `azion-ui.sources.css`, `*-baseline.json`, `api-snapshot.json`) and global ratchets (other entries' budgets, `size-budgets-v6.md`, `MAX_ASSERTIONS`) are settled once, after merge, on the base by `pnpm sync:base` (decision SRC-1). `check:change-scope` reports a branch that commits them.
 - **Branch name:** kebab-case `<type>/<ISSUE>-<slug>` (or `<type>/<slug>` without an issue). `type` comes from the same Conventional Commits enum ([`CONTRIBUTING.md`](../../CONTRIBUTING.md) § Commit convention / [`commitlint.config.js`](../../commitlint.config.js)). That enum must match the release-please mapping (only `feat`/`fix`/breaking release); see [`release-types.md`](./release-types.md).
 - **Commit:** Conventional Commits, commitlint-valid header. **Never** add `Co-Authored-By` or an attribution footer ("Generated with Claude"). **Never** `--no-verify` to skip commitlint.
 - **Every commit is signed** and lands **verified**; see [Signed commits](#signed-commits) below.
 - **Commit/push only as part of `/pr-open`**: running the command is the authorization. Do not commit unrelated changes.
-- **Owner decisions go in the register.** A change that records or implements an owner decision adds or updates its row in [`contributing/docs/DECISIONS.md`](../docs/DECISIONS.md) (date, decision, status, where it lives) in the same change, so no decision lives only in a chat.
+- **Owner decisions go in the register.** A change whose subject is an owner decision adds or updates its row in [`contributing/docs/DECISIONS.md`](../docs/DECISIONS.md) (date, decision, status, where it lives) in the same change, so no decision lives only in a chat. A component or block PR does not edit `DECISIONS.md` or `ROADMAP.md` otherwise; the integrator records what it needs after merge.
 - **Shared docs/rules in a separate PR from code.** If the diff mixes code with `contributing/rules/*`, `contributing/skills/*`, `.specs/_template.md`, etc., split them into another PR. A component's own `.specs/<name>.md` stays with the component.
 
 ## Signed commits
@@ -35,7 +37,9 @@ Setup and recovery steps: [`CONTRIBUTING.md`](../../CONTRIBUTING.md) § Signed c
 ## What not to do
 
 - Don't run `git checkout -b`, `git commit`, `git push`, or `gh pr create` "by hand" outside these flows when the request is to create a branch / open a PR.
-- Don't open a PR directly from `main`; feature branches are still required.
+- Don't open a PR directly from `main` or the base branch; feature branches are still required.
+- Don't cut a component branch from `main` while the base branch is another one, and don't merge the base into your branch.
+- Don't commit derived files or edit global ratchets on a component branch (no `--update` or `--prune` on a ratchet, no other entry's budget, no `MAX_ASSERTIONS`); `pnpm sync:base` settles them after merge.
 - Don't mark a change as breaking without confirming with the user first.
 - Don't try to work around an unsigned commit by reopening the PR, re-authoring it, or merging via the web UI as the PR author. Sign the commit instead.
 - Don't reach for `--no-verify` when a signature is missing; it skips commitlint and produces no signature.

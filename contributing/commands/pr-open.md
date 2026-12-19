@@ -1,11 +1,11 @@
 ---
-description: Open a PR to `main`. Analyzes the diff to pick the Conventional Commit type/scope (drives the release-please bump), prompts for the related issue (optional), commits by context, pushes, and opens the PR.
+description: Open a PR to the base branch (`node packages/ui/scripts/lib/base-ref.mjs` prints it). Analyzes the diff to pick the Conventional Commit type/scope (drives the release-please bump), prompts for the related issue (optional), commits by context, pushes, and opens the PR.
 argument-hint: [PR title or focus]
 ---
 
 Part of [Build a component or a block](../docs/BUILD_GUIDE.md), step 11 (pull request): the guide holds what the step requires and which rule and gate check it; this file holds only how to run it.
 
-You are running `/pr-open`. Land the current working changes as a pull request against `main`, following the repo's commit + versioning conventions end to end.
+You are running `/pr-open`. Land the current working changes as a pull request against the base branch (print it with `node packages/ui/scripts/lib/base-ref.mjs`; today `feat/webkit-ai-ready`, `main` after 6.0), following the repo's commit + versioning conventions end to end.
 
 **User input:** $ARGUMENTS
 
@@ -18,7 +18,7 @@ You are running `/pr-open`. Land the current working changes as a pull request a
 
 ### 0. Preflight
 
-- Run `git fetch origin --prune` and `git status`. If there is nothing to commit and nothing unpushed → tell the user there is nothing to open a PR for, and stop.
+- Run `git fetch origin --prune`, `BASE=$(node packages/ui/scripts/lib/base-ref.mjs)` and `git status`. If there is nothing to commit and nothing unpushed → tell the user there is nothing to open a PR for, and stop.
 
 ### 1. Analyze the diff (drives the version bump)
 
@@ -42,7 +42,7 @@ When the diff changes the API, the type is `feat` (or `!` for a breaking change 
 
 ### 1b. Version gate — before any commit or PR
 
-State the bump the change will produce for each touched package (`major` / `minor` / `patch` / `none`), derived from step 1 plus any commit already on the branch (`git log origin/main..HEAD` — a `!` or `BREAKING CHANGE:` anywhere in the branch makes the squash-merged PR a major).
+State the bump the change will produce for each touched package (`major` / `minor` / `patch` / `none`), derived from step 1 plus any commit already on the branch (`git log origin/$BASE..HEAD` — a `!` or `BREAKING CHANGE:` anywhere in the branch makes the squash-merged PR a major).
 
 - **`major`:** stop. Ask the user explicitly: "This will release a **major** of `@aziontech/<scope>` (`<current>` → `<next>`). Is that what you want?" Do not commit, push, or open the PR until they answer yes. If they say no, drop the `!`/footer and re-derive the type, or split the breaking part into its own PR the user chooses to open.
 - **`minor` / `patch` / `none`:** state it and continue; the plan in step 5 shows it again.
@@ -55,13 +55,15 @@ If the diff spans multiple packages, prefer **one commit per scope** (CONTRIBUTI
 
 - Ask: "Which issue does this relate to? (`ENG-1234`, or leave blank if none)". With an issue, the tag goes **in the subject, after the colon** (`fix(ui): [ENG-1234] …`) — never before the type. **No issue → no tag** — never write `[NO-ISSUE]` (dead characters; commitlint rejects it).
 
-### 3. Ensure a `main`-based feature branch
+### 3. Ensure a feature branch on the base
 
-- If on `main` (or not on a `main`-based feature branch), run the `/branch-create` flow (`contributing/commands/branch-create.md`) (type from step 1, issue from step 2), carrying the working changes over.
-- **Never** open a PR directly from `main`.
+- If on `main` or on the base branch itself (or on a branch not cut from `origin/$BASE`), run the `/branch-create` flow (`contributing/commands/branch-create.md`) (type from step 1, issue from step 2), carrying the working changes over.
+- **Never** open a PR directly from `main` or from the base branch.
+- Bring the branch up to date with `git rebase origin/$BASE`, never by merging the base into it. On a conflict in a generated file (`catalog.json`, `catalog/`, `llms/`, a `*-baseline.json`), take the base version and do not regenerate it; `pnpm sync:base` settles it after merge.
 
 ### 4. Commit by context
 
+- **Source only.** A component or block PR commits only its spec, its component or block folder, its examples, its test, its locale keys, and for a new component its exports entry, its own `.size-limit.json` entry and its own visual baselines. Unstage any derived or ratchet file (`catalog.json`, `catalog/`, `llms/`, demo copies, `apps/demos/azion-ui.blocks.json`, `azion-ui.sources.css`, `*-baseline.json`, `api-snapshot.json`, other entries' budgets, `size-budgets-v6.md`, `MAX_ASSERTIONS`, `DECISIONS.md`, `ROADMAP.md`, other components' baselines): `pnpm sync:base` settles them on the base after merge.
 - **Split shared docs/rules from code.** If the diff mixes code with shared docs/rules/templates (`contributing/rules/*`, `contributing/skills/*`, `.specs/_template.md`, …), tell the user those belong in a **separate PR** and offer to split them out. A component's own new `.specs/<name>.md` stays with the component.
 - Header (commitlint-valid, ≤100 chars): `<type>(<scope>): [<ISSUE>] <subject>` — the `[<ISSUE>]` tag only when an issue exists; with none, plain `<type>(<scope>): <subject>`.
   - Breaking: `<type>(<scope>)!: [<ISSUE>] <subject>` plus a `BREAKING CHANGE: <what + migration>` footer.
@@ -71,14 +73,14 @@ If the diff spans multiple packages, prefer **one commit per scope** (CONTRIBUTI
 
 ### 5. Show the plan and confirm
 
-- Show the planned commit header(s), the implied version bump (minor/patch/major/none), and the target base (`main`). Before pushing, `pnpm --filter @aziontech/ui run gates` passes (it also runs the browser tests of the components and blocks the branch touched), and so does the `ui-craft` review (`contributing/skills/ui-craft/SKILL.md`) for a component or block change. Confirm with the user before pushing. A `major` here must already have been confirmed in step 1b — if it was not, go back and ask.
+- Show the planned commit header(s), the implied version bump (minor/patch/major/none), and the target base (`$BASE`). Before pushing, `pnpm --filter @aziontech/ui gates -- --profile branch` passes (the pre-push hook runs it; derived gates there only warn, and it also runs the browser tests of the components and blocks the branch touched), `pnpm --filter @aziontech/ui check:change-scope` reports no derived file and no spread over other components, and the `ui-craft` review (`contributing/skills/ui-craft/SKILL.md`) passes for a component or block change. Confirm with the user before pushing. A `major` here must already have been confirmed in step 1b — if it was not, go back and ask.
 
 ### 6. Push and open the PR
 
 - `git push -u origin <branch>`.
-- If a PR already exists for the branch, update it; otherwise `gh pr create --base main --head <branch>`.
+- If a PR already exists for the branch, update it; otherwise `gh pr create --base $BASE --head <branch>`.
 - **Title:** the conventional commit header (normalize `$ARGUMENTS` into that form when given). Merges are **squash merges**, so the PR title is the commit release-please parses — it must **start with the bare type**, with the ticket tag after the colon only when an issue exists (`<type>(<scope>): [<ISSUE>] <subject>`), and put `!` in the title for a breaking change.
-- **Body — fixed structure.** These three sections, in this order (the same skeleton as [`pull_request_template.md`](../../.github/pull_request_template.md)). A component or block PR from the AI flow (`/component-new`, `/block-new`) also fills the template's AI-flow sections (request and spec, gates, `ui-craft` review, usage check, screenshots):
+- **Body — fixed structure.** These sections, in this order (the same skeleton as [`pull_request_template.md`](../../.github/pull_request_template.md)). A component or block PR from the AI flow (`/component-new`, `/block-new`) also fills the template's AI-flow sections (request and spec, gates, `ui-craft` review, usage check, screenshots):
 
   ```md
   ## Summary
@@ -88,16 +90,20 @@ If the diff spans multiple packages, prefer **one commit per scope** (CONTRIBUTI
   1. <numbered, concrete steps to verify THIS PR: the command to run (`pnpm dev:docs`, `pnpm dev:demos`, `pnpm test:browser-webkit`, `pnpm test:visual`, …), where to look (docs page / demo route / component), and the expected result>
 
   ## Notes
-  - <breaking change (what + migration), new dependency, related issue — `None` when there is nothing>
+  - <breaking change (what + migration), new dependency, related issue, `Budget-raise:` line for this component's own entry — `None` when there is nothing>
+
+  ## Pre-existing failures (not fixed here)
+  - <each gate or test that fails on the merge base too, with the command; `None` when there is nothing>
   ```
 
-  Keep the three sections terse: Summary never restates the diff (max 3 bullets); "How to test" is the minimum end-to-end path a reviewer can follow, each step with its expected result; no intro prose. No Figma links, no attribution footer.
+  Keep the sections terse: Summary never restates the diff (max 3 bullets); "How to test" is the minimum end-to-end path a reviewer can follow, each step with its expected result; no intro prose. No Figma links, no attribution footer.
 
 - Report the PR URL.
 
 ## Rules
 
-- The base branch is always `main`.
+- The base branch is the one `node packages/ui/scripts/lib/base-ref.mjs` prints; never `main` while it prints another branch.
+- A gate that fails on the merge base too is not fixed here: list it under "Pre-existing failures (not fixed here)".
 - A major bump is never decided by the command. Every commit and PR passes the version gate (step 1b); a `major` needs the user's explicit yes first.
 - Commit and push only as part of this command (running it is the authorization). Do not commit unrelated changes.
 - Keep imports/exports in the public flat form per [`contributing/rules/imports.md`](../rules/imports.md) when the diff touches `package.json#exports` or examples.

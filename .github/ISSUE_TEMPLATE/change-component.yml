@@ -8,8 +8,10 @@ body:
       value: |
         This issue starts the **Change** stage of the component lifecycle
         (`CONTRIBUTING.md`, section "Component lifecycle"). An agent updates the component's spec
-        (`.specs/<name>.md`) first, then the code, the examples and the visual baselines, and opens
-        a pull request. Describe the change you want to see; you do not need to design the API.
+        (`.specs/<name>.md`) first, then the code, the examples and the component's own visual
+        baselines, and opens a pull request against the base branch. The pull request changes only
+        this component: other components, the catalog and the ratchet files are settled after merge
+        (`pnpm sync:base`), and failures the base already has are listed, not fixed. Describe the change you want to see; you do not need to design the API.
         A broken pixel in the current component is a **Visual bug** instead.
   - type: input
     id: name

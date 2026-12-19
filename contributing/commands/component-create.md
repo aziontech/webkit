@@ -55,7 +55,7 @@ If any hook blocks, surface the stderr and abort. **Do not retry with workaround
 
 ### Step 5 — Examples (writes)
 
-Write `packages/ui/examples/<name>/`: `examples.json` (`component`, `title`, `examples[]` with `name`, `summary`, `file`) and one copyable `.vue` per example the spec's `## Examples` section lists (Default + per variant + per size + Disabled by default — nothing else unless the spec is explicit; `check:complete` fails when `examples.json` ships fewer). The first file is `default.vue`, the others are named after what they show (`variants.vue`, `sizes.vue`, `disabled.vue`; `contributing/rules/naming.md` § 4), and the `title` is `Components/<Category>/<PascalName>`. Each example imports only `@aziontech/ui/*` subpaths and stands alone, uses the sample data of `rules/azion-ui-example-data.md`, keeps a floating overlay closed until the reader opens it (`rules/azion-ui-overlays-closed-on-load.md`), and never calls `Date.now()` or `new Date()` in setup. A summary names only real props. The docs site renders every example on the component page and at `/frame/example/<name>/<file>`, and the styled visual suite (`apps/visual`) screenshots the first one; nothing else to register.
+Write `packages/ui/examples/<name>/`: `examples.json` (`component`, `title`, `examples[]` with `name`, `summary`, `file`) and one copyable `.vue` per example the spec's `## Examples` section lists (Default, one file per variant value, one sizes comparison and Disabled by default; nothing else unless the spec is explicit; `check:complete` fails when `examples.json` ships fewer). The first file is `default.vue`, the others are named after what they show, one value per file (`outline.vue`, `ghost.vue`, `sizes.vue`, `disabled.vue`; aggregate files such as `variants.vue` are retired, `contributing/rules/naming.md` § 4), and the `title` is `Components/<Category>/<PascalName>`. Each example imports only `@aziontech/ui/*` subpaths and stands alone, uses the sample data of `rules/azion-ui-example-data.md`, keeps a floating overlay closed until the reader opens it (`rules/azion-ui-overlays-closed-on-load.md`), and never calls `Date.now()` or `new Date()` in setup. A summary names only real props. The docs site renders every example on the component page and at `/frame/example/<name>/<file>`, and the styled visual suite (`apps/visual`) screenshots the first one; nothing else to register.
 
 ### Step 6 — Code Connect (writes or skip)
 
@@ -71,13 +71,13 @@ Spawn the `echo-reporter` sub-agent (`contributing/agents/echo-reporter.md`, ski
 
 ### Step 8 — Validation (read-only)
 
-Spawn a sub-agent with the `component-validate` skill (`contributing/skills/component-validate/SKILL.md`). It runs `pnpm lint:ui && pnpm typecheck:ui && pnpm check:ui:type-coverage && pnpm --filter @aziontech/ui test:ssr`. Surfaces failures. The full gate set (`pnpm --filter @aziontech/ui run gates`) runs in `/component-new` step 6, after the size entry, `build:catalog` and the visual baseline exist.
+Spawn a sub-agent with the `component-validate` skill (`contributing/skills/component-validate/SKILL.md`). It runs `pnpm lint:ui && pnpm typecheck:ui && pnpm check:ui:type-coverage && pnpm --filter @aziontech/ui test:ssr`. Surfaces failures. The branch gate profile (`pnpm --filter @aziontech/ui gates -- --profile branch`) runs in `/component-new` step 6, after the size entry and the visual baseline exist.
 
 ### Step 9 — Finalize
 
 - Flip `.specs/<name>.md` `status: approved → implemented` (or stay at `implemented` for re-runs).
 - Refresh `checksum` and `last_updated`.
-- Run `pnpm --filter @aziontech/ui build:catalog` (it writes `catalog.json`, `catalog/` and `llms/`).
+- You may run `pnpm --filter @aziontech/ui build:catalog` to check the catalog reads the new spec, but do not commit `catalog.json`, `catalog/` or `llms/`: they are derived files, settled on the base by `pnpm sync:base` after merge. Restore them before the PR (`git checkout -- packages/ui/catalog.json packages/ui/catalog packages/ui/llms`).
 - Close `contributing/logs/<run-id>.jsonl` with a summary line.
 - Emit the final Markdown report (from `echo-reporter`) to the user.
 

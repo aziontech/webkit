@@ -222,31 +222,46 @@ the `overlays-closed-on-load` test.
 
 ### 8. Gates
 
-Regenerate what the files feed (`pnpm --filter @aziontech/ui build:exports` and `build:catalog`,
-which writes `catalog.json`, `catalog/` and `llms/`), add the `.size-limit.json` entry
+Run `pnpm --filter @aziontech/ui build:exports` for a new export, add the `.size-limit.json` entry
 ([`bundle-budget`](../rules/bundle-budget.md)) at the measured size plus about 10 % (measure one
 entry with `node scripts/check-size.mjs <name>`; it counts every shared module the entry imports,
-`useLocale` and `cn` included) and run every gate:
-`pnpm --filter @aziontech/ui run gates`, with lint, types, format, size, the server render and the
-Vitest browser run of the new files. To replay the write-time hooks on this change only, pass the
+`useLocale` and `cn` included) and run the branch gate profile:
+`pnpm --filter @aziontech/ui gates -- --profile branch`, with lint, types, format, the server render
+and the Vitest browser run of the new files (the Husky `pre-push` hook runs the same profile). Its
+derived gates (catalog, llms, js-dts, exports, demos, size, change-scope) only warn: the branch
+carries only hand-written source, and `pnpm sync:base` regenerates `catalog.json`, `catalog/`,
+`llms/`, the demo copies and the ratchet baselines on the base after merge (decision SRC-1). The
+full set (`--profile integration`) runs on the base, not on the branch. Before the pull request run
+`pnpm --filter @aziontech/ui check:change-scope`: it reports derived or ratchet files in the diff
+and changes spread over other components or blocks. When a gate fails, run it on the merge base
+(`git merge-base HEAD origin/<base branch>`; `node packages/ui/scripts/lib/base-ref.mjs` prints the
+base branch): a failure there too is pre-existing, so list it under "Pre-existing failures (not
+fixed here)" in the pull request and do not fix it. To replay the write-time hooks on this change only, pass the
 base: `node contributing/scripts/hooks-on-diff.mjs --base HEAD` (uncommitted work) or
 `--base <first commit>^`, or `--base <the branch you started from>` for the whole branch. Without
 `--base` it uses its default and prints which base it used (`--help` lists the options). Add `--pipeline` for a
 new component: outside a Claude Code session `enforce-component-create` has no transcript to read
 and blocks every new `.vue` without it. A new block adds
 about 100 KB to the npm package (its files, `llms/blocks/` and the catalog), which the `toolkit`
-gate holds to `scripts/package-size-budget.json`; raise it only with a `Budget-raise:` line in
-`packages/ui/docs/reviews/size-budgets-v6.md` ([`bundle-budget`](../rules/bundle-budget.md)).
+gate holds to `scripts/package-size-budget.json`; the branch asks for the raise with a
+`Budget-raise:` line in the pull request body, and the integrator records it in
+`packages/ui/docs/reviews/size-budgets-v6.md` after merge ([`bundle-budget`](../rules/bundle-budget.md)).
 A raise of up to 120 KB that names the new block needs no owner approval; a larger one, or a
 raise of a JS entry in `.size-limit.json`, does (DECISIONS R4-OD-3). The full list and what runs only in CI are in
 [CONTRIBUTING, Machine gates](../../CONTRIBUTING.md#machine-gates).
 
-- **Do:** paste the table the runner prints into the pull request.
-- **Don't:** raise a budget, update a baseline to hide a change, add an `eslint-disable`, or push
-  with `--no-verify`.
+- **Do:** paste the table the runner prints into the pull request, and commit only the spec, the
+  component or block folder, its examples, its test, its locale keys, its exports entry, its own
+  `.size-limit.json` entry and its own visual baselines.
+- **Don't:** commit `catalog.json`, `catalog/`, `llms/`, demo copies, `azion-ui.sources.css`, a
+  `*-baseline.json` or `api-snapshot.json`; run `--update` or `--prune` on a ratchet; raise another
+  entry's budget or edit `MAX_ASSERTIONS`; run `pnpm format`, `lint:fix` or the root `pnpm gates`
+  over the whole tree; fix a failure the base already has; add an `eslint-disable`; or push with
+  `--no-verify`.
 
-**Checked by:** `run-gates.mjs` (every gate in `GATES`), the Husky `pre-push` hook and the `toolkit`
-job of `governance.yml`.
+**Checked by:** `run-gates.mjs` (every gate in `GATES`, `--profile branch`), `check:change-scope`,
+the Husky `pre-push` hook, the pull request run of `governance.yml`, and `pnpm sync:base` with the
+full gates on the base after merge.
 
 ### 9. `ui-craft` review
 
@@ -255,7 +270,9 @@ imports it (on a block: the page SFC and every variant). It routes through the c
 `skills/` at the repo root (not `contributing/skills/`), from structure and states to polish and
 verify, and each skill's findings go under its own heading.
 
-- **Do:** fix every finding you can, then run steps 5 to 8 again.
+- **Do:** fix every finding you can in the piece and its examples, then run steps 5 to 8 again.
+  The blocks that import a changed component are read-only here: fix only a regression this
+  change caused, and list the other findings with their reason.
 - **Don't:** open the pull request with an open blocker, or drop a finding without its reason.
 
 **Checked by:** review: the report is a required section of the pull request template.
@@ -276,10 +293,13 @@ built by role and name (`azion-ui page`), and pass `azion-ui doctor`:
 ### 11. Pull request
 
 Commit by context ([`git-workflow`](../rules/git-workflow.md), [`release-types`](../rules/release-types.md)),
-then open the pull request with [`/pr-open`](../commands/pr-open.md) from
+then open the pull request against the base branch (`node packages/ui/scripts/lib/base-ref.mjs`
+prints it; today `feat/webkit-ai-ready`, `main` after 6.0) with [`/pr-open`](../commands/pr-open.md) from
 `.github/pull_request_template.md`: `Closes #<n>`, the spec, the reviewer verdict, the gate table,
-the `ui-craft` report, the usage report and the screenshots (light, dark, right to left, 320 px and
-1920 px). A change to a shipped API follows the [component lifecycle](../../CONTRIBUTING.md#component-lifecycle)
+the `ui-craft` report, the usage report, the pre-existing failures and the screenshots (light,
+dark, right to left, 320 px and 1920 px). Keep the branch current with `git rebase origin/<base
+branch>`, never a merge; a conflict in a generated file takes the base version and is not
+regenerated on the branch. A change to a shipped API follows the [component lifecycle](../../CONTRIBUTING.md#component-lifecycle)
 and [`deprecation`](../rules/deprecation.md).
 
 - **Do:** title the pull request as the commit release-please reads (`feat(ui): <name>`).
@@ -294,7 +314,8 @@ A change to a shipped component (an issue from **Change a component** or **Visua
 steps above from step 2, with the existing spec edited in place. Owner decision RP-7: only the
 spec sections the change touches must meet today's template. Older gaps in the sections it does
 not touch are listed in the pull request under "Pre-existing gaps (not fixed here)", not fixed in
-it, and the spec review does not fail the change over them. The spec keeps its template version: a
+it, and the spec review does not fail the change over them. The same holds for code, blocks and
+gates: a failure the merge base already has goes under "Pre-existing failures (not fixed here)". The spec keeps its template version: a
 spec without `template: 2` is not moved to it on a change.
 
 The exact steps (status stays `implemented`, edit the touched sections, bump `spec_version`,
@@ -344,8 +365,10 @@ request to the pull request like a block; only the build differs. The app itself
 6. **Links.** Every `to`, `href`, `router.push`, route `example` and path constant must resolve to a
    real route, and a param must be an id the seed lookups in `demos-allowed.json` know. A link to a
    missing page gets a real page with seeded data, never an exception.
-7. **Gates.** `pnpm --filter @aziontech/ui build:catalog` (it writes `catalog/demos.json`), then
-   `pnpm --filter @aziontech/ui check:demos` and `pnpm --filter @aziontech/ui run gates`. In CI the
+7. **Gates.** `pnpm --filter @aziontech/ui check:demos` and
+   `pnpm --filter @aziontech/ui gates -- --profile branch`. The new pages and the block copies the
+   flow adds are its source; `catalog/demos.json` is derived and `pnpm sync:base` regenerates it on
+   the base after merge. In CI the
    `visual` job runs the agent tasks (`apps/visual/tests/agent-tasks.spec.ts`), crawls every demo
    link (`demo-links.spec.ts`) and screenshots every route (`demos.spec.ts`); new routes need their
    baselines from [`/baselines-regenerate`](../commands/baselines-regenerate.md).
@@ -412,8 +435,9 @@ block is a block.
   ([`comments`](../rules/comments.md); `authoring`).
 - Files, functions and props inside the [`CODE_QUALITY.md`](./CODE_QUALITY.md) § 3.1 limits and no
   new look-alike pair (`maintainability`, `look-alikes`, `duplication`, `assertions`).
-- `catalog.json`, `catalog/` and `llms/` regenerated (`catalog`, `llms`) and the visual baseline of
-  the first example committed from the Visual baselines workflow
+- No derived file on the branch: `catalog.json`, `catalog/` and `llms/` are regenerated on the base
+  by `pnpm sync:base` after merge (`catalog`, `llms`, warnings in the branch profile;
+  `check:change-scope`). The visual baseline of the first example is committed from the Visual baselines workflow
   ([`/baselines-regenerate`](../commands/baselines-regenerate.md); `complete`; the `visual` job
   compares light and dark).
 
@@ -514,8 +538,8 @@ A set of routes in `apps/demos` ([Demo flow](#demo-flow)).
   recorded in `azion-ui.blocks.json` (`demos`).
 - Glue is pure data, the router or a store; chrome only through `demos-allowed.json` with its reason
   (`demos`).
-- The routes in `flows.json`, one flow each, and `catalog/demos.json` regenerated with
-  `build:catalog` (`demos`).
+- The routes in `flows.json`, one flow each, and `catalog/demos.json` left to `pnpm sync:base`
+  on the base after merge (`demos`).
 - One task in `agent-tasks.json` that an agent finishes by role and name (`visual`).
 - Every link resolves to a real route with seeded ids (`demos`, `demo-links.spec.ts`).
 - The `ui-craft` review on every new page, and the route baselines from the Visual baselines
