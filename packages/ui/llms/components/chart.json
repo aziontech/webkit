@@ -54,7 +54,7 @@
   "Set a status `color` only when the series itself means a state, and keep it to that series: blocked requests or an error rate take `color: 'danger'`, while the series around it keep their categorical slots. Never reuse a status color as series 4.",
   "Color a series that counts one severity level with `color: 'severity-critical'` (`-high`, `-medium`, `-low`, `-info`) so stacked bars and legends match the `SeverityTag` in the table below the chart.",
   "Keep filters and the time range in one row above the dashboard, never inside a chart.",
-  "While data reloads, set `refetching` so the previous marks hold at reduced opacity instead of flashing a skeleton. Only the SVG marks dim (`data-[refetching]:[&_svg]:opacity-60`); legend values and other text stay at full contrast, because text at 60% opacity drops `--text-muted` under 4.5:1 (2.78:1 light, 3.14:1 dark).",
+  "While data reloads, set `refetching` so the previous marks hold at reduced opacity instead of flashing a skeleton. Only the marks dim: an SVG part that draws text (`Chart.Axis`, `Chart.Bar`, `Chart.Reference`) carries `data-text` and dims everything in it but the text instead of itself. Axis labels, bar value labels, reference labels, legend values and other text stay at full contrast, because text at 60% opacity drops `--text-muted` under 4.5:1 (2.78:1 light, 3.14:1 dark).",
   "Place `Chart.Brush` before the marks so the selection band sits under them. The page owns what a range means: bind `range` to `null` and filter on `update:range` when the data changes with the selection.",
   "Use `labelScale=\"linear\"` only with numeric or Date labels; keep `category` for buckets that are evenly spaced.",
   "Name every `Chart.Reference` with a `label` (`SLO 300 ms`, `Quota`): the label is drawn at the inline end of the line and read in the chart summary, so the limit never rests on a dashed line alone. Color it with a `severity` only when crossing it means that state (`danger` for a hard limit, `warning` for an alert threshold); a plain target stays `neutral`. Place a labelled `Chart.Reference` after the series it frames: parts paint in order, so the label's canvas halo then sits over the line instead of under it, and the band's light tint does not hide the line.",
@@ -158,7 +158,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Holds the previous render at reduced opacity while new data loads."
+   "doc": "Holds the previous render while new data loads; only the marks dim, the axis labels, value labels and legend keep full contrast."
   },
   {
    "name": "error",
@@ -353,7 +353,7 @@
    "name": "Refetching",
    "title": "Refetching",
    "group": "States",
-   "summary": "Use while a new range loads. The previous render holds at reduced opacity instead of flashing a skeleton.",
+   "summary": "Use while a new range loads. The previous render holds instead of flashing a skeleton, and only the marks dim: the axis labels and the legend keep their full contrast.",
    "file": "examples/chart/refetching.vue"
   },
   {

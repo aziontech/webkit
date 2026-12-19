@@ -210,7 +210,7 @@ Props, events and slots, with their types and defaults: [multi-select/api.md](mu
 ## Responsive
 
 - The trigger fills its container; with `variant="chips"` and `chipLimit` `0` the chips wrap onto several lines and the field grows (`min-h` of the size, never a fixed height) up to three chip lines, then scrolls inside. With `chipLimit` > 0 the field keeps one line at every width and the number of chips follows the width.
-- Touch: chip remove buttons follow `Chip`'s target; options are 32 px rows, 44 px on a coarse pointer; the trigger's hit area is 44 px tall on a coarse pointer.
+- Touch: with `variant="chips"` the chip lines grow to 44 px (see Accessibility) and the field still shows three of them before it scrolls; the chips are drawn at 24 px; options are 32 px rows, 44 px on a coarse pointer; the trigger's hit area is 44 px tall on a coarse pointer.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; a long chip label truncates inside the chip.
 - Touch: on coarse pointers (`pointer-coarse:`) the search field's text steps up to 16 px (`text-body-md`), so iOS Safari does not zoom the page when the searchable trigger takes focus.
 

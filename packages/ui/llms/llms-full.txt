@@ -15582,6 +15582,7 @@ Use it to ask why a response was bad, right after the reader votes it down. A re
 - **Root**: a `div` with `v-bind="$attrs"`, the consumer `class` merged with `cn`, `data-slot="generative-view"` and the `data-testid` fallback `generative-view`; notices and placeholders carry their own `data-slot` and `${testId}__<part>` ids.
 - **Valid**: a node renders as its catalog component with its props, its string children as text and its node children in its default slot, recursively and without wrappers.
 - **Pending** (`streaming` true): the engine runs with `{ partial: true }`.
+- **Loading a component**: a valid node shows the same `Skeleton` until its component has loaded.
 - **Loading the catalog**, without `catalog`, every top-level node is pending until the shipped catalog loads, once per page.
 - **Catalog load failure**: one notice for the view (`generativeView.catalogErrorTitle`, `generativeView.catalogErrorIssue`), no node drawn; not cached, so the next mount or `tree` change retries.
 - **Invalid node**: an `Alert` in its place (`severity="warning"`, `size="small"`, `role="status"`, `data-slot="generative-view-issue"`, `${testId}__issue`) titled `{component} can't be shown`, with `generativeView.inva…
@@ -17555,7 +17556,7 @@ Use to rank a few named values, here five paths by requests. Each bar runs again
 - Set a status `color` only when the series itself means a state, and keep it to that series: blocked requests or an error rate take `color: 'danger'`, while the series around it keep their categorical slots. Never reuse a status color as series 4.
 - Color a series that counts one severity level with `color: 'severity-critical'` (`-high`, `-medium`, `-low`, `-info`) so stacked bars and legends match the `SeverityTag` in the table below the chart.
 - Keep filters and the time range in one row above the dashboard, never inside a chart.
-- While data reloads, set `refetching` so the previous marks hold at reduced opacity instead of flashing a skeleton. Only the SVG marks dim (`data-[refetching]:[&_svg]:opacity-60`); legend values and other text stay at full contrast, because text at 60% opacity drops `--text-muted` under 4.5:1 (2.78:1 light, 3.14:1 dark).
+- While data reloads, set `refetching` so the previous marks hold at reduced opacity instead of flashing a skeleton. Only the marks dim: an SVG part that draws text (`Chart.Axis`, `Chart.Bar`, `Chart.Reference`) carries `data-text` and dims everything in it but the text instead of itself. Axis labels, bar value labels, reference labels, legend values and other text stay at full contrast, because text at 60% opacity drops `--text-muted` under 4.5:1 (2.78:1 light, 3.14:1 dark).
 - Place `Chart.Brush` before the marks so the selection band sits under them. The page owns what a range means: bind `range` to `null` and filter on `update:range` when the data changes with the selection.
 - Use `labelScale="linear"` only with numeric or Date labels; keep `category` for buckets that are evenly spaced.
 - Name every `Chart.Reference` with a `label` (`SLO 300 ms`, `Quota`): the label is drawn at the inline end of the line and read in the chart summary, so the limit never rests on a dashed line alone. Color it with a `severity` only when crossing it means that state (`danger` for a hard limit, `warning` for an alert threshold); a plain target stays `neutral`. Place a labelled `Chart.Reference` after the series it frames: parts paint in order, so the label's canvas halo then sits over the line instead of under it, and the band's light tint does not hide the line.
@@ -17592,7 +17593,7 @@ Use to rank a few named values, here five paths by requests. Each bar runs again
 | `timeZone` | `string` | `''` | IANA time zone the default label format prints Date labels in. Empty prints UTC on the server and in the first client render, then the runtime's zone. |
 | `height` | `number` | `240` | Minimum plot height in pixels; the plot grows to fill a taller container. |
 | `loading` | `boolean` | `false` | Renders a Skeleton sized to the plot and suppresses interaction. |
-| `refetching` | `boolean` | `false` | Holds the previous render at reduced opacity while new data loads. |
+| `refetching` | `boolean` | `false` | Holds the previous render while new data loads; only the marks dim, the axis labels, value labels and legend keep full contrast. |
 | `error` | `string` | `''` | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks. |
 | `emptyTitle` | `string` | `''` | Title of the empty state shown when no series has a value. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string` | `''` | Supporting line under the empty title: why the range is empty, or what to do next. |
@@ -18150,7 +18151,7 @@ Start here to show daily activity over a year: a full year of daily Azion platfo
 | `totalLabel` | `string` | `''` | Caption under the total in the center. Empty uses the locale catalog (`Total`). |
 | `formatValue` | `(value: number) => string` | `formatCompact` | Formats the center value and legend values. |
 | `loading` | `boolean` | `false` | Renders a circular Skeleton and suppresses interaction. |
-| `refetching` | `boolean` | `false` | Holds the previous render at reduced opacity while new data loads. |
+| `refetching` | `boolean` | `false` | Holds the previous render while new data loads; only the ring dims, the center and legend text keep full contrast. |
 | `error` | `string` | `''` | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the ring. |
 | `emptyTitle` | `string` | `''` | Title of the empty state shown when every slice is zero. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string` | `''` | Supporting line under the empty title: why the range is empty, or what to do next. |
@@ -18186,7 +18187,7 @@ Start here to show daily activity over a year: a full year of daily Azion platfo
 ## States
 
 - Load states of the chart family: every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the ring (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one slice is a full ring and still reads as data, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
-- Visual states: `default`, `loading` (circular Skeleton), `error` (failed placeholder), `empty` (gray ring placeholder under the title, the optional description and actions, holding the ring's footprint), `refetching`,…
+- Visual states: `default`, `loading` (circular Skeleton), `error` (failed placeholder), `empty` (gray ring placeholder under the title, the optional description and actions, holding the ring's footprint), `refetching`…
 - `data-type`: `donut` | `pie`; `data-size`: `small` | `medium` | `large`
 - `data-loading`, `data-error`, `data-empty`, `data-refetching`, `data-table-view` mirror the state
 - `data-entered` on each slice flips after two animation frames to run the sweep
@@ -18258,7 +18259,7 @@ Start here for the share of a small whole: blocked threats by country as a ring 
 </template>
 ```
 
-8 more example(s) in [components/donut-chart.md](components/donut-chart.md).
+9 more example(s) in [components/donut-chart.md](components/donut-chart.md).
 
 ---
 

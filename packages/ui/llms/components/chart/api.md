@@ -19,7 +19,7 @@
 | `timeZone` | `string` | `''` | IANA time zone the default label format prints Date labels in. Empty prints UTC on the server and in the first client render, then the runtime's zone. |
 | `height` | `number` | `240` | Minimum plot height in pixels; the plot grows to fill a taller container. |
 | `loading` | `boolean` | `false` | Renders a Skeleton sized to the plot and suppresses interaction. |
-| `refetching` | `boolean` | `false` | Holds the previous render at reduced opacity while new data loads. |
+| `refetching` | `boolean` | `false` | Holds the previous render while new data loads; only the marks dim, the axis labels, value labels and legend keep full contrast. |
 | `error` | `string` | `''` | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks. |
 | `emptyTitle` | `string` | `''` | Title of the empty state shown when no series has a value. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string` | `''` | Supporting line under the empty title: why the range is empty, or what to do next. |

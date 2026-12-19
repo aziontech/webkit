@@ -50,6 +50,13 @@
    "file": "examples/donut-chart/error.vue"
   },
   {
+   "name": "Refetching",
+   "title": "Refetching",
+   "group": "States",
+   "summary": "Use `refetching` while a new range loads over a ring already on screen: the previous ring holds and only its slices dim, so the total and the legend keep their full contrast, and the figure is marked busy for assistive tech.",
+   "file": "examples/donut-chart/refetching.vue"
+  },
+  {
    "name": "Markdown",
    "title": "Markdown",
    "group": "Compositions",

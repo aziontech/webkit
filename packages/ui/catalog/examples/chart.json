@@ -94,7 +94,7 @@
    "name": "Refetching",
    "title": "Refetching",
    "group": "States",
-   "summary": "Use while a new range loads. The previous render holds at reduced opacity instead of flashing a skeleton.",
+   "summary": "Use while a new range loads. The previous render holds instead of flashing a skeleton, and only the marks dim: the axis labels and the legend keep their full contrast.",
    "file": "examples/chart/refetching.vue"
   },
   {

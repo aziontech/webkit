@@ -111,7 +111,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 - Container queries: none: the chip is at most 100 px wide (`max-w-25`) and cuts its text with an ellipsis; the card is at most `--container-xs` and fits the viewport.
 - Narrow: unchanged.
-- Touch: a tap toggles the card (hover is ignored for touch); a tap outside closes it. On coarse pointers the chip still answers a tap across 44 px through an invisible hit area, as `IconButton` does.
+- Touch: a tap toggles the card (hover is ignored for touch); a tap outside closes it. The chip is drawn 20 px tall; an invisible hit area answers across at least 24 px on a fine pointer and 44 px on a coarse one, as `Chip`'s remove button does.
 - Reflow: inline.
 
 ## Internationalization

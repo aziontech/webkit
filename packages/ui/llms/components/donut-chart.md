@@ -95,7 +95,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `totalLabel` | `string` | `''` | Caption under the total in the center. Empty uses the locale catalog (`Total`). |
 | `formatValue` | `(value: number) => string` | `formatCompact` | Formats the center value and legend values. |
 | `loading` | `boolean` | `false` | Renders a circular Skeleton and suppresses interaction. |
-| `refetching` | `boolean` | `false` | Holds the previous render at reduced opacity while new data loads. |
+| `refetching` | `boolean` | `false` | Holds the previous render while new data loads; only the ring dims, the center and legend text keep full contrast. |
 | `error` | `string` | `''` | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the ring. |
 | `emptyTitle` | `string` | `''` | Title of the empty state shown when every slice is zero. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string` | `''` | Supporting line under the empty title: why the range is empty, or what to do next. |
@@ -131,7 +131,7 @@ Two-way values (`v-model:activeIndex`, `v-model:hiddenSeries`) are in [v-model](
 ## States
 
 - Load states of the chart family: every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the ring (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one slice is a full ring and still reads as data, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
-- Visual states: `default`, `loading` (circular Skeleton), `error` (failed placeholder), `empty` (gray ring placeholder under the title, the optional description and actions, holding the ring's footprint), `refetching`, `table-view`, `active` (a slice hovered or focused)
+- Visual states: `default`, `loading` (circular Skeleton), `error` (failed placeholder), `empty` (gray ring placeholder under the title, the optional description and actions, holding the ring's footprint), `refetching` (the ring SVG at 60% opacity; the center and the legend stay at full contrast, because text at 60% opacity misses WCAG 2.1 AA), `table-view`, `active` (a slice hovered or focused)
 - `data-type`: `donut` | `pie`; `data-size`: `small` | `medium` | `large`
 - `data-loading`, `data-error`, `data-empty`, `data-refetching`, `data-table-view` mirror the state
 - `data-entered` on each slice flips after two animation frames to run the sweep
@@ -201,6 +201,12 @@ File: `examples/donut-chart/no-match.vue`
 Use when the request failed. The gray ring carries a danger Couldn't load label with the cause, and Try again shows because the page listens to `retry`; a failed load is never drawn as an empty ring.
 
 File: `examples/donut-chart/error.vue`
+
+#### Refetching
+
+Use `refetching` while a new range loads over a ring already on screen: the previous ring holds and only its slices dim, so the total and the legend keep their full contrast, and the figure is marked busy for assistive tech.
+
+File: `examples/donut-chart/refetching.vue`
 
 ### Compositions
 

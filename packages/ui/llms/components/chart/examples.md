@@ -94,7 +94,7 @@ File: `examples/chart/error-state.vue`
 
 ### Refetching
 
-Use while a new range loads. The previous render holds at reduced opacity instead of flashing a skeleton.
+Use while a new range loads. The previous render holds instead of flashing a skeleton, and only the marks dim: the axis labels and the legend keep their full contrast.
 
 File: `examples/chart/refetching.vue`
 
