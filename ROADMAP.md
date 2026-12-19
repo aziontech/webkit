@@ -1810,6 +1810,9 @@ fresh agent picks the right block on the first try. Not started: it waits for th
 | BD-6 | Apply the F16 rules in blocks and demos, sample-data fallbacks included                                                                                        | Agent |
 | BD-7 | Blocking checks for the block variant standard and the summary length, like `EXAMPLE_STANDARD_BLOCKS` for components                                           | Agent |
 | BD-8 | Regenerate the catalog, the Markdown pages and the baselines, then verify; push only after the owner's yes                                                     | Agent |
+repository file, and the docs `dist` holds 9,105 files (BB-9). Since LEAN-20 every page keeps its standard
+sections (States and Accessibility everywhere; v-model, Right-to-left, Responsive and Internationalization on
+component pages): twelve sources were tightened to fit, each checked against the old text. Nothing open.
 
 ## How to keep it current
 
