@@ -60,7 +60,7 @@
 ## Right-to-left
 
 - Layout: the grid follows the reading direction (`bento-grid`); the story cell uses logical alignment (`items-start`, `self-start`).
-- Icons: the story link's chevron is mirrored by `link`; logos are never mirrored.
+- Icons: the story link draws no glyph (a link's only trailing icon is the external mark, decision F16-5); logos are never mirrored.
 - Keyboard: `Tab` order follows the placement order.
 - User data: none beyond the client names, which are images named by `logoAlt`.
 

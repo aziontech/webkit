@@ -68,7 +68,7 @@
    "type": "ModuleHeaderAction",
    "default": "undefined",
    "required": "false",
-   "doc": "Button in the section title, beside the headline (under the frame when the band has no title); `{ label, href, trailing?, target? }` where `trailing` adds the chevron. Omitted when absent."
+   "doc": "Button in the section title, beside the headline (under the frame when the band has no title); `{ label, href, trailing?, target? }` where `trailing` adds the chevron to the title button; the link under the frame shows no glyph, because a link's only trailing icon is the external mark (decision F16-5). Omitted when absent."
   }
  ],
  "purpose": "The feature walkthrough band of a product page: a horizontal section title, with its button beside the headline, over up to three tabs on one side and the active tab's media on the other. A tab's media is its own code file (a `code-block` with line numbers whose lines rise in while the tab is open, on a pixelate texture in a taller stage), the band's live scene (handed the open tab's `value`), or the tab's illustration. It is a page section: the site places it from a `{ _id: 'feature-tabs-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `media-tabs`, `code-block`, `illustration`, `button`, `link` and the Azion UI scene assets. The tabs advance on a timer that pauses under the pointer or keyboard focus and never runs under reduced motion; that state is owned by `media-tabs`.",

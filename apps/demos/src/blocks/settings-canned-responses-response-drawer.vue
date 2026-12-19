@@ -289,7 +289,7 @@
                           :label="copy.insertPlaceholder"
                           icon="az az-code"
                           variant="outline"
-                          size="small"
+                          size="medium"
                           type="button"
                           :disabled="saving"
                         />

@@ -65,20 +65,20 @@
 
   const PRESS_CLASS =
     'grid min-w-0 flex-1 group-hover/agent-setup:me-6 group-focus-within/agent-setup:me-6 pointer-coarse:me-6 ' +
-    'transition-[scale] duration-fast-02 ease-productive-entrance motion-reduce:transition-none [button:active_&]:scale-97'
+    'transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none [button:active_&]:scale-97'
 
   const CLOSE_CLASS =
     'absolute inset-y-0 end-0.5 flex items-center opacity-0 transition-opacity duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none group-hover/agent-setup:opacity-100 group-focus-within/agent-setup:opacity-100 pointer-coarse:opacity-100'
 
   const LABEL_CLASS =
-    'group/label invisible inline-flex min-w-0 items-center justify-center gap-(--spacing-2xs) opacity-0 blur-xs transition-[opacity,translate,filter,visibility] ' +
+    'group/label invisible inline-flex min-w-0 items-center justify-center gap-(--spacing-2xs) opacity-0 blur-xs transition-all ' +
     'duration-moderate-01 ease-productive-exit [grid-area:1/1] motion-reduce:transition-none ' +
     'not-data-[active]:data-[rest=above]:-translate-y-1 not-data-[active]:data-[rest=below]:translate-y-1 ' +
     'data-[active]:visible data-[active]:opacity-100 data-[active]:blur-none data-[active]:duration-moderate-02 data-[active]:ease-productive-entrance'
 
   const ICON_CLASS =
-    'scale-50 transition-[scale] duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none group-data-[active]/label:scale-100'
+    'scale-50 transition-transform duration-moderate-02 ease-expressive-entrance motion-reduce:transition-none group-data-[active]/label:scale-100'
 
   const { announce } = useAnnouncer()
   const state = ref<CopyState>('idle')

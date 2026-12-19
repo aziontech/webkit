@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/dashboard/dashboard-executive-summary/dashboard-executive-summary.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-executive-summary")`
-- Components: [Alert](../../components/alert.md), `danielMooreAvatar`, `priyaNairAvatar`, `emmaWilsonAvatar`, `davidKimAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [Item](../../components/item.md), [Meter](../../components/meter.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatusIndicator](../../components/status-indicator.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), `use-locale`, `utils/csv`
+- Components: [Alert](../../components/alert.md), `danielMooreAvatar`, `priyaNairAvatar`, `emmaWilsonAvatar`, `davidKimAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [Item](../../components/item.md), [ListState](../../components/list-state.md), [Meter](../../components/meter.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatusIndicator](../../components/status-indicator.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), `use-locale`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -97,7 +97,8 @@ would be false) and one bordered page-level `EmptyState` replaces the trends, go
 `No results reported for Q3 2025`, what fills the page, and `Show Q4 2025` as the next step. When only
 some regions are empty, each names the quarter in its own empty state: trend cards
 (`No results for Q3` / `Nothing was reported in this period. Select a later quarter.`), goals and
-commentary (`Leads add notes here when they review the quarter.`).
+commentary (`Leads add notes here when they review the quarter.`); goals and commentary draw it with a
+`ListState`, which also holds their loading rows.
 
 ### M. Notes — `Item` (required)
 

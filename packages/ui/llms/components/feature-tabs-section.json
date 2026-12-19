@@ -98,7 +98,7 @@
    "type": "ModuleHeaderAction",
    "default": "undefined",
    "required": "false",
-   "doc": "Button in the section title, beside the headline (under the frame when the band has no title); `{ label, href, trailing?, target? }` where `trailing` adds the chevron. Omitted when absent."
+   "doc": "Button in the section title, beside the headline (under the frame when the band has no title); `{ label, href, trailing?, target? }` where `trailing` adds the chevron to the title button; the link under the frame shows no glyph, because a link's only trailing icon is the external mark (decision F16-5). Omitted when absent."
   }
  ],
  "events": [],

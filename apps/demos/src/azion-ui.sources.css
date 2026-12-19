@@ -581,6 +581,7 @@
 @source "../node_modules/@aziontech/ui/src/components/content/key-value-list/key-value-list-group/key-value-list-group.vue";
 @source "../node_modules/@aziontech/ui/src/components/content/key-value-list/key-value-list-item/key-value-list-item.vue";
 @source "../node_modules/@aziontech/ui/src/components/content/key-value-list/key-value-list.vue";
+@source "../node_modules/@aziontech/ui/src/components/content/lib/disclosure-fold.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/message-thread/composables/use-message-thread-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/message-thread/index.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/message-thread/injection-key.ts";

@@ -205,9 +205,11 @@ sets these variables on the dashboard's root element, and every chart inside re-
 
 Outlined controls side by side in one row (a header, a toolbar, a card header, a filter bar) share
 one border colour: the button outline `--border-default`, the outline of
-`IconButton variant="outline"`, `Button variant="outline"`, `SearchTrigger` and `ToggleGroup`.
+`IconButton variant="outline"`, `Button variant="outline"`, the folded `SearchTrigger` and `ToggleGroup`.
 `--border-input` is the form field outline; it belongs to a text field you type in and to a labelled
-field in a form, never to a button-like control beside outline buttons. A header language switch is
+field in a form, never to a button-like control beside outline buttons. The field form of
+`SearchTrigger` (the wide trigger with its label and ⌘K keycap) is a search field and keeps
+`--border-input`; folded to the magnifier it is a button and takes `--border-default` (decision CR-ACT-2). A header language switch is
 `LanguageSelect variant="ghost"`, not a field-sized `Select`; a switcher of any other kind in a row
 of buttons is `Select variant="ghost"`. An `InputGroup` frames a text field: a picker, a value or
 icon buttons without one sit in a plain row instead (`azion-ui/require-input-group-field`).
@@ -1170,6 +1172,14 @@ always has a reduced-motion escape. This is the invariant behind the `/azion-ui-
   `motion`, `@vueuse/motion`, `@formkit/auto-animate`, lottie, popmotion). Use the utilities above +
   Vue `<Transition>` / `<TransitionGroup>`.
 - A motion class with no `motion-reduce:*` fallback.
+- An arbitrary transition list (`transition-[…]`). Use the named utility that covers every
+  property the element animates: `transition-transform` (it covers `translate`, `scale` and
+  `rotate`, which Tailwind v4 compiles to standalone properties), `transition-opacity`,
+  `transition-colors`, `transition-shadow`, `transition` when it moves and fades, and
+  `transition-all` only on a box that changes its size (a `0fr` → `1fr` grid track, a measured
+  height).
+- A "Show more" text link, or a fade without the fold, for content folded inside a card, a row or
+  a form: use the inline disclosure below.
 
 ## Which one to use
 
@@ -1216,6 +1226,19 @@ drawers use the `-end` pair; both flip in right-to-left pages):
 
 Content or backdrops appearing in place use `animate-fade-in` / `animate-fade-out` in the same
 shape; a vertical disclosure is the `Accordion` component.
+
+## The inline disclosure (show more, show less)
+
+Content folded inside a card, a message, a row or a form opens one way everywhere: the
+`Reasoning`, `Sources`, `Trace`, `SubagentCard`, `PromptQueue`, `ToolCall`, `ToolApproval`,
+`Field.Group` and `SchemaForm` sections fold. The trigger is a 16px `az az-chevron-right` beside the
+label, turning 90° open (`data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90` with
+`transition-transform`), and the whole row is the button, with `aria-expanded` and `aria-controls`.
+The panel is a one-column grid whose row grows from `grid-rows-[0fr]` to `grid-rows-[1fr]`
+(`transition-all`) while its child fades in (`*:transition-opacity`), `duration-fast-02`,
+`ease-productive-entrance` in and `-exit` out, `motion-reduce:transition-none` on both; the child is
+`min-h-0 overflow-hidden` with no padding. The full recipe is the `/azion-ui-motion-polish` skill.
+A list that pages in more rows keeps `Load more`, a page section uses `Accordion`.
 
 ## The swap recipe (loading done, tab or step switch)
 
@@ -1272,7 +1295,9 @@ that plays when it scrolls into view uses the same utility behind a data attribu
 These keep a token-timed `transition-*` (`duration-*` and `ease-*` tokens, a `motion-reduce:`
 escape): a bottom sheet on a phone (it slides up, which the catalog does not cover), toasts
 restacking, a menu re-positioning between items, a chevron rotating, a save bar rising, a
-colour or background change on hover. Ask the Azion UI MCP (`list_tokens` with category
+colour or background change on hover. They take a named transition utility
+(`transition-transform`, `transition-opacity`, `transition-colors`, `transition`, or
+`transition-all` for a size), never a `transition-[…]` list. Ask the Azion UI MCP (`list_tokens` with category
 `animations`) for every utility, its timing, when to use it and which components use it.
 
 ## Enforcement
@@ -2153,6 +2178,7 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | `Skeleton` / `Spinner` | content is loading and its shape is known | a short action is running inside a control |
 | `Progress` / `UploadProgress` | one measured value against a total | file transfers keep running while the person works elsewhere |
 | `EmptyState` / `ErrorBoundary` | there is no data, or a load failed and you render the message | a region may throw while rendering and must not take the page down |
+| `ListState` / `EmptyState` | a list is loading, failed, empty or matches nothing (it picks the state and announces it) | a whole page or a region that is not a list has nothing yet |
 | `Timestamp` / `DatePicker` | the person reads a date | the person picks a date |
 | `Select` / `Combobox` | the value must be one of the options | the list only suggests and a typed value is valid |
 | `Card` / `IntegrationCard` | any framed content | a catalog tile for an integration: logo, vendor, installed state, one action |
@@ -4932,7 +4958,7 @@ What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.m
 - Carry the email between steps (sign in to reset, reset back to sign in) so the user never types it twice.
 - While a request is in flight, show the primary `Button` `loading`, disable the step's `fieldset` and mark the form `aria-busy`; release the lock on every outcome so Retry can run again.
 - Enter the page once, on mount: `animate-page-enter motion-reduce:animate-none` on the `main` content zone, never the header. A step change swaps the step through a Vue `Transition` (`mode="out-in"`, `animate-content-enter`, no `appear`), so the first step is still and only a later step settles in.
-- Let the card height follow the step: a `ResizeObserver` on the form sets the wrapper height, which eases with `transition-[height] duration-moderate-02 ease-productive-entrance` and clips only while it moves.
+- Let the card height follow the step: a `ResizeObserver` on the form sets the wrapper height, which eases with `transition-all duration-moderate-02 ease-productive-entrance` and clips only while it moves.
 - While the identity providers load, hold their place with two `Skeleton` bars of the buttons' height in a `role="status"` region named `Preparing sign-in providers`; keep email sign-in usable.
 
 - On a code screen, put the code in one `OtpInput` (autofill reads `autocomplete="one-time-code"`), submit on `complete`, and keep a Verify button.
@@ -6325,7 +6351,7 @@ On the block page: [blocks/create/create-wizard.md](blocks/create/create-wizard.
 - Surface: app
 - Source: `blocks/dashboard/dashboard-alerts/dashboard-alerts.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-alerts")`
-- Components: Alert, BarList, Button, Card, Chart, ChartCard, ConfigProvider, DataTable, `DataTablePagination`, `DataTableSkeleton`, EmptyState, Hint, PageHeader, Select, SeverityTag, Skeleton, StatTile, `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-locale`
+- Components: Alert, BarList, Button, Card, Chart, ChartCard, ConfigProvider, DataTable, `DataTableEmpty`, `DataTablePagination`, `DataTableSkeleton`, EmptyState, Hint, ListState, PageHeader, Select, SeverityTag, Skeleton, StatTile, `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -6808,7 +6834,7 @@ On the block page: [blocks/dashboard/dashboard-configurable.md](blocks/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-executive-summary/dashboard-executive-summary.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-executive-summary")`
-- Components: Alert, `danielMooreAvatar`, `priyaNairAvatar`, `emmaWilsonAvatar`, `davidKimAvatar`, Avatar, Button, Card, Chart, ChartCard, EmptyState, Hint, Item, Meter, PageHeader, Select, Skeleton, StatTile, StatusIndicator, Tag, Toast, `use-locale`, `utils/csv`
+- Components: Alert, `danielMooreAvatar`, `priyaNairAvatar`, `emmaWilsonAvatar`, `davidKimAvatar`, Avatar, Button, Card, Chart, ChartCard, EmptyState, Hint, Item, ListState, Meter, PageHeader, Select, Skeleton, StatTile, StatusIndicator, Tag, Toast, `use-locale`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -6916,7 +6942,7 @@ On the block page: [blocks/dashboard/dashboard-executive-summary.md](blocks/dash
 - Surface: app
 - Source: `blocks/dashboard/dashboard-health-score/dashboard-health-score.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-health-score")`
-- Components: Alert, BarList, Card, Chart, ChartCard, EmptyState, Hint, Item, PageHeader, Select, Skeleton, StatTile, Tag, Tracker, `use-locale`
+- Components: Alert, BarList, Card, Chart, ChartCard, EmptyState, Hint, Item, ListState, PageHeader, Select, Skeleton, StatTile, Tag, Tracker, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-states`
 
 ## Asked as
@@ -7029,7 +7055,7 @@ On the block page: [blocks/dashboard/dashboard-health-score.md](blocks/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-home/dashboard-home.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-home")`
-- Components: Alert, Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Hint, IconButton, Illustration, Input, Item, Link, Popover, SearchTrigger, Skeleton, Spinner, StatTile, StatTileGroup, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-console-layout`
+- Components: Alert, Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, Hint, IconButton, Illustration, Input, Item, Link, ListState, Popover, SearchTrigger, Skeleton, Spinner, StatTile, StatTileGroup, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-announcer`, `use-console-layout`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -7063,7 +7089,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## Building blocks
 
 - A. Usage band — `StatTileGroup`, `StatTile`, `Hint` (required)
-- B. Resource rows — `Item`, `Link`, `EmptyState` (required)
+- B. Resource rows — `Item`, `Link`, `ListState` (required)
 - C. Failure — `Alert` (required)
 - D. Classic summary — `StatTile`, `Card`, `IconButton`, `Tooltip` (optional)
 - E. Loading — `Skeleton` (required)
@@ -7372,7 +7398,7 @@ On the block page: [blocks/dashboard/dashboard-security.md](blocks/dashboard/das
 - Surface: app
 - Source: `blocks/dashboard/dashboard-service-monitoring/dashboard-service-monitoring.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-service-monitoring")`
-- Components: Alert, Chart, ChartCard, EmptyState, Hint, Item, Link, PageHeader, Skeleton, StatTile, StatusIndicator, Tag, ToggleGroup, `use-locale`
+- Components: Alert, Chart, ChartCard, Hint, Item, Link, ListState, PageHeader, Skeleton, StatTile, StatusIndicator, Tag, ToggleGroup, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-states`
 
 ## Asked as
@@ -7412,7 +7438,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - H. Alert level — `Tag` (required)
 - I. Loading placeholders — `Skeleton` (required)
 - J. Alert rail — `Item` (required)
-- K. Empty regions — `EmptyState` (required)
+- K. Empty regions — `ListState` (required)
 - L. Load failure — `Alert` (required)
 - M. Jump to the open alerts — `Link` (required below `xl`)
 
@@ -8819,7 +8845,7 @@ On the block page: [blocks/detail/detail-ticket.md](blocks/detail/detail-ticket.
 - Default: ticket #4812, Open and urgent with the Next reply countdown running, Sam Lee viewing, a ten-item thread with five earlier items collapsed, the composer on Reply, the sample clock fixed.
 - Loading: the ticket is loading (`loading`); skeletons in the header, the thread, the properties, the requester and the activity, and a disabled composer.
 - Error: the ticket did not load (`error` is set); a danger Alert with the message and Retry.
-- Sending: a reply is on its way (`sending` with a draft); Send spins and the editor is read-only.
+- Sending: a reply is on its way (`sending` with a draft); Send spins and the editor is disabled, so the draft stays in place and cannot change.
 - SendError: the reply was not sent (`sendError` with a draft); the Alert with Retry above the kept draft.
 - Solved: the ticket is solved (`ticket.status` is Solved); no countdown, and Reopen in place of the composer.
 - InternalNote: the composer on Internal note (`draft.mode` is note) with a draft that mentions a teammate; the lock line and Add note.
@@ -10583,7 +10609,7 @@ On the block page: [blocks/shell/shell-ai-chat.md](blocks/shell/shell-ai-chat.md
 - Surface: app
 - Source: `blocks/shell/shell-console/shell-console.vue` in `@aziontech/ui`
 - MCP: `get_block("shell/shell-console")`
-- Components: Alert, `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, `danielParkAvatar`, Avatar, Badge, Button, Card, Command, ConsoleLayout, `ConsoleLayoutRoot`, ConversationHistory, CopyButton, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, HelpPanel, HighlightButton, HoverCard, IconButton, Input, Item, Item, Link, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, `TableCellLink`, Tabs, Tag, ThemeSwitcher, ThirdPartyLogo, Toast, Tooltip, `use-announcer`, `use-color-mode`, `use-console-layout`, `use-locale`, `use-shortcuts`, `utils/clipboard`
+- Components: Alert, `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, `danielParkAvatar`, Avatar, Badge, Button, Card, Command, ConsoleLayout, `ConsoleLayoutRoot`, ConversationHistory, CopyButton, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, HelpPanel, HighlightButton, HoverCard, IconButton, Input, Item, Item, Link, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, `TableCellLink`, Tabs, Tag, ThemeSwitcher, ThirdPartyLogo, Toast, Tooltip, `use-announcer`, `use-color-mode`, `use-console-layout`, `use-locale`, `use-shortcuts`, `utils/clipboard`
 - Skills: `azion-ui-navigation`, `azion-ui-layout`
 
 ## Asked as
@@ -14375,9 +14401,9 @@ The main icon-only action of a view, such as Add: `variant="primary"` at `size="
 ## States
 
 - Visual states: `default`, `hover` (border strengthens to `--border-strong`), `focus-visible` (ring), `disabled` (the disabled fill, its outline kept, the icon and label in the disabled ink).
-- Field form (the trigger wider than the folded 32 px box: `w-56`, and every non-`collapsible` trigger): a search field look with a leading search icon at the `Input` adornment size, the `Input` frame timing and the too…
-- Folded form (`collapsible` in a container narrower than 47rem): the icon-only square is a toolbar control with the same outline `var(--border-default)` and the medium `IconButton` glyph, like the outline icon buttons…
-- `data-disabled` mirrors `disabled`; `data-collapsible` mirrors `collapsible`.
+- Field form (the trigger wider than the folded 32 px box: `w-56`, and every non-`collapsible` trigger): a search field look with a leading search icon at the `Input` adornment size, the `Input` frame timing and the fie…
+- Folded form (`collapsible` in a container narrower than 47rem): the icon-only square is a toolbar control with the button outline `var(--border-default)` and the medium `IconButton` glyph, like the outline icon button…
+- `data-disabled` mirrors `disabled`; `data-collapsible` mirrors `collapsible`; `data-folded` is set while a `collapsible` trigger draws its folded, icon-only form (measured with the `ResizeObserver` below), so a check…
 - Folded (`collapsible` in a container narrower than 47rem): a `Tooltip` (`side="bottom"`, test id `<testid>__tooltip`) shows the label on hover and focus.
 - Not applicable: `loading`, `empty`, `error`, `readonly`, `invalid` (a trigger holds no value, no data and no validation) and `open`/`closed` (the palette owns open state).
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘K / Ctrl K does not emit `open`, the keycap is not drawn and `aria-keyshortcuts` is dropped; the button still opens search on click, `E…
@@ -24723,11 +24749,11 @@ Exports:
 
 The compound `./tutorial-panel` also exports `useTutorialPanelContext` and the `TutorialPanelContext` and `TutorialPanelFlatStep` types (`CODE_QUALITY.md` § 3.5).
 
-Composed DS components (relative imports): `help-panel` (root, `Header`), `button`, `empty-state`, `tag`, `popover` (the hotspot's step).
+Composed DS components (relative imports): `help-panel` (root, `Header`), `button`, `list-state`, `tag`, `popover` (the hotspot's step).
 
 ## States
 
-- Visual states: `list`, `running`, `complete`, `empty` (no tutorials, rendered by a small `EmptyState` titled with `tutorialPanel.emptyTitle`), `loading`
+- Visual states: `list`, `running`, `complete`, `empty` (no tutorials, rendered by the `ListState` empty state, test id `<testId>__state`, titled with `tutorialPanel.emptyTitle`), `loading`
 - `data-view` on the root: `list` | `running` | `complete`
 - `data-completed` on each list item mirrors the tutorial's `completed`
 - In `running`, each task's status is derived from the current step: `success` when every step of the task is behind it, `pending` otherwise; the task that holds the current step is `active`.
@@ -27688,7 +27714,7 @@ Use it when a list or a page has nothing to show yet: the standardized featured-
       </div>
       <Link
         label="Docs"
-        icon="az az-arrow-right"
+        target="_blank"
         size="medium"
         href="https://example.com/docs"
       />
@@ -29578,7 +29604,7 @@ Use to pick one date in a form field: the trigger shows the picked day, the pane
 - Keyboard map: `Enter`/`Space` on the trigger opens the panel and the focus trap moves into it; `Tab` cycles inside the panel; the range type is a `ToggleGroup` (arrow keys); the quick ranges are native radios (`ArrowU…
 - ARIA: the trigger has `aria-haspopup="dialog"`, `aria-expanded` and a name that starts with the picker's label and contains the visible range and, with auto refresh on, the interval (inside a `Field` with no `ariaLabe…
 - Targets: options are 32 px high (44 px on `pointer: coarse`); the selects are 44 px high and the step buttons 44 px wide on `pointer: coarse`.
-- The custom duration is one two-column grid (a third for the duration, two thirds for the Unit select); Refresh every, Cancel and Apply share the footer row, Refresh every at the start edge and the buttons at the end e…
+- The custom duration is one two-column grid (a third for the duration, two thirds for the Unit select); from 640 px Refresh every, Cancel and Apply share the footer row, Refresh every at the start edge and the buttons…
 - Quick ranges layout: the `legend` and every option are padded `var(--spacing-xs)` inline, so the heading and the option labels start on one inline edge in both directions (checked left-to-right and right-to-left in `s…
 - Initial focus: with `rangeSelectorMode="relative-only"` (no range-type toggle) the focus trap lands on the checked quick range, the one the trigger shows, or on Custom range when the value is a custom duration.
 - WAI-ARIA patterns: `grid`.
@@ -29587,7 +29613,7 @@ Use to pick one date in a form field: the trigger shows the picked day, the pane
 
 ### Default
 
-Use for the time range of a page that queries recent data, such as an events or logs explorer: a relative range (`Last 15 minutes`) that stays relative. The value is `{ type: 'relative', amount, unit }`, re-resolved against the clock on every query. The panel has two tabs, Relative and Absolute, and opens on Relative here because the value is relative (an absolute or `since` value opens Absolute). Relative lists the quick ranges with a blue **Custom range** link right under them that opens a duration and unit form in their place (Back to quick ranges returns). Absolute opens on the month grid, only as many weeks as the month needs, with Month and Year selects between the arrows to jump far back; the blue **Enter dates** link swaps the grid for the Start and End date and time fields (typed, or picked from a 30-minute list), and **Show calendar** swaps back. **End at now** works in both views. Refresh every sits in the footer beside Cancel and Apply (`↻ 5 min`, on by default), so the page handles `@refresh` by re-running its query. The panel is as thin as the calendar and commits nothing until Apply; the page states the time zone next to the picker (see the Events explorer block). Unset, `min` is five years ago and `max` the end of today. On a phone it opens as a full-width sheet from the bottom of the screen.
+Use for the time range of a page that queries recent data, such as an events or logs explorer: a relative range (`Last 15 minutes`) that stays relative. The value is `{ type: 'relative', amount, unit }`, re-resolved against the clock on every query. The panel has two tabs, Relative and Absolute, and opens on Relative here because the value is relative (an absolute or `since` value opens Absolute). Relative lists the quick ranges and, under a divider, a **Custom range** row that opens a duration and unit form in their place (the Back to quick ranges row returns). Absolute opens on the month grid, only as many weeks as the month needs, with Month and Year selects between the arrows to jump far back; the **Enter dates** button swaps the grid for the Start and End date and time fields (typed, or picked from a 30-minute list), and **Show calendar** swaps back. **End at now** works in both views. Refresh every sits in the footer beside Cancel and Apply (`↻ 5 min`, on by default; on a phone the three stack, Cancel last), so the page handles `@refresh` by re-running its query. The panel is as thin as the calendar and commits nothing until Apply; the page states the time zone next to the picker (see the Events explorer block). Unset, `min` is five years ago and `max` the end of today. On a phone it opens as a full-width sheet from the bottom of the screen.
 
 ```vue
 <script setup>
@@ -30511,7 +30537,7 @@ Use the default `outline` field for the language setting of a settings page or a
 
 # Markdown Editor
 
-> The text area of a reply composer: a person writes Markdown in a `Textarea`, formats it from a toolbar (bold, italic, link, bulleted list, numbered list, quote, code) or with Ctrl/⌘+B, I and K, checks the result on a…
+> The text area of a reply composer: a person writes Markdown in a `Textarea`, formats it from a toolbar under the text, inside the same box (bold, italic, link, numbered list, bulleted list, quote, code, code block, di…
 
 - Import: `import MarkdownEditor from '@aziontech/ui/markdown-editor'`
 - Category: input · Surface: app · Structure: monolithic
@@ -30529,8 +30555,10 @@ Use the default `outline` field for the language setting of a settings page or a
 - Wrap it in a `Field` with a visible label ("Reply", "Internal note"); without one, the field is named by the built-in "Message" label.
 - Pass `mentions` only with the people who can be mentioned in this ticket; the menu shows the first eight matches, so a long list is filtered by typing.
 - Listen to `mention-select` to record who was mentioned; the inserted text is `@` plus the person's `value`, so `value` is a handle with no spaces (`jane.doe`).
-- Put the send button and the attachment control in the `footer` slot, not above the field.
-- Render the posted message with `StreamingResponse` so it reads as the preview did.
+- Put the send button and the attachment control in the `footer` slot: it renders on the toolbar row inside the box, after the formatting buttons; push the send group to the end with `ms-auto`.
+- When Enter sends, listen to `keydown` on the editor (it reaches the field), skip it while `data-mention-state="open"` on the root, and say "Shift + Enter to add a new line" in a `Field.Description`.
+- Give each mention an `avatar` image URL so the menu shows faces; without one it shows initials.
+- Render the posted message with `StreamingResponse`.
 - Keep `maxRows` so a long reply scrolls inside the field instead of pushing the page down.
 - The preview and the posted message read `[1]` or `[2, 3]` as a citation chip (the `StreamingResponse` rule); write a bracketed number as `\[1]` when it is plain text.
 
@@ -30543,7 +30571,7 @@ Use the default `outline` field for the language setting of a settings page or a
 
 ## Related
 
-`textarea`, `prompt-input`, `streaming-response`, `tabs`, `prompt-input`/composables/use-prompt-input-menu.ts` exports its pure `findQuery` and `filterOptions` (the `@` token before the caret, at the start of the text or after whitespace; case-insensitive match on label or value; at most eight), which the editor reuses. The editor keeps its own small pick and key handler, because it inserts `@value` (not the label) through the undo-friendly path and stops Escape from propagating., `prompt-input`/parts/prompt-input-menu-list.vue` renders each option's label and description with `dir="auto"`., `streaming-response`/streaming-response.vue` merges the consumer `class` with `cn`., `navigation/tabs/tabs-content.vue` lets a consumer `tabindex` replace its default `0`., `field`.
+`textarea`, `prompt-input`, `streaming-response`, `avatar`, `prompt-input`/composables/use-prompt-input-menu.ts` exports its pure `findQuery` and `filterOptions` (the `@` token before the caret, at the start of the text or after whitespace; case-insensitive match on label or value; at most eight), which the editor reuses. The editor keeps its own small pick and key handler, because it inserts `@value` (not the label) through the undo-friendly path and stops Escape from propagating., `streaming-response`/streaming-response.vue` merges the consumer `class` with `cn`., `field`.
 
 ## Props
 
@@ -30551,11 +30579,11 @@ Use the default `outline` field for the language setting of a settings page or a
 | --- | --- | --- | --- | --- |
 | `placeholder` | `string` | `''` | false | Placeholder shown in the empty field. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the field when no Field label or aria-labelledby names it; empty uses the built-in Message label. Write it as the aria-label attribute. |
-| `disabled` | `boolean` | `false` | false | Disables the field, the toolbar, the tabs and the mention menu. |
-| `readonly` | `boolean` | `false` | false | Shows the value without letting it change: opens on the Preview tab, hides the toolbar and never opens the mention menu; the Write tab still shows the source. |
-| `invalid` | `boolean` | `false` | false | Applies the invalid border to the field and the preview and sets aria-invalid on the field. |
+| `disabled` | `boolean` | `false` | false | Disables the field, the toolbar and the mention menu. |
+| `readonly` | `boolean` | `false` | false | Shows the value without letting it change: renders the Markdown in place of the field, hides the toolbar and never opens the mention menu. |
+| `invalid` | `boolean` | `false` | false | Applies the invalid border to the editor box and sets aria-invalid on the field. |
 | `required` | `boolean` | `false` | false | Marks the field as required and sets aria-required. |
-| `mentions` | `MarkdownEditorMention[]` | `[]` | false | People the menu offers after `@`; each is `{ value, label, description?, icon? }` and inserts `@` plus its `value`. Empty turns the menu off. |
+| `mentions` | `MarkdownEditorMention[]` | `[]` | false | People the menu offers after `@`; each is `{ value, label, description?, icon?, avatar? }` and inserts `@` plus its `value`. Empty turns the menu off. |
 | `minRows` | `number` | `4` | false | Lines the empty field shows; the field grows with its content from here. |
 | `maxRows` | `number` | `12` | false | Lines the field grows to before it scrolls; `0` sets no limit. |
 | `modelValue` | `string` | `''` | false | Two-way value (`v-model`). |
@@ -30570,7 +30598,7 @@ Use the default `outline` field for the language setting of a settings page or a
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `footer` | — | A row under the field for attachments and actions (an attach button, a Send button); omitted when empty. |
+| `footer` | — | Attachments and actions on the toolbar row under the field, after the formatting buttons (an attach button, a Send button); omitted when empty. |
 
 ## v-model
 
@@ -30581,13 +30609,15 @@ Use the default `outline` field for the language setting of a settings page or a
 ## States
 
 - Visual states: `default`, `hover`, `focus`, `filled`, `disabled`, `readonly`, `invalid`, `required` (no visual change: the wrapping `Field` label carries the Required marker); the field's own states come from `Textarea`.
-- `data-tab` on the root: `write` | `preview`, the open tab.
+- Anatomy: one bordered box (`data-slot="box"`, the border, surface, hover border, focus ring and invalid border of a field) holding the field (or, when `readonly`, the rendered note) on top, an Expand / Collapse button…
+- `data-disabled`, `data-invalid` and `data-readonly` on the box mirror the root's.
 - `data-disabled` and `data-invalid` on the root mirror the props or the wrapping `Field`'s state; `data-readonly` mirrors the `readonly` prop only (`Field` has no read-only state).
-- Write tab: the toolbar shows; each button inserts its Markdown at the selection.
+- Toolbar: the Show formatting toggle (`aria-pressed`, outline when pressed) leads the row; while pressed (the default) the formatting buttons follow it (`data-slot="formatting"`) in three groups, each drawn as a contai…
+- Expand / Collapse: the button at the top end of the field raises the field's minimum to `maxRows` lines (three times `minRows` when `maxRows` is `0`) and lifts the scroll limit; Collapse returns to `minRows` and `maxR…
 - Mention menu: `data-mention-state="open|closed"` on the root.
-- `disabled`: field, toolbar buttons and tab triggers disabled; the mention menu never opens.
-- `readonly`: the editor opens on the Preview tab, so a reader sees the rendered note first; the toolbar is not rendered (nothing in it could act), keyboard shortcuts do nothing, the mention menu never opens; the Write…
-- Preview loading: the renderer is a lazy chunk (see Performance).
+- `disabled`: field, toolbar buttons and the Expand button disabled, the box on `--bg-disabled`; the mention menu never opens.
+- `readonly`: the box shows the rendered Markdown (`data-slot="preview"`, focusable) in place of the field; the toolbar is not rendered (nothing in it could act), the mention menu never opens; the actions row renders on…
+- Readonly loading: the renderer is a lazy chunk (see Performance).
 - Empty: an empty value shows the muted "Nothing to preview" (`markdownEditor.emptyTitle`).
 - Every insertion (toolbar buttons, Ctrl/⌘+B, I, K, a picked mention, and `insert()`) keeps the browser's undo history: text goes in through `document.execCommand('insertText')`; where that returns false the component f…
 - What each action inserts (GitHub's markers), on the selection or at the caret:
@@ -30595,54 +30625,212 @@ Use the default `outline` field for the language setting of a settings page or a
   - Link `[text](https://github.com/aziontech/webkit/blob/main/.specs/url)` with `url` selected; with no selection `[](https://github.com/aziontech/webkit/blob/main/.specs/url)` with the caret between the brackets. The `url` word is the `markdownEditor.linkPlaceholder` string.
   - Bulleted list `- `, Numbered list `1. `, `2. `…, Quote `> `: the selection grows to whole lines and every line gets the prefix; when every line already has it, it is removed.
   - Code: a selection inside one line becomes `` `text` ``; a selection over several lines becomes a fenced block (three backticks on their own lines around it).
-- Switching to Preview unmounts the field (a `Tabs.Content` panel renders only when active), so the browser's undo history does not survive a round trip through Preview; the value does.
-- The preview box has the field's minimum height (`minRows` lines), so switching tabs on a short reply does not change the height.
+  - Code block: always a fenced block around the selection (or empty, with the caret inside).
+  - Divider: `---` on its own line, after a blank line so it never turns the line above into a heading.
+- The rendered note has the field's minimum height (`minRows` lines).
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘B, ⌘I and ⌘K do not format, the toolbar tooltips show the label alone and `aria-keyshortcuts` is dropped; the toolbar buttons and the m…
 
 ## Accessibility
 
 - Keyboard map:
-  - Tab order: the active tab (Write or Preview), then the toolbar (one stop, Write only), then the field (Write) or the preview box (Preview), then the controls in the `footer` slot.
+  - Tab order: the field, the Expand button, the toolbar (one stop), then the controls in the `footer` slot. A `readonly` editor has the note, then the `footer` controls.
   - In the field: Ctrl+B (⌘B on Apple) bold, Ctrl+I (⌘I) italic, Ctrl+K (⌘K) link; each wraps the selection, or inserts the empty markers with the caret between them.
   - `@` opens the menu only at the start of the text or after whitespace, so an email address (`jane@example.com`) never opens it mid-word; the text typed after `@` up to the caret filters the people by label or value, case-insensitively.
   - With the mention menu open: ArrowDown / ArrowUp move the highlight (wrapping), Enter or Tab insert `@value` and a space, Escape closes the menu and stops there (a surrounding dialog stays open); typing keeps filtering; the menu closes when the caret leaves the `@` token.
-  - Toolbar (`role="toolbar"`, WAI-ARIA toolbar pattern): Tab enters on one button (roving `tabindex`), ArrowRight / ArrowLeft move to the next / previous button (swapped under `dir="rtl"`), Home / End go to the first / last; Enter or Space applies the format and returns focus to the field with the new selection.
-  - Tabs: the `Tabs` keyboard map (arrows between Write and Preview, automatic activation).
-- ARIA: the toolbar carries `aria-label` "Formatting" and `aria-controls` the field; each button has its accessible name ("Bold") and `aria-keyshortcuts` (`Meta+B Control+B`) for the three with shortcuts.
+  - Toolbar (`role="toolbar"`, WAI-ARIA toolbar pattern): Tab enters on one button (roving `tabindex`), ArrowRight / ArrowLeft move to the next / previous button (swapped under `dir="rtl"`), Home / End go to the first / last (the Show formatting toggle is the first); Enter or Space applies the format or flips the toggle and returns focus to the field with the new selection.
+- ARIA: the toolbar carries `aria-label` "Formatting" and `aria-controls` the field; each button has its accessible name ("Bold") and `aria-keyshortcuts` (`Meta+B Control+B`) for the three with shortcuts; the Show forma…
 - Accessible name: from the wrapping `Field` label, or `aria-label` / `aria-labelledby` passed to the editor (forwarded to the field); with neither, the built-in "Message".
-- Motion: none of its own (see Motion).
+- Motion: the box border transition and the Show formatting reveal, each with `motion-reduce:transition-none` (see Motion).
 - WAI-ARIA patterns: `toolbar`.
 
 ## Examples
 
 ### Default
 
-Use it for a reply or a note that people write in Markdown. They format from the toolbar or with Ctrl/⌘+B, I and K, check the result on the Preview tab, and type @ to mention a teammate from `mentions`.
+Use it for a reply or a note that people write in Markdown. One box holds the text and the toolbar: people format the selection from the buttons or with Ctrl/⌘+B, I and K, hide the buttons with Show formatting, and type @ to mention a teammate from `mentions`, each with an avatar. The `footer` slot holds attach, a reaction added through `insert()`, schedule and send; Enter sends and Shift+Enter adds a new line.
 
 ```vue
 <script setup>
+  import janeDoeAvatar from '@aziontech/ui/assets/placeholder-avatar-1.jpg'
+  import johnSmithAvatar from '@aziontech/ui/assets/placeholder-avatar-2.jpg'
+  import alexMorganAvatar from '@aziontech/ui/assets/placeholder-avatar-3.jpg'
+  import priyaPatelAvatar from '@aziontech/ui/assets/placeholder-avatar-4.jpg'
+  import samLeeAvatar from '@aziontech/ui/assets/placeholder-avatar-6.jpg'
+  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
+  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
+  import DropdownMenuRoot from '@aziontech/ui/dropdown-menu-root'
+  import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
   import Field from '@aziontech/ui/field'
+  import IconButton from '@aziontech/ui/icon-button'
   import MarkdownEditor from '@aziontech/ui/markdown-editor'
+  import StreamingResponse from '@aziontech/ui/streaming-response'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { ref } from 'vue'
 
+  const editor = ref(null)
   const reply = ref('')
+  const attached = ref([])
+  const scheduled = ref('')
+  const sent = ref([])
   const people = [
-    { value: 'jane.doe', label: 'Jane Doe', description: 'jane.doe@example.com' },
-    { value: 'john.smith', label: 'John Smith', description: 'john.smith@example.com' },
-    { value: 'alex.morgan', label: 'Alex Morgan', description: 'alex.morgan@example.com' },
-    { value: 'priya.patel', label: 'Priya Patel', description: 'priya.patel@example.com' }
+    {
+      value: 'jane.doe',
+      label: 'Jane Doe',
+      description: 'jane.doe@example.com',
+      avatar: janeDoeAvatar
+    },
+    {
+      value: 'john.smith',
+      label: 'John Smith',
+      description: 'john.smith@example.com',
+      avatar: johnSmithAvatar
+    },
+    {
+      value: 'alex.morgan',
+      label: 'Alex Morgan',
+      description: 'alex.morgan@example.com',
+      avatar: alexMorganAvatar
+    },
+    {
+      value: 'priya.patel',
+      label: 'Priya Patel',
+      description: 'priya.patel@example.com',
+      avatar: priyaPatelAvatar
+    },
+    { value: 'sam.lee', label: 'Sam Lee', description: 'sam.lee@example.com', avatar: samLeeAvatar }
   ]
+  const schedules = {
+    tomorrow: 'Tomorrow at 9:00 AM',
+    monday: 'Monday at 9:00 AM'
+  }
+  const picker = useFilePicker({ multiple: true })
+
+  const attach = async () => {
+    const files = await picker.open()
+    attached.value = [...attached.value, ...files.map((file) => file.name)]
+  }
+  const addEmoji = () => editor.value?.insert('👍')
+  const schedule = (_event, value) => {
+    scheduled.value = schedules[value] ?? ''
+  }
+  const send = () => {
+    if (!reply.value.trim()) return
+    sent.value = [
+      ...sent.value,
+      { text: reply.value, files: attached.value, when: scheduled.value }
+    ]
+    reply.value = ''
+    attached.value = []
+    scheduled.value = ''
+  }
+  const onKeydown = (event) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return
+    if (event.currentTarget.closest('[data-mention-state=open]')) return
+    event.preventDefault()
+    send()
+  }
 </script>
 
 <template>
-  <Field class="w-full max-w-(--container-md)">
-    <Field.Label>Reply</Field.Label>
-    <MarkdownEditor
-      v-model="reply"
-      placeholder="Write a reply. Type @ to mention a teammate."
-      :mentions="people"
-    />
-  </Field>
+  <div class="flex w-full max-w-(--container-3xl) flex-col gap-(--spacing-md)">
+    <ul
+      v-if="sent.length"
+      class="flex flex-col gap-(--spacing-xs)"
+      aria-label="Sent replies"
+    >
+      <li
+        v-for="(message, index) in sent"
+        :key="index"
+        class="flex flex-col gap-(--spacing-2xs) rounded-(--shape-card) border border-(--border-muted) p-(--spacing-sm)"
+      >
+        <StreamingResponse :content="message.text" />
+        <span
+          v-if="message.files.length || message.when"
+          class="text-body-xs text-(--text-muted)"
+          >{{
+            [
+              message.when && `Scheduled for ${message.when}`,
+              message.files.length && `Attached: ${message.files.join(', ')}`
+            ]
+              .filter(Boolean)
+              .join('. ')
+          }}</span
+        >
+      </li>
+    </ul>
+    <Field>
+      <Field.Label>Reply to Acme Inc.</Field.Label>
+      <MarkdownEditor
+        ref="editor"
+        v-model="reply"
+        placeholder="Write a reply. Type @ to mention a teammate."
+        :mentions="people"
+        :min-rows="3"
+        @keydown="onKeydown"
+      >
+        <template #footer>
+          <Tooltip content="Attach files">
+            <IconButton
+              icon="az az-plus"
+              aria-label="Attach files"
+              variant="ghost"
+              size="medium"
+              @click="attach"
+            />
+          </Tooltip>
+          <Tooltip content="Add a reaction">
+            <IconButton
+              icon="az az-face-smile"
+              aria-label="Add a reaction"
+              variant="ghost"
+              size="medium"
+              @click="addEmoji"
+            />
+          </Tooltip>
+          <span
+            v-if="attached.length || scheduled"
+            class="min-w-0 truncate text-body-xs text-(--text-muted)"
+            >{{ [scheduled, attached.join(', ')].filter(Boolean).join(', ') }}</span
+          >
+          <div class="ms-auto flex items-center gap-(--spacing-2xs)">
+            <DropdownMenuRoot @select="schedule">
+              <DropdownMenuTrigger>
+                <IconButton
+                  icon="az az-clock"
+                  aria-label="Schedule the reply"
+                  variant="ghost"
+                  size="medium"
+                />
+              </DropdownMenuTrigger>
+              <DropdownMenuGroup>
+                <DropdownMenuItem
+                  value="tomorrow"
+                  :label="schedules.tomorrow"
+                />
+                <DropdownMenuItem
+                  value="monday"
+                  :label="schedules.monday"
+                />
+              </DropdownMenuGroup>
+            </DropdownMenuRoot>
+            <Tooltip content="Send reply">
+              <IconButton
+                icon="az az-send"
+                aria-label="Send reply"
+                variant="primary"
+                size="medium"
+                :disabled="!reply.trim()"
+                disabled-reason="Write a reply to send it"
+                @click="send"
+              />
+            </Tooltip>
+          </div>
+        </template>
+      </MarkdownEditor>
+      <Field.Description class="self-end">Shift + Enter to add a new line</Field.Description>
+    </Field>
+  </div>
 </template>
 ```
 
@@ -36353,15 +36541,16 @@ Use it for a short list of actions behind one trigger, such as an account menu: 
 
 - Use Link when the text takes the person to another page, resource or URL.
 - A standalone navigation link: a domain, a repository, a docs page, "View all".
-- An in-console navigation action ("Add custom domain"): no trailing icon unless `icon` is set.
+- An in-console navigation action ("Add custom domain"): no trailing icon.
+- A reference that leaves the app (documentation, a customer's domain, a repository): `target="_blank"`, which draws the one trailing icon a Link has, `az az-external-link`.
 - A link inside a sentence: set `inline`, so it takes the size of the text around it and keeps the underline at rest.
 
 ## Do
 
 - Always set `href` and a label that names the destination; an empty `href` renders `#` so the anchor stays focusable, and an empty label falls back to the locale catalog (`Learn more`).
 - Pass the label as the default slot or the `label` prop; the slot wins when both are set.
-- `target="_blank"` adds `rel="noopener noreferrer"` and, when `icon` is empty, the `az az-external-link` glyph so an off-site link reads as one; a `_blank` link also carries visually hidden text from the locale catalog (`common.newTab`, `(opens in a new tab)`) after its label, so a screen reader announces the new tab the glyph shows (the glyph stays `aria-hidden`); same-tab links show no icon unless `icon` is set. The hidden text carries its own leading space, so the underline stops at the last visible word, and an inline link keeps its last word and its glyph on one line (a word joiner in a no-wrap span).
-- An icon is shown when `icon` is set.
+- `target="_blank"` adds `rel="noopener noreferrer"` and, when `icon` is empty, the `az az-external-link` glyph so an off-site link reads as one; a `_blank` link also carries visually hidden text from the locale catalog (`common.newTab`, `(opens in a new tab)`) after its label, so a screen reader announces the new tab the glyph shows (the glyph stays `aria-hidden`); same-tab links show no icon. The hidden text carries its own leading space, so the underline stops at the last visible word, and an inline link keeps its last word and its glyph on one line (a word joiner in a no-wrap span).
+- The trailing icon is the external-reference mark, `az az-external-link`, and nothing else (decision CR-NAV-2). It says the link leaves the app, so it belongs only to a link that does: leave `icon` empty and let `target="_blank"` draw it. Never pass `az-arrow-right`, `az-arrow-up-right`, `az-chevron-right`, `az-circle-plus` or any other glyph to `icon`, and never set `icon` on a same-tab link. The component accepts any icon class, so the constraint is the standard, not the type.
 - Match `size` to the controls around it; heights follow `button` (40 / 32 / 28 px).
 - Inside running prose set `inline`: the link inherits the font size and line height of its sentence, wraps with it and keeps a quiet underline at rest (color alone fails WCAG 1.4.1); `size` does not apply.
 - `disabled` drops it from the tab order and suppresses `click`; hide a link that can never be followed instead.
@@ -36383,7 +36572,7 @@ Use it for a short list of actions behind one trigger, such as an account menu: 
 | `label` | `string` | `''` | false | Visible label, the default slot's fallback. Empty uses the locale catalog (`Learn more`). |
 | `size` | `'small' \| 'medium' \| 'large'` | `'large'` | false | Size token; affects height and typography (large 40px, medium 32px, small 28px), matching Button. |
 | `disabled` | `boolean` | `false` | false | Disables interaction and applies disabled tokens. |
-| `icon` | `string` | `''` | false | Azion icon class for the trailing icon; set shows it. Empty shows `az az-external-link` only when `target` is `_blank`. |
+| `icon` | `string` | `''` | false | Azion icon class for the trailing icon, reserved for the external-link mark `az az-external-link`; leave empty and `target` `_blank` draws it. |
 | `href` | `string` | `''` | false | Destination URL for the anchor. Empty, or an unsafe URL (`javascript:`, `data:`), renders `#`. |
 | `target` | `'_blank' \| '_self'` | `'_self'` | false | Link target when navigating. |
 | `inline` | `boolean` | `false` | false | Renders the link inside running prose: it inherits the size and line height of the text around it, wraps with it and keeps the underline at rest; `size` does not apply. |
@@ -36442,7 +36631,7 @@ Use it for a standalone link to another page, here off site: `size="large"`, the
 </template>
 ```
 
-4 more example(s) in [components/link.md](components/link.md).
+3 more example(s) in [components/link.md](components/link.md).
 
 ---
 

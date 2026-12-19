@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
+  import DataTableEmpty from '@aziontech/ui/data-table-empty'
   import DataTableSkeleton from '@aziontech/ui/data-table-skeleton'
-  import EmptyState from '@aziontech/ui/empty-state'
   import SeverityTag from '@aziontech/ui/severity-tag'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import { computed } from 'vue'
@@ -62,7 +62,6 @@
 
 <template>
   <DataTable
-    v-if="loading || entities.length"
     :data="rows"
     :columns="entityColumns"
     :aria-label="copy.highestRisk"
@@ -91,12 +90,11 @@
     <template #cell-alerts="{ row }">
       <span class="tabular-nums">{{ row.alerts }}</span>
     </template>
+    <template #empty>
+      <DataTableEmpty
+        :empty-title="copy.noEntitiesTitle"
+        :empty-description="copy.noEntitiesDescription"
+      />
+    </template>
   </DataTable>
-  <EmptyState
-    v-else
-    size="small"
-    icon="az az-users"
-    :title="copy.noEntitiesTitle"
-    :description="copy.noEntitiesDescription"
-  />
 </template>

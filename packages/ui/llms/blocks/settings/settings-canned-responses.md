@@ -70,7 +70,7 @@ A large `Drawer` on the end side with one `form`, titled `New response` or `Edit
 
 ### J. Reply and placeholders — `MarkdownEditor`, `DropdownMenu`, `Button` (required)
 
-The reply is a `MarkdownEditor` (toolbar, Write and Preview, Markdown value), required. Its `footer` slot holds an outlined `Insert placeholder` button that opens a `DropdownMenu` grouped by Ticket, Requester, Agent and Account; each item shows the label and the token in code type. Picking one writes `{{path}}` at the caret of the reply, or where the selection was, and focus returns to the field after the token. The block reads the caret through the field's `id` when the menu opens, splices the token into the `v-model` value and moves the caret back; with Preview open, `focus()` switches to Write and the token goes at the end. The `@` mention menu is not used here: it inserts `@handle`, not a placeholder.
+The reply is a `MarkdownEditor` (the text over its formatting toolbar, Markdown value), required. Its `footer` slot holds an outlined `Insert placeholder` button, on the toolbar row inside the editor box and as tall as the formatting buttons, that opens a `DropdownMenu` grouped by Ticket, Requester, Agent and Account; each item shows the label and the token in code type. Picking one calls the editor's `insert()`: it writes `{{path}}` at the caret of the reply, or in place of the selection, as one undo step, and focus returns to the field after the token. The `@` mention menu is not used here: it inserts `@handle`, not a placeholder.
 
 ### K. Delete confirmation — `ConfirmDialog` (required)
 

@@ -126,11 +126,11 @@ Exports:
 
 The compound `./tutorial-panel` also exports `useTutorialPanelContext` and the `TutorialPanelContext` and `TutorialPanelFlatStep` types (`CODE_QUALITY.md` § 3.5).
 
-Composed DS components (relative imports): `help-panel` (root, `Header`), `button`, `empty-state`, `tag`, `popover` (the hotspot's step).
+Composed DS components (relative imports): `help-panel` (root, `Header`), `button`, `list-state`, `tag`, `popover` (the hotspot's step).
 
 ## States
 
-- Visual states: `list`, `running`, `complete`, `empty` (no tutorials, rendered by a small `EmptyState` titled with `tutorialPanel.emptyTitle`), `loading`
+- Visual states: `list`, `running`, `complete`, `empty` (no tutorials, rendered by the `ListState` empty state, test id `<testId>__state`, titled with `tutorialPanel.emptyTitle`), `loading`
 - `data-view` on the root: `list` | `running` | `complete`
 - `data-completed` on each list item mirrors the tutorial's `completed`
 - In `running`, each task's status is derived from the current step: `success` when every step of the task is behind it, `pending` otherwise; the task that holds the current step is `active`. The current step's row carries `aria-current="step"`.

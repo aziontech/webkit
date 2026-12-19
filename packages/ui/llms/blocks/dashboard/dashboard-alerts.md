@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/dashboard/dashboard-alerts/dashboard-alerts.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-alerts")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [ConfigProvider](../../components/config-provider.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DataTableSkeleton`, [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-locale`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [ConfigProvider](../../components/config-provider.md), [DataTable](../../components/data-table.md), `DataTableEmpty`, `DataTablePagination`, `DataTableSkeleton`, [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -92,7 +92,8 @@ bordered page-level `EmptyState` replaces the cards: `No alerts in the last 30 d
 page, and `Show the last 90 days` as the next step. Six copies of the same empty card teach nothing.
 When only some regions are empty, each renders its own empty state with a reason and the next step:
 the chart (`No alerts in this period` / `Select a longer period.`), Open by severity
-(`No open alerts`), Highest risk (`No entities at risk yet`) and the table.
+(`No open alerts`, a `ListState`), Highest risk (`No entities at risk yet`) and the table (each a
+`DataTableEmpty` in its `DataTable`).
 
 ### K. Alerts by type — `BarList` (required)
 

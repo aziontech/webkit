@@ -69,7 +69,7 @@
     <Card :padded="false">
       <template #default>
         <div
-          class="transition-[height] duration-moderate-02 ease-productive-entrance data-resizing:overflow-hidden motion-reduce:transition-none"
+          class="transition-all duration-moderate-02 ease-productive-entrance data-resizing:overflow-hidden motion-reduce:transition-none"
         >
           <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md)">
             <div class="flex items-center gap-(--spacing-xs)">

@@ -102,7 +102,7 @@
 ## Right-to-left
 
 - Layout: logical utilities only; bars sit at `inset-inline-start` with an inline size, so the waterfall runs from the inline start and mirrors; indentation is `padding-inline-start`.
-- Icons: the collapsed chevron is mirrored (`rtl:-scale-x-100`); span icons are not.
+- Icons: the chevron points to the inline end when closed (the stylesheet mirrors `az-chevron-right`) and turns 90° open, so it turns the other way in right-to-left; span icons are not mirrored.
 - Keyboard: `ArrowRight` and `ArrowLeft` swap under `dir="rtl"` (expand is the inline-end arrow).
 - User data: services, attribute values and event names sit in `<bdi>`; a span name in a waterfall or tree row is `dir="ltr"` with `text-align: start`, so a long name keeps its beginning and its ellipsis falls at its end in any UI direction.
 - Quantities: durations, start offsets, axis ticks and detail values sit in `<bdi>`, so `412 ms` never reads `ms 412` under `dir="rtl"`.

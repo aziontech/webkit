@@ -57,9 +57,9 @@
 
 - Visual states: `closed`, `open`
 - `data-state` on the root: `open` | `closed` (from `dialog`)
-- The list holds at least the dialog's own `shortcut` row (general group). Only with an empty `shortcut` and nothing registered is it empty: the body then shows `EmptyState` with the catalog text.
+- The list holds at least the dialog's own `shortcut` row (general group). Only with an empty `shortcut` and nothing registered is it empty: the body then shows the `ListState` empty state (test id `<testId>__state`) with the catalog text.
 - The dialog's `shortcut` entry follows the prop: when it changes, the old keys stop working and the new ones start.
-- Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid`. The list is read-only and has no async source; empty is the `EmptyState` case above.
+- Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid`. The list is read-only and has no async source; empty is the `ListState` case above.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, `?` does not open the list and the list is empty; a trigger in the `trigger` slot still opens it, showing its empty state.
 
 ## Accessibility
