@@ -200,14 +200,22 @@ function firstProse(section) {
   return text
 }
 
-function bullets(section) {
+export function bullets(section) {
   if (!section) return []
-  return stripHtmlComments(section)
-    .split('\n')
-    .map((l) => l.trim())
-    .filter((l) => /^[-*]\s+/.test(l))
-    .map((l) => l.replace(/^[-*]\s+/, '').trim())
-    .filter((l) => l && l !== '_none_')
+  const items = []
+  let open = false
+  for (const raw of stripHtmlComments(section).split('\n')) {
+    const line = raw.trim()
+    if (/^[-*]\s+/.test(line)) {
+      items.push(line.replace(/^[-*]\s+/, '').trim())
+      open = true
+    } else if (!line || line.startsWith('#') || line.startsWith('|')) {
+      open = false
+    } else if (open) {
+      items[items.length - 1] = `${items[items.length - 1]} ${line}`
+    }
+  }
+  return items.filter((l) => l && l !== '_none_')
 }
 
 function targetSfc(target) {
@@ -1197,11 +1205,6 @@ function buildTokens() {
   for (const k of Object.keys(grouped).sort()) groups[k] = grouped[k]
 
   const animSet = new Set()
-  const semAnim = resolve(REPO_ROOT, 'packages/theme/src/tokens/semantic/animations.js')
-  if (existsSync(semAnim)) {
-    const src = readFileSync(semAnim, 'utf-8')
-    for (const m of src.matchAll(/\.animate-([a-z0-9-]+)/g)) animSet.add(m[1])
-  }
   for (const v of cssVars) {
     const m = /^--animate-([a-z0-9-]+)$/.exec(v)
     if (m) animSet.add(m[1])
