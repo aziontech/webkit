@@ -3,132 +3,101 @@ name: sidebar-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 27
+spec_version: 28
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5993-33335
   node_id: '5993:33335'
-checksum: bbac3e83d033d1c148202460aada8286c3d14d9b5efbca4bff98f6b5aa13a1f2
+checksum: 94e12dda3c8ef0ddd6f694113ffa3d425fe7092ea65e17dd08d503764faa6bf5
 created: 2026-08-03
-last_updated: 2026-12-18
+last_updated: 2026-12-19
 ---
 
 # SidebarMenu — Component Spec
 
 ## Purpose
 
-A vertical, hierarchical navigation menu. It owns no shell and no layout of its own: it is
-**injected into** a host built for it (`Sidebar`, or the rail of `ConsoleLayout` and `DocLayout`) and renders three
-structures through one compound: **groups** that separate rows under a title,
-**condensed rows** that own children and expand in place behind an indent rail, and **drill rows**
-that replace the menu with a second-level menu. Unlike `navigation-menu`, the horizontal
+A vertical, hierarchical navigation menu with no shell or layout of its own, **injected into** a
+host (`Sidebar`, or the `ConsoleLayout` / `DocLayout` rail). One compound renders **groups**
+of rows under a title, **condensed rows** whose children expand in place behind an indent rail, and
+**drill rows** that replace the menu with a second-level menu. Unlike `navigation-menu`, the horizontal
 megamenu, this menu is vertical, recursive, and owns a view stack.
 
 Its box model follows Cloudflare Kumo's `Sidebar` (<https://kumo-ui.com/components/sidebar/>):
-full-width rows, padding inside the row rather than on the list, and indentation carried by the
-nested list's `padding-left`. Per [`migration.md`](../contributing/rules/migration.md) only that
-_structure_ is adopted: every _value_ is expressed in our own tokens (see
-[`styling.md`](../contributing/rules/styling.md)). Kumo's raw utilities (`min-h-8.5`, `rounded-lg`,
-`gap-2.5`, `pl-7`, `my-3`, a `cubic-bezier` literal) are all things the token rules forbid outright; the
-mapping is in Tokens, and the single value with no token behind it is in Theme gaps.
+full-width rows, padding inside the row, indentation as the nested list's `padding-left`. Per
+[`migration.md`](../contributing/rules/migration.md) only that _structure_ is adopted; every _value_
+is our tokens ([`styling.md`](../contributing/rules/styling.md)). Kumo's raw utilities (`min-h-8.5`,
+`rounded-lg`, `gap-2.5`, `pl-7`, `my-3`, a `cubic-bezier` literal) are forbidden by the token rules;
+the mapping is in Tokens, the one value with no token in Theme gaps.
 
 ## When to use
 
-- Use SidebarMenu only for the navigation tree inside Sidebar, ConsoleLayout or DocLayout; a nested data hierarchy is a Tree, and row actions are a DropdownMenu.
-- Any navigation region grouped by product or concern: placed inside `Sidebar` (a drawer included), or the rail of `ConsoleLayout` or `DocLayout`.
+- Only the navigation tree in `Sidebar` (a drawer included) or the `ConsoleLayout` / `DocLayout` rail, grouped by product or concern (a data hierarchy is a Tree; row actions a DropdownMenu).
 - A documentation tree that nests two or three levels and must show its indentation structurally.
-- A settings-style area where activating a row should replace the menu with that row's own menu, then return.
-- Navigation whose tree comes from a manifest or route config rather than hand-authored markup (use `groups`).
+- A settings-style area where activating a row replaces the menu with its own, then returns.
+- A tree from a manifest or route config: prefer `groups` (same sub-components, no `v-for` recursion in the app).
 
 ## When NOT to use
 
-- Horizontal top-of-page navigation with hover-opened panels: use `navigation-menu` instead.
-- A menu that floats over the page from a trigger: use `dropdown-menu` (rows + selection) or `popover` (arbitrary content) instead. `SidebarMenu` is a sidebar navigation tree (a `navigation` landmark of list rows, what shadcn calls `SidebarMenu`), not a `role="menu"` widget such as Radix `SidebarMenu` / `DropdownMenu`.
-- A searchable flat command palette: use `command` instead.
-- A single collapsible content region that is not navigation: use `accordion` instead.
-- Mutually exclusive in-page view switching: use `tabs` (or `toggle-group` for a compact control) instead.
-- The surrounding shell itself (brand header, scroll region, user footer): that is `Sidebar`; this menu goes inside it.
-- Navigation inside a page body: never a `SidebarMenu`. Page navigation lives in the rail, two levels at most, and a page has only its `page-tabs` (rule `azion-ui-navigation-levels`). A resource's own pages are its tabs, at most 7; more pages become sections of one tab's page.
+- Horizontal top-of-page navigation with hover-opened panels: `navigation-menu`.
+- A menu floating from a trigger: `dropdown-menu` (rows + selection) or `popover` (any content); this is a tree of list rows (shadcn's `SidebarMenu`), not a Radix-style `role="menu"` widget.
+- A searchable flat command palette: `command`.
+- One collapsible content region that is not navigation: `accordion`.
+- Exclusive in-page view switching: `tabs` (or `toggle-group`).
+- The shell (brand header, scroll region, user footer): `Sidebar`.
+- Navigation inside a page body: never; a route appears once per screen. Page navigation lives in the rail; a resource's pages are its `page-tabs`, its only in-page navigation, at most 7, more becoming sections of one tab's page (rule `azion-ui-navigation-levels`).
 
 ## Related
 
-- `sidebar`: the most common host. It supplies the landmark, the scroll region, and the header/footer; this menu is placed in its default slot. The two are independent: neither imports the other.
-- `sidebar-menu-item`: **is** `SidebarMenu.Item`. The existing standalone component, attached to this compound and reachable both ways, and now documented here rather than in a spec of its own (see Sub-components). **Two changes are made to it**: an empty icon box no longer renders, and its two branches share one label class. Its wider visual redesign remains a separate, later `spec_version: 2` revision of this spec.
-- `navigation-menu`: the horizontal megamenu. Different component, different axis; see the testid note in Sub-components.
-- `accordion`: a **reference only**, for content disclosure rather than navigation. `SidebarMenu` borrows the _shape_ of its collapse (a `:css="false"` `<Transition>` driving `height` in JS, because CSS cannot animate to `auto`) and nothing else. `SidebarMenu` must **not** import, wrap, extend, or re-export `accordion` or any of its sub-components: a nav group is not an accordion, it has no heading-wrapped trigger, no single/multiple `type` model, no roving arrow-key model across items, and its rows are navigation, not panels. `Group` and `Sub` own their disclosure end to end. The timing itself comes from `menu/presets/transitions.ts`, not from accordion (whose inline `'height 150ms ease-out'` literal predates and violates the token rules § Forbidden in animations).
-- `tag`: renders the optional trailing badge on a row via `sidebar-menu-item`'s `tagValue`.
+- `sidebar`: the usual host (landmark, scroll region, header/footer); the menu fills its default slot; neither imports the other.
+- `sidebar-menu-item`: **is** `SidebarMenu.Item`, reachable both ways and documented here (see Sub-components). Its redesign is a later `spec_version: 2` revision.
+- `navigation-menu`: the horizontal megamenu; see the testid note in Sub-components.
+- `accordion`: a **reference only** for the collapse _shape_ (a `:css="false"` `<Transition>` driving `height` in JS; CSS cannot animate to `auto`). A nav group is not an accordion (no heading trigger, single/multiple `type` or roving arrows; its rows are navigation, not panels): `SidebarMenu` must **not** import, wrap, extend or re-export it or its parts. `Group` and `Sub` own their disclosure, timed by `menu/presets/transitions.ts`, not accordion's inline `'height 150ms ease-out'`, a token-rule violation (§ Forbidden in animations).
+- `tag`: the optional trailing badge, via `sidebar-menu-item`'s `tagValue`.
 
 ## Best practices
 
-- Put every `SidebarMenu.Item` and `SidebarMenu.Sub` inside a `SidebarMenu.Group` or an **inline** `SidebarMenu.SubContent`. Those own the `<ul>`; a row outside one is a `<li>` with no list, which is invalid HTML. A group with no `label` is the correct way to express an unlabeled block: including inside a **drill** `SidebarMenu.SubContent`, which is a level container rather than a list precisely so it can hold groups.
-- Treat a drilled level as a whole menu, because it is one: give it groups and labels the way the root has them. A second-level nav that is only flat rows is a missed opportunity, not a constraint of the component.
-- Let the host own width, padding and scrolling. The menu fills the width it is given and adds no outer margin, so it drops into `Sidebar`, a drawer or the `ConsoleLayout` / `DocLayout` rail unchanged.
-- Do not render a `SidebarMenu` inside a page body. Page navigation lives in the rail, two levels at most, and a page has only its tabs; a route appears once per screen. The lint `azion-ui/no-page-navigation-menu` warns on a `SidebarMenu` in a page body, and `ConsoleLayout` warns in development when one repeats a rail row.
-- Keep padding **inside the row**, never on the list. Every list (`Group`'s `<ul>`, `SubContent`'s `<ul>`) is a bare `m-0 list-none p-0 flex flex-col`; the row owns `px-(--spacing-sm)` and `min-h-8`. That is what lets a row's hover surface span the full menu width instead of stopping short of a list inset.
-- **The rail means parentage, not membership.** It is drawn only by an inline `SidebarMenu.SubContent`, where it ties children to the row above them. A `SidebarMenu.Group` draws none and indents nothing: its label already marks the section, so a rail there would spend the same ink saying something the label has said and dilute what the rail means everywhere else. A grouped row therefore sits flush with an ungrouped one.
-- Indentation is the nested list's `padding-left`, not a margin on each row, so the rail, which is drawn relative to that padding box, stays aligned no matter what a row contains.
-- One step of nesting is `--sidebar-menu-indent` = `calc(var(--spacing-sm) + var(--spacing-md))` (28 px), the step the reference sidebar uses. It is deliberately **narrower than the row's own icon column** (40 px), which is a chosen trade: a tighter tree, at the cost of a child's label landing slightly left of its parent's rather than aligned with it. Widening it to 40 px would align the columns and read as more indentation.
-- **One content column, `var(--spacing-sm)`.** Every row type starts its content on it, whatever the row is: a group title's text, an icon-bearing row's **glyph** (its box pads by `var(--spacing-2xs)`, and the glyph's centring inside a `size-8` box carries it the rest of the way), and an icon-less row's label (a `SubTrigger` without a glyph included) (`pl-(--spacing-sm)` directly). A `SubTrigger` that does carry one (drill only) switches to the icon-bearing inset, so both cases land on the column. Nesting shifts the whole column by exactly one `--sidebar-menu-indent`, so the alignment cascades at every depth. Measured: level 1 content at 12 px for all four row types, level 2 at 40 px.
-- **The rail descends from that column**, so `--sidebar-menu-rail-x` is `var(--spacing-sm)`: one value for every parent, not a per-row calculation. The elbow spans from that line to the child **row's left edge** (`--sidebar-menu-indent - --sidebar-menu-rail-x`) and stops there: it must never reach the child's content, because the row's box begins at the indent and its hover and selected surfaces fill that box, so a wider elbow would be drawn underneath them. **The rail lives in the gutter beside the rows, never on top of one.** Every token involved is fixed at all breakpoints, unlike `--spacing-lg` / `--spacing-xl`, which would drift the elbow.
-- **A row renders no icon box when it has no icon.** An empty box misreports where the row's content starts, so the label sits off the column its siblings hold and the rail anchors to blank space. This rule is what makes the column hold.
-- Hover and active are `::before` / `::after` **ghost layers** per the interactive-states standard ([`component-states.md`](../contributing/rules/component-states.md)): never a `transition-colors` on the row root, and never a `background-color` swap that discards the selected fill.
-- Pick one affordance per meaning: `chevron-down` expands children in place, `chevron-right` replaces the menu. A **group title carries no affordance at all**: it separates rows without folding them, so it never competes with the rows it labels. Folding belongs to a row, which has a chevron and a rail to say which rows it owns.
-- **The menu is typed in the `label` family, not `body`.** A menu row is compact UI text, which is what `.text-label-*` is for. Rows (`SidebarMenu.Item` and `SidebarMenu.SubTrigger`) are `.text-label-md` (14 px) in `var(--text-default)`, while the trail of `SidebarMenu.Back` is path chrome above the rows and reads at 12 px: its crumbs are `.text-label-sm` in `var(--text-muted)` and its current level `.text-label-sm` in `var(--text-default)` (decision OD-1217-3; the theme has no 12 px title role, so the current level stands out by colour, never by a weight utility). **Apart from the trail, only the first-level group title is smaller and muted:** `.text-label-sm` (12 px) in `var(--text-muted)`, which replaced the overline and is the one place the menu changes register. Hierarchy below that is carried by the indent and the rail, not by shrinking each level, and a component with two render branches must give both the same label class, or the same menu renders two sizes.
-- **A row's destination is `href`, and only `href`.** A `SidebarMenuNode` (and `SidebarMenu.Item` / `SidebarMenu.SubTrigger`) renders as an anchor when it has an `href`; any other key (`path`, `to`, `url`, `route`) is not read, and the row renders as a button with no destination. `path` on the root is a different thing: `v-model:path`, the drill stack.
-- **Vue Router:** put the route's path in `href` (for a named route, `router.resolve(to).href`), then take over the click in `@navigate`: `(event, node) => { event.preventDefault(); router.push(node.href) }`, and derive `active-key` from the current route. The row stays a real link (open in a new tab, copy link address) while the router does the navigation. A modified click (Ctrl, ⌘, Shift, middle button) should be left to the browser: skip `preventDefault` when `event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0`.
-- Prefer `groups` when the tree is data. Hand-composing a recursive tree with `v-for` means re-implementing recursion in the consuming app; the data path renders through the same sub-components.
-- Draw the elbow with borders, not a glyph: `w-(--spacing-sm) h-4 -left-(--spacing-sm) border-l border-b border-(--border-default) rounded-bl-(--shape-control)` on the row's `::before`, and the continuation on its `::after`, hidden on `:last-child`. All tokens, no SVG, and it scales with the row.
-- **A sidebar has two levels at most.** Level 1 is the rows of the root; level 2 is what one of those rows owns, in its drill level (`type: 'drill'`) or expanded in place (`type: 'inline'`). A row's children live in that row's own level, never in a third level and never as a **sibling group** listed after the row's group. A group title separates the siblings of one level; it never stands for the children of a row in another group. The header of the host (the areas of a site, the products switcher of a console) is the level above the sidebar, not a sidebar level. See the Do / Don't below and rule [`azion-ui-navigation-levels`](../rules/azion-ui-navigation-levels.md).
-  - **Do:** put a page that has children on level 1 as a drill row with an `href`, and list its children in its level, grouped there: the level opens with the page itself (an `Overview` row), then one group per kind of child.
-  - **Don't:** list a row on level 1 and then its children as more groups of the same level (the docs site's mistake until 6.0: a `Product UI` group holding `Components`, followed by `Actions`, `Inputs`, … groups of every component). Three levels flattened into one list read as peers, and the reader cannot tell which row owns which group.
-  - In data-driven mode `SidebarMenu` warns in development when the tree breaks this: a group on level 1 whose every row routes under the `href` of a row in another group of level 1 (`/components/button` under `/components`), or a row that owns children on level 2. The groups of level 2 are not checked for this: moving their rows into a drill would make a third level, so a site header's mega-menu column may list the pages under another column's row. The check is `sidebarMenuShapeProblems` in `lib/menu-shape.ts`; a host that builds its tree from data can run it in its own tests.
+- Every `Item` and `Sub` sits in a `Group` or an **inline** `SubContent`, which own the `<ul>` (else an invalid list-less `<li>`). An unlabeled block is a label-less `Group`, in a **drill** `SubContent` too: each drilled level takes groups and labels like the root.
+- The host owns width, padding and scrolling (no outer margin). In a page body `azion-ui/no-page-navigation-menu` warns, as does `ConsoleLayout` in development on a repeated rail row.
+- Padding lives **inside the row** (`px-(--spacing-sm)`, `min-h-8`); every `<ul>` is a bare `m-0 list-none p-0 flex flex-col`, so hover spans the width.
+- **The rail means parentage, not membership**: only an inline `SubContent` draws it; a `Group` neither draws nor indents.
+- Indentation is the nested list's `padding-left`, never a row margin. One step is `--sidebar-menu-indent` = `calc(var(--spacing-sm) + var(--spacing-md))` (28 px, the reference sidebar's step); the 40 px icon column would align a child's label but read as more indentation.
+- **One content column, `var(--spacing-sm)`:** group titles, icon **glyphs** (box padded `var(--spacing-2xs)`, centred in `size-8`; a glyph `SubTrigger` is drill only) and icon-less labels (`pl-(--spacing-sm)`) start on it; each nesting shifts it by exactly one `--sidebar-menu-indent`: 12 px on level 1 for all four row types, 40 px on level 2.
+- **The rail descends from that column** (`--sidebar-menu-rail-x` = `var(--spacing-sm)`): the elbow is borders, never a glyph or SVG, on the row's `::before` (`w-(--spacing-sm) h-4 -left-(--spacing-sm) border-l border-b border-(--border-default) rounded-bl-(--shape-control)`), the continuation on `::after`, hidden on `:last-child`. It spans `--sidebar-menu-indent - --sidebar-menu-rail-x` to the child **row's left edge**: **the rail lives in the gutter, never under a row.** Its tokens never vary by breakpoint (no `--spacing-lg` / `--spacing-xl`).
+- **No icon, no icon box** (else the label leaves the column).
+- Hover and active are `::before` / `::after` **ghost layers** ([`component-states.md`](../contributing/rules/component-states.md)): no `transition-colors` on the row root, no `background-color` swap dropping the selected fill.
+- `chevron-down` expands in place, `chevron-right` replaces the menu; a **group title has no affordance** and never folds.
+- **Type is the `label` family:** rows `.text-label-md` (14 px) `var(--text-default)`; `Back` crumbs `.text-label-sm` `var(--text-muted)`, the current level `.text-label-sm` `var(--text-default)`, by colour, never a weight utility (no 12 px title role; OD-1217-3). Apart from the trail, the first-level group title is the **only** smaller, muted text (`.text-label-sm` `var(--text-muted)`, no overline); depth below shows through indent and rail, never a smaller level, one label class in both render branches.
+- **A row's destination is `href` only**; `path`, `to`, `url`, `route` are ignored (the row renders a button). Root `path` is the drill stack (`v-model:path`).
+- **Vue Router:** path in `href` (`router.resolve(to).href` if named), `@navigate` as `(event, node) => { event.preventDefault(); router.push(node.href) }`, `active-key` from the route, so the row stays a real link. Skip `preventDefault` when `event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0`.
+- **Two levels at most:** level 1 is the root's rows, level 2 what one row owns (`type: 'drill'` or `'inline'`), never a third level or a **sibling group** after the row's group. A group title separates one level's siblings, never the children of a row in another group. The host header (site areas, console products switcher) is the level above. Deeper trees (the indent eats the rail) become level 1 drill rows (rule [`azion-ui-navigation-levels`](../rules/azion-ui-navigation-levels.md)).
+  - **Do:** a page with children is a level 1 drill row with an `href`; its level opens with `Overview`, then one group per kind of child.
+  - **Don't:** list its children as more level 1 groups (the docs site until 6.0: `Product UI` holding `Components`, then `Actions`, `Inputs`, … groups): no one can tell the owner.
+  - Data-driven mode warns in development on a level 1 group whose rows all route under another level 1 group's row (`/components/button` under `/components`), and on a level 2 row that owns children (a third level); level 2 groups are unchecked (a move would make a third level, so a site header's mega-menu column may list pages under another column's row). Hosts can test with `sidebarMenuShapeProblems` (`lib/menu-shape.ts`).
 
   ```ts
-  // Do: the children live in the drill level of the row that owns them
-  const groups = [
-    {
-      label: 'Product UI',
-      items: [
-        { id: '/product-ui', label: 'Get started', href: '/product-ui' },
-        {
-          id: 'level:/components',
-          label: 'Components',
-          href: '/components',
-          type: 'drill',
-          groups: [
-            { items: [{ id: '/components', label: 'Overview', href: '/components' }] },
-            { label: 'Actions', items: [{ id: '/components/button', label: 'Button', href: '/components/button' }] },
-            { label: 'Inputs', items: [{ id: '/components/input', label: 'Input', href: '/components/input' }] }
-          ]
-        }
-      ]
-    }
-  ]
+  // Do: children in the drill level of the row owning them
+  const groups = [{ label: 'Product UI', items: [
+    { id: '/product-ui', label: 'Get started', href: '/product-ui' },
+    { id: 'level:/components', label: 'Components', href: '/components', type: 'drill', groups: [
+      { items: [{ id: '/components', label: 'Overview', href: '/components' }] },
+      { label: 'Actions', items: [{ id: '/components/button', label: 'Button', href: '/components/button' }] },
+      { label: 'Inputs', items: [{ id: '/components/input', label: 'Input', href: '/components/input' }] }
+    ] }
+  ] }]
 
-  // Don't: the children of "Components" listed as sibling groups after its group
+  // Don't: "Components" children as sibling groups after its group
   const flattened = [
-    {
-      label: 'Product UI',
-      items: [
-        { id: '/product-ui', label: 'Get started', href: '/product-ui' },
-        { id: '/components', label: 'Components', href: '/components' }
-      ]
-    },
-    { label: 'Actions', items: [{ id: '/components/button', label: 'Button', href: '/components/button' }] },
-    { label: 'Inputs', items: [{ id: '/components/input', label: 'Input', href: '/components/input' }] }
+    { label: 'Product UI', items: [{ id: '/components', label: 'Components', href: '/components' }] },
+    { label: 'Actions', items: [{ id: '/components/button', label: 'Button', href: '/components/button' }] }
   ]
   ```
 
-- Past two levels the indent also eats the rail's readable width; restructure a deeper tree into drill rows on level 1 instead of nesting.
-- A drill row navigates **on its one activation**, not through a second target. Splitting the row into a link plus a drill affordance is what costs a second tab stop and nests interactive elements: that shape stays rejected. Instead the single button both pushes the level and emits `navigate`, so the consumer routes to the level's landing page as it opens: one target, one tab stop, and the user never opens a second-level menu while still looking at the page they came from. The landing page is still the first item inside the level, so the level reads complete on its own.
+- A drill row navigates **on its one activation**: one button pushes the level and emits `navigate` to its landing page, which stays the level's first item so it reads complete. Never a link plus drill affordance (two tab stops, nested interactive elements).
 
 ## Usage
 
-`Sidebar` already renders the `<nav>` landmark, so the menu inside it gives up **both** halves of
-its own: `role="presentation"` suppresses the nested landmark, and the accessible name goes with it
-(the component drops `aria-label` on its own: a presentational element takes no name). In a host
-that is _not_ a landmark (a drawer, a plain `<div>`) drop the `role` and keep `aria-label`, which
-is the shape every story below uses.
+In `Sidebar` (the `<nav>` landmark) the menu takes `role="presentation"`, so no `aria-label`; in a non-landmark host (a drawer, a `<div>`) keep `aria-label`, no `role` (every example does).
 
 ```vue
 <script setup>
@@ -140,47 +109,21 @@ is the shape every story below uses.
   <Sidebar aria-label="Console">
     <SidebarMenu role="presentation">
       <SidebarMenu.Back />
-
       <SidebarMenu.Group label="User agents">
-        <SidebarMenu.Item
-          label="End User"
-          icon="az az-user"
-          href="/end-user"
-          active
-        />
-        <SidebarMenu.Item
-          label="Web Browser"
-          icon="az az-domains"
-          href="/web-browser"
-        />
+        <SidebarMenu.Item label="End User" icon="az az-user" href="/end-user" active />
+        <SidebarMenu.Item label="Web Browser" icon="az az-domains" href="/web-browser" />
       </SidebarMenu.Group>
-
       <SidebarMenu.Group label="Azion platform">
         <SidebarMenu.Sub default-open>
-          <SidebarMenu.SubTrigger
-            label="Getting started"
-            icon="az az-book"
-            type="inline"
-          />
+          <SidebarMenu.SubTrigger label="Getting started" icon="az az-book" type="inline" />
           <SidebarMenu.SubContent>
-            <SidebarMenu.Item
-              label="Installation"
-              href="/docs/install"
-            />
+            <SidebarMenu.Item label="Installation" href="/docs/install" />
           </SidebarMenu.SubContent>
         </SidebarMenu.Sub>
-
         <SidebarMenu.Sub>
-          <SidebarMenu.SubTrigger
-            label="Settings"
-            icon="az az-settings"
-            type="drill"
-          />
+          <SidebarMenu.SubTrigger label="Settings" icon="az az-settings" type="drill" />
           <SidebarMenu.SubContent>
-            <SidebarMenu.Item
-              label="General"
-              href="/settings/general"
-            />
+            <SidebarMenu.Item label="General" href="/settings/general" />
           </SidebarMenu.SubContent>
         </SidebarMenu.Sub>
       </SidebarMenu.Group>
@@ -189,16 +132,7 @@ is the shape every story below uses.
 </template>
 ```
 
-Tree-shaking alternative: the standalone root plus each sub-component from its own entry (no
-`Object.assign` compound pulled in):
-
-```vue
-<script setup>
-  import SidebarMenu from '@aziontech/ui/sidebar-menu-root'
-  import SidebarMenuGroup from '@aziontech/ui/sidebar-menu-group'
-  import SidebarMenuItem from '@aziontech/ui/sidebar-menu-item'
-</script>
-```
+Tree-shaking: `@aziontech/ui/sidebar-menu-root` and each part's own entry (`@aziontech/ui/sidebar-menu-group`, …).
 
 ## Sub-components
 
@@ -383,10 +317,10 @@ say) can persist the list and hand it back, which per-sub local state cannot sur
 
 ## v-model
 
-| Model              | Type       | Default | Emits             | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------------ | ---------- | ------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `v-model:path`     | `string[]` | `[]`    | `update:path`     | `v-model:path` — the drill stack as ancestor node ids, outermost first. Empty at the root level. **Persist it when the host remounts** (and always when a drill row navigates, which remounts the shell in most routers) or the level closes on the very navigation that opened it. A stack supplied this way is restored **with its label, its trigger, and its entrance**: every drill sub announces the first two to the root when its trigger mounts (not only when pushed), so the restored level still names itself in the a11y tree, `SidebarMenu.Back` can still name it as a destination from a deeper level, and popping still returns focus to the row that owns it; and the level _arrives_ rather than simply being there — see the restored-level row in Motion. |
-| `v-model:openKeys` | `string[]` | `[]`    | `update:openKeys` | `v-model:openKeys` — ids of the inline subs currently open. Persist it when the host remounts, or expansion resets and one sub appearing to close another.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Model              | Type       | Default | Emits             | Notes |
+| ------------------ | ---------- | ------- | ----------------- | ----- |
+| `v-model:path`     | `string[]` | `[]`    | `update:path`     | Drill stack as ancestor node ids, outermost first; empty at the root. **Persist it across host remounts, and always when a drill row navigates** (most routers remount the shell then), or the level closes on the navigation that opened it. A supplied stack is restored **with label, trigger and entrance**: each drill sub registers both on trigger mount, so the level names itself, `Back` names it, pop refocuses its row, and it _arrives_ (restored-level row in Motion). |
+| `v-model:openKeys` | `string[]` | `[]`    | `update:openKeys` | Ids of the open inline subs. Persist it across remounts, or expansion resets and one sub appears to close another. |
 
 ## Events
 
@@ -409,27 +343,16 @@ say) can persist the list and hand it back, which per-sub local state cannot sur
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `current page` (the `active` prop), `disabled`
-- `data-state` values: `open` | `closed`, on `Sub`, `SubTrigger` and `SubContent`. A `Group` has none: it never closes.
-- `data-type` values: `inline` | `drill`, on `SubTrigger` and `SubContent`. On a trigger they sit on its root, which is always the row **box** holding its label control and its arrow.
-- `data-active` mirrors the `active` prop on `SidebarMenu.Item` (on the `li` and on its link or button, which also carries `data-disabled` and, with an `icon`, `data-icon`; the row styles switch on these, not on class bindings)
-- `data-disabled` mirrors the `disabled` prop on `SidebarMenu.Item` and `SubTrigger` (on the row box and on its label alike, so a test can read it from either)
-- `data-level` on `SubContent`: nesting depth, drives the indent step
-- `data-motion` values: `push` | `pop` | `none`, on a drill level, so the direction of the slide is a Tailwind `data-[motion=…]` variant instead of a `:class` ternary (see Motion)
-- Filtered: while `SidebarMenuFilter` holds a query, the current level renders only the matching rows (of the level, or of the whole tree grouped by path when the scope is `Everywhere`), and its `ListState` announces the count or shows `No matches` (see the Filter sub-component)
-- `data-node-id` on a `Sub` rendered from `groups`: carries the `SidebarMenuNode.id` so `update:path` reports real node ids rather than generated ones
-- Empty: `groups` is `[]` and the `default` slot is empty: the root renders nothing; the empty
-  message belongs to the host shell, not the menu.
-- Not states of this component: `loading`, `error`, `readonly` and `invalid`. The menu draws a tree
-  it is handed and fetches nothing, so a host that loads its tree draws its own placeholder rows
-  (`Skeleton`) and its own failure; a navigation row is never read-only or invalid, only `disabled`.
-- Icon rail: inside a `Sidebar` collapsed with `collapsible="icon"` (read from the sidebar context
-  with `inject(SidebarInjectionKey, null)`; a menu anywhere else is unaffected), `SidebarMenu.Item` carries
-  `data-rail`, centres its icon in a 32 px box, renders its label screen-reader-only and shows it in
-  a `Tooltip`, and drops its tag; a `SidebarMenu.Item` without an icon and an
-  inline `SubTrigger` (which never has an icon) are hidden, an inline `SubContent` is hidden, a
-  `Group` title becomes screen-reader-only (it still names the section), and a drill `SubTrigger`
-  shows its icon in a `Tooltip` with no arrow: activating it expands the sidebar, then pushes its
-  level.
+- `data-state`: `open` | `closed` on `Sub`, `SubTrigger`, `SubContent` (never on `Group`).
+- `data-type`: `inline` | `drill` on `SubContent` and the `SubTrigger` row box.
+- `data-active` / `data-disabled` mirror `active` / `disabled` on `SidebarMenu.Item` (on the `li` and its link or button, plus `data-icon` with an `icon`; the row styles switch on these, not on class bindings), and `data-disabled` on the `SubTrigger` row box and label.
+- `data-level` on `SubContent`: nesting depth for the indent step.
+- `data-motion`: `push` | `pop` | `none` on a drill level, so the slide direction is a `data-[motion=…]` variant, not a `:class` ternary (see Motion).
+- Filtered: with a `SidebarMenuFilter` query the level shows only matches (or the whole tree's, grouped by path, with scope `Everywhere`); `ListState` announces the count or shows `No matches` (see Sub-components, Filter).
+- `data-node-id` on a `Sub` from `groups`: its `SidebarMenuNode.id`, reported by `update:path`.
+- Empty (`groups` `[]`, empty slot): renders nothing; the message belongs to the host.
+- Not states: `loading`, `error`, `readonly`, `invalid`. The menu fetches nothing: a loading host draws its own `Skeleton` rows and failure; a row is only ever `disabled`.
+- Icon rail (only in a `Sidebar` with `collapsible="icon"`, via `inject(SidebarInjectionKey, null)`; no effect elsewhere): `SidebarMenu.Item` carries `data-rail`, its icon centred in a 32 px box, no tag, its label a visually hidden name repeated by a `Tooltip` (hover and focus, toward the inline end, `left` under `rtl`, with the row's `lang`; R4-BA-4). Icon-less `Item`s and inline `SubTrigger`s and `SubContent`s hide; a `Group` title goes screen-reader-only; a drill `SubTrigger` shows its icon in a `Tooltip`, no arrow, and expands the sidebar, then pushes its level.
 
 ## Motion & Animations
 
@@ -580,65 +503,62 @@ and the Figma row height), and its `rounded-lg` (8 px) becomes `var(--shape-cont
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: the theme's `focus-ring` utility (a 2 px ring in `var(--ring-color)`, browser outline off) with `focus-visible:ring-offset-2` on every row (`SidebarMenu.Item`, `SubTrigger`, `Back`), the menu-row standard of [`styling.md`](../contributing/rules/styling.md); the arrow button inside an inline `SubTrigger` keeps `ring-offset-1` so its ring stays inside the row. The offset colour is handed down by the host through `focus-visible:ring-offset-[var(--sidebar-menu-ring-offset,var(--bg-canvas))]` (`Sidebar` sets `--sidebar-menu-ring-offset` to its own surface, mirroring the existing `--sidebar-menu-item-ring-offset` pattern).
-- Keyboard map: `Tab` / `Shift+Tab` move between rows; `Enter`/`Space` activates a row, toggles an inline `Sub`, or pushes a drill level; `ArrowRight` expands a collapsed inline `Sub` or pushes a drill level; `ArrowLeft` collapses an expanded inline `Sub`, or pops one drill level when the current level is not the root; `Escape` pops one drill level. In the `SidebarMenuFilter` field: `Escape` clears a non-empty query before it pops anything, `ArrowLeft` / `ArrowRight` move the caret, `ArrowDown` moves to the first row shown, `Enter` with a query activates the first matching row; the field is named `Filter <level>`, the picker button `Go to another section`, the scope switch `Search scope`, and the result count is announced through `ListState`.
+- Visible focus: the theme's `focus-ring` utility (a 2 px ring in `var(--ring-color)`, browser outline off) with `focus-visible:ring-offset-2` on every row (`SidebarMenu.Item`, `SubTrigger`, `Back`), the menu-row standard of [`styling.md`](../contributing/rules/styling.md); the arrow button inside an inline `SubTrigger` keeps `ring-offset-1` so its ring stays inside the row. The offset colour is handed down by the host through `focus-visible:ring-offset-[var(--sidebar-menu-ring-offset,var(--bg-canvas))]` (`Sidebar` sets `--sidebar-menu-ring-offset` to its surface, like `--sidebar-menu-item-ring-offset`).
+- Keyboard map: `Tab` / `Shift+Tab` move between rows; `Enter`/`Space` activates a row, toggles an inline `Sub` or pushes a drill level; `ArrowRight` expands a collapsed inline `Sub` or pushes a drill level; `ArrowLeft` collapses an expanded inline `Sub`, or pops one drill level below the root; `Escape` pops one drill level. In the `SidebarMenuFilter` field: `Escape` clears a non-empty query before popping, `ArrowLeft` / `ArrowRight` move the caret, `ArrowDown` goes to the first row shown, `Enter` with a query activates the first match.
 - ARIA:
-  - The root renders a plain container with `role="navigation"` and `aria-label` from `ariaLabel`. It does **not** render `<nav>`: the menu is injected into a host that may already be a `<nav>` landmark (`Sidebar` is), and nesting landmarks duplicates them in the landmark list. When the host provides the landmark, the consumer suppresses the role by passing `role="presentation"`, and **the name goes with the role**: the root renders no `aria-label` under `role="presentation"` / `"none"`, because ARIA prohibits naming a presentational element and the a11y tree drops the name anyway. The consumer therefore suppresses the landmark with one attribute rather than remembering to unset `ariaLabel` as well.
-  - `Group` is a `<section>` named by its title through `aria-labelledby` (id from `useId()`), or by `aria-label` when there is no visible title. It exposes **no** `aria-expanded` and contains no control: the title is text.
-  - An inline `SubTrigger` puts `aria-expanded` + `aria-controls` on **whichever control expands the children** (its arrow when an `href` makes the label a link, the label itself otherwise) and never on both. When the label owns them the arrow is `aria-hidden` + `tabindex="-1"`: a redundant pointer target, not a second announced control. An announced arrow is named `Expand <label>` / `Collapse <label>`, so the state is given twice over: by the name it moves to and by `aria-expanded`.
-  - A drill `SubTrigger` carries **no** `aria-expanded` on any control: it replaces the view rather than expanding one. An announced drill arrow is named `Open <label> menu`. On push, focus moves to the last crumb of the level's `Back` trail and the pushed `<ul>` takes `aria-label` from the trigger's label; on pop, focus returns to whichever control pushed it. A level that is not current carries **both `aria-hidden` and `inert`** while it is still mounted for the slide, so it leaves the accessibility tree and the tab order together (the pattern Kumo's `SlidingViews` uses).
-  - `Back` is a `<nav aria-label="Menu path">` with an ordered list: each crumb is a `<button>` named by its visible text (2.5.3 Label in Name), the separators are `aria-hidden`, and the current level carries `aria-current="location"`. In the icon rail it is one `<button>` named `Back to <level>`.
-  - With an `href`, `Back` is an `<a href>` instead, named the same way by its visible text: a native link, so `Enter` follows it and `Space` does not (the button's `Enter` / `Space` pop does not apply), and it is in the tab order at the root level as at a drilled one. It carries no `aria-current`, because it never points at the page the reader is on.
-  - An active `SidebarMenu.Item` rendered as an anchor carries `aria-current="page"`; a disabled row carries `aria-disabled` and is removed from the tab order.
-  - In a sidebar icon rail every visible row keeps its label as its accessible name (visually hidden, not removed); the `Tooltip` repeats it on hover and focus toward the inline end (`left` under `rtl`), and takes the row's `lang`, so the rail tooltip of an English-only row on a translated page is marked too (R4-BA-4).
-  - A row whose label is in another language than the page (an English-only area named in a translated menu) sets `lang` on `SidebarMenu.Item` / `SidebarMenu.SubTrigger`, or on its `SidebarMenuNode` in data-driven mode; the label element carries the `lang` attribute so a screen reader switches voice for that name only (3.1.2 Language of Parts).
-  - The connector rail and every chevron are `aria-hidden="true"`: decorative, and the indentation already conveys the hierarchy.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state. The rail (`var(--border-default)`, ≈1.5:1) is exempt: it is decorative and carries no information the indentation does not, so 1.4.11 does not apply.
+  - The root is a container with `role="navigation"` and `aria-label` from `ariaLabel`, never `<nav>` (its host may be a landmark). Under `role="presentation"` / `"none"` it renders no `aria-label`: **the name goes with the role**.
+  - `Group` is a `<section>` named by its title through `aria-labelledby` (`useId()`), or `aria-label` without a visible title. Its title is text: **no** `aria-expanded`, no control.
+  - An inline `SubTrigger` puts `aria-expanded` + `aria-controls` on **whichever control expands the children** (the arrow when an `href` makes the label a link, else the label), never both. When the label owns them, the arrow is `aria-hidden` + `tabindex="-1"` (a redundant pointer target); an announced one is `Expand <label>` / `Collapse <label>`.
+  - A drill `SubTrigger` has **no** `aria-expanded`: it replaces the view. Its announced arrow is `Open <label> menu`. Push focuses the last crumb of the `Back` trail and labels the pushed `<ul>` with the trigger's label; pop refocuses the pushing control. A non-current level still mounted for the slide carries **`aria-hidden` and `inert`** together, leaving the accessibility tree and tab order (Kumo's `SlidingViews` pattern).
+  - `Back` is a `<nav aria-label="Menu path">` with an ordered list: each crumb a `<button>` named by its visible text (2.5.3 Label in Name), separators `aria-hidden`, the current level `aria-current="location"`. In the icon rail it is one `<button>` (`Back to <level>`). With an `href` it is an `<a href>` named by its text, tabbable at every level, no `aria-current`: `Enter` follows it, `Space` does not.
+  - An active `SidebarMenu.Item` anchor carries `aria-current="page"`; a disabled row carries `aria-disabled` and leaves the tab order.
+  - A label in another language sets `lang` on `SidebarMenu.Item` / `SidebarMenu.SubTrigger` (or its `SidebarMenuNode`), carried by the label element (3.1.2 Language of Parts).
+  - The connector rail and chevrons are `aria-hidden="true"`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state. The rail (`var(--border-default)`, ≈1.5:1) is decorative, adding nothing the indentation lacks, so 1.4.11 does not apply.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
-- Touch target: rows are 32 px tall on a fine pointer, matching the Figma frame's `h-button-md` and the density a product navigation needs, and 44 px (`pointer-coarse:min-h-11`) on a coarse pointer, items and sub-menu triggers alike. Every target is full-row width (≥252 px), so all clear WCAG 2.5.8's 24×24 minimum. The Figma frame's 16×16 group toggle would have failed that minimum; it is moot here, because a group title is not a control at all.
+- Touch target: rows (items and sub-menu triggers) are 32 px on a fine pointer (the Figma `h-button-md`, product-navigation density) and 44 px (`pointer-coarse:min-h-11`) on a coarse one, full-row width (≥252 px), clearing WCAG 2.5.8's 24×24. The Figma 16×16 group toggle would have failed it; moot, as a group title is no control.
 - WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 
 - Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
-- Icons: directional item icons mirror (`directionalIconClass`); the sub-trigger chevron and the `SidebarMenuBack` chevron mirror (`rtl:-scale-x-100`); the trail separators are directional glyphs the stylesheet mirrors, so the trail reads right to left.
-- Keyboard: `ArrowRight` opens a submenu and `ArrowLeft` closes it (and goes back from a drilled-in panel), swapped under `dir="rtl"` (`logicalArrowKey`).
-- Motion: drill-in panels and pop-out submenus slide toward the end (`rtl:` variants flip every `translate-x`).
-- User data: row labels are the consumer's text and inherit the page direction; a label in another script than the page sets `lang` on its row (see Accessibility). The level label inside the scope switch's `In {label} · {count}` is wrapped in Unicode isolates (U+2068 … U+2069), so a label in the other direction cannot reorder the count. The path titles of the Everywhere results join labels with ` / `, which points neither way.
+- Icons: directional item icons (`directionalIconClass`), the sub-trigger and `SidebarMenuBack` chevrons (`rtl:-scale-x-100`) and the trail separators (directional glyphs, by the stylesheet) mirror.
+- Keyboard: the `ArrowRight` / `ArrowLeft` roles in Accessibility swap under `dir="rtl"` (`logicalArrowKey`).
+- Motion: drill panels and submenus slide toward the end (`rtl:` variants flip every `translate-x`).
+- User data: labels inherit the page direction. `In {label} · {count}` wraps the label in Unicode isolates (U+2068 … U+2069) so it cannot reorder the count; Everywhere path titles join labels with ` / `, which points neither way.
 
 ## Internationalization
 
-Built-in strings live in the `sidebarMenu` namespace (`src/locales/<bcp47>/sidebar-menu.ts`, en, pt-BR and es); each is a fallback, never a literal in the markup.
+Built-in strings live in the `sidebarMenu` namespace (`src/locales/<bcp47>/sidebar-menu.ts`, en, pt-BR and es); each is a fallback, never a literal in the markup. "Unlabeled" means a row with no label text.
 
-| Key                         | English             | Used for                                                       | Override                |
-| --------------------------- | ------------------- | -------------------------------------------------------------- | ----------------------- |
-| `sidebarMenu.label`         | `Menu`              | accessible name of the root when `ariaLabel` is empty          | `ariaLabel`             |
-| `sidebarMenu.back`          | `Back`              | the rail or link `SidebarMenu.Back` with no destination name   | the `Back` default slot |
-| `sidebarMenu.path`          | `Menu path`         | accessible name of the `SidebarMenu.Back` trail                | —                       |
-| `sidebarMenu.backTo`        | `Back to {label}`   | the rail or link `SidebarMenu.Back` naming its destination     | the `Back` default slot |
-| `sidebarMenu.open`          | `Open submenu`      | announced drill arrow of a row with no label text              | the row `label`         |
-| `sidebarMenu.openNamed`     | `Open {label} menu` | announced drill arrow                                          | the row `label`         |
-| `sidebarMenu.expand`        | `Expand`            | announced inline arrow, collapsed, of a row with no label text | the row `label`         |
-| `sidebarMenu.expandNamed`   | `Expand {label}`    | announced inline arrow, collapsed                              | the row `label`         |
-| `sidebarMenu.collapse`      | `Collapse`          | announced inline arrow, expanded, of a row with no label text  | the row `label`         |
-| `sidebarMenu.collapseNamed` | `Collapse {label}`  | announced inline arrow, expanded                               | the row `label`         |
-| `sidebarMenu.filterPlaceholder` | `Filter…`       | placeholder of the `SidebarMenuFilter` field                   | `placeholder`           |
-| `sidebarMenu.filterNamed`   | `Filter {label}`    | accessible name of the `SidebarMenuFilter` field               | —                       |
-| `sidebarMenu.switchLevel`   | `Go to another section` | accessible name of the `SidebarMenuFilter` level picker    | —                       |
-| `sidebarMenu.filterScope`   | `Search scope`      | accessible name of the `SidebarMenuFilter` scope switch        | —                       |
-| `sidebarMenu.filterScopeLevel` | `In {label} · {count}` | scope option for the current level                     | —                       |
-| `sidebarMenu.filterScopeAll` | `Everywhere · {count}` | scope option for the whole tree                          | —                       |
+| Key | English | Used for | Override |
+| --- | --- | --- | --- |
+| `sidebarMenu.label` | `Menu` | root name when `ariaLabel` is empty | `ariaLabel` |
+| `sidebarMenu.back` | `Back` | rail or link `Back`, no destination name | `Back` default slot |
+| `sidebarMenu.path` | `Menu path` | name of the `Back` trail | — |
+| `sidebarMenu.backTo` | `Back to {label}` | rail or link `Back` naming its destination | `Back` default slot |
+| `sidebarMenu.open` | `Open submenu` | drill arrow, unlabeled | row `label` |
+| `sidebarMenu.openNamed` | `Open {label} menu` | drill arrow | row `label` |
+| `sidebarMenu.expand` | `Expand` | collapsed inline arrow, unlabeled | row `label` |
+| `sidebarMenu.expandNamed` | `Expand {label}` | collapsed inline arrow | row `label` |
+| `sidebarMenu.collapse` | `Collapse` | expanded inline arrow, unlabeled | row `label` |
+| `sidebarMenu.collapseNamed` | `Collapse {label}` | expanded inline arrow | row `label` |
+| `sidebarMenu.filterPlaceholder` | `Filter…` | filter placeholder | `placeholder` |
+| `sidebarMenu.filterNamed` | `Filter {label}` | filter field name | — |
+| `sidebarMenu.switchLevel` | `Go to another section` | filter level picker name | — |
+| `sidebarMenu.filterScope` | `Search scope` | filter scope switch name | — |
+| `sidebarMenu.filterScopeLevel` | `In {label} · {count}` | scope option, current level | — |
+| `sidebarMenu.filterScopeAll` | `Everywhere · {count}` | scope option, whole tree | — |
 
-- Formatting: the counts in the scope switch are formatted with `Intl.NumberFormat` in the provider's locale (`formatNumber` of `useLocale`). A row's `tagValue` is shown as given; a count in it is formatted by the consumer with `Intl.NumberFormat`.
-- Language of parts: a row's `lang` (or `SidebarMenuNode.lang`) marks a label in another language than the page.
+- Formatting: scope counts use `formatNumber` of `useLocale` (provider locale); `tagValue` shows as given, so the consumer formats its counts; both with `Intl.NumberFormat`.
 
 ## Responsive
 
-- Container queries: none. The menu has no breakpoints of its own: it fills the width its host gives it, and every row is full width.
-- Narrow host: labels truncate on one line with an ellipsis; inside a `Sidebar` collapsed to its icon rail (`collapsible="icon"`) the rows draw their icon alone, with the label in a `Tooltip` (see States).
-- Touch: rows are 32 px tall on a fine pointer and 44 px (`pointer-coarse:min-h-11`) on a coarse one, full-row width; the hover ghost layer has no touch-only meaning, and the rail tooltip also opens on focus.
-- Reflow: no horizontal scroll at 320 px and 200 % zoom; the indent is two fixed steps at most (two levels), so a nested label keeps its width.
-- Scope switch: a `fluid` `ToggleGroup` that shares the filter's width between its two options; a long `In <level> · <n>` wraps inside its option (`ToggleGroup` labels break anywhere) and never scrolls sideways. Its options take `ToggleGroup`'s own touch target, 44 px on a coarse pointer.
+- Container queries: none; the menu and every row fill the host's width.
+- Narrow host: labels truncate on one line with an ellipsis (icon rail: States).
+- Touch: rows are 32 px on a fine pointer, 44 px (`pointer-coarse:min-h-11`) on a coarse one, full width; the hover ghost layer has no touch meaning.
+- Reflow: no horizontal scroll at 320 px and 200 % zoom; at most two fixed indent steps, so a nested label keeps its width.
+- Scope switch: a `fluid` `ToggleGroup` splitting the filter's width; a long `In <level> · <n>` wraps in its option, never scrolling sideways; options keep its 44 px coarse-pointer target.
 
 ## Performance
 

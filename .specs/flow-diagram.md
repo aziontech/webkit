@@ -3,18 +3,18 @@ name: flow-diagram
 category: data
 structure: composition
 status: implemented
-spec_version: 18
+spec_version: 19
 template: 2
-checksum: 71f2a816b0ff733a14f3c5f10ad543d3872767da8246889cf8d37fc63f8961cb
+checksum: f81ee1ed5af0088d503b19a0ced1b2843b9361d86880e3adb45983be47c13f25
 created: 2026-06-25
-last_updated: 2026-12-09
+last_updated: 2026-12-19
 ---
 
 # FlowDiagram — Component Spec
 
 ## Purpose
 
-The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 2026-12-03): a request path, a deployment topology and a whole customer architecture are the same component. **Data mode** (`nodes` + `edges`, optional `groups`): edges set the columns, groups frame nodes in clouds, regions and clusters, and each node renders the richest card its data allows (type icon, status, metrics, details, bind controls, the `actions` slot). The reader can select a node to light its path, the page can light one with `highlightedKeys`, and `show-controls` adds a Graph and List switch, zoom and group toggles. **Composed mode**: hand-written parts in the default slot. `orientation="responsive"` draws the graph when the whole row fits at 80% zoom or the box is at least 64rem wide, and a list (each node says what it connects to) otherwise.
+The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 2026-12-03): a request path, a deployment topology and a whole customer architecture are the same component. **Data mode** (`nodes` + `edges`, optional `groups`): edges set the columns, groups frame nodes in clouds, regions and clusters, and each node renders the richest card its data allows (type icon, status, metrics, details, bind controls, the `actions` slot). The reader can select a node to light its path, the page can light one with `highlightedKeys`, and `show-controls` adds a Graph and List switch, zoom and group toggles. **Composed mode**: hand-written parts in the default slot.
 
 ## When to use
 
@@ -22,7 +22,7 @@ The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 202
 - A deployment or service topology with status, metrics, details and bind controls.
 - A whole customer architecture: users, devices and attackers, Azion, then clouds, runtimes and data (pattern `azion-ui-architecture-maps`).
 - An attack path or a request path lit inside a larger architecture (`highlightedKeys`, `step`).
-- A screen where people add or remove resources on the diagram (`actions` and `group-actions` slots).
+- A screen where people add or remove resources on it (`actions`, `group-actions` slots).
 
 ## When NOT to use
 
@@ -40,7 +40,7 @@ The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 202
 - Join adjacent columns; an edge that skips a column can cross it.
 - Put timing or failure on the edge (`label`, `severity`) when the hop failed, on the node when the resource did.
 - Use `orientation="horizontal"` for fixed-size scenes and mock-ups.
-- Set `:show-ports="false"` on a diagram a reader only views, such as a request path on an error page, so it draws no editor-style port squares.
+- Set `:show-ports="false"` on a view-only diagram (a request path on an error page) so it draws no editor-style port squares.
 - A one-resource slot puts `flow-diagram-bind` in the `actions` slot.
 
 ## Usage
@@ -50,14 +50,10 @@ The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 202
   import FlowDiagram from '@aziontech/ui/flow-diagram'
 
   const nodes = [
-    { id: 'you', title: 'You', description: 'Browser', status: 'Working', severity: 'success' },
-    { id: 'azion', title: 'Azion', description: 'San Francisco, US', status: 'Working', severity: 'success' },
-    { id: 'application', title: 'Application', description: 'api.example.com', status: 'Error', severity: 'danger' }
+    { id: 'you', title: 'You', description: 'Browser' },
+    { id: 'azion', title: 'Azion', status: 'Working', severity: 'success' }
   ]
-  const edges = [
-    { from: 'you', to: 'azion', label: '18 ms' },
-    { from: 'azion', to: 'application', label: '502', severity: 'danger' }
-  ]
+  const edges = [{ from: 'you', to: 'azion', label: '18 ms' }]
 </script>
 
 <template>
@@ -67,40 +63,16 @@ The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 202
     <FlowDiagram.Node>Commit</FlowDiagram.Node>
     <FlowDiagram.Group label="Checks">
       <FlowDiagram.Node>Unit tests</FlowDiagram.Node>
-      <FlowDiagram.Node>Lint</FlowDiagram.Node>
     </FlowDiagram.Group>
-    <FlowDiagram.Node>
-      <FlowDiagram.Header icon="az az-upload" eyebrow="Deploy" status="Running" severity="info" />
-      <FlowDiagram.Title href="#deploy">production</FlowDiagram.Title>
-      <FlowDiagram.Footer>
-        <FlowDiagram.Item label="Regions">38 of 120</FlowDiagram.Item>
-      </FlowDiagram.Footer>
-    </FlowDiagram.Node>
   </FlowDiagram>
 </template>
 ```
 
-**Three ways in** (decision RV-F2-1, rule `azion-ui-content-channels`). The same data renders from a docs page and from the site's page JSON:
+The full request path, with a failed hop, is `request-path.vue`; a composed card with `FlowDiagram.Header`, `Title`, `Description`, `Footer` and `Item` is `composed.vue`.
 
-```mdx
-<FlowDiagram
-  aria-label="Request path"
-  nodes={[{ "id": "you", "title": "You" }, { "id": "azion", "title": "Azion" }]}
-  edges={[{ "from": "you", "to": "azion", "label": "18 ms" }]}
-/>
-```
+**Three ways in** (decision RV-F2-1, rule `azion-ui-content-channels`): the same data renders in Vue, in Markdown (data mode only, `<FlowDiagram aria-label="…" nodes={[…]} edges={[…]} />`; the composed parts stay Vue; `DocMarkdown` loads it as an async chunk; `markdown.vue`) and in page JSON as the `FlowDiagram` scene of a band (`scenes.scene` with `component: "FlowDiagram"` and its `nodes` and `edges` props, such as on `console-showcase-section` with `variant: "diagram"`), never an `_id` of its own (`page-entry.vue`, `page-entry.json`).
 
-```json
-{
-  "_id": "console-showcase-section",
-  "props": { "variant": "diagram", "title": "Every request takes the shortest path" },
-  "scenes": { "scene": { "component": "FlowDiagram", "props": { "nodes": [], "edges": [] } } }
-}
-```
-
-Markdown takes the data mode only (the composed parts stay Vue); `DocMarkdown` loads the diagram as an async chunk. On the site the diagram is the `FlowDiagram` scene inside a band, never an `_id` of its own.
-
-The root is also published standalone as `@aziontech/ui/flow-diagram-root`, and every part as `@aziontech/ui/flow-diagram-<part>`. The data-mode card is loaded as a lazy chunk, so a composed diagram never downloads it.
+The data-mode card is a lazy chunk, so a composed diagram never downloads it.
 
 ## Sub-components
 
@@ -135,11 +107,11 @@ Types: `FlowDiagramNodeData = { id; title?; type?; group?; count?; badge?; eyebr
 
 ## v-model
 
-- **`v-model:openKeys`**: `string[]`, no default. Ids of the open groups and of the nodes whose details are open. Unbound, every group starts open and every node's details closed; bound, it lists exactly what is open.
+- **`v-model:openKeys`**: `string[]`, no default. Ids of the open groups and open node details; unbound, every group starts open and every detail closed; bound, it lists exactly what is open.
 - **`v-model:selectedKey`**: `string | null`, default `null`. The node the reader selected; its path lights and the rest fades.
-- **`v-model:orientation`**: `'horizontal' | 'vertical' | 'responsive'`, default `'responsive'`. Lays the steps out as a graph (row), a list (column), or a graph only when it fits; the Graph and List switch writes it.
-- **`v-model:positions`**: `Record<string, FlowDiagramNodePosition>`, default `{}`. Where people moved nodes, by node id, while `movable` is on. The component keeps no storage: the page saves the record (the Arrange example uses `localStorage`) and passes it back; Reset the layout in the controls writes `{}`, and Undo (or Control or Command and Z) takes back the last move (AM-12). While Snap to the grid is on, a moved node lands on the 16 px grid of the canvas, so its offset is whatever puts its corner on the grid (AM-13).
-- **`v-model:zoom`**: `number | null`, default `null`. The zoom factor of the graph, from 0.2 to 1.5; `null` fits the graph to its box. The zoom controls, the wheel, a pinch and the keys write it, and Fit the diagram writes `null`, so a page can keep the reader's zoom (AM-12).
+- **`v-model:orientation`**: `'horizontal' | 'vertical' | 'responsive'`, default `'responsive'`. A graph (row), a list (column), or a graph only when it fits; the Graph and List switch writes it.
+- **`v-model:positions`**: `Record<string, FlowDiagramNodePosition>`, default `{}`. Moved node offsets by node id while `movable` is on. The component stores nothing: the page saves and passes back the record (`arrange.vue` uses `localStorage`); Reset the layout writes `{}`, Undo takes back the last move (AM-12), and with Snap to the grid on a moved node's corner lands on the 16 px canvas grid (AM-13).
+- **`v-model:zoom`**: `number | null`, default `null`. The graph's zoom, 0.2 to 1.5; `null` fits it to its box (Fit the diagram writes `null`). The zoom controls, the wheel, a pinch and the keys write it, so a page can keep the reader's zoom (AM-12).
 
 ## Events
 
@@ -160,27 +132,24 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## States
 
-- List: `data-orientation`, `data-direction` (`row` or `column`, the layout in use), `data-align`, `data-uniform`, `data-labelled` (wider gap for edge labels), `data-stacked` (rail drawn, ports hidden), `data-show-ports` (present while `showPorts` is on; without it no port is drawn).
+- List: `data-orientation`, `data-direction` (`row` or `column`, the layout in use), `data-align`, `data-uniform`, `data-labelled` (wider gap for edge labels), `data-stacked` (rail drawn, ports hidden), `data-show-ports` (while `showPorts` is on; without it no port is drawn).
 - Node: `data-disabled`, `data-dashed`, `data-terminal`, `data-node-key`, `data-entry` / `data-exit` (ports show only where a connector attaches).
-- Data mode (`flow-diagram-map` part): `data-orientation`, `data-row` (graph drawn), `data-stacked` (list), `data-labelled` (wider gaps for edge labels), `data-align`. A data node (`data-map-id`, `data-slot="flow-diagram-node"`) carries `data-severity` (danger and warning tint the border), `data-selected` (accent outline), `data-faded` (muted border, title and icon), `data-disabled`, `data-dashed`, `data-state` for its details; an Azion node draws its icon on an orange tile (`flow-diagram-azion-tile`); `badge` is a primary `Tag`. A group (`flow-diagram-frame`, `data-state="open|closed"`, `data-type`, `data-dashed`) closes to its resource count and its worst status. Edges carry `data-severity`, `data-active`, `data-faded`, and a dash array when `dashed`; a `step` draws an orange numbered badge on the edge label.
-- Actions (AM-9, AM-11): the `actions` slot renders in a raised toolbar (`flow-diagram-title-actions`) on the card's top edge, at the end, so the title keeps the whole width and never wraps around the buttons. The toolbar is one bordered group, like an input group: its icon buttons lose their own border and radius, a `--border-default` divider separates them, and their focus ring is drawn inside. It shows only while the node is selected, while a control in it holds focus or while a bind is pending, never on hover, on every pointer; the graph's scroll area gains top room (`data-actionable`) so it is never clipped.
-- Selection (AM-11): a click anywhere on the card that is not a control selects the node (a press that moves 4 px or more is a drag or a text selection and selects nothing); the title button still toggles it. A click on the empty canvas, or Escape in the diagram outside the toolbar, clears the selection. A card that is not movable shows the pointer cursor.
+- Data mode (`flow-diagram-map` part): the list's `data-orientation`, `data-labelled` and `data-align`, with `data-row` (graph drawn) or `data-stacked` (list). A data node (`data-map-id`, `data-slot="flow-diagram-node"`) carries `data-severity` (danger and warning tint the border), `data-selected` (accent outline), `data-faded`, `data-disabled`, `data-dashed` and `data-state="open|closed"` for its details; an unbound bindable node (`Not bound`) and a pending bind are dashed. An Azion node draws its icon on an orange tile (`flow-diagram-azion-tile`); `badge` is a primary `Tag`. A group (`flow-diagram-frame`, `data-state="open|closed"`, `data-type`, `data-dashed`) closes to its resource count and worst status. Edges carry `data-severity` (connector in `--<severity>-mark`, default `--accent`), `data-active`, `data-faded`, and a dash array when `dashed`; a `step` draws an orange numbered badge on the edge label.
+- Actions (AM-9, AM-11): the `actions` slot renders in a raised toolbar (`flow-diagram-title-actions`) at the end of the card's top edge, so the title keeps the whole width. One bordered group like an input group (icon buttons lose border and radius, `--border-default` dividers, focus ring inside), it shows only while the node is selected, a control in it has focus or a bind is pending, never on hover, on any pointer; the scroll area gains top room (`data-actionable`) so it is never clipped.
+- Selection (AM-11): a click on the card outside its controls selects the node, unless the press moved 4 px or more (a drag or a text selection); the title button still toggles it. A click on the empty canvas, or Escape outside the toolbar, clears it. A card that is not movable shows the pointer cursor.
 - Icon (AM-11): a node icon sits on a 24 px tile (`flow-diagram-icon-tile`, `--bg-surface` with a `--border-default` border, `--border-muted` when faded); an Azion node keeps its orange tile.
-- Moving (AM-9): with `movable`, a graph node carries `data-movable` (grab cursor) and `data-moving` while dragged (raised, above the others); its place is a CSS `translate`, the connectors re-route in the next frame, and the diagram box grows to hold moved nodes. A move handle (`flow-diagram-move`, `az-move`) sits on the card's top edge. The list never moves nodes.
-- Title: every row is one small control high (`min-h-7`) with `--spacing-sm` of bottom padding, so a button in the `actions` slot sits as far from the divider below as the header text sits from the border above, and cards with and without controls keep the same anchor height (their connectors stay level).
-- Data card: `data-state="open|closed"`; an unbound bindable node is dashed with `Not bound`; a pending bind dashes it too.
-- Loading: `aria-busy`, skeleton cards, and `Loading the diagram` spoken through the page's one live region (`useAnnouncer`) when loading starts; no status region of its own. Empty: `EmptyState` unless the `empty` slot replaces it.
-- Load states (decision R1-L7-3, roadmap 1.11): loading, empty and a failed load share one box, at least 15 rem tall (`min-h-60` on the loading scroll area, `data-loading`, and on the state box), so a row of placeholder steps, the empty state and the failed state keep the same height and nothing moves when the diagram lands or fails; a loaded diagram keeps its own height. `loading` draws skeleton steps. Empty: no nodes and no composed steps draw the small `EmptyState` (Nothing is connected yet.) or the `empty` slot. A failed load (`error`, `data-error` on the root) is never shown as empty: in the same box, the `EmptyState` with `severity="danger"` (Couldn't load the diagram, the `error` message under it, `role="alert"`) and a secondary small Try again button when the consumer listens to `retry`; it wins over nodes and composed steps, and loading wins over it. Not enough data: one node is still a diagram, so there is no separate state. No match: the diagram has no filter or search of its own, so there is no no-match state; a page that filters nodes away passes no nodes and fills the `empty` slot with its no-match copy.
-- Edge `severity` colours the connector (`--<severity>-mark`); default `--accent`.
-- Scroll area (`__viewport`): `data-overflow-start` / `data-overflow-end` while content lies past that inline edge; it fades that edge and takes `tabindex="0"`, as it does whenever its content is taller than it.
-- Pan (AM-11): in the graph the viewport shows no scrollbar (`overflow-hidden`); a graph larger than its box carries `data-pannable` (grab cursor, `touch-action: pan-y`) and moves by dragging the empty canvas (`data-panning` while dragged, grabbing cursor), by a sideways swipe or Shift and the wheel, and by the arrow keys while the canvas holds focus. A vertical wheel scrolls the page. A press that moves 4 px or more is a pan, so its click never clears the selection. Dragging a node still moves the node (`movable`). The list keeps its native scroll.
-- Zoom (AM-11, AM-12): with `show-controls`, the graph zooms from one bordered group (`flow-diagram-zoom`, `role="group"` named Zoom): Zoom out, the level as a percentage (a button that resets to 100%, named Reset zoom plus the level), Zoom in, Fit the diagram and Zoom to the selected node (disabled until a node is selected; it zooms to at least 100% and scrolls the node into the centre); Zoom out and Zoom in are disabled at 20% and 150%. Control or Command and the wheel, a trackpad pinch or a two-finger pinch on a touch screen zooms around the pointer or between the fingers (`touch-action: pan-y` while the graph can zoom); `+`, `-` and `0` zoom around the centre while the canvas holds focus, Shift + 1 fits and Shift + 2 zooms to the selection. The point under the pointer stays where it was, and a zoom measures the graph again, so it pans as soon as it is larger than its box. Without `show-controls` (a figure) the graph never zooms from the wheel, a pinch or the keys. A node selected from outside (`v-model:selectedKey`) that lies outside the box is scrolled into view.
-- Controls (AM-12): the controls float over the bottom of the canvas (`flow-diagram-controls`, `pointer-events` only on the controls), and the canvas keeps a bottom inset (`data-controls`) so the last row can scroll clear of them: the Graph and List switch, the zoom group and, with `movable`, a second bordered group (`flow-diagram-arrange`, named Arrange) with Undo (disabled while there is nothing to undo), Snap to the grid (`aria-pressed`, on by default, AM-13), Reset the layout (disabled until a node moved) and Lock (`aria-pressed`; while on, nodes do not move, their move handles hide and Undo is disabled). Every control group sits at one height (32 px).
-- Margin (AM-13): with `show-controls`, the graph keeps a `--size-12` margin on every side of the canvas, counted when it fits, so a zoom or a pan never leaves a node cut at an edge and the last nodes can scroll clear of the controls and the minimap.
-- Menu (AM-13): with `show-controls`, a right click, Shift + F10, the Context Menu key or a long press on the graph opens a `ContextMenu` named Diagram actions (`__menu`). On a node or a frame it first lists that entry, under its name: Zoom to plus its name, Show or Hide its details (a node with details) or its group (a frame), and, with `movable`, Put plus its name back in place for a moved node. Then always Fit the diagram and Zoom to 100%, and with `movable` an Arrange group: Snap to the grid and Lock as checkbox rows, and Reset the layout once a node moved. The list and a diagram without controls keep the browser's own menu.
+- Moving (AM-9): with `movable`, a graph node carries `data-movable` (grab cursor) and `data-moving` while dragged (raised above the others); it moves by a CSS `translate`, connectors re-route in the next frame and the box grows to hold it. A move handle (`flow-diagram-move`, `az-move`) sits on the card's top edge. The list never moves nodes.
+- Title: rows are one small control high (`min-h-7`) with `--spacing-sm` bottom padding, so an `actions` button sits as far from the divider below as the header text from the border above, and every card keeps one anchor height (connectors stay level).
+- Load states (decision R1-L7-3, roadmap 1.11): loading, empty and failed share one box at least 15 rem tall (`min-h-60` on the loading scroll area, `data-loading`, and on the state box), so nothing moves when data lands or fails; a loaded diagram keeps its height. Loading: `aria-busy`, skeleton steps, `Loading the diagram` announced at start through the page's one live region (`useAnnouncer`), no status region of its own. Empty (no nodes, no composed steps): the small `EmptyState` (Nothing is connected yet.) or the `empty` slot. Failed (`error`, `data-error` on the root, never shown as empty): the `EmptyState` with `severity="danger"` (Couldn't load the diagram, the `error` message under it, `role="alert"`) and a small secondary Try again button when `retry` has a listener; it beats nodes and composed steps, and loading beats it. Not enough data: one node is a diagram (no separate state). It has no filter or search of its own, so no no-match state: a filtering page passes no nodes and puts its no-match copy in the `empty` slot.
+- Scroll area (`__viewport`): `data-overflow-start` / `data-overflow-end` while content lies past that inline edge, which it fades, and takes `tabindex="0"` then or whenever its content is taller than it.
+- Pan (AM-11): the graph viewport has no scrollbar (`overflow-hidden`); a graph larger than its box carries `data-pannable` (grab cursor, `touch-action: pan-y`) and pans by dragging the empty canvas (`data-panning`, grabbing cursor), a sideways swipe, Shift and the wheel, or the arrow keys. A vertical wheel scrolls the page; a press that moves 4 px or more is a pan and never clears the selection; dragging a node moves it (`movable`). The list scrolls natively.
+- Zoom (AM-11, AM-12): with `show-controls`, a bordered group (`flow-diagram-zoom`, `role="group"` named Zoom): Zoom out (disabled at 20%), the level (a button named Reset zoom plus the level, back to 100%), Zoom in (disabled at 150%), Fit the diagram, and Zoom to the selected node (disabled with no selection; zooms to at least 100%, node centred). Control or Command and the wheel, or a trackpad or two-finger pinch, zooms around the pointer or the fingers' midpoint, which stays fixed (`touch-action: pan-y` while it can zoom). A zoom re-measures, so the graph pans once larger than its box. Without `show-controls` (a figure) the wheel, a pinch and the keys never zoom it. A node selected from outside (`v-model:selectedKey`) is scrolled into view.
+- Controls (AM-12): the controls float over the canvas bottom (`flow-diagram-controls`, `pointer-events` only on them), with a bottom inset (`data-controls`) so the last row clears: the Graph and List switch, the zoom group and, with `movable`, a second bordered group (`flow-diagram-arrange`, named Arrange): Undo (disabled with nothing to undo), Snap to the grid (`aria-pressed`, on by default, AM-13), Reset the layout (disabled until a node moved) and Lock (`aria-pressed`; nodes stay put, move handles hide, Undo disabled). Every group is 32 px high.
+- Margin (AM-13): with `show-controls`, the graph keeps a `--size-12` margin on every side, counted in the fit, so no zoom or pan cuts a node at an edge and the last nodes clear the controls and the minimap.
+- Menu (AM-13): with `show-controls`, a right click, Shift + F10, the Context Menu key or a long press on the graph opens a `ContextMenu` named Diagram actions (`__menu`): first, for a node or frame under its name, Zoom to plus its name, Show or Hide its details (a node with details) or its group (a frame) and, with `movable`, Put plus its name back in place (a moved node); then Fit the diagram and Zoom to 100%; with `movable`, an Arrange group of Snap to the grid and Lock (checkbox rows) and Reset the layout once a node moved. The list and a diagram without controls keep the browser menu.
 - Minimap (AM-12): a graph larger than its box shows a minimap (`flow-diagram-minimap`, `aria-hidden`) at the end of the controls: the frames as outlines, the nodes as blocks (the selected one in `--accent`) and the shown part as a framed rectangle. A press or a drag on it centres the canvas on that point. It shows only from a 42 rem wide diagram; the arrow keys and the drag are its keyboard and touch alternatives.
 
-- Its root carries `data-plain-ground`: it is content that must sit on a plain ground, so a `Texture` beside it hides itself, and the texture-backdrop check blocks placing it on a textured band (a texture is a backdrop for text only, RV-T2-1).
+- Its root carries `data-plain-ground`, so a `Texture` beside it hides itself and the texture-backdrop check blocks placing it on a textured band (a texture is a backdrop for text only, RV-T2-1).
 
 ## Motion & Animations
 
@@ -213,10 +182,10 @@ The bind events live on the `flow-diagram-bind` companion.
 
 - Root `role="group"` named by `ariaLabel`. Composed steps are a native `ul` of `li`; a data-mode group is a `section role="group"` named by its title.
 - Connectors, ports and edge labels are `aria-hidden`; every data-mode node carries the sentence of what it connects to (visible in the list, `sr-only` in the graph).
-- A node title is a toggle button (`aria-pressed`) that selects it and lights its path, or a link when the node has `href`. A click on the card does the same for a pointer; Escape clears the selection. A group toggle is an `IconButton` with `aria-expanded` and the name Show or Hide plus the group title.
-- `Tab` reaches the title, the actions, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls, the group toggles and the controls row; `Enter` and `Space` select. The scroll area is a focusable named region only when it overflows, and in the server markup until it is measured; in the graph, the arrow keys pan it while it holds focus (40 px a press), and with `show-controls` it is focusable whenever it can zoom, where `+`, `-` and `0` zoom, Shift + 1 fits and Shift + 2 zooms to the selection (the Fit and Zoom to the selected node buttons carry them in `aria-keyshortcuts`). With `movable`, Control or Command and Z undoes the last move and Shift with it, or Control and Y, brings it back, from anywhere in the canvas but a text field; it is a shortcut, so it follows the `keyboardShortcuts` switch of `ConfigProvider` and Undo carries `aria-keyshortcuts` only while shortcuts are on. The minimap is `aria-hidden`: it repeats what the canvas shows and the keys already move it. Shift + F10 or the Context Menu key opens the diagram menu for the focused node, or the canvas; the menu follows the `ContextMenu` keyboard map (arrows move, `Enter` picks, `Escape` closes and returns focus).
-- Moving: the mouse drags a node from anywhere but its controls; touch and pen drag from the move handle only, so a swipe still pans the canvas. The handle is a button named Move plus the node name (`aria-keyshortcuts`): arrow keys move 16 px, Shift + arrow 64 px (on the grid while Snap to the grid is on), Escape cancels a drag (WCAG 2.5.7, a pointer drag has a keyboard and single-pointer alternative). Its touch target is 44 px on a coarse pointer.
-- A faded node is faded by colour, never by opacity: its border goes to `--border-muted`, its title to `--text-muted` and its icon to half strength, so every text keeps WCAG AA and APCA contrast (AM-3); faded connectors and ports are `aria-hidden` and drop to 25%; a faded edge label (text, figures, the step badge) changes colour, not opacity: its border goes to `--border-muted`, its text to `--text-muted` with no severity colour, and the step badge to `--bg-surface-raised` behind `--text-muted`. Status is a dot plus text; focus ring `--ring-color`; every transition has `motion-reduce:transition-none`.
+- A node title is a toggle button (`aria-pressed`) that selects the node and lights its path, or a link when the node has `href`; Escape clears the selection. A group toggle is an `IconButton` with `aria-expanded`, named Show or Hide plus the group title.
+- `Tab` reaches the title, the actions, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls, the group toggles and the controls row; `Enter` and `Space` select. The scroll area is a focusable named region only when it overflows (and in the server markup until measured), and with `show-controls` whenever it can zoom. Focused in the graph, the arrow keys pan it 40 px a press, `+`, `-` and `0` zoom around the centre, Shift + 1 fits and Shift + 2 zooms to the selection (in `aria-keyshortcuts` on Fit the diagram and Zoom to the selected node). With `movable`, Control or Command and Z undoes the last move and adding Shift, or Control and Y, redoes it, anywhere in the canvas but a text field; it obeys the `ConfigProvider` `keyboardShortcuts` switch, and Undo carries `aria-keyshortcuts` only while shortcuts are on. The minimap is `aria-hidden` (it repeats the canvas the keys move). Shift + F10 or the Context Menu key opens the diagram menu for the focused node or the canvas, which follows the `ContextMenu` keyboard map (arrows move, `Enter` picks, `Escape` closes and returns focus).
+- Moving: the mouse drags a node from anywhere but its controls; touch and pen drag from the move handle only, so a swipe still pans the canvas. The handle is a button named Move plus the node name (`aria-keyshortcuts`): arrow keys move 16 px, Shift + arrow 64 px (on the grid while Snap to the grid is on), Escape cancels a drag (WCAG 2.5.7). Its touch target is 44 px on a coarse pointer.
+- Fading is by colour, never opacity, so every text keeps WCAG AA and APCA contrast (AM-3): a faded node or edge label (text, figures, step badge) takes a `--border-muted` border and `--text-muted` text (no severity colour on the label), a faded node icon goes to half strength and a faded step badge sits on `--bg-surface-raised`. Faded connectors and ports drop to 25%. Status is a dot plus text; focus ring `--ring-color`; every transition has `motion-reduce:transition-none`.
 
 ## Internationalization
 
@@ -239,16 +208,16 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Right-to-left
 
-- Logical utilities only; the engine reads `direction`, mirrors elbows and ports, and puts the rail and its labels on the inline start. The overflow fade reads the scroll offset as a magnitude and flips its gradient under `rtl:`. Titles, descriptions, field values and item values keep `dir="auto"` for their own text and align with `text-align: match-parent` (with the `-webkit-` form), so an English subtitle on a right-to-left page sits on the same edge as its title and icon.
+- Logical utilities only; the engine reads `direction`, mirrors elbows and ports, and puts the rail and its labels on the inline start. The overflow fade reads the scroll offset as a magnitude and flips its gradient under `rtl:`. Titles, descriptions, field values and item values keep `dir="auto"` for their own text and align with `text-align: match-parent` (with the `-webkit-` form), so an English subtitle on a right-to-left page aligns with its title and icon.
 
 ## Responsive
 
-- Data mode: `responsive` measures the graph (a ResizeObserver on the box and the canvas, re-checked when either resizes or the data changes) and draws it when the whole row fits at 80% zoom or the box is at least 64rem wide; otherwise it shows the list, nodes and groups stacked in reading order, each node naming what it connects to (`__targets`, with the label, the step and the risk), so every edge stays readable on a phone. The resolved layout is `data-row` on the `flow-diagram-map` part (`data-stacked` when it is the list). This list replaces the phone rail of decisions R1-N3-6 and A7-218 (AM-8).
-- In the graph the diagram zooms to fit down to 80%, then pans; the zoom controls, Control and the wheel, a trackpad pinch and the `+` and `-` keys go to 20% and back to 150%. On a coarse pointer it starts at 100%, pans with a sideways drag and zooms with two fingers, while a vertical swipe scrolls the page.
-- The root is a flex column and the canvas grows into it: give the diagram a height, or `class="flex-1"` in a flex column, and the canvas fills it, with the graph centred and the controls on its bottom edge (an immersive canvas, AM-12).
+- Data mode: `responsive` measures the graph (a ResizeObserver on the box and the canvas, re-checked on a resize or a data change) and draws it when the whole row fits at 80% zoom or the box is at least 64rem wide; otherwise the list stacks nodes and groups in reading order, each naming what it connects to (`__targets`: label, step, risk), so every edge reads on a phone. This list replaces the phone rail of decisions R1-N3-6 and A7-218 (AM-8).
+- The graph fits down to 80% zoom, then pans (manual zoom 20% to 150%). On a coarse pointer it starts at 100%, pans with a sideways drag and zooms with two fingers; a vertical swipe scrolls the page.
+- The root is a flex column the canvas grows into: give the diagram a height, or `class="flex-1"` in a flex column, and the canvas fills it, graph centred, controls on its bottom edge (an immersive canvas, AM-12).
 - `horizontal` always draws the graph; `vertical` always shows the list, capped at `var(--container-xl)` and centred.
-- `uniform` gives every data card one size: one width in the graph and one height in both the graph and the list (the request path of the error page).
-- Composed mode keeps its own row and rail: the row stays only when every step fits, the rail is capped at `var(--container-xl)`, and an overflowing row fades the inline edge that still has content (`data-overflow-start`, `data-overflow-end`), in the text direction.
+- `uniform` gives every data card one width in the graph and one height in the graph and the list (the request path of the error page).
+- Composed mode keeps its own row and rail: the row stays only when every step fits, the rail is capped at `var(--container-xl)`, and an overflowing row fades the edge that still has content, in the text direction (`data-overflow-start`, `data-overflow-end`).
 
 ## Performance
 
