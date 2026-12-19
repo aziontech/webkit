@@ -53,7 +53,8 @@ export function useAnchoredPopover(options: UseAnchoredPopoverOptions): UseAncho
       measured: measured.value,
       limits: limits?.panel === toValue(options.panelRef) ? limits : null,
       matchTriggerWidth: options.matchTriggerWidth ?? false,
-      space: topLayer.space.value
+      space: topLayer.space.value,
+      box: topLayer.box.value
     })
   })
 

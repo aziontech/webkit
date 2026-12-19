@@ -93,7 +93,8 @@ describe('native panel style', () => {
     measured: null,
     limits: null,
     matchTriggerWidth: false,
-    space: null
+    space: null,
+    box: null
   }
 
   it('places the preferred side with no cap, so a panel that does not fit tries the next', () => {
@@ -119,6 +120,22 @@ describe('native panel style', () => {
     expect(fallbacks.slice(0, candidates.length - 1)).toEqual(
       nativePanelStyle(input)['positionTryFallbacks']?.split(', ')
     )
+  })
+
+  it('caps the panel at the tallest room its placements have', () => {
+    const panel = document.createElement('div')
+    const limits = { panel, maxHeight: '320px', maxWidth: '100vw' }
+    const { sideOffset, alignOffset, padding } = geometry
+    const anchor = { top: 100, right: 200, bottom: 132, left: 100, width: 100, height: 32 }
+    const box = { anchor, width: 1000, height: 600 }
+    const capped = (extra: Partial<typeof input> = {}) =>
+      nativePanelStyle({ ...input, ...extra, limits, box })['maxHeight']
+    const at = (px: number) => `min(var(--anchored-popover-max-height), ${px}px)`
+    const beside = (align: 'start' | 'center') => candidatePlacements('end', align, [], true, 'ltr')
+    expect(capped()).toBe(at(600 - 132 - sideOffset - padding.y))
+    expect(capped({ candidates: beside('start') })).toBe(at(600 - 100 - alignOffset - padding.y))
+    expect(capped({ candidates: beside('center') })).toBe(at(600 - 2 * padding.y))
+    expect(nativePanelStyle({ ...input, limits })['maxHeight']).toBeUndefined()
   })
 
   it('never lists more fallbacks than the browser tries, and keeps a capped last resort', () => {
@@ -159,7 +176,10 @@ describe('anchor names', () => {
 
 describe('useAnchoredPopover', () => {
   const Host = defineComponent({
-    props: { side: { type: String, default: 'bottom' } },
+    props: {
+      side: { type: String, default: 'bottom' },
+      rows: { type: Number, default: 0 }
+    },
     setup(props) {
       const open = ref(false)
       const triggerEl = ref<HTMLElement | null>(null)
@@ -192,9 +212,17 @@ describe('useAnchoredPopover', () => {
                   'data-testid': 'panel',
                   'data-side': resolvedSide.value,
                   'data-native': native.value ? '' : undefined,
-                  style: panelStyle.value
+                  style: [panelStyle.value, { display: 'flex', flexDirection: 'column' }]
                 },
-                h('div', { style: 'width: 120px; height: 40px' }, 'Panel')
+                props.rows
+                  ? h(
+                      'div',
+                      { 'data-testid': 'list', style: 'min-height: 0; overflow-y: auto' },
+                      Array.from({ length: props.rows }, (_, i) =>
+                        h('div', { style: 'width: 120px; height: 40px' }, `Row ${i}`)
+                      )
+                    )
+                  : h('div', { style: 'width: 120px; height: 40px' }, 'Panel')
               )
             : null
         ])
@@ -242,6 +270,29 @@ describe('useAnchoredPopover', () => {
     await waitFor(() => expect(panel()?.dataset['side']).toBe('top'))
     expect(panel()!.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight - 40)
   })
+
+  it.each(['bottom', 'end'])(
+    'keeps the scroll of a list taller than the room when a row repaints (%s)',
+    async (side) => {
+      if (!supportsAnchoredPopover()) return
+      const view = render(Host, { props: { rows: 60, side } })
+      view.getByRole('button').click()
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+      await waitFor(() => expect(panel()?.dataset['side']).toBeTruthy())
+      await frame()
+      await frame()
+      const list = document.querySelector<HTMLElement>('[data-testid="list"]')!
+      expect(panel()!.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight - 8)
+      expect(panel()!.getBoundingClientRect().height).toBeGreaterThan(200)
+      list.scrollTop = 300
+      await frame()
+      const row = list.children[10] as HTMLElement
+      row.style.backgroundColor = 'red'
+      await frame()
+      await frame()
+      expect(list.scrollTop).toBe(300)
+    }
+  )
 
   it('releases the anchor name when it is unmounted', async () => {
     if (!supportsAnchoredPopover()) return

@@ -1,4 +1,4 @@
-import type { PanelLimits } from './measure'
+import { type OpeningBox, type PanelLimits, tallestRoom } from './measure'
 import {
   type CssDeclarations,
   MAX_HEIGHT_VARIABLE,
@@ -24,6 +24,8 @@ export interface NativeStyleInput {
   matchTriggerWidth: boolean
   /** Free space beside the anchor for a placement, read when the panel opened; orders the capped last resorts. */
   space: ((placement: PhysicalPlacement) => number) | null
+  /** The trigger and the viewport, as last measured; the tallest room around it caps the panel. */
+  box: OpeningBox | null
 }
 
 const camel = (property: string): string =>
@@ -66,6 +68,10 @@ export function nativePanelStyle(input: NativeStyleInput): Record<string, string
   if (input.limits) {
     style[MAX_HEIGHT_VARIABLE] = input.limits.maxHeight
     style[MAX_WIDTH_VARIABLE] = input.limits.maxWidth
+    if (input.box) {
+      const room = tallestRoom(input.candidates, input.box, input.geometry)
+      style['maxHeight'] = `min(var(${MAX_HEIGHT_VARIABLE}), ${room}px)`
+    }
     fallbacks.push(...cappedLastResorts(input, cappedCount))
   }
   if (fallbacks.length) style['positionTryFallbacks'] = fallbacks.join(', ')

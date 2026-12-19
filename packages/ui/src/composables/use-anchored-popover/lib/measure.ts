@@ -1,5 +1,5 @@
 import type { Align, CollisionPadding, PhysicalSide, Rect } from '../../use-placement'
-import { availableSpace, type PhysicalPlacement } from './placement-css'
+import { availableSpace, type PhysicalPlacement, type PlacementGeometry } from './placement-css'
 
 export interface PanelLimits {
   /** The panel the limits were read from. */
@@ -56,6 +56,32 @@ export interface OpeningBox {
   width: number
   /** Viewport height then. */
   height: number
+}
+
+export function readBox(trigger: globalThis.HTMLElement, last: OpeningBox | null): OpeningBox {
+  const anchor = trigger.getBoundingClientRect()
+  const { innerWidth: width, innerHeight: height } = globalThis
+  const unmoved =
+    last?.height === height &&
+    last.width === width &&
+    (['top', 'right', 'bottom', 'left'] as const).every(
+      (edge) => last.anchor[edge] === anchor[edge]
+    )
+  return unmoved ? last : { anchor, width, height }
+}
+
+export function tallestRoom(
+  placements: PhysicalPlacement[],
+  { anchor, height }: OpeningBox,
+  { sideOffset, alignOffset, padding }: PlacementGeometry
+): number {
+  const rooms = placements.map(({ side, align }) => {
+    if (side === 'top') return anchor.top - sideOffset
+    if (side === 'bottom') return height - anchor.bottom - sideOffset
+    if (align === 'center') return height - padding.y
+    return (align === 'start' ? height - anchor.top : anchor.bottom) - alignOffset
+  })
+  return Math.floor(Math.max(...rooms) - padding.y)
 }
 
 export function spaceBeside(

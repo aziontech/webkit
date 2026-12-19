@@ -15,7 +15,7 @@ import {
 
 import { type Direction, resolveDirection } from '../../use-direction'
 import { createAnchorNameHolder } from '../lib/anchor-name'
-import { type PanelLimits, readPanelLimits } from '../lib/measure'
+import { type OpeningBox, type PanelLimits, readPanelLimits } from '../lib/measure'
 import type { PhysicalPlacement } from '../lib/placement-css'
 import { hasTransformedAncestor, supportsAnchoredPopover } from '../lib/support'
 import { isInTopLayer, showInTopLayer } from '../lib/top-layer'
@@ -48,6 +48,8 @@ export interface UseTopLayerPanelReturn {
   placed: Readonly<Ref<boolean>>
   /** Free space beside the anchor for a placement, as it was when the panel opened. */
   space: ComputedRef<((placement: PhysicalPlacement) => number) | null>
+  /** The trigger and the viewport, as last measured. */
+  box: ComputedRef<OpeningBox | null>
   /** Names the trigger again, shows the panel if it left the top layer, and measures again. */
   refresh: () => void
 }
@@ -110,6 +112,7 @@ export function useTopLayerPanel(options: UseTopLayerPanelOptions): UseTopLayerP
     measured: tracking.measured,
     placed: tracking.placed,
     space: tracking.space,
+    box: tracking.box,
     refresh
   }
 }

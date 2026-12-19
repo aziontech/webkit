@@ -12,7 +12,13 @@ import {
 } from 'vue'
 
 import { triggerMoved } from '../../use-placement/lib/trigger-moved'
-import { measurePlacement, type OpeningBox, samePlacement, spaceBeside } from '../lib/measure'
+import {
+  measurePlacement,
+  type OpeningBox,
+  readBox,
+  samePlacement,
+  spaceBeside
+} from '../lib/measure'
 import type { PhysicalPlacement } from '../lib/placement-css'
 import { isInTopLayer } from '../lib/top-layer'
 import { useViewportFollow } from './use-viewport-follow'
@@ -34,6 +40,8 @@ export interface UseMeasuredPlacementReturn {
   placed: Readonly<Ref<boolean>>
   /** Free space beside the anchor for a placement, as it was when the panel opened. */
   space: ComputedRef<((placement: PhysicalPlacement) => number) | null>
+  /** The trigger and the viewport, as last measured. */
+  box: ComputedRef<OpeningBox | null>
   /** Starts following the trigger once the panel is shown. */
   start: () => void
   /** Measures again on the next frame. */
@@ -47,6 +55,7 @@ export function useMeasuredPlacement(
   const measured = shallowRef<PhysicalPlacement | null>(null)
   const placed = ref(false)
   const opening = shallowRef<OpeningBox | null>(null)
+  const box = shallowRef<OpeningBox | null>(null)
   let frame = 0
 
   function measure(): void {
@@ -54,7 +63,8 @@ export function useMeasuredPlacement(
     const trigger = toValue(triggerRef)
     const panel = toValue(panelRef)
     if (!toValue(options.active) || !trigger || !panel || !isInTopLayer(panel)) return
-    const next = measurePlacement(trigger.getBoundingClientRect(), panel.getBoundingClientRect())
+    box.value = readBox(trigger, box.value)
+    const next = measurePlacement(box.value.anchor, panel.getBoundingClientRect())
     if (!samePlacement(measured.value, next)) measured.value = next
     placed.value = true
   }
@@ -91,10 +101,8 @@ export function useMeasuredPlacement(
   onScopeDispose(() => frame && globalThis.cancelAnimationFrame?.(frame))
 
   function start(): void {
-    const anchor = toValue(triggerRef)?.getBoundingClientRect()
-    opening.value = anchor
-      ? { anchor, width: globalThis.innerWidth, height: globalThis.innerHeight }
-      : null
+    const trigger = toValue(triggerRef)
+    opening.value = box.value = trigger && readBox(trigger, null)
     follow(true)
     refresh()
   }
@@ -103,6 +111,7 @@ export function useMeasuredPlacement(
     measured: computed(() => measured.value),
     placed: readonly(placed),
     space: computed(() => spaceBeside(opening.value)),
+    box: computed(() => box.value),
     start,
     refresh
   }

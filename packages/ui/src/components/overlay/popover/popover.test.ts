@@ -1052,7 +1052,7 @@ describe('Popover', () => {
       } = await import('../../input/select/index')
       render(
         inPopover(
-          `<Select v-model="value" aria-label="Status">
+          `<Select v-model="value" placeholder="Any status" aria-label="Status">
            <SelectTrigger />
            <SelectContent>
              <SelectItem value="active">Active</SelectItem>
