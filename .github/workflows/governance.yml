@@ -334,7 +334,7 @@ jobs:
     name: Build docs site and demos
     runs-on: ubuntu-latest
     needs: [changes, lint, types]
-    if: needs.changes.outputs.visual == 'true'
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.changes.outputs.visual == 'true' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
