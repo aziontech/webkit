@@ -168,10 +168,11 @@
   )
 
   onMounted(() => {
+    measureComposer()
     if (typeof ResizeObserver !== 'undefined') {
       composerObserver = new ResizeObserver(measureComposer)
       if (composerEl.value) composerObserver.observe(composerEl.value)
-    } else measureComposer()
+    }
     ready.value = true
     watchPrompts(canStart)
     ;[watcher, observer] = observeHistory(

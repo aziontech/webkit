@@ -463,6 +463,15 @@ describe('Conversation', () => {
       }
     })
 
+    it('reserves the composer height before the first paint', async () => {
+      const { getByRole, getByTestId } = withComposer()
+      await nextTick()
+      const content = getByRole('log').firstElementChild as HTMLElement
+      const composer = getByTestId('conversation__composer')
+      expect(composer.offsetHeight).toBeGreaterThan(0)
+      expect(Number.parseFloat(getComputedStyle(content).paddingBottom)).toBe(composer.offsetHeight)
+    })
+
     it('renders no composer area without the slot', () => {
       const { queryByTestId, getByTestId } = thread(many(2))
       expect(queryByTestId('conversation__composer')).toBeNull()
