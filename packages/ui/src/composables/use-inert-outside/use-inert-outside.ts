@@ -40,8 +40,11 @@ export function useInertOutside(
 ): void {
   let before: globalThis.HTMLElement[] = []
   let held: globalThis.HTMLElement[] = []
+  let frame = 0
 
   const releaseAll = () => {
+    if (frame) cancelAnimationFrame(frame)
+    frame = 0
     held.forEach(release)
     held = []
   }
@@ -58,11 +61,19 @@ export function useInertOutside(
   watch(
     () => [toValue(active), toValue(element)] as const,
     ([on, el]) => {
-      if (!on || !el || held.length > 0) return
-      held = before.filter(
-        (child) =>
-          child.isConnected && !child.contains(el) && !child.matches(EXEMPT_SELECTOR) && hold(child)
-      )
+      if (!on || !el || held.length > 0 || frame) return
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          frame = 0
+          held = before.filter(
+            (child) =>
+              child.isConnected &&
+              !child.contains(el) &&
+              !child.matches(EXEMPT_SELECTOR) &&
+              hold(child)
+          )
+        })
+      })
     },
     { immediate: true, flush: 'post' }
   )

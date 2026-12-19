@@ -22,6 +22,11 @@ const settle = async () => {
   await nextTick()
 }
 
+const afterPaint = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+  )
+
 const byTestId = (id: string) => document.body.querySelector<HTMLElement>(`[data-testid="${id}"]`)
 
 const panel = () => byTestId('dialog-content')
@@ -669,6 +674,7 @@ describe('Dialog', () => {
     it('makes the page behind inert while open and live again on close', async () => {
       const { container } = render(composed({ defaultOpen: true }))
       await settle()
+      await afterPaint()
       const page = container.closest('body > *') as HTMLElement
       expect(page.hasAttribute('inert')).toBe(true)
       expect(byTestId('dialog-content__portal')!.closest('[inert]')).toBeNull()

@@ -8561,3 +8561,11 @@ The CI build measured both entries a few bytes over their limits; locally they r
 Budget-raise: listing-index-section 56.6 KB → 56.65 KB (measured 56.60 KB): it bundles ListState, whose no-match state now fills its column (F15-SP).
 
 Budget-raise: message-thread-group 5.8 KB → 5.85 KB (measured 5.80 KB): it bundles the standard pass refinements of `Button` (F15-SP-1).
+
+## Modal inert after paint (BB-8, 2026-12-19)
+
+Budget-raise: app-layout 27.5 KB → 27.55 KB (measured 27.50 KB): a modal sets `inert` on the page behind it after the dialog paints, so opening it no longer restyles the whole page inside the click (BB-8).
+Budget-raise: doc-layout 93.8 KB → 93.85 KB (measured 93.81 KB): a modal sets `inert` on the page behind it after the dialog paints, so opening it no longer restyles the whole page inside the click (BB-8).
+Budget-raise: image-gallery 30.3 KB → 30.35 KB (measured 30.30 KB): a modal sets `inert` on the page behind it after the dialog paints, so opening it no longer restyles the whole page inside the click (BB-8).
+Budget-raise: dialog 25.6 KB → 25.65 KB (measured 25.62 KB): a modal sets `inert` on the page behind it after the dialog paints, so opening it no longer restyles the whole page inside the click (BB-8).
+Budget-raise: drawer-content 20.15 KB → 20.2 KB (measured 20.16 KB): a modal sets `inert` on the page behind it after the dialog paints, so opening it no longer restyles the whole page inside the click (BB-8).

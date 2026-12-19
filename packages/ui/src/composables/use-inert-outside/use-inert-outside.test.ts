@@ -3,6 +3,11 @@ import { effectScope, nextTick, ref } from 'vue'
 
 import { useInertOutside } from './use-inert-outside'
 
+const afterPaint = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+  )
+
 const added: HTMLElement[] = []
 function child(attrs: Record<string, string> = {}) {
   const el = document.createElement('div')
@@ -35,6 +40,8 @@ describe('useInertOutside', () => {
     await nextTick()
     const later = child()
     await nextTick()
+    expect(page.hasAttribute('inert')).toBe(false)
+    await afterPaint()
     expect(page.hasAttribute('inert')).toBe(true)
     expect(own.hasAttribute('inert')).toBe(false)
     expect(live.hasAttribute('inert')).toBe(false)
@@ -51,10 +58,12 @@ describe('useInertOutside', () => {
     const outer = modal(outerOpen)
     outer.portal.value = child()
     await nextTick()
+    await afterPaint()
     const innerOpen = ref(true)
     const inner = modal(innerOpen)
     inner.portal.value = child()
     await nextTick()
+    await afterPaint()
     expect(outer.portal.value.hasAttribute('inert')).toBe(true)
     innerOpen.value = false
     expect(page.hasAttribute('inert')).toBe(true)
@@ -63,5 +72,18 @@ describe('useInertOutside', () => {
     inner.scope.stop()
     expect(page.hasAttribute('inert')).toBe(false)
     expect(appInert.hasAttribute('inert')).toBe(true)
+  })
+
+  it('never makes the page inert when the modal closes before the next paint', async () => {
+    const page = child()
+    const active = ref(false)
+    const { portal, scope } = modal(active)
+    active.value = true
+    portal.value = child()
+    await nextTick()
+    active.value = false
+    await afterPaint()
+    expect(page.hasAttribute('inert')).toBe(false)
+    scope.stop()
   })
 })

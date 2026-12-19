@@ -2,7 +2,7 @@
   {
     "name": "app-layout",
     "path": "src/components/layout/app-layout/app-layout.vue",
-    "limit": "27.5 KB"
+    "limit": "27.55 KB"
   },
   {
     "name": "console-layout-root",
@@ -29,7 +29,7 @@
   {
     "name": "doc-layout",
     "path": "src/components/docs/doc-layout/doc-layout.vue",
-    "limit": "93.8 KB",
+    "limit": "93.85 KB",
     "entryOnly": true
   },
   {
@@ -1581,7 +1581,7 @@
   {
     "name": "image-gallery",
     "path": "src/components/content/image-gallery/image-gallery.vue",
-    "limit": "30.3 KB"
+    "limit": "30.35 KB"
   },
   {
     "name": "overflow-count",
@@ -2713,7 +2713,7 @@
   {
     "name": "dialog",
     "path": "src/components/overlay/dialog/index.ts",
-    "limit": "25.6 KB"
+    "limit": "25.65 KB"
   },
   {
     "name": "dialog-root",
@@ -2778,7 +2778,7 @@
   {
     "name": "drawer-content",
     "path": "src/components/overlay/drawer/drawer-content.vue",
-    "limit": "20.15 KB"
+    "limit": "20.2 KB"
   },
   {
     "name": "drawer-description",

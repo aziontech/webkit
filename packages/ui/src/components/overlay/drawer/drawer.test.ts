@@ -26,6 +26,11 @@ const settle = async () => {
   await nextTick()
 }
 
+const afterPaint = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+  )
+
 const byTestId = (id: string) => document.body.querySelector<HTMLElement>(`[data-testid="${id}"]`)
 
 const panel = () => byTestId('drawer-content')
@@ -593,6 +598,7 @@ describe('Drawer', () => {
     it('true makes the page behind inert while open', async () => {
       const view = render(composed({ defaultOpen: true }))
       await settle()
+      await afterPaint()
       const page = view.container.closest('body > *') as HTMLElement
       expect(page.hasAttribute('inert')).toBe(true)
       expect(panel()!.closest('[inert]')).toBeNull()
